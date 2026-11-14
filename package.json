@@ -1,0 +1,21 @@
+{
+  "name": "seq-radar-warnings-mcp",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Read-only Queensland radar and warning feed MCP for Cloudflare Workers",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "check": "node --check index.js && node --check feeds.js"
+  },
+  "dependencies": {
+    "agents": "latest",
+    "@modelcontextprotocol/server": "2.4.0",
+    "zod": "^4.0.0",
+    "fast-xml-parser": "^5.2.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

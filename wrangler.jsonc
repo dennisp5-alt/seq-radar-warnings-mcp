@@ -1,0 +1,7 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "seq-radar-warnings-mcp",
+  "main": "index.js",
+  "compatibility_date": "2026-11-15",
+  "compatibility_flags": ["nodejs_compat"]
+}

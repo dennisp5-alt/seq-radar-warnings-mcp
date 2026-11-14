@@ -1,0 +1,122 @@
+// SEQ Radar & Warnings data providers for Cloudflare Workers.
+// These feeds can be unavailable or delayed; never infer an all-clear.
+import { XMLParser } from 'fast-xml-parser';
+
+export const RAINVIEWER = 'https://api.rainviewer.com/public/weather-maps.json';
+export const QLD_CAP = 'https://publiccontent-qld-alerts.s3.ap-southeast-2.amazonaws.com/content/Feeds/StormFloodCycloneWarnings/StormWarnings_capau.xml';
+export const BOM_RSS = 'https://www.bom.gov.au/fwo/IDZ00063.warnings_land_qld.xml';
+const BOM_WARNINGS = 'https://www.bom.gov.au/weather-and-climate/warnings-and-alerts';
+const QLD_WARNINGS = 'https://www.disaster.qld.gov.au/current-warnings';
+
+const parser = new XMLParser({ ignoreAttributes: false, removeNSPrefix: true, trimValues: true, parseTagValue: false, textNodeName: '#text' });
+const stamp = (unix) => new Date(unix * 1000).toISOString();
+const now = () => new Date().toISOString();
+const arr = (value) => value == null ? [] : (Array.isArray(value) ? value : [value]);
+function s(value) {
+  if (value == null) return '';
+  if (typeof value === 'string' || typeof value === 'number') return String(value).trim();
+  if (Array.isArray(value)) return value.map(s).filter(Boolean).join(' ');
+  if (typeof value === 'object') return s(value['#text'] ?? value['@_href'] ?? '');
+  return '';
+}
+function ownText(node, ...fields) {
+  for (const field of fields) {
+    const t = s(node?.[field]);
+    if (t) return t;
+  }
+  return '';
+}
+async function get(url, type, max = 2_500_000) {
+  // Only hard-coded URLs; user-controlled URLs must never be passed here.
+  const res = await fetch(url, { headers: { 'Accept': type }, signal: AbortSignal.timeout(10000), cf: { cacheTtl: 60, cacheEverything: true } });
+  if (!res.ok) throw new Error('HTTP ' + res.status + ' from source');
+  const text = await res.text();
+  if (text.length > max) throw new Error('Source response too large');
+  return text;
+}
+
+export async function radarFrames() {
+  const checked_utc = now();
+  try {
+    const json = JSON.parse(await get(RAINVIEWER, 'application/json', 600_000));
+    if (json.host !== 'https://tilecache.rainviewer.com') throw new Error('Unrecognized radar tile hostname');
+    const frames = arr(json.radar?.past).filter((f) => Number.isInteger(f?.time) && typeof f.path === 'string' && f.path.startsWith('/v2/radar/'));
+    frames.sort((a,b)=>a.time-b.time);
+    if (!frames.length) throw new Error('No valid historical radar frames');
+    const age = Math.round((Date.now()/1000 - frames[frames.length-1].time)/6)/10;
+    return {
+      status: age >= -2 && age <= 30 ? 'ok' : 'stale_or_future_frame',
+      checked_utc,
+      newest_frame_utc: stamp(frames[frames.length-1].time),
+      newest_frame_age_minutes: age,
+      frames: frames.slice(-15).map(f=>({time_utc:stamp(f.time),timestamp:f.time,path:f.path})),
+      host: json.host,
+      attribution: 'Radar imagery: RainViewer — https://www.rainviewer.com/',
+      limitations: 'Past radar frames, not a future nowcast. Zoom 0–7; geographic coverage and feed freshness vary.'
+    };
+  } catch(e) {
+    return { status:'unavailable', checked_utc, error: String(e.message || e).slice(0,300), official_radar:'https://www.bom.gov.au/weather-and-climate/rain-radar-and-weather-maps' };
+  }
+}
+
+export async function radarTile(latitude, longitude, zoom=6) {
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude)>90 || Math.abs(longitude)>180) return {status:'invalid_coordinates'};
+  if (!Number.isInteger(zoom) || zoom<0 || zoom>7) return {status:'invalid_zoom', note:'Free RainViewer zoom range 0–7'};
+  const result = await radarFrames();
+  if (result.status!=='ok') return {status:'unavailable_or_stale', details:result, note:'Never present stale radar as live.'};
+  const frame = result.frames[result.frames.length-1];
+  const tile = result.host + frame.path + '/512/' + zoom + '/' + latitude.toFixed(5) + '/' + longitude.toFixed(5) + '/2/1_1.png';
+  return {status:'ok', url:tile, timestamp_utc:frame.time_utc, frame_age_minutes:result.newest_frame_age_minutes, attribution:result.attribution, limitations:'This is one coordinate-centred image tile, not an animated storm-track map. No rain on a tile does not guarantee no severe weather.'};
+}
+
+function collectEntries(root) {
+  const found=[];
+  function visit(node,depth) {
+    if (!node || typeof node!=='object' || depth>9 || found.length>=150) return;
+    if (Array.isArray(node)) { for(const n of node) visit(n,depth+1); return; }
+    for(const [name,child] of Object.entries(node)) {
+      const key=name.split(':').pop().toLowerCase();
+      if (['alert','item','entry'].includes(key)) found.push(...arr(child));
+      else if (!name.startsWith('@') && typeof child==='object') visit(child,depth+1);
+    }
+  }
+  visit(root,0);
+  return found.slice(0,120);
+}
+
+export function parseWarnings(xml, source) {
+  const root = parser.parse(xml);
+  const nodes=collectEntries(root);
+  const seen=new Set(), items=[];
+  for (const node of nodes) {
+    if (!node || typeof node!=='object') continue;
+    const info = arr(node.info)[0] || node;
+    const areas=arr(info.area).map(a=>ownText(a,'areaDesc')).filter(Boolean).slice(0,20);
+    const title=ownText(info,'event','headline') || ownText(node,'title') || 'Weather warning';
+    const summary=ownText(info,'headline','description') || ownText(node,'description','summary') || '';
+    const issued=ownText(node,'sent','pubDate','updated','published');
+    const id=ownText(node,'identifier','guid','id') || (title + '|' + issued + '|' + summary.slice(0,20));
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const link=ownText(node,'web','link') || ownText(info,'web');
+    const originalLink=/^https:\/\//i.test(link) ? link : source===QLD_CAP?QLD_WARNINGS:BOM_WARNINGS;
+    items.push({title:title.slice(0,200), summary:summary.slice(0,800), areas, issued, expires:ownText(info,'expires'), severity:ownText(info,'severity'), urgency:ownText(info,'urgency'), status:ownText(node,'status'), url:originalLink, source});
+  }
+  return items.slice(0,60);
+}
+
+export async function queenslandWarnings() {
+  const checked_utc=now(), sources_retrieved=[], warnings=[], errors=[];
+  const feeds = [[QLD_CAP,'application/xml'],[BOM_RSS,'application/rss+xml']];
+  for (const [url, accept] of feeds) {
+    try {
+      const xml=await get(url,accept);
+      const parsed=parseWarnings(xml,url);
+      if (!/<\s*(?:\w+:)?(?:alert|rss|feed|alerts)\b/i.test(xml.slice(0,3000))) throw new Error('Unexpected source document format');
+      sources_retrieved.push({source:url, entries:parsed.length});
+      warnings.push(...parsed);
+    } catch(e) { errors.push({source:url, error:String(e.message||e).slice(0,250)}); }
+  }
+  if (!sources_retrieved.length) return {status:'unavailable_not_all_clear', checked_utc,warnings:[],errors,official_pages:[QLD_WARNINGS,BOM_WARNINGS],note:'WARNING STATUS UNKNOWN. Open official BOM/Queensland warning pages.'};
+  return {status:errors.length?'partial_feed_failure':'feed_retrieved', checked_utc,sources_retrieved, total_items:warnings.length,warnings:warnings.slice(0,120),errors,official_pages:[QLD_WARNINGS,BOM_WARNINGS], note:'Items may be expired, superseded, or outside your area. Zero entries is NOT an all-clear. Check official maps, warning areas, and expiry before acting.'};
+}

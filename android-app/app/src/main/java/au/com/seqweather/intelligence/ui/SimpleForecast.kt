@@ -169,10 +169,6 @@ fun SimpleForecastCard(feed: FeedData, bomFeed: FeedData, locationLabel: String,
             bomDay?.districtText?.let {
                 Text("BOM district forecast: $it", fontSize = 12.sp, color = TextMuted, lineHeight = 18.sp)
             }
-            if (!glance.official) Notice("BOM forecast unavailable, so this is a model-only estimate.", warning = true)
-            if (glance.official && bomFeed.isCached) Notice("Saved BOM forecast from " + WeatherRepository.timeAest(bomFeed.receivedMs) +
-                ". Newer forecasts may differ.", warning = true)
-            if (feed.isCached && models != null) Notice("Model details saved from " + WeatherRepository.timeAest(feed.receivedMs) + ".", warning = true)
         }
         val sourceLine = if (glance?.official == true)
             "BOM forecast for " + (town ?: locationLabel) + (bomIssued(bomFeed)?.let { ", issued $it" } ?: "") +
@@ -180,7 +176,7 @@ fun SimpleForecastCard(feed: FeedData, bomFeed: FeedData, locationLabel: String,
         else locationLabel + " · " + (if (tomorrow) "Tomorrow 11 am–8 pm" else if (now.hour < 11) "11 am–8 pm" else "Remaining hours to 8 pm") +
             " AEST · Model guidance, not an official forecast."
         Text(sourceLine, color = TextMuted, fontSize = 10.sp, lineHeight = 15.sp)
-        FeedIndicator(if (glance?.official == true) bomFeed else feed)
+        SourcePills(healthFor(bomFeed, feed, if (bomDay != null) 1 else 0, if (models != null) 1 else 0))
         Text("View official BOM warnings", color = Amber, fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.clickable { openWarnings() }.padding(vertical = 5.dp))

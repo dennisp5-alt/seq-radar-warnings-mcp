@@ -35,6 +35,18 @@ class ForecastRulesTest {
         assertFalse(ForecastRules.keepSavedFeed("unavailable", "unavailable"))
         assertFalse(ForecastRules.keepSavedFeed("partial", "ok"))
     }
+    @Test fun savedCopiesExpire() {
+        val h = 3_600_000L
+        val now = 100 * h
+        assertTrue(ForecastRules.savedStillUsable("bom_toowoomba", now - 23 * h, now, now - 20 * h))
+        assertFalse(ForecastRules.savedStillUsable("bom_toowoomba", now - 25 * h, now, now - 26 * h))
+        assertFalse("A stalled BOM feed is refused even if fetched just now",
+            ForecastRules.savedStillUsable("bom_toowoomba", now, now, now - 31 * h))
+        assertTrue(ForecastRules.savedStillUsable("outlook_toowoomba", now - 11 * h, now))
+        assertFalse(ForecastRules.savedStillUsable("outlook_toowoomba", now - 13 * h, now))
+        assertTrue(ForecastRules.savedStillUsable("observations_toowoomba", now - 50 * h, now))
+        assertTrue(ForecastRules.bomIssueFresh(null, now))
+    }
     @Test fun reopeningRefreshesOnlyStaleData() {
         assertTrue(ForecastRules.needsRefresh(0, 11 * 60_000L, false))
         assertFalse(ForecastRules.needsRefresh(0, 5 * 60_000L, false))

@@ -29,6 +29,22 @@ object ForecastRules {
     fun keepSavedFeed(liveStatus: String?, savedStatus: String?): Boolean =
         liveStatus == "unavailable" && savedStatus in setOf("ok", "partial")
 
+    /** A saved BOM forecast is only offered for a day after it was fetched. */
+    const val BOM_SAVED_MAX_MS = 24 * 3_600_000L
+    /** BOM issues twice a day; a forecast issued over 30 hours ago means BOM's feed has stalled. */
+    const val BOM_ISSUE_MAX_MS = 30 * 3_600_000L
+    /** Model outlooks move with every run, so a saved one lasts 12 hours. */
+    const val OUTLOOK_SAVED_MAX_MS = 12 * 3_600_000L
+
+    fun bomIssueFresh(issuedMs: Long?, nowMs: Long): Boolean = issuedMs == null || nowMs - issuedMs <= BOM_ISSUE_MAX_MS
+
+    /** Whether a saved copy may still be shown. Forecasts are already limited to their own day. */
+    fun savedStillUsable(key: String, receivedMs: Long, nowMs: Long, bomIssuedMs: Long? = null): Boolean = when {
+        key.startsWith("bom_") -> nowMs - receivedMs <= BOM_SAVED_MAX_MS && bomIssueFresh(bomIssuedMs, nowMs)
+        key.startsWith("outlook_") -> nowMs - receivedMs <= OUTLOOK_SAVED_MAX_MS
+        else -> true
+    }
+
     fun needsRefresh(lastRefreshMs: Long, nowMs: Long, refreshing: Boolean): Boolean =
         !refreshing && nowMs - lastRefreshMs > STALE_AFTER_MS
 }

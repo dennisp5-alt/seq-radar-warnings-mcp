@@ -28,8 +28,10 @@ function median(values){
  const mid=Math.floor(v.length/2);
  return v.length%2?v[mid]:(v[mid-1]+v[mid])/2;
 }
-// Daily max/min, rain total and peak gust from the ensemble's middle member value at each hour.
-// 3-hourly ensembles arrive as equal hourly shares of each 3-hour total, so the daily sum is right.
+// Each member's own daily max, min, rain total and peak gust first, then the median across members.
+// The median of members' daily totals is a total some member actually forecast; summing hourly
+// medians is not. 3-hourly ensembles arrive as equal hourly shares of each 3-hour total, so each
+// member's daily sum is right.
 async function ensembleDaily(place,count,model){
  const url=new URL('https://ensemble-api.open-meteo.com/v1/ensemble');
  const params={latitude:String(place.latitude),longitude:String(place.longitude),timezone:'Australia/Brisbane',
@@ -38,16 +40,24 @@ async function ensembleDaily(place,count,model){
  const {data}=await resilientJson(url.toString(),{timeoutMs:11000,retries:0,cacheTtl:1800,maxBytes:2500000});
  const h=data?.hourly;
  if(!Array.isArray(h?.time)||!h.time.length)throw new Error('Missing ensemble timestamps');
- const mid=field=>{const keys=Object.keys(h).filter(k=>new RegExp('^'+field+'_member\\d+$').test(k));
-  if(keys.length<5)return null;return h.time.map((_,i)=>median(keys.map(k=>numeric(h[k][i]))));};
- const temp=mid('temperature_2m'),rain=mid('precipitation'),gust=mid('wind_gusts_10m');
- if(!temp&&!rain)throw new Error('Too few ensemble members');
  const days={};
  h.time.forEach((t,i)=>{const d=t.slice(0,10);(days[d]??=[]).push(i);});
  const time=Object.keys(days).sort();
- const agg=(arr,fn)=>time.map(d=>{const v=arr?days[d].map(i=>arr[i]).filter(x=>x!==null):[];return v.length?fn(v):null;});
- return {time,temperature_2m_max:agg(temp,v=>Math.max(...v)),temperature_2m_min:agg(temp,v=>Math.min(...v)),
-  precipitation_sum:agg(rain,v=>v.reduce((a,b)=>a+b,0)),wind_gusts_10m_max:agg(gust,v=>Math.max(...v))};
+ // A day only counts for a member when every hour of it is there, so a short last day is not summed low.
+ const memberDaily=(field,fn)=>{
+  const keys=Object.keys(h).filter(k=>new RegExp('^'+field+'_member\\d+$').test(k));
+  if(keys.length<5)return null;
+  return time.map(d=>median(keys.map(k=>{
+   const v=days[d].map(i=>numeric(h[k][i]));
+   return v.length>=24&&v.every(x=>x!==null)?fn(v):NaN;
+  })));
+ };
+ const out={time,temperature_2m_max:memberDaily('temperature_2m',v=>Math.max(...v)),
+  temperature_2m_min:memberDaily('temperature_2m',v=>Math.min(...v)),
+  precipitation_sum:memberDaily('precipitation',v=>v.reduce((a,b)=>a+b,0)),
+  wind_gusts_10m_max:memberDaily('wind_gusts_10m',v=>Math.max(...v))};
+ if(!out.temperature_2m_max&&!out.precipitation_sum)throw new Error('Too few ensemble members');
+ return out;
 }
 
 export async function dailyOutlook({area='toowoomba',days=7}={}){

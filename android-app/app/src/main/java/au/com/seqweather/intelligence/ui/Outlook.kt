@@ -1,6 +1,7 @@
 package au.com.seqweather.intelligence.ui
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -100,10 +101,11 @@ fun OutlookCard(feed: FeedData, bomFeed: FeedData) {
     val bom = parseBom(bomFeed).filter { !it.date.isBefore(today) }
     val dates = (bom.map { it.date } + models.map { it.date }).distinct().sorted().take(7)
     val lines = dates.mapNotNull { d -> mergeOutlookDay(bom.firstOrNull { it.date == d }, models.firstOrNull { it.date == d }, today) }
+    val health = healthFor(bomFeed, feed, bom.size, models.size)
     WeatherCard {
         if (lines.isEmpty()) {
             Text("The 7-day outlook is unavailable.", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = TextMain)
-            Text("We won't guess from missing data. Check the BOM forecast.", fontSize = 12.sp, color = TextMuted)
+            Text("Neither BOM nor the models answered with current data. We won't guess; check the BOM forecast.", fontSize = 12.sp, color = TextMuted)
         } else {
             Row(Modifier.fillMaxWidth()) {
                 Text("DAY", Modifier.weight(1.1f), fontSize = 10.sp, color = Cyan, letterSpacing = 1.sp)
@@ -122,15 +124,28 @@ fun OutlookCard(feed: FeedData, bomFeed: FeedData) {
                 line.words?.let { Text(it, fontSize = 11.sp, color = TextMuted, lineHeight = 15.sp) }
             }
             val modelCount = feed.payload?.optJSONArray("models_with_data")?.length() ?: 0
-            val fallbacks = feed.payload?.optJSONArray("ensemble_fallback_models")?.length() ?: 0
-            if (bom.isEmpty()) Notice("BOM forecast unavailable; these are model figures only.", warning = true)
-            if (fallbacks > 0) Notice("$fallbacks model(s) answered only through their ensemble median, a labelled fallback.", warning = true)
-            else if (modelCount in 1..2) Notice("Only $modelCount of 3 models answered for gusts and missing values.", warning = true)
-            if (feed.isCached) Notice("Saved outlook from " + au.com.seqweather.intelligence.data.WeatherRepository.timeAest(feed.receivedMs) +
-                ". Newer forecasts may differ.", warning = true)
+            if (models.isNotEmpty() && modelCount in 1..2) Notice("Only $modelCount of 3 models answered for gusts and missing values.", warning = true)
         }
         Text("Words, rain chance, rain range and temperatures are BOM's official forecast where given. ~ marks the middle of the ECMWF, GFS and ICON models where BOM gives none; model rain shows the range and how many of the 3 give 1 mm or more. Gusts are modelled.",
             fontSize = 10.sp, color = TextMuted, lineHeight = 15.sp)
-        FeedIndicator(feed)
+        SourcePills(health)
     }
 }
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun SourcePills(health: SourceHealth) {
+    health.summary?.let { Notice(it, warning = true) }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        StatusPill(health.bom, if (health.bomOk) Teal else Red)
+        StatusPill(health.models, if (health.modelsOk) Teal else Amber)
+    }
+}
+
+@Composable
+fun healthFor(bomFeed: FeedData, modelFeed: FeedData, bomDays: Int, modelDays: Int): SourceHealth = sourceHealth(
+    bomDays, bomIssued(bomFeed),
+    if (bomFeed.isCached) au.com.seqweather.intelligence.data.WeatherRepository.timeAest(bomFeed.receivedMs) else null,
+    modelFeed.payload?.optString("status"), modelDays,
+    modelFeed.payload?.optJSONArray("ensemble_fallback_models")?.length() ?: 0,
+    if (modelFeed.isCached) au.com.seqweather.intelligence.data.WeatherRepository.timeAest(modelFeed.receivedMs) else null)

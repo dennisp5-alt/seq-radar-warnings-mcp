@@ -1,6 +1,6 @@
 # SEQ Weather Intelligence — Native Android
 
-**v0.1.7 (development build)** · Kotlin + Jetpack Compose · Android 16 target / API 36 · min Android 8 / API 26
+**v0.1.8 (development build)** · Kotlin + Jetpack Compose · Android 16 target / API 36 · min Android 8 / API 26
 
 A premium dark, read-only southeast Queensland weather console with five native tabs and a saved manual location picker. Version 0.1.4 adds numeric chart scales, distinct ensemble-median fallbacks, gaps for missing hourly values, clearer retrieval times and previous-day forecast cache protection:
 
@@ -75,3 +75,8 @@ The v0.1.4 code is kept on branch `fallback/v0.1.4`, and its APK stays on the v0
 
 - A failed outlook or BOM forecast no longer replaces the last good copy; the saved one stays, labelled with its time.
 - The outlook says when a model answered only through its ensemble-median fallback.
+
+## v0.1.8
+
+- **Saved copies expire.** A saved BOM forecast lasts 24 hours from fetching, a saved model outlook 12 hours. A BOM forecast issued more than 30 hours ago is refused even when freshly fetched, as it means BOM's feed has stalled.
+- **Separate source status.** At a glance and Next 7 days each show a BOM pill (with BOM's issue time) and a models pill, and say plainly when one is working and the other is not.

@@ -150,15 +150,22 @@ class WeatherRepository(private val context: Context) {
         }
     }
 
+    private fun issuedMs(payload: JSONObject): Long? = runCatching {
+        java.time.OffsetDateTime.parse(payload.optString("issued_local")).toInstant().toEpochMilli()
+    }.getOrNull()
+
     private fun readCache(key: String, forecastDay: String? = null): FeedData {
         val raw = prefs.getString("${key}_json", null) ?: return FeedData()
         return try {
             val payload = JSONObject(raw)
             val day = forecastDay ?: if (key.startsWith("forecast_")) ForecastRules.forecastDay().toString() else null
             if (day != null && payload.optString("target_day_aest") != day) return FeedData()
+            val received = prefs.getLong("${key}_time", 0L)
+            // Expired copies are never offered, even if they were good when saved.
+            if (!ForecastRules.savedStillUsable(key, received, System.currentTimeMillis(), issuedMs(payload))) return FeedData()
             FeedData(
                 payload = payload,
-                receivedMs = prefs.getLong("${key}_time", 0L),
+                receivedMs = received,
                 isCached = true
             )
         } catch (_: Exception) { FeedData() }

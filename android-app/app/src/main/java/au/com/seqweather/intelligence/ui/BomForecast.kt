@@ -1,6 +1,7 @@
 package au.com.seqweather.intelligence.ui
 
 import au.com.seqweather.intelligence.data.FeedData
+import au.com.seqweather.intelligence.data.ForecastRules
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
@@ -67,8 +68,15 @@ fun combineGlance(bom: BomDay?, models: PlainSummary?): Glance? {
         official = true, limited = false)
 }
 
-fun parseBom(feed: FeedData): List<BomDay> {
-    val days = feed.payload?.optJSONArray("days") ?: return emptyList()
+fun bomIssuedMs(feed: FeedData): Long? = runCatching {
+    OffsetDateTime.parse(feed.payload?.optString("issued_local")).toInstant().toEpochMilli()
+}.getOrNull()
+
+/** BOM days, or none if BOM's own feed has stalled, so an old forecast is never shown as current. */
+fun parseBom(feed: FeedData, nowMs: Long = System.currentTimeMillis()): List<BomDay> {
+    if (feed.payload?.optString("status") != "ok") return emptyList()
+    if (!ForecastRules.bomIssueFresh(bomIssuedMs(feed), nowMs)) return emptyList()
+    val days = feed.payload.optJSONArray("days") ?: return emptyList()
     fun org.json.JSONObject.intOrNull(key: String) = optDouble(key, Double.NaN).takeIf { it.isFinite() }?.toInt()
     fun org.json.JSONObject.doubleOrNull(key: String) = optDouble(key, Double.NaN).takeIf { it.isFinite() }
     fun org.json.JSONObject.textOrNull(key: String) = optString(key, "").takeIf { it.isNotBlank() && it != "null" }
@@ -79,6 +87,33 @@ fun parseBom(feed: FeedData): List<BomDay> {
             d.doubleOrNull("rain_max_mm"), d.intOrNull("min_c"), d.intOrNull("max_c"),
             d.optBoolean("storm_mentioned", false), d.textOrNull("district_text"))
     }
+}
+
+// One status line per source, so BOM working while the models fail is never shown as all unavailable.
+data class SourceHealth(val bom: String, val bomOk: Boolean, val models: String, val modelsOk: Boolean, val summary: String?)
+
+fun sourceHealth(bomDays: Int, bomIssued: String?, bomSavedAt: String?, modelStatus: String?,
+                 modelDays: Int, fallbacks: Int, modelSavedAt: String?): SourceHealth {
+    val bomOk = bomDays > 0
+    val bom = when {
+        !bomOk -> "BOM forecast unavailable"
+        bomSavedAt != null -> "BOM issued ${bomIssued ?: "time unknown"} · saved $bomSavedAt"
+        else -> "BOM issued ${bomIssued ?: "time unknown"}"
+    }
+    val modelsOk = modelDays > 0
+    val models = when {
+        !modelsOk -> "Model guidance unavailable"
+        modelSavedAt != null -> "Models saved $modelSavedAt"
+        fallbacks > 0 -> "Models partial · $fallbacks ensemble fallback" + if (fallbacks > 1) "s" else ""
+        modelStatus == "partial" -> "Models partial"
+        else -> "Models available"
+    }
+    val summary = when {
+        bomOk && !modelsOk -> "BOM forecast available; model guidance unavailable, so gusts and gap-filling figures are missing."
+        !bomOk && modelsOk -> "BOM forecast unavailable; showing model guidance only."
+        else -> null
+    }
+    return SourceHealth(bom, bomOk, models, modelsOk, summary)
 }
 
 /** "3:10 pm Sun" from BOM's issue time, or null. */

@@ -166,3 +166,7 @@ An **optional later upgrade**, if you want permanent, multi-device, continuously
 
 - **Outlook fallbacks:** if the combined Open-Meteo request fails, each model is tried on its own, and any still missing uses daily figures from its ensemble median, labelled `ensemble_median_fallback`.
 - **Rainfall intervals checked:** the ECMWF and GFS ensembles run in 3-hour steps. Open-Meteo returns each 3-hour total as equal hourly shares (tested against `temporal_resolution=native`: 5.1 vs 4.9 mm and 37.6 vs 38.9 mm over three days), so summing the hours gives the right total and does not overstate it. Timing is only to the nearest 3 hours, which the storm diagnostics now say on those fallbacks.
+
+## v0.8.2
+
+- **Ensemble daily figures per member:** each member's own daily rain total, max, min and peak gust are found first, then the median across members. Summing hourly medians could give 0 mm on a day when most members forecast rain at different hours. A member's day only counts when all 24 hours are present.

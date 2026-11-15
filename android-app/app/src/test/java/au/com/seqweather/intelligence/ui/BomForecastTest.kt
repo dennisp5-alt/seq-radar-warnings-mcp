@@ -55,4 +55,19 @@ class BomForecastTest {
         val s = summarisePlainForecast(List(3) { PlainModel(false, listOf(wet, wet.copy(hour = 16), wet.copy(hour = 17))) }, 14)!!
         assertEquals("Rain likely", s.headline)
     }
+    @Test fun bomAndModelHealthAreSeparate() {
+        val modelsDown = sourceHealth(7, "3:10 pm Sun", null, "unavailable", 0, 0, null)
+        assertTrue(modelsDown.bomOk)
+        assertFalse(modelsDown.modelsOk)
+        assertEquals("BOM issued 3:10 pm Sun", modelsDown.bom)
+        assertEquals("Model guidance unavailable", modelsDown.models)
+        assertTrue(modelsDown.summary!!.startsWith("BOM forecast available; model guidance unavailable"))
+        val bomDown = sourceHealth(0, null, null, "ok", 7, 0, null)
+        assertEquals("BOM forecast unavailable", bomDown.bom)
+        assertTrue(bomDown.summary!!.startsWith("BOM forecast unavailable"))
+        val fallback = sourceHealth(7, "3:10 pm Sun", "4:00 PM", "partial", 7, 3, null)
+        assertEquals("BOM issued 3:10 pm Sun · saved 4:00 PM", fallback.bom)
+        assertEquals("Models partial · 3 ensemble fallbacks", fallback.models)
+        assertNull(fallback.summary)
+    }
 }

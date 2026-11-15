@@ -100,7 +100,7 @@ object SevereText {
     }
 
     fun warningKind(title: String, summary: String = ""): String {
-        val t = "$title $summary".lowercase()
+        val t = "$title $summary".lowercase().replace(Regex("\\s+"), " ")
         return when {
             "severe thunderstorm" in t -> "Severe thunderstorm"
             "thunderstorm" in t -> "Thunderstorm"

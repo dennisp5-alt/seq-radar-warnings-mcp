@@ -131,3 +131,18 @@ An **optional later upgrade**, if you want permanent, multi-device, continuously
 4. On the same tab, select Check source health. Confirm actual source status and timestamps, not just the Worker health page.
 5. Refresh ChatGPT's custom **SEQ Radar & Warnings** MCP tool list and confirm the two new tools are available.
 6. If any upstream request fails, do not treat the missing weather as no storm risk. Continue relying on BOM forecasts, radar and warnings.
+
+## v0.6 — evidence-based forecast and source reliability
+
+**Deployed capabilities:**
+- Bounded retries now cover radar, warning feeds, BOM station observations, real-time Open-Meteo forecasts, and archived single model runs.
+- Source health now includes an Open-Meteo API-reachability check, separately from model completeness and real observation freshness.
+- Manual verification CSV now includes actual forecast rain, measured BOM rain, rainfall error, rainfall accumulation window, forecast bias and model sample counts.
+- The dashboard includes a multi-day model-skill and sampled provider-reliability panel.
+- New read-only MCP tools: get_long_term_model_skill and get_long_term_source_reliability.
+
+**Prepared but not activated:** The optional free Cloudflare D1 daily history requires a real database UUID and a Cron Trigger. Nothing is automatically stored server-side until that one-time setup is completed. See [D1_SETUP.md](D1_SETUP.md) for exact dashboard steps. New history API endpoints report not_configured until D1 is bound.
+
+**Important limitations:** Improved functionality does not prove improved forecast accuracy. A stable ranking needs at least seven days with valid common observation samples. Daily sampled source status is not a continuous uptime measure; an accessible model API does not prove individual model completeness. Follow BOM's official warnings for severe weather decisions.
+
+**Free usage:** No paid subscription or API key required for v0.6; Open-Meteo public endpoint use remains subject to non-commercial terms and rate limits.

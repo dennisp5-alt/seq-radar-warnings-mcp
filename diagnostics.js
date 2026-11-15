@@ -83,7 +83,8 @@ function summarise(place,model,data,targetDay,sourceKind,meta={}){
    status:'ok',source_kind:sourceKind,source_model:isFallback?ENSEMBLE_MODELS[model]:model,
    ensemble_member_count:isFallback?meta.member_count:null,
    source_note:isFallback?
-      'This is the median of ensemble members, not the missing deterministic model run. Not a severe-storm probability.':
+      'This is the median of ensemble members, not the missing deterministic model run. Not a severe-storm probability.'+
+      (model==='dwd_icon_global'?'':' This ensemble runs in 3-hour steps: each hourly rain value is an equal share of a 3-hour total, so totals add up correctly but timing is only to the nearest 3 hours.'):
       'Deterministic grid forecast, not observed weather or a storm warning.',
    grid:{latitude:data.latitude,longitude:data.longitude},max_cape_jkg:max('cape_jkg'),
    max_shear_850_to_500hpa_kmh:max('shear_850_to_500hpa_kmh'),

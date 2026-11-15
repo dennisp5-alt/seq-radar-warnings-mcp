@@ -130,6 +130,10 @@ class WeatherRepository(private val context: Context) {
                         )
                     }
                 }
+                if ((cacheKey.startsWith("outlook_") || cacheKey.startsWith("bom_")) &&
+                    ForecastRules.keepSavedFeed(parsed.optString("status"), previous.payload?.optString("status"))) {
+                    return@withContext previous.copy(isCached = true, error = "Live source unavailable; showing the last good copy")
+                }
                 val now = System.currentTimeMillis()
                 prefs.edit().putString("${cacheKey}_json", body)
                     .putLong("${cacheKey}_time", now).apply()

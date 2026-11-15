@@ -25,6 +25,10 @@ object ForecastRules {
     fun keepSaved(liveStatus: String?, savedDay: String?, savedStatus: String?, day: LocalDate): Boolean =
         liveStatus == "unavailable" && matchesDay(savedDay, day) && savedStatus in setOf("ok", "partial")
 
+    /** A failed outlook or BOM forecast keeps the last good one, shown as saved, rather than replacing it. */
+    fun keepSavedFeed(liveStatus: String?, savedStatus: String?): Boolean =
+        liveStatus == "unavailable" && savedStatus in setOf("ok", "partial")
+
     fun needsRefresh(lastRefreshMs: Long, nowMs: Long, refreshing: Boolean): Boolean =
         !refreshing && nowMs - lastRefreshMs > STALE_AFTER_MS
 }

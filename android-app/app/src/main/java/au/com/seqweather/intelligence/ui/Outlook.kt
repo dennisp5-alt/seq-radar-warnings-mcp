@@ -122,7 +122,9 @@ fun OutlookCard(feed: FeedData, bomFeed: FeedData) {
                 line.words?.let { Text(it, fontSize = 11.sp, color = TextMuted, lineHeight = 15.sp) }
             }
             val modelCount = feed.payload?.optJSONArray("models_with_data")?.length() ?: 0
+            val fallbacks = feed.payload?.optJSONArray("ensemble_fallback_models")?.length() ?: 0
             if (bom.isEmpty()) Notice("BOM forecast unavailable; these are model figures only.", warning = true)
+            if (fallbacks > 0) Notice("$fallbacks model(s) answered only through their ensemble median, a labelled fallback.", warning = true)
             else if (modelCount in 1..2) Notice("Only $modelCount of 3 models answered for gusts and missing values.", warning = true)
             if (feed.isCached) Notice("Saved outlook from " + au.com.seqweather.intelligence.data.WeatherRepository.timeAest(feed.receivedMs) +
                 ". Newer forecasts may differ.", warning = true)

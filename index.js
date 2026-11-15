@@ -17,7 +17,7 @@ import { warningRelevance } from './localwarnings.js';
 import { dailyOutlook } from './outlook.js';
 import { bomForecast } from './bomforecast.js';
 
-const VERSION='0.8.0';
+const VERSION='0.8.1';
 const MAP_BASE='https://seq-radar-warnings-mcp.dennisp5.workers.dev';
 const AREAS=['toowoomba','brisbane','sunshine','kingaroy','seq'];
 const STATIONS=['toowoomba','wellcamp','oakey','warwick','brisbane','sunshine','kingaroy','dalby','gatton'];

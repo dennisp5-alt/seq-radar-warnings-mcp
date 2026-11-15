@@ -1,6 +1,6 @@
 # SEQ Weather Intelligence — Native Android
 
-**v0.1.6 (development build)** · Kotlin + Jetpack Compose · Android 16 target / API 36 · min Android 8 / API 26
+**v0.1.7 (development build)** · Kotlin + Jetpack Compose · Android 16 target / API 36 · min Android 8 / API 26
 
 A premium dark, read-only southeast Queensland weather console with five native tabs and a saved manual location picker. Version 0.1.4 adds numeric chart scales, distinct ensemble-median fallbacks, gaps for missing hourly values, clearer retrieval times and previous-day forecast cache protection:
 
@@ -70,3 +70,8 @@ The v0.1.4 code is kept on branch `fallback/v0.1.4`, and its APK stays on the v0
 - **At a glance leads with BOM's official forecast:** BOM's wording, chance of rain, rain range and max/min, with the models adding timing and gusts. If BOM is unavailable, the card says it is a model-only estimate.
 - **Next 7 days** uses BOM's figures and wording for each day where given; model figures fill gaps, marked with ~.
 - A soaking afternoon in all models now reads "Rain likely" rather than "Showers are possible".
+
+## v0.1.7
+
+- A failed outlook or BOM forecast no longer replaces the last good copy; the saved one stays, labelled with its time.
+- The outlook says when a model answered only through its ensemble-median fallback.

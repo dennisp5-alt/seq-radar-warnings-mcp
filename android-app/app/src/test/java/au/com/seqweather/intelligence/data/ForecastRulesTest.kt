@@ -28,6 +28,13 @@ class ForecastRulesTest {
         assertFalse(ForecastRules.keepSaved("unavailable", "2026-11-15", "unavailable", today))
         assertFalse(ForecastRules.keepSaved("ok", "2026-11-15", "ok", today))
     }
+    @Test fun aFailedOutlookKeepsTheLastGoodCopy() {
+        assertTrue(ForecastRules.keepSavedFeed("unavailable", "ok"))
+        assertTrue(ForecastRules.keepSavedFeed("unavailable", "partial"))
+        assertFalse(ForecastRules.keepSavedFeed("unavailable", null))
+        assertFalse(ForecastRules.keepSavedFeed("unavailable", "unavailable"))
+        assertFalse(ForecastRules.keepSavedFeed("partial", "ok"))
+    }
     @Test fun reopeningRefreshesOnlyStaleData() {
         assertTrue(ForecastRules.needsRefresh(0, 11 * 60_000L, false))
         assertFalse(ForecastRules.needsRefresh(0, 5 * 60_000L, false))

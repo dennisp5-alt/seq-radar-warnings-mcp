@@ -246,7 +246,7 @@ export function runAge(initUtcSeconds,nowMs,staleHours=18){
  return {run_init_utc:new Date(s*1000).toISOString(),age_hours:round(age,1),stale:age>staleHours||age<-1};
 }
 // Qualitative confidence from the evidence actually available. Returns label and reasons.
-export function confidence({models,deterministic,fallbacks,spread,hoursAhead,missingCore,stale,runUnknown=false,official}){
+export function confidence({models,deterministic,fallbacks,spread,hoursAhead,missingCore,stale,runUnknown=false,official,verified=false}){
  const reasons=[];
  let score=0;
  if(models>=3){score+=2;reasons.push(models+' models available');}
@@ -265,7 +265,9 @@ export function confidence({models,deterministic,fallbacks,spread,hoursAhead,mis
  if(stale){score-=1;reasons.push('a model run is older than expected');}
  if(runUnknown){score-=1;reasons.push('model run time could not be confirmed');}
  if(official)reasons.push('official BOM warning information present: it takes precedence');
- const label=models===0?INSUFFICIENT:score>=4?'High':score>=2?'Moderate':'Low';
+ let label=models===0?INSUFFICIENT:score>=4?'High':score>=2?'Moderate':'Low';
+ // Until local verification supports it, the experimental method never reports High confidence.
+ if(label==='High'&&!verified){label='Moderate';reasons.push('capped at Moderate until the method is verified locally');}
  return {label,reasons,note:'Confidence describes how consistent and complete the evidence is, not the chance of storms.'};
 }
 

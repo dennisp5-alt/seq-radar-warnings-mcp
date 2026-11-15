@@ -158,8 +158,11 @@ test('stale runs and confidence',()=>{
  assert.equal(runAge(null,now).stale,null);
  assert.equal(confidence({models:0,deterministic:0,fallbacks:0,spread:null,hoursAhead:null,missingCore:[],stale:false}).label,INSUFFICIENT);
  assert.equal(confidence({models:1,deterministic:1,fallbacks:0,spread:null,hoursAhead:20,missingCore:[],stale:false}).label,'Low');
- const good=confidence({models:3,deterministic:3,fallbacks:0,spread:0,hoursAhead:6,missingCore:[],stale:false});
+ const good=confidence({models:3,deterministic:3,fallbacks:0,spread:0,hoursAhead:6,missingCore:[],stale:false,verified:true});
  assert.equal(good.label,'High');
+ const unverified=confidence({models:3,deterministic:3,fallbacks:0,spread:0,hoursAhead:6,missingCore:[],stale:false});
+ assert.equal(unverified.label,'Moderate','never High before local verification');
+ assert.ok(unverified.reasons.some(r=>/verified locally/.test(r)));
  const split=confidence({models:3,deterministic:3,fallbacks:0,spread:3,hoursAhead:6,missingCore:[],stale:true});
  assert.notEqual(split.label,'High');
  assert.ok(split.reasons.some(r=>/disagree/.test(r)));

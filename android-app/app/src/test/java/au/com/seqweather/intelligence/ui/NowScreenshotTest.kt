@@ -107,5 +107,8 @@ class NowScreenshotTest {
         render(fontScale = 1.3f) { NowScreen(state(), {}, {}, {}, {}) }
         save("now-mon-0758-360dp-font130")
         compose.onNodeWithText("Monday 16 November").assertExists()
+        // Long labels must not be cut short at large font sizes.
+        compose.onNodeWithText("Rain since 9 am yesterday", ignoreCase = true).assertIsDisplayed()
+        compose.onNodeWithText("Upper Condamine River", substring = true).assertIsDisplayed()
     }
 }

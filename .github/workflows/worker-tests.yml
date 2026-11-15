@@ -1,7 +1,7 @@
 name: Worker — severe weather tests
 on:
   push:
-    branches: ['feature/**', 'main']
+    branches: ['feature/**', 'fix/**', 'main']
     paths: ['*.js', 'test/**', 'tools/severe-live.mjs', 'package.json', '.github/workflows/worker-tests.yml']
   pull_request:
 permissions:

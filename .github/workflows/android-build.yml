@@ -6,7 +6,7 @@ on:
       - 'android-app/**'
       - '.github/workflows/android-build.yml'
 permissions:
-  contents: read
+  contents: write
 jobs:
   debug-apk:
     runs-on: ubuntu-latest
@@ -31,11 +31,22 @@ jobs:
           "$SDKMGR" --install 'platforms;android-36' 'build-tools;36.0.0'
       - name: Compile Android debug APK
         run: gradle :app:assembleDebug --no-daemon --stacktrace
-      - name: Archive APK
+      - name: Publish test APK to GitHub Releases (no Actions artifact quota)
         if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: seq-weather-intelligence-v0.1-debug-apk
-          path: android-app/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 3
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          APK="android-app/app/build/outputs/apk/debug/app-debug.apk"
+          TAG="seq-weather-android-v0.1.0"
+          ASSET="SEQ-Weather-Intelligence-v0.1.0-debug.apk"
+          test -s "$APK"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK#$ASSET" --clobber
+          else
+            gh release create "$TAG" "$APK#$ASSET" \
+              --title "SEQ Weather Intelligence Android v0.1.0 — Test APK" \
+              --notes "Android 16 native testing build. Fixed Toowoomba area. Permissions: INTERNET, ACCESS_NETWORK_STATE only. This debug APK is not a Play Store release and is not an official weather-warning service."
+          fi
+          echo "Published GitHub release: $TAG"

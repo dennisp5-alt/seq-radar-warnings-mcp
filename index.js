@@ -39,7 +39,8 @@ async function deepHealth(){
    age_minutes:v.newest_frame_age_minutes??v.observation_age_minutes??null,
    source_errors:v.errors||[],source_attempts:v.source_attempts??null,source_latency_ms:v.source_latency_ms??null,entries:v.total_items??null};
  });
- return {service:'SEQ Weather Intelligence',version:VERSION,checked_utc:new Date().toISOString(),checks,
+ return {service:'SEQ Weather Intelligence',version:VERSION,checked_utc:new Date().toISOString(),
+  history_storage:workerEnv?.WEATHER_DB?'configured':'not_configured',checks,
   note:'These checks do not verify every forecast model. Unknown/unavailable is never an official all-clear.'};
 }
 function createServer(){
@@ -113,6 +114,7 @@ export default {
   const url=new URL(request.url),path=url.pathname;
   if(isGet(request)&&(path==='/'||path==='/health'))return json({
     service:'SEQ Radar and Warnings MCP',status:'online',version:VERSION,mcp_path:'/mcp',
+    history_storage:env?.WEATHER_DB?'configured':'not_configured',
     radar_map:'/map',dashboard:'/dashboard',data_endpoints:['/api/radar','/api/warnings','/api/observations','/api/storm','/api/verification-summary','/api/system-health','/api/skill-history','/api/reliability-history'],
     disclaimer:'Online server health does not guarantee upstream weather feeds.'
   });

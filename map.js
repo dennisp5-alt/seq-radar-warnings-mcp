@@ -1,7 +1,7 @@
 // Mobile-friendly regional radar map for the existing Cloudflare Worker.
 // No personal data, cookies or credentials are required.
 export function radarMapHtml() {
-return /* html */ \`<!DOCTYPE html>
+return /* html */ `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -151,5 +151,5 @@ setInterval(()=>{if(!document.hidden){loadRadar();loadWarnings();}},300000);
 })();
 </script>
 </body>
-</html>\`;
+</html>`;
 }

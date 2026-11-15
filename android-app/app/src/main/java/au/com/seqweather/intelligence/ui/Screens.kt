@@ -337,11 +337,13 @@ fun AlertsScreen(data: WeatherUiState, openExternal: (String) -> Unit) {
 }
 
 @Composable
-fun InsightsScreen(data: WeatherUiState, openExternal: (String) -> Unit) {
+fun InsightsScreen(data: WeatherUiState, openExternal: (String) -> Unit, openAppSettings: () -> Unit = {}) {
     val skill = data.skill.payload
     val summaries = skill?.optJSONArray("model_summaries")
     val health = data.health.payload?.optJSONObject("checks")
     LazyColumn(contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        item { SectionHeading("Background & widgets", "SETTINGS", data.place.label) }
+        item { BackgroundCard(openAppSettings) }
         item { SectionHeading("Forecast intelligence", "EVIDENCE & RELIABILITY", data.place.label) }
         item { FeedIndicator(data.skill) }
         item { FeedAlert(data.skill, "Verification history") }

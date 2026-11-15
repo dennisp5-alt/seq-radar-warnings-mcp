@@ -74,6 +74,9 @@ class WeatherRepository(private val context: Context) {
     // Request parameters come from an allowlisted enum, not unchecked text or GPS.
     fun selectedPlace(): WeatherPlace = WeatherPlace.fromId(prefs.getString("selected_place", null))
     fun savePlace(place: WeatherPlace) { prefs.edit().putString("selected_place", place.id).apply() }
+    /** When the app or a background run last fetched, shared so widgets show one time. */
+    fun markRefreshed() { prefs.edit().putLong("last_refresh", System.currentTimeMillis()).apply() }
+    fun lastRefreshedMs(): Long = prefs.getLong("last_refresh", 0L)
     suspend fun observations(place: WeatherPlace) = load("observations_${place.id}", "/api/observations?station=${place.stationId}")
     suspend fun forecast(place: WeatherPlace): FeedData {
         val day = ForecastRules.forecastDay()

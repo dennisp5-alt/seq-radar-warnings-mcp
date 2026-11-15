@@ -1,1 +1,5 @@
-<resources><string name="app_name">SEQ Weather Intelligence</string></resources>
+<resources>
+    <string name="app_name">SEQ Weather Intelligence</string>
+    <string name="widget_small_description">Temperature, rain since 9 am and matched warnings</string>
+    <string name="widget_medium_description">Adds BOM\'s forecast, chance of rain and max and min</string>
+</resources>

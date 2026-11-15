@@ -11,6 +11,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import au.com.seqweather.intelligence.background.WarningAlerts
+import au.com.seqweather.intelligence.background.Widgets
 
 class WeatherViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = WeatherRepository(application)
@@ -65,7 +67,14 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
                         networkAvailable = repository.connected(),
                         place = place
                     )
-                    if (generation == currentGeneration && state.place == place) state = next
+                    if (generation == currentGeneration && state.place == place) {
+                        state = next
+                        // Widgets show what the app shows, and warnings seen here are not alerted later.
+                        val app = getApplication<Application>()
+                        repository.markRefreshed()
+                        Widgets.updateAll(app)
+                        WarningAlerts.check(app, next.warnings, place, notify = false)
+                    }
                 }
             } catch (cancel: CancellationException) {
                 throw cancel

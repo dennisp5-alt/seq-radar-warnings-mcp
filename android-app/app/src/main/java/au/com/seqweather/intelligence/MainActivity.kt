@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import au.com.seqweather.intelligence.data.WeatherViewModel
+import au.com.seqweather.intelligence.background.BackgroundSettings
 import au.com.seqweather.intelligence.ui.*
 
 enum class Screen(val title: String, val icon: ImageVector) {
@@ -42,6 +43,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        BackgroundSettings.apply(this)
         setContent {
             WeatherTheme {
                 var screen by rememberSaveable { mutableStateOf(Screen.NOW) }
@@ -84,12 +86,17 @@ class MainActivity : ComponentActivity() {
                             Screen.RADAR -> key(data.place.id) { RadarScreen(data.place, openExternal = ::openExternal) }
                             Screen.MODELS -> ModelsScreen(data, openExternal = ::openExternal)
                             Screen.ALERTS -> AlertsScreen(data, openExternal = ::openExternal)
-                            Screen.INSIGHTS -> InsightsScreen(data, openExternal = ::openExternal)
+                            Screen.INSIGHTS -> InsightsScreen(data, openExternal = ::openExternal, openAppSettings = ::openAppSettings)
                         }
                     }
                 }
             }
         }
+    }
+
+    /** App info, where Samsung keeps the battery setting that lets background updates run. */
+    private fun openAppSettings() {
+        startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
     }
 
     private fun openExternal(url: String) {

@@ -1,6 +1,6 @@
 # SEQ Weather Intelligence — Native Android
 
-**v0.1.8 (development build)** · Kotlin + Jetpack Compose · Android 16 target / API 36 · min Android 8 / API 26
+**v0.1.9 (development build)** · Kotlin + Jetpack Compose · Android 16 target / API 36 · min Android 8 / API 26
 
 A premium dark, read-only southeast Queensland weather console with five native tabs and a saved manual location picker. Version 0.1.4 adds numeric chart scales, distinct ensemble-median fallbacks, gaps for missing hourly values, clearer retrieval times and previous-day forecast cache protection:
 
@@ -80,3 +80,12 @@ The v0.1.4 code is kept on branch `fallback/v0.1.4`, and its APK stays on the v0
 
 - **Saved copies expire.** A saved BOM forecast lasts 24 hours from fetching, a saved model outlook 12 hours. A BOM forecast issued more than 30 hours ago is refused even when freshly fetched, as it means BOM's feed has stalled.
 - **Separate source status.** At a glance and Next 7 days each show a BOM pill (with BOM's issue time) and a models pill, and say plainly when one is working and the other is not.
+
+## v0.1.9 — widgets and background updates
+
+- **Background updates** every 30 minutes (default) or every hour, or off, chosen under **Insights → Background & widgets**. They use WorkManager, so Android may run them a few minutes late, and later overnight. A **Wi-Fi only** switch skips mobile data. Each run fetches observations, BOM's forecast and warnings into the app's own cache.
+- **Two home-screen widgets.** *Small*: temperature, rain since 9 am, matched warnings and observation time. *Forecast*: adds BOM's wording, chance of rain and max/min. Both read the same cache as the app, mark observations over 90 minutes old as old, and never show an all-clear.
+- **Opt-in warning alerts.** When on, a notification appears if a new BOM warning matches the chosen area at a background check. The first check only records current warnings. It is not a replacement for official alerts.
+- **Battery settings button.** On Samsung phones, set the app's battery use to Unrestricted, or background updates may stop.
+
+The v0.1.8 code is kept on branch `fallback/v0.1.8`, and its APK stays on its release.

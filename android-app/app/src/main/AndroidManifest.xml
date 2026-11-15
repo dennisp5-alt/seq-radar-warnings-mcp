@@ -3,7 +3,9 @@
     <!-- Necessary for live API calls, HTTPS radar tiles and map content. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- No location, notifications, storage, camera, microphone or background service permissions. -->
+    <!-- Only for the opt-in alert when a new BOM warning matches the chosen area. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- No location, storage, camera or microphone permissions. Background updates use WorkManager. -->
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -21,5 +23,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <receiver android:name=".background.SmallWeatherWidget" android:exported="false"
+            android:label="SEQ Weather · small">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_small_info" />
+        </receiver>
+        <receiver android:name=".background.MediumWeatherWidget" android:exported="false"
+            android:label="SEQ Weather · forecast">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_medium_info" />
+        </receiver>
     </application>
 </manifest>

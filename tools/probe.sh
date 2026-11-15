@@ -1,27 +1,20 @@
 #!/bin/bash
 mkdir -p capdump; cd capdump
-A='SEQWeatherIntelligence probe (+https://github.com/dennisp5-alt)'
-for u in https://publiccontent-qld-alerts.s3.ap-southeast-2.amazonaws.com/content/Feeds/StormFloodCycloneWarnings/StormWarnings_capau.xml https://publiccontent-gis-psba-qld-gov-au.s3.ap-southeast-2.amazonaws.com/content/Feeds/StormFloodCycloneWarnings/StormWarnings_capau.xml https://publiccontent-gis-psba-qld-gov-au.s3.amazonaws.com/content/Feeds/BushfireCurrentIncidents/bushfireAlert_capau.xml; do
- curl -s -m 40 -A "$A" "$u" -o f.xml; echo "## $(basename $(dirname $u))/$(basename $u) host=$(echo $u|cut -d/ -f3|cut -c1-40) bytes=$(wc -c <f.xml) alerts=$(grep -o '<alert' f.xml|wc -l) info=$(grep -o '<info' f.xml|wc -l) polygons=$(grep -o '<polygon' f.xml|wc -l) cancel=$(grep -o '<msgType>Cancel' f.xml|wc -l) update=$(grep -o '<msgType>Update' f.xml|wc -l) refs=$(grep -o '<references' f.xml|wc -l)"
- cp f.xml "$(basename $(dirname $u))-$(echo $u|cut -d/ -f3|cut -c1-12).xml"
-done
-curl -s -m 40 -A "$A" https://severeweather.wmo.int/v2/cap-alerts/au-bom-en/rss.xml -o bom-rss.xml; echo "## WMO BOM rss bytes=$(wc -c < bom-rss.xml) items=$(grep -o '<item' bom-rss.xml|wc -l)"
+for f in StormWarnings_capau.xml-publicconte.xml; do :; done
+for f in *.xml; do echo "## $f bytes=$(wc -c <$f) alerts=$(grep -oE '<([a-z]+:)?alert[ >]' $f|wc -l) polygons=$(grep -oE '<([a-z]+:)?polygon>' $f|wc -l) circles=$(grep -oE '<([a-z]+:)?circle>' $f|wc -l) cancel=$(grep -oE 'msgType>Cancel' $f|wc -l) geocode=$(grep -oE '<([a-z]+:)?geocode>' $f|wc -l) root=$(head -c 300 $f | tr '\n' ' ' | cut -c1-200)"; done
 python3 - <<'PY'
-import re,urllib.request,os
+import re,urllib.request
 x=open('bom-rss.xml').read()
 items=re.findall(r'<item>(.*?)</item>',x,re.S)
-n=0
+k=0
 for it in items:
-    t=re.search(r'<title>(.*?)</title>',it,re.S);l=re.search(r'<link>(.*?)</link>',it,re.S)
-    title=(t.group(1) if t else '').strip();link=(l.group(1) if l else '').strip()
-    if n<40:print('## item',title[:110],'|',link[:120])
-    if re.search(r'(?i)queensland|qld|thunderstorm|severe weather',title) and n<12:
-        try:
-            req=urllib.request.Request(link,headers={'User-Agent':'SEQWeatherIntelligence probe'});c=urllib.request.urlopen(req,timeout=30).read().decode('utf-8','replace')
-            fn='bom-cap-%02d.xml'%n;open(fn,'w').write(c)
-            g=lambda tag:re.findall(r'<(?:\w+:)?'+tag+r'>(.*?)</(?:\w+:)?'+tag+'>',c,re.S)
-            print('##   CAP',fn,'msgType',g('msgType')[:1],'status',g('status')[:1],'event',g('event')[:1],'expires',g('expires')[:1],'refs',[r[:80] for r in g('references')][:1],'polygons',len(g('polygon')),'areaDesc',[a[:50] for a in g('areaDesc')][:3])
-        except Exception as e:print('##   fetch fail',e)
-    n+=1
+    title=re.search(r'<title>(.*?)</title>',it,re.S).group(1).strip();link=re.search(r'<link>(.*?)</link>',it,re.S).group(1).strip()
+    if not re.search(r'Darling Downs|Granite Belt|Greater Brisbane|Queensland|Southeast Coast|Condamine|Warrill|Logan|Wide Bay|Capricornia',title):continue
+    if k>=30:break
+    try:
+        c=urllib.request.urlopen(urllib.request.Request(link,headers={'User-Agent':'SEQWeatherIntelligence probe'}),timeout=30).read().decode('utf-8','replace')
+    except Exception as e:print('## fail',e);continue
+    fn='qld-%02d.xml'%k;open(fn,'w').write(c);k+=1
+    g=lambda tag:re.findall(r'<(?:\w+:)?'+tag+r'>(.*?)</(?:\w+:)?'+tag+'>',c,re.S)
+    print('##',fn,'|',title[:90],'| type',g('msgType')[:1],'sent',g('sent')[:1],'exp',g('expires')[:1],'poly',len(g('polygon')),'geocode',len(g('geocode')),'refs',len(g('references')))
 PY
-ls -la | head -30

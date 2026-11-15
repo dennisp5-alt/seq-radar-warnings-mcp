@@ -84,6 +84,31 @@ function collectEntries(root) {
   return found.slice(0,120);
 }
 
+function warningValidity(node, info, title) {
+  const issuedStatus=ownText(node,'status');
+  const msgType=ownText(node,'msgType');
+  if (/test|exercise|system/i.test(issuedStatus)) return 'test_or_exercise_not_live';
+  if (/cancel/i.test(msgType) || /\b(final|cancelled|canceled)\b/i.test(title)) return 'final_or_cancellation_notice';
+  const expiry=Date.parse(ownText(info,'expires'));
+  if(Number.isFinite(expiry))return expiry<=Date.now()?'past_stated_expiry':'before_stated_expiry_not_independently_verified';
+  return 'current_status_not_verified';
+}
+function officialWarningLink(...candidates) {
+  for(const c of candidates) {
+    const candidate=s(c);
+    if(!/^https?:\/\//i.test(candidate))continue;
+    try{
+      const parsed=new URL(candidate);
+      const host=parsed.hostname.toLowerCase();
+      if(host==='bom.gov.au'||host.endsWith('.bom.gov.au')||host==='qld.gov.au'||host.endsWith('.qld.gov.au')){
+        parsed.protocol='https:';
+        return parsed.toString();
+      }
+    }catch{}
+  }
+  return null;
+}
+
 export function parseWarnings(xml, source) {
   const root = parser.parse(xml);
   const nodes=collectEntries(root);
@@ -98,9 +123,17 @@ export function parseWarnings(xml, source) {
     const id=ownText(node,'identifier','guid','id') || (title + '|' + issued + '|' + summary.slice(0,20));
     if (seen.has(id)) continue;
     seen.add(id);
-    const link=ownText(node,'web','link') || ownText(info,'web');
-    const originalLink=/^https:\/\//i.test(link) ? link : source===QLD_CAP?QLD_WARNINGS:BOM_WARNINGS;
-    items.push({title:title.slice(0,200), summary:summary.slice(0,800), areas, issued, expires:ownText(info,'expires'), severity:ownText(info,'severity'), urgency:ownText(info,'urgency'), status:ownText(node,'status'), url:originalLink, source});
+    const directLink=officialWarningLink(ownText(node,'web'),ownText(info,'web'),ownText(node,'link'),ownText(node,'guid'));
+    const originalLink=directLink || (source===QLD_CAP?QLD_WARNINGS:BOM_WARNINGS);
+    const parsedIssued=Date.parse(issued);
+    items.push({
+      title:title.slice(0,200),summary:summary.slice(0,800),areas,issued,
+      issued_utc:Number.isFinite(parsedIssued)?new Date(parsedIssued).toISOString():null,
+      expires:ownText(info,'expires'),severity:ownText(info,'severity'),urgency:ownText(info,'urgency'),
+      status:ownText(node,'status'),message_type:ownText(node,'msgType'),
+      validity:warningValidity(node,info,title),direct_warning_link:!!directLink,
+      url:originalLink,source
+    });
   }
   return items.slice(0,60);
 }
@@ -118,5 +151,5 @@ export async function queenslandWarnings() {
     } catch(e) { errors.push({source:url, error:String(e.message||e).slice(0,250)}); }
   }
   if (!sources_retrieved.length) return {status:'unavailable_not_all_clear', checked_utc,warnings:[],errors,official_pages:[QLD_WARNINGS,BOM_WARNINGS],note:'WARNING STATUS UNKNOWN. Open official BOM/Queensland warning pages.'};
-  return {status:errors.length?'partial_feed_failure':'feed_retrieved', checked_utc,sources_retrieved, total_items:warnings.length,warnings:warnings.slice(0,120),errors,official_pages:[QLD_WARNINGS,BOM_WARNINGS], note:'Items may be expired, superseded, or outside your area. Zero entries is NOT an all-clear. Check official maps, warning areas, and expiry before acting.'};
+  return {status:errors.length?'partial_feed_failure':'feed_retrieved', checked_utc,sources_retrieved, total_items:warnings.length,warnings:warnings.sort((a,b)=>(Date.parse(b.issued)||0)-(Date.parse(a.issued)||0)).slice(0,120),errors,official_pages:[QLD_WARNINGS,BOM_WARNINGS], note:'Items may be expired, superseded, or outside your area. Zero entries is NOT an all-clear. Check official maps, warning areas, and expiry before acting.'};
 }

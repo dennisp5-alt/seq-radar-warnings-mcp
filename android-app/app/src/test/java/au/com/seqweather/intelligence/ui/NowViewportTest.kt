@@ -79,48 +79,49 @@ class NowViewportTest {
             if (r.hasVisualOverflow) r.layoutInput.text.text else null
         }
 
-    /** Scrolls through every item; returns clipped texts found anywhere. Saves frames when asked. */
-    private fun scrollThrough(prefix: String?): Set<String> {
+    /** Texts currently laid out and inside the window. */
+    private fun visibleTexts(): List<String> = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text), useUnmergedTree = true)
+        .fetchSemanticsNodes().filter { n -> n.boundsInWindow.let { it.height > 0 && it.bottom > 0 && it.top < compose.activity.window.decorView.height } }
+        .flatMap { n -> n.config[SemanticsProperties.Text].map { it.text } }
+
+    /**
+     * Scrolls item by item with instant index scrolling (animated scrolls never finish under the manual
+     * test clock). Returns clipped texts and every text seen on screen. Saves frames when asked.
+     */
+    private fun scrollThrough(prefix: String?): Pair<Set<String>, Set<String>> {
         val list = compose.onNode(hasScrollToIndexAction())
         val count = list.fetchSemanticsNode().config[SemanticsProperties.CollectionInfo].rowCount
         val clipped = mutableSetOf<String>()
+        val seen = mutableSetOf<String>()
         for (i in 0 until count) {
             list.performScrollToIndex(i)
             compose.mainClock.advanceTimeBy(300)
             clipped += clippedTexts()
+            seen += visibleTexts()
             if (prefix != null) save("$prefix-%02d".format(i))
         }
-        return clipped
+        return clipped to seen
     }
 
-    private fun reachAll() {
-        val list = compose.onNode(hasScrollToIndexAction())
-        for (t in listOf("Monday 16 November", "NEXT 12 HOURS", "HOURLY · NEXT 48 HOURS", "Tuesday 17 November", "Next 7 days")) {
-            list.performScrollToNode(hasText(t, substring = true))
-            compose.mainClock.advanceTimeBy(300)
-            compose.onNodeWithText(t, substring = true).assertIsDisplayed()
-        }
+    private fun check(label: String, prefix: String?) {
+        val (clipped, seen) = scrollThrough(prefix)
+        val blob = seen.joinToString("\n")
+        val missing = listOf("Monday 16 November", "NEXT 12 HOURS", "HOURLY · NEXT 48 HOURS", "Tuesday 17 November", "Next 7 days")
+            .filter { !blob.contains(it) }
+        assertTrue("Sections not reachable by scrolling at $label: $missing", missing.isEmpty())
+        assertTrue("Clipped text at $label: $clipped", clipped.isEmpty())
     }
 
     @Test @Config(qualifiers = "w360dp-h800dp-xhdpi") fun phone360x800Font130() {
-        render(1.3f); reachAll()
-        val clipped = scrollThrough("viewport-360x800-font130")
-        assertTrue("Clipped text at 360×800, 130 %: $clipped", clipped.isEmpty())
+        render(1.3f); check("360×800, 130 %", "viewport-360x800-font130")
     }
     @Test @Config(qualifiers = "w360dp-h800dp-xhdpi") fun phone360x800Font100() {
-        render(1f); reachAll()
-        val clipped = scrollThrough(null)
-        assertTrue("Clipped text at 360×800, 100 %: $clipped", clipped.isEmpty())
+        render(1f); check("360×800, 100 %", null)
     }
     @Test @Config(qualifiers = "w412dp-h892dp-xhdpi") fun phone412x892Font130() {
-        render(1.3f); reachAll()
-        val clipped = scrollThrough(null)
-        save("viewport-412x892-font130-first")
-        assertTrue("Clipped text at 412×892, 130 %: $clipped", clipped.isEmpty())
+        render(1.3f); save("viewport-412x892-font130-first"); check("412×892, 130 %", null)
     }
     @Test @Config(qualifiers = "w412dp-h892dp-xhdpi") fun phone412x892Font100() {
-        render(1f); reachAll()
-        val clipped = scrollThrough(null)
-        assertTrue("Clipped text at 412×892, 100 %: $clipped", clipped.isEmpty())
+        render(1f); check("412×892, 100 %", null)
     }
 }

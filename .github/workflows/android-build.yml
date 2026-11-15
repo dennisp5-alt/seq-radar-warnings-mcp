@@ -36,6 +36,8 @@ jobs:
           SDKMGR=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)
           test -n "$SDKMGR"
           "$SDKMGR" --install 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Test plain-language forecast
+        run: gradle :app:testDebugUnitTest --no-daemon --stacktrace
       - name: Compile Android debug APK
         run: gradle :app:assembleDebug --no-daemon --stacktrace
       - name: Publish test APK to GitHub Releases (no Actions artifact quota)
@@ -46,8 +48,8 @@ jobs:
         run: |
           set -euo pipefail
           APK="android-app/app/build/outputs/apk/debug/app-debug.apk"
-          TAG="seq-weather-android-v0.1.2"
-          ASSET="SEQ-Weather-Intelligence-v0.1.2-debug.apk"
+          TAG="seq-weather-android-v0.1.3"
+          ASSET="SEQ-Weather-Intelligence-v0.1.3-debug.apk"
           test -s "$APK"
           cp "$APK" "$ASSET"
           if gh release view "$TAG" >/dev/null 2>&1; then
@@ -66,7 +68,7 @@ jobs:
             gh release edit "$TAG" --prerelease
           else
             gh release create "$TAG" "$ASSET" --prerelease \
-              --title "SEQ Weather Intelligence Android v0.1.2 — Test APK" \
-              --notes "Android 16 native test build. Scaled forecast charts, dashed ensemble fallbacks, source-age indicators, stale-day protection and safer APK publishing. Permissions: INTERNET, ACCESS_NETWORK_STATE only. Not an official weather-warning service. Debug-signed testing release."
+              --title "SEQ Weather Intelligence Android v0.1.3 — Test APK" \
+              --notes "Android 16 native test build. Plain-English rain, temperature, wind and thunderstorm uncertainty outlook. Permissions: INTERNET, ACCESS_NETWORK_STATE only. Not an official weather-warning service. Debug-signed testing release."
           fi
           echo "Published GitHub release: $TAG"

@@ -1,10 +1,10 @@
 # SEQ Weather Intelligence — Native Android
 
-**v0.1.2 (development build)** · Kotlin + Jetpack Compose · Android 16 target / API 36 · min Android 8 / API 26
+**v0.1.3 (development build)** · Kotlin + Jetpack Compose · Android 16 target / API 36 · min Android 8 / API 26
 
-A premium dark, read-only Toowoomba weather console with five native tabs. Version 0.1.2 adds numeric chart scales, distinct ensemble-median fallbacks, gaps for missing hourly values, clearer retrieval times and previous-day forecast cache protection:
+A premium dark, read-only Toowoomba weather console with five native tabs. Version 0.1.3 adds numeric chart scales, distinct ensemble-median fallbacks, gaps for missing hourly values, clearer retrieval times and previous-day forecast cache protection:
 
-- **Now** — live Toowoomba BOM measurements, timestamp/age, three-model snapshot, warnings shortcut.
+- **Now** — live Toowoomba BOM measurements, a clear forecast of showers, temperatures, gusts and storm uncertainty, model snapshot and warnings shortcut.
 - **Radar** — interactive animated map from the project's existing HTTPS Cloudflare Worker / Leaflet map; official BOM fallback.
 - **Models** — native, touch-friendly charts for ECMWF/GFS/ICON forecast rainfall, CAPE and environment wind gusts; detailed comparative values.
 - **Alerts** — official BOM and Queensland warning entries with timestamps and direct links to official notices; no unverified "all clear".
@@ -27,7 +27,7 @@ Future weather notifications are **not implemented**. Adding alerts requires run
 
 ### GitHub Actions (recommended)
 
-At the repository root, open **Actions → Android — SEQ Weather Intelligence** and select **Run workflow**. The workflow builds a debug APK with JDK 17, Gradle 8.13, AGP 8.13.2 and Android API 36. Download `SEQ-Weather-Intelligence-v0.1.2-debug.apk` from the repository's GitHub Release tagged `seq-weather-android-v0.1.2` after a successful build. This route avoids the exhausted Actions artifact-storage quota. A fresh build can use a different debug signing key; a new debug build may require uninstalling the old one first.
+At the repository root, open **Actions → Android — SEQ Weather Intelligence** and select **Run workflow**. The workflow builds a debug APK with JDK 17, Gradle 8.13, AGP 8.13.2 and Android API 36. Download `SEQ-Weather-Intelligence-v0.1.3-debug.apk` from the repository's GitHub Release tagged `seq-weather-android-v0.1.3` after a successful build. This route avoids the exhausted Actions artifact-storage quota. A fresh build can use a different debug signing key; a new debug build may require uninstalling the old one first.
 
 ### Android Studio
 

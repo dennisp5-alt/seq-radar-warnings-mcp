@@ -126,6 +126,8 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
             }
         }
         item { FeedAlert(data.observations, "BOM observations") }
+        item { SectionHeading("Today's forecast", "EASY-READ OUTLOOK", "Toowoomba") }
+        item { SimpleForecastCard(data.forecast, openWarnings) }
         item {
             WeatherCard(Modifier.fillMaxWidth().clickable { openRadar() }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

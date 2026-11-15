@@ -3,7 +3,10 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'android-app/**'
+      - 'android-app/app/**'
+      - 'android-app/*.gradle.kts'
+      - 'android-app/gradle.properties'
+      - 'android-app/gradle/wrapper/**'
       - '.github/workflows/android-build.yml'
 permissions:
   contents: write
@@ -42,10 +45,12 @@ jobs:
           TAG="seq-weather-android-v0.1.0"
           ASSET="SEQ-Weather-Intelligence-v0.1.0-debug.apk"
           test -s "$APK"
+          cp "$APK" "$ASSET"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$APK#$ASSET" --clobber
+            gh release upload "$TAG" "$ASSET" --clobber
+            gh release edit "$TAG" --prerelease
           else
-            gh release create "$TAG" "$APK#$ASSET" \
+            gh release create "$TAG" "$ASSET" --prerelease \
               --title "SEQ Weather Intelligence Android v0.1.0 — Test APK" \
               --notes "Android 16 native testing build. Fixed Toowoomba area. Permissions: INTERNET, ACCESS_NETWORK_STATE only. This debug APK is not a Play Store release and is not an official weather-warning service."
           fi

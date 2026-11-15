@@ -11,8 +11,10 @@ android {
         applicationId = "au.com.seqweather.intelligence"
         minSdk = 26
         targetSdk = 36
-        versionCode = 15
-        versionName = "0.2.4"
+        versionCode = 16
+        versionName = "0.2.5"
+        // The service the app reads. Production unless a staging build overrides it.
+        buildConfigField("String", "API_BASE", "\"https://seq-radar-warnings-mcp.dennisp5.workers.dev\"")
     }
     // One fixed key for test builds, so each new APK installs over the last. See signing/README.md.
     signingConfigs {
@@ -33,13 +35,21 @@ android {
             isDebuggable = true
             signingConfig = signingConfigs.getByName("test")
         }
+        // Test-only build pointed at a temporary local staging Worker (CI emulator). Separate app id.
+        create("staging") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".staging"
+            versionNameSuffix = "-staging"
+            matchingFallbacks += listOf("debug")
+            buildConfigField("String", "API_BASE", "\"" + (project.findProperty("stagingApi") ?: "http://10.0.2.2:8787") + "\"")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
     packaging { resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" } }
     testOptions {
         unitTests {

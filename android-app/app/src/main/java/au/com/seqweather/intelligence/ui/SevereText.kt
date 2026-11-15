@@ -82,6 +82,8 @@ object SevereText {
                            val issuedUtc: String = "", val relevance: String? = null, val active: Boolean? = null)
 
     enum class BannerKind { LOCAL, REGIONAL, FEED_DOWN }
+    val LOCAL_RELEVANCE = setOf("inside_official_polygon", "council_area_includes_place", "town_named")
+    val POSSIBLE_RELEVANCE = setOf("district_includes_place", "possible_regional")
     data class Banner(val kind: BannerKind, val headline: String, val detail: String)
 
     /**
@@ -91,16 +93,21 @@ object SevereText {
     fun banner(items: List<WarningItem>, feedOk: Boolean, place: String): Banner? {
         if (!feedOk) return Banner(BannerKind.FEED_DOWN, "Warnings could not be checked", "Open BOM warnings directly. This is not an all-clear.")
         val live = items.filter { (it.active ?: activeLocal(listOf(it)).isNotEmpty()) && it.relevance != null }
-        val local = live.filter { it.relevance == "inside_official_polygon" || it.relevance == "town_named" }.sortedByDescending { it.issuedUtc }
-        val regional = live.filter { it.relevance == "possible_regional" }.sortedByDescending { it.issuedUtc }
+        val local = live.filter { it.relevance in LOCAL_RELEVANCE }.sortedByDescending { it.issuedUtc }
+        val regional = live.filter { it.relevance in POSSIBLE_RELEVANCE }.sortedByDescending { it.issuedUtc }
         fun issued(w: WarningItem) = if (w.issuedUtc.isBlank() || w.issuedUtc == "null") "issue time not given" else "issued " + aestTime(w.issuedUtc)
         return when {
             local.isNotEmpty() -> Banner(BannerKind.LOCAL, "BOM warning includes $place: " + GlanceText.cleanTitle(local[0].title) +
                 if (local.size > 1) " (+${local.size - 1} more)" else "",
-                (if (local[0].relevance == "inside_official_polygon") "Inside the official warning area" else "$place named in the warning") + " · " + issued(local[0]))
+                when (local[0].relevance) {
+                    "inside_official_polygon" -> "Inside the official warning area"
+                    "council_area_includes_place" -> "Official warning area includes the $place council area"
+                    else -> "$place named in the warning"
+                } + " · " + issued(local[0]))
             regional.isNotEmpty() -> Banner(BannerKind.REGIONAL, "Possible regional warning: " + GlanceText.cleanTitle(regional[0].title) +
                 if (regional.size > 1) " (+${regional.size - 1} more)" else "",
-                "Exact area not verified for $place · " + issued(regional[0]))
+                (if (regional[0].relevance == "district_includes_place") "Covers parts of a district that includes $place; may not reach $place"
+                else "Exact area not verified for $place") + " · " + issued(regional[0]))
             else -> null
         }
     }

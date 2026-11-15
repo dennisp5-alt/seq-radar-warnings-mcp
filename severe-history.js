@@ -2,7 +2,7 @@
 // Assessments are stored BEFORE their valid period; outcomes are added after it ends, from
 // traceable sources (BOM warnings logged as they appeared, BOM station gusts and rain).
 import { severeAssessment, SAMPLING, warningType } from './severe.js';
-import { warningRelevance } from './localwarnings.js';
+import { warningRelevance, LOCAL_RELEVANCE, POSSIBLE_RELEVANCE } from './localwarnings.js';
 import { stationObservations } from './observations.js';
 import { HAZARDS, contingency, scores, calibration, timingErrorHours, maxHourlyRain, aestDate, round } from './severe-core.js';
 
@@ -74,7 +74,7 @@ export async function logWarnings(env,nowMs=Date.now()){
    if(r.feed_ok===false)failed=1;
    for(const w of (r.warnings||[])){
     const type=warningType(w);
-    if(!w.active||!['inside_official_polygon','town_named','possible_regional'].includes(w.relevance)||!['severe_thunderstorm','thunderstorm','severe_weather'].includes(type))continue;
+    if(!w.active||![...LOCAL_RELEVANCE,...POSSIBLE_RELEVANCE].includes(w.relevance)||!['severe_thunderstorm','thunderstorm','severe_weather'].includes(type))continue;
     const kind={severe_thunderstorm:'bom_severe_thunderstorm_warning',thunderstorm:'bom_thunderstorm_warning',severe_weather:'bom_severe_weather_warning'}[type];
     // The issue time is never invented: without one, the day comes from when it was seen and observed_utc stays empty.
     const day=w.issued_utc?aestDate(Date.parse(w.issued_utc)):aestDate(nowMs);

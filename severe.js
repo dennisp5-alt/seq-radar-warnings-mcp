@@ -2,7 +2,7 @@
 // Regional, multi-model, valid-time aligned. Official BOM warnings always take precedence.
 import { resilientJson } from './resilience.js';
 import { radarFrames } from './feeds.js';
-import { warningRelevance } from './localwarnings.js';
+import { warningRelevance, LOCAL_RELEVANCE, POSSIBLE_RELEVANCE } from './localwarnings.js';
 import { stationObservations } from './observations.js';
 import { bomForecast } from './bomforecast.js';
 import {
@@ -213,8 +213,8 @@ async function officialWarnings(area){
   const live=(r.warnings||[]).filter(w=>w.active);
   const view=w=>({title:w.title,type:warningType(w),relevance:w.relevance,relevance_basis:w.relevance_basis,
    issued_utc:w.issued_utc||null,expires:w.expires||null,url:w.url,validity:w.validity,source:w.source});
-  const local=live.filter(w=>['inside_official_polygon','town_named'].includes(w.relevance));
-  const regional=live.filter(w=>w.relevance==='possible_regional');
+  const local=live.filter(w=>LOCAL_RELEVANCE.includes(w.relevance));
+  const regional=live.filter(w=>POSSIBLE_RELEVANCE.includes(w.relevance));
   const stormy=w=>['severe_thunderstorm','thunderstorm','severe_weather'].includes(warningType(w));
   return {status:r.status,feed_ok:true,checked_utc:r.checked_utc,
    local_warnings:local.map(view),possible_regional_warnings:regional.map(view),

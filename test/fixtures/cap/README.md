@@ -1,0 +1,3 @@
+Real CAP-AU messages saved on 16 Nov 2026 for regression tests (public warning data):
+- bom-*.xml: Bureau of Meteorology CAP alerts as republished by WMO (severeweather.wmo.int/v2/cap-alerts/au-bom-en). They form the 15 Nov 2026 SEQ severe-thunderstorm chain (Alert → Updates → Cancel) plus a Condamine flood warning. They carry no polygons; areas are AMOC codes (QLD_ME010 = Toowoomba council area, QLD_ME011 = Southern Downs, QLD_PW013 = Darling Downs and Granite Belt district).
+- qld-gov-storm-flood-feed-20261116.xml: the Queensland Government StormFloodCycloneWarnings CAP-AU feed (EDXL wrapper) as served on 16 Nov 2026. It held two expired February 2026 flood alerts with polygons.

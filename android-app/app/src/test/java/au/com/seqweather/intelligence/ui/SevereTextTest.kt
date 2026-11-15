@@ -103,4 +103,13 @@ class SevereTextTest {
         val noTime = SevereText.banner(listOf(w("Severe Weather Warning", "town_named", issued = "")), true, "Toowoomba")!!
         assertTrue(noTime.detail.contains("issue time not given"))
     }
+
+    @Test fun councilAreaCodesAreLocalButDistrictCodesStayUncertain() {
+        val council = SevereText.banner(listOf(w("Severe Thunderstorm Warning for Greater Brisbane and Surrounds", "council_area_includes_place")), true, "Toowoomba")!!
+        assertEquals(SevereText.BannerKind.LOCAL, council.kind)
+        assertTrue(council.detail.startsWith("Official warning area includes the Toowoomba council area"))
+        val district = SevereText.banner(listOf(w("Severe Thunderstorm Warning for Darling Downs and Granite Belt", "district_includes_place")), true, "Toowoomba")!!
+        assertEquals(SevereText.BannerKind.REGIONAL, district.kind)
+        assertTrue(district.detail.contains("may not reach Toowoomba"))
+    }
 }

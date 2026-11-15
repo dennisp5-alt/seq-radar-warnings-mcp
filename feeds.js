@@ -4,7 +4,9 @@ import { USER_AGENT } from './resilience.js';
 import { XMLParser } from 'fast-xml-parser';
 
 export const RAINVIEWER = 'https://api.rainviewer.com/public/weather-maps.json';
-export const QLD_CAP = 'https://publiccontent-qld-alerts.s3.ap-southeast-2.amazonaws.com/content/Feeds/StormFloodCycloneWarnings/StormWarnings_capau.xml';
+// Queensland Government CAP-AU feed. The old publiccontent-qld-alerts host stopped carrying alerts
+// (checked 16 Nov 2026); this is the host the feed is published on now.
+export const QLD_CAP = 'https://publiccontent-gis-psba-qld-gov-au.s3.ap-southeast-2.amazonaws.com/content/Feeds/StormFloodCycloneWarnings/StormWarnings_capau.xml';
 // www.bom.gov.au answers automated requests with 403; reg.bom.gov.au serves the same feed.
 export const BOM_RSS = 'https://reg.bom.gov.au/fwo/IDZ00056.warnings_qld.xml';
 const BOM_WARNINGS = 'https://www.bom.gov.au/weather-and-climate/warnings-and-alerts';
@@ -100,14 +102,18 @@ function collectEntries(root) {
   return found.slice(0,120);
 }
 
-function warningValidity(node, info, title) {
+function warningValidity(node, info, title, nowMs = Date.now()) {
   const issuedStatus=ownText(node,'status');
   const msgType=ownText(node,'msgType');
   if (/test|exercise|system/i.test(issuedStatus)) return 'test_or_exercise_not_live';
-  if (/cancel/i.test(msgType) || /\b(final|cancelled|canceled)\b/i.test(title)) return 'final_or_cancellation_notice';
+  if (/cancel/i.test(msgType) || /\b(final|cancelled|canceled|cancellation)\b/i.test(title)) return 'final_or_cancellation_notice';
   const expiry=Date.parse(ownText(info,'expires'));
-  if(Number.isFinite(expiry))return expiry<=Date.now()?'past_stated_expiry':'before_stated_expiry_not_independently_verified';
+  if(Number.isFinite(expiry))return expiry<=nowMs?'past_stated_expiry':'before_stated_expiry_not_independently_verified';
   return 'current_status_not_verified';
+}
+// CAP <references>: space-separated "sender,identifier,sent" triples; the identifiers are kept.
+function referencedIds(text){
+  return String(text||'').trim().split(/\s+/).map(t=>t.split(',')).filter(p=>p.length>=2).map(p=>p[1]).slice(0,40);
 }
 function officialWarningLink(...candidates) {
   for(const c of candidates) {
@@ -125,35 +131,43 @@ function officialWarningLink(...candidates) {
   return null;
 }
 
-export function parseWarnings(xml, source) {
+// One item per CAP <info> block: a BOM message can carry an active warning and, in a second block,
+// the cancellation for other districts. RSS items have no <info> and give one item each.
+export function parseWarnings(xml, source, nowMs = Date.now()) {
   const root = parser.parse(xml);
   const nodes=collectEntries(root);
   const seen=new Set(), items=[];
   for (const node of nodes) {
     if (!node || typeof node!=='object') continue;
-    const info = arr(node.info)[0] || node;
-    const areas=arr(info.area).map(a=>ownText(a,'areaDesc')).filter(Boolean).slice(0,20);
-    // CAP polygons as supplied ("lat,lon lat,lon …"); validated before use in localwarnings.js.
-    const polygons=arr(info.area).flatMap(a=>arr(a.polygon).map(p=>s(p))).filter(Boolean).slice(0,10).map(p=>p.slice(0,20000));
-    const title=ownText(info,'event','headline') || ownText(node,'title') || 'Weather warning';
-    const summary=ownText(info,'headline','description') || ownText(node,'description','summary') || '';
+    const infos = arr(node.info).length ? arr(node.info) : [node];
     const issued=ownText(node,'sent','pubDate','updated','published');
-    const id=ownText(node,'identifier','guid','id') || (title + '|' + issued + '|' + summary.slice(0,20));
-    if (seen.has(id)) continue;
-    seen.add(id);
-    const directLink=officialWarningLink(ownText(node,'web'),ownText(info,'web'),ownText(node,'link'),ownText(node,'guid'));
-    const originalLink=directLink || (source===QLD_CAP?QLD_WARNINGS:BOM_WARNINGS);
-    const parsedIssued=Date.parse(issued);
-    items.push({
-      title:title.slice(0,200),summary:summary.slice(0,800),areas,issued,
-      issued_utc:Number.isFinite(parsedIssued)?new Date(parsedIssued).toISOString():null,
-      expires:ownText(info,'expires'),severity:ownText(info,'severity'),urgency:ownText(info,'urgency'),
-      status:ownText(node,'status'),message_type:ownText(node,'msgType'),
-      validity:warningValidity(node,info,title),direct_warning_link:!!directLink,polygons,
-      url:originalLink,source
+    const identifier=ownText(node,'identifier');
+    const references=referencedIds(ownText(node,'references'));
+    infos.forEach((info, k) => {
+      const areaNodes=arr(info.area);
+      const areas=areaNodes.map(a=>ownText(a,'areaDesc')).filter(Boolean).slice(0,20);
+      // CAP polygons as supplied ("lat,lon lat,lon …"); validated before use in localwarnings.js.
+      const polygons=areaNodes.flatMap(a=>arr(a.polygon).map(p=>s(p))).filter(Boolean).slice(0,10).map(p=>p.slice(0,20000));
+      const geocodes=areaNodes.flatMap(a=>arr(a.geocode).map(g=>({name:ownText(g,'valueName'),value:ownText(g,'value')}))).filter(g=>g.value).slice(0,40);
+      const title=ownText(info,'headline','event') || ownText(node,'title') || 'Weather warning';
+      const summary=ownText(info,'description') || ownText(node,'description','summary') || '';
+      const id=(identifier || ownText(node,'guid','id') || (title + '|' + issued + '|' + summary.slice(0,20))) + (infos.length>1?'#'+k:'');
+      if (seen.has(id)) return;
+      seen.add(id);
+      const directLink=officialWarningLink(ownText(node,'web'),ownText(info,'web'),ownText(node,'link'),ownText(node,'guid'));
+      const originalLink=directLink || (source===QLD_CAP?QLD_WARNINGS:BOM_WARNINGS);
+      const parsedIssued=Date.parse(issued);
+      items.push({
+        title:title.slice(0,200),summary:summary.slice(0,800),areas,issued,
+        issued_utc:Number.isFinite(parsedIssued)?new Date(parsedIssued).toISOString():null,
+        effective:ownText(info,'effective')||null,expires:ownText(info,'expires'),severity:ownText(info,'severity'),urgency:ownText(info,'urgency'),
+        status:ownText(node,'status'),message_type:ownText(node,'msgType'),identifier:identifier||null,references,
+        validity:warningValidity(node,info,title,nowMs),direct_warning_link:!!directLink,polygons,geocodes,
+        url:originalLink,source
+      });
     });
   }
-  return items.slice(0,60);
+  return items.slice(0,80);
 }
 
 export async function queenslandWarnings() {

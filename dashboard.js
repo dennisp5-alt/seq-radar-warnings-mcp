@@ -67,9 +67,13 @@ button:hover{filter:brightness(1.12)}
 <div class="flex" style="margin:10px 0"><label for="verifyDay" style="margin:0">Observed day (AEST)</label><input id="verifyDay" type="date" style="width:190px"><button class="main" id="verify">Run verification</button><button id="export">Export saved CSV</button></div>
 <div id="verificationResult">Choose yesterday or the day before and press Run verification.</div>
 <div class="note" id="savedCount" style="padding-top:8px"></div></div>
+<div class="panel"><div class="flex" style="justify-content:space-between"><h2 style="margin:0">Multi-day forecast skill</h2><button id="history">Load long-term history</button></div>
+<p class="note">Automatic daily accuracy records become available after a free Cloudflare D1 database is attached. Until then, manual verification and CSV downloads still work. No paid service is required.</p>
+<div id="skillHistory">No stored long-term history loaded.</div>
+<div id="reliabilityHistory" style="margin-top:12px"></div></div>
 <div class="panel"><h2>Upstream feed diagnostics</h2><button id="health">Check source health</button><div id="healthResults" style="margin-top:10px">Radar, warning and station status can be checked independently.</div></div>
 </section>
-<p class="foot">Data: BOM (station observations and official warnings), Queensland Government CAP-AU, Open-Meteo models (ECMWF, NOAA, DWD), and RainViewer. <strong>Not an official weather-warning service.</strong> Always follow <a href="https://www.bom.gov.au/weather-and-climate/warnings-and-alerts" target="_blank" rel="noopener noreferrer">BOM warnings</a>. Source outages, incomplete station readings and missing model fields are shown explicitly. Dashboard refresh is manual; model snapshots are not recorded continuously. Locally saved verification results remain only in this browser. © Data providers under applicable licences.</p>
+<p class="foot">Data: BOM (station observations and official warnings), Queensland Government CAP-AU, Open-Meteo models (ECMWF, NOAA, DWD), and RainViewer. <strong>Not an official weather-warning service.</strong> Always follow <a href="https://www.bom.gov.au/weather-and-climate/warnings-and-alerts" target="_blank" rel="noopener noreferrer">BOM warnings</a>. Source outages, incomplete station readings and missing model fields are shown explicitly. Dashboard weather refresh is manual. Optional automated history requires D1 setup; until then, saved verification results remain in this browser. © Data providers under applicable licences.</p>
 </main>
 <script>
 (function(){
@@ -180,8 +184,8 @@ function store(d){
 }
 function exportCsv(){
  const entries=saved();if(!entries.length){alert('No locally saved verification results. Run a comparison first.');return;}
- const rows=[['saved_utc','station','date_aest','model_run_utc','model','status','matched_hours','temperature_mae_c','gust_mae_kmh','rain_status']];
- for(const r of entries)for(const m of r.comparisons||[])rows.push([r.saved_utc,r.station,r.target_day_aest,r.run,m.model,m.status,m.matched_hours,m.temperature_mae_c,m.gust_mae_kmh,m.rainfall?.status||'']);
+ const rows=[['saved_utc','station','date_aest','model_run_utc','model','status','matched_hours','temperature_mae_c','temperature_bias_c','gust_mae_kmh','gust_bias_kmh','rain_status','forecast_rain_mm','observed_rain_mm','rain_error_mm','rain_window_aest']];
+ for(const r of entries)for(const m of r.comparisons||[])rows.push([r.saved_utc,r.station,r.target_day_aest,r.run,m.model,m.status,m.matched_hours,m.temperature_mae_c,m.temperature_mean_error_c,m.gust_mae_kmh,m.gust_mean_error_kmh,m.rainfall?.status||'',m.rainfall?.forecast_accumulation_mm,m.rainfall?.bom_observed_since9am_mm,m.rainfall?.forecast_minus_observation_mm,m.rainfall?.forecast_window_aest]);
  const csv=rows.map(row=>row.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n');
  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
  const a=document.createElement('a');a.href=url;a.download='seq-weather-verification.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -223,6 +227,28 @@ async function checkHealth(){
  catch(e){$('healthResults').textContent='Health check failed: '+e.message;}
  finally{$('health').disabled=false;}
 }
+async function loadPersistentHistory(){
+ $('history').disabled=true;
+ $('skillHistory').textContent='Checking saved model history…';
+ $('reliabilityHistory').textContent='';
+ try{
+  const [skill,reliability]=await Promise.all([getJson('/api/skill-history?station='+encodeURIComponent($('station').value)+'&days=60',19000),getJson('/api/reliability-history?days=30',19000)]);
+  if(skill.status==='not_configured'){
+   $('skillHistory').innerHTML='<p class="warn">Permanent history is not configured yet. Our existing manual CSV accuracy comparison still works. Add a free D1 database to enable daily automated evidence gathering.</p>';
+  }else if(!Array.isArray(skill.model_summaries)){
+   $('skillHistory').textContent='Model history unavailable: '+(skill.error||skill.status);
+  }else{
+   const rows=skill.model_summaries.map(m=>'<tr><td>'+safe(names[Math.max(0,models.indexOf(m.model))])+'</td><td class="num">'+display(m.days_recorded)+'</td><td class="num">'+display(m.temperature?.mae,'°C',2)+'</td><td class="num">'+display(m.gust?.mae,' km/h',2)+'</td><td class="num">'+display(m.temperature?.hours)+'</td></tr>').join('');
+   $('skillHistory').innerHTML='<div class="pills"><span class="pill">'+safe(skill.ranking_status||'')+'</span><span class="pill">'+display(skill.common_verified_days)+' common days</span></div><div class="table-scroll"><table><thead><tr><th>Model</th><th>Days</th><th>Temp MAE</th><th>Gust MAE</th><th>Hours</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="note">'+safe(skill.note||'Model rankings require verified common-day coverage.')+'</p>';
+  }
+  if(reliability.status==='not_configured')$('reliabilityHistory').textContent='Automatic daily source-health history will begin after D1 is connected.';
+  else if(Array.isArray(reliability.source_metrics)){
+   const rows=reliability.source_metrics.map(m=>'<tr><td>'+safe(m.source)+'</td><td class="num">'+display(m.successful_checks)+' / '+display(m.checks)+'</td><td class="num">'+display(m.sampled_success_rate_percent,'%',1)+'</td></tr>').join('');
+   $('reliabilityHistory').innerHTML='<h3>Daily sampled provider availability</h3><div class="table-scroll"><table><thead><tr><th>Source</th><th>Successes</th><th>Sampled rate</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="note">These are daily samples, not continuous uptime monitoring.</p>';
+  }else $('reliabilityHistory').textContent='Reliability history unavailable: '+(reliability.error||reliability.status);
+ }catch(e){$('skillHistory').textContent='History fetch unavailable: '+e.message;}
+ finally{$('history').disabled=false;}
+}
 document.querySelectorAll('.tabs button').forEach(btn=>btn.addEventListener('click',()=>{
  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b===btn?'true':'false'));
  document.querySelectorAll('section[id^="tab-"]').forEach(s=>s.hidden=s.id!=='tab-'+btn.dataset.tab);
@@ -234,6 +260,7 @@ $('day').addEventListener('change',loadForecast);
 $('station').addEventListener('change',loadObs);
 $('verify').addEventListener('click',checkAccuracy);
 $('health').addEventListener('click',checkHealth);
+$('history').addEventListener('click',loadPersistentHistory);
 $('export').addEventListener('click',exportCsv);
 const today=aestDay();$('day').value=offsetDate(today,1);$('day').min=today;$('day').max=offsetDate(today,2);
 $('verifyDay').value=offsetDate(today,-1);$('verifyDay').min=offsetDate(today,-2);$('verifyDay').max=offsetDate(today,-1);

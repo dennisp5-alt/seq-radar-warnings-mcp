@@ -1,3 +1,4 @@
+import { resilientJson } from './resilience.js';
 // Verify an archived single numerical model run against BOM actual AWS observations.
 // No database needed; the last ~72h of observations are provided in BOM's public feed.
 import { STATIONS,stationObservations } from './observations.js';
@@ -48,12 +49,12 @@ function compareRainSince9am(rows,history,targetDay,runUtc){
   }
   return {status:'not_comparable',reason:'No sufficiently aligned complete model-hour sequence and BOM 9am cumulative measurement.'};
 }
-export async function verifyModelRun({station='toowoomba',model='ecmwf_ifs025',run_utc,target_day_aest}={}){
+export async function verifyModelRun({station='toowoomba',model='ecmwf_ifs025',run_utc,target_day_aest}={},observations_override=null){
  const checked_utc=new Date().toISOString();
  if(!Object.hasOwn(STATIONS,station))return {status:'invalid_station',stations:Object.keys(STATIONS)};
  if(!Object.hasOwn(FORECAST_MODELS,model))return {status:'invalid_model',models:Object.keys(FORECAST_MODELS)};
  const problem=validate(run_utc,target_day_aest);if(problem)return {status:'invalid_request',reason:problem};
- const observations=await stationObservations(station,400);
+ const observations=observations_override||await stationObservations(station,400);
  if(!['ok','stale_observations'].includes(observations.status))return {status:'observations_unavailable',observations,verified:false};
  try{
   const place=STATIONS[station],u=new URL('https://single-runs-api.open-meteo.com/v1/forecast');
@@ -61,12 +62,9 @@ export async function verifyModelRun({station='toowoomba',model='ecmwf_ifs025',r
    models:model,run:run_utc,timezone:'Australia/Brisbane',forecast_days:'4',
    hourly:'temperature_2m,wind_gusts_10m,precipitation'};
   for(const [k,v] of Object.entries(params))u.searchParams.set(k,v);
-  const response=await fetch(u.toString(),{
-   headers:{accept:'application/json'},signal:AbortSignal.timeout(13500),
-   cf:{cacheEverything:true,cacheTtl:1800}
-  });
-  if(!response.ok)throw new Error('Single Runs API HTTP '+response.status);
-  const data=await response.json();if(data.error)throw new Error(String(data.reason||'Archived run unavailable'));
+  const {data,attempts,latency_ms,fetched_utc}=await resilientJson(u.toString(),{
+    timeoutMs:13500,retries:1,cacheTtl:1800,maxBytes:2000000
+  });if(data.error)throw new Error(String(data.reason||'Archived run unavailable'));
   const hourly=data.hourly;if(!Array.isArray(hourly?.time))throw new Error('Archived run has no hourly series');
   const forecastRows=hourly.time.map((time,i)=>({
    time_aest:String(time),model_temperature_c:value(hourly.temperature_2m?.[i]),
@@ -103,6 +101,9 @@ export async function verifyModelRun({station='toowoomba',model='ecmwf_ifs025',r
    status:paired.length?'partial_verified':'no_matching_station_hours',
    checked_utc,station:station,model,model_run_initialization_utc:run_utc+'Z',
    target_day_aest,matched_hours:paired.length,
+   sample_quality:paired.length>=12?'substantial':paired.length>=5?'limited':'insufficient_for_ranking',
+   matched_hour_coverage_percent:round(paired.length/24*100),
+   source_attempts:attempts,source_latency_ms:latency_ms,source_fetched_utc:fetched_utc,
    temp_statistics_c:stats('temp_error_c'),gust_statistics_kmh:stats('gust_error_kmh'),
    rainfall_verification:rainfall,
    comparisons:paired.slice(0,48),

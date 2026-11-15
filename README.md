@@ -4,9 +4,15 @@ Cloudflare-native read-only prototype. **The GitHub repository is source code: i
 
 ## What the server provides
 
+**New regional radar map:** [Open the SEQ map](https://seq-radar-warnings-mcp.dennisp5.workers.dev/map). On mobile, select Toowoomba / Darling Downs, Brisbane / Moreton Bay, Sunshine Coast, Kingaroy / South Burnett or all SEQ. Slide through or play recent RainViewer radar frames, and inspect Queensland warning-feed entries. The map uses OpenStreetMap tiles with a RainViewer radar overlay and source attribution. The browser needs internet access to load Leaflet from unpkg.com.
+
+- `get_radar_map`: returns a link to the regional map for a selected area (new in 0.3.0).
+
 - `get_radar_frames`: RainViewer past radar image timestamps and freshness checks.
 - `get_radar_tile`: a coordinate-centred RainViewer radar image URL. Toowoomba example: latitude `-27.56056`, longitude `151.95386`, zoom `6`.
-- `get_queensland_warnings`: Queensland Government CAP-AU warnings and BOM Queensland warnings RSS, with explicit failure/unknown states.
+- `get_queensland_warnings`: Queensland Government CAP-AU warnings and BOM Queensland warnings RSS, with explicit failure/unknown states and issue/expiry/cancellation indicators. These do not prove a warning is currently active.
+
+**Read-only public routes:** `/map` displays the map, `/api/radar` returns radar frame metadata, `/api/warnings` returns parsed warning entries, `/mcp` serves the Streamable HTTP MCP tools, and `/health` returns Worker health. A healthy Worker does not imply every upstream feed is working.
 
 ## Deploy from this GitHub repository to Cloudflare
 
@@ -24,7 +30,9 @@ Cloudflare-native read-only prototype. **The GitHub repository is source code: i
 - Runtime: Cloudflare Workers with `nodejs_compat`, stateless MCP SDK v2 handler.
 - `npm run dev` runs Wrangler locally if you have Node.js; `npm run deploy` deploys.
 - `npm run check` checks JavaScript syntax, **not** live integrations.
-- The health endpoint is `/` or `/health`; the MCP endpoint is `/mcp`.
+- The health endpoint is `/` or `/health`; the MCP endpoint is `/mcp`. The public interactive map is `/map`.
+- The map displays recent historical radar frames only (no forecast/nowcast). The RainViewer 7-level native zoom limit remains in place, even when the basemap zooms further.
+- Weather warning lists may contain recent cancelled notices or items without explicit expiry/geometry. Always open official BOM/Queensland warnings before issuing a public weather bulletin.
 
 ## Important safety and reliability limitations
 

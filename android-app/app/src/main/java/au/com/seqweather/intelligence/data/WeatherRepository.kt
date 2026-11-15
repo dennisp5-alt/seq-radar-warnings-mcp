@@ -105,6 +105,18 @@ class WeatherRepository(private val context: Context) {
                     out.toString(StandardCharsets.UTF_8.name())
                 }
                 val parsed = JSONObject(body)
+                // A transient upstream outage must not overwrite a valid SAME-DAY forecast.
+                // Older cached forecasts are never re-presented as today's guidance.
+                if (cacheKey == "forecast" && parsed.optString("status") == "unavailable") {
+                    val prevStatus = previous.payload?.optString("status")
+                    val prevDay = previous.payload?.optString("target_day_aest")
+                    if (prevDay == currentDateAest() && prevStatus in listOf("ok", "partial")) {
+                        return@withContext previous.copy(
+                            isCached = true,
+                            error = "Live model feeds unavailable; showing saved forecast from the same day"
+                        )
+                    }
+                }
                 val now = System.currentTimeMillis()
                 prefs.edit().putString("${cacheKey}_json", body)
                     .putLong("${cacheKey}_time", now).apply()

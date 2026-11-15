@@ -112,7 +112,7 @@ export async function queenslandWarnings() {
     try {
       const xml=await get(url,accept);
       const parsed=parseWarnings(xml,url);
-      if (!/<\s*(?:\w+:)?(?:alert|rss|feed|alerts)\b/i.test(xml.slice(0,3000))) throw new Error('Unexpected source document format');
+      if (!/<\s*(?:\w+:)?(?:alert|rss|feed|alerts)\b/i.test(xml.slice(0,3000))) throw new Error('Unexpected source document format; first bytes: ' + xml.slice(0, 170).replace(/\\s+/g, ' '));
       sources_retrieved.push({source:url, entries:parsed.length});
       warnings.push(...parsed);
     } catch(e) { errors.push({source:url, error:String(e.message||e).slice(0,250)}); }

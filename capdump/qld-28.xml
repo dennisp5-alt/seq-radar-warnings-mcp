@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
+    <identifier>AusBoM-IDQ21033-2026-11-13T14:00:43+00:00</identifier>
+    <sender>CAP.Message@bom.gov.au</sender>
+    <sent>2026-11-13T14:00:43+00:00</sent>
+    <status>Actual</status>
+    <msgType>Cancel</msgType>
+    <scope>Public</scope>
+    <code>urn:oasis:names:tc:emergency:cap:1.2:profile:CAP-AU:1.0</code>
+    <references>CAP.Message@bom.gov.au,AusBoM-IDQ21033-2026-11-13T09:55:24+00:00,2026-11-13T09:55:24+00:00 CAP.Message@bom.gov.au,AusBoM-IDQ21033-2026-11-13T10:32:46+00:00,2026-11-13T10:32:46+00:00 CAP.Message@bom.gov.au,AusBoM-IDQ21033-2026-11-13T11:36:53+00:00,2026-11-13T11:36:53+00:00 CAP.Message@bom.gov.au,AusBoM-IDQ21033-2026-11-13T12:55:36+00:00,2026-11-13T12:55:36+00:00</references>
+    <info>
+        <language>en-AU</language>
+        <category>Met</category>
+        <event>Thunderstorm</event>
+        <urgency>Unknown</urgency>
+        <severity>Minor</severity>
+        <certainty>Unknown</certainty>
+        <eventCode>
+            <valueName>https://govshare.gov.au/xmlui/handle/10772/6495</valueName>
+            <value>thunderstorm</value>
+        </eventCode>
+        <effective>2026-11-13T14:00:37+00:00</effective>
+        <expires>2026-11-13T19:00:37+00:00</expires>
+        <senderName>Australian Government Bureau of Meteorology</senderName>
+        <headline>Cancellation of Severe Thunderstorm Warning for Southeast Coast forecast district</headline>
+        <description>
+          
+          
+          This warning is now cancelled.
+           
+          
+          95 MM WAS RECORDED AT WHITEWAY ROAD (SE OF GATTON) IN 1 HOUR TO 8:37 PM.
+          109 MM WAS RECORDED AT MILLBROOK IN 2 HOURS TO 8:31 PM.
+          83 mm was recorded at Narda Lagoon in 2 hours to 8:47 pm.
+          69 mm was recorded at Mt Sylvia in 2 hours to 8:47 pm.
+          59 mm was recorded at Woodlands Road in 1 hour to 8:29 pm.
+          42 mm was recorded at Kerimbilla in 30 minutes to 4:50 pm.
+        </description>
+        <instruction>Emergency services advise people to:
+* Never drive, walk, play or ride through floodwater. It is dangerous.
+* Stay away from storm water drains.
+* Stay away from fallen powerlines.
+* Drive slowly and never drive through floodwaters. If the road is flooded or damaged, go another way.
+* For storm help, call the SES on 132 500 or download the free SES Assistance QLD app.
+
+</instruction>
+        <web>http://www.bom.gov.au/australia/warnings</web>
+        <contact>http://www.bom.gov.au/inside/contacts.shtml</contact>
+        <area>
+            <areaDesc>Queensland: Southeast Coast</areaDesc>
+            <geocode>
+                <valueName>AMOC-AreaCode</valueName>
+                <value>QLD_PW015</value>
+            </geocode>
+        </area>
+    </info>
+</alert>

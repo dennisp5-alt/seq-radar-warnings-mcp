@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
+    <identifier>AusBoM-IDQ21035-2026-11-13T10:38:30+00:00</identifier>
+    <sender>CAP.Message@bom.gov.au</sender>
+    <sent>2026-11-13T10:38:30+00:00</sent>
+    <status>Actual</status>
+    <msgType>Update</msgType>
+    <scope>Public</scope>
+    <code>urn:oasis:names:tc:emergency:cap:1.2:profile:CAP-AU:1.0</code>
+    <references>CAP.Message@bom.gov.au,AusBoM-IDQ21035-2026-11-13T08:12:59+00:00,2026-11-13T08:12:59+00:00 CAP.Message@bom.gov.au,AusBoM-IDQ21035-2026-11-13T09:18:16+00:00,2026-11-13T09:18:16+00:00 CAP.Message@bom.gov.au,AusBoM-IDQ21035-2026-11-13T10:00:46+00:00,2026-11-13T10:00:46+00:00</references>
+    <info>
+        <language>en-AU</language>
+        <category>Met</category>
+        <event>Thunderstorm</event>
+        <urgency>Unknown</urgency>
+        <severity>Unknown</severity>
+        <certainty>Unknown</certainty>
+        <eventCode>
+            <valueName>https://govshare.gov.au/xmlui/handle/10772/6495</valueName>
+            <value>thunderstorm</value>
+        </eventCode>
+        <effective>2026-11-13T10:38:27+00:00</effective>
+        <expires>2026-11-13T13:08:27+00:00</expires>
+        <senderName>Australian Government Bureau of Meteorology</senderName>
+        <headline>Severe Thunderstorm Warning for Greater Brisbane and Surrounds</headline>
+        <description>
+          The Bureau of Meteorology warns that, at 8:30 pm, VERY DANGEROUS THUNDERSTORMS likely to produce heavy, locally intense rainfall that may lead to dangerous and life-threatening flash flooding were detected near Laidley, Grantham and Helidon. These thunderstorms are moving towards the north to northeast. They are forecast to affect Gatton, Hatton Vale and the area north of Gatton by 8:45 pm and Mulgowie by 9:00 pm.
+           
+        </description>
+        <instruction>Emergency services advise people to:
+* If you have children make sure they are with you or an adult you trust.
+* Park your car undercover away from trees.
+* Close doors and windows.
+* Keep asthma medications close by. Storms and wind can trigger asthma attacks.
+* Charge mobile phones and power banks in case the power goes out.
+* Put your pets somewhere safe and make sure they can be identified in case they get lost.
+* Do not drive now unless you have to because conditions are dangerous.
+* Tell friends, family and neighbours in the area.
+* Go inside a strong building now. Stay inside until the storm has passed.
+
+</instruction>
+        <web>http://www.bom.gov.au/australia/warnings</web>
+        <contact>http://www.bom.gov.au/inside/contacts.shtml</contact>
+        <area>
+            <areaDesc>Queensland: Ipswich, Somerset, Toowoomba and Lockyer Valley</areaDesc>
+            <geocode>
+                <valueName>AMOC-AreaCode</valueName>
+                <value>QLD_ME010</value>
+            </geocode>
+            <geocode>
+                <valueName>AMOC-AreaCode</valueName>
+                <value>QLD_ME015</value>
+            </geocode>
+            <geocode>
+                <valueName>AMOC-AreaCode</valueName>
+                <value>QLD_ME016</value>
+            </geocode>
+            <geocode>
+                <valueName>AMOC-AreaCode</valueName>
+                <value>QLD_ME017</value>
+            </geocode>
+        </area>
+    </info>
+</alert>

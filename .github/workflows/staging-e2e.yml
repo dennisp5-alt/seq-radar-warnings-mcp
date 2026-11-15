@@ -24,13 +24,16 @@ jobs:
           node-version: '22'
       - name: Install Worker dependencies
         run: npm install --no-audit --no-fund
+      - name: Prefer IPv4 (runner has no IPv6 route; workerd would wait on IPv6 connects)
+        run: |
+          sudo sysctl -w net.ipv6.conf.all.disable_ipv6=1 net.ipv6.conf.default.disable_ipv6=1
       - name: Start staging Worker
         run: |
           nohup npx wrangler dev --local --port 8787 --ip 0.0.0.0 --persist-to .wrangler-staging > worker.log 2>&1 &
           for i in $(seq 1 90); do curl -sf http://localhost:8787/health >/dev/null && break; sleep 2; done
           curl -s http://localhost:8787/health; echo
       - name: Check staging API payloads
-        run: node tools/e2e/check-api.mjs http://localhost:8787 e2e | tee e2e/api-report.txt
+        run: mkdir -p e2e && node tools/e2e/check-api.mjs http://localhost:8787 e2e | tee e2e/api-report.txt; exit ${PIPESTATUS[0]}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -76,7 +79,7 @@ jobs:
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --target "$GITHUB_SHA" \
             --title "End-to-end staging check v$VERSION (test results, not an app release)" \
             --notes "Emulator screenshots and reports from the local staging Worker run on ${GITHUB_REF_NAME}."
-          for f in e2e/*.png e2e/*.txt e2e/expected.json; do [ -f "$f" ] && gh release upload "$TAG" "$f" --clobber; done
+          for f in e2e/*.png e2e/*.txt e2e/*.json; do [ -f "$f" ] && gh release upload "$TAG" "$f" --clobber; done
       - name: Fail if the screen checks failed
         if: steps.verify.outcome == 'failure'
         run: exit 1

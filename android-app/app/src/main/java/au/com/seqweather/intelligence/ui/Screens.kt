@@ -192,7 +192,7 @@ fun ModelsScreen(data: WeatherUiState, openExternal: (String) -> Unit) {
         item { SectionHeading("Model laboratory", "FORECAST ANALYSIS", "Toowoomba") }
         item { FeedIndicator(data.forecast) }
         item { FeedAlert(data.forecast, "Forecast models") }
-        if (forecast?.optInt("fallback_ensemble_count", 0) ?: 0 > 0) item {
+        if ((forecast?.optInt("fallback_ensemble_count", 0) ?: 0) > 0) item {
             Notice("Some deterministic forecast runs timed out. Ensemble-median fallbacks appear with separate labels. They are not interchangeable with the original model runs.", warning = true)
         }
         if (forecast?.optString("status") == "unavailable") item {

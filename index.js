@@ -15,8 +15,9 @@ import { verificationSummary } from './verification-summary.js';
 import { scheduledDailyArchive,persistentSkillHistory,persistentReliabilityHistory } from './history.js';
 import { warningRelevance } from './localwarnings.js';
 import { dailyOutlook } from './outlook.js';
+import { bomForecast } from './bomforecast.js';
 
-const VERSION='0.7.0';
+const VERSION='0.8.0';
 const MAP_BASE='https://seq-radar-warnings-mcp.dennisp5.workers.dev';
 const AREAS=['toowoomba','brisbane','sunshine','kingaroy','seq'];
 const STATIONS=['toowoomba','wellcamp','oakey','warwick','brisbane','sunshine','kingaroy','dalby','gatton'];
@@ -103,6 +104,10 @@ function createServer(){
   description:'Read optional D1 daily provider availability snapshots with correct sampled-success denominators; not continuous availability. Returns not_configured if database not linked.',
   inputSchema:{days:z.number().int().min(7).max(180).optional()}
  },async(args)=>asText(await persistentReliabilityHistory(workerEnv,args)));
+ mcp.registerTool('get_bom_forecast',{
+  description:'Official BOM town forecast for Toowoomba, Brisbane, Nambour (for Mooloolah Valley), Kingaroy or Warwick: each day\'s précis, chance of rain, rain range, min/max and BOM district wording. Retrieved automatically from BOM\'s public product.',
+  inputSchema:{area:z.enum(FORECAST_AREAS).optional()}
+ },async(args)=>asText(await bomForecast(args)));
  mcp.registerTool('get_daily_outlook',{
   description:'Seven-day daily outlook from ECMWF, GFS and ICON side by side: max/min temperature, rain total and peak gust per model. Model guidance only, not an official forecast or a chance of rain.',
   inputSchema:{area:z.enum(FORECAST_AREAS).optional(),days:z.number().int().min(2).max(7).optional()}
@@ -120,7 +125,7 @@ export default {
   if(isGet(request)&&(path==='/'||path==='/health'))return json({
     service:'SEQ Radar and Warnings MCP',status:'online',version:VERSION,mcp_path:'/mcp',
     history_storage:env?.WEATHER_DB?'configured':'not_configured',
-    radar_map:'/map',dashboard:'/dashboard',data_endpoints:['/api/outlook','/api/radar','/api/warnings','/api/observations','/api/storm','/api/verification-summary','/api/system-health','/api/skill-history','/api/reliability-history'],
+    radar_map:'/map',dashboard:'/dashboard',data_endpoints:['/api/bom-forecast','/api/outlook','/api/radar','/api/warnings','/api/observations','/api/storm','/api/verification-summary','/api/system-health','/api/skill-history','/api/reliability-history'],
     disclaimer:'Online server health does not guarantee upstream weather feeds.'
   });
   if(isGet(request)&&path==='/dashboard')return new Response(dashboardHtml(),{
@@ -140,6 +145,8 @@ export default {
       {status:429,headers:{'content-type':'application/json; charset=utf-8','retry-after':'60','cache-control':'no-store'}});
   }
   if(isGet(request)&&path==='/api/radar')return json(await radarFrames());
+  if(isGet(request)&&path==='/api/bom-forecast')
+    return json(await bomForecast({area:url.searchParams.get('area')||'toowoomba'}));
   if(isGet(request)&&path==='/api/outlook')
     return json(await dailyOutlook({area:url.searchParams.get('area')||'toowoomba',days:url.searchParams.get('days')||7}));
   if(isGet(request)&&path==='/api/warnings'){

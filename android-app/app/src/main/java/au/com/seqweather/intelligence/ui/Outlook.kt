@@ -25,11 +25,12 @@ data class OutlookDay(
     val rain: List<Double>,
     val gust: List<Double>
 )
-data class OutlookLine(val label: String, val temps: String, val rain: String, val gust: String, val wet: Boolean)
+data class OutlookLine(val label: String, val temps: String, val rain: String, val gust: String, val wet: Boolean,
+    val words: String? = null, val official: Boolean = false)
 
-private const val WET_MM = 1.0
+internal const val WET_MM = 1.0
 
-private fun median(values: List<Double>): Double? {
+internal fun median(values: List<Double>): Double? {
     if (values.isEmpty()) return null
     val s = values.sorted()
     return if (s.size % 2 == 1) s[s.size / 2] else (s[s.size / 2 - 1] + s[s.size / 2]) / 2
@@ -59,6 +60,24 @@ fun summariseOutlookDay(day: OutlookDay, today: LocalDate): OutlookLine {
     return OutlookLine(label, temps, rain, gust, wetCount > 0)
 }
 
+/**
+ * BOM's own numbers where it gave them, the models' where it did not. Model temperatures are marked
+ * with ~ so the two are never confused. Gusts always come from the models, as BOM gives none.
+ */
+fun mergeOutlookDay(bom: BomDay?, model: OutlookDay?, today: LocalDate): OutlookLine? {
+    val date = bom?.date ?: model?.date ?: return null
+    val fromModel = model?.let { summariseOutlookDay(it, today) }
+    if (bom == null) return fromModel
+    val label = fromModel?.label ?: summariseOutlookDay(OutlookDay(date, emptyList(), emptyList(), emptyList(), emptyList()), today).label
+    val modelLow = model?.min?.let { median(it) }?.roundToInt()
+    val modelHigh = model?.max?.let { median(it) }?.roundToInt()
+    val low = bom.min?.let { "$it°" } ?: modelLow?.let { "~$it°" } ?: "—"
+    val high = bom.max?.let { "$it°" } ?: modelHigh?.let { "~$it°" } ?: "—"
+    val rain = rainWords(bom.chance, bom.rainMin, bom.rainMax)?.replace(" chance of rain", "") ?: fromModel?.rain ?: "Rain n/a"
+    val wet = (bom.chance ?: 0) >= 50 || (bom.rainMax ?: 0.0) >= WET_MM
+    return OutlookLine(label, "$low / $high", rain, fromModel?.gust ?: "—", wet, bom.precis, official = true)
+}
+
 private fun parseOutlook(feed: FeedData): List<OutlookDay> {
     val days = feed.payload?.optJSONArray("days") ?: return emptyList()
     fun org.json.JSONArray.values(key: String): List<Double> = (0 until length()).mapNotNull { i ->
@@ -74,23 +93,25 @@ private fun parseOutlook(feed: FeedData): List<OutlookDay> {
 }
 
 @Composable
-fun OutlookCard(feed: FeedData) {
+fun OutlookCard(feed: FeedData, bomFeed: FeedData) {
     val today = ZonedDateTime.now(ForecastRules.ZONE).toLocalDate()
-    // A saved outlook can start on an earlier day; days already gone are dropped, not shown.
-    val days = parseOutlook(feed).filter { !it.date.isBefore(today) }
+    // Saved data can start on an earlier day; days already gone are dropped, not shown.
+    val models = parseOutlook(feed).filter { !it.date.isBefore(today) }
+    val bom = parseBom(bomFeed).filter { !it.date.isBefore(today) }
+    val dates = (bom.map { it.date } + models.map { it.date }).distinct().sorted().take(7)
+    val lines = dates.mapNotNull { d -> mergeOutlookDay(bom.firstOrNull { it.date == d }, models.firstOrNull { it.date == d }, today) }
     WeatherCard {
-        if (days.isEmpty()) {
+        if (lines.isEmpty()) {
             Text("The 7-day outlook is unavailable.", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = TextMain)
             Text("We won't guess from missing data. Check the BOM forecast.", fontSize = 12.sp, color = TextMuted)
         } else {
             Row(Modifier.fillMaxWidth()) {
                 Text("DAY", Modifier.weight(1.1f), fontSize = 10.sp, color = Cyan, letterSpacing = 1.sp)
                 Text("MIN / MAX", Modifier.weight(1f), fontSize = 10.sp, color = Cyan, letterSpacing = 1.sp)
-                Text("MODEL RAIN", Modifier.weight(1.3f), fontSize = 10.sp, color = Cyan, letterSpacing = 1.sp)
+                Text("RAIN", Modifier.weight(1.3f), fontSize = 10.sp, color = Cyan, letterSpacing = 1.sp)
                 Text("GUST", Modifier.weight(.8f), fontSize = 10.sp, color = Amber, letterSpacing = 1.sp)
             }
-            days.forEachIndexed { i, day ->
-                val line = summariseOutlookDay(day, today)
+            lines.forEachIndexed { i, line ->
                 if (i > 0) HorizontalDivider(color = Edge)
                 Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(line.label, Modifier.weight(1.1f), fontSize = 13.sp, color = TextMain, fontWeight = FontWeight.SemiBold)
@@ -98,13 +119,15 @@ fun OutlookCard(feed: FeedData) {
                     Text(line.rain, Modifier.weight(1.3f), fontSize = 12.sp, color = if (line.wet) Cyan else TextMuted)
                     Text(line.gust, Modifier.weight(.8f), fontSize = 12.sp, color = TextMuted)
                 }
+                line.words?.let { Text(it, fontSize = 11.sp, color = TextMuted, lineHeight = 15.sp) }
             }
             val modelCount = feed.payload?.optJSONArray("models_with_data")?.length() ?: 0
-            if (modelCount in 1..2) Notice("Only $modelCount of 3 models answered. Treat this as an estimate.", warning = true)
+            if (bom.isEmpty()) Notice("BOM forecast unavailable; these are model figures only.", warning = true)
+            else if (modelCount in 1..2) Notice("Only $modelCount of 3 models answered for gusts and missing values.", warning = true)
             if (feed.isCached) Notice("Saved outlook from " + au.com.seqweather.intelligence.data.WeatherRepository.timeAest(feed.receivedMs) +
                 ". Newer forecasts may differ.", warning = true)
         }
-        Text("Middle of ECMWF, GFS and ICON for temperatures. Rain shows the range and how many models give 1 mm or more; it is not a chance of rain. Model guidance, not an official forecast.",
+        Text("Words, rain chance, rain range and temperatures are BOM's official forecast where given. ~ marks the middle of the ECMWF, GFS and ICON models where BOM gives none; model rain shows the range and how many of the 3 give 1 mm or more. Gusts are modelled.",
             fontSize = 10.sp, color = TextMuted, lineHeight = 15.sp)
         FeedIndicator(feed)
     }

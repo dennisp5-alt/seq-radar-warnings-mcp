@@ -16,7 +16,7 @@ export async function dailyOutlook({area='toowoomba',days=7}={}){
  for(const [k,v] of Object.entries(params))url.searchParams.set(k,v);
  let data,meta;
  try{
-  ({data,...meta}=await resilientJson(url.toString(),{timeoutMs:8000,retries:1,cacheTtl:1800,maxBytes:400000}));
+  ({data,...meta}=await resilientJson(url.toString(),{timeoutMs:12000,retries:1,cacheTtl:1800,maxBytes:400000}));
   if(data?.error)throw new Error('Open-Meteo: '+String(data.reason||'API error').slice(0,120));
  }catch(e){
   return {status:'unavailable',checked_utc,location:place.name,first_day_aest:dateAest(),

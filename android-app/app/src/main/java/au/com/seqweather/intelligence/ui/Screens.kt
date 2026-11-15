@@ -176,9 +176,9 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
         val forecastTomorrow = au.com.seqweather.intelligence.data.ForecastRules.isTomorrow(
             au.com.seqweather.intelligence.data.ForecastRules.forecastDay())
         item { SectionHeading(if (forecastTomorrow) "Tomorrow's forecast" else "Today's forecast", "EASY-READ OUTLOOK", data.place.label) }
-        item { SimpleForecastCard(data.forecast, data.place.label, openWarnings) }
-        item { SectionHeading("Next 7 days", "MODEL OUTLOOK", data.place.label) }
-        item { OutlookCard(data.outlook) }
+        item { SimpleForecastCard(data.forecast, data.bom, data.place.label, openWarnings) }
+        item { SectionHeading("Next 7 days", "BOM + MODEL OUTLOOK", data.place.label) }
+        item { OutlookCard(data.outlook, data.bom) }
         item {
             WeatherCard(Modifier.fillMaxWidth().clickable { openRadar() }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

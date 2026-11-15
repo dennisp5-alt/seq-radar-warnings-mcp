@@ -46,6 +46,7 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
                     val observation = async { repository.observations(place) }
                     val forecast = async { repository.forecast(place) }
                     val outlook = async { repository.outlook(place) }
+                    val bom = async { repository.bom(place) }
                     val warnings = async { repository.warnings(place) }
                     val radar = async { repository.radar() }
                     val skill = async { repository.skill(place) }
@@ -54,6 +55,7 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
                         observations = observation.await(),
                         forecast = forecast.await(),
                         outlook = outlook.await(),
+                        bom = bom.await(),
                         warnings = warnings.await(),
                         radar = radar.await(),
                         skill = skill.await(),

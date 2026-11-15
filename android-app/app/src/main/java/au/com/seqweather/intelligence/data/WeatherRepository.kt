@@ -33,6 +33,7 @@ data class WeatherUiState(
     val observations: FeedData = FeedData(),
     val forecast: FeedData = FeedData(),
     val outlook: FeedData = FeedData(),
+    val bom: FeedData = FeedData(),
     val warnings: FeedData = FeedData(),
     val radar: FeedData = FeedData(),
     val skill: FeedData = FeedData(),
@@ -78,6 +79,7 @@ class WeatherRepository(private val context: Context) {
         val day = ForecastRules.forecastDay()
         return load("forecast_${place.id}", "/api/storm?area=${place.id}&date=$day", forecastDay = day.toString())
     }
+    suspend fun bom(place: WeatherPlace) = load("bom_${place.id}", "/api/bom-forecast?area=${place.id}")
     suspend fun outlook(place: WeatherPlace) = load("outlook_${place.id}", "/api/outlook?area=${place.id}&days=7")
     suspend fun warnings(place: WeatherPlace) = load("warnings_${place.id}", "/api/warnings?area=${place.warningArea}")
     suspend fun radar() = load("radar_global", "/api/radar")
@@ -162,6 +164,7 @@ class WeatherRepository(private val context: Context) {
         observations = readCache("observations_${place.id}"),
         forecast = readCache("forecast_${place.id}"),
         outlook = readCache("outlook_${place.id}"),
+        bom = readCache("bom_${place.id}"),
         warnings = readCache("warnings_${place.id}"),
         radar = readCache("radar_global"),
         skill = readCache("skill_${place.id}"),

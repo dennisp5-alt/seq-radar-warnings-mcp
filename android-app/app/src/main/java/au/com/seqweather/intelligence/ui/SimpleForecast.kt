@@ -28,7 +28,8 @@ data class PlainHour(
 data class PlainModel(val isFallback: Boolean, val hours: List<PlainHour>)
 data class PlainSummary(
     val headline: String, val rainText: String, val temperature: String,
-    val gusts: String, val storms: String, val limited: Boolean
+    val gusts: String, val storms: String, val limited: Boolean,
+    val stormIngredients: Boolean = false
 )
 
 private fun JSONObject.validNumber(key: String): Double? =
@@ -87,10 +88,14 @@ fun summarisePlainForecast(models: List<PlainModel>, currentHour: Int): PlainSum
         .firstOrNull()?.key
     val timing = if (bestHour == null) "" else " around " + hourLabel(bestHour)
 
+    // Middle model's total for the hours left, so a soaking afternoon reads differently from a sprinkle.
+    val totals = rainModels.map { m -> m.hours.mapNotNull { it.rain }.sum() }.sorted()
+    val middleTotal = totals.getOrNull(totals.size / 2) ?: 0.0
     val headline = when {
         rainModels.isEmpty() -> "Rain forecast unavailable"
         wet.isEmpty() -> "Mostly dry in the available forecasts"
         wet.size == 1 -> "A shower is possible"
+        wet.size == rainModels.size && rainModels.size >= 2 && middleTotal >= 5.0 -> "Rain likely"
         wet.size == rainModels.size -> "Showers are possible"
         else -> "Showers possible, but forecasts disagree"
     }
@@ -114,11 +119,11 @@ fun summarisePlainForecast(models: List<PlainModel>, currentHour: Int): PlainSum
         else -> "Storm information is limited. Check radar and BOM warnings."
     }
     return PlainSummary(headline, rainText, rangeText(temperatures, "°C"),
-        rangeText(gusts, "km/h"), stormText, limited)
+        rangeText(gusts, "km/h"), stormText, limited, ingredients)
 }
 
 @Composable
-fun SimpleForecastCard(feed: FeedData, locationLabel: String, openWarnings: () -> Unit) {
+fun SimpleForecastCard(feed: FeedData, bomFeed: FeedData, locationLabel: String, openWarnings: () -> Unit) {
     val now = ZonedDateTime.now(ZoneId.of("Australia/Brisbane"))
     val day = ForecastRules.forecastDay(now)
     val tomorrow = ForecastRules.isTomorrow(day, now)
@@ -127,46 +132,55 @@ fun SimpleForecastCard(feed: FeedData, locationLabel: String, openWarnings: () -
         ForecastRules.matchesDay(source.optString("target_day_aest"), day) &&
         source.optString("status") !in setOf("unavailable", "error")
     // Tomorrow's hours are all still ahead, so none are dropped.
-    val summary = if (usable) summarisePlainForecast(parseForecastModels(source!!), if (tomorrow) 0 else now.hour) else null
+    val models = if (usable) summarisePlainForecast(parseForecastModels(source!!), if (tomorrow) 0 else now.hour) else null
+    val bomDay = parseBom(bomFeed).firstOrNull { it.date == day }
+    val glance = combineGlance(bomDay, models)
+    val town = bomFeed.payload?.optString("town")?.takeIf { it.isNotBlank() }
 
     WeatherCard {
-        Text(if (tomorrow) "TOMORROW AT A GLANCE" else "TODAY AT A GLANCE", color = Cyan, fontSize = 11.sp,
-            fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
-        if (summary == null) {
-            Text(if (tomorrow) "Tomorrow's simple forecast is unavailable."
-                 else "Today's simple forecast is unavailable.",
+        Text((if (tomorrow) "TOMORROW AT A GLANCE" else "TODAY AT A GLANCE") + if (glance?.official == true) "  ·  BOM" else "",
+            color = Cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
+        if (glance == null) {
+            Text(if (tomorrow) "Tomorrow's forecast is unavailable." else "Today's forecast is unavailable.",
                 fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = TextMain)
             Text("We won't guess from missing or old data. Check the BOM forecast and warnings.",
                 fontSize = 12.sp, color = TextMuted)
         } else {
-            Text(summary.headline, fontSize = 21.sp, fontWeight = FontWeight.SemiBold,
+            Text(glance.headline, fontSize = 21.sp, fontWeight = FontWeight.SemiBold,
                 color = TextMain, lineHeight = 27.sp)
-            Text(summary.rainText, fontSize = 13.sp, color = TextMuted, lineHeight = 19.sp)
+            Text(glance.detail, fontSize = 13.sp, color = TextMuted, lineHeight = 19.sp)
             HorizontalDivider(color = Edge)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f)) {
                     Text("TEMPERATURE", fontSize = 10.sp, color = Cyan, letterSpacing = 1.sp)
-                    Text(summary.temperature, fontSize = 16.sp, color = TextMain,
+                    Text(glance.temperature, fontSize = 16.sp, color = TextMain,
                         fontWeight = FontWeight.SemiBold)
-                    Text("Modelled maximum", fontSize = 10.sp, color = TextMuted)
+                    Text(glance.temperatureNote, fontSize = 10.sp, color = TextMuted)
                 }
                 Column(Modifier.weight(1f)) {
                     Text("WIND GUSTS", fontSize = 10.sp, color = Amber, letterSpacing = 1.sp)
-                    Text(summary.gusts, fontSize = 16.sp, color = TextMain,
+                    Text(glance.gusts, fontSize = 16.sp, color = TextMain,
                         fontWeight = FontWeight.SemiBold)
-                    Text("Not storm gusts", fontSize = 10.sp, color = TextMuted)
+                    Text("Modelled, not storm gusts", fontSize = 10.sp, color = TextMuted)
                 }
             }
             Text("THUNDERSTORMS", fontSize = 10.sp, color = Cyan, letterSpacing = 1.sp)
-            Text(summary.storms, fontSize = 12.sp, color = TextMuted, lineHeight = 18.sp)
-            if (summary.limited) Notice("Limited forecast coverage or ensemble fallbacks. Treat this as an estimate.", warning = true)
-            if (feed.isCached) Notice("Saved forecast from " + WeatherRepository.timeAest(feed.receivedMs) +
-                ". Newer weather may differ.", warning = true)
+            Text(glance.storms, fontSize = 12.sp, color = TextMuted, lineHeight = 18.sp)
+            bomDay?.districtText?.let {
+                Text("BOM district forecast: $it", fontSize = 12.sp, color = TextMuted, lineHeight = 18.sp)
+            }
+            if (!glance.official) Notice("BOM forecast unavailable, so this is a model-only estimate.", warning = true)
+            if (glance.official && bomFeed.isCached) Notice("Saved BOM forecast from " + WeatherRepository.timeAest(bomFeed.receivedMs) +
+                ". Newer forecasts may differ.", warning = true)
+            if (feed.isCached && models != null) Notice("Model details saved from " + WeatherRepository.timeAest(feed.receivedMs) + ".", warning = true)
         }
-        Text(locationLabel + " · " + (if (tomorrow) "Tomorrow 11 am–8 pm" else if (now.hour < 11) "11 am–8 pm" else "Remaining hours to 8 pm") +
-            " AEST · Model guidance, not an official warning.",
-            color = TextMuted, fontSize = 10.sp, lineHeight = 15.sp)
-        FeedIndicator(feed)
+        val sourceLine = if (glance?.official == true)
+            "BOM forecast for " + (town ?: locationLabel) + (bomIssued(bomFeed)?.let { ", issued $it" } ?: "") +
+                (bomFeed.payload?.optString("town_note")?.takeIf { it.isNotBlank() && it != "null" }?.let { ". $it" } ?: "")
+        else locationLabel + " · " + (if (tomorrow) "Tomorrow 11 am–8 pm" else if (now.hour < 11) "11 am–8 pm" else "Remaining hours to 8 pm") +
+            " AEST · Model guidance, not an official forecast."
+        Text(sourceLine, color = TextMuted, fontSize = 10.sp, lineHeight = 15.sp)
+        FeedIndicator(if (glance?.official == true) bomFeed else feed)
         Text("View official BOM warnings", color = Amber, fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.clickable { openWarnings() }.padding(vertical = 5.dp))

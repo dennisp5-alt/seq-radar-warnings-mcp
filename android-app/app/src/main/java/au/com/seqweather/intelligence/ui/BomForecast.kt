@@ -1,0 +1,88 @@
+package au.com.seqweather.intelligence.ui
+
+import au.com.seqweather.intelligence.data.FeedData
+import java.time.LocalDate
+import java.time.OffsetDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+// One day of BOM's official town forecast, as BOM gave it. Nulls mean BOM did not say.
+data class BomDay(
+    val date: LocalDate,
+    val precis: String?,
+    val chance: Int?,
+    val rainMin: Double?,
+    val rainMax: Double?,
+    val min: Int?,
+    val max: Int?,
+    val storm: Boolean,
+    val districtText: String?
+)
+
+// What the at-a-glance card shows, built from BOM first and the models second.
+data class Glance(
+    val headline: String,
+    val detail: String,
+    val temperature: String,
+    val temperatureNote: String,
+    val gusts: String,
+    val storms: String,
+    val official: Boolean,
+    val limited: Boolean
+)
+
+fun rainWords(chance: Int?, low: Double?, high: Double?): String? {
+    val parts = mutableListOf<String>()
+    if (chance != null) parts += "$chance% chance of rain"
+    if (low != null && high != null) parts += "${low.toInt()}–${high.toInt()} mm"
+    return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
+}
+
+/**
+ * BOM's forecast leads, because forecasters have already weighed the models. The models only add
+ * timing and gusts. Without BOM, the card falls back to the models and says so.
+ */
+fun combineGlance(bom: BomDay?, models: PlainSummary?): Glance? {
+    if (bom == null) {
+        models ?: return null
+        return Glance(models.headline, models.rainText, models.temperature, "Modelled maximum",
+            models.gusts, models.storms, official = false, limited = true)
+    }
+    val headline = bom.precis ?: models?.headline ?: "Forecast wording unavailable"
+    val rain = rainWords(bom.chance, bom.rainMin, bom.rainMax)
+    val timing = models?.rainText?.takeIf { models.headline != "Rain forecast unavailable" }
+    val detail = listOfNotNull(rain, timing?.let { "Models: $it" }).joinToString("\n").ifEmpty { "No rain details from BOM." }
+    val (temperature, note) = when {
+        bom.max != null -> ("Max ${bom.max} °C" + (bom.min?.let { " · min $it" } ?: "")) to "BOM forecast"
+        models != null -> models.temperature to "Modelled maximum"
+        else -> "Unavailable" to "BOM forecast"
+    }
+    val storms = when {
+        bom.storm && models?.stormIngredients == true -> "BOM forecasts storms, and the models show storm ingredients. Check radar and warnings."
+        bom.storm -> "BOM forecasts storms. Check radar and warnings."
+        models?.stormIngredients == true -> "BOM does not mention storms, though some model storm ingredients are present."
+        else -> "BOM does not mention storms. Warnings take priority if issued."
+    }
+    return Glance(headline, detail, temperature, note, models?.gusts ?: "Unavailable", storms,
+        official = true, limited = false)
+}
+
+fun parseBom(feed: FeedData): List<BomDay> {
+    val days = feed.payload?.optJSONArray("days") ?: return emptyList()
+    fun org.json.JSONObject.intOrNull(key: String) = optDouble(key, Double.NaN).takeIf { it.isFinite() }?.toInt()
+    fun org.json.JSONObject.doubleOrNull(key: String) = optDouble(key, Double.NaN).takeIf { it.isFinite() }
+    fun org.json.JSONObject.textOrNull(key: String) = optString(key, "").takeIf { it.isNotBlank() && it != "null" }
+    return (0 until days.length()).mapNotNull { i ->
+        val d = days.optJSONObject(i) ?: return@mapNotNull null
+        val date = runCatching { LocalDate.parse(d.optString("date_aest")) }.getOrNull() ?: return@mapNotNull null
+        BomDay(date, d.textOrNull("precis"), d.intOrNull("chance_of_rain_percent"), d.doubleOrNull("rain_min_mm"),
+            d.doubleOrNull("rain_max_mm"), d.intOrNull("min_c"), d.intOrNull("max_c"),
+            d.optBoolean("storm_mentioned", false), d.textOrNull("district_text"))
+    }
+}
+
+/** "3:10 pm Sun" from BOM's issue time, or null. */
+fun bomIssued(feed: FeedData): String? = runCatching {
+    OffsetDateTime.parse(feed.payload?.optString("issued_local")).format(DateTimeFormatter.ofPattern("h:mm a EEE", Locale.US))
+        .replace("AM", "am").replace("PM", "pm")
+}.getOrNull()

@@ -69,6 +69,7 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
     val obs = data.observations.payload
     val latest = obs?.optJSONObject("latest")
     val models = modelRows(data.forecast.payload).filter { it.optString("status") == "ok" }
+    val hasEnsembleFallback = models.any { it.optString("source_kind") == "ensemble_median_fallback" }
     val headerDate = SimpleDateFormat("EEEE d MMMM · h:mm a", Locale.US).apply {
         timeZone = TimeZone.getTimeZone("Australia/Brisbane")
     }.format(Date())
@@ -148,6 +149,7 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
         item {
             WeatherCard {
                 if (models.isEmpty()) Notice("Model diagnostics unavailable. No storm risk can be inferred from missing data.", warning = true)
+                if (hasEnsembleFallback) Notice("DEGRADED MODEL FEED · Values marked ensemble median are fallbacks, not the original deterministic runs.", warning = true)
                 models.forEachIndexed { i, m ->
                     if (i > 0) HorizontalDivider(color = Edge)
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -190,6 +192,12 @@ fun ModelsScreen(data: WeatherUiState, openExternal: (String) -> Unit) {
         item { SectionHeading("Model laboratory", "FORECAST ANALYSIS", "Toowoomba") }
         item { FeedIndicator(data.forecast) }
         item { FeedAlert(data.forecast, "Forecast models") }
+        if (forecast?.optInt("fallback_ensemble_count", 0) ?: 0 > 0) item {
+            Notice("Some deterministic forecast runs timed out. Ensemble-median fallbacks appear with separate labels. They are not interchangeable with the original model runs.", warning = true)
+        }
+        if (forecast?.optString("status") == "unavailable") item {
+            Notice("Open-Meteo models and ensemble fallbacks are temporarily unavailable. Check the official BOM forecast and try refreshing later.", warning = true)
+        }
         item { Notice("CAPE describes instability, not storm probability. Winds are environmental grid estimates. Missing model fields remain unavailable.") }
         item {
             WeatherCard {
@@ -215,9 +223,14 @@ fun ModelsScreen(data: WeatherUiState, openExternal: (String) -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(m.text("model_label", m.text("model")), fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.weight(1f))
-                    StatusPill(m.text("status").uppercase(), if (m.optString("status") == "ok") Teal else Amber)
+                    val isFallback = m.optString("source_kind") == "ensemble_median_fallback"
+                    StatusPill(if (isFallback) "ENSEMBLE" else m.text("status").uppercase(),
+                        if (isFallback || m.optString("status") != "ok") Amber else Teal)
                 }
                 if (m.optString("status") == "ok") {
+                    if (m.optString("source_kind") == "ensemble_median_fallback") {
+                        Text("Median of available ensemble members · not a deterministic run", fontSize = 11.sp, color = Amber)
+                    }
                     Row {
                         Metric("Peak CAPE", prettyNumber(m.number("max_cape_jkg")), "J/kg", Modifier.weight(1f), Cyan)
                         Metric("Max gust", prettyNumber(m.number("peak_environmental_gust_kmh")), "km/h", Modifier.weight(1f), Amber)
@@ -280,6 +293,7 @@ fun InsightsScreen(data: WeatherUiState, openExternal: (String) -> Unit) {
                 Metric("Verified common days", prettyNumber(skill?.number("common_verified_days")), modifier = Modifier.fillMaxWidth(), colour = Cyan)
                 val rankReady = skill?.optString("ranking_status") == "enough_days_for_provisional_skill_comparison"
                 Notice(if (rankReady) "Enough matched records for a provisional model comparison. This is not severe-weather skill verification."
+                else if (skill?.optInt("records", 0) == 0) "History database is ready, but no daily forecast comparisons have been saved yet. Verification begins after a successful scheduled collection."
                 else "Insufficient matched multi-day evidence for a trustworthy model ranking. Models are not ranked.", warning = !rankReady)
                 if (summaries != null) (0 until summaries.length()).forEach { index ->
                     val m = summaries.optJSONObject(index)
@@ -307,9 +321,24 @@ fun InsightsScreen(data: WeatherUiState, openExternal: (String) -> Unit) {
                 health.keys().asSequence().toList().sorted().forEach { key ->
                     val item = health.optJSONObject(key)
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text(key.replace('_',' ').replaceFirstChar { it.uppercase() }, Modifier.weight(1f), fontSize = 13.sp)
-                        val label = item?.text("status", "unknown") ?: "unknown"
-                        StatusPill(label, if (label in listOf("ok", "feed_retrieved", "api_reachable")) Teal else Amber)
+                        val title = when (key) {
+                            "open_meteo_api" -> "Open-Meteo API"
+                            "toowoomba_observations" -> "Toowoomba BOM"
+                            "warnings" -> "Official warning feeds"
+                            "radar" -> "RainViewer radar"
+                            else -> key.replace('_', ' ').replaceFirstChar { it.uppercase() }
+                        }
+                        Text(title, Modifier.weight(1f), fontSize = 13.sp)
+                        val raw = item?.text("status", "unknown") ?: "unknown"
+                        val label = when (raw) {
+                            "ok" -> "Online"
+                            "feed_retrieved" -> "Feed responding"
+                            "api_reachable" -> "Reachable"
+                            "degraded_ensemble_available" -> "Ensemble only"
+                            "unavailable" -> "Unavailable"
+                            else -> raw.replace('_', ' ')
+                        }
+                        StatusPill(label, if (raw in listOf("ok", "feed_retrieved", "api_reachable")) Teal else Amber)
                     }
                 }
             }

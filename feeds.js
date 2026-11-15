@@ -4,7 +4,7 @@ import { XMLParser } from 'fast-xml-parser';
 
 export const RAINVIEWER = 'https://api.rainviewer.com/public/weather-maps.json';
 export const QLD_CAP = 'https://publiccontent-qld-alerts.s3.ap-southeast-2.amazonaws.com/content/Feeds/StormFloodCycloneWarnings/StormWarnings_capau.xml';
-export const BOM_RSS = 'https://www.bom.gov.au/fwo/IDZ00063.warnings_land_qld.xml';
+export const BOM_RSS = 'https://www.bom.gov.au/fwo/IDZ00056.warnings_qld.xml';
 const BOM_WARNINGS = 'https://www.bom.gov.au/weather-and-climate/warnings-and-alerts';
 const QLD_WARNINGS = 'https://www.disaster.qld.gov.au/current-warnings';
 

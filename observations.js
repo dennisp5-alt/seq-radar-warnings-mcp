@@ -1,3 +1,4 @@
+import { resilientJson } from './resilience.js';
 // BOM's publicly documented latest-observation JSON feeds.
 // Read-only; station codes are fixed to verified BOM pages.
 export const STATIONS=Object.freeze({
@@ -21,17 +22,8 @@ function bomDate(raw){
   return Number.isFinite(Date.parse(iso))?iso:null;
 }
 async function fetchBom(url){
-  const res=await fetch(url,{
-    headers:{accept:'application/json'},
-    signal:AbortSignal.timeout(9500),
-    cf:{cacheEverything:true,cacheTtl:180}
-  });
-  if(!res.ok)throw new Error('BOM HTTP '+res.status);
-  const length=Number(res.headers.get('content-length')||0);
-  if(length>1700000)throw new Error('BOM response too large');
-  const raw=await res.text();
-  if(raw.length>1700000)throw new Error('BOM response too large');
-  return JSON.parse(raw);
+  const result=await resilientJson(url,{timeoutMs:7500,retries:1,cacheTtl:180,maxBytes:1700000});
+  return result;
 }
 export async function stationObservations(key='toowoomba',maxHistory=12){
   if(!Object.hasOwn(STATIONS,key))return {status:'invalid_station',available:Object.keys(STATIONS)};
@@ -43,7 +35,8 @@ export async function stationObservations(key='toowoomba',maxHistory=12){
   const errors=[];
   for(const source of sources){
     try{
-      const body=await fetchBom(source);
+      const upstream=await fetchBom(source);
+      const body=upstream.data;
       const data=body?.observations?.data;
       if(!Array.isArray(data)||!data.length)throw new Error('No observation rows in JSON');
       const history=data.map(d=>{
@@ -68,7 +61,7 @@ export async function stationObservations(key='toowoomba',maxHistory=12){
         station_location:{latitude:station.latitude,longitude:station.longitude},
         observed_utc:history[0].time_utc,observation_age_minutes:age,latest:history[0],
         history:history.slice(0,Math.min(500,Math.max(0,maxHistory))),
-        source,rows_available:history.length,
+        source,source_attempts:upstream.attempts,source_latency_ms:upstream.latency_ms,source_fetched_utc:upstream.fetched_utc,rows_available:history.length,
         data_type:'BOM automatic weather station readings (not a numerical model)',
         rain_note:'rain_since_9am_mm is a running 9 am local total, NOT a per-hour rain rate; resets daily at 9 am',
         caveat:'BOM automatic observations can contain errors and may be missing or delayed. Station reading is not representative of every neighbourhood.'

@@ -1,0 +1,85 @@
+// BOM's publicly documented latest-observation JSON feeds.
+// Read-only; station codes are fixed to verified BOM pages.
+export const STATIONS=Object.freeze({
+  toowoomba: {label:'Toowoomba',station:'95551',latitude:-27.54,longitude:151.91},
+  wellcamp: {label:'Wellcamp Airport',station:'99435',latitude:-27.55,longitude:151.78},
+  oakey: {label:'Oakey Aero',station:'94552',latitude:-27.40,longitude:151.74},
+  warwick: {label:'Warwick',station:'94555',latitude:-28.21,longitude:152.10},
+  brisbane: {label:'Brisbane Airport',station:'94578',latitude:-27.39,longitude:153.13}
+});
+const num=(value)=>value===null||value===undefined||value===''||value==='-'?null:(Number.isFinite(Number(value))?Number(value):null);
+function bomDate(raw){
+  const value=String(raw||'');
+  const match=value.match(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)?$/);
+  if(!match)return null;
+  const [,y,mo,d,h,mi,s='00']=match;
+  const iso=y+'-'+mo+'-'+d+'T'+h+':'+mi+':'+s+'Z';
+  return Number.isFinite(Date.parse(iso))?iso:null;
+}
+async function fetchBom(url){
+  const res=await fetch(url,{
+    headers:{accept:'application/json'},
+    signal:AbortSignal.timeout(9500),
+    cf:{cacheEverything:true,cacheTtl:180}
+  });
+  if(!res.ok)throw new Error('BOM HTTP '+res.status);
+  const length=Number(res.headers.get('content-length')||0);
+  if(length>1700000)throw new Error('BOM response too large');
+  const raw=await res.text();
+  if(raw.length>1700000)throw new Error('BOM response too large');
+  return JSON.parse(raw);
+}
+export async function stationObservations(key='toowoomba',maxHistory=12){
+  if(!Object.hasOwn(STATIONS,key))return {status:'invalid_station',available:Object.keys(STATIONS)};
+  const station=STATIONS[key],checked_utc=new Date().toISOString(),feed='IDQ60901.'+station.station;
+  const sources=[
+    'https://www.bom.gov.au/fwo/IDQ60901/'+feed+'.json',
+    'https://reg.bom.gov.au/fwo/IDQ60901/'+feed+'.json'
+  ];
+  const errors=[];
+  for(const source of sources){
+    try{
+      const body=await fetchBom(source);
+      const data=body?.observations?.data;
+      if(!Array.isArray(data)||!data.length)throw new Error('No observation rows in JSON');
+      const history=data.map(d=>{
+        const time_utc=bomDate(d.aifstime_utc);
+        if(!time_utc)return null;
+        return {
+          time_utc,
+          temperature_c:num(d.air_temp),dew_point_c:num(d.dewpt),
+          relative_humidity_percent:num(d.rel_hum),
+          wind_direction:d.wind_dir||null,wind_kmh:num(d.wind_spd_kmh),
+          gust_kmh:num(d.gust_kmh),rain_since_9am_mm:num(d.rain_trace),
+          pressure_msl_hpa:num(d.press_msl),pressure_qnh_hpa:num(d.press_qnh),
+          station_name:d.name||station.label
+        };
+      }).filter(Boolean).sort((a,b)=>Date.parse(b.time_utc)-Date.parse(a.time_utc));
+      if(!history.length)throw new Error('No valid UTC observation timestamps');
+      const age=Math.round((Date.now()-Date.parse(history[0].time_utc))/60000);
+      const isFresh=age>=-5&&age<=90;
+      return {
+        status:isFresh?'ok':'stale_observations',checked_utc,station:key,station_label:station.label,
+        station_page:'https://www.bom.gov.au/products/IDQ60901/'+feed+'.shtml',
+        station_location:{latitude:station.latitude,longitude:station.longitude},
+        observed_utc:history[0].time_utc,observation_age_minutes:age,latest:history[0],
+        history:history.slice(0,Math.min(48,Math.max(0,maxHistory))),
+        source,rows_available:history.length,
+        data_type:'BOM automatic weather station readings (not a numerical model)',
+        rain_note:'rain_since_9am_mm is a running 9 am local total, NOT a per-hour rain rate; resets daily at 9 am',
+        caveat:'BOM automatic observations can contain errors and may be missing or delayed. Station reading is not representative of every neighbourhood.'
+      };
+    }catch(e){errors.push({source,error:String(e.message||e).slice(0,120)});}
+  }
+  return {status:'unavailable_not_zero',checked_utc,station:key,station_label:station.label,
+    station_page:'https://www.bom.gov.au/products/IDQ60901/'+feed+'.shtml',errors,
+    note:'Station data unavailable; never infer no rainfall, no wind or clear weather.'};
+}
+export async function regionalObservations(){
+  const ids=Object.keys(STATIONS);
+  const results=await Promise.all(ids.map(id=>stationObservations(id,0)));
+  return {checked_utc:new Date().toISOString(),status:results.some(x=>x.status==='ok')?'partial_or_complete_observations':'observations_unavailable',
+    station_status:results.map(x=>({station:x.station,label:x.station_label,status:x.status,observation_age_minutes:x.observation_age_minutes??null,
+      latest:x.latest||null,station_page:x.station_page,errors:x.errors||[]})),
+    note:'Station readings may be missing. No station measurement implies anything about an unobserved location.'};
+}

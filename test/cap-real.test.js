@@ -31,16 +31,20 @@ test('real CAP: titles are headlines, area codes and references are kept',opt,()
  assert.equal(part.validity,'final_or_cancellation_notice');
 });
 
-test('real CAP at 9:40 pm AEST: Toowoomba council-area warning is local; district warning only possible',opt,()=>{
+test('real CAP at 9:40 pm AEST: council-area and named-town warnings are local; district-only stays possible',opt,()=>{
  const out=classifyWarnings(feedAt('2026-11-15T11:40:00Z'),'toowoomba');
  const seq=out.find(w=>w.identifier==='AusBoM-IDQ21035-2026-11-15T11:26:10+00:00'&&/^Severe Thunderstorm Warning/.test(w.title));
  assert.ok(seq,'11:26Z SEQ warning present');
  assert.equal(seq.relevance,'council_area_includes_place');
  assert.equal(seq.active,true);
+ // BOM's district warning lists "Locations which may be affected include Toowoomba, Gatton, …".
  const dist=out.find(w=>/11:21:32/.test(w.identifier||'')&&/^Severe Thunderstorm Warning/.test(w.title));
- assert.equal(dist.relevance,'district_includes_place','district warning stays uncertain for Toowoomba');
- assert.match(dist.relevance_basis,/may not cover Toowoomba itself/);
+ assert.equal(dist.relevance,'town_named');
  assert.equal(dist.active,true);
+ // Warwick is in the same district but is not named: the warning stays only possibly relevant there.
+ const wk=classifyWarnings(feedAt('2026-11-15T11:40:00Z'),'warwick').find(w=>/11:21:32/.test(w.identifier||'')&&/^Severe Thunderstorm Warning/.test(w.title));
+ assert.equal(wk.relevance,'district_includes_place');
+ assert.match(wk.relevance_basis,/may not cover Warwick itself/);
  // Earlier SEQ issues are replaced by the 11:26Z update through CAP references.
  const old=out.find(w=>(w.identifier||'').includes('09:43:43')&&/^Severe Thunderstorm Warning/.test(w.title));
  assert.equal(old.active,false);assert.equal(old.superseded_basis,'CAP references');

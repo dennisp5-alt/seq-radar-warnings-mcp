@@ -1,58 +1,117 @@
-// SEQ Radar & Warnings: read-only Cloudflare Workers MCP and public radar map.
+// SEQ Weather Intelligence 0.4: read-only forecasts, radar, observations, warnings and verification.
+// Uses openly accessible feeds only. No user secrets, payments or background paid APIs.
 import { McpServer } from '@modelcontextprotocol/server';
 import { createMcpHandler } from 'agents/mcp/server';
 import { z } from 'zod';
-import { radarFrames, radarTile, queenslandWarnings } from './feeds.js';
+import { radarFrames,radarTile,queenslandWarnings } from './feeds.js';
 import { radarMapHtml } from './map.js';
+import { stationObservations,regionalObservations } from './observations.js';
+import { stormDiagnostics } from './diagnostics.js';
+import { verifyModelRun } from './verification.js';
+import { warningRelevance } from './localwarnings.js';
 
-const VERSION='0.3.0';
+const VERSION='0.4.0';
 const MAP_BASE='https://seq-radar-warnings-mcp.dennisp5.workers.dev';
 const AREAS=['toowoomba','brisbane','sunshine','kingaroy','seq'];
-const asText=(value)=>({content:[{type:'text',text:JSON.stringify(value)}]});
-const json=(value)=>new Response(JSON.stringify(value),{headers:{
+const STATIONS=['toowoomba','wellcamp','oakey','warwick','brisbane'];
+const FORECAST_AREAS=['toowoomba','brisbane','mooloolah','kingaroy','warwick'];
+const MODELS=['ecmwf_ifs025','ncep_gfs_seamless','dwd_icon_global'];
+const asText=(v)=>({content:[{type:'text',text:JSON.stringify(v)}]});
+const json=v=>new Response(JSON.stringify(v),{headers:{
  'content-type':'application/json; charset=utf-8','cache-control':'no-store',
  'x-content-type-options':'nosniff','access-control-allow-origin':'*'
 }});
+const isGet=req=>req.method==='GET';
+async function deepHealth(){
+ const out=await Promise.allSettled([
+  radarFrames(),queenslandWarnings(),stationObservations('toowoomba',0),
+  // lightweight Open-Meteo check belongs to the diagnostics endpoint; do not fetch 3 models here
+ ]);
+ const fields=['radar','warnings','toowoomba_observations'];
+ const checks={};out.forEach((x,i)=>{
+  const v=x.status==='fulfilled'?x.value:{status:'error',error:String(x.reason)};
+  checks[fields[i]]={status:v.status,updated_utc:v.newest_frame_utc||v.observed_utc||v.checked_utc||null,
+   age_minutes:v.newest_frame_age_minutes??v.observation_age_minutes??null,
+   source_errors:v.errors||[],entries:v.total_items??null};
+ });
+ return {service:'SEQ Weather Intelligence',version:VERSION,checked_utc:new Date().toISOString(),checks,
+  note:'These checks do not verify every forecast model. Unknown/unavailable is never an official all-clear.'};
+}
 function createServer(){
- const server=new McpServer({name:'SEQ Radar and Warnings',version:VERSION});
- server.registerTool('get_radar_frames',{
-  description:'Return RainViewer observed radar frames (last ~2 hours), UTC timestamps and freshness checks. Never treat these as future radar.',
-  inputSchema:{}
+ const mcp=new McpServer({name:'SEQ Radar and Warnings',version:VERSION});
+ mcp.registerTool('get_radar_frames',{
+  description:'Fetch RainViewer observed radar frames, frame UTC times and freshness. Past frames only; not forecast.',inputSchema:{}
  },async()=>asText(await radarFrames()));
- server.registerTool('get_radar_tile',{
-  description:'Get RainViewer coordinate-centred past radar image for one latitude/longitude; valid only while the source frame is fresh. Not a map or a forecast.',
+ mcp.registerTool('get_radar_tile',{
+  description:'Get one coordinate-centred past RainViewer radar image URL when fresh (zoom max 7); not a full storm map or future track.',
   inputSchema:{latitude:z.number().min(-90).max(90),longitude:z.number().min(-180).max(180),zoom:z.number().int().min(0).max(7).optional()}
  },async({latitude,longitude,zoom})=>asText(await radarTile(latitude,longitude,zoom??6)));
- server.registerTool('get_radar_map',{
-  description:'Open a mobile-friendly interactive southeast Queensland radar map using recent RainViewer frames, a timeline and Queensland/BOM warning feed entries. This map is supplementary, NOT an official live warning map.',
+ mcp.registerTool('get_radar_map',{
+  description:'Link to interactive RainViewer historical radar map for southeast Queensland with BOM/QLD warning feed entries and station observations. Supplementary, not an official alert map.',
   inputSchema:{area:z.enum(AREAS).optional()}
  },async({area})=>{
-   const feed=await radarFrames();
-   return asText({status:feed.status,map_url:MAP_BASE+'/map?place='+(area||'seq'),
-     newest_frame_utc:feed.newest_frame_utc||null,frame_age_minutes:feed.newest_frame_age_minutes??null,
-     limitations:'Historical radar only (not forecast). Warning feed entries may be stale or superseded; verify at BOM.'});
+  const result=await radarFrames();
+  return asText({status:result.status,map_url:MAP_BASE+'/map?place='+(area||'seq'),
+   newest_frame_utc:result.newest_frame_utc||null,frame_age_minutes:result.newest_frame_age_minutes??null,
+   note:'Past radar only; read official BOM warnings separately.'});
  });
- server.registerTool('get_queensland_warnings',{
-  description:'Read Queensland CAP-AU and BOM RSS warning entries with source errors, issue times and validity flags. WARNING: entries without verified expiry are not proof of active warnings, and zero entries is not an all-clear.',
+ mcp.registerTool('get_queensland_warnings',{
+  description:'Retrieve Queensland CAP-AU and BOM RSS official warning-feed entries, source errors and lifecycle indicators. Feed entries are not proof of currently active local warnings.',
   inputSchema:{}
  },async()=>asText(await queenslandWarnings()));
- return server;
+ mcp.registerTool('get_area_warning_screen',{
+  description:'Screen warning headlines/area text against Toowoomba, Brisbane, Sunshine Coast or Kingaroy keywords, but RETAIN unmatched warnings and never claim exact geographic warning coverage.',
+  inputSchema:{area:z.enum(['toowoomba','brisbane','sunshine','kingaroy']).optional()}
+ },async({area})=>asText(await warningRelevance(area||'toowoomba')));
+ mcp.registerTool('get_bom_station_observations',{
+  description:'Get real recent BOM weather-station readings, including temperatures, dewpoint, gusts and rainfall since 9am. Include timestamp, station age and errors; not modelled weather.',
+  inputSchema:{station:z.enum(STATIONS).optional(),history_rows:z.number().int().min(0).max(80).optional()}
+ },async({station,history_rows})=>asText(await stationObservations(station||'toowoomba',history_rows??12)));
+ mcp.registerTool('get_regional_bom_observations',{
+  description:'Compare latest BOM readings from Toowoomba, Wellcamp Airport, Oakey, Warwick and Brisbane Airport with stale/unavailable status.',
+  inputSchema:{}
+ },async()=>asText(await regionalObservations()));
+ mcp.registerTool('get_storm_diagnostics',{
+  description:'Analyse forecast CAPE, CIN, lifted index, freezing level, environmental gusts, precipitation and pressure-layer vector wind shear for 1–3 free ECMWF/GFS/ICON models. No storm warning/probability.',
+  inputSchema:{area:z.enum(FORECAST_AREAS).optional(),date:z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),model:z.enum(['all',...MODELS]).optional()}
+ },async(args)=>asText(await stormDiagnostics(args)));
+ mcp.registerTool('verify_recent_model_run',{
+  description:'Use Open-Meteo archived Single Runs and BOM 72h station readings to score historical temperature and wind gust errors; rainfall is NOT comparable to BOM 9am cumulative without aggregation.',
+  inputSchema:{station:z.enum(STATIONS).optional(),model:z.enum(MODELS).optional(),run_utc:z.string(),target_day_aest:z.string()}
+ },async(args)=>asText(await verifyModelRun(args)));
+ mcp.registerTool('get_weather_system_health',{
+  description:'Check radar, Queensland warning sources and real Toowoomba BOM station availability with source timestamps and explicit failures; not an all-clear.',
+  inputSchema:{}
+ },async()=>asText(await deepHealth()));
+ return mcp;
 }
 const handler=createMcpHandler(createServer,{route:'/mcp'});
 export default {
  async fetch(request,env,ctx){
-  const path=new URL(request.url).pathname;
-  if(request.method==='GET'&&(path==='/'||path==='/health'))return json({
-   service:'SEQ Radar and Warnings MCP',status:'online',version:VERSION,mcp_path:'/mcp',
-   radar_map:'/map',data_endpoints:['/api/radar','/api/warnings'],
-   disclaimer:'This is server health, not upstream radar or official warning status.'
+  const url=new URL(request.url),path=url.pathname;
+  if(isGet(request)&&(path==='/'||path==='/health'))return json({
+    service:'SEQ Radar and Warnings MCP',status:'online',version:VERSION,mcp_path:'/mcp',
+    radar_map:'/map',data_endpoints:['/api/radar','/api/warnings','/api/observations','/api/storm','/api/system-health'],
+    disclaimer:'Online server health does not guarantee upstream weather feeds.'
   });
-  if(request.method==='GET'&&path==='/map')return new Response(radarMapHtml(),{
-    headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store',
-    'x-content-type-options':'nosniff','referrer-policy':'no-referrer'}
+  if(isGet(request)&&path==='/map')return new Response(radarMapHtml(),{
+   headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store',
+     'x-content-type-options':'nosniff','referrer-policy':'no-referrer'}
   });
-  if(request.method==='GET'&&path==='/api/radar')return json(await radarFrames());
-  if(request.method==='GET'&&path==='/api/warnings')return json(await queenslandWarnings());
+  if(isGet(request)&&path==='/api/radar')return json(await radarFrames());
+  if(isGet(request)&&path==='/api/warnings'){
+    const area=url.searchParams.get('area');
+    return json(area?await warningRelevance(area):await queenslandWarnings());
+  }
+  if(isGet(request)&&path==='/api/observations'){
+    const station=url.searchParams.get('station')||'toowoomba';
+    return json(station==='all'?await regionalObservations():await stationObservations(station,0));
+  }
+  if(isGet(request)&&path==='/api/storm'){
+    const area=url.searchParams.get('area')||'toowoomba';
+    return json(await stormDiagnostics({area,date:url.searchParams.get('date'),model:url.searchParams.get('model')||'all'}));
+  }
+  if(isGet(request)&&path==='/api/system-health')return json(await deepHealth());
   if(path==='/mcp')return handler(request,env,ctx);
   return new Response('Not found',{status:404});
  }

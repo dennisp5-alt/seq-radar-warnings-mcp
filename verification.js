@@ -21,12 +21,39 @@ function nearest(history,iso,maxMinutes=35){
     .filter(x=>Number.isFinite(x.diff)).sort((a,b)=>a.diff-b.diff)[0];
  return s&&s.diff<=maxMinutes?s:null;
 }
+function compareRainSince9am(rows,history,targetDay,runUtc){
+  const dayStart=Date.parse(targetDay+'T09:00:00+10:00');
+  if(Date.parse(runUtc+'Z')>dayStart)return {
+    status:'not_comparable',reason:'Selected model run initialized after 9am local; it cannot cover the full 9am accumulation period.'
+  };
+  const byHour=new Map(rows.map(r=>[Number(r.time_aest.slice(11,13)),r]));
+  for(let hour=23;hour>=11;hour--){
+    const t=targetDay+'T'+String(hour).padStart(2,'0')+':00';
+    const check=nearest(history,new Date(t+':00+10:00').toISOString(),20);
+    if(!check||check.o.rain_since_9am_mm===null)continue;
+    let total=0,complete=true;
+    for(let h=10;h<=hour;h++){
+      const r=byHour.get(h);
+      if(!r||r.model_rain_mm===null){complete=false;break;}
+      total+=r.model_rain_mm;
+    }
+    if(!complete)continue;
+    return {
+      status:'matched_9am_cumulative',forecast_window_aest:targetDay+' 09:00–'+String(hour).padStart(2,'0')+':00',
+      forecast_accumulation_mm:round(total),bom_observed_since9am_mm:check.o.rain_since_9am_mm,
+      forecast_minus_observation_mm:round(total-check.o.rain_since_9am_mm),
+      matching_station_observation_utc:check.o.time_utc,observation_time_difference_minutes:round(check.diff),
+      note:'This compares the model 9am-to-hour accumulation against BOM rain since 9am. Radar/localised storms may cause large point vs grid differences. Not an hour-by-hour rain error.'
+    };
+  }
+  return {status:'not_comparable',reason:'No sufficiently aligned complete model-hour sequence and BOM 9am cumulative measurement.'};
+}
 export async function verifyModelRun({station='toowoomba',model='ecmwf_ifs025',run_utc,target_day_aest}={}){
  const checked_utc=new Date().toISOString();
  if(!Object.hasOwn(STATIONS,station))return {status:'invalid_station',stations:Object.keys(STATIONS)};
  if(!Object.hasOwn(FORECAST_MODELS,model))return {status:'invalid_model',models:Object.keys(FORECAST_MODELS)};
  const problem=validate(run_utc,target_day_aest);if(problem)return {status:'invalid_request',reason:problem};
- const observations=await stationObservations(station,150);
+ const observations=await stationObservations(station,400);
  if(!['ok','stale_observations'].includes(observations.status))return {status:'observations_unavailable',observations,verified:false};
  try{
   const place=STATIONS[station],u=new URL('https://single-runs-api.open-meteo.com/v1/forecast');
@@ -71,7 +98,7 @@ export async function verifyModelRun({station='toowoomba',model='ecmwf_ifs025',r
     mean_absolute_error:round(e.reduce((a,b)=>a+Math.abs(b),0)/e.length),
     max_absolute_error:round(Math.max(...e.map(x=>Math.abs(x))))
    }:null;};
-  const rainfall={status:'not_verified',reason:'BOM publishes rain since 9am (not individual hourly gauge totals). Do not compare it directly with hourly model rain without reconstructing matching accumulations.'};
+  const rainfall=compareRainSince9am(forecastRows,observations.history,target_day_aest,run_utc);
   return {
    status:paired.length?'partial_verified':'no_matching_station_hours',
    checked_utc,station:station,model,model_run_initialization_utc:run_utc+'Z',
@@ -84,6 +111,7 @@ export async function verifyModelRun({station='toowoomba',model='ecmwf_ifs025',r
      'Point model grid and point station may differ in altitude and representativeness.',
      'Gust forecasts are grid-cell environmental gusts, not individual thunderstorm gust predictions.',
      'This compares recent station observations only; no historical data is invented.',
+     'Rainfall error is provided only when a full 9am-to-hour model accumulation and matching BOM cumulative measurement both exist.',
      'Model run initialization precedes operational availability by several hours; verify timing when comparing what forecasters could have known.'
    ],
    source:'Open-Meteo Single Runs archived model + BOM automatic station observations'

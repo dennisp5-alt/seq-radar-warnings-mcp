@@ -53,6 +53,8 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
                     val radar = async { repository.radar() }
                     val skill = async { repository.skill(place) }
                     val health = async { repository.health() }
+                    val severe = async { repository.severe(place) }
+                    val severeVerification = async { repository.severeVerification(place) }
                     val next = state.copy(
                         observations = observation.await(),
                         forecast = forecast.await(),
@@ -62,6 +64,8 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
                         radar = radar.await(),
                         skill = skill.await(),
                         health = health.await(),
+                        severe = severe.await(),
+                        severeVerification = severeVerification.await(),
                         refreshing = false,
                         lastRefreshMs = System.currentTimeMillis(),
                         networkAvailable = repository.connected(),

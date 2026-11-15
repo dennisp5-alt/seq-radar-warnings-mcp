@@ -75,3 +75,25 @@ jobs:
               --notes "Test build v$VERSION for personal use. From v0.1.5, every build is signed with the same test key, so it installs over the previous one. Model guidance, not an official warning service."
           fi
           echo "Published GitHub release: $TAG"
+      - name: Publish beta APK from a feature branch (separate pre-release; never replaces the stable APK)
+        if: success() && startsWith(github.ref, 'refs/heads/feature/')
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          APK="android-app/app/build/outputs/apk/debug/app-debug.apk"
+          VERSION=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' android-app/app/build.gradle.kts)
+          TAG="seq-weather-android-v$VERSION-beta"
+          ASSET="SEQ-Weather-Intelligence-v$VERSION-beta-debug.apk"
+          test -s "$APK"
+          cp "$APK" "$ASSET"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release delete-asset "$TAG" "$ASSET" --yes 2>/dev/null || true
+            gh release upload "$TAG" "$ASSET"
+          else
+            gh release create "$TAG" "$ASSET" --prerelease --target "$GITHUB_SHA" \
+              --title "SEQ Weather Intelligence Android v$VERSION beta — under review" \
+              --notes "Beta from ${GITHUB_REF_NAME} for review. Adds the experimental Severe Weather section. Same test signing key, installs over v0.1.9. Not an official warning service."
+          fi
+          echo "Published beta release: $TAG"

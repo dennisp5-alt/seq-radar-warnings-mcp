@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.ShowChart
+import androidx.compose.material.icons.filled.Thunderstorm
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -28,6 +29,7 @@ import au.com.seqweather.intelligence.ui.*
 
 enum class Screen(val title: String, val icon: ImageVector) {
     NOW("Now", Icons.Filled.Cloud), RADAR("Radar", Icons.Filled.Map),
+    SEVERE("Severe", Icons.Filled.Thunderstorm),
     MODELS("Models", Icons.Filled.ShowChart), ALERTS("Alerts", Icons.Filled.WarningAmber),
     INSIGHTS("Insights", Icons.Filled.Analytics)
 }
@@ -66,7 +68,8 @@ class MainActivity : ComponentActivity() {
                                     selected = screen == destination,
                                     onClick = { screen = destination },
                                     icon = { Icon(destination.icon, contentDescription = destination.title) },
-                                    label = { Text(destination.title) },
+                                    label = { Text(destination.title, maxLines = 1) },
+                                    alwaysShowLabel = true,
                                     colors = NavigationBarItemDefaults.colors(
                                         selectedIconColor = Ink, selectedTextColor = Cyan,
                                         indicatorColor = Cyan,
@@ -82,8 +85,11 @@ class MainActivity : ComponentActivity() {
                         when (screen) {
                             Screen.NOW -> NowScreen(data, openRadar = { screen = Screen.RADAR },
                                 openWarnings = { screen = Screen.ALERTS },
+                                openSevere = { screen = Screen.SEVERE },
                                 onRefresh = vm::refresh)
                             Screen.RADAR -> key(data.place.id) { RadarScreen(data.place, openExternal = ::openExternal) }
+                            Screen.SEVERE -> SevereScreen(data, openExternal = ::openExternal,
+                                openWarnings = { screen = Screen.ALERTS })
                             Screen.MODELS -> ModelsScreen(data, openExternal = ::openExternal)
                             Screen.ALERTS -> AlertsScreen(data, openExternal = ::openExternal)
                             Screen.INSIGHTS -> InsightsScreen(data, openExternal = ::openExternal, openAppSettings = ::openAppSettings)

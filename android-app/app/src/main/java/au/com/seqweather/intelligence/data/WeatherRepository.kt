@@ -38,6 +38,8 @@ data class WeatherUiState(
     val radar: FeedData = FeedData(),
     val skill: FeedData = FeedData(),
     val health: FeedData = FeedData(),
+    val severe: FeedData = FeedData(),
+    val severeVerification: FeedData = FeedData(),
     val refreshing: Boolean = false,
     val lastRefreshMs: Long = 0L,
     val networkAvailable: Boolean = true,
@@ -88,6 +90,8 @@ class WeatherRepository(private val context: Context) {
     suspend fun radar() = load("radar_global", "/api/radar")
     suspend fun skill(place: WeatherPlace) = load("skill_${place.id}", "/api/skill-history?station=${place.skillStation}&days=60")
     suspend fun health() = load("health_global", "/api/system-health")
+    suspend fun severe(place: WeatherPlace) = load("severe_${place.id}", "/api/severe?area=${place.id}")
+    suspend fun severeVerification(place: WeatherPlace) = load("severeverify_${place.id}", "/api/severe-verification?area=${place.id}&days=90")
 
     private suspend fun load(cacheKey: String, path: String, forecastDay: String? = null): FeedData = withContext(Dispatchers.IO) {
         val previous = readCache(cacheKey, forecastDay)
@@ -132,6 +136,10 @@ class WeatherRepository(private val context: Context) {
                             error = "Live model feeds unavailable; showing saved forecast for the same day"
                         )
                     }
+                }
+                if (cacheKey.startsWith("severe_") &&
+                    ForecastRules.keepSavedSevere(parsed.optString("status"), previous.payload?.optString("status"))) {
+                    return@withContext previous.copy(isCached = true, error = "Live models unavailable; showing the last good assessment")
                 }
                 if ((cacheKey.startsWith("outlook_") || cacheKey.startsWith("bom_")) &&
                     ForecastRules.keepSavedFeed(parsed.optString("status"), previous.payload?.optString("status"))) {
@@ -183,6 +191,8 @@ class WeatherRepository(private val context: Context) {
         radar = readCache("radar_global"),
         skill = readCache("skill_${place.id}"),
         health = readCache("health_global"),
+        severe = readCache("severe_${place.id}"),
+        severeVerification = readCache("severeverify_${place.id}"),
         networkAvailable = connected(),
         place = place
     )

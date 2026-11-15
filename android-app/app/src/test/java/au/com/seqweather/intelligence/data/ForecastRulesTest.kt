@@ -52,4 +52,16 @@ class ForecastRulesTest {
         assertFalse(ForecastRules.needsRefresh(0, 5 * 60_000L, false))
         assertFalse(ForecastRules.needsRefresh(0, 60 * 60_000L, true))
     }
+
+    @Test fun aSevereAssessmentWithoutModelsKeepsARecentGoodOne() {
+        assertTrue(ForecastRules.keepSavedSevere("insufficient_environmental_data", "ok"))
+        assertTrue(ForecastRules.keepSavedSevere("unavailable", "partial"))
+        assertFalse(ForecastRules.keepSavedSevere("ok", "ok"))
+        assertFalse(ForecastRules.keepSavedSevere("insufficient_environmental_data", "insufficient_environmental_data"))
+    }
+    @Test fun aSavedSevereAssessmentExpiresAfterThreeHours() {
+        val now = 10_000_000_000L
+        assertTrue(ForecastRules.savedStillUsable("severe_toowoomba", now - 2 * 3_600_000L, now))
+        assertFalse(ForecastRules.savedStillUsable("severe_toowoomba", now - 4 * 3_600_000L, now))
+    }
 }

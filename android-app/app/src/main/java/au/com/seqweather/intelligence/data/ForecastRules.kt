@@ -36,12 +36,20 @@ object ForecastRules {
     /** Model outlooks move with every run, so a saved one lasts 12 hours. */
     const val OUTLOOK_SAVED_MAX_MS = 12 * 3_600_000L
 
+    /** The severe assessment looks 48 hours ahead from the time it was made, so a saved one lasts 3 hours. */
+    const val SEVERE_SAVED_MAX_MS = 3 * 3_600_000L
+
+    /** A live assessment without model data keeps a recent good one, shown as saved. */
+    fun keepSavedSevere(liveStatus: String?, savedStatus: String?): Boolean =
+        liveStatus in setOf("unavailable", "insufficient_environmental_data") && savedStatus in setOf("ok", "partial")
+
     fun bomIssueFresh(issuedMs: Long?, nowMs: Long): Boolean = issuedMs == null || nowMs - issuedMs <= BOM_ISSUE_MAX_MS
 
     /** Whether a saved copy may still be shown. Forecasts are already limited to their own day. */
     fun savedStillUsable(key: String, receivedMs: Long, nowMs: Long, bomIssuedMs: Long? = null): Boolean = when {
         key.startsWith("bom_") -> nowMs - receivedMs <= BOM_SAVED_MAX_MS && bomIssueFresh(bomIssuedMs, nowMs)
         key.startsWith("outlook_") -> nowMs - receivedMs <= OUTLOOK_SAVED_MAX_MS
+        key.startsWith("severe_") -> nowMs - receivedMs <= SEVERE_SAVED_MAX_MS
         else -> true
     }
 

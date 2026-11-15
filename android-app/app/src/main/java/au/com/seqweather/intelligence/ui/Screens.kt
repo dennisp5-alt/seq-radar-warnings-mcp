@@ -112,7 +112,8 @@ private fun FeedAlert(feed: FeedData, source: String) {
 }
 
 @Composable
-fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> Unit, onRefresh: () -> Unit) {
+fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> Unit, onRefresh: () -> Unit,
+              openSevere: () -> Unit = {}) {
     val obs = data.observations.payload
     val latest = obs?.optJSONObject("latest")
     val models = modelRows(data.forecast.payload).filter { it.optString("status") == "ok" }
@@ -196,6 +197,7 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
                     if (data.radar.payload?.optString("status") == "ok" && !data.radar.isCached) Teal else Amber)
             }
         }
+        item { SevereSummaryCard(data, openSevere) }
         item {
             SectionHeading("Storm environment", "MODELS", (if (forecastTomorrow) "Tomorrow " else "") + "11 am – 8 pm AEST")
         }

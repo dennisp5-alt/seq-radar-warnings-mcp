@@ -71,7 +71,7 @@ fun RadarScreen(place: WeatherPlace, openExternal: (String) -> Unit) {
                             loading = false
                             // The embedded radar page starts with the selected station.
                             val js = "(function(){var s=document.getElementById('station');" +
-                                "if(s){s.value='\${place.stationId}';s.dispatchEvent(new Event('change'));}})();"
+                                "if(s){s.value='${place.stationId}';s.dispatchEvent(new Event('change'));}})();"
                             view.evaluateJavascript(js, null)
                         }
                         override fun onReceivedError(view: WebView, request: WebResourceRequest,

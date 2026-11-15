@@ -29,7 +29,7 @@ export const THRESHOLDS=Object.freeze({
  dry_subcloud_spread_c:{value:15,note:'Surface T−Td at or above this (high cloud base) favours evaporative downbursts.'},
  slow_storm_motion_kmh:{value:20,note:'Mean 850–300 hPa wind at or below this suggests slow storms and rain accumulation.'},
  model_rain_signal_mm:{value:0.5,note:'Modelled hourly rain within ±1 h at the point: model has convection or lift.'},
- ascent_700hpa_ms:{value:0.05,note:'Upward vertical velocity at 700 hPa treated as large-scale ascent (sign to be reviewed).'},
+ ascent_700hpa_ms:{value:0.05,note:'Upward vertical velocity at 700 hPa (positive = upward; checked against model rain) treated as ascent.'},
  persistence_hours:{value:2,note:'A class must hold for at least this many hours at a point to count.'}
 });
 
@@ -246,7 +246,7 @@ export function runAge(initUtcSeconds,nowMs,staleHours=18){
  return {run_init_utc:new Date(s*1000).toISOString(),age_hours:round(age,1),stale:age>staleHours||age<-1};
 }
 // Qualitative confidence from the evidence actually available. Returns label and reasons.
-export function confidence({models,deterministic,fallbacks,spread,hoursAhead,missingCore,stale,official}){
+export function confidence({models,deterministic,fallbacks,spread,hoursAhead,missingCore,stale,runUnknown=false,official}){
  const reasons=[];
  let score=0;
  if(models>=3){score+=2;reasons.push(models+' models available');}
@@ -263,6 +263,7 @@ export function confidence({models,deterministic,fallbacks,spread,hoursAhead,mis
  }
  if(missingCore.length){score-=1;reasons.push('missing: '+missingCore.join(', '));}
  if(stale){score-=1;reasons.push('a model run is older than expected');}
+ if(runUnknown){score-=1;reasons.push('model run time could not be confirmed');}
  if(official)reasons.push('official BOM warning information present: it takes precedence');
  const label=models===0?INSUFFICIENT:score>=4?'High':score>=2?'Moderate':'Low';
  return {label,reasons,note:'Confidence describes how consistent and complete the evidence is, not the chance of storms.'};

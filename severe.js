@@ -105,14 +105,21 @@ async function fetchFallback(model,point){
  if(!Array.isArray(hourly.time)||!hourly.cape)throw new Error('Ensemble control run missing');
  return {list:[{...d,hourly}],meta:r,ensemble_model:ens};
 }
-async function runInfo(model,nowMs){
- try{
-  const r=await resilientJson('https://api.open-meteo.com/data/'+MODELS[model].meta+'/static/meta.json',
-   {timeoutMs:4000,retries:0,cacheTtl:900,maxBytes:20000});
-  return {...runAge(r.data?.last_run_initialisation_time,nowMs),
-   available_utc:num(r.data?.last_run_availability_time)?new Date(r.data.last_run_availability_time*1000).toISOString():null,
-   run_source:MODELS[model].meta+(model==='ncep_gfs_seamless'?' (GFS 0.25° run time; the seamless blend may include other GFS grids)':'')};
- }catch(e){return {run_init_utc:null,age_hours:null,stale:null,run_error:msg(e)};}
+const ENSEMBLE_META={ecmwf_ifs025_ensemble:'ecmwf_ifs025_ensemble',ncep_gefs_seamless:'ncep_gefs025'};
+// Model run time from Open-Meteo's published metadata; the S3 mirror is used when the API host fails.
+async function runInfo(model,nowMs,ensembleModel=null){
+ const name=ensembleModel?ENSEMBLE_META[ensembleModel]:MODELS[model].meta;
+ const errors=[];
+ for(const host of ['https://api.open-meteo.com','https://openmeteo.s3.amazonaws.com']){
+  try{
+   const r=await resilientJson(host+'/data/'+name+'/static/meta.json',{timeoutMs:4000,retries:0,cacheTtl:900,maxBytes:400000});
+   if(num(r.data?.last_run_initialisation_time)===null)throw new Error('run time missing');
+   return {...runAge(r.data.last_run_initialisation_time,nowMs),
+    available_utc:num(r.data?.last_run_availability_time)?new Date(r.data.last_run_availability_time*1000).toISOString():null,
+    run_source:name+(model==='ncep_gfs_seamless'&&!ensembleModel?' (GFS 0.25° run time; the seamless blend may include other GFS grids)':'')};
+  }catch(e){errors.push(msg(e));}
+ }
+ return {run_init_utc:null,age_hours:null,stale:null,run_error:errors.join(' | ').slice(0,200)};
 }
 function coverage(hourly,fields,fromAest,toAest){
  const idx=(hourly?.time||[]).map((t,i)=>t>=fromAest&&t<toAest?i:-1).filter(i=>i>=0);
@@ -143,7 +150,7 @@ function alignedEvidence(r,source){
   cloud_base_estimate:t(r.lcl_m,'estimated','m above ground','≈125 m × (T − Td) (Espy)'),
   mean_wind_850_300:t(r.mean_wind,'estimated','km/h / from°','mean of 850, 700, 500, 300 hPa winds; storms often move near this, deviant storms do not'),
   wind_700hpa:t(r.wind_700_kmh,d,'km/h'),wind_300hpa:t(r.wind_300_kmh,d,'km/h'),
-  vertical_velocity_700hpa:t(r.vv700_ms,d,'m/s','provider vertical velocity; sign convention under review'),
+  vertical_velocity_700hpa:t(r.vv700_ms,d,'m/s','provider vertical velocity; positive = upward (checked against model rain, 15 Nov 2026)'),
   model_rain:t(r.precip_mm,d,'mm/h','grid-cell rain, not a storm rain rate')
  };
 }
@@ -228,7 +235,7 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
  if(useCache&&memo.has(key))return memo.get(key);
  const checked_utc=new Date(nowMs).toISOString();
  const fromAest=aestHour(nowMs),toAest=aestHour(nowMs+48*3600000);
- const [modelResults,runs,warn,radar,bom]=await Promise.all([
+ const [modelResults,warn,radar,bom]=await Promise.all([
   Promise.all(Object.keys(MODELS).map(async model=>{
    try{return analyseModel(model,await fetchDeterministic(model,cfg.points),cfg.points,fromAest,toAest,'deterministic');}
    catch(primary){
@@ -239,11 +246,11 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
     }catch(secondary){return {model,label:MODELS[model].label,status:'unavailable',reason:'Deterministic: '+msg(primary)+'; fallback: '+msg(secondary)};}
    }
   })),
-  Promise.all(Object.keys(MODELS).map(m=>runInfo(m,nowMs))),
   officialWarnings(cfg.warning_area),
   radarFrames().catch(e=>({status:'unavailable',error:msg(e)})),
   bomForecast({area:cfg.bom_area}).catch(e=>({status:'unavailable',reason:msg(e)}))
  ]);
+ const runs=await Promise.all(modelResults.map(m=>runInfo(m.model,nowMs,m.source_kind==='ensemble_control_fallback'?m.ensemble_model:null)));
  modelResults.forEach((m,i)=>Object.assign(m,{run:runs[i]}));
  const ok=modelResults.filter(m=>m.status==='ok');
  const deterministic=ok.filter(m=>m.source_kind==='deterministic');
@@ -268,7 +275,14 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
  });
  const rank=b=>[(b.levels.organised??-1),(b.levels.development??-1)];
  const top=blocks.length?blocks.reduce((a,b)=>{const x=rank(a),y=rank(b);return y[0]>x[0]||(y[0]===x[0]&&y[1]>x[1])?b:a;}):null;
- const period=top&&(top.levels.development??0)>=1?top:null;
+ let period=null;
+ if(top&&(top.levels.development??0)>=1){
+  const i=blocks.indexOf(top),same=b=>b&&rank(b)[0]===rank(top)[0]&&rank(b)[1]===rank(top)[1];
+  let a=i,z=i;while(same(blocks[a-1]))a--;while(same(blocks[z+1]))z++;
+  period={...top,block_start_aest:blocks[a].block_start_aest,hours_ahead:blocks[a].hours_ahead,horizon:blocks[a].horizon,
+   blocks_spanned:z-a+1,label:a===z?top.label:blocks[a].label.replace(/ \(.*/,'')+' to '+blocks[z].label.replace(/^\S+ /,'').replace(/^(\w+).*/,'$1')+
+    ' ('+blocks[a].label.match(/\((.*)–/)[1]+'–'+blocks[z].label.match(/–(.*)\)/)[1]+')'};
+ }
 
  // Geography: each sampled point's combined classes and its sector.
  const geography=cfg.points.map((p,k)=>{
@@ -279,7 +293,10 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
  });
  const best=Math.max(...geography.map(g=>g.levels.organised??g.levels.development??-1));
  const whereList=best>=1?geography.filter(g=>(g.levels.organised??g.levels.development??-1)===best).map(g=>g.name+' ('+g.sector+')'):[];
- const where=!whereList.length?null:whereList.length===geography.length?'Similar across the sampled area':'Most supportive near '+whereList.join(', ');
+ const others=geography.filter(g=>!whereList.includes(g.name+' ('+g.sector+')')).map(g=>g.name);
+ const where=!whereList.length?null:!others.length?'Similar across the sampled area':
+  whereList.length>geography.length/2?'Across most of the sampled area; less support near '+others.join(', '):
+  'Most supportive near '+whereList.join(', ');
 
  // Valid-time aligned evidence: per model, the hour and point with the strongest support in the key period.
  const evidence=ok.map(m=>{
@@ -308,7 +325,7 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
   fallbacks:ok.length-deterministic.length,spread:modelSpread(ok.map(m=>regionLevel(m,'organised'))),
   hoursAhead:period?period.hours_ahead:null,
   missingCore:[...missingCore,...(shearTrue?[]:['0–6 km shear (approximation used)'])],
-  stale:ok.some(m=>m.run?.stale),official:officialActive});
+  stale:ok.some(m=>m.run?.stale),runUnknown:ok.some(m=>!m.run?.run_init_utc),official:officialActive});
  const insufficient=!ok.length||final.development===null;
  const assessments=Object.fromEntries([['development','Thunderstorm development'],['organised','Organised severe thunderstorms'],
   ['hail','Large hail environment'],['wind','Damaging wind environment'],['rain','Heavy rain / flash flooding']].map(([h,name])=>
@@ -322,7 +339,7 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
   official_warnings:warn,
   simple:simpleText(final,where,period,conf,warn.text),
   assessments,
-  timing:{most_important_period:period?{label:period.label,block_start_aest:period.block_start_aest,horizon:period.horizon,hours_ahead:period.hours_ahead}:null,
+  timing:{most_important_period:period?{label:period.label,block_start_aest:period.block_start_aest,blocks_spanned:period.blocks_spanned,horizon:period.horizon,hours_ahead:period.hours_ahead}:null,
    blocks,uncertainty:period?'Six-hour blocks; models commonly misplace storm timing by several hours and location by tens of kilometres.':'No period stands out.'},
   geography,
   confidence:conf,

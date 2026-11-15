@@ -35,6 +35,7 @@ function mockFetch(spec){
   const url=new URL(String(input));calls.push(url.href);
   const send=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json'}});
   if(url.pathname.endsWith('/static/meta.json')){
+   if(spec.metaDown==='all'||(spec.metaDown==='api'&&url.hostname==='api.open-meteo.com'))return send({error:true,reason:'Not Found'},404);
    const age=spec.runAgeHours??6;
    return send({last_run_initialisation_time:NOW/1000-age*3600,last_run_availability_time:NOW/1000-(age-3)*3600});
   }
@@ -117,6 +118,23 @@ test('stale model runs are flagged',async()=>{
  const r=await run({models:{ecmwf_ifs025:{},ncep_gfs_seamless:{},dwd_icon_global:{}},runAgeHours:30});
  assert.ok(r.models.every(m=>m.run.stale===true));
  assert.ok(r.confidence.reasons.some(x=>/older than expected/.test(x)));
+});
+
+test('run time: S3 mirror used when the API host fails; unknown run time lowers confidence',async()=>{
+ const a=await run({models:{ecmwf_ifs025:{},ncep_gfs_seamless:{},dwd_icon_global:{}},metaDown:'api'});
+ assert.ok(a.models.every(m=>m.run.run_init_utc));
+ const b=await run({models:{ecmwf_ifs025:{},ncep_gfs_seamless:{},dwd_icon_global:{}},metaDown:'all'});
+ assert.ok(b.models.every(m=>m.run.run_init_utc===null&&m.run.run_error));
+ assert.ok(b.confidence.reasons.some(x=>/run time could not be confirmed/.test(x)));
+ assert.notEqual(b.confidence.label,'High');
+});
+
+test('adjacent blocks with the same classes are reported as one period',async()=>{
+ const r=await run({models:{ecmwf_ifs025:{},ncep_gfs_seamless:{},dwd_icon_global:{}}});
+ const p=r.timing.most_important_period;
+ assert.equal(p.block_start_aest,'2026-11-16T12:00');
+ assert.ok(p.blocks_spanned>=1);
+ assert.match(p.label,/^Mon afternoon/);
 });
 
 test('missing provider fields are reported, not filled',async()=>{

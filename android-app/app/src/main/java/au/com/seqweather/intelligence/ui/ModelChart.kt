@@ -16,8 +16,8 @@ import androidx.compose.ui.unit.sp
 import org.json.JSONArray
 import kotlin.math.max
 
-internal data class Point(val hour: String, val value: Float)
-internal data class ForecastSeries(val name: String, val color: Color, val values: List<Point>)
+data class Point(val hour: String, val value: Float)
+data class ForecastSeries(val name: String, val color: Color, val values: List<Point>)
 
 fun modelRows(json: org.json.JSONObject?): List<org.json.JSONObject> {
     val array = json?.optJSONArray("models") ?: return emptyList()

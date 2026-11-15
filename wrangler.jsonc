@@ -3,5 +3,19 @@
   "name": "seq-radar-warnings-mcp",
   "main": "index.js",
   "compatibility_date": "2026-11-01",
-  "compatibility_flags": ["nodejs_compat"]
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "d1_databases": [
+    {
+      "binding": "WEATHER_DB",
+      "database_name": "seq-weather-history",
+      "database_id": "016f9f49-05ac-4d15-82ea-68a2519d4937"
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "30 0 * * *"
+    ]
+  }
 }

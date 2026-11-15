@@ -155,3 +155,5 @@ Scores are labelled `insufficient_sample` below 30 days or 5 events. No success 
 6. The 30 mm/h rain proxy, and whether the warning keyword screen is adequate as an outcome source.
 7. Whether same-day (`d0`) and next-day (`d1`) leads and the 6-hour blocks are the right verification units.
 8. Damaging-wind and heavy-rain wording in the Simple view.
+9. Whether a general Severe Weather Warning (damaging winds / heavy rain) issued during thunderstorms should count as a verifying event.
+10. First live case, 15 Nov 2026: the 20:55 AEST assessment rated Sunday evening only "Some supportive ingredients" and put the main period on Monday 6 am–6 pm; BOM issued a Severe Weather Warning (21:21) and a severe thunderstorm warning for parts of Toowoomba and Western Downs (21:26). The environment call was directionally right but the timing was late. This case was not archived (the archive starts after deployment) and is recorded here only as a review example.

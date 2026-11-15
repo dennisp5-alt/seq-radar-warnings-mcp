@@ -132,6 +132,7 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
                 StatusPill(if (data.networkAvailable) "ONLINE" else "OFFLINE", if (data.networkAvailable) Teal else Amber)
             }
         }
+        item { ActiveWarningsPanel(data, openWarnings) }
         item {
             Surface(shape = RoundedCornerShape(25.dp),
                 color = Color.Transparent,
@@ -198,6 +199,9 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
             }
         }
         item { SevereSummaryCard(data, openSevere) }
+        if (forecastTomorrow) item {
+            Notice("After 8 pm this card shows tomorrow. For tonight, check BOM warnings and the Severe tab, which covers the next 48 hours.")
+        }
         item {
             SectionHeading("Storm environment", "MODELS", (if (forecastTomorrow) "Tomorrow " else "") + "11 am – 8 pm AEST")
         }

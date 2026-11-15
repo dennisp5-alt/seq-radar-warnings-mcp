@@ -64,3 +64,13 @@ test('fair comparison uses the same days for every method; false alarms and miss
  assert.equal(c.timing_error_hours.cases,1);assert.equal(c.timing_error_hours.mean_signed,2);
  assert.equal(e.sample,'insufficient_sample');
 });
+
+test('a general Severe Weather Warning is recorded but is not a thunderstorm event on its own',()=>{
+ const o=outcomeFor('2026-11-15',[{kind:'bom_severe_weather_warning',observed_utc:'2026-11-15T11:21:00Z'}],[],48);
+ assert.equal(o.severe_weather_warnings,1);
+ assert.equal(o.severe_warnings,0);
+ const both=outcomeFor('2026-11-15',[{kind:'bom_severe_weather_warning',observed_utc:'2026-11-15T11:21:00Z'},
+  {kind:'bom_severe_thunderstorm_warning',observed_utc:'2026-11-15T11:26:00Z'}],[],48);
+ assert.equal(both.severe_observed,1);
+ assert.equal(both.first_event_utc,'2026-11-15T11:26:00Z');
+});

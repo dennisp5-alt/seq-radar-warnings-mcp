@@ -45,4 +45,22 @@ class SevereTextTest {
         assertEquals("—", SevereText.ratio(null))
         assertEquals("0.67", SevereText.ratio(0.667))
     }
+
+    @Test fun activeLocalWarningsIncludeSevereWeatherAndDropFinalOnes() {
+        val w = listOf(
+            SevereText.WarningItem("Severe Weather Warning", "heavy rainfall which may lead to flash flooding and damaging winds", true, "before_stated_expiry_not_independently_verified"),
+            SevereText.WarningItem("Severe Thunderstorm Warning", "", true, "current_status_not_verified"),
+            SevereText.WarningItem("Severe Thunderstorm Warning (FINAL)", "", true, "final_or_cancellation_notice"),
+            SevereText.WarningItem("Flood Watch", "", false, "current_status_not_verified"),
+            SevereText.WarningItem("Severe Thunderstorm Warning", "", true, "past_stated_expiry"))
+        val active = SevereText.activeLocal(w)
+        assertEquals(2, active.size)
+        assertEquals("Severe weather", SevereText.warningKind(active[0].title, active[0].summary))
+        assertEquals("Severe thunderstorm", SevereText.warningKind(active[1].title))
+    }
+    @Test fun aServiceNotYetDeployedIsExplained() {
+        assertTrue(SevereText.feedError("HTTP 404 from weather service")!!.contains("not switched on yet"))
+        assertEquals("Weather service timed out", SevereText.feedError("Weather service timed out"))
+        assertNull(SevereText.feedError(null))
+    }
 }

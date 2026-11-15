@@ -1,7 +1,7 @@
 // Severe-weather verification archive (Cloudflare D1). Written only by the scheduled handler.
 // Assessments are stored BEFORE their valid period; outcomes are added after it ends, from
 // traceable sources (BOM warnings logged as they appeared, BOM station gusts and rain).
-import { severeAssessment, SAMPLING } from './severe.js';
+import { severeAssessment, SAMPLING, warningType } from './severe.js';
 import { warningRelevance } from './localwarnings.js';
 import { stationObservations } from './observations.js';
 import { HAZARDS, contingency, scores, calibration, timingErrorHours, maxHourlyRain, aestDate, round } from './severe-core.js';
@@ -15,7 +15,7 @@ const schema=[
  'CREATE TABLE IF NOT EXISTS severe_assessments (area TEXT NOT NULL, valid_day_aest TEXT NOT NULL, lead TEXT NOT NULL, issued_utc TEXT NOT NULL, valid_start_utc TEXT NOT NULL, valid_end_utc TEXT NOT NULL, status TEXT NOT NULL, levels_json TEXT, peak_block_aest TEXT, confidence TEXT, models_json TEXT, evidence_json TEXT, baseline_app INTEGER, baseline_bom INTEGER, missing_json TEXT, PRIMARY KEY(area,valid_day_aest,lead))',
  'CREATE TABLE IF NOT EXISTS severe_events (area TEXT NOT NULL, day_aest TEXT NOT NULL, kind TEXT NOT NULL, ref TEXT NOT NULL, observed_utc TEXT, detail TEXT, logged_utc TEXT NOT NULL, PRIMARY KEY(area,day_aest,kind,ref))',
  'CREATE TABLE IF NOT EXISTS severe_warning_checks (area TEXT NOT NULL, day_aest TEXT NOT NULL, checks INTEGER NOT NULL DEFAULT 0, failures INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(area,day_aest))',
- 'CREATE TABLE IF NOT EXISTS severe_outcomes (area TEXT NOT NULL, day_aest TEXT NOT NULL, severe_observed INTEGER, severe_warnings INTEGER, thunderstorm_warnings INTEGER, warning_checks INTEGER, max_gust_kmh REAL, max_gust_station TEXT, max_1h_rain_mm REAL, max_rain_station TEXT, stations_with_data INTEGER, first_event_utc TEXT, notes TEXT, verified_utc TEXT NOT NULL, PRIMARY KEY(area,day_aest))'
+ 'CREATE TABLE IF NOT EXISTS severe_outcomes (area TEXT NOT NULL, day_aest TEXT NOT NULL, severe_observed INTEGER, severe_warnings INTEGER, thunderstorm_warnings INTEGER, severe_weather_warnings INTEGER, warning_checks INTEGER, max_gust_kmh REAL, max_gust_station TEXT, max_1h_rain_mm REAL, max_rain_station TEXT, stations_with_data INTEGER, first_event_utc TEXT, notes TEXT, verified_utc TEXT NOT NULL, PRIMARY KEY(area,day_aest))'
 ];
 const iso=()=>new Date().toISOString();
 const msg=e=>String(e?.message||e).slice(0,160);
@@ -73,9 +73,10 @@ export async function logWarnings(env,nowMs=Date.now()){
    const r=await warningRelevance(warningArea);
    if(r.status==='unavailable')failed=1;
    for(const w of (r.warnings||[])){
-    if(w.regional_screen!=='possible_regional_match'||!/thunderstorm/i.test(w.title+' '+w.summary))continue;
+    const type=warningType(w);
+    if(w.regional_screen!=='possible_regional_match'||!['severe_thunderstorm','thunderstorm','severe_weather'].includes(type))continue;
     if(/test|exercise/i.test(w.validity||''))continue;
-    const kind=/severe thunderstorm/i.test(w.title+' '+w.summary)?'bom_severe_thunderstorm_warning':'bom_thunderstorm_warning';
+    const kind={severe_thunderstorm:'bom_severe_thunderstorm_warning',thunderstorm:'bom_thunderstorm_warning',severe_weather:'bom_severe_weather_warning'}[type];
     const at=w.issued_utc||new Date(nowMs).toISOString();
     await db.prepare('INSERT OR IGNORE INTO severe_events(area,day_aest,kind,ref,observed_utc,detail,logged_utc) VALUES(?,?,?,?,?,?,?)')
      .bind(area,aestDate(Date.parse(at)),kind,(w.title+'|'+(w.issued_utc||'')).slice(0,240),at,(w.title+' — '+w.summary).slice(0,400),iso()).run();
@@ -104,12 +105,15 @@ export function outcomeFor(day,events,stationResults,warningChecks){
  }
  const severeWarnings=events.filter(e=>e.kind==='bom_severe_thunderstorm_warning');
  const anyWarnings=events.filter(e=>/thunderstorm_warning/.test(e.kind));
+ // General Severe Weather Warnings (damaging winds, heavy rain) are recorded but not counted as a
+ // thunderstorm event on their own: they can come from non-thunderstorm weather.
+ const weatherWarnings=events.filter(e=>e.kind==='bom_severe_weather_warning');
  const gustEvent=gust!==null&&gust>=EVENT_RULES.gust_kmh,rainEvent=rain!==null&&rain>=EVENT_RULES.one_hour_rain_mm;
  const observed=severeWarnings.length>0||gustEvent||rainEvent;
  // No stations and no warning checks: the outcome is unknown, not "no event".
  const known=observed||(withData>0&&warningChecks>=24);
  const times=[...severeWarnings.map(e=>e.observed_utc),gustEvent?gustTime:null].filter(Boolean).sort();
- return {severe_observed:known?(observed?1:0):null,severe_warnings:severeWarnings.length,thunderstorm_warnings:anyWarnings.length,
+ return {severe_observed:known?(observed?1:0):null,severe_warnings:severeWarnings.length,thunderstorm_warnings:anyWarnings.length,severe_weather_warnings:weatherWarnings.length,
   warning_checks:warningChecks,max_gust_kmh:gust,max_gust_station:gustStation,max_1h_rain_mm:rain,max_rain_station:rainStation,
   stations_with_data:withData,first_event_utc:times[0]||null,
   notes:known?(warningChecks<24?'Warning feed checked '+warningChecks+' of 48 times; a short-lived warning may be missed.':null):'Insufficient observations or warning checks to verify this day.'};
@@ -123,8 +127,8 @@ export async function verifyOutcomes(env,day){
    const ck=await db.prepare('SELECT checks FROM severe_warning_checks WHERE area=? AND day_aest=?').bind(area,day).first();
    const stations=await Promise.all(SAMPLING[area].stations.map(s=>stationObservations(s,200).catch(e=>({status:'error',error:msg(e)}))));
    const o=outcomeFor(day,ev,stations,Number(ck?.checks||0));
-   await db.prepare('INSERT INTO severe_outcomes(area,day_aest,severe_observed,severe_warnings,thunderstorm_warnings,warning_checks,max_gust_kmh,max_gust_station,max_1h_rain_mm,max_rain_station,stations_with_data,first_event_utc,notes,verified_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(area,day_aest) DO UPDATE SET severe_observed=excluded.severe_observed,severe_warnings=excluded.severe_warnings,thunderstorm_warnings=excluded.thunderstorm_warnings,warning_checks=excluded.warning_checks,max_gust_kmh=excluded.max_gust_kmh,max_gust_station=excluded.max_gust_station,max_1h_rain_mm=excluded.max_1h_rain_mm,max_rain_station=excluded.max_rain_station,stations_with_data=excluded.stations_with_data,first_event_utc=excluded.first_event_utc,notes=excluded.notes,verified_utc=excluded.verified_utc')
-    .bind(area,day,o.severe_observed,o.severe_warnings,o.thunderstorm_warnings,o.warning_checks,o.max_gust_kmh,o.max_gust_station,o.max_1h_rain_mm,o.max_rain_station,o.stations_with_data,o.first_event_utc,o.notes,iso()).run();
+   await db.prepare('INSERT INTO severe_outcomes(area,day_aest,severe_observed,severe_warnings,thunderstorm_warnings,severe_weather_warnings,warning_checks,max_gust_kmh,max_gust_station,max_1h_rain_mm,max_rain_station,stations_with_data,first_event_utc,notes,verified_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(area,day_aest) DO UPDATE SET severe_observed=excluded.severe_observed,severe_warnings=excluded.severe_warnings,thunderstorm_warnings=excluded.thunderstorm_warnings,severe_weather_warnings=excluded.severe_weather_warnings,warning_checks=excluded.warning_checks,max_gust_kmh=excluded.max_gust_kmh,max_gust_station=excluded.max_gust_station,max_1h_rain_mm=excluded.max_1h_rain_mm,max_rain_station=excluded.max_rain_station,stations_with_data=excluded.stations_with_data,first_event_utc=excluded.first_event_utc,notes=excluded.notes,verified_utc=excluded.verified_utc')
+    .bind(area,day,o.severe_observed,o.severe_warnings,o.thunderstorm_warnings,o.severe_weather_warnings,o.warning_checks,o.max_gust_kmh,o.max_gust_station,o.max_1h_rain_mm,o.max_rain_station,o.stations_with_data,o.first_event_utc,o.notes,iso()).run();
    out.push({area,day,severe_observed:o.severe_observed});
   }catch(e){out.push({area,day,status:'error',error:msg(e)});}
  }
@@ -157,7 +161,7 @@ export async function severeVerification(env,{area='toowoomba',days=90}={}){
  const window=Math.min(365,Math.max(7,Math.floor(Number(days)||90)));
  try{
   const since=aestDate(Date.now()-window*86400000);
-  const rows=(await env.WEATHER_DB.prepare('SELECT a.*,o.severe_observed,o.severe_warnings,o.thunderstorm_warnings,o.warning_checks,o.max_gust_kmh,o.max_gust_station,o.max_1h_rain_mm,o.max_rain_station,o.stations_with_data,o.first_event_utc,o.notes FROM severe_assessments a LEFT JOIN severe_outcomes o ON o.area=a.area AND o.day_aest=a.valid_day_aest WHERE a.area=? AND a.valid_day_aest>=? ORDER BY a.valid_day_aest DESC,a.lead LIMIT 800').bind(area,since).all()).results||[];
+  const rows=(await env.WEATHER_DB.prepare('SELECT a.*,o.severe_observed,o.severe_warnings,o.thunderstorm_warnings,o.severe_weather_warnings,o.warning_checks,o.max_gust_kmh,o.max_gust_station,o.max_1h_rain_mm,o.max_rain_station,o.stations_with_data,o.first_event_utc,o.notes FROM severe_assessments a LEFT JOIN severe_outcomes o ON o.area=a.area AND o.day_aest=a.valid_day_aest WHERE a.area=? AND a.valid_day_aest>=? ORDER BY a.valid_day_aest DESC,a.lead LIMIT 800').bind(area,since).all()).results||[];
   const parsed=rows.map(r=>({...r,levels:JSON.parse(r.levels_json||'{}'),models:JSON.parse(r.models_json||'[]'),missing:JSON.parse(r.missing_json||'[]')}));
   const byLead=Object.fromEntries(['d0','d1'].map(l=>[l,compareMethods(parsed.filter(r=>r.lead===l))]));
   const skill=await env.WEATHER_DB.prepare('SELECT model,COUNT(*) AS days,AVG(temp_mae_common_c) AS temp_mae_c,AVG(gust_mae_common_kmh) AS gust_mae_kmh,AVG(ABS(rain_error_mm)) AS rain_abs_error_mm FROM verified_daily WHERE station=? AND day_aest>=? GROUP BY model').bind(area,since).all().catch(()=>({results:[]}));
@@ -167,7 +171,7 @@ export async function severeVerification(env,{area='toowoomba',days=90}={}){
    by_lead:byLead,model_errors:skill.results||[],
    recent:parsed.slice(0,30).map(r=>({valid_day_aest:r.valid_day_aest,lead:r.lead,issued_utc:r.issued_utc,status:r.status,
     levels:r.levels,peak_block_aest:r.peak_block_aest,confidence:r.confidence,baseline_app:r.baseline_app,baseline_bom:r.baseline_bom,
-    observed:r.severe_observed??null,severe_warnings:r.severe_warnings??null,max_gust_kmh:r.max_gust_kmh??null,max_gust_station:r.max_gust_station??null,
+    observed:r.severe_observed??null,severe_warnings:r.severe_warnings??null,severe_weather_warnings:r.severe_weather_warnings??null,max_gust_kmh:r.max_gust_kmh??null,max_gust_station:r.max_gust_station??null,
     max_1h_rain_mm:r.max_1h_rain_mm??null,first_event_utc:r.first_event_utc??null,notes:r.notes??null,missing:r.missing})),
    note:'Scores need many days and several severe events before they mean anything; until then the sample is reported as insufficient. No success rate is claimed.'};
  }catch(e){return {status:/no such table/i.test(msg(e))?'no_records_yet':'database_error',error:msg(e)};}

@@ -82,7 +82,7 @@ fun SevereScreen(data: WeatherUiState, openExternal: (String) -> Unit, openWarni
                 }
             }
         }
-        data.severe.error?.let { item { Notice(it, warning = true) } }
+        SevereText.feedError(data.severe.error)?.let { item { Notice(it, warning = true) } }
         item { OfficialWarningsCard(p?.optJSONObject("official_warnings"), openWarnings) }
         if (p == null) {
             item { Notice("The severe weather assessment has not loaded. Check BOM forecasts and warnings, and refresh later.", warning = true) }
@@ -112,14 +112,14 @@ fun SevereScreen(data: WeatherUiState, openExternal: (String) -> Unit, openWarni
 
 @Composable
 private fun OfficialWarningsCard(w: JSONObject?, openWarnings: () -> Unit) {
-    val local = w?.optJSONArray("possible_local_thunderstorm_warnings").objects()
+    val local = (w?.optJSONArray("possible_local_warnings") ?: w?.optJSONArray("possible_local_thunderstorm_warnings")).objects()
     val colour = if (local.isNotEmpty()) Red else Amber
     WeatherCard(Modifier.fillMaxWidth().clickable { openWarnings() }) {
         Text("OFFICIAL BOM WARNINGS · TAKE PRECEDENCE", color = colour, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
         Text(w?.text("text", "Warning feeds not checked yet.") ?: "Warning feeds not checked yet.",
             fontSize = 15.sp, color = TextMain, fontWeight = FontWeight.SemiBold, lineHeight = 21.sp)
         local.take(3).forEach { x ->
-            Text("• " + x.text("title") + " · issued " + SevereText.aestTime(x.optString("issued_utc")),
+            Text("• " + SevereText.warningKind(x.text("title")) + ": " + x.text("title") + " · issued " + SevereText.aestTime(x.optString("issued_utc")),
                 fontSize = 12.sp, color = TextMain, lineHeight = 17.sp)
         }
         Text((w?.text("coverage_note", "") ?: "") + " Checked " + SevereText.aestTime(w?.optString("checked_utc")) + ".",
@@ -401,5 +401,30 @@ private fun androidx.compose.foundation.lazy.LazyListScope.verificationView(v: J
             }
             Text("Mean absolute errors from archived model runs against BOM readings.", fontSize = 10.sp, color = TextMuted)
         }
+    }
+}
+
+/** Warnings that screen to this area, shown at the top of Now at any hour, including tonight. */
+@Composable
+fun ActiveWarningsPanel(data: WeatherUiState, openWarnings: () -> Unit) {
+    val list = data.warnings.payload?.optJSONArray("warnings").objects()
+    val items = list.map { w ->
+        w to SevereText.WarningItem(w.text("title", ""), w.optString("summary"),
+            w.optString("regional_screen") == "possible_regional_match", w.optString("validity"))
+    }
+    val active = items.filter { SevereText.activeLocal(listOf(it.second)).isNotEmpty() }
+    if (active.isEmpty()) return
+    WeatherCard(Modifier.fillMaxWidth().clickable { openWarnings() }) {
+        Text("BOM WARNING IN THE FEED FOR THIS AREA", color = Red, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+        active.take(3).forEach { (w, item) ->
+            Text(SevereText.warningKind(item.title, item.summary) + ": " + item.title, fontSize = 15.sp, color = TextMain,
+                fontWeight = FontWeight.SemiBold, lineHeight = 21.sp)
+            Text("Issued " + SevereText.aestTime(w.optString("issued_utc")), fontSize = 11.sp, color = TextMuted)
+        }
+        if (active.size > 3) Text("+${active.size - 3} more", fontSize = 11.sp, color = TextMuted)
+        Text("Matched by area keywords, not the warning map. Open the BOM warning to confirm the area. " +
+            (if (data.warnings.isCached) "Saved copy from ${au.com.seqweather.intelligence.data.WeatherRepository.timeAest(data.warnings.receivedMs)}." else
+                "Checked ${au.com.seqweather.intelligence.data.WeatherRepository.timeAest(data.warnings.receivedMs)}."),
+            fontSize = 11.sp, color = TextMuted, lineHeight = 16.sp)
     }
 }

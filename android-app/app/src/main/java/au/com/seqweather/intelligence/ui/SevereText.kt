@@ -77,4 +77,30 @@ object SevereText {
     }
 
     fun ratio(value: Double?): String = if (value == null) "—" else String.format(java.util.Locale.US, "%.2f", value)
+
+    data class WarningItem(val title: String, val summary: String, val regionalMatch: Boolean, val validity: String)
+
+    /** Warnings that screen to the area and are not marked final, cancelled, test or past expiry. */
+    fun activeLocal(items: List<WarningItem>): List<WarningItem> = items.filter { w ->
+        w.regionalMatch && !Regex("final|cancel|test|past_stated_expiry", RegexOption.IGNORE_CASE).containsMatchIn(w.validity)
+    }
+
+    fun warningKind(title: String, summary: String = ""): String {
+        val t = "$title $summary".lowercase()
+        return when {
+            "severe thunderstorm" in t -> "Severe thunderstorm"
+            "thunderstorm" in t -> "Thunderstorm"
+            Regex("severe weather|damaging wind|destructive wind|heavy rain|intense rain|flash flood").containsMatchIn(t) -> "Severe weather"
+            "flood" in t -> "Flood"
+            "fire" in t -> "Fire"
+            else -> "Warning"
+        }
+    }
+
+    /** The beta app may reach a service that has not been updated yet. */
+    fun feedError(error: String?): String? = when {
+        error == null -> null
+        error.contains("HTTP 404") -> "The severe weather service is not switched on yet. It goes live when the backend update is merged."
+        else -> error
+    }
 }

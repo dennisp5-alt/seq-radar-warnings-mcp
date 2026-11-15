@@ -192,18 +192,34 @@ function simpleText(final,where,period,conf,official){
   official_warnings:official,
   reminder:'Experimental guidance from model ingredients, not a forecast that storms will occur. Follow BOM warnings.'};
 }
+// Warning type from the BOM title and summary. Any warning screened to the area is shown, not only
+// thunderstorm warnings: a Severe Weather Warning for damaging winds or flash flooding matters too.
+export function warningType(w){
+ const t=(w.title+' '+(w.summary||'')).toLowerCase();
+ if(/severe thunderstorm/.test(t))return 'severe_thunderstorm';
+ if(/thunderstorm/.test(t))return 'thunderstorm';
+ if(/severe weather|damaging wind|destructive wind|heavy rain|intense rain|flash flood/.test(t))return 'severe_weather';
+ if(/flood/.test(t))return 'flood';
+ if(/fire/.test(t))return 'fire';
+ return 'other';
+}
+const inactive=w=>/final|cancel|test|past_stated_expiry/i.test(w.validity||'');
 async function officialWarnings(area){
  try{
   const r=await warningRelevance(area);
-  const storms=(r.warnings||[]).filter(w=>/thunderstorm/i.test(w.title+' '+w.summary));
-  const local=storms.filter(w=>w.regional_screen==='possible_regional_match'&&!/final|cancel|test/i.test(w.validity||''));
+  const all=(r.warnings||[]).filter(w=>!inactive(w));
+  const local=all.filter(w=>w.regional_screen==='possible_regional_match');
+  const storms=local.filter(w=>['severe_thunderstorm','thunderstorm','severe_weather'].includes(warningType(w)));
   return {status:r.status,checked_utc:r.checked_utc,
-   possible_local_thunderstorm_warnings:local.map(w=>({title:w.title,issued_utc:w.issued_utc,expires:w.expires||null,
+   possible_local_warnings:local.map(w=>({title:w.title,type:warningType(w),issued_utc:w.issued_utc,expires:w.expires||null,
+    url:w.url,validity:w.validity,matched_terms:w.matched_terms,source:w.source})),
+   possible_local_thunderstorm_warnings:storms.map(w=>({title:w.title,type:warningType(w),issued_utc:w.issued_utc,expires:w.expires||null,
     url:w.url,validity:w.validity,matched_terms:w.matched_terms})),
-   other_qld_thunderstorm_warnings:storms.length-local.length,
-   text:local.length?'A BOM thunderstorm warning may cover this area. It takes precedence over this assessment.':
-    r.status==='unavailable'?'Warning feeds could not be checked. Check BOM directly.':'No matching BOM thunderstorm warning found in the feed.',
-   coverage_note:'Keyword screening of warning text, not exact warning polygons. Open the BOM warning to confirm the affected area.',
+   other_qld_warnings:all.length-local.length,
+   text:storms.length?'A BOM '+(storms.some(w=>warningType(w)!=='severe_weather')?'thunderstorm':'severe weather')+' warning may cover this area. It takes precedence over this assessment.':
+    local.length?'A BOM warning may cover this area. Check it first.':
+    r.status==='unavailable'?'Warning feeds could not be checked. Check BOM directly.':'No matching BOM warning found in the feed.',
+   coverage_note:'Keyword screening of warning text, not exact warning polygons. Feed times are the RSS/CAP publish times; the BOM product page can lag the feed. Open the BOM warning to confirm the area and current status.',
    official_page:'https://www.bom.gov.au/qld/warnings/'};
  }catch(e){return {status:'unavailable',error:msg(e),text:'Warning feeds could not be checked. Check BOM directly.',official_page:'https://www.bom.gov.au/qld/warnings/'};}
 }

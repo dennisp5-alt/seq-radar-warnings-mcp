@@ -165,3 +165,12 @@ test('missing CAPE everywhere: insufficient, even with winds present',async()=>{
  assert.equal(r.status,'insufficient_environmental_data');
  assert.equal(r.assessments.hail.label,'Insufficient information');
 });
+
+test('warning types: severe weather warnings are shown, not only thunderstorm warnings',async()=>{
+ const { warningType } = await import('../severe.js');
+ assert.equal(warningType({title:'Severe Thunderstorm Warning for parts of Toowoomba and Western Downs'}),'severe_thunderstorm');
+ assert.equal(warningType({title:'Severe Weather Warning',summary:'heavy rainfall which may lead to flash flooding and damaging winds'}),'severe_weather');
+ assert.equal(warningType({title:'Flood Watch for the Condamine'}),'flood');
+ assert.equal(warningType({title:'Thunderstorm Warning'}),'thunderstorm');
+ assert.equal(warningType({title:'Marine Wind Warning'}),'other');
+});

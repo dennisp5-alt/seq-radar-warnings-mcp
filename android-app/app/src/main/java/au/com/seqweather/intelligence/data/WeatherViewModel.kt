@@ -6,39 +6,63 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 class WeatherViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = WeatherRepository(application)
-    var state by mutableStateOf(repository.cachedState())
+    var state by mutableStateOf(repository.cachedState(repository.selectedPlace()))
         private set
+    private var fetchJob: Job? = null
+    private var generation = 0
 
     init { refresh() }
 
+    fun selectPlace(place: WeatherPlace) {
+        if (place == state.place) return
+        fetchJob?.cancel()
+        generation++
+        repository.savePlace(place)
+        state = repository.cachedState(place)
+        refresh()
+    }
+
     fun refresh() {
         if (state.refreshing) return
+        val place = state.place
+        val currentGeneration = ++generation
         state = state.copy(refreshing = true, networkAvailable = repository.connected())
-        viewModelScope.launch {
+        fetchJob = viewModelScope.launch {
             try {
                 coroutineScope {
-                    val observation = async { repository.observations() }
-                    val forecast = async { repository.forecast() }
-                    val warnings = async { repository.warnings() }
+                    val observation = async { repository.observations(place) }
+                    val forecast = async { repository.forecast(place) }
+                    val warnings = async { repository.warnings(place) }
                     val radar = async { repository.radar() }
-                    val skill = async { repository.skill() }
+                    val skill = async { repository.skill(place) }
                     val health = async { repository.health() }
-                    state = state.copy(
-                        observations = observation.await(), forecast = forecast.await(),
-                        warnings = warnings.await(), radar = radar.await(),
-                        skill = skill.await(), health = health.await(),
-                        refreshing = false, lastRefreshMs = System.currentTimeMillis(),
-                        networkAvailable = repository.connected()
+                    val next = state.copy(
+                        observations = observation.await(),
+                        forecast = forecast.await(),
+                        warnings = warnings.await(),
+                        radar = radar.await(),
+                        skill = skill.await(),
+                        health = health.await(),
+                        refreshing = false,
+                        lastRefreshMs = System.currentTimeMillis(),
+                        networkAvailable = repository.connected(),
+                        place = place
                     )
+                    if (generation == currentGeneration && state.place == place) state = next
                 }
-            } catch (e: Exception) {
-                state = state.copy(refreshing = false, networkAvailable = repository.connected())
+            } catch (cancel: CancellationException) {
+                throw cancel
+            } catch (_: Exception) {
+                if (generation == currentGeneration && state.place == place)
+                    state = state.copy(refreshing = false, networkAvailable = repository.connected())
             }
         }
     }

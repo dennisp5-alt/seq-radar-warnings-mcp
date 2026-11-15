@@ -1,11 +1,11 @@
 # SEQ Weather Intelligence — Native Android
 
-**v0.1.3 (development build)** · Kotlin + Jetpack Compose · Android 16 target / API 36 · min Android 8 / API 26
+**v0.1.4 (development build)** · Kotlin + Jetpack Compose · Android 16 target / API 36 · min Android 8 / API 26
 
-A premium dark, read-only Toowoomba weather console with five native tabs. Version 0.1.3 adds numeric chart scales, distinct ensemble-median fallbacks, gaps for missing hourly values, clearer retrieval times and previous-day forecast cache protection:
+A premium dark, read-only southeast Queensland weather console with five native tabs and a saved manual location picker. Version 0.1.4 adds numeric chart scales, distinct ensemble-median fallbacks, gaps for missing hourly values, clearer retrieval times and previous-day forecast cache protection:
 
-- **Now** — live Toowoomba BOM measurements, a clear forecast of showers, temperatures, gusts and storm uncertainty, model snapshot and warnings shortcut.
-- **Radar** — interactive animated map from the project's existing HTTPS Cloudflare Worker / Leaflet map; official BOM fallback.
+- **Now** — regional model forecast and a nominated BOM observing station, with easy-read rain, temperatures, gusts, storm uncertainty and warnings.
+- **Radar** — interactive animated regional map, initial area selected from the app location where available; Warwick uses the wider Darling Downs radar view. Official BOM fallback.
 - **Models** — native, touch-friendly charts for ECMWF/GFS/ICON forecast rainfall, CAPE and environment wind gusts; detailed comparative values.
 - **Alerts** — official BOM and Queensland warning entries with timestamps and direct links to official notices; no unverified "all clear".
 - **Insights** — Cloudflare D1 model accuracy summaries with insufficient-evidence gating and four-source status health.
@@ -19,7 +19,7 @@ A premium dark, read-only Toowoomba weather console with five native tabs. Versi
 | `android.permission.INTERNET` | Read HTTPS forecasts, radar, official warning notices |
 | `android.permission.ACCESS_NETWORK_STATE` | Flag offline state, label saved data correctly |
 
-No location, notification, background location, SMS, storage, contacts, phone, microphone, camera, Bluetooth or overlay permissions. The forecast area is fixed to Toowoomba. `usesCleartextTraffic=false`; API uses HTTPS; no analytics SDK, advertising SDK, Firebase, access tokens or proprietary paid weather API. Backups disabled; local weather caches are automatically labelled as saved if the source fails. App data is not transmitted except standard requests to the configured weather service and the radar map's data sources. WebView disables file/content access, geolocation, mixed HTTP content and third-party cookies. Main-frame off-domain links are opened externally over HTTPS only.
+No location, notification, background location, SMS, storage, contacts, phone, microphone, camera, Bluetooth or overlay permissions. Select Toowoomba, Brisbane, Mooloolah Valley, Kingaroy or Warwick manually. Each area's weather cache is isolated. Mooloolah Valley uses Sunshine Coast Airport for regional *observations*, not measurements in Mooloolah Valley. GPS is not used. `usesCleartextTraffic=false`; API uses HTTPS; no analytics SDK, advertising SDK, Firebase, access tokens or proprietary paid weather API. Backups disabled; local weather caches are automatically labelled as saved if the source fails. App data is not transmitted except standard requests to the configured weather service and the radar map's data sources. WebView disables file/content access, geolocation, mixed HTTP content and third-party cookies. Main-frame off-domain links are opened externally over HTTPS only.
 
 Future weather notifications are **not implemented**. Adding alerts requires runtime `POST_NOTIFICATIONS` permissions on Android 13+, trustworthy geographic screening, delivery reliability, active source monitoring, and honest disclosure of limitations. Do not ask for this permission before notifications exist.
 
@@ -27,7 +27,7 @@ Future weather notifications are **not implemented**. Adding alerts requires run
 
 ### GitHub Actions (recommended)
 
-At the repository root, open **Actions → Android — SEQ Weather Intelligence** and select **Run workflow**. The workflow builds a debug APK with JDK 17, Gradle 8.13, AGP 8.13.2 and Android API 36. Download `SEQ-Weather-Intelligence-v0.1.3-debug.apk` from the repository's GitHub Release tagged `seq-weather-android-v0.1.3` after a successful build. This route avoids the exhausted Actions artifact-storage quota. A fresh build can use a different debug signing key; a new debug build may require uninstalling the old one first.
+At the repository root, open **Actions → Android — SEQ Weather Intelligence** and select **Run workflow**. The workflow builds a debug APK with JDK 17, Gradle 8.13, AGP 8.13.2 and Android API 36. Download `SEQ-Weather-Intelligence-v0.1.4-debug.apk` from the repository's GitHub Release tagged `seq-weather-android-v0.1.4` after a successful build. This route avoids the exhausted Actions artifact-storage quota. A fresh build can use a different debug signing key; a new debug build may require uninstalling the old one first.
 
 ### Android Studio
 
@@ -41,7 +41,7 @@ The included Gradle wrapper properties are compatible with Gradle 8.13. To avoid
 
 - Backend: `https://seq-radar-warnings-mcp.dennisp5.workers.dev`
 - Weather and warning sources: BOM/Queensland, Open-Meteo, RainViewer
-- Region: Toowoomba and Kearneys Spring (no device geolocation)
+- Regions: Toowoomba, Brisbane, Mooloolah Valley, Kingaroy and Warwick (manual selection; no geolocation permission)
 - Map: existing Worker `/map` page
 
 **Warning:** This independent application is NOT the Bureau of Meteorology and cannot replace official BOM warnings or emergency alerts. A green status means a feed responded, not that the local area is safe. CAPE is not a forecast thunderstorm probability. Storm forecasts are guidance, not guarantees.
@@ -49,3 +49,7 @@ The included Gradle wrapper properties are compatible with Gradle 8.13. To avoid
 ### Design
 
 Dark storm-console system: ink-navy surfaces, turquoise radar telemetry, restrained amber for caution, high-contrast measured values and a custom high-resolution storm-radar adaptive icon with monochrome layer.
+
+## Multi-location implementation
+
+The location picker is limited to five area identifiers already supported by the Cloudflare forecasting backend. It updates the forecast, observation station, warnings screening, model skill and radar selection. It remembers the last chosen town locally. Warnings remain regional keyword screening, NOT property-specific alerts. Warwick uses the Darling Downs warning group; Mooloolah Valley uses the Sunshine Coast warning group. Provider health remains global/Toowoomba-probe data and is labelled accordingly. No permissions or paid weather providers have been added.

@@ -117,7 +117,7 @@ fun summarisePlainForecast(models: List<PlainModel>, currentHour: Int): PlainSum
 }
 
 @Composable
-fun SimpleForecastCard(feed: FeedData, openWarnings: () -> Unit) {
+fun SimpleForecastCard(feed: FeedData, locationLabel: String, openWarnings: () -> Unit) {
     val now = ZonedDateTime.now(ZoneId.of("Australia/Brisbane"))
     val source = feed.payload
     val usable = source != null &&
@@ -159,7 +159,7 @@ fun SimpleForecastCard(feed: FeedData, openWarnings: () -> Unit) {
             if (feed.isCached) Notice("Saved forecast from " + WeatherRepository.timeAest(feed.receivedMs) +
                 ". Newer weather may differ.", warning = true)
         }
-        Text("Toowoomba · " + (if (now.hour < 11) "11 am–8 pm" else "Remaining hours to 8 pm") +
+        Text(locationLabel + " · " + (if (now.hour < 11) "11 am–8 pm" else "Remaining hours to 8 pm") +
             " AEST · Model guidance, not an official warning.",
             color = TextMuted, fontSize = 10.sp, lineHeight = 15.sp)
         FeedIndicator(feed)

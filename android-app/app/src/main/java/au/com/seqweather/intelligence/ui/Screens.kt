@@ -12,7 +12,13 @@ import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CloudQueue
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.*
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import au.com.seqweather.intelligence.data.FeedData
 import au.com.seqweather.intelligence.data.WeatherRepository
+import au.com.seqweather.intelligence.data.WeatherPlace
 import au.com.seqweather.intelligence.data.WeatherUiState
 import org.json.JSONObject
 import java.text.SimpleDateFormat
@@ -34,24 +41,64 @@ import java.util.Locale
 import java.util.TimeZone
 
 @Composable
-fun HeaderBar(section: String, isRefreshing: Boolean, onRefresh: () -> Unit) {
+fun HeaderBar(section: String, isRefreshing: Boolean, place: WeatherPlace,
+              onRefresh: () -> Unit, onPlaceChange: (WeatherPlace) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
     Surface(color = Ink, tonalElevation = 0.dp) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            Surface(color = Cyan.copy(alpha = .13f), shape = RoundedCornerShape(13.dp)) {
-                Icon(Icons.Filled.Bolt, contentDescription = null, tint = Cyan,
-                    modifier = Modifier.padding(9.dp).size(24.dp))
+        Column {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Surface(color = Cyan.copy(alpha = .13f), shape = RoundedCornerShape(13.dp)) {
+                    Icon(Icons.Filled.Bolt, contentDescription = null, tint = Cyan,
+                        modifier = Modifier.padding(9.dp).size(24.dp))
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("SEQ WEATHER", fontSize = 16.sp, fontWeight = FontWeight.Bold,
+                        color = TextMain, letterSpacing = 1.3.sp)
+                    Text("INTELLIGENCE  /  $section", fontSize = 10.sp,
+                        color = Cyan, letterSpacing = 1.2.sp)
+                }
+                if (isRefreshing) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
+                else IconButton(onClick = onRefresh) {
+                    Icon(Icons.Filled.Refresh, contentDescription = "Refresh weather for selected location", tint = TextMain)
+                }
             }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text("SEQ WEATHER", fontSize = 16.sp, fontWeight = FontWeight.Bold,
-                    color = TextMain, letterSpacing = 1.3.sp)
-                Text("INTELLIGENCE  /  $section", fontSize = 10.sp,
-                    color = Cyan, letterSpacing = 1.2.sp)
-            }
-            if (isRefreshing) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
-            else IconButton(onClick = onRefresh) {
-                Icon(Icons.Filled.Refresh, contentDescription = "Refresh all weather data", tint = TextMain)
+            Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, bottom = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box {
+                    OutlinedButton(onClick = { expanded = true },
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)) {
+                        Icon(Icons.Filled.Place, contentDescription = null, tint = Cyan,
+                            modifier = Modifier.size(17.dp))
+                        Spacer(Modifier.width(7.dp))
+                        Text(place.label, color = TextMain, fontSize = 13.sp)
+                        Spacer(Modifier.width(6.dp))
+                        Icon(Icons.Filled.ArrowDropDown, contentDescription = "Choose location",
+                            tint = TextMuted, modifier = Modifier.size(18.dp))
+                    }
+                    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                        WeatherPlace.entries.forEach { option ->
+                            DropdownMenuItem(
+                                text = {
+                                    Column {
+                                        Text(option.label, fontSize = 14.sp,
+                                            fontWeight = if (option == place) FontWeight.Bold else FontWeight.Normal)
+                                        Text(option.region, color = TextMuted, fontSize = 11.sp)
+                                    }
+                                },
+                                onClick = { expanded = false; onPlaceChange(option) },
+                                leadingIcon = {
+                                    Icon(Icons.Filled.Place, contentDescription = null,
+                                        tint = if (option == place) Cyan else TextMuted,
+                                        modifier = Modifier.size(18.dp))
+                                }
+                            )
+                        }
+                    }
+                }
+                Text("Manual · no GPS", fontSize = 10.sp, color = TextMuted)
             }
         }
     }
@@ -77,9 +124,9 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("TOOWOOMBA", color = TextMain, fontSize = 30.sp,
+                    Text(data.place.label.uppercase(Locale.US), color = TextMain, fontSize = 30.sp,
                         fontWeight = FontWeight.Bold, letterSpacing = -.8.sp)
-                    Text("Darling Downs  ·  $headerDate AEST", fontSize = 12.sp, color = TextMuted)
+                    Text("${data.place.region}  ·  $headerDate AEST", fontSize = 12.sp, color = TextMuted)
                 }
                 StatusPill(if (data.networkAvailable) "ONLINE" else "OFFLINE", if (data.networkAvailable) Teal else Amber)
             }
@@ -98,7 +145,7 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
                     }
                     Column(Modifier.fillMaxWidth().padding(21.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("BOM  ·  ACTUAL OBSERVATION", color = Cyan, fontSize = 10.sp,
+                            Text("BOM  ·  STATION OBSERVATION", color = Cyan, fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp,
                                 modifier = Modifier.weight(1f))
                             if (obs?.optString("status") == "ok" && !data.observations.isCached) StatusPill("MEASURED", Teal)
@@ -110,7 +157,7 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
                             Text(" °C", fontSize = 23.sp, color = Cyan,
                                 modifier = Modifier.padding(bottom = 12.dp))
                         }
-                        Text("Toowoomba BOM station  ·  ${latest?.text("wind_direction", "Wind direction unavailable") ?: "No live observation"}",
+                        Text("${data.place.stationLabel}  ·  ${latest?.text("wind_direction", "Wind direction unavailable") ?: "No live observation"}",
                             fontSize = 12.sp, color = TextMuted)
                         HorizontalDivider(color = Color.White.copy(alpha = .1f))
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -126,8 +173,8 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
             }
         }
         item { FeedAlert(data.observations, "BOM observations") }
-        item { SectionHeading("Today's forecast", "EASY-READ OUTLOOK", "Toowoomba") }
-        item { SimpleForecastCard(data.forecast, openWarnings) }
+        item { SectionHeading("Today's forecast", "EASY-READ OUTLOOK", data.place.label) }
+        item { SimpleForecastCard(data.forecast, data.place.label, openWarnings) }
         item {
             WeatherCard(Modifier.fillMaxWidth().clickable { openRadar() }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -191,7 +238,7 @@ fun ModelsScreen(data: WeatherUiState, openExternal: (String) -> Unit) {
     val forecast = data.forecast.payload
     val modelList = modelRows(forecast)
     LazyColumn(contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        item { SectionHeading("Model laboratory", "FORECAST ANALYSIS", "Toowoomba") }
+        item { SectionHeading("Model laboratory", "FORECAST ANALYSIS", data.place.label) }
         item { FeedIndicator(data.forecast) }
         item { FeedAlert(data.forecast, "Forecast models") }
         if (forecast != null && data.forecast.available) item {
@@ -248,7 +295,7 @@ fun ModelsScreen(data: WeatherUiState, openExternal: (String) -> Unit) {
                 } else Notice(m.text("reason", "Model unavailable"), warning = true)
             }
         }
-        item { OutboundLink("Official Toowoomba forecast", "https://www.bom.gov.au/places/qld/toowoomba/forecast/", openExternal) }
+        item { OutboundLink("Official ${data.place.label} forecast", data.place.bomForecastUrl, openExternal) }
     }
 }
 
@@ -258,7 +305,8 @@ fun AlertsScreen(data: WeatherUiState, openExternal: (String) -> Unit) {
     val list = warnings?.optJSONArray("warnings")
     val sourceErrors = warnings?.optJSONArray("errors")?.length() ?: 0
     LazyColumn(contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        item { SectionHeading("Warning centre", "BOM & QUEENSLAND", "Retrieved feed") }
+        item { SectionHeading("Warning centre", "BOM & QUEENSLAND", data.place.label) }
+        item { Notice("Regional warning screening for ${data.place.region}. Confirm exact local coverage on the official BOM map.", warning = true) }
         item { FeedIndicator(data.warnings) }
         item { FeedAlert(data.warnings, "Warning feeds") }
         item { Notice("This app displays warning feed entries, not verified emergency all-clear status. Check the BOM warning details, timestamps and affected areas.", warning = true) }
@@ -290,7 +338,7 @@ fun InsightsScreen(data: WeatherUiState, openExternal: (String) -> Unit) {
     val summaries = skill?.optJSONArray("model_summaries")
     val health = data.health.payload?.optJSONObject("checks")
     LazyColumn(contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        item { SectionHeading("Forecast intelligence", "EVIDENCE & RELIABILITY", "Toowoomba") }
+        item { SectionHeading("Forecast intelligence", "EVIDENCE & RELIABILITY", data.place.label) }
         item { FeedIndicator(data.skill) }
         item { FeedAlert(data.skill, "Verification history") }
         item {
@@ -329,7 +377,7 @@ fun InsightsScreen(data: WeatherUiState, openExternal: (String) -> Unit) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         val title = when (key) {
                             "open_meteo_api" -> "Open-Meteo API"
-                            "toowoomba_observations" -> "Toowoomba BOM"
+                            "toowoomba_observations" -> "Toowoomba BOM (system check)"
                             "warnings" -> "Official warning feeds"
                             "radar" -> "RainViewer radar"
                             else -> key.replace('_', ' ').replaceFirstChar { it.uppercase() }

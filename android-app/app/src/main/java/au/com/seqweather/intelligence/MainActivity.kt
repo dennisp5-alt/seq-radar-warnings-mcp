@@ -46,7 +46,9 @@ class MainActivity : ComponentActivity() {
                         HeaderBar(
                             section = screen.title,
                             isRefreshing = data.refreshing,
-                            onRefresh = vm::refresh
+                            place = data.place,
+                            onRefresh = vm::refresh,
+                            onPlaceChange = vm::selectPlace
                         )
                     },
                     bottomBar = {
@@ -73,7 +75,7 @@ class MainActivity : ComponentActivity() {
                             Screen.NOW -> NowScreen(data, openRadar = { screen = Screen.RADAR },
                                 openWarnings = { screen = Screen.ALERTS },
                                 onRefresh = vm::refresh)
-                            Screen.RADAR -> RadarScreen(openExternal = ::openExternal)
+                            Screen.RADAR -> key(data.place.id) { RadarScreen(data.place, openExternal = ::openExternal) }
                             Screen.MODELS -> ModelsScreen(data, openExternal = ::openExternal)
                             Screen.ALERTS -> AlertsScreen(data, openExternal = ::openExternal)
                             Screen.INSIGHTS -> InsightsScreen(data, openExternal = ::openExternal)

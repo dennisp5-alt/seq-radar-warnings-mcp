@@ -38,7 +38,8 @@ data class WeatherUiState(
     val health: FeedData = FeedData(),
     val refreshing: Boolean = false,
     val lastRefreshMs: Long = 0L,
-    val networkAvailable: Boolean = true
+    val networkAvailable: Boolean = true,
+    val place: WeatherPlace = WeatherPlace.TOOWOOMBA
 )
 
 class WeatherRepository(private val context: Context) {
@@ -68,13 +69,15 @@ class WeatherRepository(private val context: Context) {
             capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
     }
 
-    // Fixed API paths only. The app deliberately never sends location coordinates or device identifiers.
-    suspend fun observations() = load("observations", "/api/observations?station=toowoomba")
-    suspend fun forecast() = load("forecast", "/api/storm?area=toowoomba&date=${currentDateAest()}")
-    suspend fun warnings() = load("warnings", "/api/warnings?area=toowoomba")
-    suspend fun radar() = load("radar", "/api/radar")
-    suspend fun skill() = load("skill", "/api/skill-history?station=toowoomba&days=60")
-    suspend fun health() = load("health", "/api/system-health")
+    // Request parameters come from an allowlisted enum, not unchecked text or GPS.
+    fun selectedPlace(): WeatherPlace = WeatherPlace.fromId(prefs.getString("selected_place", null))
+    fun savePlace(place: WeatherPlace) { prefs.edit().putString("selected_place", place.id).apply() }
+    suspend fun observations(place: WeatherPlace) = load("observations_${place.id}", "/api/observations?station=${place.stationId}")
+    suspend fun forecast(place: WeatherPlace) = load("forecast_${place.id}", "/api/storm?area=${place.id}&date=${currentDateAest()}")
+    suspend fun warnings(place: WeatherPlace) = load("warnings_${place.id}", "/api/warnings?area=${place.warningArea}")
+    suspend fun radar() = load("radar_global", "/api/radar")
+    suspend fun skill(place: WeatherPlace) = load("skill_${place.id}", "/api/skill-history?station=${place.skillStation}&days=60")
+    suspend fun health() = load("health_global", "/api/system-health")
 
     private suspend fun load(cacheKey: String, path: String): FeedData = withContext(Dispatchers.IO) {
         val previous = readCache(cacheKey)
@@ -106,12 +109,12 @@ class WeatherRepository(private val context: Context) {
                 }
                 val parsed = JSONObject(body)
                 // Never present yesterday's forecast as today's if an upstream cache is stale.
-                if (cacheKey == "forecast" && parsed.optString("target_day_aest") != currentDateAest()) {
+                if (cacheKey.startsWith("forecast_") && parsed.optString("target_day_aest") != currentDateAest()) {
                     throw IllegalStateException("Forecast date mismatch; rejecting stale forecast")
                 }
                 // A transient upstream outage must not overwrite a valid SAME-DAY forecast.
                 // Older cached forecasts are never re-presented as today's guidance.
-                if (cacheKey == "forecast" && parsed.optString("status") == "unavailable") {
+                if (cacheKey.startsWith("forecast_") && parsed.optString("status") == "unavailable") {
                     val prevStatus = previous.payload?.optString("status")
                     val prevDay = previous.payload?.optString("target_day_aest")
                     if (prevDay == currentDateAest() && prevStatus in listOf("ok", "partial")) {
@@ -141,7 +144,7 @@ class WeatherRepository(private val context: Context) {
         val raw = prefs.getString("${key}_json", null) ?: return FeedData()
         return try {
             val payload = JSONObject(raw)
-            if (key == "forecast" && payload.optString("target_day_aest") != currentDateAest()) {
+            if (key.startsWith("forecast_") && payload.optString("target_day_aest") != currentDateAest()) {
                 return FeedData()
             }
             FeedData(
@@ -152,10 +155,14 @@ class WeatherRepository(private val context: Context) {
         } catch (_: Exception) { FeedData() }
     }
 
-    fun cachedState(): WeatherUiState = WeatherUiState(
-        observations = readCache("observations"), forecast = readCache("forecast"),
-        warnings = readCache("warnings"), radar = readCache("radar"),
-        skill = readCache("skill"), health = readCache("health"),
-        networkAvailable = connected()
+    fun cachedState(place: WeatherPlace): WeatherUiState = WeatherUiState(
+        observations = readCache("observations_${place.id}"),
+        forecast = readCache("forecast_${place.id}"),
+        warnings = readCache("warnings_${place.id}"),
+        radar = readCache("radar_global"),
+        skill = readCache("skill_${place.id}"),
+        health = readCache("health_global"),
+        networkAvailable = connected(),
+        place = place
     )
 }

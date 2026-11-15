@@ -16,12 +16,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import au.com.seqweather.intelligence.data.WeatherRepository
+import au.com.seqweather.intelligence.data.WeatherPlace
 
 private const val APP_HOST = "seq-radar-warnings-mcp.dennisp5.workers.dev"
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-fun RadarScreen(openExternal: (String) -> Unit) {
+fun RadarScreen(place: WeatherPlace, openExternal: (String) -> Unit) {
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var webView by remember { mutableStateOf<WebView?>(null) }
@@ -66,7 +67,13 @@ fun RadarScreen(openExternal: (String) -> Unit) {
                             }
                             return true
                         }
-                        override fun onPageFinished(view: WebView, url: String) { loading = false }
+                        override fun onPageFinished(view: WebView, url: String) {
+                            loading = false
+                            // The embedded radar page starts with the selected station.
+                            val js = "(function(){var s=document.getElementById('station');" +
+                                "if(s){s.value='\${place.stationId}';s.dispatchEvent(new Event('change'));}})();"
+                            view.evaluateJavascript(js, null)
+                        }
                         override fun onReceivedError(view: WebView, request: WebResourceRequest,
                             failure: android.webkit.WebResourceError) {
                             if (request.isForMainFrame) {
@@ -75,7 +82,7 @@ fun RadarScreen(openExternal: (String) -> Unit) {
                             }
                         }
                     }
-                    loadUrl(WeatherRepository.RADAR_MAP)
+                    loadUrl(WeatherRepository.RADAR_MAP + "?place=" + place.radarPlace)
                 }
             },
             update = { webView = it }

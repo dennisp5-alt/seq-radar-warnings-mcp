@@ -48,8 +48,8 @@ jobs:
         run: |
           set -euo pipefail
           APK="android-app/app/build/outputs/apk/debug/app-debug.apk"
-          TAG="seq-weather-android-v0.1.3"
-          ASSET="SEQ-Weather-Intelligence-v0.1.3-debug.apk"
+          TAG="seq-weather-android-v0.1.4"
+          ASSET="SEQ-Weather-Intelligence-v0.1.4-debug.apk"
           test -s "$APK"
           cp "$APK" "$ASSET"
           if gh release view "$TAG" >/dev/null 2>&1; then
@@ -68,7 +68,7 @@ jobs:
             gh release edit "$TAG" --prerelease
           else
             gh release create "$TAG" "$ASSET" --prerelease \
-              --title "SEQ Weather Intelligence Android v0.1.3 — Test APK" \
-              --notes "Android 16 native test build. Plain-English rain, temperature, wind and thunderstorm uncertainty outlook. Permissions: INTERNET, ACCESS_NETWORK_STATE only. Not an official weather-warning service. Debug-signed testing release."
+              --title "SEQ Weather Intelligence Android v0.1.4 — Test APK" \
+              --notes "Android 16 native test build. Manually selectable Toowoomba, Brisbane, Mooloolah Valley, Kingaroy and Warwick with isolated weather caches. Permissions: INTERNET, ACCESS_NETWORK_STATE only. Not an official weather-warning service. Debug-signed testing release."
           fi
           echo "Published GitHub release: $TAG"

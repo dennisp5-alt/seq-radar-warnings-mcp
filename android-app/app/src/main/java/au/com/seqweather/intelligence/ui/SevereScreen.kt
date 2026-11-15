@@ -429,8 +429,8 @@ fun ActiveWarningsPanel(data: WeatherUiState, openWarnings: () -> Unit) {
             Icon(Icons.Filled.WarningAmber, contentDescription = null, tint = colour, modifier = Modifier.size(22.dp))
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text(b.headline, color = TextMain, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 3, lineHeight = 19.sp)
-                Text(b.detail + " · tap for details", color = TextMuted, fontSize = 12.sp, maxLines = 2, lineHeight = 16.sp)
+                Text(b.headline, color = TextMain, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, lineHeight = 19.sp)
+                Text(b.detail, color = TextMuted, fontSize = 12.sp, lineHeight = 16.sp)
             }
             Icon(Icons.Filled.ArrowForward, contentDescription = "Open alerts", tint = colour)
         }

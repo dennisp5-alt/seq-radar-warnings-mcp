@@ -89,7 +89,7 @@ fun FeedIndicator(feed: FeedData) {
 fun Metric(label: String, value: String, unit: String = "", modifier: Modifier = Modifier, colour: Color = TextMain) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Text(label.uppercase(), fontSize = 10.sp, color = TextMuted, letterSpacing = 1.sp,
-            maxLines = 2, lineHeight = 13.sp)
+            maxLines = 3, lineHeight = 13.sp)
         Row(verticalAlignment = Alignment.Bottom) {
             Text(value, fontSize = 27.sp, color = colour, fontWeight = FontWeight.SemiBold)
             if (unit.isNotBlank()) Text(" $unit", color = TextMuted, fontSize = 13.sp,

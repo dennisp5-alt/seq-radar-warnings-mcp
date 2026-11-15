@@ -145,7 +145,7 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
                                 center = centre, style = Stroke(width = 1.4.dp.toPx()))
                         }
                     }
-                    Column(Modifier.fillMaxWidth().padding(21.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("BOM  ·  STATION OBSERVATION", color = Cyan, fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp,
@@ -155,7 +155,7 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
                         }
                         Row(verticalAlignment = Alignment.Bottom) {
                             Text(prettyNumber(latest?.number("temperature_c"), 1),
-                                fontSize = 66.sp, fontWeight = FontWeight.Light, color = TextMain, lineHeight = 70.sp)
+                                fontSize = 54.sp, fontWeight = FontWeight.Light, color = TextMain, lineHeight = 58.sp)
                             Text(" °C", fontSize = 23.sp, color = Cyan,
                                 modifier = Modifier.padding(bottom = 12.dp))
                         }
@@ -197,6 +197,9 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
             item { NextHoursCard(data.glance) }
             item { TomorrowCard(data.glance, data.severe, data.warnings, openWarnings) }
             item { DayPartsCard(data.glance) }
+            item { HourlyCard(data.glance) }
+            item { TimingCard(data.glance) }
+            item { AgreementCard(data.glance) }
         } else {
             // The previous easy-read card stays as a fallback until the new forecast service responds.
             item { SectionHeading(if (forecastTomorrow) "Tomorrow's forecast" else "Today's forecast", "EASY-READ OUTLOOK", data.place.label) }

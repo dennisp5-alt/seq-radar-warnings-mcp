@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -404,27 +405,28 @@ private fun androidx.compose.foundation.lazy.LazyListScope.verificationView(v: J
     }
 }
 
-/** Warnings that screen to this area, shown at the top of Now at any hour, including tonight. */
+/** A compact banner for warnings that screen to this area, at any hour. Full details stay on Alerts. */
 @Composable
 fun ActiveWarningsPanel(data: WeatherUiState, openWarnings: () -> Unit) {
-    val list = data.warnings.payload?.optJSONArray("warnings").objects()
-    val items = list.map { w ->
-        w to SevereText.WarningItem(w.text("title", ""), w.optString("summary"),
-            w.optString("regional_screen") == "possible_regional_match", w.optString("validity"))
+    val items = data.warnings.payload?.optJSONArray("warnings").objects().map { w ->
+        SevereText.WarningItem(w.text("title", ""), w.optString("summary"),
+            w.optString("regional_screen") == "possible_regional_match", w.optString("validity"), w.optString("issued_utc"))
     }
-    val active = items.filter { SevereText.activeLocal(listOf(it.second)).isNotEmpty() }
-    if (active.isEmpty()) return
-    WeatherCard(Modifier.fillMaxWidth().clickable { openWarnings() }) {
-        Text("BOM WARNING IN THE FEED FOR THIS AREA", color = Red, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-        active.take(3).forEach { (w, item) ->
-            Text(SevereText.warningKind(item.title, item.summary) + ": " + item.title, fontSize = 15.sp, color = TextMain,
-                fontWeight = FontWeight.SemiBold, lineHeight = 21.sp)
-            Text("Issued " + SevereText.aestTime(w.optString("issued_utc")), fontSize = 11.sp, color = TextMuted)
+    val active = SevereText.activeLocalLatest(items)
+    val text = SevereText.bannerText(active) ?: return
+    androidx.compose.material3.Surface(
+        modifier = Modifier.fillMaxWidth().clickable { openWarnings() },
+        shape = RoundedCornerShape(16.dp), color = Red.copy(alpha = .12f),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Red.copy(alpha = .45f))) {
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.WarningAmber, contentDescription = null, tint = Red, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(text, color = TextMain, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
+                Text("Issued ${SevereText.aestTime(active[0].issuedUtc)} · area matched by keywords · tap for details",
+                    color = TextMuted, fontSize = 11.sp, maxLines = 1)
+            }
+            Icon(Icons.Filled.ArrowForward, contentDescription = "Open alerts", tint = Red)
         }
-        if (active.size > 3) Text("+${active.size - 3} more", fontSize = 11.sp, color = TextMuted)
-        Text("Matched by area keywords, not the warning map. Open the BOM warning to confirm the area. " +
-            (if (data.warnings.isCached) "Saved copy from ${au.com.seqweather.intelligence.data.WeatherRepository.timeAest(data.warnings.receivedMs)}." else
-                "Checked ${au.com.seqweather.intelligence.data.WeatherRepository.timeAest(data.warnings.receivedMs)}."),
-            fontSize = 11.sp, color = TextMuted, lineHeight = 16.sp)
     }
 }

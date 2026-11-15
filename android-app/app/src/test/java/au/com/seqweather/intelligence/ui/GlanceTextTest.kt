@@ -30,4 +30,22 @@ class GlanceTextTest {
         assertNull(GlanceText.feelsLike(null))
         assertEquals("24.3", GlanceText.feelsLike(24.3))
     }
+
+    @Test fun hourlySymbolsNeverOverstate() {
+        assertEquals(GlanceText.Symbol.STORM, GlanceText.hourSymbol(90, 2.0, 3, 3, 2, false))
+        assertEquals(GlanceText.Symbol.RAIN, GlanceText.hourSymbol(90, 2.0, 3, 3, 1, false))
+        assertEquals(GlanceText.Symbol.CLEAR_NIGHT, GlanceText.hourSymbol(5, 0.0, 0, 3, 0, true))
+        assertEquals(GlanceText.Symbol.SUN, GlanceText.hourSymbol(5, 0.0, 0, 3, 0, false))
+        assertEquals(GlanceText.Symbol.UNKNOWN, GlanceText.hourSymbol(null, 0.0, 0, 3, 0, false))
+        assertEquals(GlanceText.Symbol.UNKNOWN, GlanceText.hourSymbol(50, null, 0, 0, 0, false))
+    }
+    @Test fun rainCellsShowMedianAndWettestModel() {
+        assertEquals("–", GlanceText.rainCell(null, null))
+        assertEquals("0", GlanceText.rainCell(0.0, 0.1))
+        assertEquals("0 (2.5)", GlanceText.rainCell(0.0, 2.5))
+        assertEquals("1.5 (6)", GlanceText.rainCell(1.5, 6.0))
+        assertEquals("2", GlanceText.rainCell(2.0, 2.5))
+        assertEquals("1–6 mm across models", GlanceText.amountRange(1.0, 6.0))
+        assertNull(GlanceText.amountRange(Double.NaN, 2.0))
+    }
 }

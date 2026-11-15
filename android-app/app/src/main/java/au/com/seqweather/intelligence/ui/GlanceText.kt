@@ -41,4 +41,38 @@ object GlanceText {
 
     /** Only show feels-like when BOM supplies it; it is never calculated here. */
     fun feelsLike(apparent: Double?): String? = apparent?.let { String.format(java.util.Locale.US, "%.1f", it) }
+
+    enum class Symbol { SUN, CLEAR_NIGHT, PARTLY, CLOUD, RAIN, STORM, UNKNOWN }
+
+    /**
+     * A restrained hourly symbol from model values at that hour. Storm only when two or more models show
+     * storm ingredients; rain only when the median rain is at least 0.2 mm; otherwise from cloud cover.
+     */
+    fun hourSymbol(cloud: Int?, rainMedian: Double?, wetModels: Int, models: Int, stormModels: Int, night: Boolean): Symbol = when {
+        models == 0 -> Symbol.UNKNOWN
+        stormModels >= 2 -> Symbol.STORM
+        (rainMedian ?: 0.0) >= 0.2 -> Symbol.RAIN
+        cloud == null -> Symbol.UNKNOWN
+        cloud >= 80 -> Symbol.CLOUD
+        cloud >= 20 -> Symbol.PARTLY
+        night -> Symbol.CLEAR_NIGHT
+        else -> Symbol.SUN
+    }
+
+    /** Hourly rain: the median, with the wettest model in brackets when it is notably wetter. */
+    fun rainCell(median: Double?, max: Double?): String = when {
+        median == null -> "–"
+        median < 0.2 && (max ?: 0.0) < 0.2 -> "0"
+        median < 0.2 -> "0 (${fmt(max!!)})"
+        max != null && max >= median * 2 && max - median >= 1 -> "${fmt(median)} (${fmt(max)})"
+        else -> fmt(median)
+    }
+
+    fun amountRange(min: Double, max: Double): String? = when {
+        !min.isFinite() || !max.isFinite() -> null
+        min == max -> "${fmt(min)} mm"
+        else -> "${fmt(min)}–${fmt(max)} mm across models"
+    }
+
+    private fun fmt(x: Double): String = if (x >= 10 || x % 1.0 == 0.0) Math.round(x).toString() else String.format(java.util.Locale.US, "%.1f", x)
 }

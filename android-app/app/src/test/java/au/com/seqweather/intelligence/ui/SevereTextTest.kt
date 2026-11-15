@@ -63,4 +63,17 @@ class SevereTextTest {
         assertEquals("Weather service timed out", SevereText.feedError("Weather service timed out"))
         assertNull(SevereText.feedError(null))
     }
+
+    @Test fun supersededWarningsCollapseToTheNewestIssue() {
+        val items = listOf(
+            SevereText.WarningItem("Severe Thunderstorm Warning", "", true, "current_status_not_verified", "2026-11-15T10:29:00Z"),
+            SevereText.WarningItem("Severe  thunderstorm warning", "", true, "current_status_not_verified", "2026-11-15T11:26:00Z"),
+            SevereText.WarningItem("Severe Weather Warning", "damaging winds", true, "current_status_not_verified", "2026-11-15T11:21:00Z"),
+            SevereText.WarningItem("Severe Thunderstorm Warning (CANCELLED)", "", true, "final_or_cancellation_notice", "2026-11-15T11:40:00Z"))
+        val latest = SevereText.activeLocalLatest(items)
+        assertEquals(2, latest.size)
+        assertEquals("2026-11-15T11:26:00Z", latest[0].issuedUtc)
+        assertEquals("BOM Severe thunderstorm warning + 1 more for this area", SevereText.bannerText(latest))
+        assertNull(SevereText.bannerText(emptyList()))
+    }
 }

@@ -78,11 +78,25 @@ object SevereText {
 
     fun ratio(value: Double?): String = if (value == null) "—" else String.format(java.util.Locale.US, "%.2f", value)
 
-    data class WarningItem(val title: String, val summary: String, val regionalMatch: Boolean, val validity: String)
+    data class WarningItem(val title: String, val summary: String, val regionalMatch: Boolean, val validity: String,
+                           val issuedUtc: String = "")
 
     /** Warnings that screen to the area and are not marked final, cancelled, test or past expiry. */
     fun activeLocal(items: List<WarningItem>): List<WarningItem> = items.filter { w ->
         w.regionalMatch && !Regex("final|cancel|test|past_stated_expiry", RegexOption.IGNORE_CASE).containsMatchIn(w.validity)
+    }
+
+    /** Active local warnings with superseded copies removed: one per title, the newest issue kept. */
+    fun activeLocalLatest(items: List<WarningItem>): List<WarningItem> =
+        activeLocal(items).groupBy { it.title.lowercase().replace(Regex("\\s+"), " ").trim() }
+            .map { (_, same) -> same.maxByOrNull { it.issuedUtc } ?: same.first() }
+            .sortedByDescending { it.issuedUtc }
+
+    /** One-line banner text for the Now screen. */
+    fun bannerText(active: List<WarningItem>): String? {
+        if (active.isEmpty()) return null
+        val kind = warningKind(active[0].title, active[0].summary)
+        return if (active.size == 1) "BOM $kind warning for this area" else "BOM $kind warning + ${active.size - 1} more for this area"
     }
 
     fun warningKind(title: String, summary: String = ""): String {

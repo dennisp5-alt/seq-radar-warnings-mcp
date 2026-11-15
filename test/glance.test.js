@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dayParts, modelSpan, describePart, nextHours, bomLine, buildGlance, headlineExplanation, forecastGlance } from '../glance.js';
+import { dayParts, modelSpan, describePart, nextHours, bomLine, buildGlance, headlineExplanation, forecastGlance, hourRow, periods, agreement, skyWord } from '../glance.js';
 
 const at=(d,h,m=0)=>Date.parse(d+'T'+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':00+10:00');
 function series(fn,start='2026-11-15'){
- const s={time:[],temperature_2m:[],precipitation:[],wind_speed_10m:[],wind_direction_10m:[],wind_gusts_10m:[],cape:[]};
+ const s={time:[],temperature_2m:[],precipitation:[],wind_speed_10m:[],wind_direction_10m:[],wind_gusts_10m:[],cape:[],relative_humidity_2m:[],dew_point_2m:[],cloud_cover:[],precipitation_probability:[]};
  for(let i=0;i<72;i++){
   const t=new Date(Date.parse(start+'T00:00:00Z')+i*3600000).toISOString().slice(0,16);
-  const v={temperature_2m:20,precipitation:0,wind_speed_10m:15,wind_direction_10m:90,wind_gusts_10m:30,cape:100,...fn(t,Number(t.slice(11,13)),i)};
+  const v={temperature_2m:20,precipitation:0,wind_speed_10m:15,wind_direction_10m:90,wind_gusts_10m:30,cape:100,relative_humidity_2m:null,dew_point_2m:null,cloud_cover:null,precipitation_probability:null,...fn(t,Number(t.slice(11,13)),i)};
   s.time.push(t);for(const k of Object.keys(v))if(s[k])s[k].push(v[k]);
  }
  return s;
@@ -84,7 +84,7 @@ test('fallback sources are identified',()=>{
 test('next few hours: showers developing, temperature falling, winds strengthening',()=>{
  const f=(t,h,i)=>{const k=i-21;return {precipitation:k>=4?1:0,temperature_2m:24-k,wind_gusts_10m:30+k*5};};
  const r=nextHours([model('A',f),model('B',f),model('C',f)],'2026-11-15T21:00');
- assert.equal(r.rows.length,6);assert.equal(r.rows[0].time_aest,'2026-11-15T22:00');
+ assert.equal(r.rows.length,12,'next 12 hours');assert.equal(r.rows[0].time_aest,'2026-11-15T22:00');
  assert.equal(r.rows[2].time_aest,'2026-11-16T00:00','crosses midnight');
  assert.ok(r.summary.some(l=>/Showers may develop/.test(l)));
  assert.ok(r.summary.some(l=>/Temperatures falling/.test(l)));
@@ -133,4 +133,48 @@ test('selected-location isolation: each area requests its own coordinates and ca
  assert.ok(seen.includes('-27.56056')&&seen.includes('-27.47'));
  assert.equal(a.status,'ok');assert.equal(a.models.length,3);
  assert.equal(a.bom_status,'unavailable');
+});
+
+test('chance of rain comes only from ensemble probabilities, never from the share of models',()=>{
+ const wet=()=>({precipitation:2});
+ const noPop=hourRow([model('A',wet),model('B',wet),model('C',wet)],'2026-11-16T15:00');
+ assert.equal(noPop.wet_models,3);
+ assert.equal(noPop.pop_pct,null,'three wet models do not make a 100% chance');
+ const withPop=hourRow([model('A',()=>({precipitation_probability:40})),model('B',()=>({precipitation_probability:60}))],'2026-11-16T15:00');
+ assert.equal(withPop.pop_pct,50);
+});
+test('48-hour table crosses days with matching valid times; periods group agreeing hours',()=>{
+ const f=t=>({precipitation:(t>='2026-11-16T13:00'&&t<'2026-11-16T17:00')?1.5:0,cape:(t==='2026-11-16T14:00'||t==='2026-11-16T15:00')?900:100});
+ const ms=[model('A',f),model('B',f),model('C',()=>({}))];
+ const g=buildGlance({place:{name:'T'},models:ms,bom:null,nowMs:at('2026-11-15',21,0)});
+ assert.equal(g.hourly.length,48);
+ assert.equal(g.hourly[0].time_aest,'2026-11-15T22:00');
+ assert.equal(g.hourly[47].time_aest,'2026-11-17T21:00');
+ assert.equal(g.rain_periods.length,1);
+ assert.equal(g.rain_periods[0].label,'Mon 1 pm–5 pm');
+ assert.deepEqual(g.rain_periods[0].rain_mm_range,[0,6]);
+ assert.equal(g.storm_periods.length,1);
+ assert.equal(g.storm_periods[0].label,'Mon 2 pm–4 pm');
+ assert.ok(g.next_hours.later===null||typeof g.next_hours.later==='string');
+});
+test('agreement explains temperature spread, fallbacks and missing fields',()=>{
+ const ms=[model('A',()=>({temperature_2m:25})),model('B',()=>({temperature_2m:31,cloud_cover:null}),'ensemble_median_fallback')];
+ const part={id:'tomorrow',label:'Tomorrow',from:'2026-11-16T00:00',to:'2026-11-17T00:00'};
+ const w=describePart(part,ms);
+ const a=agreement(w,ms,part.from,part.to);
+ assert.ok(a.lines.some(l=>/differ by 6° on the maximum \(25° to 31°\)/.test(l)));
+ assert.ok(a.lines.some(l=>/Fallback: B/.test(l)));
+ assert.ok(a.lines.some(l=>/Only 2 of 3 models/.test(l)));
+ assert.ok(a.missing.some(m=>/B lacks .*cloud cover/.test(m)));
+});
+test('day parts describe sky, temperature trend, humidity and rain separately from storms',()=>{
+ assert.equal(skyWord(10,true),'Clear');assert.equal(skyWord(10,false),'Mostly sunny');assert.equal(skyWord(90,false),'Cloudy');assert.equal(skyWord(null,false),null);
+ const f=(t,h)=>({cloud_cover:35,temperature_2m:h<12?20+h-6:26,dew_point_2m:h<12?12+(h-6)*0.6:16,precipitation:t==='2026-11-16T16:00'?3:0,precipitation_probability:t==='2026-11-16T16:00'?65:10});
+ const ms=['A','B','C'].map(n=>model(n,f));
+ const morning=describePart({id:'morning',label:'Morning',from:'2026-11-16T06:00',to:'2026-11-16T12:00'},ms);
+ assert.match(morning.summary,/^Partly cloudy, warming to around 25°, becoming more humid\./);
+ const aft=describePart({id:'afternoon',label:'Afternoon',from:'2026-11-16T12:00',to:'2026-11-16T18:00'},ms);
+ assert.match(aft.summary,/All three models show showers or rain, most likely late afternoon\. Amounts 3 mm\. Peak hourly chance of rain about 65% \(model ensembles\)\./);
+ assert.equal(aft.storms,'No storm ingredients in the models for this period.');
+ assert.ok(!/storm/i.test(aft.rain_detail),'rain text carries no storm classification');
 });

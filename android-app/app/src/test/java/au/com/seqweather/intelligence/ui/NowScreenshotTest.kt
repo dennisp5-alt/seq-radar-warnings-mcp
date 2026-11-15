@@ -9,10 +9,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.activity.ComponentActivity
+import android.graphics.Canvas
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import au.com.seqweather.intelligence.data.FeedData
@@ -39,7 +40,7 @@ import java.time.ZonedDateTime
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w412dp-h4600dp-xhdpi")
 class NowScreenshotTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
     private val received = 1794779880000L // 15 Nov 2026 21:58 UTC
 
     private fun fixture(name: String) = JSONObject(javaClass.classLoader!!.getResource("fixtures/$name.json")!!.readText())
@@ -64,7 +65,10 @@ class NowScreenshotTest {
         compose.mainClock.advanceTimeBy(1500)
     }
     private fun save(name: String) {
-        val bmp = compose.onRoot().captureToImage().asAndroidBitmap()
+        // Software draw of the activity's content view (Robolectric has no hardware redraw to wait for).
+        val view = compose.activity.findViewById<android.view.View>(android.R.id.content)
+        val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bmp))
         File("build/screenshots").mkdirs()
         File("build/screenshots/$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }

@@ -10,9 +10,10 @@ import { stationObservations,regionalObservations } from './observations.js';
 import { stormDiagnostics } from './diagnostics.js';
 import { verifyModelRun } from './verification.js';
 import { verificationSummary } from './verification-summary.js';
+import { scheduledDailyArchive,persistentSkillHistory,persistentReliabilityHistory } from './history.js';
 import { warningRelevance } from './localwarnings.js';
 
-const VERSION='0.5.0';
+const VERSION='0.6.0';
 const MAP_BASE='https://seq-radar-warnings-mcp.dennisp5.workers.dev';
 const AREAS=['toowoomba','brisbane','sunshine','kingaroy','seq'];
 const STATIONS=['toowoomba','wellcamp','oakey','warwick','brisbane','sunshine','kingaroy','dalby','gatton'];
@@ -39,6 +40,7 @@ async function deepHealth(){
  return {service:'SEQ Weather Intelligence',version:VERSION,checked_utc:new Date().toISOString(),checks,
   note:'These checks do not verify every forecast model. Unknown/unavailable is never an official all-clear.'};
 }
+let activeEnv=null; // Bound per request; only used to read optional D1 history (never public writes).
 function createServer(){
  const mcp=new McpServer({name:'SEQ Radar and Warnings',version:VERSION});
  mcp.registerTool('get_radar_frames',{
@@ -90,6 +92,14 @@ function createServer(){
   inputSchema:{}
  },async()=>asText({status:'available',url:MAP_BASE+'/dashboard',version:VERSION,
    note:'Read-only dashboard. Accuracy reports saved locally in the browser only. Not an official warning system.'}));
+ mcp.registerTool('get_long_term_model_skill',{
+  description:'Read optional Cloudflare D1 persistent forecast verification history. Reports matched sample counts and 7+ common-day thresholds; if free database not configured, clearly returns not_configured.',
+  inputSchema:{station:z.enum(['toowoomba','brisbane','kingaroy','sunshine','warwick']).optional(),days:z.number().int().min(7).max(180).optional()}
+ },async(args)=>asText(await persistentSkillHistory(activeEnv,args)));
+ mcp.registerTool('get_long_term_source_reliability',{
+  description:'Read optional D1 daily provider availability snapshots with correct sampled-success denominators; not continuous availability. Returns not_configured if database not linked.',
+  inputSchema:{days:z.number().int().min(7).max(180).optional()}
+ },async(args)=>asText(await persistentReliabilityHistory(activeEnv,args)));
  mcp.registerTool('get_weather_system_health',{
   description:'Check radar, Queensland warning sources and real Toowoomba BOM station availability with source timestamps and explicit failures; not an all-clear.',
   inputSchema:{}
@@ -99,10 +109,11 @@ function createServer(){
 const handler=createMcpHandler(createServer,{route:'/mcp'});
 export default {
  async fetch(request,env,ctx){
+  activeEnv=env;
   const url=new URL(request.url),path=url.pathname;
   if(isGet(request)&&(path==='/'||path==='/health'))return json({
     service:'SEQ Radar and Warnings MCP',status:'online',version:VERSION,mcp_path:'/mcp',
-    radar_map:'/map',dashboard:'/dashboard',data_endpoints:['/api/radar','/api/warnings','/api/observations','/api/storm','/api/verification-summary','/api/system-health'],
+    radar_map:'/map',dashboard:'/dashboard',data_endpoints:['/api/radar','/api/warnings','/api/observations','/api/storm','/api/verification-summary','/api/system-health','/api/skill-history','/api/reliability-history'],
     disclaimer:'Online server health does not guarantee upstream weather feeds.'
   });
   if(isGet(request)&&path==='/dashboard')return new Response(dashboardHtml(),{
@@ -131,8 +142,18 @@ export default {
       station:url.searchParams.get('station')||'toowoomba',
       day:url.searchParams.get('day')
     }));
+  if(isGet(request)&&path==='/api/skill-history')
+    return json(await persistentSkillHistory(env,{station:url.searchParams.get('station')||'toowoomba',days:Number(url.searchParams.get('days')||60)}));
+  if(isGet(request)&&path==='/api/reliability-history')
+    return json(await persistentReliabilityHistory(env,{days:Number(url.searchParams.get('days')||30)}));
   if(isGet(request)&&path==='/api/system-health')return json(await deepHealth());
   if(path==='/mcp')return handler(request,env,ctx);
   return new Response('Not found',{status:404});
+ },
+ async scheduled(controller,env,ctx){
+   if(!env.WEATHER_DB)return;
+   ctx.waitUntil(scheduledDailyArchive(env).then(result=>{
+     console.log('seq_weather_daily_archive',JSON.stringify({status:result.status,day:result.day_aest,stations:result.stations?.map(x=>({station:x.station,status:x.status,records:x.records}))}));
+   }).catch(error=>console.error('seq_weather_daily_archive_failed',String(error?.message||error))));
  }
 };

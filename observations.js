@@ -63,7 +63,7 @@ export async function stationObservations(key='toowoomba',maxHistory=12){
         station_page:'https://www.bom.gov.au/products/IDQ60901/'+feed+'.shtml',
         station_location:{latitude:station.latitude,longitude:station.longitude},
         observed_utc:history[0].time_utc,observation_age_minutes:age,latest:history[0],
-        history:history.slice(0,Math.min(48,Math.max(0,maxHistory))),
+        history:history.slice(0,Math.min(160,Math.max(0,maxHistory))),
         source,rows_available:history.length,
         data_type:'BOM automatic weather station readings (not a numerical model)',
         rain_note:'rain_since_9am_mm is a running 9 am local total, NOT a per-hour rain rate; resets daily at 9 am',

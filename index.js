@@ -13,7 +13,7 @@ import { warningRelevance } from './localwarnings.js';
 const VERSION='0.4.0';
 const MAP_BASE='https://seq-radar-warnings-mcp.dennisp5.workers.dev';
 const AREAS=['toowoomba','brisbane','sunshine','kingaroy','seq'];
-const STATIONS=['toowoomba','wellcamp','oakey','warwick','brisbane'];
+const STATIONS=['toowoomba','wellcamp','oakey','warwick','brisbane','sunshine','kingaroy','dalby','gatton'];
 const FORECAST_AREAS=['toowoomba','brisbane','mooloolah','kingaroy','warwick'];
 const MODELS=['ecmwf_ifs025','ncep_gfs_seamless','dwd_icon_global'];
 const asText=(v)=>({content:[{type:'text',text:JSON.stringify(v)}]});
@@ -64,11 +64,11 @@ function createServer(){
   inputSchema:{area:z.enum(['toowoomba','brisbane','sunshine','kingaroy']).optional()}
  },async({area})=>asText(await warningRelevance(area||'toowoomba')));
  mcp.registerTool('get_bom_station_observations',{
-  description:'Get real recent BOM weather-station readings, including temperatures, dewpoint, gusts and rainfall since 9am. Include timestamp, station age and errors; not modelled weather.',
+  description:'Get real recent BOM station readings from nine SEQ/Darling Downs locations, including temperatures, dewpoint, gusts and rainfall since 9am. Include timestamp, station age and errors; not modelled weather.',
   inputSchema:{station:z.enum(STATIONS).optional(),history_rows:z.number().int().min(0).max(80).optional()}
  },async({station,history_rows})=>asText(await stationObservations(station||'toowoomba',history_rows??12)));
  mcp.registerTool('get_regional_bom_observations',{
-  description:'Compare latest BOM readings from Toowoomba, Wellcamp Airport, Oakey, Warwick and Brisbane Airport with stale/unavailable status.',
+  description:'Compare latest BOM readings across the Darling Downs, South Burnett, Sunshine Coast and Brisbane, with explicit stale or unavailable station status.',
   inputSchema:{}
  },async()=>asText(await regionalObservations()));
  mcp.registerTool('get_storm_diagnostics',{

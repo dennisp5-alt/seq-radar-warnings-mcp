@@ -5,12 +5,14 @@ import { createMcpHandler } from 'agents/mcp/server';
 import { z } from 'zod';
 import { radarFrames,radarTile,queenslandWarnings } from './feeds.js';
 import { radarMapHtml } from './map.js';
+import { dashboardHtml } from './dashboard.js';
 import { stationObservations,regionalObservations } from './observations.js';
 import { stormDiagnostics } from './diagnostics.js';
 import { verifyModelRun } from './verification.js';
+import { verificationSummary } from './verification-summary.js';
 import { warningRelevance } from './localwarnings.js';
 
-const VERSION='0.4.0';
+const VERSION='0.5.0';
 const MAP_BASE='https://seq-radar-warnings-mcp.dennisp5.workers.dev';
 const AREAS=['toowoomba','brisbane','sunshine','kingaroy','seq'];
 const STATIONS=['toowoomba','wellcamp','oakey','warwick','brisbane','sunshine','kingaroy','dalby','gatton'];
@@ -79,6 +81,15 @@ function createServer(){
   description:'Use Open-Meteo archived Single Runs and BOM 72h station readings to score historical temperature and wind gust errors; rainfall verified only when the full model 9am-to-hour accumulation aligns with a BOM measurement; otherwise unavailable.',
   inputSchema:{station:z.enum(STATIONS).optional(),model:z.enum(MODELS).optional(),run_utc:z.string(),target_day_aest:z.string()}
  },async(args)=>asText(await verifyModelRun(args)));
+ mcp.registerTool('compare_recent_model_accuracy',{
+  description:'Compare ECMWF, GFS and ICON archived forecast-run error against actual BOM station observations for yesterday or the day before. Ranks models only when at least eight identical hours can be compared.',
+  inputSchema:{station:z.enum(STATIONS).optional(),day:z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional()}
+ },async(args)=>asText(await verificationSummary(args)));
+ mcp.registerTool('open_weather_dashboard',{
+  description:'Get the link to the mobile-friendly SEQ weather dashboard showing model graphs, observed station readings, Queensland warning feeds and manual forecast skill reports.',
+  inputSchema:{}
+ },async()=>asText({status:'available',url:MAP_BASE+'/dashboard',version:VERSION,
+   note:'Read-only dashboard. Accuracy reports saved locally in the browser only. Not an official warning system.'}));
  mcp.registerTool('get_weather_system_health',{
   description:'Check radar, Queensland warning sources and real Toowoomba BOM station availability with source timestamps and explicit failures; not an all-clear.',
   inputSchema:{}
@@ -91,8 +102,12 @@ export default {
   const url=new URL(request.url),path=url.pathname;
   if(isGet(request)&&(path==='/'||path==='/health'))return json({
     service:'SEQ Radar and Warnings MCP',status:'online',version:VERSION,mcp_path:'/mcp',
-    radar_map:'/map',data_endpoints:['/api/radar','/api/warnings','/api/observations','/api/storm','/api/system-health'],
+    radar_map:'/map',dashboard:'/dashboard',data_endpoints:['/api/radar','/api/warnings','/api/observations','/api/storm','/api/verification-summary','/api/system-health'],
     disclaimer:'Online server health does not guarantee upstream weather feeds.'
+  });
+  if(isGet(request)&&path==='/dashboard')return new Response(dashboardHtml(),{
+    headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store',
+      'x-content-type-options':'nosniff','referrer-policy':'no-referrer'}
   });
   if(isGet(request)&&path==='/map')return new Response(radarMapHtml(),{
    headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store',
@@ -111,6 +126,11 @@ export default {
     const area=url.searchParams.get('area')||'toowoomba';
     return json(await stormDiagnostics({area,date:url.searchParams.get('date'),model:url.searchParams.get('model')||'all'}));
   }
+  if(isGet(request)&&path==='/api/verification-summary')
+    return json(await verificationSummary({
+      station:url.searchParams.get('station')||'toowoomba',
+      day:url.searchParams.get('day')
+    }));
   if(isGet(request)&&path==='/api/system-health')return json(await deepHealth());
   if(path==='/mcp')return handler(request,env,ctx);
   return new Response('Not found',{status:404});

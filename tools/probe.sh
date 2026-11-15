@@ -1,8 +1,18 @@
 #!/bin/bash
 python3 - <<'PY'
 import json,urllib.request,urllib.parse
-def get(u):return json.load(urllib.request.urlopen(u,timeout=60))
-for n in ['Dalby','Millmerran','Pittsworth','Warwick','Gatton','Ipswich','Stanthorpe','Killarney','Inglewood','Beaudesert','Caboolture','Nambour','Gympie','Nanango','Murgon','Jandowae','Goondiwindi','Oakey','Crows Nest','Esk','Laidley','Chinchilla','Allora']:
+def get(u):
+    import time
+    for i in range(4):
+        try:return json.load(urllib.request.urlopen(u,timeout=60))
+        except Exception as e:
+            print('retry',e);time.sleep(5)
+    raise SystemExit('fail '+u)
+for n in ['Warwick','Murgon','Jandowae','Goondiwindi','Oakey','Crows Nest','Esk','Laidley','Chinchilla','Allora']:
+    r=get('https://geocoding-api.open-meteo.com/v1/search?'+urllib.parse.urlencode(dict(name=n,count=20,country_code='AU')))
+    q=[x for x in r.get('results',[]) if x.get('admin1')=='Queensland']
+    print('## GEO',n,[(x['latitude'],x['longitude'],x.get('elevation'),x.get('population')) for x in q[:2]])
+for n in []:#,'Millmerran','Pittsworth','Warwick','Gatton','Ipswich','Stanthorpe','Killarney','Inglewood','Beaudesert','Caboolture','Nambour','Gympie','Nanango','Murgon','Jandowae','Goondiwindi','Oakey','Crows Nest','Esk','Laidley','Chinchilla','Allora']:
     r=get('https://geocoding-api.open-meteo.com/v1/search?'+urllib.parse.urlencode(dict(name=n,count=5,country_code='AU')))
     q=[x for x in r.get('results',[]) if x.get('admin1')=='Queensland']
     print('## GEO',n,[(x['latitude'],x['longitude'],x.get('elevation'),x.get('population')) for x in q[:2]])

@@ -1,7 +1,7 @@
 // Zero-dependency mobile weather intelligence dashboard.
 // HTML is self-contained; all weather data comes from existing read-only endpoints.
 export function dashboardHtml(){
-return /* html */ \`<!doctype html>
+return String.raw`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1525"><title>SEQ Weather Intelligence | Dashboard</title>
 <style>
@@ -199,7 +199,7 @@ async function loadObs(){
  catch(e){state.observed=null;status('obsState','Station feed failed','bad');$('observationDetails').textContent='Measured observations unavailable: '+e.message;}
 }
 async function loadWarnings(){
- try{state.warnings=await getJson('/api/warnings?area='+encodeURIComponent($('area').value==='mooloolah'?'sunshine':$('area').value),20000);renderWarnings();}
+ try{state.warnings=await getJson('/api/warnings?area='+encodeURIComponent($('area').value==='mooloolah'?'sunshine':$('area').value==='warwick'?'toowoomba':$('area').value),20000);renderWarnings();}
  catch(e){$('warningDetails').textContent='Warning feeds unavailable: '+e.message+'. Check official BOM warnings.';}
 }
 async function refresh(){
@@ -239,5 +239,5 @@ const today=aestDay();$('day').value=offsetDate(today,1);$('day').min=today;$('d
 $('verifyDay').value=offsetDate(today,-1);$('verifyDay').min=offsetDate(today,-2);$('verifyDay').max=offsetDate(today,-1);
 updateCount();refresh();
 })();
-</script></body></html>\`;
+</script></body></html>`;
 }

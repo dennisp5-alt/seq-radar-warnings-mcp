@@ -70,13 +70,18 @@ class NowViewportTest {
         File("build/screenshots/$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    /** Texts on screen whose layout reports visual overflow (cut off by maxLines or width). */
+    /** Texts on screen that are cut short (more characters than fit in the allowed lines). */
     private fun clippedTexts(): List<String> = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text), useUnmergedTree = true)
         .fetchSemanticsNodes().mapNotNull { node ->
             val results = mutableListOf<TextLayoutResult>()
             node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results)
             val r = results.firstOrNull() ?: return@mapNotNull null
-            if (r.hasVisualOverflow) r.layoutInput.text.text else null
+            // Characters cut off: the last laid-out line ends before the text does (maxLines reached).
+            // (hasVisualOverflow is unreliable here: Robolectric font metrics flag nearly every text.)
+            val text = r.layoutInput.text.text
+            if (r.lineCount == 0) return@mapNotNull null
+            val end = r.getLineEnd(r.lineCount - 1, visibleEnd = true)
+            if (end < text.trimEnd().length) text else null
         }
 
     /** Texts currently laid out and inside the window. */

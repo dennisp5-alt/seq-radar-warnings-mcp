@@ -32,6 +32,7 @@ data class FeedData(
 data class WeatherUiState(
     val observations: FeedData = FeedData(),
     val forecast: FeedData = FeedData(),
+    val outlook: FeedData = FeedData(),
     val warnings: FeedData = FeedData(),
     val radar: FeedData = FeedData(),
     val skill: FeedData = FeedData(),
@@ -73,14 +74,18 @@ class WeatherRepository(private val context: Context) {
     fun selectedPlace(): WeatherPlace = WeatherPlace.fromId(prefs.getString("selected_place", null))
     fun savePlace(place: WeatherPlace) { prefs.edit().putString("selected_place", place.id).apply() }
     suspend fun observations(place: WeatherPlace) = load("observations_${place.id}", "/api/observations?station=${place.stationId}")
-    suspend fun forecast(place: WeatherPlace) = load("forecast_${place.id}", "/api/storm?area=${place.id}&date=${currentDateAest()}")
+    suspend fun forecast(place: WeatherPlace): FeedData {
+        val day = ForecastRules.forecastDay()
+        return load("forecast_${place.id}", "/api/storm?area=${place.id}&date=$day", forecastDay = day.toString())
+    }
+    suspend fun outlook(place: WeatherPlace) = load("outlook_${place.id}", "/api/outlook?area=${place.id}&days=7")
     suspend fun warnings(place: WeatherPlace) = load("warnings_${place.id}", "/api/warnings?area=${place.warningArea}")
     suspend fun radar() = load("radar_global", "/api/radar")
     suspend fun skill(place: WeatherPlace) = load("skill_${place.id}", "/api/skill-history?station=${place.skillStation}&days=60")
     suspend fun health() = load("health_global", "/api/system-health")
 
-    private suspend fun load(cacheKey: String, path: String): FeedData = withContext(Dispatchers.IO) {
-        val previous = readCache(cacheKey)
+    private suspend fun load(cacheKey: String, path: String, forecastDay: String? = null): FeedData = withContext(Dispatchers.IO) {
+        val previous = readCache(cacheKey, forecastDay)
         try {
             val connection = URL(BASE_URL + path).openConnection() as HttpURLConnection
             try {
@@ -108,19 +113,18 @@ class WeatherRepository(private val context: Context) {
                     out.toString(StandardCharsets.UTF_8.name())
                 }
                 val parsed = JSONObject(body)
-                // Never present yesterday's forecast as today's if an upstream cache is stale.
-                if (cacheKey.startsWith("forecast_") && parsed.optString("target_day_aest") != currentDateAest()) {
-                    throw IllegalStateException("Forecast date mismatch; rejecting stale forecast")
-                }
-                // A transient upstream outage must not overwrite a valid SAME-DAY forecast.
-                // Older cached forecasts are never re-presented as today's guidance.
-                if (cacheKey.startsWith("forecast_") && parsed.optString("status") == "unavailable") {
-                    val prevStatus = previous.payload?.optString("status")
-                    val prevDay = previous.payload?.optString("target_day_aest")
-                    if (prevDay == currentDateAest() && prevStatus in listOf("ok", "partial")) {
+                if (forecastDay != null) {
+                    val day = java.time.LocalDate.parse(forecastDay)
+                    // Never present one day's forecast as another's if an upstream cache is stale.
+                    if (!ForecastRules.matchesDay(parsed.optString("target_day_aest"), day)) {
+                        throw IllegalStateException("Forecast date mismatch; rejecting stale forecast")
+                    }
+                    // A transient upstream outage must not overwrite a valid forecast for the same day.
+                    if (ForecastRules.keepSaved(parsed.optString("status"), previous.payload?.optString("target_day_aest"),
+                            previous.payload?.optString("status"), day)) {
                         return@withContext previous.copy(
                             isCached = true,
-                            error = "Live model feeds unavailable; showing saved forecast from the same day"
+                            error = "Live model feeds unavailable; showing saved forecast for the same day"
                         )
                     }
                 }
@@ -140,13 +144,12 @@ class WeatherRepository(private val context: Context) {
         }
     }
 
-    private fun readCache(key: String): FeedData {
+    private fun readCache(key: String, forecastDay: String? = null): FeedData {
         val raw = prefs.getString("${key}_json", null) ?: return FeedData()
         return try {
             val payload = JSONObject(raw)
-            if (key.startsWith("forecast_") && payload.optString("target_day_aest") != currentDateAest()) {
-                return FeedData()
-            }
+            val day = forecastDay ?: if (key.startsWith("forecast_")) ForecastRules.forecastDay().toString() else null
+            if (day != null && payload.optString("target_day_aest") != day) return FeedData()
             FeedData(
                 payload = payload,
                 receivedMs = prefs.getLong("${key}_time", 0L),
@@ -158,6 +161,7 @@ class WeatherRepository(private val context: Context) {
     fun cachedState(place: WeatherPlace): WeatherUiState = WeatherUiState(
         observations = readCache("observations_${place.id}"),
         forecast = readCache("forecast_${place.id}"),
+        outlook = readCache("outlook_${place.id}"),
         warnings = readCache("warnings_${place.id}"),
         radar = readCache("radar_global"),
         skill = readCache("skill_${place.id}"),

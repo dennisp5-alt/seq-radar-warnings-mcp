@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.viewModels
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
@@ -21,7 +22,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import au.com.seqweather.intelligence.data.WeatherViewModel
 import au.com.seqweather.intelligence.ui.*
 
@@ -32,12 +32,18 @@ enum class Screen(val title: String, val icon: ImageVector) {
 }
 
 class MainActivity : ComponentActivity() {
+    private val vm: WeatherViewModel by viewModels()
+
+    override fun onResume() {
+        super.onResume()
+        vm.refreshIfStale()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             WeatherTheme {
-                val vm: WeatherViewModel = viewModel()
                 var screen by rememberSaveable { mutableStateOf(Screen.NOW) }
                 val data = vm.state
                 Scaffold(

@@ -11,8 +11,17 @@ android {
         applicationId = "au.com.seqweather.intelligence"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.1.4"
+        versionCode = 6
+        versionName = "0.1.5"
+    }
+    // One fixed key for test builds, so each new APK installs over the last. See signing/README.md.
+    signingConfigs {
+        create("test") {
+            storeFile = rootProject.file("signing/seq-weather-test.jks")
+            storePassword = "seqweather-test"
+            keyAlias = "seqweather"
+            keyPassword = "seqweather-test"
+        }
     }
     buildTypes {
         release {
@@ -20,7 +29,10 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
-        debug { isDebuggable = true }
+        debug {
+            isDebuggable = true
+            signingConfig = signingConfigs.getByName("test")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

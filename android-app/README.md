@@ -1,6 +1,6 @@
 # SEQ Weather Intelligence — Native Android
 
-**v0.1.4 (development build)** · Kotlin + Jetpack Compose · Android 16 target / API 36 · min Android 8 / API 26
+**v0.1.5 (development build)** · Kotlin + Jetpack Compose · Android 16 target / API 36 · min Android 8 / API 26
 
 A premium dark, read-only southeast Queensland weather console with five native tabs and a saved manual location picker. Version 0.1.4 adds numeric chart scales, distinct ensemble-median fallbacks, gaps for missing hourly values, clearer retrieval times and previous-day forecast cache protection:
 
@@ -53,3 +53,14 @@ Dark storm-console system: ink-navy surfaces, turquoise radar telemetry, restrai
 ## Multi-location implementation
 
 The location picker is limited to five area identifiers already supported by the Cloudflare forecasting backend. It updates the forecast, observation station, warnings screening, model skill and radar selection. It remembers the last chosen town locally. Warnings remain regional keyword screening, NOT property-specific alerts. Warwick uses the Darling Downs warning group; Mooloolah Valley uses the Sunshine Coast warning group. Provider health remains global/Toowoomba-probe data and is labelled accordingly. No permissions or paid weather providers have been added.
+
+## v0.1.5
+
+- **Installs over the last version.** Builds are signed with one fixed test key (`signing/`), so updates keep your saved location. Coming from v0.1.4 needs one last uninstall, as that build used a throwaway key.
+- **Tomorrow from 8 pm.** The easy-read card and storm environment move on to tomorrow's 11 am–8 pm once today's window ends.
+- **Next 7 days.** Daily min/max (middle model), model rain range with how many of ECMWF, GFS and ICON give 1 mm or more, and peak gusts, from the new `/api/outlook`.
+- **Refreshes on return.** Reopening the app fetches fresh data once the last fetch is over ten minutes old.
+- **Warwick warnings** now screen for Southern Downs, Stanthorpe and Killarney.
+- Unit tests now cover the forecast-day switch, same-day-only saved forecasts and the outlook summary.
+
+The v0.1.4 code is kept on branch `fallback/v0.1.4`, and its APK stays on the v0.1.4 release.

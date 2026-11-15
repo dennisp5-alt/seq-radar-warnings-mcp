@@ -13,6 +13,13 @@
       "database_id": "016f9f49-05ac-4d15-82ea-68a2519d4937"
     }
   ],
+  "ratelimits": [
+    {
+      "name": "LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 60, "period": 60 }
+    }
+  ],
   "triggers": {
     "crons": [
       "30 0 * * *"

@@ -173,8 +173,12 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
             }
         }
         item { FeedAlert(data.observations, "BOM observations") }
-        item { SectionHeading("Today's forecast", "EASY-READ OUTLOOK", data.place.label) }
+        val forecastTomorrow = au.com.seqweather.intelligence.data.ForecastRules.isTomorrow(
+            au.com.seqweather.intelligence.data.ForecastRules.forecastDay())
+        item { SectionHeading(if (forecastTomorrow) "Tomorrow's forecast" else "Today's forecast", "EASY-READ OUTLOOK", data.place.label) }
         item { SimpleForecastCard(data.forecast, data.place.label, openWarnings) }
+        item { SectionHeading("Next 7 days", "MODEL OUTLOOK", data.place.label) }
+        item { OutlookCard(data.outlook) }
         item {
             WeatherCard(Modifier.fillMaxWidth().clickable { openRadar() }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -193,7 +197,7 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
             }
         }
         item {
-            SectionHeading("Storm environment", "MODELS", "11 am – 8 pm AEST")
+            SectionHeading("Storm environment", "MODELS", (if (forecastTomorrow) "Tomorrow " else "") + "11 am – 8 pm AEST")
         }
         item {
             WeatherCard {

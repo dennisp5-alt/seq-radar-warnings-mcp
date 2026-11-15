@@ -1,5 +1,6 @@
 // SEQ Radar & Warnings data providers for Cloudflare Workers.
 // These feeds can be unavailable or delayed; never infer an all-clear.
+import { USER_AGENT } from './resilience.js';
 import { XMLParser } from 'fast-xml-parser';
 
 export const RAINVIEWER = 'https://api.rainviewer.com/public/weather-maps.json';
@@ -31,7 +32,7 @@ async function get(url, type, max = 2_500_000) {
   let last;
   for(let attempt=0;attempt<2;attempt++){
     try{
-      const res = await fetch(url, { headers: { 'Accept': type }, signal: AbortSignal.timeout(8500), cf: { cacheTtl: 90, cacheEverything: true } });
+      const res = await fetch(url, { headers: { 'Accept': type, 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(8500), cf: { cacheTtl: 90, cacheEverything: true } });
       if (!res.ok) {
         const err=new Error('HTTP ' + res.status + ' from source');
         err.retryable=[408,425,429,500,502,503,504].includes(res.status);

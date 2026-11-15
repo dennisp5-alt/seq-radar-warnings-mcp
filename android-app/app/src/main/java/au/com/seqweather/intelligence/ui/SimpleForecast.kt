@@ -10,6 +10,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import au.com.seqweather.intelligence.data.FeedData
+import au.com.seqweather.intelligence.data.ForecastRules
 import au.com.seqweather.intelligence.data.WeatherRepository
 import org.json.JSONObject
 import java.time.ZoneId
@@ -119,17 +120,20 @@ fun summarisePlainForecast(models: List<PlainModel>, currentHour: Int): PlainSum
 @Composable
 fun SimpleForecastCard(feed: FeedData, locationLabel: String, openWarnings: () -> Unit) {
     val now = ZonedDateTime.now(ZoneId.of("Australia/Brisbane"))
+    val day = ForecastRules.forecastDay(now)
+    val tomorrow = ForecastRules.isTomorrow(day, now)
     val source = feed.payload
     val usable = source != null &&
-        source.optString("target_day_aest") == WeatherRepository.currentDateAest() &&
+        ForecastRules.matchesDay(source.optString("target_day_aest"), day) &&
         source.optString("status") !in setOf("unavailable", "error")
-    val summary = if (usable) summarisePlainForecast(parseForecastModels(source!!), now.hour) else null
+    // Tomorrow's hours are all still ahead, so none are dropped.
+    val summary = if (usable) summarisePlainForecast(parseForecastModels(source!!), if (tomorrow) 0 else now.hour) else null
 
     WeatherCard {
-        Text("TODAY AT A GLANCE", color = Cyan, fontSize = 11.sp,
+        Text(if (tomorrow) "TOMORROW AT A GLANCE" else "TODAY AT A GLANCE", color = Cyan, fontSize = 11.sp,
             fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
         if (summary == null) {
-            Text(if (now.hour > 20) "Today's forecast window has finished."
+            Text(if (tomorrow) "Tomorrow's simple forecast is unavailable."
                  else "Today's simple forecast is unavailable.",
                 fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = TextMain)
             Text("We won't guess from missing or old data. Check the BOM forecast and warnings.",
@@ -159,7 +163,7 @@ fun SimpleForecastCard(feed: FeedData, locationLabel: String, openWarnings: () -
             if (feed.isCached) Notice("Saved forecast from " + WeatherRepository.timeAest(feed.receivedMs) +
                 ". Newer weather may differ.", warning = true)
         }
-        Text(locationLabel + " · " + (if (now.hour < 11) "11 am–8 pm" else "Remaining hours to 8 pm") +
+        Text(locationLabel + " · " + (if (tomorrow) "Tomorrow 11 am–8 pm" else if (now.hour < 11) "11 am–8 pm" else "Remaining hours to 8 pm") +
             " AEST · Model guidance, not an official warning.",
             color = TextMuted, fontSize = 10.sp, lineHeight = 15.sp)
         FeedIndicator(feed)

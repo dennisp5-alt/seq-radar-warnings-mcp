@@ -30,6 +30,11 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
         refresh()
     }
 
+    /** Coming back to the app fetches fresh data once the last fetch is ten minutes old. */
+    fun refreshIfStale() {
+        if (ForecastRules.needsRefresh(state.lastRefreshMs, System.currentTimeMillis(), state.refreshing)) refresh()
+    }
+
     fun refresh() {
         if (state.refreshing) return
         val place = state.place
@@ -40,6 +45,7 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
                 coroutineScope {
                     val observation = async { repository.observations(place) }
                     val forecast = async { repository.forecast(place) }
+                    val outlook = async { repository.outlook(place) }
                     val warnings = async { repository.warnings(place) }
                     val radar = async { repository.radar() }
                     val skill = async { repository.skill(place) }
@@ -47,6 +53,7 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
                     val next = state.copy(
                         observations = observation.await(),
                         forecast = forecast.await(),
+                        outlook = outlook.await(),
                         warnings = warnings.await(),
                         radar = radar.await(),
                         skill = skill.await(),

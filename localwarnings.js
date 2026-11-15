@@ -2,7 +2,8 @@
 // Never convert a region keyword match into a claim that a particular property is within a warning.
 import {queenslandWarnings} from './feeds.js';
 const REGIONS=Object.freeze({
- toowoomba:['toowoomba','darling downs','granite belt','upper condamine','oakey','wellcamp','warwick','lockyer valley','gatton'],
+ toowoomba:['toowoomba','darling downs','granite belt','upper condamine','oakey','wellcamp','warwick','southern downs','lockyer valley','gatton'],
+ warwick:['warwick','southern downs','stanthorpe','killarney','allora','granite belt','darling downs','upper condamine'],
  brisbane:['brisbane','moreton bay','ipswich','logan','redlands','southeast coast','south east coast','southeast queensland'],
  sunshine:['sunshine coast','mooloolah','maroochydore','caloundra','noosa','gympie','southeast coast','south east coast'],
  kingaroy:['kingaroy','south burnett','burnett','nanango','wondai','darling downs']

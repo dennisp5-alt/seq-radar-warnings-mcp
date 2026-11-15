@@ -146,3 +146,12 @@ An **optional later upgrade**, if you want permanent, multi-device, continuously
 **Important limitations:** Improved functionality does not prove improved forecast accuracy. A stable ranking needs at least seven days with valid common observation samples. Daily sampled source status is not a continuous uptime measure; an accessible model API does not prove individual model completeness. Follow BOM's official warnings for severe weather decisions.
 
 **Free usage:** No paid subscription or API key required for v0.6; Open-Meteo public endpoint use remains subject to non-commercial terms and rate limits.
+## v0.7 — fixes from review
+
+- **Southern Downs:** warning screening for Toowoomba now includes Southern Downs, and a new `warwick` area covers Warwick, Southern Downs, Stanthorpe, Killarney and the Granite Belt.
+- **7-day outlook:** `/api/outlook?area=toowoomba` and the MCP tool `get_daily_outlook` give daily max/min, rain total and peak gust per model (ECMWF, GFS, ICON) side by side.
+- **Rate limit:** `/api/*` and `/mcp` allow 60 requests a minute per address through Cloudflare's free rate-limiting binding (`LIMITER` in `wrangler.jsonc`), so one visitor cannot exhaust the free upstream limits.
+- **Identifying header:** upstream requests now send a User-Agent, as BOM may refuse anonymous automated requests.
+- **Pinned dependency:** `agents` is pinned to `0.33.0` instead of `latest`, so a rebuild cannot pull in a breaking change.
+
+**Fallback:** the v0.6.0 Worker and v0.1.4 app are kept on branch `fallback/v0.1.4`. To go back, roll back in the Worker's Cloudflare **Deployments** tab, or reset `main` to that branch.

@@ -26,7 +26,7 @@ enum class WeatherPlace(
         "kingaroy", "Kingaroy BOM station", "kingaroy", "kingaroy", "kingaroy",
         "https://www.bom.gov.au/places/qld/kingaroy/forecast/"),
     WARWICK("warwick", "Warwick", "Southern Downs",
-        "warwick", "Warwick BOM station", "toowoomba", "warwick", "toowoomba",
+        "warwick", "Warwick BOM station", "warwick", "warwick", "toowoomba",
         "https://www.bom.gov.au/places/qld/warwick/forecast/");
 
     companion object {

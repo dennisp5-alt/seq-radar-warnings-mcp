@@ -14,8 +14,9 @@ import { verifyModelRun } from './verification.js';
 import { verificationSummary } from './verification-summary.js';
 import { scheduledDailyArchive,persistentSkillHistory,persistentReliabilityHistory } from './history.js';
 import { warningRelevance } from './localwarnings.js';
+import { dailyOutlook } from './outlook.js';
 
-const VERSION='0.6.0';
+const VERSION='0.7.0';
 const MAP_BASE='https://seq-radar-warnings-mcp.dennisp5.workers.dev';
 const AREAS=['toowoomba','brisbane','sunshine','kingaroy','seq'];
 const STATIONS=['toowoomba','wellcamp','oakey','warwick','brisbane','sunshine','kingaroy','dalby','gatton'];
@@ -67,7 +68,7 @@ function createServer(){
  },async()=>asText(await queenslandWarnings()));
  mcp.registerTool('get_area_warning_screen',{
   description:'Screen warning headlines/area text against Toowoomba, Brisbane, Sunshine Coast or Kingaroy keywords, but RETAIN unmatched warnings and never claim exact geographic warning coverage.',
-  inputSchema:{area:z.enum(['toowoomba','brisbane','sunshine','kingaroy']).optional()}
+  inputSchema:{area:z.enum(['toowoomba','warwick','brisbane','sunshine','kingaroy']).optional()}
  },async({area})=>asText(await warningRelevance(area||'toowoomba')));
  mcp.registerTool('get_bom_station_observations',{
   description:'Get real recent BOM station readings from nine SEQ/Darling Downs locations, including temperatures, dewpoint, gusts and rainfall since 9am. Include timestamp, station age and errors; not modelled weather.',
@@ -102,6 +103,10 @@ function createServer(){
   description:'Read optional D1 daily provider availability snapshots with correct sampled-success denominators; not continuous availability. Returns not_configured if database not linked.',
   inputSchema:{days:z.number().int().min(7).max(180).optional()}
  },async(args)=>asText(await persistentReliabilityHistory(workerEnv,args)));
+ mcp.registerTool('get_daily_outlook',{
+  description:'Seven-day daily outlook from ECMWF, GFS and ICON side by side: max/min temperature, rain total and peak gust per model. Model guidance only, not an official forecast or a chance of rain.',
+  inputSchema:{area:z.enum(FORECAST_AREAS).optional(),days:z.number().int().min(2).max(7).optional()}
+ },async(args)=>asText(await dailyOutlook(args)));
  mcp.registerTool('get_weather_system_health',{
   description:'Check radar, Queensland warning sources and real Toowoomba BOM station availability with source timestamps and explicit failures; not an all-clear.',
   inputSchema:{}
@@ -115,7 +120,7 @@ export default {
   if(isGet(request)&&(path==='/'||path==='/health'))return json({
     service:'SEQ Radar and Warnings MCP',status:'online',version:VERSION,mcp_path:'/mcp',
     history_storage:env?.WEATHER_DB?'configured':'not_configured',
-    radar_map:'/map',dashboard:'/dashboard',data_endpoints:['/api/radar','/api/warnings','/api/observations','/api/storm','/api/verification-summary','/api/system-health','/api/skill-history','/api/reliability-history'],
+    radar_map:'/map',dashboard:'/dashboard',data_endpoints:['/api/outlook','/api/radar','/api/warnings','/api/observations','/api/storm','/api/verification-summary','/api/system-health','/api/skill-history','/api/reliability-history'],
     disclaimer:'Online server health does not guarantee upstream weather feeds.'
   });
   if(isGet(request)&&path==='/dashboard')return new Response(dashboardHtml(),{
@@ -126,7 +131,17 @@ export default {
    headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store',
      'x-content-type-options':'nosniff','referrer-policy':'no-referrer'}
   });
+  // One visitor can't run the free upstream sources out of their limits for everyone else.
+  if((path.startsWith('/api/')||path==='/mcp')&&env?.LIMITER){
+    const who=request.headers.get('cf-connecting-ip')||'unknown';
+    const {success}=await env.LIMITER.limit({key:who});
+    if(!success)return new Response(JSON.stringify({status:'rate_limited',
+      note:'Too many requests from this address. Wait a minute. This is not a weather all-clear.'}),
+      {status:429,headers:{'content-type':'application/json; charset=utf-8','retry-after':'60','cache-control':'no-store'}});
+  }
   if(isGet(request)&&path==='/api/radar')return json(await radarFrames());
+  if(isGet(request)&&path==='/api/outlook')
+    return json(await dailyOutlook({area:url.searchParams.get('area')||'toowoomba',days:url.searchParams.get('days')||7}));
   if(isGet(request)&&path==='/api/warnings'){
     const area=url.searchParams.get('area');
     return json(area?await warningRelevance(area):await queenslandWarnings());

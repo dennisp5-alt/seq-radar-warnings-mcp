@@ -41,15 +41,18 @@ jobs:
       - name: Compile Android debug APK
         run: gradle :app:assembleDebug --no-daemon --stacktrace
       - name: Publish test APK to GitHub Releases (no Actions artifact quota)
-        if: success()
+        # Branches build and test only, so a work-in-progress branch never replaces a published APK.
+        if: success() && github.ref == 'refs/heads/main'
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           APK="android-app/app/build/outputs/apk/debug/app-debug.apk"
-          TAG="seq-weather-android-v0.1.4"
-          ASSET="SEQ-Weather-Intelligence-v0.1.4-debug.apk"
+          VERSION=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' android-app/app/build.gradle.kts)
+          test -n "$VERSION"
+          TAG="seq-weather-android-v$VERSION"
+          ASSET="SEQ-Weather-Intelligence-v$VERSION-debug.apk"
           test -s "$APK"
           cp "$APK" "$ASSET"
           if gh release view "$TAG" >/dev/null 2>&1; then
@@ -68,7 +71,7 @@ jobs:
             gh release edit "$TAG" --prerelease
           else
             gh release create "$TAG" "$ASSET" --prerelease \
-              --title "SEQ Weather Intelligence Android v0.1.4 — Test APK" \
-              --notes "Android 16 native test build. Manually selectable Toowoomba, Brisbane, Mooloolah Valley, Kingaroy and Warwick with isolated weather caches. Permissions: INTERNET, ACCESS_NETWORK_STATE only. Not an official weather-warning service. Debug-signed testing release."
+              --title "SEQ Weather Intelligence Android v$VERSION — Test APK" \
+              --notes "Test build v$VERSION for personal use. From v0.1.5, every build is signed with the same test key, so it installs over the previous one. Model guidance, not an official warning service."
           fi
           echo "Published GitHub release: $TAG"

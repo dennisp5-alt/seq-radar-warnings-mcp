@@ -1,6 +1,8 @@
 // Read-only upstream requests with capped timeouts and retryable errors.
 // Designed for Cloudflare Workers Free; no durable cache or paid service required.
 const RETRYABLE=new Set([408,425,429,500,502,503,504]);
+// Some providers, BOM among them, refuse requests that do not say what they are.
+export const USER_AGENT='SEQWeatherIntelligence/0.7 (personal non-commercial weather tool; +https://github.com/dennisp5-alt)';
 const sleep=(ms)=>new Promise(resolve=>setTimeout(resolve,ms));
 function safeError(e){
  return String(e?.message||e||'unknown upstream error').replace(/\s+/g,' ').slice(0,240);
@@ -10,7 +12,7 @@ export async function resilientJson(url,{timeoutMs=9500,retries=1,cacheTtl=180,m
  for(let attempt=1;attempt<=retries+1;attempt++){
   try{
    const response=await fetch(url,{
-     headers:{accept:'application/json'},
+     headers:{accept:'application/json','user-agent':USER_AGENT},
      signal:AbortSignal.timeout(timeoutMs),
      cf:{cacheEverything:true,cacheTtl}
    });

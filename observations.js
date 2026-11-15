@@ -5,7 +5,11 @@ export const STATIONS=Object.freeze({
   wellcamp: {label:'Wellcamp Airport',station:'99435',latitude:-27.55,longitude:151.78},
   oakey: {label:'Oakey Aero',station:'94552',latitude:-27.40,longitude:151.74},
   warwick: {label:'Warwick',station:'94555',latitude:-28.21,longitude:152.10},
-  brisbane: {label:'Brisbane Airport',station:'94578',latitude:-27.39,longitude:153.13}
+  brisbane: {label:'Brisbane Airport',station:'94578',latitude:-27.39,longitude:153.13},
+  sunshine: {label:'Sunshine Coast Airport',station:'94569',latitude:-26.60,longitude:153.09},
+  kingaroy: {label:'Kingaroy',product:'IDQ60801',station:'94549',latitude:-26.54,longitude:151.84},
+  dalby: {label:'Dalby Airport',product:'IDQ60801',station:'94542',latitude:-27.16,longitude:151.26},
+  gatton: {label:'Gatton',product:'IDQ60801',station:'94562',latitude:-27.56,longitude:152.28}
 });
 const num=(value)=>value===null||value===undefined||value===''||value==='-'?null:(Number.isFinite(Number(value))?Number(value):null);
 function bomDate(raw){
@@ -31,10 +35,10 @@ async function fetchBom(url){
 }
 export async function stationObservations(key='toowoomba',maxHistory=12){
   if(!Object.hasOwn(STATIONS,key))return {status:'invalid_station',available:Object.keys(STATIONS)};
-  const station=STATIONS[key],checked_utc=new Date().toISOString(),feed='IDQ60901.'+station.station;
+  const station=STATIONS[key],checked_utc=new Date().toISOString(),product=station.product||'IDQ60901',feed=product+'.'+station.station;
   const sources=[
-    'https://www.bom.gov.au/fwo/IDQ60901/'+feed+'.json',
-    'https://reg.bom.gov.au/fwo/IDQ60901/'+feed+'.json'
+    'https://www.bom.gov.au/fwo/'+product+'/'+feed+'.json',
+    'https://reg.bom.gov.au/fwo/'+product+'/'+feed+'.json'
   ];
   const errors=[];
   for(const source of sources){
@@ -60,7 +64,7 @@ export async function stationObservations(key='toowoomba',maxHistory=12){
       const isFresh=age>=-5&&age<=90;
       return {
         status:isFresh?'ok':'stale_observations',checked_utc,station:key,station_label:station.label,
-        station_page:'https://www.bom.gov.au/products/IDQ60901/'+feed+'.shtml',
+        station_page:'https://www.bom.gov.au/products/'+product+'/'+feed+'.shtml',
         station_location:{latitude:station.latitude,longitude:station.longitude},
         observed_utc:history[0].time_utc,observation_age_minutes:age,latest:history[0],
         history:history.slice(0,Math.min(160,Math.max(0,maxHistory))),
@@ -72,7 +76,7 @@ export async function stationObservations(key='toowoomba',maxHistory=12){
     }catch(e){errors.push({source,error:String(e.message||e).slice(0,120)});}
   }
   return {status:'unavailable_not_zero',checked_utc,station:key,station_label:station.label,
-    station_page:'https://www.bom.gov.au/products/IDQ60901/'+feed+'.shtml',errors,
+    station_page:'https://www.bom.gov.au/products/'+product+'/'+feed+'.shtml',errors,
     note:'Station data unavailable; never infer no rainfall, no wind or clear weather.'};
 }
 export async function regionalObservations(){

@@ -40,15 +40,31 @@ export async function resilientJson(url,{timeoutMs=9500,retries=1,cacheTtl=180,m
  throw err;
 }
 
+// Fast upstream probes only: these checks never claim that individual forecast runs are complete.
 export async function modelApiHealth(){
  const checked_utc=new Date().toISOString();
- const url='https://api.open-meteo.com/v1/forecast?latitude=-27.56&longitude=151.95&current=temperature_2m&timezone=Australia%2FBrisbane';
+ const main='https://api.open-meteo.com/v1/forecast?latitude=-27.56&longitude=151.95&current=temperature_2m&timezone=Australia%2FBrisbane';
+ const ensemble='https://ensemble-api.open-meteo.com/v1/ensemble?latitude=-27.56&longitude=151.95&models=ncep_gefs_seamless&hourly=precipitation&forecast_days=1&timezone=Australia%2FBrisbane';
+ let mainError;
  try{
-  const response=await resilientJson(url,{timeoutMs:5000,retries:1,cacheTtl:300,maxBytes:100000});
+  const response=await resilientJson(main,{timeoutMs:4500,retries:0,cacheTtl:480,maxBytes:100000});
   const temp=response.data?.current?.temperature_2m;
-  if(temp===undefined||temp===null||!Number.isFinite(Number(temp)))throw new Error('Missing modelled current temperature');
-  return {status:'api_reachable',checked_utc,source_attempts:response.attempts,source_latency_ms:response.latency_ms,
-   sample_time:response.data?.current?.time||null,
-   note:'Checks Open-Meteo API reachability only; not individual ECMWF, GFS or ICON run completeness.'};
- }catch(e){return {status:'unavailable',checked_utc,error:String(e.message||e).slice(0,180)};}
+  if(temp===undefined||temp===null||!Number.isFinite(Number(temp)))throw new Error('Modelled current temperature missing');
+  return {status:'api_reachable',checked_utc,source_attempts:response.attempts,
+   source_latency_ms:response.latency_ms,sample_time:response.data?.current?.time||null,
+   note:'The deterministic API responded. This does not confirm each ECMWF/GFS/ICON forecast is complete.'};
+ }catch(e){mainError=String(e?.message||e).slice(0,120);}
+ try{
+  const response=await resilientJson(ensemble,{timeoutMs:7500,retries:0,cacheTtl:480,maxBytes:500000});
+  const h=response.data?.hourly;
+  if(!Array.isArray(h?.time)||!Object.keys(h).some(k=>/^precipitation_member\d+$/.test(k)))
+    throw new Error('Ensemble response incomplete');
+  return {status:'degraded_ensemble_available',checked_utc,main_api_error:mainError,
+   source_latency_ms:response.latency_ms,ensemble_model:'ncep_gefs_seamless',
+   note:'Standard forecast endpoint failed, but ensemble endpoint responded. Forecast can use labelled ensemble-median fallbacks. This is not a check of all model runs.'};
+ }catch(e){
+  return {status:'unavailable',checked_utc,main_api_error:mainError,
+   ensemble_api_error:String(e?.message||e).slice(0,120),
+   error:'Both lightweight Open-Meteo checks failed. Do not interpret missing forecast data as an all-clear.'};
+ }
 }

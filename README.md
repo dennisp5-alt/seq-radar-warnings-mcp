@@ -170,3 +170,11 @@ An **optional later upgrade**, if you want permanent, multi-device, continuously
 ## v0.8.2
 
 - **Ensemble daily figures per member:** each member's own daily rain total, max, min and peak gust are found first, then the median across members. Summing hourly medians could give 0 mm on a day when most members forecast rain at different hours. A member's day only counts when all 24 hours are present.
+
+## v0.9.0 — Severe Weather Intelligence (experimental, under review)
+
+- `/api/severe?area=toowoomba` (also `warwick`, `brisbane`, `mooloolah`, `kingaroy`) and MCP tool `get_severe_weather_assessment`. Gives classes for development, organised severe storms, large hail, damaging wind and heavy rain over the next 48 h. Inputs: ECMWF/GFS/ICON at 5–6 sampled towns, valid-time aligned evidence, value types, model run times, field coverage, BOM observations and BOM warnings. Not a probability; BOM warnings take precedence.
+- `/api/severe-verification?area=toowoomba` and MCP tool `get_severe_weather_verification`: pre-event records checked against BOM warnings and station gusts and rain, compared with the existing app rule and the BOM forecast on the same days.
+- The schedule is now one half-hourly trigger (`*/30 * * * *`). Every run logs warnings. The daily archive runs at 10:30 AEST, and severe records are written at 05:30 and 11:00 AEST.
+- Method, field availability, limitations and review items: [SEVERE_METHOD.md](SEVERE_METHOD.md). Tests: `npm test`.
+- `/api/glance?area=` and MCP tool `get_forecast_at_a_glance`: next few hours, rest of today and tonight, and the day ahead by morning, afternoon, evening and overnight. Built from one combined ECMWF/GFS/ICON request plus the BOM town forecast. The day ahead switches at 6 am, not 8 pm, so evening and overnight are always covered.

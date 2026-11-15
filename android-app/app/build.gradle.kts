@@ -11,8 +11,8 @@ android {
         applicationId = "au.com.seqweather.intelligence"
         minSdk = 26
         targetSdk = 36
-        versionCode = 10
-        versionName = "0.1.9"
+        versionCode = 14
+        versionName = "0.2.3"
     }
     // One fixed key for test builds, so each new APK installs over the last. See signing/README.md.
     signingConfigs {

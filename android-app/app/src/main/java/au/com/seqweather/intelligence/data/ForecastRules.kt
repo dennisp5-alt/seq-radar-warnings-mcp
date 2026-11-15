@@ -36,12 +36,41 @@ object ForecastRules {
     /** Model outlooks move with every run, so a saved one lasts 12 hours. */
     const val OUTLOOK_SAVED_MAX_MS = 12 * 3_600_000L
 
+    /** The severe assessment looks 48 hours ahead from the time it was made, so a saved one lasts 3 hours. */
+    const val SEVERE_SAVED_MAX_MS = 3 * 3_600_000L
+
+    /** A live assessment without model data keeps a recent good one, shown as saved. */
+    fun keepSavedSevere(liveStatus: String?, savedStatus: String?): Boolean =
+        liveStatus in setOf("unavailable", "insufficient_environmental_data") && savedStatus in setOf("ok", "partial")
+
+    /** The glance's day ahead: still today's date before 6 am, tomorrow from 6 am. */
+    fun glanceFocusDay(now: ZonedDateTime = ZonedDateTime.now(ZONE)): LocalDate =
+        if (now.hour < 6) now.toLocalDate() else now.toLocalDate().plusDays(1)
+
+    /** A glance is shown only if it is about the expected day ahead and has model or BOM content. */
+    fun glanceUsable(status: String?, focusDay: String?, now: ZonedDateTime = ZonedDateTime.now(ZONE)): Boolean =
+        status in setOf("ok", "partial", "unavailable") && focusDay == glanceFocusDay(now).toString()
+
+    /** The glance describes the next few hours, so a saved copy lasts 2 hours. */
+    const val GLANCE_SAVED_MAX_MS = 2 * 3_600_000L
+
+    /** Observations older than this are shown as old, not current. */
+    const val OBSERVATION_OLD_MINUTES = 90
+
+    fun observationAgeLabel(status: String?, ageMinutes: Int?): String = when {
+        status == null || ageMinutes == null || ageMinutes < 0 -> "No current observation"
+        ageMinutes > OBSERVATION_OLD_MINUTES -> "Old reading · $ageMinutes min ago"
+        else -> "$ageMinutes min ago"
+    }
+
     fun bomIssueFresh(issuedMs: Long?, nowMs: Long): Boolean = issuedMs == null || nowMs - issuedMs <= BOM_ISSUE_MAX_MS
 
     /** Whether a saved copy may still be shown. Forecasts are already limited to their own day. */
     fun savedStillUsable(key: String, receivedMs: Long, nowMs: Long, bomIssuedMs: Long? = null): Boolean = when {
         key.startsWith("bom_") -> nowMs - receivedMs <= BOM_SAVED_MAX_MS && bomIssueFresh(bomIssuedMs, nowMs)
         key.startsWith("outlook_") -> nowMs - receivedMs <= OUTLOOK_SAVED_MAX_MS
+        key.startsWith("severe_") -> nowMs - receivedMs <= SEVERE_SAVED_MAX_MS
+        key.startsWith("glance_") -> nowMs - receivedMs <= GLANCE_SAVED_MAX_MS
         else -> true
     }
 

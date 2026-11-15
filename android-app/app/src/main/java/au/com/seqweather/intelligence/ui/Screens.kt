@@ -112,7 +112,8 @@ private fun FeedAlert(feed: FeedData, source: String) {
 }
 
 @Composable
-fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> Unit, onRefresh: () -> Unit) {
+fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> Unit, onRefresh: () -> Unit,
+              openSevere: () -> Unit = {}) {
     val obs = data.observations.payload
     val latest = obs?.optJSONObject("latest")
     val models = modelRows(data.forecast.payload).filter { it.optString("status") == "ok" }
@@ -131,6 +132,7 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
                 StatusPill(if (data.networkAvailable) "ONLINE" else "OFFLINE", if (data.networkAvailable) Teal else Amber)
             }
         }
+        item { ActiveWarningsPanel(data, openWarnings) }
         item {
             Surface(shape = RoundedCornerShape(25.dp),
                 color = Color.Transparent,
@@ -143,7 +145,7 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
                                 center = centre, style = Stroke(width = 1.4.dp.toPx()))
                         }
                     }
-                    Column(Modifier.fillMaxWidth().padding(21.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("BOM  ·  STATION OBSERVATION", color = Cyan, fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp,
@@ -153,20 +155,33 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
                         }
                         Row(verticalAlignment = Alignment.Bottom) {
                             Text(prettyNumber(latest?.number("temperature_c"), 1),
-                                fontSize = 66.sp, fontWeight = FontWeight.Light, color = TextMain, lineHeight = 70.sp)
+                                fontSize = 54.sp, fontWeight = FontWeight.Light, color = TextMain, lineHeight = 58.sp)
                             Text(" °C", fontSize = 23.sp, color = Cyan,
                                 modifier = Modifier.padding(bottom = 12.dp))
                         }
                         Text("${data.place.stationLabel}  ·  ${latest?.text("wind_direction", "Wind direction unavailable") ?: "No live observation"}",
                             fontSize = 12.sp, color = TextMuted)
                         HorizontalDivider(color = Color.White.copy(alpha = .1f))
+                        val feels = GlanceText.feelsLike(latest?.number("apparent_temp_c"))
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Metric("Gust", prettyNumber(latest?.number("gust_kmh")), "km/h", Modifier.weight(1f))
+                            if (feels != null) Metric("Feels like", feels, "°", Modifier.weight(1f))
                             Metric("Humidity", prettyNumber(latest?.number("relative_humidity_percent")), "%", Modifier.weight(1f))
+                            Metric("Dew point", prettyNumber(latest?.number("dew_point_c"), 1), "°", Modifier.weight(1f))
+                        }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Metric("Wind ${latest?.text("wind_direction", "") ?: ""}".trim(), prettyNumber(latest?.number("wind_kmh")), "km/h", Modifier.weight(1f))
+                            Metric("Gust", prettyNumber(latest?.number("gust_kmh")), "km/h", Modifier.weight(1f))
                             Metric("9am rain", prettyNumber(latest?.number("rain_since_9am_mm"), 1), "mm", Modifier.weight(1f))
                         }
-                        Text("Measured ${formatUtc(obs?.optString("observed_utc"))} · ${obs?.optInt("observation_age_minutes", -1)?.takeIf { it >= 0 } ?: "?"} minutes old",
-                            color = TextMuted, fontSize = 11.sp)
+                        latest?.number("pressure_msl_hpa")?.let {
+                            Text("Pressure ${prettyNumber(it, 1)} hPa (mean sea level)", color = TextMuted, fontSize = 11.sp)
+                        }
+                        val age = obs?.optInt("observation_age_minutes", -1)?.takeIf { obs.has("observation_age_minutes") }
+                        Text("Measured at ${latest?.text("station_name", data.place.stationLabel) ?: data.place.stationLabel} · ${formatUtc(obs?.optString("observed_utc"))} · " +
+                            au.com.seqweather.intelligence.data.ForecastRules.observationAgeLabel(obs?.optString("status"), age) +
+                            ". A nearby station, not your exact address.",
+                            color = if ((age ?: 999) > au.com.seqweather.intelligence.data.ForecastRules.OBSERVATION_OLD_MINUTES) Amber else TextMuted,
+                            fontSize = 11.sp, lineHeight = 16.sp)
                         FeedIndicator(data.observations)
                     }
                 }
@@ -175,8 +190,24 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
         item { FeedAlert(data.observations, "BOM observations") }
         val forecastTomorrow = au.com.seqweather.intelligence.data.ForecastRules.isTomorrow(
             au.com.seqweather.intelligence.data.ForecastRules.forecastDay())
-        item { SectionHeading(if (forecastTomorrow) "Tomorrow's forecast" else "Today's forecast", "EASY-READ OUTLOOK", data.place.label) }
-        item { SimpleForecastCard(data.forecast, data.bom, data.place.label, openWarnings) }
+        val glance = data.glance.payload
+        val useGlance = glance != null && au.com.seqweather.intelligence.data.ForecastRules.glanceUsable(
+            glance.optString("status"), glance.optString("tomorrow_aest"))
+        if (useGlance) {
+            item { NextHoursCard(data.glance) }
+            item { TomorrowCard(data.glance, data.severe, data.warnings, openWarnings) }
+            item { DayPartsCard(data.glance) }
+            item { HourlyCard(data.glance) }
+            item { TimingCard(data.glance) }
+            item { AgreementCard(data.glance) }
+        } else {
+            // The previous easy-read card stays as a fallback until the new forecast service responds.
+            item { SectionHeading(if (forecastTomorrow) "Tomorrow's forecast" else "Today's forecast", "EASY-READ OUTLOOK", data.place.label) }
+            if (forecastTomorrow) item {
+                Notice("After 8 pm this card shows tomorrow. For tonight, check BOM warnings and the Severe tab.")
+            }
+            item { SimpleForecastCard(data.forecast, data.bom, data.place.label, openWarnings) }
+        }
         item { SectionHeading("Next 7 days", "BOM + MODEL OUTLOOK", data.place.label) }
         item { OutlookCard(data.outlook, data.bom) }
         item {
@@ -196,6 +227,7 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
                     if (data.radar.payload?.optString("status") == "ok" && !data.radar.isCached) Teal else Amber)
             }
         }
+        item { SevereSummaryCard(data, openSevere) }
         item {
             SectionHeading("Storm environment", "MODELS", (if (forecastTomorrow) "Tomorrow " else "") + "11 am – 8 pm AEST")
         }

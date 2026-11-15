@@ -1,0 +1,26 @@
+name: Worker — severe weather tests
+on:
+  push:
+    branches: ['feature/**', 'main']
+    paths: ['*.js', 'test/**', 'tools/severe-live.mjs', 'package.json', '.github/workflows/worker-tests.yml']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install the XML parser the modules import
+        run: npm install --no-save --no-audit --no-fund fast-xml-parser@5
+      - name: Syntax check
+        run: for f in *.js; do node --check "$f"; done
+      - name: Unit and integration tests (no network)
+        run: node --test test/*.test.js
+      - name: Live smoke run against real providers (informational)
+        continue-on-error: true
+        run: node tools/severe-live.mjs toowoomba

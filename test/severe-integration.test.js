@@ -1,0 +1,176 @@
+// End-to-end assessment with every upstream mocked: no network.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { severeAssessment, SAMPLING, FIELDS } from '../severe.js';
+
+const NOW=Date.UTC(2026,10,16,0,0); // 10:00 AEST Monday 16 Nov 2026
+function hourly(fields,fn){
+ const h={time:[]};
+ for(let i=0;i<72;i++){
+  const t=new Date(Date.parse('2026-11-16T00:00:00Z')+i*3600000).toISOString().slice(0,16);
+  h.time.push(t);
+  const hh=Number(t.slice(11,13));
+  for(const f of fields)(h[f]??=[]).push(fn(f,hh,i));
+ }
+ return h;
+}
+// Afternoon instability with westerly shear; each model can scale CAPE and shear.
+function value(f,hh,{cape=1,shear=1,blank=[]}){
+ if(blank.includes(f))return null;
+ const aft=hh>=12&&hh<=19;
+ const base={temperature_2m:aft?31:20,dew_point_2m:18,precipitation:aft?1.2:0,cape:aft?1800*cape:200,
+  convective_inhibition:-30,lifted_index:aft?-5:0,freezing_level_height:4300,wind_speed_10m:12,wind_direction_10m:80,
+  wind_gusts_10m:35,total_column_integrated_water_vapour:42,
+  temperature_850hPa:18,temperature_700hPa:6,temperature_600hPa:-2,temperature_500hPa:-11,dew_point_850hPa:12,dew_point_700hPa:-2,
+  geopotential_height_850hPa:1500,geopotential_height_700hPa:3150,geopotential_height_600hPa:4400,
+  geopotential_height_500hPa:5850,geopotential_height_400hPa:7550,
+  wind_speed_850hPa:30*shear,wind_direction_850hPa:300,wind_speed_700hPa:45*shear,wind_direction_700hPa:280,
+  wind_speed_500hPa:65*shear,wind_direction_500hPa:270,wind_speed_400hPa:80*shear,wind_direction_400hPa:270,
+  wind_speed_300hPa:95*shear,wind_direction_300hPa:270,vertical_velocity_700hPa:0.1,vertical_velocity_500hPa:0.1};
+ return base[f]??null;
+}
+function mockFetch(spec){
+ const calls=[];
+ globalThis.fetch=async(input)=>{
+  const url=new URL(String(input));calls.push(url.href);
+  const send=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json'}});
+  if(url.pathname.endsWith('/static/meta.json')){
+   if(spec.metaDown==='all'||(spec.metaDown==='api'&&url.hostname==='api.open-meteo.com'))return send({error:true,reason:'Not Found'},404);
+   const age=spec.runAgeHours??6;
+   return send({last_run_initialisation_time:NOW/1000-age*3600,last_run_availability_time:NOW/1000-(age-3)*3600});
+  }
+  if(url.hostname==='api.open-meteo.com'){
+   const model=url.searchParams.get('models'),m=spec.models?.[model];
+   if(!m)return send({error:true,reason:'down'},503);
+   const n=url.searchParams.get('latitude').split(',').length;
+   const fields=url.searchParams.get('hourly').split(',');
+   return send(Array.from({length:n},()=>({latitude:-27.5,longitude:151.9,elevation:600,hourly:hourly(fields,(f,hh)=>value(f,hh,m))})));
+  }
+  if(url.hostname==='ensemble-api.open-meteo.com'){
+   const m=spec.ensembles?.[url.searchParams.get('models')];
+   if(!m)return send({error:true,reason:'down'},503);
+   const fields=url.searchParams.get('hourly').split(',');
+   return send({latitude:-27.5,longitude:151.9,elevation:600,hourly:hourly(fields,(f,hh)=>value(f,hh,m))});
+  }
+  return new Response('unavailable',{status:404});
+ };
+ return calls;
+}
+const run=spec=>{mockFetch(spec);return severeAssessment({area:'toowoomba',nowMs:NOW,useCache:false});};
+
+test('all upstream sources down: insufficient environmental data, no class, no probability',async()=>{
+ const r=await run({});
+ assert.equal(r.status,'insufficient_environmental_data');
+ assert.equal(r.assessments.development.label,'Insufficient information');
+ assert.equal(r.confidence.label,'Insufficient information');
+ assert.match(r.simple.what_could_happen,/not enough model information/);
+ assert.ok(!JSON.stringify(r).match(/probability"|percent_chance|chance_of_storm/i),'no probability fields');
+ assert.ok(r.models.every(m=>m.status==='unavailable'&&m.reason));
+});
+
+test('three models: one request per model for every sampled point, aligned evidence with type labels',async()=>{
+ const calls=mockFetch({models:{ecmwf_ifs025:{},ncep_gfs_seamless:{},dwd_icon_global:{}}});
+ const r=await severeAssessment({area:'toowoomba',nowMs:NOW,useCache:false});
+ assert.equal(r.status,'ok');
+ const forecastCalls=calls.filter(u=>u.includes('api.open-meteo.com/v1/forecast'));
+ assert.equal(forecastCalls.length,3,'one multi-point request per model');
+ assert.equal(new URL(forecastCalls[0]).searchParams.get('latitude').split(',').length,SAMPLING.toowoomba.points.length);
+ assert.equal(r.window_aest.from,'2026-11-16T10:00');
+ assert.equal(r.window_aest.to,'2026-11-18T10:00');
+ assert.equal(r.geography.length,6);
+ assert.ok(r.assessments.development.level>=2);
+ assert.equal(r.timing.most_important_period.block_start_aest,'2026-11-16T12:00');
+ const e=r.evidence[0].aligned;
+ assert.equal(e.bulk_shear_0_6km.type,'calculated');
+ assert.equal(e.wind_difference_10m_500hpa.type,'approximation');
+ assert.match(e.wind_difference_10m_500hpa.method,/NOT 0–6 km/);
+ assert.equal(e.cloud_base_estimate.type,'estimated');
+ assert.ok(r.unavailable.some(u=>/helicity/i.test(u.field)),'SRH declared unavailable');
+ assert.ok(r.models.every(m=>m.run.run_init_utc&&m.run.stale===false));
+ assert.equal(r.models[0].field_coverage.cape,'complete');
+ assert.ok(r.baseline.existing_app_rule.today===true);
+ assert.match(r.disclaimer,/not a warning or a probability/);
+});
+
+test('model fallback is identified: GFS down uses GEFS control, ICON has no fallback',async()=>{
+ const r=await run({models:{ecmwf_ifs025:{}},ensembles:{ncep_gefs_seamless:{}}});
+ const gfs=r.models.find(m=>m.model==='ncep_gfs_seamless');
+ assert.equal(gfs.source_kind,'ensemble_control_fallback');
+ assert.equal(gfs.ensemble_model,'ncep_gefs_seamless');
+ assert.match(gfs.label,/fallback/);
+ assert.equal(gfs.points,1,'fallback is centre point only');
+ const icon=r.models.find(m=>m.model==='dwd_icon_global');
+ assert.equal(icon.status,'unavailable');
+ assert.equal(r.status,'partial');
+ assert.ok(r.confidence.reasons.some(x=>/ensemble control/.test(x)));
+ assert.equal(r.evidence.find(x=>x.model==='ncep_gfs_seamless').aligned.cape.type,'direct (ensemble control)');
+});
+
+test('source disagreement lowers confidence and one outlier cannot raise the class',async()=>{
+ const r=await run({models:{ecmwf_ifs025:{cape:2,shear:1.4},ncep_gfs_seamless:{cape:0.05,shear:0.2},dwd_icon_global:{cape:0.05,shear:0.2}}});
+ const lv=r.assessments.organised.by_model;
+ assert.notEqual(lv.ecmwf_ifs025,lv.ncep_gfs_seamless);
+ assert.ok(r.assessments.organised.level<=1,'second-highest model decides');
+ assert.ok(r.confidence.reasons.some(x=>/disagree/.test(x)));
+});
+
+test('stale model runs are flagged',async()=>{
+ const r=await run({models:{ecmwf_ifs025:{},ncep_gfs_seamless:{},dwd_icon_global:{}},runAgeHours:30});
+ assert.ok(r.models.every(m=>m.run.stale===true));
+ assert.ok(r.confidence.reasons.some(x=>/older than expected/.test(x)));
+});
+
+test('run time: S3 mirror used when the API host fails; unknown run time lowers confidence',async()=>{
+ const a=await run({models:{ecmwf_ifs025:{},ncep_gfs_seamless:{},dwd_icon_global:{}},metaDown:'api'});
+ assert.ok(a.models.every(m=>m.run.run_init_utc));
+ const b=await run({models:{ecmwf_ifs025:{},ncep_gfs_seamless:{},dwd_icon_global:{}},metaDown:'all'});
+ assert.ok(b.models.every(m=>m.run.run_init_utc===null&&m.run.run_error));
+ assert.ok(b.confidence.reasons.some(x=>/run time could not be confirmed/.test(x)));
+ assert.notEqual(b.confidence.label,'High');
+});
+
+test('adjacent blocks with the same classes are reported as one period',async()=>{
+ const r=await run({models:{ecmwf_ifs025:{},ncep_gfs_seamless:{},dwd_icon_global:{}}});
+ const p=r.timing.most_important_period;
+ assert.equal(p.block_start_aest,'2026-11-16T12:00');
+ assert.ok(p.blocks_spanned>=1);
+ assert.match(p.label,/^Mon afternoon/);
+});
+
+test('missing provider fields are reported, not filled',async()=>{
+ const blank=['convective_inhibition','lifted_index','freezing_level_height','vertical_velocity_700hPa','vertical_velocity_500hPa'];
+ const r=await run({models:{ecmwf_ifs025:{blank},ncep_gfs_seamless:{},dwd_icon_global:{}}});
+ const ec=r.models.find(m=>m.model==='ecmwf_ifs025');
+ for(const f of blank)assert.equal(ec.field_coverage[f],'unavailable');
+ const ev=r.evidence.find(x=>x.model==='ecmwf_ifs025').aligned;
+ assert.equal(ev.cin.type,'unavailable');assert.equal(ev.cin.value,null);
+ assert.equal(ev.freezing_level_agl.type,'calculated','ECMWF freezing level computed from the profile');
+ assert.ok(FIELDS.includes('convective_inhibition'),'CIN is actually requested');
+});
+
+test('each model owns its fields and reports its grid',async()=>{
+ const blank=['convective_inhibition','freezing_level_height'];
+ const r=await run({models:{ecmwf_ifs025:{blank},ncep_gfs_seamless:{},dwd_icon_global:{}}});
+ const ec=r.evidence.find(x=>x.model==='ecmwf_ifs025'),gfs=r.evidence.find(x=>x.model==='ncep_gfs_seamless');
+ assert.equal(ec.aligned.cin.value,null,'ECMWF CIN is not filled from GFS');
+ assert.equal(gfs.aligned.cin.value,-30);
+ assert.match(ec.field_owner,/no field is taken from another model/);
+ assert.ok(ec.grid&&Number.isFinite(ec.grid.latitude)&&Number.isFinite(ec.grid.elevation_m));
+ assert.ok(r.geography[0].model_grids.ecmwf_ifs025);
+});
+
+test('missing CAPE everywhere: insufficient, even with winds present',async()=>{
+ const blank=['cape','lifted_index'];
+ const r=await run({models:{ecmwf_ifs025:{blank},ncep_gfs_seamless:{blank},dwd_icon_global:{blank}}});
+ assert.equal(r.status,'insufficient_environmental_data');
+ assert.equal(r.assessments.hail.label,'Insufficient information');
+});
+
+test('warning types: severe weather warnings are shown, not only thunderstorm warnings',async()=>{
+ const { warningType } = await import('../severe.js');
+ assert.equal(warningType({title:'Severe Thunderstorm Warning for parts of Toowoomba and Western Downs'}),'severe_thunderstorm');
+ assert.equal(warningType({title:'Severe Weather Warning',summary:'heavy rainfall which may lead to flash flooding and damaging winds'}),'severe_weather');
+ assert.equal(warningType({title:'Flood Watch for the Condamine'}),'flood');
+ assert.equal(warningType({title:'Thunderstorm Warning'}),'thunderstorm');
+ assert.equal(warningType({title:'Marine Wind Warning'}),'other');
+});

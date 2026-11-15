@@ -65,6 +65,8 @@ section h2{font-size:15px;margin:0 0 7px}
 <option value="toowoomba">Toowoomba</option><option value="wellcamp">Wellcamp Airport</option>
 <option value="oakey">Oakey Aero</option><option value="warwick">Warwick</option>
 <option value="brisbane">Brisbane Airport</option>
+<option value="sunshine">Sunshine Coast Airport</option><option value="kingaroy">Kingaroy</option>
+<option value="dalby">Dalby Airport</option><option value="gatton">Gatton</option>
 </select></div>
 <div id="observed" class="alert">Checking station feed…</div>
 <p class="foot">Real measured station observations, not model estimates. Rain since 9am is a running total and resets daily. A station does not represent every nearby suburb. <a id="stormLink" target="_blank" rel="noopener noreferrer" href="/api/storm?area=toowoomba">View free storm diagnostics (JSON)</a>.</p>

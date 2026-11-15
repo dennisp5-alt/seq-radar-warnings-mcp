@@ -1,4 +1,5 @@
 import { env as workerEnv } from 'cloudflare:workers';
+import { modelApiHealth } from './resilience.js';
 // SEQ Weather Intelligence 0.4: read-only forecasts, radar, observations, warnings and verification.
 // Uses openly accessible feeds only. No user secrets, payments or background paid APIs.
 import { McpServer } from '@modelcontextprotocol/server';
@@ -28,15 +29,15 @@ const json=v=>new Response(JSON.stringify(v),{headers:{
 const isGet=req=>req.method==='GET';
 async function deepHealth(){
  const out=await Promise.allSettled([
-  radarFrames(),queenslandWarnings(),stationObservations('toowoomba',0),
+  radarFrames(),queenslandWarnings(),stationObservations('toowoomba',0),modelApiHealth(),
   // lightweight Open-Meteo check belongs to the diagnostics endpoint; do not fetch 3 models here
  ]);
- const fields=['radar','warnings','toowoomba_observations'];
+ const fields=['radar','warnings','toowoomba_observations','open_meteo_api'];
  const checks={};out.forEach((x,i)=>{
   const v=x.status==='fulfilled'?x.value:{status:'error',error:String(x.reason)};
   checks[fields[i]]={status:v.status,updated_utc:v.newest_frame_utc||v.observed_utc||v.checked_utc||null,
    age_minutes:v.newest_frame_age_minutes??v.observation_age_minutes??null,
-   source_errors:v.errors||[],entries:v.total_items??null};
+   source_errors:v.errors||[],source_attempts:v.source_attempts??null,source_latency_ms:v.source_latency_ms??null,entries:v.total_items??null};
  });
  return {service:'SEQ Weather Intelligence',version:VERSION,checked_utc:new Date().toISOString(),checks,
   note:'These checks do not verify every forecast model. Unknown/unavailable is never an official all-clear.'};

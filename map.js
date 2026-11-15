@@ -58,6 +58,18 @@ section h2{font-size:15px;margin:0 0 7px}
 <div id="status" aria-live="polite">Checking radar feed…</div>
 </div>
 <section>
+<h2>BOM observed conditions</h2>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+<label for="station" style="font-size:12px;color:#aabbd0">Observation station</label>
+<select id="station" style="font-size:12px">
+<option value="toowoomba">Toowoomba</option><option value="wellcamp">Wellcamp Airport</option>
+<option value="oakey">Oakey Aero</option><option value="warwick">Warwick</option>
+<option value="brisbane">Brisbane Airport</option>
+</select></div>
+<div id="observed" class="alert">Checking station feed…</div>
+<p class="foot">Real measured station observations, not model estimates. Rain since 9am is a running total and resets daily. A station does not represent every nearby suburb. <a id="stormLink" target="_blank" rel="noopener noreferrer" href="/api/storm?area=toowoomba">View free storm diagnostics (JSON)</a>.</p>
+</section>
+<section>
 <h2>Queensland warning-feed entries</h2>
 <div id="alerts">Checking official warning feeds…</div>
 <p class="foot">Warnings may have expired, been cancelled or apply outside this map. Not an official warning display. Confirm on <a href="https://www.bom.gov.au/weather-and-climate/warnings-and-alerts" target="_blank" rel="noopener noreferrer">BOM warnings</a> or <a href="https://www.disaster.qld.gov.au/current-warnings" target="_blank" rel="noopener noreferrer">Queensland current warnings</a>. Past radar is not a future storm track. Radar data © <a href="https://www.rainviewer.com/" target="_blank" rel="noopener noreferrer">RainViewer</a>; map © OpenStreetMap contributors.</p>
@@ -125,7 +137,8 @@ function addLine(parent,text,tag){
 async function loadWarnings(){
  const parent=el('alerts');parent.textContent='Checking official sources…';
  try{
-  const d=await getJson('/api/warnings');parent.textContent='';
+  const loc=el('place').value;
+  const d=await getJson('/api/warnings'+(loc==='seq'?'':'?area='+encodeURIComponent(loc)));parent.textContent='';
   if(d.errors && d.errors.length)addLine(parent,'Warning: '+d.errors.length+' official source(s) unavailable. Coverage is incomplete.');
   if(d.status==='unavailable_not_all_clear'){addLine(parent,'Warning status unknown — consult official sources.');return;}
   const list=Array.isArray(d.warnings)?d.warnings:[];
@@ -133,21 +146,44 @@ async function loadWarnings(){
   for(const w of list.slice(0,16)){
    const outer=document.createElement('div');outer.className='alert';
    const a=document.createElement('a');a.href=/^https:\\/\\//i.test(w.url||'')?w.url:'https://www.bom.gov.au/weather-and-climate/warnings-and-alerts';a.target='_blank';a.rel='noopener noreferrer';a.textContent=w.title||'Weather warning';outer.appendChild(a);
-   const bits=[];if(w.validity)bits.push(w.validity.replace(/_/g,' '));if(w.issued)bits.push('Published: '+w.issued);
+   const bits=[];if(w.validity)bits.push(w.validity.replace(/_/g,' '));if(w.regional_screen)bits.push(w.regional_screen==='possible_regional_match'?'Possible area relevance (keyword only)':'Area not verified');if(w.issued)bits.push('Published: '+w.issued);
    if(w.areas&&w.areas.length)bits.push('Areas: '+w.areas.slice(0,4).join(', '));
    if(bits.length)addLine(outer,bits.join(' | '),'small');
    parent.appendChild(outer);
   }
  }catch(e){parent.textContent='Warning feeds unavailable: '+e.message+'. Check BOM and Queensland Government pages.';}
 }
-el('place').addEventListener('change',function(){const p=places[this.value]||places.toowoomba;map.setView(p.center,p.zoom);});
+async function loadObservations(){
+ const parent=el('observed');parent.textContent='Checking BOM station feed…';
+ const station=el('station').value;
+ try{
+  const d=await getJson('/api/observations?station='+encodeURIComponent(station));
+  parent.textContent='';
+  if(!['ok','stale_observations'].includes(d.status)){
+   addLine(parent,'Station measurements unavailable — not zero or no rain.');
+   if(d.station_page){const a=document.createElement('a');a.href=d.station_page;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Open BOM station observations';parent.appendChild(a);}return;
+  }
+  const o=d.latest||{};
+  const format=(n,unit)=>n===null||n===undefined?'—':String(n)+(unit||'');
+  addLine(parent,(d.station_label||'Station')+' · '+d.status.replace(/_/g,' ')+' · '+d.observation_age_minutes+' min old');
+  addLine(parent,'Temperature '+format(o.temperature_c,'°C')+' · Dew point '+format(o.dew_point_c,'°C')+' · Humidity '+format(o.relative_humidity_percent,'%'));
+  addLine(parent,'Wind '+format(o.wind_kmh,' km/h')+' · Gust '+format(o.gust_kmh,' km/h')+' · Rain since 9am '+format(o.rain_since_9am_mm,' mm'));
+  const a=document.createElement('a');a.href=d.station_page;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Verify at BOM';parent.appendChild(a);
+ }catch(e){parent.textContent='BOM station data unavailable: '+e.message+'. Consult the official BOM observations page.';}
+}
+function updateStormLink(){
+ const map={toowoomba:'toowoomba',brisbane:'brisbane',sunshine:'mooloolah',kingaroy:'kingaroy',seq:'toowoomba'};
+ el('stormLink').href='/api/storm?area='+encodeURIComponent(map[el('place').value]||'toowoomba');
+}
+el('place').addEventListener('change',function(){const p=places[this.value]||places.toowoomba;map.setView(p.center,p.zoom);updateStormLink();loadWarnings();});
 el('slider').addEventListener('input',function(){stop();loadFrame(Number(this.value));});
 el('play').addEventListener('click',function(){if(playing){stop();return;}if(!valid)return;el('play').textContent='Pause radar';playing=setInterval(()=>loadFrame((frameIndex+1)%frames.length),850);});
-el('refresh').addEventListener('click',function(){loadRadar();loadWarnings();});
+el('station').addEventListener('change',loadObservations);
+el('refresh').addEventListener('click',function(){loadRadar();loadWarnings();loadObservations();});
 const selected=new URLSearchParams(location.search).get('place');
 if(selected&&Object.hasOwn(places,selected)){el('place').value=selected;map.setView(places[selected].center,places[selected].zoom);}
-loadRadar();loadWarnings();
-setInterval(()=>{if(!document.hidden){loadRadar();loadWarnings();}},300000);
+updateStormLink();loadRadar();loadWarnings();loadObservations();
+setInterval(()=>{if(!document.hidden){loadRadar();loadWarnings();loadObservations();}},300000);
 })();
 </script>
 </body>

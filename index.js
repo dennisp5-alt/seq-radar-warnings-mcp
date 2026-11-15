@@ -1,3 +1,4 @@
+import { env as workerEnv } from 'cloudflare:workers';
 // SEQ Weather Intelligence 0.4: read-only forecasts, radar, observations, warnings and verification.
 // Uses openly accessible feeds only. No user secrets, payments or background paid APIs.
 import { McpServer } from '@modelcontextprotocol/server';
@@ -40,7 +41,6 @@ async function deepHealth(){
  return {service:'SEQ Weather Intelligence',version:VERSION,checked_utc:new Date().toISOString(),checks,
   note:'These checks do not verify every forecast model. Unknown/unavailable is never an official all-clear.'};
 }
-let activeEnv=null; // Bound per request; only used to read optional D1 history (never public writes).
 function createServer(){
  const mcp=new McpServer({name:'SEQ Radar and Warnings',version:VERSION});
  mcp.registerTool('get_radar_frames',{
@@ -95,11 +95,11 @@ function createServer(){
  mcp.registerTool('get_long_term_model_skill',{
   description:'Read optional Cloudflare D1 persistent forecast verification history. Reports matched sample counts and 7+ common-day thresholds; if free database not configured, clearly returns not_configured.',
   inputSchema:{station:z.enum(['toowoomba','brisbane','kingaroy','sunshine','warwick']).optional(),days:z.number().int().min(7).max(180).optional()}
- },async(args)=>asText(await persistentSkillHistory(activeEnv,args)));
+ },async(args)=>asText(await persistentSkillHistory(workerEnv,args)));
  mcp.registerTool('get_long_term_source_reliability',{
   description:'Read optional D1 daily provider availability snapshots with correct sampled-success denominators; not continuous availability. Returns not_configured if database not linked.',
   inputSchema:{days:z.number().int().min(7).max(180).optional()}
- },async(args)=>asText(await persistentReliabilityHistory(activeEnv,args)));
+ },async(args)=>asText(await persistentReliabilityHistory(workerEnv,args)));
  mcp.registerTool('get_weather_system_health',{
   description:'Check radar, Queensland warning sources and real Toowoomba BOM station availability with source timestamps and explicit failures; not an all-clear.',
   inputSchema:{}
@@ -109,7 +109,6 @@ function createServer(){
 const handler=createMcpHandler(createServer,{route:'/mcp'});
 export default {
  async fetch(request,env,ctx){
-  activeEnv=env;
   const url=new URL(request.url),path=url.pathname;
   if(isGet(request)&&(path==='/'||path==='/health'))return json({
     service:'SEQ Radar and Warnings MCP',status:'online',version:VERSION,mcp_path:'/mcp',

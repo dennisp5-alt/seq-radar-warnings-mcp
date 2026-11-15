@@ -98,3 +98,5 @@ We retain the existing `/mcp`, RainViewer radar, Queensland CAP-AU/BOM warning f
 - [BOM observational data feeds](https://www.bom.gov.au/catalogue/data-feeds.shtml)
 - [Open-Meteo API](https://open-meteo.com/en/docs)
 - [Open-Meteo Single Runs API](https://open-meteo.com/en/docs/single-runs-api)
+
+**Build note:** Cloudflare's free tier permits one concurrent build. When several GitHub commits arrive close together, an intermediate or final build can fail or be superseded. Check the latest commit's Cloudflare check before assuming changes are live. Upstream APIs are rate-limited; refresh only as needed.

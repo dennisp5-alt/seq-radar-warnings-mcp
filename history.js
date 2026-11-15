@@ -97,7 +97,6 @@ export async function persistentSkillHistory(env,{station='toowoomba',days=60}={
  if(!['toowoomba','brisbane','kingaroy','sunshine','warwick'].includes(station))return {status:'invalid_station'};
  const count=Math.min(180,Math.max(7,Math.floor(Number(days)||60)));
  try{
-  await ensureTables(env.WEATHER_DB);
   const since=new Date(Date.now()-count*86400000).toISOString().slice(0,10);
   const rows=await env.WEATHER_DB.prepare('SELECT day_aest,station,model,run_utc,temp_common_hours,temp_mae_common_c,gust_common_hours,gust_mae_common_kmh,rain_error_mm,rain_status,matched_hours,recorded_at FROM verified_daily WHERE station=? AND day_aest>=? ORDER BY day_aest DESC,model LIMIT 550')
    .bind(station,since).all();
@@ -122,12 +121,11 @@ export async function persistentSkillHistory(env,{station='toowoomba',days=60}={
     note:'Daily scores are based on model errors for common verified hours within that day. Pooled summaries are weighted by common hours; do not interpret them as the chance of thunderstorms. Verify model-day coverage before drawing conclusions.',
     recent:data.slice(0,48)
   };
- }catch(e){return {status:'database_error',error:msg(e),data:[]};}
+ }catch(e){return {status:/no such table/i.test(msg(e))?'database_not_initialised':'database_error',error:msg(e),data:[]};}
 }
 export async function persistentReliabilityHistory(env,{days=30}={}){
  if(!env?.WEATHER_DB)return {status:'not_configured',message:'Free Cloudflare D1 database not yet bound.',data:[]};
  try{
-  await ensureTables(env.WEATHER_DB);
   const window=Math.min(180,Math.max(7,Math.floor(Number(days)||30)));
   const since=new Date(Date.now()-window*86400000).toISOString().slice(0,10);
   const v=await env.WEATHER_DB.prepare('SELECT date_utc,source,result,age_minutes,checked_utc FROM source_checks WHERE date_utc>=? ORDER BY date_utc DESC,source LIMIT 550').bind(since).all();

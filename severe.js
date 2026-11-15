@@ -195,7 +195,7 @@ function simpleText(final,where,period,conf,official){
 // Warning type from the BOM title and summary. Any warning screened to the area is shown, not only
 // thunderstorm warnings: a Severe Weather Warning for damaging winds or flash flooding matters too.
 export function warningType(w){
- const t=(w.title+' '+(w.summary||'')).toLowerCase();
+ const t=(w.title+' '+(w.summary||'')).toLowerCase().replace(/\s+/g,' ');
  if(/severe thunderstorm/.test(t))return 'severe_thunderstorm';
  if(/thunderstorm/.test(t))return 'thunderstorm';
  if(/severe weather|damaging wind|destructive wind|heavy rain|intense rain|flash flood/.test(t))return 'severe_weather';

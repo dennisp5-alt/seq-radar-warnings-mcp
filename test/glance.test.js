@@ -59,7 +59,7 @@ test('incomplete hourly data: a model with under half the hours is left out, nev
 test('model disagreement: one wet model, different timing, different amounts',()=>{
  const part={id:'a',label:'Afternoon',from:'2026-11-16T12:00',to:'2026-11-16T18:00'};
  const one=describePart(part,[model('A',t=>({precipitation:t==='2026-11-16T15:00'?3:0})),model('B',()=>({})),model('C',()=>({}))]);
- assert.match(one.rain,/1 of 3 models show showers/);
+ assert.match(one.rain,/1 of 3 models shows showers/);
  const timing=describePart(part,[model('A',t=>({precipitation:t==='2026-11-16T12:00'?2:0})),model('B',t=>({precipitation:t==='2026-11-16T17:00'?2:0}))]);
  assert.match(timing.rain,/differ on timing/);
  const amounts=describePart(part,[model('A',t=>({precipitation:t==='2026-11-16T15:00'?12:0})),model('B',t=>({precipitation:t==='2026-11-16T15:00'?1:0}))]);

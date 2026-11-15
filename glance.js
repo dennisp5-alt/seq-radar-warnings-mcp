@@ -130,7 +130,7 @@ export function describePart(part,models){
   const differ=Math.max(...amounts)>=RULES.amounts_differ_ratio*Math.min(...amounts)&&Math.max(...amounts)>=2;
   const when=peakT?(spreadH<=3?', most likely '+timeWord(peakT):', though they differ on timing'):'';
   if(wet.length===n)rain=(n===1?'The available model shows':n===2?'Both available models show':'All three models show')+' showers or rain'+when+'.'+(differ?' They differ on how much will fall.':'');
-  else rain=wet.length+' of '+n+' models show showers'+when+'; the others are mostly dry.';
+  else rain=wet.length+' of '+n+' models '+(wet.length===1?'shows':'show')+' showers'+when+'; '+(n-wet.length===1?'the other is':'the others are')+' mostly dry.';
  }
  out.rain=rain;out.rain_peak_aest=wet.length&&spreadH<=3?peakT:null;
  out.rain_model_range_mm=wet.length?[Math.min(...avail.map(x=>x.s.rain_mm)),Math.max(...avail.map(x=>x.s.rain_mm))]:null;
@@ -173,7 +173,7 @@ export function describePart(part,models){
  let tempText=null;
  if(t0!==null&&t1!==null){
   if(t1-t0>=2)tempText='warming to around '+round(Math.max(t1,out.temp_max??t1))+'°';
-  else if(t0-t1>=2)tempText='cooling to around '+round(Math.min(t1,out.temp_min??t1))+'°';
+  else if(t0-t1>=2)tempText=(out.temp_max!==null&&out.temp_max>round(t1)+2?'around '+out.temp_max+'° early, ':'')+'cooling to around '+round(Math.min(t1,out.temp_min??t1))+'°';
   else if(out.temp_min!==null&&out.temp_max!==null)tempText=out.temp_min===out.temp_max?'around '+out.temp_max+'°':out.temp_min+'–'+out.temp_max+'°';
  }
  let humid=null;

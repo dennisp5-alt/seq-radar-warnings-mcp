@@ -27,12 +27,26 @@ function ownText(node, ...fields) {
   return '';
 }
 async function get(url, type, max = 2_500_000) {
-  // Only hard-coded URLs; user-controlled URLs must never be passed here.
-  const res = await fetch(url, { headers: { 'Accept': type }, signal: AbortSignal.timeout(10000), cf: { cacheTtl: 60, cacheEverything: true } });
-  if (!res.ok) throw new Error('HTTP ' + res.status + ' from source');
-  const text = await res.text();
-  if (text.length > max) throw new Error('Source response too large');
-  return text;
+  // Only hard-coded source URLs. One bounded retry on transient failures.
+  let last;
+  for(let attempt=0;attempt<2;attempt++){
+    try{
+      const res = await fetch(url, { headers: { 'Accept': type }, signal: AbortSignal.timeout(8500), cf: { cacheTtl: 90, cacheEverything: true } });
+      if (!res.ok) {
+        const err=new Error('HTTP ' + res.status + ' from source');
+        err.retryable=[408,425,429,500,502,503,504].includes(res.status);
+        throw err;
+      }
+      const text = await res.text();
+      if (text.length > max) throw Object.assign(new Error('Source response too large'),{retryable:false});
+      return text;
+    } catch(e) {
+      last=e;
+      if(e.retryable===false||attempt===1)break;
+      await new Promise(resolve=>setTimeout(resolve,220));
+    }
+  }
+  throw last||new Error('Weather source unavailable');
 }
 
 export async function radarFrames() {

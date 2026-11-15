@@ -1,0 +1,51 @@
+# SEQ Weather Intelligence — Native Android
+
+**v0.1.0 (development build)** · Kotlin + Jetpack Compose · Android 16 target / API 36 · min Android 8 / API 26
+
+A premium dark, read-only Toowoomba weather console with five native tabs:
+
+- **Now** — live Toowoomba BOM measurements, timestamp/age, three-model snapshot, warnings shortcut.
+- **Radar** — interactive animated map from the project's existing HTTPS Cloudflare Worker / Leaflet map; official BOM fallback.
+- **Models** — native, touch-friendly charts for ECMWF/GFS/ICON forecast rainfall, CAPE and environment wind gusts; detailed comparative values.
+- **Alerts** — official BOM and Queensland warning entries with timestamps and direct links to official notices; no unverified "all clear".
+- **Insights** — Cloudflare D1 model accuracy summaries with insufficient-evidence gating and four-source status health.
+
+## Privacy and security
+
+**Declared app permissions:**
+
+| Permission | Justification |
+|---|---|
+| `android.permission.INTERNET` | Read HTTPS forecasts, radar, official warning notices |
+| `android.permission.ACCESS_NETWORK_STATE` | Flag offline state, label saved data correctly |
+
+No location, notification, background location, SMS, storage, contacts, phone, microphone, camera, Bluetooth or overlay permissions. The forecast area is fixed to Toowoomba. `usesCleartextTraffic=false`; API uses HTTPS; no analytics SDK, advertising SDK, Firebase, access tokens or proprietary paid weather API. Backups disabled; local weather caches are automatically labelled as saved if the source fails. App data is not transmitted except standard requests to the configured weather service and the radar map's data sources. WebView disables file/content access, geolocation, mixed HTTP content and third-party cookies. Main-frame off-domain links are opened externally over HTTPS only.
+
+Future weather notifications are **not implemented**. Adding alerts requires runtime `POST_NOTIFICATIONS` permissions on Android 13+, trustworthy geographic screening, delivery reliability, active source monitoring, and honest disclosure of limitations. Do not ask for this permission before notifications exist.
+
+## Build
+
+### GitHub Actions (recommended)
+
+At the repository root, open **Actions → Android — SEQ Weather Intelligence** and select **Run workflow**. The workflow builds a debug APK with JDK 17, Gradle 8.13, AGP 8.13.2 and Android API 36. Download the `seq-weather-intelligence-v0.1-debug-apk` artifact and extract `app-debug.apk` to install. GitHub Actions storage/usage quotas and artifact retention still apply.
+
+### Android Studio
+
+Open the `android-app` directory as an Android project. Use JDK 17, Gradle 8.13 and Android SDK Platform 36, sync, and run `:app:assembleDebug`. The built APK is at `app/build/outputs/apk/debug/app-debug.apk`.
+
+The included Gradle wrapper properties are compatible with Gradle 8.13. To avoid committing a binary `gradle-wrapper.jar`, this project uses the setup-gradle GitHub Action or Android Studio's installed Gradle for its automated build. On a machine using only `./gradlew`, first generate the standard Gradle wrapper JAR using a local trusted Gradle installation.
+
+**Debug APK is for personal testing, not a production release.** Before public distribution, implement a versioned release pipeline, permanent signing keystore stored securely, Android 16 UI QA, accessibility/font-scale testing, network and warning failure tests, crash telemetry with opt-in/privacy policy, and a formal Play Store data-safety/privacy review.
+
+## Live service
+
+- Backend: `https://seq-radar-warnings-mcp.dennisp5.workers.dev`
+- Weather and warning sources: BOM/Queensland, Open-Meteo, RainViewer
+- Region: Toowoomba and Kearneys Spring (no device geolocation)
+- Map: existing Worker `/map` page
+
+**Warning:** This independent application is NOT the Bureau of Meteorology and cannot replace official BOM warnings or emergency alerts. A green status means a feed responded, not that the local area is safe. CAPE is not a forecast thunderstorm probability. Storm forecasts are guidance, not guarantees.
+
+### Design
+
+Dark storm-console system: ink-navy surfaces, turquoise radar telemetry, restrained amber for caution, high-contrast measured values and a custom high-resolution storm-radar adaptive icon with monochrome layer.

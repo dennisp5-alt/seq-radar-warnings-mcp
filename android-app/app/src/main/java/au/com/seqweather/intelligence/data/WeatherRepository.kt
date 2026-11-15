@@ -1,0 +1,141 @@
+package au.com.seqweather.intelligence.data
+
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.nio.charset.StandardCharsets
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+
+private const val BASE_URL = "https://seq-radar-warnings-mcp.dennisp5.workers.dev"
+private const val MAX_RESPONSE_BYTES = 900_000
+
+data class FeedData(
+    val payload: JSONObject? = null,
+    val receivedMs: Long = 0L,
+    val isCached: Boolean = false,
+    val error: String? = null
+) {
+    val available: Boolean get() = payload != null
+    val status: String get() = payload?.optString("status")?.takeIf { it.isNotBlank() } ?: "unknown"
+    val isHealthy: Boolean get() = available && !isCached && status !in setOf("error", "unavailable")
+}
+
+data class WeatherUiState(
+    val observations: FeedData = FeedData(),
+    val forecast: FeedData = FeedData(),
+    val warnings: FeedData = FeedData(),
+    val radar: FeedData = FeedData(),
+    val skill: FeedData = FeedData(),
+    val health: FeedData = FeedData(),
+    val refreshing: Boolean = false,
+    val lastRefreshMs: Long = 0L,
+    val networkAvailable: Boolean = true
+)
+
+class WeatherRepository(private val context: Context) {
+    private val prefs = context.getSharedPreferences("seq_readonly_weather_cache", Context.MODE_PRIVATE)
+
+    companion object {
+        const val RADAR_MAP = "$BASE_URL/map"
+        const val DASHBOARD = "$BASE_URL/dashboard"
+        const val BOM_WARNINGS = "https://www.bom.gov.au/weather-and-climate/warnings-and-alerts"
+        const val BOM_RADAR = "https://www.bom.gov.au/weather-and-climate/rain-radar-and-weather-maps"
+        fun currentDateAest(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+            timeZone = TimeZone.getTimeZone("Australia/Brisbane")
+        }.format(Date())
+        fun timeAest(epoch: Long): String {
+            if (epoch <= 0) return "Not yet loaded"
+            return SimpleDateFormat("h:mm a", Locale.US).apply {
+                timeZone = TimeZone.getTimeZone("Australia/Brisbane")
+            }.format(Date(epoch)) + " AEST"
+        }
+    }
+
+    fun connected(): Boolean {
+        val mgr = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return true
+        val network = mgr.activeNetwork ?: return false
+        val capabilities = mgr.getNetworkCapabilities(network) ?: return false
+        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+            capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    }
+
+    // Fixed API paths only. The app deliberately never sends location coordinates or device identifiers.
+    suspend fun observations() = load("observations", "/api/observations?station=toowoomba")
+    suspend fun forecast() = load("forecast", "/api/storm?area=toowoomba&date=${currentDateAest()}")
+    suspend fun warnings() = load("warnings", "/api/warnings?area=toowoomba")
+    suspend fun radar() = load("radar", "/api/radar")
+    suspend fun skill() = load("skill", "/api/skill-history?station=toowoomba&days=60")
+    suspend fun health() = load("health", "/api/system-health")
+
+    private suspend fun load(cacheKey: String, path: String): FeedData = withContext(Dispatchers.IO) {
+        val previous = readCache(cacheKey)
+        try {
+            val connection = URL(BASE_URL + path).openConnection() as HttpURLConnection
+            try {
+                connection.requestMethod = "GET"
+                connection.connectTimeout = 10_000
+                connection.readTimeout = 35_000
+                connection.instanceFollowRedirects = false
+                connection.setRequestProperty("Accept", "application/json")
+                connection.setRequestProperty("User-Agent", "SEQWeatherIntelligence-Android/0.1")
+                val statusCode = connection.responseCode
+                if (statusCode !in 200..299) throw IllegalStateException("HTTP $statusCode from weather service")
+                if (connection.contentLengthLong > MAX_RESPONSE_BYTES) throw IllegalStateException("Weather response exceeds safe limit")
+                val stream = connection.inputStream
+                val body = stream.use { source ->
+                    val out = ByteArrayOutputStream()
+                    val buffer = ByteArray(8192)
+                    var total = 0
+                    while (true) {
+                        val count = source.read(buffer)
+                        if (count < 0) break
+                        total += count
+                        if (total > MAX_RESPONSE_BYTES) throw IllegalStateException("Weather response exceeds safe limit")
+                        out.write(buffer, 0, count)
+                    }
+                    out.toString(StandardCharsets.UTF_8.name())
+                }
+                val parsed = JSONObject(body)
+                val now = System.currentTimeMillis()
+                prefs.edit().putString("${cacheKey}_json", body)
+                    .putLong("${cacheKey}_time", now).apply()
+                FeedData(payload = parsed, receivedMs = now)
+            } finally { connection.disconnect() }
+        } catch (e: Exception) {
+            val message = when (e) {
+                is java.net.SocketTimeoutException -> "Weather service timed out"
+                is java.net.UnknownHostException -> "Internet or weather service unavailable"
+                else -> e.message?.take(140) ?: "Weather source unavailable"
+            }
+            if (previous.payload != null) previous.copy(isCached = true, error = message)
+            else FeedData(error = message)
+        }
+    }
+
+    private fun readCache(key: String): FeedData {
+        val raw = prefs.getString("${key}_json", null) ?: return FeedData()
+        return try {
+            FeedData(
+                payload = JSONObject(raw),
+                receivedMs = prefs.getLong("${key}_time", 0L),
+                isCached = true
+            )
+        } catch (_: Exception) { FeedData() }
+    }
+
+    fun cachedState(): WeatherUiState = WeatherUiState(
+        observations = readCache("observations"), forecast = readCache("forecast"),
+        warnings = readCache("warnings"), radar = readCache("radar"),
+        skill = readCache("skill"), health = readCache("health"),
+        networkAvailable = connected()
+    )
+}

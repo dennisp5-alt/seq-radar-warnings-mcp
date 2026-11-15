@@ -1,0 +1,92 @@
+package au.com.seqweather.intelligence
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Analytics
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.ShowChart
+import androidx.compose.material.icons.filled.WarningAmber
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import au.com.seqweather.intelligence.data.WeatherViewModel
+import au.com.seqweather.intelligence.ui.*
+
+enum class Screen(val title: String, val icon: ImageVector) {
+    NOW("Now", Icons.Filled.Cloud), RADAR("Radar", Icons.Filled.Map),
+    MODELS("Models", Icons.Filled.ShowChart), ALERTS("Alerts", Icons.Filled.WarningAmber),
+    INSIGHTS("Insights", Icons.Filled.Analytics)
+}
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            WeatherTheme {
+                val vm: WeatherViewModel = viewModel()
+                var screen by rememberSaveable { mutableStateOf(Screen.NOW) }
+                val data = vm.state
+                Scaffold(
+                    containerColor = Ink,
+                    topBar = {
+                        HeaderBar(
+                            section = screen.title,
+                            isRefreshing = data.refreshing,
+                            onRefresh = vm::refresh
+                        )
+                    },
+                    bottomBar = {
+                        NavigationBar(containerColor = Panel, tonalElevation = 0.dp) {
+                            Screen.entries.forEach { destination ->
+                                NavigationBarItem(
+                                    selected = screen == destination,
+                                    onClick = { screen = destination },
+                                    icon = { Icon(destination.icon, contentDescription = destination.title) },
+                                    label = { Text(destination.title) },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = Ink, selectedTextColor = Cyan,
+                                        indicatorColor = Cyan,
+                                        unselectedIconColor = TextMuted,
+                                        unselectedTextColor = TextMuted
+                                    )
+                                )
+                            }
+                        }
+                    }
+                ) { padding ->
+                    Box(Modifier.fillMaxSize().padding(padding).background(Ink)) {
+                        when (screen) {
+                            Screen.NOW -> NowScreen(data, openRadar = { screen = Screen.RADAR },
+                                openWarnings = { screen = Screen.ALERTS },
+                                onRefresh = vm::refresh)
+                            Screen.RADAR -> RadarScreen(openExternal = ::openExternal)
+                            Screen.MODELS -> ModelsScreen(data, openExternal = ::openExternal)
+                            Screen.ALERTS -> AlertsScreen(data, openExternal = ::openExternal)
+                            Screen.INSIGHTS -> InsightsScreen(data, openExternal = ::openExternal)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun openExternal(url: String) {
+        val uri = Uri.parse(url)
+        if (uri.scheme != "https") return
+        startActivity(Intent(Intent.ACTION_VIEW, uri))
+    }
+}

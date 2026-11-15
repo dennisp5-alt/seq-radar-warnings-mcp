@@ -1,13 +1,19 @@
-name: Probe live feeds
+name: probe-feeds
 on:
   push:
-    branches: ['probe/**']
+    branches: [probe/feeds]
 permissions:
-  contents: read
+  contents: write
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - run: bash tools/probe.sh
+      - name: Save fetched samples back to this branch
+        run: |
+          git config user.name "probe-bot"; git config user.email "probe-bot@users.noreply.github.com"
+          git add capdump || true
+          git commit -m "Probe samples [skip ci]" || exit 0
+          git push

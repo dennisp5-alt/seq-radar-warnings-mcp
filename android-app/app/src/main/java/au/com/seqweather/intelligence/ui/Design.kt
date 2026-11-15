@@ -78,9 +78,9 @@ fun FeedIndicator(feed: FeedData) {
         feed.payload == null -> { label = "Unavailable"; colour = Red }
         feed.isCached -> { label = "Saved · ${WeatherRepository.timeAest(feed.receivedMs)}"; colour = Amber }
         feed.status.contains("stale", true) -> { label = "Stale source"; colour = Amber }
-        feed.status == "partial" -> { label = "Partial"; colour = Amber }
+        feed.status == "partial" -> { label = "Partial · checked ${WeatherRepository.timeAest(feed.receivedMs)}"; colour = Amber }
         feed.status == "unavailable" -> { label = "Unavailable"; colour = Red }
-        else -> { label = "Retrieved · ${WeatherRepository.timeAest(feed.receivedMs)}"; colour = Teal }
+        else -> { label = "Checked · ${WeatherRepository.timeAest(feed.receivedMs)}"; colour = Teal }
     }
     StatusPill(label, colour)
 }

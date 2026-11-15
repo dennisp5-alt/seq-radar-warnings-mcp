@@ -10,6 +10,10 @@ on:
       - '.github/workflows/android-build.yml'
 permissions:
   contents: write
+# Only one workflow can publish the same versioned APK at a time.
+concurrency:
+  group: seq-weather-android-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   debug-apk:
     runs-on: ubuntu-latest
@@ -42,16 +46,27 @@ jobs:
         run: |
           set -euo pipefail
           APK="android-app/app/build/outputs/apk/debug/app-debug.apk"
-          TAG="seq-weather-android-v0.1.1"
-          ASSET="SEQ-Weather-Intelligence-v0.1.1-debug.apk"
+          TAG="seq-weather-android-v0.1.2"
+          ASSET="SEQ-Weather-Intelligence-v0.1.2-debug.apk"
           test -s "$APK"
           cp "$APK" "$ASSET"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$ASSET" --clobber
+            # Explicit deletion avoids transient HTTP 422 duplicate-asset failures
+            # encountered with --clobber when a release is rebuilt.
+            published=0
+            for attempt in 1 2 3; do
+              gh release delete-asset "$TAG" "$ASSET" --yes 2>/dev/null || true
+              if gh release upload "$TAG" "$ASSET"; then
+                published=1
+                break
+              fi
+              sleep "$((attempt * 3))"
+            done
+            test "$published" -eq 1
             gh release edit "$TAG" --prerelease
           else
             gh release create "$TAG" "$ASSET" --prerelease \
-              --title "SEQ Weather Intelligence Android v0.1.1 — Test APK" \
-              --notes "Android 16 native test build. Better degraded forecast states, explicit ensemble-median fallbacks, human-friendly source health and same-day cached guidance. Permissions: INTERNET, ACCESS_NETWORK_STATE only. Not an official weather-warning service. Debug-signed testing release."
+              --title "SEQ Weather Intelligence Android v0.1.2 — Test APK" \
+              --notes "Android 16 native test build. Scaled forecast charts, dashed ensemble fallbacks, source-age indicators, stale-day protection and safer APK publishing. Permissions: INTERNET, ACCESS_NETWORK_STATE only. Not an official weather-warning service. Debug-signed testing release."
           fi
           echo "Published GitHub release: $TAG"

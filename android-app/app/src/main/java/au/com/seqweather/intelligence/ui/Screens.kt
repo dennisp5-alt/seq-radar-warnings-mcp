@@ -192,22 +192,26 @@ fun ModelsScreen(data: WeatherUiState, openExternal: (String) -> Unit) {
         item { SectionHeading("Model laboratory", "FORECAST ANALYSIS", "Toowoomba") }
         item { FeedIndicator(data.forecast) }
         item { FeedAlert(data.forecast, "Forecast models") }
+        if (forecast != null && data.forecast.available) item {
+            Text("Model service checked ${WeatherRepository.timeAest(data.forecast.receivedMs)}. Original model-cycle times are not supplied by this feed.",
+                fontSize = 11.sp, color = TextMuted, lineHeight = 16.sp)
+        }
         if ((forecast?.optInt("fallback_ensemble_count", 0) ?: 0) > 0) item {
             Notice("Some deterministic forecast runs timed out. Ensemble-median fallbacks appear with separate labels. They are not interchangeable with the original model runs.", warning = true)
         }
         if (forecast?.optString("status") == "unavailable") item {
             Notice("Open-Meteo models and ensemble fallbacks are temporarily unavailable. Check the official BOM forecast and try refreshing later.", warning = true)
         }
-        item { Notice("CAPE describes instability, not storm probability. Winds are environmental grid estimates. Missing model fields remain unavailable.") }
+        item { Notice("CAPE measures instability, not thunderstorm probability. Gusts are environmental forecasts, not storm downbursts. Gaps indicate unavailable data.") }
         item {
             WeatherCard {
-                Text("PRECIPITATION FORECAST", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Cyan, letterSpacing = 1.5.sp)
+                Text("HOURLY RAINFALL FORECAST", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Cyan, letterSpacing = 1.5.sp)
                 TimeSeriesChart(getForecastSeries(forecast, "precipitation_mm"), "mm")
             }
         }
         item {
             WeatherCard {
-                Text("ATMOSPHERIC INSTABILITY", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Cyan, letterSpacing = 1.5.sp)
+                Text("ATMOSPHERIC INSTABILITY · CAPE", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Cyan, letterSpacing = 1.5.sp)
                 TimeSeriesChart(getForecastSeries(forecast, "cape_jkg"), "CAPE J/kg")
             }
         }

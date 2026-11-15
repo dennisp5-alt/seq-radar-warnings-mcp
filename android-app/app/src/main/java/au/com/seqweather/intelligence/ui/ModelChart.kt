@@ -8,16 +8,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.json.JSONArray
+import java.util.Locale
 import kotlin.math.max
 
 data class Point(val hour: String, val value: Float)
-data class ForecastSeries(val name: String, val color: Color, val values: List<Point>)
+data class ForecastSeries(
+    val name: String,
+    val color: Color,
+    val values: List<Point>,
+    val isEnsemble: Boolean = false
+)
 
 fun modelRows(json: org.json.JSONObject?): List<org.json.JSONObject> {
     val array = json?.optJSONArray("models") ?: return emptyList()
@@ -32,59 +39,107 @@ fun getForecastSeries(json: org.json.JSONObject?, variable: String): List<Foreca
         val hours: JSONArray = model.optJSONArray("hourly") ?: return@mapNotNull null
         val values = (0 until hours.length()).mapNotNull { i ->
             val row = hours.optJSONObject(i) ?: return@mapNotNull null
-            val time = row.optString("time_aest")
-            val h = time.substringAfter('T', "").take(5)
+            val h = row.optString("time_aest").substringAfter('T', "").take(5)
             val value = row.number(variable)?.toFloat() ?: return@mapNotNull null
-            if (h.length < 5) return@mapNotNull null
+            if (h.length != 5) return@mapNotNull null
             Point(h, value)
         }
-        ForecastSeries(labelMap[id] ?: id, colorMap[id] ?: Blue, values)
+        val fallback = model.optString("source_kind") == "ensemble_median_fallback"
+        ForecastSeries(
+            (labelMap[id] ?: id) + if (fallback) " · ENS" else "",
+            colorMap[id] ?: Blue,
+            values,
+            isEnsemble = fallback
+        )
     }.filter { it.values.isNotEmpty() }
 }
 
 @Composable
 fun TimeSeriesChart(series: List<ForecastSeries>, unit: String, modifier: Modifier = Modifier) {
-    if (series.isEmpty()) { Notice("Forecast chart unavailable. We won't estimate missing model values.", warning = true); return }
-    val timeline = series.flatMap { it.values.map(Point::hour) }.distinct().sorted()
-    val all = series.flatMap { it.values.map(Point::value) }
-    val low = minOf(0f, all.minOrNull() ?: 0f)
-    val high = max(1f, (all.maxOrNull() ?: 1f) * 1.15f)
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            series.forEach { m ->
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Canvas(Modifier.size(9.dp)) { drawCircle(m.color) }
-                    Text(m.name, fontSize = 11.sp, color = TextMuted, fontWeight = FontWeight.Medium)
+    // The API explicitly forecasts 11:00–20:00 AEST. Keep this axis fixed even when
+    // some forecast hours are missing, rather than shifting or inventing data points.
+    val timeline = (11..20).map { String.format(Locale.US, "%02d:00", it) }
+    val shown = series.map { it.copy(values = it.values.filter { point -> point.hour in timeline }) }
+        .filter { it.values.isNotEmpty() }
+    if (shown.isEmpty()) {
+        Notice("Forecast chart unavailable. Missing model values are never estimated.", warning = true)
+        return
+    }
+    val all = shown.flatMap { it.values.map(Point::value) }
+    val high = max(1f, (all.maxOrNull() ?: 1f) * 1.12f)
+    val tickFormat = if (high < 10f) "%.1f" else "%.0f"
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            shown.forEach { model ->
+                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Canvas(Modifier.size(8.dp)) { drawCircle(model.color) }
+                    Text(model.name, fontSize = 10.sp, color = TextMuted, fontWeight = FontWeight.Medium)
                 }
             }
         }
-        Canvas(Modifier.fillMaxWidth().height(182.dp)) {
-            val left = 8.dp.toPx(); val right = size.width - 6.dp.toPx()
-            val top = 8.dp.toPx(); val bottom = size.height - 8.dp.toPx()
-            val xx: (String) -> Float = { hour -> left + ((timeline.indexOf(hour).coerceAtLeast(0).toFloat()) /
-                max(1, timeline.size - 1)) * (right - left) }
-            val yy: (Float) -> Float = { v -> bottom - (v - low) / (high - low) * (bottom - top) }
-            for (i in 0..4) {
-                val y = top + (bottom - top) * (i / 4f)
-                drawLine(Edge.copy(alpha = .65f), Offset(left, y), Offset(right, y), 1.dp.toPx())
+        if (shown.any { it.isEnsemble }) {
+            Text("ENS = ensemble-median fallback · dashed line · not the deterministic model",
+                fontSize = 10.sp, color = Amber, lineHeight = 14.sp)
+        }
+        Row(Modifier.fillMaxWidth()) {
+            Column(
+                Modifier.width(43.dp).height(184.dp),
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                (4 downTo 0).forEach { index ->
+                    Text(String.format(Locale.US, tickFormat, high * index / 4f),
+                        fontSize = 10.sp, color = TextMuted, maxLines = 1)
+                }
             }
-            series.forEach { model ->
-                val sorted = model.values.sortedBy { it.hour }
-                if (sorted.isNotEmpty()) {
-                    val path = Path().apply {
-                        sorted.forEachIndexed { i, p ->
-                            if (i == 0) moveTo(xx(p.hour), yy(p.value)) else lineTo(xx(p.hour), yy(p.value))
+            Canvas(Modifier.weight(1f).height(184.dp)) {
+                val left = 4.dp.toPx()
+                val right = size.width - 5.dp.toPx()
+                val top = 8.dp.toPx()
+                val bottom = size.height - 8.dp.toPx()
+                val xFor: (Int) -> Float = { index ->
+                    left + (index / (timeline.size - 1f)) * (right - left)
+                }
+                val yFor: (Float) -> Float = { value ->
+                    bottom - value.coerceIn(0f, high) / high * (bottom - top)
+                }
+                for (index in 0..4) {
+                    val y = bottom - (index / 4f) * (bottom - top)
+                    drawLine(Edge.copy(alpha = .65f), Offset(left, y), Offset(right, y), 1.dp.toPx())
+                }
+                shown.forEach { model ->
+                    val byHour = model.values.associateBy { it.hour }
+                    val segments = mutableListOf<Path>()
+                    var path: Path? = null
+                    timeline.forEachIndexed { index, hour ->
+                        val value = byHour[hour]?.value
+                        if (value == null) {
+                            // A missing hourly value must break the line, not be interpolated.
+                            path = null
+                        } else {
+                            val x = xFor(index)
+                            val y = yFor(value)
+                            if (path == null) {
+                                path = Path().also { it.moveTo(x, y); segments.add(it) }
+                            } else {
+                                path?.lineTo(x, y)
+                            }
+                            drawCircle(model.color, radius = 2.7.dp.toPx(), center = Offset(x, y))
                         }
                     }
-                    drawPath(path, model.color, style = Stroke(width = 2.6.dp.toPx(), cap = StrokeCap.Round))
-                    sorted.forEach { p -> drawCircle(model.color, radius = 2.7.dp.toPx(), center = Offset(xx(p.hour), yy(p.value))) }
+                    val dash = if (model.isEnsemble)
+                        PathEffect.dashPathEffect(floatArrayOf(9.dp.toPx(), 6.dp.toPx()))
+                    else null
+                    segments.forEach { segment ->
+                        drawPath(segment, model.color,
+                            style = Stroke(width = 2.6.dp.toPx(), cap = StrokeCap.Round, pathEffect = dash))
+                    }
                 }
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(timeline.firstOrNull() ?: "—", fontSize = 11.sp, color = TextMuted)
-            Text("$unit · AEST", fontSize = 11.sp, color = TextMuted)
-            Text(timeline.lastOrNull() ?: "—", fontSize = 11.sp, color = TextMuted)
+            Text("11:00", fontSize = 10.sp, color = TextMuted)
+            Text("$unit · AEST", fontSize = 10.sp, color = TextMuted)
+            Text("20:00", fontSize = 10.sp, color = TextMuted)
         }
     }
 }

@@ -105,6 +105,10 @@ class WeatherRepository(private val context: Context) {
                     out.toString(StandardCharsets.UTF_8.name())
                 }
                 val parsed = JSONObject(body)
+                // Never present yesterday's forecast as today's if an upstream cache is stale.
+                if (cacheKey == "forecast" && parsed.optString("target_day_aest") != currentDateAest()) {
+                    throw IllegalStateException("Forecast date mismatch; rejecting stale forecast")
+                }
                 // A transient upstream outage must not overwrite a valid SAME-DAY forecast.
                 // Older cached forecasts are never re-presented as today's guidance.
                 if (cacheKey == "forecast" && parsed.optString("status") == "unavailable") {
@@ -136,8 +140,12 @@ class WeatherRepository(private val context: Context) {
     private fun readCache(key: String): FeedData {
         val raw = prefs.getString("${key}_json", null) ?: return FeedData()
         return try {
+            val payload = JSONObject(raw)
+            if (key == "forecast" && payload.optString("target_day_aest") != currentDateAest()) {
+                return FeedData()
+            }
             FeedData(
-                payload = JSONObject(raw),
+                payload = payload,
                 receivedMs = prefs.getLong("${key}_time", 0L),
                 isCached = true
             )

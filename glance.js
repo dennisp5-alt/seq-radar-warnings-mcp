@@ -53,7 +53,7 @@ export function dayParts(nowMs){
  const todayParts=SPANS.filter(([id,,,s,e])=>(id!=='early_morning'||h<6)&&at(today,e)>cur).map(([id,label,span,s,e])=>{
   const started=at(today,s)<cur;
   return {id,label:started?(id==='evening'?'Rest of evening':id==='overnight'||id==='early_morning'?'Rest of tonight':'Rest of '+label.toLowerCase()):label,
-   span,from:started?cur:at(today,s),to:at(today,e)};
+   span:started?'until '+span.split('–')[1]:span,from:started?cur:at(today,s),to:at(today,e)};
  });
  const tomorrowParts=SPANS.slice(1).map(([id,label,span,s,e])=>({id,label,span,from:at(tomorrow,s),to:at(tomorrow,e)}));
  // Kept for older app versions.
@@ -195,7 +195,7 @@ export function describePart(part,models){
  const wetAmounts=wet.map(x=>x.s.rain_mm);
  out.rain_amounts=wet.length?(Math.min(...wetAmounts)===Math.max(...wetAmounts)?wetAmounts[0]+' mm':Math.min(...wetAmounts)+'–'+Math.max(...wetAmounts)+' mm')+' in the wetter models':null;
  const rainFull=rain+(wet.length&&out.rain_amounts?' Amounts '+out.rain_amounts.replace(' in the wetter models','')+'.':'')+
-  (out.pop_max!==null?' Peak hourly chance of rain about '+out.pop_max+'% (model ensembles).':'');
+  (out.pop_max!==null?' Chance of rain up to '+out.pop_max+'%.':'');
  out.rain_detail=rainFull;
  // Wind change across the part.
  const ds=avail.map(x=>x.s.dir_start).filter(Boolean),de=avail.map(x=>x.s.dir_end).filter(Boolean);
@@ -419,7 +419,7 @@ export function buildGlance({place,models,bom,nowMs,errors=[]}){
   models:models.map(m=>({model:m.model,label:m.label,source_kind:m.source_kind,ensemble_model:m.ensemble_model||null,fetched_utc:m.fetched_utc||null})),
   errors,
   notes:['Model wording comes from ECMWF, GFS and ICON hourly values at the same grid point and times; it is guidance, not an official forecast.',
-   'Chance of rain is the hourly probability from each model\'s own ensemble (at least 0.1 mm in the hour), averaged across the models that supply it. "2 of 3 models" describes agreement, not a probability.',
+   'Chance of rain in the day parts and hourly forecast is the hourly probability from each model\'s own ensemble (at least 0.1 mm in the hour), averaged across the models that supply it. "2 of 3 models" describes agreement, not a probability.',
    '"Storm ingredients" means modelled instability (CAPE ≥ '+RULES.storm_cape_jkg+' J/kg) with modelled rain in the same hour; it is not a chance of storms.',
    'BOM\'s chance of rain is a daily chance of rain, not of thunderstorms. Official BOM warnings take precedence.'],
   attribution:'Model data © Open-Meteo.com (CC BY 4.0) from ECMWF, NOAA and DWD. Forecast © Bureau of Meteorology.'

@@ -146,6 +146,7 @@ fun DayCard(feed: FeedData, key: String, severe: FeedData, startExpanded: Boolea
 
         val parts = d.optJSONArray("parts").objs()
         if (expanded) {
+            var lastWind: String? = null
             parts.forEach { p ->
                 HorizontalDivider(color = Edge)
                 Row(verticalAlignment = Alignment.Top) {
@@ -156,16 +157,15 @@ fun DayCard(feed: FeedData, key: String, severe: FeedData, startExpanded: Boolea
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Body(p.str("summary") ?: "Model guidance does not cover this period.")
-                        p.str("wind")?.let { Body(it, muted = true) }
+                        // Wind only when it changes from the previous part, to avoid repeating it.
+                        p.str("wind")?.takeIf { it != lastWind }?.let { Body(it, muted = true) }
+                        lastWind = p.str("wind")
                         p.str("source_note")?.let { Text(it, fontSize = 11.sp, color = Amber) }
                     }
                 }
             }
             HorizontalDivider(color = Edge)
-            Label("Models · whole day")
-            listOfNotNull(d.optJSONObject("temperature").str("warmest_text"), d.optJSONObject("rain").str("detail"),
-                d.optJSONObject("wind").str("text")).forEach { Body(it) }
-            Body("Modelled gusts are environmental, not thunderstorm gusts.", muted = true)
+            Body("Chance of rain comes from the models' ensembles. Gusts are modelled environmental gusts, not thunderstorm gusts.", muted = true)
             SourceLine(g, feed)
         }
         if (parts.isNotEmpty()) {

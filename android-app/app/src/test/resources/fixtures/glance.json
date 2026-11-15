@@ -1311,9 +1311,9 @@
    "rh_pct": 70,
    "pop_max": 65,
    "rain_amounts": "10.6 mm in the wetter models",
-   "rain_detail": "All three models show showers or rain, most likely early afternoon. Amounts 10.6 mm. Peak hourly chance of rain about 65% (model ensembles).",
+   "rain_detail": "All three models show showers or rain, most likely early afternoon. Amounts 10.6 mm. Chance of rain up to 65%.",
    "wind_change": null,
-   "summary": "Mostly cloudy, 19–27°, becoming more humid. All three models show showers or rain, most likely early afternoon. Amounts 10.6 mm. Peak hourly chance of rain about 65% (model ensembles). Models agree storm ingredients are present, mainly early afternoon."
+   "summary": "Mostly cloudy, 19–27°, becoming more humid. All three models show showers or rain, most likely early afternoon. Amounts 10.6 mm. Chance of rain up to 65%. Models agree storm ingredients are present, mainly early afternoon."
   },
   {
    "id": "tonight",
@@ -1381,9 +1381,9 @@
    "rh_pct": 58,
    "pop_max": 65,
    "rain_amounts": "0.8 mm in the wetter models",
-   "rain_detail": "All three models show showers or rain, most likely evening. Amounts 0.8 mm. Peak hourly chance of rain about 65% (model ensembles).",
+   "rain_detail": "All three models show showers or rain, most likely evening. Amounts 0.8 mm. Chance of rain up to 65%.",
    "wind_change": "turning south to southeasterly",
-   "summary": "Partly cloudy, around 20° early, cooling to around 14°, becoming less humid. All three models show showers or rain, most likely evening. Amounts 0.8 mm. Peak hourly chance of rain about 65% (model ensembles)."
+   "summary": "Partly cloudy, around 20° early, cooling to around 14°, becoming less humid. All three models show showers or rain, most likely evening. Amounts 0.8 mm. Chance of rain up to 65%."
   }
  ],
  "today": {
@@ -1416,7 +1416,7 @@
   "rain": {
    "bom": "BOM: 80% chance of rain, 1 to 15 mm.",
    "models": "All three models show showers or rain, most likely early afternoon.",
-   "detail": "All three models show showers or rain, most likely early afternoon. Amounts 11.4 mm. Peak hourly chance of rain about 65% (model ensembles).",
+   "detail": "All three models show showers or rain, most likely early afternoon. Amounts 11.4 mm. Chance of rain up to 65%.",
    "peak_aest": "2026-11-16T14:00",
    "pop_max": 65
   },
@@ -1439,7 +1439,7 @@
    {
     "id": "morning",
     "label": "Rest of morning",
-    "span": "6 am–midday",
+    "span": "until midday",
     "from_aest": "2026-11-16T07:00",
     "to_aest": "2026-11-16T12:00",
     "models_with_data": 3,
@@ -1499,9 +1499,9 @@
     "rh_pct": 70,
     "pop_max": 20,
     "rain_amounts": null,
-    "rain_detail": "Mostly dry in the models. Peak hourly chance of rain about 20% (model ensembles).",
+    "rain_detail": "Mostly dry in the models. Chance of rain up to 20%.",
     "wind_change": null,
-    "summary": "Mostly cloudy, warming to around 25°. Mostly dry in the models. Peak hourly chance of rain about 20% (model ensembles)."
+    "summary": "Mostly cloudy, warming to around 25°. Mostly dry in the models. Chance of rain up to 20%."
    },
    {
     "id": "afternoon",
@@ -1570,9 +1570,9 @@
     "rh_pct": 70,
     "pop_max": 65,
     "rain_amounts": "10.6 mm in the wetter models",
-    "rain_detail": "All three models show showers or rain, most likely early afternoon. Amounts 10.6 mm. Peak hourly chance of rain about 65% (model ensembles).",
+    "rain_detail": "All three models show showers or rain, most likely early afternoon. Amounts 10.6 mm. Chance of rain up to 65%.",
     "wind_change": null,
-    "summary": "Cloudy, around 27° early, cooling to around 20°, becoming more humid. All three models show showers or rain, most likely early afternoon. Amounts 10.6 mm. Peak hourly chance of rain about 65% (model ensembles). Models agree storm ingredients are present, mainly early afternoon."
+    "summary": "Cloudy, around 27° early, cooling to around 20°, becoming more humid. All three models show showers or rain, most likely early afternoon. Amounts 10.6 mm. Chance of rain up to 65%. Models agree storm ingredients are present, mainly early afternoon."
    },
    {
     "id": "evening",
@@ -1640,9 +1640,9 @@
     "rh_pct": 70,
     "pop_max": 65,
     "rain_amounts": "0.8 mm in the wetter models",
-    "rain_detail": "All three models show showers or rain, most likely evening. Amounts 0.8 mm. Peak hourly chance of rain about 65% (model ensembles).",
+    "rain_detail": "All three models show showers or rain, most likely evening. Amounts 0.8 mm. Chance of rain up to 65%.",
     "wind_change": null,
-    "summary": "Mostly cloudy and humid, around 20°. All three models show showers or rain, most likely evening. Amounts 0.8 mm. Peak hourly chance of rain about 65% (model ensembles)."
+    "summary": "Mostly cloudy and humid, around 20°. All three models show showers or rain, most likely evening. Amounts 0.8 mm. Chance of rain up to 65%."
    },
    {
     "id": "overnight",
@@ -1707,9 +1707,9 @@
     "rh_pct": 45,
     "pop_max": 8,
     "rain_amounts": null,
-    "rain_detail": "Mostly dry in the models. Peak hourly chance of rain about 8% (model ensembles).",
+    "rain_detail": "Mostly dry in the models. Chance of rain up to 8%.",
     "wind_change": null,
-    "summary": "Partly cloudy, around 14°. Mostly dry in the models. Peak hourly chance of rain about 8% (model ensembles)."
+    "summary": "Partly cloudy, around 14°. Mostly dry in the models. Chance of rain up to 8%."
    }
   ],
   "agreement": {
@@ -1752,7 +1752,7 @@
   "rain": {
    "bom": "BOM: 10% chance of rain.",
    "models": "Mostly dry in the models.",
-   "detail": "Mostly dry in the models. Peak hourly chance of rain about 8% (model ensembles).",
+   "detail": "Mostly dry in the models. Chance of rain up to 8%.",
    "peak_aest": null,
    "pop_max": 8
   },
@@ -1835,9 +1835,9 @@
     "rh_pct": 45,
     "pop_max": 8,
     "rain_amounts": null,
-    "rain_detail": "Mostly dry in the models. Peak hourly chance of rain about 8% (model ensembles).",
+    "rain_detail": "Mostly dry in the models. Chance of rain up to 8%.",
     "wind_change": null,
-    "summary": "Partly cloudy, warming to around 20°. Mostly dry in the models. Peak hourly chance of rain about 8% (model ensembles)."
+    "summary": "Partly cloudy, warming to around 20°. Mostly dry in the models. Chance of rain up to 8%."
    },
    {
     "id": "afternoon",
@@ -1902,9 +1902,9 @@
     "rh_pct": 45,
     "pop_max": 8,
     "rain_amounts": null,
-    "rain_detail": "Mostly dry in the models. Peak hourly chance of rain about 8% (model ensembles).",
+    "rain_detail": "Mostly dry in the models. Chance of rain up to 8%.",
     "wind_change": null,
-    "summary": "Partly cloudy, warming to around 24°. Mostly dry in the models. Peak hourly chance of rain about 8% (model ensembles)."
+    "summary": "Partly cloudy, warming to around 24°. Mostly dry in the models. Chance of rain up to 8%."
    },
    {
     "id": "evening",
@@ -1969,9 +1969,9 @@
     "rh_pct": 45,
     "pop_max": 8,
     "rain_amounts": null,
-    "rain_detail": "Mostly dry in the models. Peak hourly chance of rain about 8% (model ensembles).",
+    "rain_detail": "Mostly dry in the models. Chance of rain up to 8%.",
     "wind_change": null,
-    "summary": "Partly cloudy, around 24°. Mostly dry in the models. Peak hourly chance of rain about 8% (model ensembles)."
+    "summary": "Partly cloudy, around 24°. Mostly dry in the models. Chance of rain up to 8%."
    },
    {
     "id": "overnight",
@@ -2036,9 +2036,9 @@
     "rh_pct": 70,
     "pop_max": 20,
     "rain_amounts": null,
-    "rain_detail": "Mostly dry in the models. Peak hourly chance of rain about 20% (model ensembles).",
+    "rain_detail": "Mostly dry in the models. Chance of rain up to 20%.",
     "wind_change": null,
-    "summary": "Mostly cloudy, around 17°. Mostly dry in the models. Peak hourly chance of rain about 20% (model ensembles)."
+    "summary": "Mostly cloudy, around 17°. Mostly dry in the models. Chance of rain up to 20%."
    }
   ],
   "agreement": {
@@ -2091,7 +2091,7 @@
  "errors": [],
  "notes": [
   "Model wording comes from ECMWF, GFS and ICON hourly values at the same grid point and times; it is guidance, not an official forecast.",
-  "Chance of rain is the hourly probability from each model's own ensemble (at least 0.1 mm in the hour), averaged across the models that supply it. \"2 of 3 models\" describes agreement, not a probability.",
+  "Chance of rain in the day parts and hourly forecast is the hourly probability from each model's own ensemble (at least 0.1 mm in the hour), averaged across the models that supply it. \"2 of 3 models\" describes agreement, not a probability.",
   "\"Storm ingredients\" means modelled instability (CAPE ≥ 500 J/kg) with modelled rain in the same hour; it is not a chance of storms.",
   "BOM's chance of rain is a daily chance of rain, not of thunderstorms. Official BOM warnings take precedence."
  ],

@@ -3,7 +3,7 @@ package au.com.seqweather.intelligence.ui
 // Plain wording rules for the Now screen, free of Android so they can be unit tested.
 object GlanceText {
     fun tempRange(min: Int?, max: Int?): String? = when {
-        min != null && max != null -> "$min–$max°"
+        min != null && max != null -> if (min == max) "$max°" else "$min–$max°"
         max != null -> "Up to $max°"
         min != null -> "Down to $min°"
         else -> null
@@ -28,7 +28,7 @@ object GlanceText {
         val out = mutableListOf<Pair<String, Boolean>>()
         if (activeWarnings > 0) out += "A BOM warning in the feed matches this area. It takes precedence: check it now." to true
         out += (bom ?: "BOM forecast unavailable.") to false
-        models?.let { out += "Models: $it" to false }
+        models?.let { out += (if (Regex("^(Models?|One model|Some models|No storm)").containsMatchIn(it)) it else "Models: $it") to false }
         when {
             organisedLevel == null -> {}
             organisedLevel >= 2 -> out += ("Experimental assessment: the environment could support organised severe storms" +
@@ -104,4 +104,7 @@ object GlanceText {
             chance?.let { "$it% chance of rain (BOM, whole day)" }, range?.let { "rainfall $it" })
         return if (bits.isEmpty()) "BOM figures unavailable." else bits.joinToString(" · ")
     }
+
+    /** BOM titles in the RSS feed start with the issue time ("15/12:21 EST "); it is shown separately. */
+    fun cleanTitle(title: String): String = title.replace(Regex("^\\d{1,2}/\\d{1,2}:\\d{2}\\s*[A-Z]{3,4}\\s+"), "").trim()
 }

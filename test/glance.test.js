@@ -183,7 +183,7 @@ test('day parts describe sky, temperature trend, humidity and rain separately fr
  const morning=describePart({id:'morning',label:'Morning',from:'2026-11-16T06:00',to:'2026-11-16T12:00'},ms);
  assert.match(morning.summary,/^Partly cloudy, warming to around 25°, becoming more humid\./);
  const aft=describePart({id:'afternoon',label:'Afternoon',from:'2026-11-16T12:00',to:'2026-11-16T18:00'},ms);
- assert.match(aft.summary,/All three models show showers or rain, most likely late afternoon\. Amounts 3 mm\. Peak hourly chance of rain about 65% \(model ensembles\)\./);
+ assert.match(aft.summary,/All three models show showers or rain, most likely late afternoon\. Amounts 3 mm\. Chance of rain up to 65%\./);
  assert.equal(aft.storms,'No storm ingredients in the models for this period.');
  assert.ok(!/storm/i.test(aft.rain_detail),'rain text carries no storm classification');
 });

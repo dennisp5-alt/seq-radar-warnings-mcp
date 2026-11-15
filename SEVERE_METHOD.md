@@ -157,3 +157,9 @@ Scores are labelled `insufficient_sample` below 30 days or 5 events. No success 
 8. Damaging-wind and heavy-rain wording in the Simple view.
 9. Whether a general Severe Weather Warning (damaging winds / heavy rain) issued during thunderstorms should count as a verifying event.
 10. First live case, 15 Nov 2026: the 20:55 AEST assessment rated Sunday evening only "Some supportive ingredients" and put the main period on Monday 6 am–6 pm; BOM issued a Severe Weather Warning (21:21) and a severe thunderstorm warning for parts of Toowoomba and Western Downs (21:26). The environment call was directionally right but the timing was late. This case was not archived (the archive starts after deployment) and is recorded here only as a review example.
+
+## 8. Changes in service 0.9.1
+
+- **Aligned consensus:** for each sampled town and valid hour, the class at least two models reach there and then. The regional, 6-hour block and daily classes all come from these aligned values. Maxima from different towns or times are never combined into "agreement". `by_model` is a single-model view only.
+- **Daily entries:** each local date in the window has its own entry with explicit `valid_from`/`valid_to` (AEST and UTC), hours covered, classes and its own main period. The app picks an entry by its validity interval, never by its label.
+- **Warnings:** official CAP polygons decide when present and valid (closed ring, at least 4 points, inside Australian bounds). Without them, a town named in the text counts as `town_named`, and keyword matches count only as `possible_regional`. Superseded issues (same product, newer issue) and final or cancelled notices are inactive. Missing issue times stay missing.

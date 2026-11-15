@@ -74,4 +74,13 @@ class GlanceTextTest {
         assertEquals("Max 24°", GlanceText.bomFigures(null, 24, null, null))
         assertEquals("BOM figures unavailable.", GlanceText.bomFigures(null, null, null, null))
     }
+
+    @Test fun noDoubledWordingOrIssueTimePrefixes() {
+        val lines = GlanceText.stormLines("BOM forecasts thunderstorms.", "Models agree storm ingredients are present, mainly early afternoon.", null, null, 0)
+        assertEquals("Models agree storm ingredients are present, mainly early afternoon.", lines[1].first)
+        assertEquals("Models: something else", GlanceText.stormLines(null, "something else", null, null, 0)[1].first)
+        assertEquals("Minor Flood Warning for the Upper Condamine River", GlanceText.cleanTitle("15/12:21 EST Minor Flood Warning for the Upper Condamine River"))
+        assertEquals("Severe Thunderstorm Warning", GlanceText.cleanTitle("Severe Thunderstorm Warning"))
+        assertEquals("20°", GlanceText.tempRange(20, 20))
+    }
 }

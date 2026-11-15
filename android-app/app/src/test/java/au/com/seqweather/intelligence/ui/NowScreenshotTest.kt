@@ -83,6 +83,8 @@ class NowScreenshotTest {
         compose.onAllNodesWithText("BOM warning includes", substring = true).assertCountEquals(0)
         compose.onNodeWithText("Rain since 9 am yesterday", ignoreCase = true).assertExists()
         compose.onAllNodesWithText("Storm environment").assertCountEquals(0)
+        compose.onAllNodesWithText("Models: Models", substring = true).assertCountEquals(0)
+        compose.onAllNodesWithText("15/12:21 EST", substring = true).assertCountEquals(0)
     }
 
     @Test fun tomorrowCarriesNoMondayRisk() {

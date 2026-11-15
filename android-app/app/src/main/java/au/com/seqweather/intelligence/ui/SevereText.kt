@@ -95,10 +95,10 @@ object SevereText {
         val regional = live.filter { it.relevance == "possible_regional" }.sortedByDescending { it.issuedUtc }
         fun issued(w: WarningItem) = if (w.issuedUtc.isBlank() || w.issuedUtc == "null") "issue time not given" else "issued " + aestTime(w.issuedUtc)
         return when {
-            local.isNotEmpty() -> Banner(BannerKind.LOCAL, "BOM warning includes $place: " + local[0].title +
+            local.isNotEmpty() -> Banner(BannerKind.LOCAL, "BOM warning includes $place: " + GlanceText.cleanTitle(local[0].title) +
                 if (local.size > 1) " (+${local.size - 1} more)" else "",
                 (if (local[0].relevance == "inside_official_polygon") "Inside the official warning area" else "$place named in the warning") + " · " + issued(local[0]))
-            regional.isNotEmpty() -> Banner(BannerKind.REGIONAL, "Possible regional warning: " + regional[0].title +
+            regional.isNotEmpty() -> Banner(BannerKind.REGIONAL, "Possible regional warning: " + GlanceText.cleanTitle(regional[0].title) +
                 if (regional.size > 1) " (+${regional.size - 1} more)" else "",
                 "Exact area not verified for $place · " + issued(regional[0]))
             else -> null

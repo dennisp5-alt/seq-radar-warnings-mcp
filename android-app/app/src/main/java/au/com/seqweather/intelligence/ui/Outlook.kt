@@ -95,7 +95,7 @@ private fun parseOutlook(feed: FeedData): List<OutlookDay> {
 
 @Composable
 fun OutlookCard(feed: FeedData, bomFeed: FeedData) {
-    val today = ZonedDateTime.now(ForecastRules.ZONE).toLocalDate()
+    val today = ForecastRules.nowAest().toLocalDate()
     // Saved data can start on an earlier day; days already gone are dropped, not shown.
     val models = parseOutlook(feed).filter { !it.date.isBefore(today) }
     val bom = parseBom(bomFeed).filter { !it.date.isBefore(today) }

@@ -75,4 +75,33 @@ object GlanceText {
     }
 
     private fun fmt(x: Double): String = if (x >= 10 || x % 1.0 == 0.0) Math.round(x).toString() else String.format(java.util.Locale.US, "%.1f", x)
+
+    /** BOM's rain since 9 am resets at 9 am local time; before then it covers since 9 am yesterday. */
+    fun rainSinceLabel(hourAest: Int): String = if (hourAest < 9) "Rain since 9 am yesterday" else "Rain since 9 am"
+
+    data class SevereDay(val date: String, val fromUtc: String, val toUtc: String, val development: Int?, val organised: Int?,
+                         val periodLabel: String?)
+
+    /**
+     * The severe-assessment entry for one calendar day, chosen by its validity interval intersecting that
+     * day in Brisbane time. Labels are never used to decide the day.
+     */
+    fun severeForDay(entries: List<SevereDay>, date: String): SevereDay? {
+        val day = runCatching { java.time.LocalDate.parse(date) }.getOrNull() ?: return null
+        val zone = java.time.ZoneId.of("Australia/Brisbane")
+        val start = day.atStartOfDay(zone).toInstant()
+        val end = day.plusDays(1).atStartOfDay(zone).toInstant()
+        return entries.firstOrNull { e ->
+            val f = runCatching { java.time.Instant.parse(e.fromUtc) }.getOrNull()
+            val t = runCatching { java.time.Instant.parse(e.toUtc) }.getOrNull()
+            f != null && t != null && f.isBefore(end) && t.isAfter(start) && !f.isBefore(start) && !t.isAfter(end)
+        }
+    }
+
+    /** BOM's day figures in one line; missing values are left out, never shown as zero. */
+    fun bomFigures(min: Int?, max: Int?, chance: Int?, range: String?): String {
+        val bits = listOfNotNull(min?.let { "Min $it°" }, max?.let { "Max $it°" },
+            chance?.let { "$it% chance of rain (BOM, whole day)" }, range?.let { "rainfall $it" })
+        return if (bits.isEmpty()) "BOM figures unavailable." else bits.joinToString(" · ")
+    }
 }

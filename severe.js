@@ -7,7 +7,7 @@ import { stationObservations } from './observations.js';
 import { bomForecast } from './bomforecast.js';
 import {
  THRESHOLDS,BOM_SEVERE_CRITERIA,LEVELS,INSUFFICIENT,levelLabel,HAZARDS,num,round,
- pointHours,persistentLevel,timedPeaks,baselineRule,blockOf,blockLabel,combineModels,modelSpread,runAge,confidence,aestHour,aestDate
+ pointHours,persistentLevel,timedPeaks,baselineRule,alignedConsensus,levelsOver,maxLevel,blockOf,blockLabel,combineModels,modelSpread,runAge,confidence,aestHour,aestDate
 } from './severe-core.js';
 
 export const SEVERE_VERSION='1.0.0-experimental';
@@ -76,6 +76,7 @@ const FALLBACK_FIELDS=['temperature_2m','dew_point_2m','precipitation','cape','c
 const CORE=['cape','wind_speed_500hPa','temperature_2m','dew_point_2m'];
 
 const memo=new Map();
+const addH=(t,h)=>new Date(Date.parse(t+':00Z')+h*3600000).toISOString().slice(0,16);
 const msg=e=>String(e?.message||e).slice(0,160);
 
 async function fetchDeterministic(model,points){
@@ -207,21 +208,24 @@ const inactive=w=>/final|cancel|test|past_stated_expiry/i.test(w.validity||'');
 async function officialWarnings(area){
  try{
   const r=await warningRelevance(area);
-  const all=(r.warnings||[]).filter(w=>!inactive(w));
-  const local=all.filter(w=>w.regional_screen==='possible_regional_match');
-  const storms=local.filter(w=>['severe_thunderstorm','thunderstorm','severe_weather'].includes(warningType(w)));
-  return {status:r.status,checked_utc:r.checked_utc,
-   possible_local_warnings:local.map(w=>({title:w.title,type:warningType(w),issued_utc:w.issued_utc,expires:w.expires||null,
-    url:w.url,validity:w.validity,matched_terms:w.matched_terms,source:w.source})),
-   possible_local_thunderstorm_warnings:storms.map(w=>({title:w.title,type:warningType(w),issued_utc:w.issued_utc,expires:w.expires||null,
-    url:w.url,validity:w.validity,matched_terms:w.matched_terms})),
-   other_qld_warnings:all.length-local.length,
-   text:storms.length?'A BOM '+(storms.some(w=>warningType(w)!=='severe_weather')?'thunderstorm':'severe weather')+' warning may cover this area. It takes precedence over this assessment.':
-    local.length?'A BOM warning may cover this area. Check it first.':
-    r.status==='unavailable'?'Warning feeds could not be checked. Check BOM directly.':'No matching BOM warning found in the feed.',
-   coverage_note:'Keyword screening of warning text, not exact warning polygons. Feed times are the RSS/CAP publish times; the BOM product page can lag the feed. Open the BOM warning to confirm the area and current status.',
+  if(r.feed_ok===false)return {status:r.status,feed_ok:false,checked_utc:r.checked_utc,local_warnings:[],possible_regional_warnings:[],
+   possible_local_thunderstorm_warnings:[],text:'Warning feeds could not be checked. Check BOM directly.',official_page:'https://www.bom.gov.au/qld/warnings/'};
+  const live=(r.warnings||[]).filter(w=>w.active);
+  const view=w=>({title:w.title,type:warningType(w),relevance:w.relevance,relevance_basis:w.relevance_basis,
+   issued_utc:w.issued_utc||null,expires:w.expires||null,url:w.url,validity:w.validity,source:w.source});
+  const local=live.filter(w=>['inside_official_polygon','town_named'].includes(w.relevance));
+  const regional=live.filter(w=>w.relevance==='possible_regional');
+  const stormy=w=>['severe_thunderstorm','thunderstorm','severe_weather'].includes(warningType(w));
+  return {status:r.status,feed_ok:true,checked_utc:r.checked_utc,
+   local_warnings:local.map(view),possible_regional_warnings:regional.map(view),
+   // Kept for older app versions: only warnings that name or contain the place.
+   possible_local_thunderstorm_warnings:local.filter(stormy).map(view),
+   text:local.some(stormy)?'A BOM warning covers or names this place. It takes precedence over this assessment.':
+    local.length?'A BOM warning covers or names this place. Check it first.':
+    regional.length?'Possible regional BOM warning nearby; its exact area is not verified for this place.':'No active BOM warning matched this area in the feed.',
+   coverage_note:'Official polygons are used when the feed supplies them; otherwise the warning text. Open the BOM warning to confirm the area and current status.',
    official_page:'https://www.bom.gov.au/qld/warnings/'};
- }catch(e){return {status:'unavailable',error:msg(e),text:'Warning feeds could not be checked. Check BOM directly.',official_page:'https://www.bom.gov.au/qld/warnings/'};}
+ }catch(e){return {status:'unavailable',feed_ok:false,error:msg(e),text:'Warning feeds could not be checked. Check BOM directly.',official_page:'https://www.bom.gov.au/qld/warnings/'};}
 }
 async function observationsFor(cfg,models,nowMs){
  const hour=aestHour(nowMs);
@@ -272,37 +276,57 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
  const deterministic=ok.filter(m=>m.source_kind==='deterministic');
  const obs=await observationsFor(cfg,ok,nowMs);
 
- // Final classes per hazard for the region (any sampled point) and for the selected place.
- const regionLevel=(m,h)=>{const ls=m.perPoint.map(p=>p.levels[h]).filter(x=>x!==null);return ls.length?Math.max(...ls):null;};
+ // Model agreement first, at the same point and valid hour; regional, block and daily classes follow.
+ const cons=alignedConsensus(ok.map(m=>m.perPoint.map(p=>p.rows)));
+ const pointLevels=cons.map(hours=>levelsOver(hours));
+ const regionLevel=(m,h)=>maxLevel(m.perPoint.map(p=>p.levels[h])); // single-model view only
  const final={},centre={},perModel={};
  for(const h of HAZARDS){
-  const lv=ok.map(m=>regionLevel(m,h));
-  final[h]=combineModels(lv);centre[h]=combineModels(ok.map(m=>m.perPoint[0].levels[h]));
-  perModel[h]=Object.fromEntries(ok.map((m,i)=>[m.model,lv[i]]));
+  final[h]=maxLevel(pointLevels.map(p=>p[h]));
+  centre[h]=pointLevels[0]?.[h]??null;
+  perModel[h]=Object.fromEntries(ok.map(m=>[m.model,regionLevel(m,h)]));
  }
- // Blocks combined across models; the period that matters is the one with the most organised support.
- const blockKeys=[...new Set(ok.flatMap(m=>m.perPoint.flatMap(p=>Object.keys(p.blockLevels))))].sort();
+ const inRange=(from,to)=>x=>x.time_aest>=from&&x.time_aest<to;
+ const blockKeys=[...new Set(cons.flatMap(hours=>hours.map(x=>blockOf(x.time_aest))))].sort();
  const blocks=blockKeys.map(b=>{
-  const lv=Object.fromEntries(HAZARDS.map(h=>[h,combineModels(ok.map(m=>{
-   const ls=m.perPoint.map(p=>p.blockLevels[b]?.[h]).filter(x=>x!==null&&x!==undefined);return ls.length?Math.max(...ls):null;}))]));
+  const lv=Object.fromEntries(HAZARDS.map(h=>[h,maxLevel(cons.map(hours=>persistentLevel(hours.filter(x=>blockOf(x.time_aest)===b).map(x=>x.levels[h]))))]));
   const hoursAhead=round((Date.parse(b+':00+10:00')-nowMs)/3600000,0);
-  return {block_start_aest:b,label:blockLabel(b),hours_ahead:Math.max(0,hoursAhead),
+  return {block_start_aest:b,block_end_aest:addH(b,6),label:blockLabel(b),hours_ahead:Math.max(0,hoursAhead),
    horizon:hoursAhead<12?'0–12 h':'12–48 h',levels:lv,labels:Object.fromEntries(HAZARDS.map(h=>[h,levelLabel(lv[h])]))};
  });
  const rank=b=>[(b.levels.organised??-1),(b.levels.development??-1)];
- const top=blocks.length?blocks.reduce((a,b)=>{const x=rank(a),y=rank(b);return y[0]>x[0]||(y[0]===x[0]&&y[1]>x[1])?b:a;}):null;
- let period=null;
- if(top&&(top.levels.development??0)>=1){
-  const i=blocks.indexOf(top),same=b=>b&&rank(b)[0]===rank(top)[0]&&rank(b)[1]===rank(top)[1];
-  let a=i,z=i;while(same(blocks[a-1]))a--;while(same(blocks[z+1]))z++;
-  period={...top,block_start_aest:blocks[a].block_start_aest,hours_ahead:blocks[a].hours_ahead,horizon:blocks[a].horizon,
-   blocks_spanned:z-a+1,label:a===z?top.label:blocks[a].label.replace(/ \(.*/,'')+' to '+blocks[z].label.replace(/^\S+ /,'').replace(/^(\w+).*/,'$1')+
-    ' ('+blocks[a].label.match(/\((.*)–/)[1]+'–'+blocks[z].label.match(/–(.*)\)/)[1]+')'};
- }
+ // The most important period within a set of blocks, merged with adjacent blocks of equal classes.
+ const periodOf=list=>{
+  const top=list.length?list.reduce((a,b)=>{const x=rank(a),y=rank(b);return y[0]>x[0]||(y[0]===x[0]&&y[1]>x[1])?b:a;}):null;
+  if(!top||(top.levels.development??0)<1)return null;
+  const i=list.indexOf(top),same=b=>b&&rank(b)[0]===rank(top)[0]&&rank(b)[1]===rank(top)[1];
+  let a=i,z=i;while(same(list[a-1]))a--;while(same(list[z+1]))z++;
+  return {...top,block_start_aest:list[a].block_start_aest,block_end_aest:list[z].block_end_aest,hours_ahead:list[a].hours_ahead,horizon:list[a].horizon,
+   blocks_spanned:z-a+1,label:a===z?top.label:list[a].label.replace(/ \(.*/,'')+' to '+list[z].label.replace(/^\S+ /,'').replace(/^(\w+).*/,'$1')+
+    ' ('+list[a].label.match(/\((.*)–/)[1]+'–'+list[z].label.match(/–(.*)\)/)[1]+')'};
+ };
+ const period=periodOf(blocks);
+ // One entry per local date in the window, each with explicit validity, so a daily forecast only
+ // shows the assessment for hours that fall inside that day.
+ const dates=[...new Set(cons.flatMap(hours=>hours.map(x=>x.time_aest.slice(0,10))))].sort();
+ const daily=dates.map(d=>{
+  const from=d+'T00:00'<fromAest?fromAest:d+'T00:00',to=addH(d+'T00:00',24)>toAest?toAest:addH(d+'T00:00',24);
+  const keep=inRange(from,to);
+  const lv=Object.fromEntries(HAZARDS.map(h=>[h,maxLevel(cons.map(hours=>levelsOver(hours,keep)[h]))]));
+  const hours=new Set(cons.flatMap(hs=>hs.filter(keep).map(x=>x.time_aest))).size;
+  const p=periodOf(blocks.filter(b=>b.block_start_aest.startsWith(d+'T')));
+  const best=maxLevel(cons.map(hs=>{const l=levelsOver(hs,keep);return l.organised??l.development;}));
+  const where=best!==null&&best>=1?cfg.points.filter((pt,k)=>{const l=cons[k]?levelsOver(cons[k],keep):null;return l&&(l.organised??l.development)===best;}).map(pt=>pt.name):[];
+  return {date_aest:d,valid_from_aest:from,valid_to_aest:to,
+   valid_from_utc:new Date(Date.parse(from+':00+10:00')).toISOString(),valid_to_utc:new Date(Date.parse(to+':00+10:00')).toISOString(),
+   hours_covered:hours,complete_day:hours>=24,status:hours<3?'insufficient_hours':'ok',
+   levels:hours<3?Object.fromEntries(HAZARDS.map(h=>[h,null])):lv,labels:Object.fromEntries(HAZARDS.map(h=>[h,levelLabel(hours<3?null:lv[h])])),
+   main_period:p?{label:p.label,from_aest:p.block_start_aest,to_aest:p.block_end_aest}:null,where};
+ });
 
  // Geography: each sampled point's combined classes and its sector.
  const geography=cfg.points.map((p,k)=>{
-  const lv=Object.fromEntries(HAZARDS.map(h=>[h,combineModels(ok.map(m=>m.perPoint[k]?.levels[h]??null))]));
+  const lv=pointLevels[k]||Object.fromEntries(HAZARDS.map(h=>[h,null]));
   return {id:p.id,name:p.name,sector:p.sector,latitude:p.latitude,longitude:p.longitude,
    model_grids:Object.fromEntries(ok.filter(m=>m.perPoint[k]).map(m=>[m.model,m.perPoint[k].grid])),
    models_reporting:ok.filter(m=>m.perPoint[k]).length,levels:lv,labels:Object.fromEntries(HAZARDS.map(h=>[h,levelLabel(lv[h])]))};
@@ -346,7 +370,8 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
  const assessments=Object.fromEntries([['development','Thunderstorm development'],['organised','Organised severe thunderstorms'],
   ['hail','Large hail environment'],['wind','Damaging wind environment'],['rain','Heavy rain / flash flooding']].map(([h,name])=>
   [h,{name,level:final[h],label:levelLabel(final[h]),selected_place:levelLabel(centre[h]),by_model:Object.fromEntries(Object.entries(perModel[h]).map(([k,x])=>[k,levelLabel(x)])),
-   models_agreeing:ok.filter(m=>regionLevel(m,h)!==null&&final[h]!==null&&regionLevel(m,h)>=final[h]).length}]));
+   models_agreeing:final[h]===null?0:ok.filter(m=>pointLevels.some((pl,k)=>pl[h]===final[h]&&(m.perPoint[k]?.levels[h]??-1)>=final[h])).length,
+   basis:'Agreement at the same sampled town and hour; by_model shows each model on its own.'}]));
  const bomDays=(bom.days||[]).slice(0,3).map(d=>({date_aest:d.date_aest,precis:d.precis,storm_mentioned:d.storm_mentioned}));
  const result={
   status:insufficient?'insufficient_environmental_data':ok.length===3&&deterministic.length===3?'ok':'partial',
@@ -357,6 +382,7 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
   assessments,
   timing:{most_important_period:period?{label:period.label,block_start_aest:period.block_start_aest,blocks_spanned:period.blocks_spanned,horizon:period.horizon,hours_ahead:period.hours_ahead}:null,
    blocks,uncertainty:period?'Six-hour blocks; models commonly misplace storm timing by several hours and location by tens of kilometres.':'No period stands out.'},
+  daily,
   geography,
   confidence:conf,
   evidence,

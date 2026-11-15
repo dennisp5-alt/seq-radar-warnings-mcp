@@ -49,16 +49,18 @@ private fun LevelBar(level: Int?) {
 fun SevereSummaryCard(data: WeatherUiState, openSevere: () -> Unit) {
     val p = data.severe.payload ?: return
     val simple = p.optJSONObject("simple") ?: return
-    val dev = p.optJSONObject("assessments")?.optJSONObject("development")?.level("level")
-    val org = p.optJSONObject("assessments")?.optJSONObject("organised")?.level("level")
+    // Today only, from the entry whose validity covers today's date; the 48 h headline is on the Severe tab.
+    val today = au.com.seqweather.intelligence.data.ForecastRules.nowAest().toLocalDate().toString()
+    val day = severeDay(data.severe, today)
+    val dev = day?.development
+    val org = day?.organised
     WeatherCard(Modifier.fillMaxWidth().clickable { openSevere() }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("SEVERE WEATHER · EXPERIMENTAL", color = Cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-                Text(simple.text("what_could_happen"), fontSize = 15.sp, color = TextMain, fontWeight = FontWeight.SemiBold, lineHeight = 21.sp)
-                simple.optString("period_that_matters").takeIf { it.isNotBlank() && it != "null" }?.let {
-                    Text("Main period: $it", fontSize = 12.sp, color = TextMuted)
-                }
+                Text("SEVERE WEATHER TODAY · EXPERIMENTAL", color = Cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                Text("Organised severe storms: " + SevereText.levelLabel(org ?: dev), fontSize = 15.sp, color = TextMain, fontWeight = FontWeight.SemiBold, lineHeight = 21.sp)
+                day?.periodLabel?.let { Text("Main period: $it", fontSize = 12.sp, color = TextMuted) }
+                Text("Environment support, not a chance of storms. Full 48 h view on the Severe tab.", fontSize = 12.sp, color = TextMuted, lineHeight = 16.sp)
             }
             Icon(Icons.Filled.ArrowForward, contentDescription = "Open severe weather", tint = Cyan)
         }
@@ -113,14 +115,14 @@ fun SevereScreen(data: WeatherUiState, openExternal: (String) -> Unit, openWarni
 
 @Composable
 private fun OfficialWarningsCard(w: JSONObject?, openWarnings: () -> Unit) {
-    val local = (w?.optJSONArray("possible_local_warnings") ?: w?.optJSONArray("possible_local_thunderstorm_warnings")).objects()
-    val colour = if (local.isNotEmpty()) Red else Amber
+    val local = w?.optJSONArray("local_warnings").objects() + w?.optJSONArray("possible_regional_warnings").objects()
+    val colour = if (w?.optJSONArray("local_warnings").objects().isNotEmpty()) Red else Amber
     WeatherCard(Modifier.fillMaxWidth().clickable { openWarnings() }) {
         Text("OFFICIAL BOM WARNINGS · TAKE PRECEDENCE", color = colour, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
         Text(w?.text("text", "Warning feeds not checked yet.") ?: "Warning feeds not checked yet.",
             fontSize = 15.sp, color = TextMain, fontWeight = FontWeight.SemiBold, lineHeight = 21.sp)
         local.take(3).forEach { x ->
-            Text("• " + SevereText.warningKind(x.text("title")) + ": " + x.text("title") + " · issued " + SevereText.aestTime(x.optString("issued_utc")),
+            Text("• " + (if (x.optString("relevance") == "possible_regional") "Possible regional · " else "") + SevereText.warningKind(x.text("title")) + ": " + x.text("title") + " · " + (if (x.isNull("issued_utc")) "issue time not given" else "issued " + SevereText.aestTime(x.optString("issued_utc"))),
                 fontSize = 12.sp, color = TextMain, lineHeight = 17.sp)
         }
         Text((w?.text("coverage_note", "") ?: "") + " Checked " + SevereText.aestTime(w?.optString("checked_utc")) + ".",
@@ -405,28 +407,32 @@ private fun androidx.compose.foundation.lazy.LazyListScope.verificationView(v: J
     }
 }
 
-/** A compact banner for warnings that screen to this area, at any hour. Full details stay on Alerts. */
+/** A compact banner for an active warning relevant to this place, at any hour. Full details stay on Alerts. */
 @Composable
 fun ActiveWarningsPanel(data: WeatherUiState, openWarnings: () -> Unit) {
-    val items = data.warnings.payload?.optJSONArray("warnings").objects().map { w ->
+    val p = data.warnings.payload
+    val feedOk = p != null && !p.optString("status").startsWith("unavailable") && (!p.has("feed_ok") || p.optBoolean("feed_ok"))
+    val items = p?.optJSONArray("warnings").objects().map { w ->
         SevereText.WarningItem(w.text("title", ""), w.optString("summary"),
-            w.optString("regional_screen") == "possible_regional_match", w.optString("validity"), w.optString("issued_utc"))
+            w.optString("regional_screen") == "possible_regional_match", w.optString("validity"),
+            if (w.isNull("issued_utc")) "" else w.optString("issued_utc"),
+            w.optString("relevance").takeIf { it.isNotBlank() } ?: if (w.optString("regional_screen") == "possible_regional_match") "possible_regional" else null,
+            if (w.has("active")) w.optBoolean("active") else null)
     }
-    val active = SevereText.activeLocalLatest(items)
-    val text = SevereText.bannerText(active) ?: return
+    val b = SevereText.banner(items, feedOk || p == null && data.warnings.error == null, data.place.label) ?: return
+    val colour = when (b.kind) { SevereText.BannerKind.LOCAL -> Red; SevereText.BannerKind.REGIONAL -> Amber; else -> TextMuted }
     androidx.compose.material3.Surface(
         modifier = Modifier.fillMaxWidth().clickable { openWarnings() },
-        shape = RoundedCornerShape(16.dp), color = Red.copy(alpha = .12f),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Red.copy(alpha = .45f))) {
+        shape = RoundedCornerShape(16.dp), color = colour.copy(alpha = .12f),
+        border = androidx.compose.foundation.BorderStroke(1.dp, colour.copy(alpha = .45f))) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.WarningAmber, contentDescription = null, tint = Red, modifier = Modifier.size(22.dp))
+            Icon(Icons.Filled.WarningAmber, contentDescription = null, tint = colour, modifier = Modifier.size(22.dp))
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text(text, color = TextMain, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
-                Text("Issued ${SevereText.aestTime(active[0].issuedUtc)} · area matched by keywords · tap for details",
-                    color = TextMuted, fontSize = 11.sp, maxLines = 1)
+                Text(b.headline, color = TextMain, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, lineHeight = 19.sp)
+                Text(b.detail + " · tap for details", color = TextMuted, fontSize = 12.sp, maxLines = 2, lineHeight = 16.sp)
             }
-            Icon(Icons.Filled.ArrowForward, contentDescription = "Open alerts", tint = Red)
+            Icon(Icons.Filled.ArrowForward, contentDescription = "Open alerts", tint = colour)
         }
     }
 }

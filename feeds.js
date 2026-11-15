@@ -133,6 +133,8 @@ export function parseWarnings(xml, source) {
     if (!node || typeof node!=='object') continue;
     const info = arr(node.info)[0] || node;
     const areas=arr(info.area).map(a=>ownText(a,'areaDesc')).filter(Boolean).slice(0,20);
+    // CAP polygons as supplied ("lat,lon lat,lon …"); validated before use in localwarnings.js.
+    const polygons=arr(info.area).flatMap(a=>arr(a.polygon).map(p=>s(p))).filter(Boolean).slice(0,10).map(p=>p.slice(0,20000));
     const title=ownText(info,'event','headline') || ownText(node,'title') || 'Weather warning';
     const summary=ownText(info,'headline','description') || ownText(node,'description','summary') || '';
     const issued=ownText(node,'sent','pubDate','updated','published');
@@ -147,7 +149,7 @@ export function parseWarnings(xml, source) {
       issued_utc:Number.isFinite(parsedIssued)?new Date(parsedIssued).toISOString():null,
       expires:ownText(info,'expires'),severity:ownText(info,'severity'),urgency:ownText(info,'urgency'),
       status:ownText(node,'status'),message_type:ownText(node,'msgType'),
-      validity:warningValidity(node,info,title),direct_warning_link:!!directLink,
+      validity:warningValidity(node,info,title),direct_warning_link:!!directLink,polygons,
       url:originalLink,source
     });
   }

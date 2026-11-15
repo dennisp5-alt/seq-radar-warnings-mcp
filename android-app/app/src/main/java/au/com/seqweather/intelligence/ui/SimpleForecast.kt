@@ -124,7 +124,7 @@ fun summarisePlainForecast(models: List<PlainModel>, currentHour: Int): PlainSum
 
 @Composable
 fun SimpleForecastCard(feed: FeedData, bomFeed: FeedData, locationLabel: String, openWarnings: () -> Unit) {
-    val now = ZonedDateTime.now(ZoneId.of("Australia/Brisbane"))
+    val now = au.com.seqweather.intelligence.data.ForecastRules.nowAest()
     val day = ForecastRules.forecastDay(now)
     val tomorrow = ForecastRules.isTomorrow(day, now)
     val source = feed.payload

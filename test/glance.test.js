@@ -29,11 +29,20 @@ test('after 8 pm the screen still covers tonight, and tomorrow is unchanged',()=
  assert.equal(d.parts[0].to,'2026-11-16T06:00');
  assert.equal(d.tomorrow,'2026-11-16');
 });
-test('after midnight: rest of tonight, and the day ahead is today',()=>{
+test('after midnight: today starts with the rest of tonight; tomorrow is the next date',()=>{
  const d=dayParts(at('2026-11-16',1,0));
- assert.deepEqual(d.parts.map(p=>p.id),['rest_of_tonight']);
- assert.equal(d.parts[0].to,'2026-11-16T06:00');
- assert.equal(d.tomorrow,'2026-11-16');assert.equal(d.focus_title,'Today');
+ assert.deepEqual(d.todayParts.map(p=>p.id),['early_morning','morning','afternoon','evening','overnight']);
+ assert.equal(d.todayParts[0].label,'Rest of tonight');assert.equal(d.todayParts[0].from,'2026-11-16T01:00');
+ assert.equal(d.tomorrow,'2026-11-17');
+});
+test('today keeps only unfinished parts; after 8 pm it is a useful tonight',()=>{
+ const m=dayParts(at('2026-11-16',7,58));
+ assert.deepEqual(m.todayParts.map(p=>p.label),['Rest of morning','Afternoon','Evening','Overnight']);
+ assert.equal(m.todayParts[0].from,'2026-11-16T07:00');
+ const e=dayParts(at('2026-11-16',20,30));
+ assert.deepEqual(e.todayParts.map(p=>p.label),['Rest of evening','Overnight']);
+ assert.equal(e.todayParts[1].to,'2026-11-17T06:00');
+ assert.equal(e.tomorrowParts[0].from,'2026-11-17T06:00','no overlap with tonight');
 });
 test('overnight part crosses midnight and year rollover is handled',()=>{
  const d=dayParts(at('2026-12-31',22,0));
@@ -86,12 +95,12 @@ test('next few hours: showers developing, temperature falling, winds strengtheni
  const r=nextHours([model('A',f),model('B',f),model('C',f)],'2026-11-15T21:00');
  assert.equal(r.rows.length,12,'next 12 hours');assert.equal(r.rows[0].time_aest,'2026-11-15T22:00');
  assert.equal(r.rows[2].time_aest,'2026-11-16T00:00','crosses midnight');
- assert.ok(r.summary.some(l=>/Showers may develop/.test(l)));
- assert.ok(r.summary.some(l=>/Temperatures falling/.test(l)));
+ assert.ok(r.summary.some(l=>/^Mostly dry until about 1 am, then showers in the models/.test(l)),r.summary.join(' | '));
+ assert.ok(r.summary.some(l=>/Cooling to about/.test(l)));
  assert.ok(r.summary.some(l=>/Winds strengthening/.test(l)));
  const easing=nextHours([model('A',(t,h,i)=>({precipitation:i<=23?2:0}))],'2026-11-15T21:00');
- assert.ok(easing.summary.some(l=>/ease/.test(l)));
- assert.deepEqual(nextHours([],'2026-11-15T21:00').summary,['Model guidance for the next few hours is unavailable.']);
+ assert.ok(easing.summary.some(l=>/until about midnight, then mostly dry/.test(l)),easing.summary.join(' | '));
+ assert.deepEqual(nextHours([],'2026-11-15T21:00').summary,['Model guidance for the next 12 hours is unavailable.']);
 });
 test('BOM available, models unavailable: BOM still leads, no invented model text',()=>{
  const bom={status:'ok',issued_local:'2026-11-15T16:00:00+10:00',days:[{date_aest:'2026-11-16',precis:'Showers increasing. Storm.',chance_of_rain_percent:90,rain_range:'5 to 15 mm',min_c:17,max_c:27,storm_mentioned:true}]};

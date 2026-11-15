@@ -1,0 +1,19 @@
+{
+ "status": "ok",
+ "station": "toowoomba",
+ "station_label": "Toowoomba",
+ "observed_utc": "2026-11-15T21:30:00.000Z",
+ "observation_age_minutes": 28,
+ "latest": {
+  "temperature_c": 17.4,
+  "apparent_temp_c": 16.9,
+  "dew_point_c": 15.4,
+  "relative_humidity_percent": 88,
+  "wind_direction": "WNW",
+  "wind_kmh": 9,
+  "gust_kmh": 17,
+  "rain_since_9am_mm": 6.2,
+  "pressure_msl_hpa": 1011.8,
+  "station_name": "Toowoomba"
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "status": "feed_retrieved",
+ "feed_ok": true,
+ "checked_utc": "2026-11-15T21:55:00.000Z",
+ "region": "toowoomba",
+ "warnings": [
+  {
+   "title": "15/12:21 EST Minor Flood Warning for the Upper Condamine River",
+   "summary": "",
+   "areas": [],
+   "issued_utc": "2026-11-15T02:21:00.000Z",
+   "validity": "current_status_not_verified",
+   "source": "rss",
+   "polygons": [],
+   "url": "https://www.bom.gov.au/qld/warnings/",
+   "relevance": "possible_regional",
+   "relevance_basis": "Regional keywords only (upper condamine); exact area not verified.",
+   "matched_terms": [
+    "upper condamine"
+   ],
+   "valid_polygons": 0,
+   "regional_screen": "possible_regional_match",
+   "issue_time_missing": false,
+   "active": true
+  },
+  {
+   "title": "15/14:25 EST Heatwave Warning (QLD)",
+   "summary": "",
+   "areas": [],
+   "issued_utc": "2026-11-15T04:25:00.000Z",
+   "validity": "current_status_not_verified",
+   "source": "rss",
+   "polygons": [],
+   "url": "https://www.bom.gov.au/qld/warnings/",
+   "relevance": "not_matched",
+   "relevance_basis": "No match for this area in the warning text.",
+   "matched_terms": [],
+   "valid_polygons": 0,
+   "regional_screen": "region_not_confirmed_from_feed",
+   "issue_time_missing": false,
+   "active": true
+  }
+ ]
+}

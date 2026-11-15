@@ -76,7 +76,7 @@ jobs:
           fi
           echo "Published GitHub release: $TAG"
       - name: Publish beta APK from a feature branch (separate pre-release; never replaces the stable APK)
-        if: success() && startsWith(github.ref, 'refs/heads/feature/')
+        if: success() && (startsWith(github.ref, 'refs/heads/feature/') || startsWith(github.ref, 'refs/heads/fix/'))
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
@@ -96,4 +96,6 @@ jobs:
               --title "SEQ Weather Intelligence Android v$VERSION beta — under review" \
               --notes "Beta from ${GITHUB_REF_NAME} for review. Adds the experimental Severe Weather section. Same test signing key, installs over v0.1.9. Not an official warning service."
           fi
+          # Rendered screens from the Robolectric tests, for review alongside the APK.
+          for f in android-app/app/build/screenshots/*.png; do [ -f "$f" ] && gh release upload "$TAG" "$f" --clobber; done
           echo "Published beta release: $TAG"

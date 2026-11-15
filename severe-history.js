@@ -71,15 +71,15 @@ export async function logWarnings(env,nowMs=Date.now()){
   let failed=0,logged=0;
   try{
    const r=await warningRelevance(warningArea);
-   if(r.status==='unavailable')failed=1;
+   if(r.feed_ok===false)failed=1;
    for(const w of (r.warnings||[])){
     const type=warningType(w);
-    if(w.regional_screen!=='possible_regional_match'||!['severe_thunderstorm','thunderstorm','severe_weather'].includes(type))continue;
-    if(/test|exercise/i.test(w.validity||''))continue;
+    if(!w.active||!['inside_official_polygon','town_named','possible_regional'].includes(w.relevance)||!['severe_thunderstorm','thunderstorm','severe_weather'].includes(type))continue;
     const kind={severe_thunderstorm:'bom_severe_thunderstorm_warning',thunderstorm:'bom_thunderstorm_warning',severe_weather:'bom_severe_weather_warning'}[type];
-    const at=w.issued_utc||new Date(nowMs).toISOString();
+    // The issue time is never invented: without one, the day comes from when it was seen and observed_utc stays empty.
+    const day=w.issued_utc?aestDate(Date.parse(w.issued_utc)):aestDate(nowMs);
     await db.prepare('INSERT OR IGNORE INTO severe_events(area,day_aest,kind,ref,observed_utc,detail,logged_utc) VALUES(?,?,?,?,?,?,?)')
-     .bind(area,aestDate(Date.parse(at)),kind,(w.title+'|'+(w.issued_utc||'')).slice(0,240),at,(w.title+' — '+w.summary).slice(0,400),iso()).run();
+     .bind(area,day,kind,(w.title+'|'+(w.issued_utc||'no-issue-time')).slice(0,240),w.issued_utc||null,('['+w.relevance+'] '+w.title+' — '+w.summary).slice(0,400),iso()).run();
     logged++;
    }
   }catch(e){failed=1;}

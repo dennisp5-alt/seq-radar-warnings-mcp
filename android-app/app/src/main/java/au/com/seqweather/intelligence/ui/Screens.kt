@@ -118,9 +118,8 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
     val latest = obs?.optJSONObject("latest")
     val models = modelRows(data.forecast.payload).filter { it.optString("status") == "ok" }
     val hasEnsembleFallback = models.any { it.optString("source_kind") == "ensemble_median_fallback" }
-    val headerDate = SimpleDateFormat("EEEE d MMMM · h:mm a", Locale.US).apply {
-        timeZone = TimeZone.getTimeZone("Australia/Brisbane")
-    }.format(Date())
+    val headerDate = au.com.seqweather.intelligence.data.ForecastRules.nowAest()
+        .format(java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM · h:mm a", Locale.US))
     LazyColumn(contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -171,7 +170,8 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Metric("Wind ${latest?.text("wind_direction", "") ?: ""}".trim(), prettyNumber(latest?.number("wind_kmh")), "km/h", Modifier.weight(1f))
                             Metric("Gust", prettyNumber(latest?.number("gust_kmh")), "km/h", Modifier.weight(1f))
-                            Metric("9am rain", prettyNumber(latest?.number("rain_since_9am_mm"), 1), "mm", Modifier.weight(1f))
+                            Metric(GlanceText.rainSinceLabel(au.com.seqweather.intelligence.data.ForecastRules.nowAest().hour),
+                                prettyNumber(latest?.number("rain_since_9am_mm"), 1), "mm", Modifier.weight(1f))
                         }
                         latest?.number("pressure_msl_hpa")?.let {
                             Text("Pressure ${prettyNumber(it, 1)} hPa (mean sea level)", color = TextMuted, fontSize = 11.sp)
@@ -191,15 +191,14 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
         val forecastTomorrow = au.com.seqweather.intelligence.data.ForecastRules.isTomorrow(
             au.com.seqweather.intelligence.data.ForecastRules.forecastDay())
         val glance = data.glance.payload
-        val useGlance = glance != null && au.com.seqweather.intelligence.data.ForecastRules.glanceUsable(
-            glance.optString("status"), glance.optString("tomorrow_aest"))
+        val useGlance = glance != null && glance.has("today") && au.com.seqweather.intelligence.data.ForecastRules.glanceUsable(
+            glance.optString("status"), glance.optString("today_aest"))
         if (useGlance) {
+            item { DayCard(data.glance, "today", data.severe, startExpanded = true) }
             item { NextHoursCard(data.glance) }
-            item { TomorrowCard(data.glance, data.severe, data.warnings, openWarnings) }
-            item { DayPartsCard(data.glance) }
             item { HourlyCard(data.glance) }
+            item { DayCard(data.glance, "tomorrow", data.severe, startExpanded = false) }
             item { TimingCard(data.glance) }
-            item { AgreementCard(data.glance) }
         } else {
             // The previous easy-read card stays as a fallback until the new forecast service responds.
             item { SectionHeading(if (forecastTomorrow) "Tomorrow's forecast" else "Today's forecast", "EASY-READ OUTLOOK", data.place.label) }
@@ -210,6 +209,7 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
         }
         item { SectionHeading("Next 7 days", "BOM + MODEL OUTLOOK", data.place.label) }
         item { OutlookCard(data.outlook, data.bom) }
+        if (useGlance) item { AgreementCard(data.glance) }
         item {
             WeatherCard(Modifier.fillMaxWidth().clickable { openRadar() }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -228,28 +228,6 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
             }
         }
         item { SevereSummaryCard(data, openSevere) }
-        item {
-            SectionHeading("Storm environment", "MODELS", (if (forecastTomorrow) "Tomorrow " else "") + "11 am – 8 pm AEST")
-        }
-        item {
-            WeatherCard {
-                if (models.isEmpty()) Notice("Model diagnostics unavailable. No storm risk can be inferred from missing data.", warning = true)
-                if (hasEnsembleFallback) Notice("DEGRADED MODEL FEED · Values marked ensemble median are fallbacks, not the original deterministic runs.", warning = true)
-                models.forEachIndexed { i, m ->
-                    if (i > 0) HorizontalDivider(color = Edge)
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(m.text("model_label", m.text("model")), fontWeight = FontWeight.SemiBold, color = TextMain, fontSize = 13.sp)
-                            Text("CAPE ${prettyNumber(m.number("max_cape_jkg"))} J/kg  ·  Rain ${prettyNumber(m.number("afternoon_precipitation_mm"), 1)} mm",
-                                fontSize = 11.sp, color = TextMuted)
-                        }
-                        Text("${prettyNumber(m.number("peak_environmental_gust_kmh"))} km/h", color = Amber, fontSize = 13.sp)
-                    }
-                }
-                FeedIndicator(data.forecast)
-                Text("Forecast grid values are not observed storm intensity. Forecast gusts do not represent downbursts.", fontSize = 11.sp, color = TextMuted)
-            }
-        }
         item {
             WeatherCard(Modifier.fillMaxWidth().clickable { openWarnings() }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

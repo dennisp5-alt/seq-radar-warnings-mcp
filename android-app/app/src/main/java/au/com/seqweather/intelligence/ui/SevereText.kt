@@ -79,7 +79,31 @@ object SevereText {
     fun ratio(value: Double?): String = if (value == null) "—" else String.format(java.util.Locale.US, "%.2f", value)
 
     data class WarningItem(val title: String, val summary: String, val regionalMatch: Boolean, val validity: String,
-                           val issuedUtc: String = "")
+                           val issuedUtc: String = "", val relevance: String? = null, val active: Boolean? = null)
+
+    enum class BannerKind { LOCAL, REGIONAL, FEED_DOWN }
+    data class Banner(val kind: BannerKind, val headline: String, val detail: String)
+
+    /**
+     * The Now-screen banner. LOCAL only when the place is inside an official polygon or named in the warning;
+     * keyword-only matches are a possible regional warning; a failed feed is said plainly. Null = nothing active.
+     */
+    fun banner(items: List<WarningItem>, feedOk: Boolean, place: String): Banner? {
+        if (!feedOk) return Banner(BannerKind.FEED_DOWN, "Warnings could not be checked", "Open BOM warnings directly. This is not an all-clear.")
+        val live = items.filter { (it.active ?: activeLocal(listOf(it)).isNotEmpty()) && it.relevance != null }
+        val local = live.filter { it.relevance == "inside_official_polygon" || it.relevance == "town_named" }.sortedByDescending { it.issuedUtc }
+        val regional = live.filter { it.relevance == "possible_regional" }.sortedByDescending { it.issuedUtc }
+        fun issued(w: WarningItem) = if (w.issuedUtc.isBlank() || w.issuedUtc == "null") "issue time not given" else "issued " + aestTime(w.issuedUtc)
+        return when {
+            local.isNotEmpty() -> Banner(BannerKind.LOCAL, "BOM warning includes $place: " + local[0].title +
+                if (local.size > 1) " (+${local.size - 1} more)" else "",
+                (if (local[0].relevance == "inside_official_polygon") "Inside the official warning area" else "$place named in the warning") + " · " + issued(local[0]))
+            regional.isNotEmpty() -> Banner(BannerKind.REGIONAL, "Possible regional warning: " + regional[0].title +
+                if (regional.size > 1) " (+${regional.size - 1} more)" else "",
+                "Exact area not verified for $place · " + issued(regional[0]))
+            else -> null
+        }
+    }
 
     /** Warnings that screen to the area and are not marked final, cancelled, test or past expiry. */
     fun activeLocal(items: List<WarningItem>): List<WarningItem> = items.filter { w ->

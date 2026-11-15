@@ -7,15 +7,19 @@ import java.time.ZonedDateTime
 // Plain rules about which forecast is safe to show, kept free of Android so they can be unit tested.
 object ForecastRules {
     val ZONE: ZoneId = ZoneId.of("Australia/Brisbane")
+
+    /** Brisbane clock used by the app; tests replace it to render a fixed moment. */
+    @Volatile var clock: () -> ZonedDateTime = { ZonedDateTime.now(ZONE) }
+    fun nowAest(): ZonedDateTime = clock()
     /** The easy-read forecast covers 11 am to 8 pm. From 8 pm it moves on to tomorrow. */
     const val LAST_HOUR = 20
     /** Reopening the app after this long fetches fresh data. */
     const val STALE_AFTER_MS = 10 * 60_000L
 
-    fun forecastDay(now: ZonedDateTime = ZonedDateTime.now(ZONE)): LocalDate =
+    fun forecastDay(now: ZonedDateTime = nowAest()): LocalDate =
         if (now.hour >= LAST_HOUR) now.toLocalDate().plusDays(1) else now.toLocalDate()
 
-    fun isTomorrow(day: LocalDate, now: ZonedDateTime = ZonedDateTime.now(ZONE)): Boolean =
+    fun isTomorrow(day: LocalDate, now: ZonedDateTime = nowAest()): Boolean =
         day.isAfter(now.toLocalDate())
 
     /** A forecast is only ever shown for the day it was made for. */
@@ -43,13 +47,12 @@ object ForecastRules {
     fun keepSavedSevere(liveStatus: String?, savedStatus: String?): Boolean =
         liveStatus in setOf("unavailable", "insufficient_environmental_data") && savedStatus in setOf("ok", "partial")
 
-    /** The glance's day ahead: still today's date before 6 am, tomorrow from 6 am. */
-    fun glanceFocusDay(now: ZonedDateTime = ZonedDateTime.now(ZONE)): LocalDate =
-        if (now.hour < 6) now.toLocalDate() else now.toLocalDate().plusDays(1)
+    /** Tomorrow on the Now screen is always the next calendar date in Brisbane. */
+    fun glanceFocusDay(now: ZonedDateTime = nowAest()): LocalDate = now.toLocalDate().plusDays(1)
 
-    /** A glance is shown only if it is about the expected day ahead and has model or BOM content. */
-    fun glanceUsable(status: String?, focusDay: String?, now: ZonedDateTime = ZonedDateTime.now(ZONE)): Boolean =
-        status in setOf("ok", "partial", "unavailable") && focusDay == glanceFocusDay(now).toString()
+    /** A glance is shown only if its "today" is today's Brisbane date. */
+    fun glanceUsable(status: String?, todayAest: String?, now: ZonedDateTime = nowAest()): Boolean =
+        status in setOf("ok", "partial", "unavailable") && todayAest == now.toLocalDate().toString()
 
     /** The glance describes the next few hours, so a saved copy lasts 2 hours. */
     const val GLANCE_SAVED_MAX_MS = 2 * 3_600_000L

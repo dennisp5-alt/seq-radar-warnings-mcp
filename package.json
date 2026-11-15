@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "check": "node --check index.js && node --check outlook.js && node --check bomforecast.js && node --check feeds.js && node --check map.js && node --check dashboard.js && node --check observations.js && node --check diagnostics.js && node --check verification.js && node --check verification-summary.js && node --check localwarnings.js && node --check resilience.js && node --check history.js && node --check severe-core.js && node --check severe.js && node --check severe-history.js",
+    "check": "node --check index.js && node --check outlook.js && node --check bomforecast.js && node --check feeds.js && node --check map.js && node --check dashboard.js && node --check observations.js && node --check diagnostics.js && node --check verification.js && node --check verification-summary.js && node --check localwarnings.js && node --check resilience.js && node --check history.js && node --check severe-core.js && node --check severe.js && node --check severe-history.js && node --check glance.js",
     "test": "node --test test/*.test.js"
   },
   "dependencies": {

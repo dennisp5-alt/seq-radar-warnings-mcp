@@ -19,6 +19,7 @@ import { bomForecast } from './bomforecast.js';
 import { severeAssessment,SAMPLING } from './severe.js';
 import { severeVerification,logWarnings,recordSevere,verifyOutcomes } from './severe-history.js';
 import { aestDate } from './severe-core.js';
+import { forecastGlance } from './glance.js';
 
 const VERSION='0.9.0';
 const MAP_BASE='https://seq-radar-warnings-mcp.dennisp5.workers.dev';
@@ -115,6 +116,10 @@ function createServer(){
   description:'Seven-day daily outlook from ECMWF, GFS and ICON side by side: max/min temperature, rain total and peak gust per model. Model guidance only, not an official forecast or a chance of rain.',
   inputSchema:{area:z.enum(FORECAST_AREAS).optional(),days:z.number().int().min(2).max(7).optional()}
  },async(args)=>asText(await dailyOutlook(args)));
+ mcp.registerTool('get_forecast_at_a_glance',{
+  description:'Plain-English forecast for the next few hours, tonight and tomorrow (morning, afternoon, evening, overnight) from ECMWF, GFS and ICON hourly values with the official BOM town forecast. Says where models agree or differ. Guidance, not an official forecast or a probability.',
+  inputSchema:{area:z.enum(FORECAST_AREAS).optional()}
+ },async({area})=>asText(await forecastGlance({area:area||'toowoomba'})));
  mcp.registerTool('get_severe_weather_assessment',{
   description:'EXPERIMENTAL severe-thunderstorm environment assessment for the next 48 h: development, organised severe, large hail, damaging wind and heavy rain classes (Limited evidence → Strongly supportive environment, or Insufficient information) from ECMWF/GFS/ICON at several sampled points around the area, with valid-time aligned evidence, value types, field coverage, model run times, BOM observations and BOM warnings. Not a probability or a warning; BOM warnings take precedence.',
   inputSchema:{area:z.enum(Object.keys(SAMPLING)).optional()}
@@ -136,7 +141,7 @@ export default {
   if(isGet(request)&&(path==='/'||path==='/health'))return json({
     service:'SEQ Radar and Warnings MCP',status:'online',version:VERSION,mcp_path:'/mcp',
     history_storage:env?.WEATHER_DB?'configured':'not_configured',
-    radar_map:'/map',dashboard:'/dashboard',data_endpoints:['/api/severe','/api/severe-verification','/api/bom-forecast','/api/outlook','/api/radar','/api/warnings','/api/observations','/api/storm','/api/verification-summary','/api/system-health','/api/skill-history','/api/reliability-history'],
+    radar_map:'/map',dashboard:'/dashboard',data_endpoints:['/api/glance','/api/severe','/api/severe-verification','/api/bom-forecast','/api/outlook','/api/radar','/api/warnings','/api/observations','/api/storm','/api/verification-summary','/api/system-health','/api/skill-history','/api/reliability-history'],
     disclaimer:'Online server health does not guarantee upstream weather feeds.'
   });
   if(isGet(request)&&path==='/dashboard')return new Response(dashboardHtml(),{
@@ -172,6 +177,8 @@ export default {
     const area=url.searchParams.get('area')||'toowoomba';
     return json(await stormDiagnostics({area,date:url.searchParams.get('date'),model:url.searchParams.get('model')||'all'}));
   }
+  if(isGet(request)&&path==='/api/glance')
+    return json(await forecastGlance({area:url.searchParams.get('area')||'toowoomba'}));
   if(isGet(request)&&path==='/api/severe')
     return json(await severeAssessment({area:url.searchParams.get('area')||'toowoomba'}));
   if(isGet(request)&&path==='/api/severe-verification')

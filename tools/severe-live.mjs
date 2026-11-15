@@ -1,5 +1,6 @@
 // Live smoke run against the real providers (used by CI; not part of the Worker).
 import { severeAssessment } from '../severe.js';
+import { forecastGlance } from '../glance.js';
 const area=process.argv[2]||'toowoomba';
 const t0=Date.now();
 const r=await severeAssessment({area,useCache:false});
@@ -24,3 +25,6 @@ for(const m of ['ecmwf_ifs025','ncep_gfs_seamless']){
  const wet=xs.filter((x,i)=>ys[i]>=1);
  console.log('##VV '+m+' n='+xs.length+' corr='+(cov/(sx*sy)).toFixed(2)+' mean_vv_when_rain>=1mm='+(wet.length?mean(wet).toFixed(3):'none')+' mean_vv_all='+mx.toFixed(3)+' cin_sample=');
 }
+
+const g=await forecastGlance({area,useCache:false});
+console.log('##GLANCE '+JSON.stringify(g));

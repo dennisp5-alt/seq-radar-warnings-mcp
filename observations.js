@@ -44,7 +44,7 @@ export async function stationObservations(key='toowoomba',maxHistory=12){
         if(!time_utc)return null;
         return {
           time_utc,
-          temperature_c:num(d.air_temp),dew_point_c:num(d.dewpt),
+          temperature_c:num(d.air_temp),apparent_temp_c:num(d.apparent_t),dew_point_c:num(d.dewpt),
           relative_humidity_percent:num(d.rel_hum),
           wind_direction:d.wind_dir||null,wind_kmh:num(d.wind_spd_kmh),
           gust_kmh:num(d.gust_kmh),rain_since_9am_mm:num(d.rain_trace),

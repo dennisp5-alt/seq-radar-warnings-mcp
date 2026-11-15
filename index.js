@@ -76,7 +76,7 @@ function createServer(){
   inputSchema:{area:z.enum(FORECAST_AREAS).optional(),date:z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),model:z.enum(['all',...MODELS]).optional()}
  },async(args)=>asText(await stormDiagnostics(args)));
  mcp.registerTool('verify_recent_model_run',{
-  description:'Use Open-Meteo archived Single Runs and BOM 72h station readings to score historical temperature and wind gust errors; rainfall verified only when the model's complete 9am-to-hour accumulation aligns with a BOM measurement; otherwise unavailable.',
+  description:'Use Open-Meteo archived Single Runs and BOM 72h station readings to score historical temperature and wind gust errors; rainfall verified only when the full model 9am-to-hour accumulation aligns with a BOM measurement; otherwise unavailable.',
   inputSchema:{station:z.enum(STATIONS).optional(),model:z.enum(MODELS).optional(),run_utc:z.string(),target_day_aest:z.string()}
  },async(args)=>asText(await verifyModelRun(args)));
  mcp.registerTool('get_weather_system_health',{

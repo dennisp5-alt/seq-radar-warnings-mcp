@@ -1,3 +1,4 @@
+import { resilientJson } from './resilience.js';
 // Extra storm ingredients from the free Open-Meteo non-commercial forecast API.
 // Values describe numerical environments; no calculated severe-weather warning or hail-size probability.
 export const REGIONS=Object.freeze({
@@ -63,11 +64,9 @@ async function openMeteoModel(place,model,targetDay){
  const params={latitude:String(place.latitude),longitude:String(place.longitude),
     timezone:'Australia/Brisbane',forecast_days:'3',models:model,hourly:FIELDS.join(','),wind_speed_unit:'kmh'};
  for(const [key,value] of Object.entries(params))url.searchParams.set(key,value);
- const response=await fetch(url.toString(),{
-   headers:{accept:'application/json'},signal:AbortSignal.timeout(12000),cf:{cacheEverything:true,cacheTtl:600}
+ const {data,attempts,latency_ms,fetched_utc}=await resilientJson(url.toString(),{
+   timeoutMs:9500,retries:1,cacheTtl:600,maxBytes:1750000
  });
- if(!response.ok)throw new Error('Open-Meteo HTTP '+response.status);
- const data=await response.json();
  if(data.error)throw new Error('Open-Meteo: '+String(data.reason||'API error').slice(0,120));
  const rows=decodeHourly(data,targetDay);
  const vals=(key)=>rows.map(r=>r[key]).filter(x=>x!==null);
@@ -84,7 +83,7 @@ async function openMeteoModel(place,model,targetDay){
    max_approx_10m_to_500hpa_shear_kmh:max('shear_10m_to_500hpa_kmh_approx'),
    peak_environmental_gust_kmh:max('environmental_gust_kmh'),
    afternoon_precipitation_mm:total,
-   missing_variables:missing,hourly:rows
+   missing_variables:missing,source_attempts:attempts,source_latency_ms:latency_ms,fetched_utc,hourly:rows
  };
 }
 export async function stormDiagnostics({area='toowoomba',date=null,model='all'}={}){
@@ -111,6 +110,8 @@ export async function stormDiagnostics({area='toowoomba',date=null,model='all'}=
     'The public API gives latest available forecast, but this endpoint does not report each model initialization time.',
     'Model hourly precipitation represents a grid cell and may miss intense local storm rainfall.'
   ],
+  fallback_official_forecast:'https://www.bom.gov.au/places/qld/toowoomba/forecast/',
+  source_status_note:results.every(x=>x.status==='ok')?'All requested model sources returned data':'Partial or unavailable upstream data. Do not treat missing models as agreement.',
   attribution:'Weather data © Open-Meteo.com, CC BY 4.0; inputs ECMWF/NOAA/DWD per model.'
  };
 }

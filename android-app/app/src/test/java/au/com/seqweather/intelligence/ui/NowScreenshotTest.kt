@@ -53,13 +53,15 @@ class NowScreenshotTest {
     @After fun resetClock() { ForecastRules.clock = { ZonedDateTime.now(ForecastRules.ZONE) } }
 
     private fun render(fontScale: Float = 1f, content: @Composable () -> Unit) {
+        // The status pills pulse forever; a manual clock lets the screen settle for capture.
+        compose.mainClock.autoAdvance = false
         compose.setContent {
             val d = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(d.density, fontScale)) {
                 WeatherTheme { Box(Modifier.fillMaxSize().background(Ink)) { content() } }
             }
         }
-        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(1500)
     }
     private fun save(name: String) {
         val bmp = compose.onRoot().captureToImage().asAndroidBitmap()

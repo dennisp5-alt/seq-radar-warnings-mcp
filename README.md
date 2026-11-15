@@ -177,3 +177,4 @@ An **optional later upgrade**, if you want permanent, multi-device, continuously
 - `/api/severe-verification?area=toowoomba` and MCP tool `get_severe_weather_verification`: pre-event records checked against BOM warnings and station gusts and rain, compared with the existing app rule and the BOM forecast on the same days.
 - The schedule is now one half-hourly trigger (`*/30 * * * *`). Every run logs warnings. The daily archive runs at 10:30 AEST, and severe records are written at 05:30 and 11:00 AEST.
 - Method, field availability, limitations and review items: [SEVERE_METHOD.md](SEVERE_METHOD.md). Tests: `npm test`.
+- `/api/glance?area=` and MCP tool `get_forecast_at_a_glance`: next few hours, rest of today and tonight, and the day ahead by morning, afternoon, evening and overnight. Built from one combined ECMWF/GFS/ICON request plus the BOM town forecast. The day ahead switches at 6 am, not 8 pm, so evening and overnight are always covered.

@@ -105,10 +105,11 @@ test('BOM available, models unavailable: BOM still leads, no invented model text
  assert.equal(g.tomorrow.temperature.bom_max,27);
 });
 test('headline explanation separates dry and wet parts and keeps storm uncertainty',()=>{
+ assert.match(headlineExplanation(null,[{label:'Morning',resolved:true,rain:'x'},{label:'Afternoon',resolved:true,rain:'x'},{label:'Evening',resolved:true,rain:'x'},{label:'Overnight',resolved:true,rain:'Mostly dry in the models.'}]),/morning, afternoon and evening, with the overnight mostly dry/);
  const parts=[{label:'Morning',resolved:true,rain:'Mostly dry in the models.'},{label:'Afternoon',resolved:true,rain:'All three models show showers or rain.',storm_models:2,storm_ingredients_aest:'2026-11-16T15:00'},
   {label:'Evening',resolved:true,rain:'2 of 3 models show showers.'},{label:'Overnight',resolved:false}];
  const t=headlineExplanation({storm_mentioned:true},parts);
- assert.match(t,/morning mostly dry, with showers more likely in the afternoon and evening/);
+ assert.match(t,/showers in the afternoon and evening, with the morning mostly dry/);
  assert.match(t,/exact timing and location remain uncertain/);
  assert.match(t,/does not cover the overnight/);
 });

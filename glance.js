@@ -20,6 +20,7 @@ export const RULES=Object.freeze({
  wind_stronger_kmh:15,  // gusts rising by this much over the next hours → "winds strengthening"
  temp_change_c:3
 });
+const joinList=a=>a.length<=1?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 const num=x=>x!==null&&x!==undefined&&Number.isFinite(Number(x))?Number(x):null;
 const round=(x,n=0)=>x===null?null:Number(x.toFixed(n));
 const median=a=>{const s=a.filter(x=>x!==null).sort((x,y)=>x-y);if(!s.length)return null;const m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;};
@@ -101,7 +102,7 @@ export function describePart(part,models){
  else{
   const amounts=wet.map(x=>x.s.rain_mm);
   const differ=Math.max(...amounts)>=RULES.amounts_differ_ratio*Math.min(...amounts)&&Math.max(...amounts)>=2;
-  const when=peakT?(spreadH<=3?', most likely '+timeWord(peakT):', though the models differ on timing'):'';
+  const when=peakT?(spreadH<=3?', most likely '+timeWord(peakT):', though they differ on timing'):'';
   if(wet.length===n)rain=(n===1?'The available model shows':n===2?'Both available models show':'All three models show')+' showers or rain'+when+'.'+(differ?' They differ on how much will fall.':'');
   else rain=wet.length+' of '+n+' models show showers'+when+'; the others are mostly dry.';
  }
@@ -191,13 +192,14 @@ export function headlineExplanation(bom,parts){
  const dryParts=parts.filter(p=>p.resolved&&/Mostly dry/.test(p.rain||''));
  const unresolved=parts.filter(p=>!p.resolved);
  const s=[];
- if(wetParts.length&&dryParts.length)s.push('The models keep the '+dryParts.map(p=>p.label.toLowerCase()).join(' and ')+' mostly dry, with showers more likely in the '+wetParts.map(p=>p.label.toLowerCase()).join(' and ')+'.');
+ const names=ps=>joinList(ps.map(p=>p.label.toLowerCase()));
+ if(wetParts.length&&dryParts.length)s.push('The models show showers in the '+names(wetParts)+', with the '+names(dryParts)+' mostly dry.');
  else if(wetParts.length)s.push('The models show showers at times through the day.');
  else if(dryParts.length)s.push('The models keep the day mostly dry.');
  const stormParts=parts.filter(p=>p.storm_models>=2&&p.storm_ingredients_aest);
- if(stormParts.length)s.push((bom?.storm_mentioned?'Atmospheric conditions in the models support storms, ':'Although BOM does not mention storms, the models show storm ingredients, ')+'mainly in the '+stormParts.map(p=>p.label.toLowerCase()).join(' and ')+'; exact timing and location remain uncertain.');
+ if(stormParts.length)s.push((bom?.storm_mentioned?'Atmospheric conditions in the models support storms, ':'Although BOM does not mention storms, the models show storm ingredients, ')+'mainly in the '+names(stormParts)+'; exact timing and location remain uncertain.');
  else if(bom?.storm_mentioned)s.push('BOM forecasts thunderstorms; the models do not agree on a clear period for them.');
- if(unresolved.length)s.push('Model guidance does not cover the '+unresolved.map(p=>p.label.toLowerCase()).join(' and ')+'.');
+ if(unresolved.length)s.push('Model guidance does not cover the '+names(unresolved)+'.');
  return s.join(' ')||null;
 }
 

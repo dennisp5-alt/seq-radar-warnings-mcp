@@ -39,6 +39,7 @@ data class WeatherUiState(
     val skill: FeedData = FeedData(),
     val health: FeedData = FeedData(),
     val severe: FeedData = FeedData(),
+    val glance: FeedData = FeedData(),
     val severeVerification: FeedData = FeedData(),
     val refreshing: Boolean = false,
     val lastRefreshMs: Long = 0L,
@@ -90,6 +91,7 @@ class WeatherRepository(private val context: Context) {
     suspend fun radar() = load("radar_global", "/api/radar")
     suspend fun skill(place: WeatherPlace) = load("skill_${place.id}", "/api/skill-history?station=${place.skillStation}&days=60")
     suspend fun health() = load("health_global", "/api/system-health")
+    suspend fun glance(place: WeatherPlace) = load("glance_${place.id}", "/api/glance?area=${place.id}")
     suspend fun severe(place: WeatherPlace) = load("severe_${place.id}", "/api/severe?area=${place.id}")
     suspend fun severeVerification(place: WeatherPlace) = load("severeverify_${place.id}", "/api/severe-verification?area=${place.id}&days=90")
 
@@ -136,6 +138,11 @@ class WeatherRepository(private val context: Context) {
                             error = "Live model feeds unavailable; showing saved forecast for the same day"
                         )
                     }
+                }
+                if (cacheKey.startsWith("glance_") &&
+                    ForecastRules.keepSavedFeed(parsed.optString("status"), previous.payload?.optString("status")) &&
+                    previous.payload?.optString("tomorrow_aest") == parsed.optString("tomorrow_aest")) {
+                    return@withContext previous.copy(isCached = true, error = "Live models unavailable; showing the last good forecast")
                 }
                 if (cacheKey.startsWith("severe_") &&
                     ForecastRules.keepSavedSevere(parsed.optString("status"), previous.payload?.optString("status"))) {
@@ -192,6 +199,7 @@ class WeatherRepository(private val context: Context) {
         skill = readCache("skill_${place.id}"),
         health = readCache("health_global"),
         severe = readCache("severe_${place.id}"),
+        glance = readCache("glance_${place.id}"),
         severeVerification = readCache("severeverify_${place.id}"),
         networkAvailable = connected(),
         place = place

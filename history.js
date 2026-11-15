@@ -3,6 +3,7 @@
 import { verificationSummary } from './verification-summary.js';
 import { radarFrames,queenslandWarnings } from './feeds.js';
 import { stationObservations } from './observations.js';
+import { modelApiHealth } from './resilience.js';
 
 const schema=[
   'CREATE TABLE IF NOT EXISTS verified_daily (station TEXT NOT NULL, day_aest TEXT NOT NULL, model TEXT NOT NULL, run_utc TEXT NOT NULL, temp_common_hours INTEGER NOT NULL DEFAULT 0, temp_mae_common_c REAL, gust_common_hours INTEGER NOT NULL DEFAULT 0, gust_mae_common_kmh REAL, rain_error_mm REAL, rain_status TEXT NOT NULL, matched_hours INTEGER NOT NULL, recorded_at TEXT NOT NULL, PRIMARY KEY (station,day_aest,model,run_utc))',
@@ -49,7 +50,8 @@ async function recordHealth(db){
  const tests=[
   ['rainviewer',()=>radarFrames()],
   ['warnings',()=>queenslandWarnings()],
-  ['bom_toowoomba',()=>stationObservations('toowoomba',0)]
+  ['bom_toowoomba',()=>stationObservations('toowoomba',0)],
+  ['open_meteo_api',()=>modelApiHealth()]
  ];
  const results=await Promise.all(tests.map(async([name,fn])=>{
   try{const v=await fn();return {source:name,status:v.status,age:v.newest_frame_age_minutes??v.observation_age_minutes??null};}
@@ -133,7 +135,7 @@ export async function persistentReliabilityHistory(env,{days=30}={}){
   const types=[...new Set(data.map(x=>x.source))];
   const metrics=types.map(source=>{
    const checks=data.filter(x=>x.source===source);
-   const ok=checks.filter(r=>source==='rainviewer'?r.result==='ok':source==='warnings'?r.result==='feed_retrieved':r.result==='ok');
+   const ok=checks.filter(r=>source==='rainviewer'?r.result==='ok':source==='warnings'?r.result==='feed_retrieved':source==='open_meteo_api'?r.result==='api_reachable':r.result==='ok');
    return {source,checks:checks.length,successful_checks:ok.length,sampled_success_rate_percent:checks.length?Number((100*ok.length/checks.length).toFixed(1)):null};
   });
   return {status:data.length?'ok':'no_records_yet',checked_utc:iso(),window_days:window,source_metrics:metrics,

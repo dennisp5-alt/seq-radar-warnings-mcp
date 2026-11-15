@@ -39,3 +39,16 @@ export async function resilientJson(url,{timeoutMs=9500,retries=1,cacheTtl=180,m
  err.source_url=new URL(url).origin;
  throw err;
 }
+
+export async function modelApiHealth(){
+ const checked_utc=new Date().toISOString();
+ const url='https://api.open-meteo.com/v1/forecast?latitude=-27.56&longitude=151.95&current=temperature_2m&timezone=Australia%2FBrisbane';
+ try{
+  const response=await resilientJson(url,{timeoutMs:5000,retries:1,cacheTtl:300,maxBytes:100000});
+  const temp=response.data?.current?.temperature_2m;
+  if(temp===undefined||temp===null||!Number.isFinite(Number(temp)))throw new Error('Missing modelled current temperature');
+  return {status:'api_reachable',checked_utc,source_attempts:response.attempts,source_latency_ms:response.latency_ms,
+   sample_time:response.data?.current?.time||null,
+   note:'Checks Open-Meteo API reachability only; not individual ECMWF, GFS or ICON run completeness.'};
+ }catch(e){return {status:'unavailable',checked_utc,error:String(e.message||e).slice(0,180)};}
+}

@@ -51,3 +51,50 @@ Cloudflare-native read-only prototype. **The GitHub repository is source code: i
 - [BOM warnings](https://www.bom.gov.au/weather-and-climate/warnings-and-alerts)
 - [Cloudflare MCP handler documentation](https://developers.cloudflare.com/agents/model-context-protocol/apis/handler-api/)
 - [Cloudflare Workers Git integration](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/)
+
+
+## v0.4 — free data and verification upgrade
+
+We retain the existing `/mcp`, RainViewer radar, Queensland CAP-AU/BOM warning feeds, and interactive `/map`. New tools and routes:
+
+| MCP tool | Free capability | Notes |
+|---|---|---|
+| `get_bom_station_observations` | Latest station measurements | Toowoomba, Wellcamp, Oakey, Warwick and Brisbane Airport; station may be unavailable or stale |
+| `get_regional_bom_observations` | Compare station observations | Uses actual BOM readings, not model estimates |
+| `get_storm_diagnostics` | ECMWF/GFS/ICON CAPE, CIN, lifted index, freezing level, gusts, model rain, 850–500 hPa shear | Reports unsupported model variables as null; cannot alone predict severe storms |
+| `verify_recent_model_run` | Retrieve archived individual model initializations and compare temperature/gusts against BOM station measurements | Only recent available 72-hour observations, no misleading hourly rainfall verification |
+| `get_area_warning_screen` | Highlight region keywords in official warning-feed entries | Preserves unmatched warnings and does not claim official geographic overlap |
+| `get_weather_system_health` | Test radar, warnings and Toowoomba observations separately | A healthy Worker is not an all-clear |
+
+**Browser links**
+
+- [Radar + measured observations](https://seq-radar-warnings-mcp.dennisp5.workers.dev/map) — mobile-friendly map and BOM latest readings.
+- [Toowoomba observations API](https://seq-radar-warnings-mcp.dennisp5.workers.dev/api/observations?station=toowoomba).
+- [All five station statuses](https://seq-radar-warnings-mcp.dennisp5.workers.dev/api/observations?station=all).
+- [Storm diagnostics: Toowoomba](https://seq-radar-warnings-mcp.dennisp5.workers.dev/api/storm?area=toowoomba).
+- [Warning relevance: Toowoomba](https://seq-radar-warnings-mcp.dennisp5.workers.dev/api/warnings?area=toowoomba).
+- [Source-health check](https://seq-radar-warnings-mcp.dennisp5.workers.dev/api/system-health).
+
+### Example ChatGPT questions after refreshing this custom MCP's tools
+
+- "Use SEQ Radar & Warnings to get real Toowoomba, Wellcamp and Oakey observations. Show their timestamps, rainfall since 9am and wind gusts."
+- "Compare ECMWF, GFS and ICON storm diagnostics for Toowoomba tomorrow afternoon, with CAPE, available CIN and 850–500 hPa shear. Do not invent missing values."
+- "Check all Queensland warning entries potentially relevant to Toowoomba, including cancelled, final and unknown-area entries."
+- "Verify the ECMWF 2026-11-14T00:00 UTC model run against Toowoomba station observations for 2026-11-14. Report actual temperature and gust errors, not assumed rainfall totals."
+
+### Free tier and operational limitations
+
+1. **Open-Meteo public API is free for non-commercial use** (subject to its usage limits). It is a fallback/extra diagnostics source alongside our separate SEQ Weather Models MCP. Attribute Open-Meteo and the underlying meteorological centres. Do not use the free public API commercially without appropriate licensing.
+2. **BOM stations are not a substitute for suburb-specific gauges**. Rain accumulation is measured since 9 am and resets at 9 am, not hourly. Automatic observations can contain errors; the endpoint clearly marks stale data, missing measurements and source failures.
+3. **Storm shear calculations:** 850–500 hPa pressure-level vector difference and approximate 10-m-to-500-hPa vector difference are **not** true measured 0–6 km bulk shear. CAPE, CIN, freezing level and lifted index may be missing for some model/location/time combinations; missing values are never assumed to be zero.
+4. **Archived run verification** uses [Open-Meteo Single Runs](https://open-meteo.com/en/docs/single-runs-api) and recent BOM observations. It computes signed and absolute errors in temperature/gusts at matching hours. It does *not* verify local storm paths, hail or hourly rainfall. Old runs may be unavailable; a run's nominal UTC initialization is not its public availability time. There is no persistent accuracy database yet.
+5. **Warnings:** Keyword screening can miss affected places or include irrelevant headlines. A feed entry may be expired, superseded or a final notice. Always cross-check official [BOM](https://www.bom.gov.au/weather-and-climate/warnings-and-alerts) and [Queensland warnings](https://www.disaster.qld.gov.au/current-warnings).
+6. **Security:** These routes are currently publicly readable and unauthenticated, with only read-only upstream calls. Private GitHub source does not secure a public Worker. Consider Cloudflare WAF rate limiting and proper MCP authentication before broad distribution. Automatic alerts, paid live lightning, registered high-resolution ACCESS-C, Cloudflare storage bindings and sensitive data are **not enabled**.
+7. **Testing:** Cloudflare build success verifies bundling, not live upstream data. New MCP tool discovery may require refreshing the connection in ChatGPT settings. Test each source's status and timestamp before a public forecast.
+
+### Provider links
+
+- [BOM latest observations product](https://www.bom.gov.au/products/IDQ60901/IDQ60901.95551.shtml)
+- [BOM observational data feeds](https://www.bom.gov.au/catalogue/data-feeds.shtml)
+- [Open-Meteo API](https://open-meteo.com/en/docs)
+- [Open-Meteo Single Runs API](https://open-meteo.com/en/docs/single-runs-api)

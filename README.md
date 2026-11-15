@@ -100,3 +100,34 @@ We retain the existing `/mcp`, RainViewer radar, Queensland CAP-AU/BOM warning f
 - [Open-Meteo Single Runs API](https://open-meteo.com/en/docs/single-runs-api)
 
 **Build note:** Cloudflare's free tier permits one concurrent build. When several GitHub commits arrive close together, an intermediate or final build can fail or be superseded. Check the latest commit's Cloudflare check before assuming changes are live. Upstream APIs are rate-limited; refresh only as needed.
+
+## v0.5 — free accuracy, reliability and dashboard upgrade
+
+**Main dashboard:** [SEQ Weather Intelligence](https://seq-radar-warnings-mcp.dennisp5.workers.dev/dashboard) — mobile-friendly, no paid third-party frontend packages.
+
+- **Model charts:** ECMWF, NOAA GFS and DWD ICON are compared hourly for CAPE, rainfall, pressure-layer vector wind difference and environmental gust estimates. Missing models and missing forecast fields remain visibly unavailable; no zero substitution.
+- **Live observations:** select any of nine BOM weather stations, display measurement age and direct station source.
+- **Official warnings:** Queensland/BOM warning-feed entries shown with regional screening, explicit expiry/final-notice caution, and links back to official sources.
+- **Model verification:** `/api/verification-summary?station=toowoomba&day=YYYY-MM-DD` compares individually archived model runs with actual recent BOM readings. It includes sample size, average absolute error, matched-hour coverage and optional matching-period 9 am rainfall comparisons. The comparison only declares the lowest sample MAE if **at least eight exact common observation hours** exist.
+- **Local history and CSV:** the dashboard saves up to 60 manually requested comparison summaries to **this browser only** (localStorage). Export a CSV directly from the dashboard. It does not silently collect forecasts, run background tasks or create any Cloudflare database.
+- **Reliability:** source requests have bounded timeouts, at most one retry, exponential-style short backoff and recorded attempts/latency, with explicit partial/unavailable states instead of fabricated data.
+- **Source health:** `/api/system-health` checks radar, Queensland warning feeds and Toowoomba station readings independently.
+
+New MCP tools (refresh the existing plugin's tool discovery after deploying):
+- `compare_recent_model_accuracy` — recent fair same-hour comparison, observation-backed and conservative.
+- `open_weather_dashboard` — returns the dashboard URL.
+
+### Costs and future expansion
+
+No API key, payment, third-party subscription or database binding is added for v0.5. Open-Meteo public access is subject to non-commercial use and usage limits. The Worker remains a personal/hobby project. Avoid polling aggressively: forecast provider requests are cached in their respective source fetches and user-facing dashboard refresh is manual.
+
+An **optional later upgrade**, if you want permanent, multi-device, continuously accumulated forecast accuracy, is one Cloudflare D1 database on the [Workers Free tier](https://developers.cloudflare.com/d1/platform/limits/) plus an intentionally low-frequency Cron Trigger. Neither is created or enabled by v0.5, and it requires one-time Cloudflare configuration before use. D1 Free imposes daily query and storage limits. No accuracy data is yet stored server-side.
+
+### Release test checklist
+
+1. Open `/health` and confirm v0.5.0 is deployed.
+2. Open `/dashboard` in Chrome; check CAPE chart, model table, observation timestamps and warning source links.
+3. Switch to Forecast accuracy & health, choose yesterday, and select Run verification. Compare the individual model statuses; archived model runs or BOM observations may be temporarily unavailable.
+4. On the same tab, select Check source health. Confirm actual source status and timestamps, not just the Worker health page.
+5. Refresh ChatGPT's custom **SEQ Radar & Warnings** MCP tool list and confirm the two new tools are available.
+6. If any upstream request fails, do not treat the missing weather as no storm risk. Continue relying on BOM forecasts, radar and warnings.

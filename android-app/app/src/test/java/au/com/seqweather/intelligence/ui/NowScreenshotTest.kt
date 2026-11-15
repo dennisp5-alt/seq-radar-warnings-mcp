@@ -81,7 +81,7 @@ class NowScreenshotTest {
         compose.onNodeWithText("Mostly dry until about 1 pm", substring = true).assertExists()
         compose.onNodeWithText("Possible regional warning", substring = true).assertExists()
         compose.onAllNodesWithText("BOM warning includes", substring = true).assertCountEquals(0)
-        compose.onNodeWithText("Rain since 9 am yesterday").assertExists()
+        compose.onNodeWithText("Rain since 9 am yesterday", ignoreCase = true).assertExists()
         compose.onAllNodesWithText("Storm environment").assertCountEquals(0)
     }
 

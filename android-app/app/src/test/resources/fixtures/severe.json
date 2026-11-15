@@ -14,7 +14,7 @@
  "official_warnings": {
   "status": "unavailable_not_all_clear",
   "feed_ok": false,
-  "checked_utc": "2026-11-15T22:47:10.646Z",
+  "checked_utc": "2026-11-15T22:51:41.588Z",
   "local_warnings": [],
   "possible_regional_warnings": [],
   "possible_local_thunderstorm_warnings": [],
@@ -1097,8 +1097,8 @@
     "available_utc": "2026-11-15T18:58:00.000Z",
     "run_source": "ecmwf_ifs025"
    },
-   "fetched_utc": "2026-11-15T22:47:10.650Z",
-   "latency_ms": 58,
+   "fetched_utc": "2026-11-15T22:51:41.591Z",
+   "latency_ms": 63,
    "points": 6,
    "shear_basis": [
     "0-6km"
@@ -1155,8 +1155,8 @@
     "available_utc": "2026-11-15T18:58:00.000Z",
     "run_source": "ncep_gfs025 (GFS 0.25° run time; the seamless blend may include other GFS grids)"
    },
-   "fetched_utc": "2026-11-15T22:47:10.651Z",
-   "latency_ms": 19,
+   "fetched_utc": "2026-11-15T22:51:41.591Z",
+   "latency_ms": 16,
    "points": 6,
    "shear_basis": [
     "0-6km"
@@ -1213,8 +1213,8 @@
     "available_utc": "2026-11-15T18:58:00.000Z",
     "run_source": "dwd_icon"
    },
-   "fetched_utc": "2026-11-15T22:47:10.651Z",
-   "latency_ms": 11,
+   "fetched_utc": "2026-11-15T22:51:41.592Z",
+   "latency_ms": 10,
    "points": 6,
    "shear_basis": [
     "0-6km"

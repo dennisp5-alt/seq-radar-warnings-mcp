@@ -129,7 +129,7 @@ export function describePart(part,models){
  const peakMid=peakTimes.length?median(peakTimes.map(t=>Date.parse(t+':00Z'))):null;
  const peakT=peakMid===null?null:iso(new Date(Math.round(peakMid/3600000)*3600000));
  let rain;
- if(!wet.length)rain='Mostly dry in the models.';
+ if(!wet.length)rain='Mostly dry in the main model runs.';
  else{
   const amounts=wet.map(x=>x.s.rain_mm);
   const differ=Math.max(...amounts)>=RULES.amounts_differ_ratio*Math.min(...amounts)&&Math.max(...amounts)>=2;
@@ -195,7 +195,7 @@ export function describePart(part,models){
  const wetAmounts=wet.map(x=>x.s.rain_mm);
  out.rain_amounts=wet.length?(Math.min(...wetAmounts)===Math.max(...wetAmounts)?wetAmounts[0]+' mm':Math.min(...wetAmounts)+'–'+Math.max(...wetAmounts)+' mm')+' in the wetter models':null;
  const rainFull=rain+(wet.length&&out.rain_amounts?' Amounts '+out.rain_amounts.replace(' in the wetter models','')+'.':'')+
-  (out.pop_max!==null?' Chance of rain up to '+out.pop_max+'%.':'');
+  (out.pop_max===null?'':!wet.length&&out.pop_max>=30?' Their ensembles still give up to a '+out.pop_max+'% chance of a shower in some hours.':' Chance of rain up to '+out.pop_max+'%.');
  out.rain_detail=rainFull;
  // Wind change across the part.
  const ds=avail.map(x=>x.s.dir_start).filter(Boolean),de=avail.map(x=>x.s.dir_end).filter(Boolean);

@@ -187,3 +187,11 @@ test('day parts describe sky, temperature trend, humidity and rain separately fr
  assert.equal(aft.storms,'No storm ingredients in the models for this period.');
  assert.ok(!/storm/i.test(aft.rain_detail),'rain text carries no storm classification');
 });
+
+test('a dry part with a high ensemble chance says so instead of contradicting itself',()=>{
+ const ms=['A','B','C'].map(n=>model(n,()=>({precipitation:0,precipitation_probability:51})));
+ const p=describePart({id:'morning',label:'Morning',from:'2026-11-16T06:00',to:'2026-11-16T12:00'},ms);
+ assert.match(p.summary,/Mostly dry in the main model runs\. Their ensembles still give up to a 51% chance of a shower in some hours\./);
+ const low=describePart({id:'morning',label:'Morning',from:'2026-11-16T06:00',to:'2026-11-16T12:00'},['A'].map(n=>model(n,()=>({precipitation_probability:10}))));
+ assert.match(low.summary,/Mostly dry in the main model runs\. Chance of rain up to 10%\./);
+});

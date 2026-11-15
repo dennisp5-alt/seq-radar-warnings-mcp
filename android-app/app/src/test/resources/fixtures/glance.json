@@ -1476,7 +1476,7 @@
      }
     ],
     "resolved": true,
-    "rain": "Mostly dry in the models.",
+    "rain": "Mostly dry in the main model runs.",
     "rain_peak_aest": null,
     "rain_model_range_mm": null,
     "temp_max": 25,
@@ -1499,9 +1499,9 @@
     "rh_pct": 70,
     "pop_max": 20,
     "rain_amounts": null,
-    "rain_detail": "Mostly dry in the models. Chance of rain up to 20%.",
+    "rain_detail": "Mostly dry in the main model runs. Chance of rain up to 20%.",
     "wind_change": null,
-    "summary": "Mostly cloudy, warming to around 25°. Mostly dry in the models. Chance of rain up to 20%."
+    "summary": "Mostly cloudy, warming to around 25°. Mostly dry in the main model runs. Chance of rain up to 20%."
    },
    {
     "id": "afternoon",
@@ -1684,7 +1684,7 @@
      }
     ],
     "resolved": true,
-    "rain": "Mostly dry in the models.",
+    "rain": "Mostly dry in the main model runs.",
     "rain_peak_aest": null,
     "rain_model_range_mm": null,
     "temp_max": 14,
@@ -1707,9 +1707,9 @@
     "rh_pct": 45,
     "pop_max": 8,
     "rain_amounts": null,
-    "rain_detail": "Mostly dry in the models. Chance of rain up to 8%.",
+    "rain_detail": "Mostly dry in the main model runs. Chance of rain up to 8%.",
     "wind_change": null,
-    "summary": "Partly cloudy, around 14°. Mostly dry in the models. Chance of rain up to 8%."
+    "summary": "Partly cloudy, around 14°. Mostly dry in the main model runs. Chance of rain up to 8%."
    }
   ],
   "agreement": {
@@ -1751,8 +1751,8 @@
   "conditions": "Partly cloudy",
   "rain": {
    "bom": "BOM: 10% chance of rain.",
-   "models": "Mostly dry in the models.",
-   "detail": "Mostly dry in the models. Chance of rain up to 8%.",
+   "models": "Mostly dry in the main model runs.",
+   "detail": "Mostly dry in the main model runs. Chance of rain up to 8%.",
    "peak_aest": null,
    "pop_max": 8
   },
@@ -1812,7 +1812,7 @@
      }
     ],
     "resolved": true,
-    "rain": "Mostly dry in the models.",
+    "rain": "Mostly dry in the main model runs.",
     "rain_peak_aest": null,
     "rain_model_range_mm": null,
     "temp_max": 20,
@@ -1835,9 +1835,9 @@
     "rh_pct": 45,
     "pop_max": 8,
     "rain_amounts": null,
-    "rain_detail": "Mostly dry in the models. Chance of rain up to 8%.",
+    "rain_detail": "Mostly dry in the main model runs. Chance of rain up to 8%.",
     "wind_change": null,
-    "summary": "Partly cloudy, warming to around 20°. Mostly dry in the models. Chance of rain up to 8%."
+    "summary": "Partly cloudy, warming to around 20°. Mostly dry in the main model runs. Chance of rain up to 8%."
    },
    {
     "id": "afternoon",
@@ -1879,7 +1879,7 @@
      }
     ],
     "resolved": true,
-    "rain": "Mostly dry in the models.",
+    "rain": "Mostly dry in the main model runs.",
     "rain_peak_aest": null,
     "rain_model_range_mm": null,
     "temp_max": 24,
@@ -1902,9 +1902,9 @@
     "rh_pct": 45,
     "pop_max": 8,
     "rain_amounts": null,
-    "rain_detail": "Mostly dry in the models. Chance of rain up to 8%.",
+    "rain_detail": "Mostly dry in the main model runs. Chance of rain up to 8%.",
     "wind_change": null,
-    "summary": "Partly cloudy, warming to around 24°. Mostly dry in the models. Chance of rain up to 8%."
+    "summary": "Partly cloudy, warming to around 24°. Mostly dry in the main model runs. Chance of rain up to 8%."
    },
    {
     "id": "evening",
@@ -1946,7 +1946,7 @@
      }
     ],
     "resolved": true,
-    "rain": "Mostly dry in the models.",
+    "rain": "Mostly dry in the main model runs.",
     "rain_peak_aest": null,
     "rain_model_range_mm": null,
     "temp_max": 24,
@@ -1969,9 +1969,9 @@
     "rh_pct": 45,
     "pop_max": 8,
     "rain_amounts": null,
-    "rain_detail": "Mostly dry in the models. Chance of rain up to 8%.",
+    "rain_detail": "Mostly dry in the main model runs. Chance of rain up to 8%.",
     "wind_change": null,
-    "summary": "Partly cloudy, around 24°. Mostly dry in the models. Chance of rain up to 8%."
+    "summary": "Partly cloudy, around 24°. Mostly dry in the main model runs. Chance of rain up to 8%."
    },
    {
     "id": "overnight",
@@ -2013,7 +2013,7 @@
      }
     ],
     "resolved": true,
-    "rain": "Mostly dry in the models.",
+    "rain": "Mostly dry in the main model runs.",
     "rain_peak_aest": null,
     "rain_model_range_mm": null,
     "temp_max": 17,
@@ -2036,15 +2036,15 @@
     "rh_pct": 70,
     "pop_max": 20,
     "rain_amounts": null,
-    "rain_detail": "Mostly dry in the models. Chance of rain up to 20%.",
+    "rain_detail": "Mostly dry in the main model runs. Chance of rain up to 20%.",
     "wind_change": null,
-    "summary": "Mostly cloudy, around 17°. Mostly dry in the models. Chance of rain up to 20%."
+    "summary": "Mostly cloudy, around 17°. Mostly dry in the main model runs. Chance of rain up to 20%."
    }
   ],
   "agreement": {
    "lines": [
     "Temperatures: the models agree on the maximum within 0°.",
-    "Rain: mostly dry in the models.",
+    "Rain: mostly dry in the main model runs.",
     "Storm ingredients: no storm ingredients in the models for this period."
    ],
    "missing": [],

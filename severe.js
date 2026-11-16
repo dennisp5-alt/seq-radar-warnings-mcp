@@ -108,7 +108,7 @@ async function fetchFallback(model,point){
 }
 const ENSEMBLE_META={ecmwf_ifs025_ensemble:'ecmwf_ifs025_ensemble',ncep_gefs_seamless:'ncep_gefs025'};
 // Model run time from Open-Meteo's published metadata; the S3 mirror is used when the API host fails.
-async function runInfo(model,nowMs,ensembleModel=null){
+export async function runInfo(model,nowMs,ensembleModel=null){
  const name=ensembleModel?ENSEMBLE_META[ensembleModel]:MODELS[model].meta;
  const errors=[];
  for(const host of ['https://api.open-meteo.com','https://openmeteo.s3.amazonaws.com']){

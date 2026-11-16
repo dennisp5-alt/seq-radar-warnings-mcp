@@ -1,0 +1,2731 @@
+{
+ "status": "ok",
+ "area_name": "Toowoomba / Darling Downs",
+ "latitude": -27.56056,
+ "longitude": 151.95386,
+ "generated_utc": "2026-11-16T03:00:00.000Z",
+ "now_aest": "2026-11-16T13:00",
+ "today": {
+  "title": "Today",
+  "date_aest": "2026-11-16",
+  "valid_from_utc": "2026-11-16T03:00Z",
+  "valid_to_utc": "2026-11-16T14:00Z",
+  "valid_from_aest": "2026-11-16T13:00",
+  "valid_to_aest": "2026-11-17T00:00",
+  "models": [
+   {
+    "model": "ecmwf_ifs025",
+    "label": "ECMWF",
+    "summary": {
+     "hours": 11,
+     "wet_bulb_max": {
+      "value": 19.4,
+      "at_aest": "2026-11-16T14:00",
+      "at_utc": "2026-11-16T04:00Z"
+     },
+     "tcwv_max": {
+      "value": 35.2,
+      "at_aest": "2026-11-16T16:00",
+      "at_utc": "2026-11-16T06:00Z"
+     },
+     "tcwv_min": {
+      "value": 24.3,
+      "at_aest": "2026-11-16T23:00",
+      "at_utc": "2026-11-16T13:00Z"
+     },
+     "convective_cloud_hours": null,
+     "conv_top_max": null,
+     "conv_base_at_top_max": null,
+     "conv_depth_max": null,
+     "freezing_level_min": null,
+     "ptype_hours": {
+      "rain": 7
+     },
+     "showers_share": null,
+     "precip_total_mm": 5.6
+    }
+   },
+   {
+    "model": "ncep_gfs_seamless",
+    "label": "GFS",
+    "summary": {
+     "hours": 11,
+     "wet_bulb_max": {
+      "value": 19.7,
+      "at_aest": "2026-11-16T13:00",
+      "at_utc": "2026-11-16T03:00Z"
+     },
+     "tcwv_max": {
+      "value": 39.7,
+      "at_aest": "2026-11-16T16:00",
+      "at_utc": "2026-11-16T06:00Z"
+     },
+     "tcwv_min": {
+      "value": 23.7,
+      "at_aest": "2026-11-16T23:00",
+      "at_utc": "2026-11-16T13:00Z"
+     },
+     "convective_cloud_hours": null,
+     "conv_top_max": null,
+     "conv_base_at_top_max": null,
+     "conv_depth_max": null,
+     "freezing_level_min": {
+      "value": 3610,
+      "at_aest": "2026-11-16T14:00",
+      "at_utc": "2026-11-16T04:00Z"
+     },
+     "ptype_hours": null,
+     "showers_share": 11,
+     "precip_total_mm": 5.6
+    }
+   },
+   {
+    "model": "dwd_icon_global",
+    "label": "ICON",
+    "summary": {
+     "hours": 11,
+     "wet_bulb_max": {
+      "value": 21.4,
+      "at_aest": "2026-11-16T14:00",
+      "at_utc": "2026-11-16T04:00Z"
+     },
+     "tcwv_max": null,
+     "tcwv_min": null,
+     "convective_cloud_hours": 6,
+     "conv_top_max": {
+      "value": 12740,
+      "at_aest": "2026-11-16T14:00",
+      "at_utc": "2026-11-16T04:00Z"
+     },
+     "conv_base_at_top_max": 1160,
+     "conv_depth_max": {
+      "value": 11580,
+      "at_aest": "2026-11-16T14:00",
+      "at_utc": "2026-11-16T04:00Z"
+     },
+     "freezing_level_min": {
+      "value": 3920,
+      "at_aest": "2026-11-16T20:00",
+      "at_utc": "2026-11-16T10:00Z"
+     },
+     "ptype_hours": null,
+     "showers_share": 100,
+     "precip_total_mm": 17.9
+    }
+   }
+  ],
+  "lines": [
+   "Precipitable water peaks at 35 mm (ECMWF, 4 pm) and 40 mm (GFS, 4 pm).",
+   "Wet-bulb temperature at its highest: 19 °C (ECMWF), 20 °C (GFS) and 21 °C (ICON).",
+   "ICON shows convective cloud in 6 of 11 hours, with tops up to 12.7 km around 2 pm.",
+   "Freezing level at its lowest: 3.6 km (GFS) and 3.9 km (ICON) above sea level.",
+   "ECMWF precipitation type: rain (7 h).",
+   "Share from convective showers: 11% (GFS) and 100% (ICON)."
+  ]
+ },
+ "tomorrow": {
+  "title": "Tomorrow",
+  "date_aest": "2026-11-17",
+  "valid_from_utc": "2026-11-16T14:00Z",
+  "valid_to_utc": "2026-11-17T14:00Z",
+  "valid_from_aest": "2026-11-17T00:00",
+  "valid_to_aest": "2026-11-18T00:00",
+  "models": [
+   {
+    "model": "ecmwf_ifs025",
+    "label": "ECMWF",
+    "summary": {
+     "hours": 24,
+     "wet_bulb_max": {
+      "value": 16.3,
+      "at_aest": "2026-11-17T12:00",
+      "at_utc": "2026-11-17T02:00Z"
+     },
+     "tcwv_max": {
+      "value": 21.4,
+      "at_aest": "2026-11-17T00:00",
+      "at_utc": "2026-11-16T14:00Z"
+     },
+     "tcwv_min": {
+      "value": 12.9,
+      "at_aest": "2026-11-17T10:00",
+      "at_utc": "2026-11-17T00:00Z"
+     },
+     "convective_cloud_hours": null,
+     "conv_top_max": null,
+     "conv_base_at_top_max": null,
+     "conv_depth_max": null,
+     "freezing_level_min": null,
+     "ptype_hours": {},
+     "showers_share": null,
+     "precip_total_mm": 0
+    }
+   },
+   {
+    "model": "ncep_gfs_seamless",
+    "label": "GFS",
+    "summary": {
+     "hours": 24,
+     "wet_bulb_max": {
+      "value": 17.3,
+      "at_aest": "2026-11-17T13:00",
+      "at_utc": "2026-11-17T03:00Z"
+     },
+     "tcwv_max": {
+      "value": 22.7,
+      "at_aest": "2026-11-17T18:00",
+      "at_utc": "2026-11-17T08:00Z"
+     },
+     "tcwv_min": {
+      "value": 16.3,
+      "at_aest": "2026-11-17T08:00",
+      "at_utc": "2026-11-16T22:00Z"
+     },
+     "convective_cloud_hours": null,
+     "conv_top_max": null,
+     "conv_base_at_top_max": null,
+     "conv_depth_max": null,
+     "freezing_level_min": {
+      "value": 3980,
+      "at_aest": "2026-11-17T14:00",
+      "at_utc": "2026-11-17T04:00Z"
+     },
+     "ptype_hours": null,
+     "showers_share": null,
+     "precip_total_mm": 0
+    }
+   },
+   {
+    "model": "dwd_icon_global",
+    "label": "ICON",
+    "summary": {
+     "hours": 24,
+     "wet_bulb_max": {
+      "value": 19,
+      "at_aest": "2026-11-17T11:00",
+      "at_utc": "2026-11-17T01:00Z"
+     },
+     "tcwv_max": null,
+     "tcwv_min": null,
+     "convective_cloud_hours": 4,
+     "conv_top_max": {
+      "value": 9460,
+      "at_aest": "2026-11-17T01:00",
+      "at_utc": "2026-11-16T15:00Z"
+     },
+     "conv_base_at_top_max": 9160,
+     "conv_depth_max": {
+      "value": 1190,
+      "at_aest": "2026-11-17T02:00",
+      "at_utc": "2026-11-16T16:00Z"
+     },
+     "freezing_level_min": {
+      "value": 3990,
+      "at_aest": "2026-11-17T00:00",
+      "at_utc": "2026-11-16T14:00Z"
+     },
+     "ptype_hours": null,
+     "showers_share": 100,
+     "precip_total_mm": 0.1
+    }
+   }
+  ],
+  "lines": [
+   "Precipitable water peaks at 21 mm (ECMWF, midnight) and 23 mm (GFS, 6 pm).",
+   "Wet-bulb temperature at its highest: 16 °C (ECMWF), 17 °C (GFS) and 19 °C (ICON).",
+   "ICON shows convective cloud in 4 of 24 hours, with tops up to 9.5 km around 1 am.",
+   "Freezing level at its lowest: 4.0 km (GFS) and 4.0 km (ICON) above sea level.",
+   "ECMWF shows no precipitation, so no precipitation type.",
+   "Share from convective showers: 100% (ICON)."
+  ]
+ },
+ "models": [
+  {
+   "model": "ecmwf_ifs025",
+   "label": "ECMWF",
+   "status": "ok",
+   "fields": {
+    "wet_bulb_temperature_2m": "available",
+    "total_column_integrated_water_vapour": "available",
+    "convective_cloud_base": "not_supplied",
+    "convective_cloud_top": "not_supplied",
+    "precipitation_type": "available",
+    "freezing_level_height": "not_supplied",
+    "precipitation": "available",
+    "rain": "available",
+    "showers": "not_split"
+   },
+   "units": {
+    "wet_bulb_temperature_2m": "°C",
+    "total_column_integrated_water_vapour": "kg/m²",
+    "convective_cloud_base": null,
+    "convective_cloud_top": null,
+    "precipitation_type": "",
+    "freezing_level_height": null,
+    "precipitation": "mm",
+    "rain": "mm",
+    "showers": "mm"
+   },
+   "unit_issues": [],
+   "run": {
+    "run_init_utc": "2026-11-16T00:00:00.000Z",
+    "age_hours": 3,
+    "stale": false,
+    "available_utc": null,
+    "run_source": "ecmwf_ifs025"
+   },
+   "fetched_utc": "2026-11-16T04:23:14.191Z",
+   "grid": {
+    "latitude": -27.5,
+    "longitude": 152,
+    "elevation_m": 596
+   }
+  },
+  {
+   "model": "ncep_gfs_seamless",
+   "label": "GFS",
+   "status": "ok",
+   "fields": {
+    "wet_bulb_temperature_2m": "available",
+    "total_column_integrated_water_vapour": "available",
+    "convective_cloud_base": "not_supplied",
+    "convective_cloud_top": "not_supplied",
+    "precipitation_type": "not_supplied",
+    "freezing_level_height": "available",
+    "precipitation": "available",
+    "rain": "available",
+    "showers": "available"
+   },
+   "units": {
+    "wet_bulb_temperature_2m": "°C",
+    "total_column_integrated_water_vapour": "kg/m²",
+    "convective_cloud_base": null,
+    "convective_cloud_top": null,
+    "precipitation_type": null,
+    "freezing_level_height": "m",
+    "precipitation": "mm",
+    "rain": "mm",
+    "showers": "mm"
+   },
+   "unit_issues": [],
+   "run": {
+    "run_init_utc": "2026-11-16T00:00:00.000Z",
+    "age_hours": 3,
+    "stale": false,
+    "available_utc": null,
+    "run_source": "ncep_gfs025 (GFS 0.25° run time; the seamless blend may include other GFS grids)"
+   },
+   "fetched_utc": "2026-11-16T04:23:14.191Z",
+   "grid": {
+    "latitude": -27.5,
+    "longitude": 152,
+    "elevation_m": 596
+   }
+  },
+  {
+   "model": "dwd_icon_global",
+   "label": "ICON",
+   "status": "ok",
+   "fields": {
+    "wet_bulb_temperature_2m": "available",
+    "total_column_integrated_water_vapour": "not_supplied",
+    "convective_cloud_base": "available",
+    "convective_cloud_top": "available",
+    "precipitation_type": "not_supplied",
+    "freezing_level_height": "available",
+    "precipitation": "available",
+    "rain": "available",
+    "showers": "available"
+   },
+   "units": {
+    "wet_bulb_temperature_2m": "°C",
+    "total_column_integrated_water_vapour": null,
+    "convective_cloud_base": "m",
+    "convective_cloud_top": "m",
+    "precipitation_type": null,
+    "freezing_level_height": "m",
+    "precipitation": "mm",
+    "rain": "mm",
+    "showers": "mm"
+   },
+   "unit_issues": [],
+   "run": {
+    "run_init_utc": "2026-11-16T00:00:00.000Z",
+    "age_hours": 3,
+    "stale": false,
+    "available_utc": null,
+    "run_source": "dwd_icon"
+   },
+   "fetched_utc": "2026-11-16T04:23:14.191Z",
+   "grid": {
+    "latitude": -27.5,
+    "longitude": 152,
+    "elevation_m": 596
+   }
+  }
+ ],
+ "hourly": [
+  {
+   "valid_utc": "2026-11-16T03:00Z",
+   "valid_aest": "2026-11-16T13:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 19.1,
+     "tcwv_kg_m2": 28.2,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "rain",
+     "freezing_level_m": null,
+     "precip_mm": 0.2,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 19.7,
+     "tcwv_kg_m2": 30.7,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 3750,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 19.5,
+     "tcwv_kg_m2": null,
+     "convective_cloud": true,
+     "conv_base_m": 9160,
+     "conv_top_m": 9760,
+     "conv_depth_m": 600,
+     "ptype": null,
+     "freezing_level_m": 3940,
+     "precip_mm": 7.2,
+     "rain_mm": 0,
+     "showers_mm": 7.2,
+     "showers_share": 100
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-16T04:00Z",
+   "valid_aest": "2026-11-16T14:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 19.4,
+     "tcwv_kg_m2": 30.4,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "rain",
+     "freezing_level_m": null,
+     "precip_mm": 1.1,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 19.4,
+     "tcwv_kg_m2": 31,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 3610,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 21.4,
+     "tcwv_kg_m2": null,
+     "convective_cloud": true,
+     "conv_base_m": 1160,
+     "conv_top_m": 12740,
+     "conv_depth_m": 11580,
+     "ptype": null,
+     "freezing_level_m": 4000,
+     "precip_mm": 2.3,
+     "rain_mm": 0,
+     "showers_mm": 2.3,
+     "showers_share": 100
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-16T05:00Z",
+   "valid_aest": "2026-11-16T15:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 19.3,
+     "tcwv_kg_m2": 33.4,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "rain",
+     "freezing_level_m": null,
+     "precip_mm": 1.1,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 18.6,
+     "tcwv_kg_m2": 28.8,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4100,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 21.1,
+     "tcwv_kg_m2": null,
+     "convective_cloud": true,
+     "conv_base_m": 1430,
+     "conv_top_m": 12440,
+     "conv_depth_m": 11010,
+     "ptype": null,
+     "freezing_level_m": 4200,
+     "precip_mm": 0.6,
+     "rain_mm": 0,
+     "showers_mm": 0.6,
+     "showers_share": 100
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-16T06:00Z",
+   "valid_aest": "2026-11-16T16:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 19,
+     "tcwv_kg_m2": 35.2,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "rain",
+     "freezing_level_m": null,
+     "precip_mm": 1.1,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 18.6,
+     "tcwv_kg_m2": 39.7,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 3760,
+     "precip_mm": 0.8,
+     "rain_mm": 0.7,
+     "showers_mm": 0.1,
+     "showers_share": 13
+    },
+    "ICON": {
+     "wet_bulb_c": 19.4,
+     "tcwv_kg_m2": null,
+     "convective_cloud": true,
+     "conv_base_m": 1430,
+     "conv_top_m": 10350,
+     "conv_depth_m": 8920,
+     "ptype": null,
+     "freezing_level_m": 4110,
+     "precip_mm": 4.5,
+     "rain_mm": 0,
+     "showers_mm": 4.5,
+     "showers_share": 100
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-16T07:00Z",
+   "valid_aest": "2026-11-16T17:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 18.7,
+     "tcwv_kg_m2": 34.8,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "rain",
+     "freezing_level_m": null,
+     "precip_mm": 0.7,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 16.5,
+     "tcwv_kg_m2": 27,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 3830,
+     "precip_mm": 4.7,
+     "rain_mm": 4.3,
+     "showers_mm": 0.4,
+     "showers_share": 9
+    },
+    "ICON": {
+     "wet_bulb_c": 19.8,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4060,
+     "precip_mm": 0.1,
+     "rain_mm": 0,
+     "showers_mm": 0.1,
+     "showers_share": 100
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-16T08:00Z",
+   "valid_aest": "2026-11-16T18:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 18.5,
+     "tcwv_kg_m2": 33.1,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "rain",
+     "freezing_level_m": null,
+     "precip_mm": 0.7,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 16.3,
+     "tcwv_kg_m2": 28.9,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 3790,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 19.2,
+     "tcwv_kg_m2": null,
+     "convective_cloud": true,
+     "conv_base_m": 1160,
+     "conv_top_m": 10650,
+     "conv_depth_m": 9490,
+     "ptype": null,
+     "freezing_level_m": 4080,
+     "precip_mm": 1.3,
+     "rain_mm": 0,
+     "showers_mm": 1.3,
+     "showers_share": 100
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-16T09:00Z",
+   "valid_aest": "2026-11-16T19:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 18.1,
+     "tcwv_kg_m2": 31.4,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "rain",
+     "freezing_level_m": null,
+     "precip_mm": 0.7,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 15.6,
+     "tcwv_kg_m2": 28.3,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4040,
+     "precip_mm": 0.1,
+     "rain_mm": 0,
+     "showers_mm": 0.1,
+     "showers_share": 100
+    },
+    "ICON": {
+     "wet_bulb_c": 18.7,
+     "tcwv_kg_m2": null,
+     "convective_cloud": true,
+     "conv_base_m": 1160,
+     "conv_top_m": 6800,
+     "conv_depth_m": 5640,
+     "ptype": null,
+     "freezing_level_m": 4090,
+     "precip_mm": 1.5,
+     "rain_mm": 0,
+     "showers_mm": 1.5,
+     "showers_share": 100
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-16T10:00Z",
+   "valid_aest": "2026-11-16T20:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 17.5,
+     "tcwv_kg_m2": 30.1,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 15.5,
+     "tcwv_kg_m2": 28.2,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4140,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 18.3,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 3920,
+     "precip_mm": 0.4,
+     "rain_mm": 0,
+     "showers_mm": 0.4,
+     "showers_share": 100
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-16T11:00Z",
+   "valid_aest": "2026-11-16T21:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 16.9,
+     "tcwv_kg_m2": 28.7,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 15.3,
+     "tcwv_kg_m2": 26.8,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4050,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 18.2,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 3970,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-16T12:00Z",
+   "valid_aest": "2026-11-16T22:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 16.4,
+     "tcwv_kg_m2": 26.9,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 15.1,
+     "tcwv_kg_m2": 25.2,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 3930,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 18.3,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4110,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-16T13:00Z",
+   "valid_aest": "2026-11-16T23:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 16,
+     "tcwv_kg_m2": 24.3,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 14.9,
+     "tcwv_kg_m2": 23.7,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4010,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 18.2,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4110,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-16T14:00Z",
+   "valid_aest": "2026-11-17T00:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 15.6,
+     "tcwv_kg_m2": 21.4,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 14.6,
+     "tcwv_kg_m2": 22,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4000,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 17.5,
+     "tcwv_kg_m2": null,
+     "convective_cloud": true,
+     "conv_base_m": 7100,
+     "conv_top_m": 7680,
+     "conv_depth_m": 580,
+     "ptype": null,
+     "freezing_level_m": 3990,
+     "precip_mm": 0.1,
+     "rain_mm": 0,
+     "showers_mm": 0.1,
+     "showers_share": 100
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-16T15:00Z",
+   "valid_aest": "2026-11-17T01:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 15.3,
+     "tcwv_kg_m2": 19,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 14.3,
+     "tcwv_kg_m2": 19.8,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4080,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 17.2,
+     "tcwv_kg_m2": null,
+     "convective_cloud": true,
+     "conv_base_m": 9160,
+     "conv_top_m": 9460,
+     "conv_depth_m": 300,
+     "ptype": null,
+     "freezing_level_m": 4100,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-16T16:00Z",
+   "valid_aest": "2026-11-17T02:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 15,
+     "tcwv_kg_m2": 17.6,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 14.2,
+     "tcwv_kg_m2": 19.1,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4100,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 17.1,
+     "tcwv_kg_m2": null,
+     "convective_cloud": true,
+     "conv_base_m": 8270,
+     "conv_top_m": 9460,
+     "conv_depth_m": 1190,
+     "ptype": null,
+     "freezing_level_m": 4120,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-16T17:00Z",
+   "valid_aest": "2026-11-17T03:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 14.8,
+     "tcwv_kg_m2": 16.8,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 14,
+     "tcwv_kg_m2": 17.8,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4100,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 17,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4190,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-16T18:00Z",
+   "valid_aest": "2026-11-17T04:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 14.7,
+     "tcwv_kg_m2": 16.2,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 14.1,
+     "tcwv_kg_m2": 17.4,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4100,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 16.4,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4240,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-16T19:00Z",
+   "valid_aest": "2026-11-17T05:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 14.8,
+     "tcwv_kg_m2": 15.6,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 14.8,
+     "tcwv_kg_m2": 17.3,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4090,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 16.2,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4270,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-16T20:00Z",
+   "valid_aest": "2026-11-17T06:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 15.1,
+     "tcwv_kg_m2": 15.2,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 15.4,
+     "tcwv_kg_m2": 17.2,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4070,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 16.8,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4250,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-16T21:00Z",
+   "valid_aest": "2026-11-17T07:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 15.4,
+     "tcwv_kg_m2": 14.7,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 15.8,
+     "tcwv_kg_m2": 16.4,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4080,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 17.5,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4240,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-16T22:00Z",
+   "valid_aest": "2026-11-17T08:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 15.8,
+     "tcwv_kg_m2": 14,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 16.1,
+     "tcwv_kg_m2": 16.3,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4090,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 18.1,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4230,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-16T23:00Z",
+   "valid_aest": "2026-11-17T09:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 16,
+     "tcwv_kg_m2": 13.3,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 16.3,
+     "tcwv_kg_m2": 16.5,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4110,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 18.5,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4220,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-17T00:00Z",
+   "valid_aest": "2026-11-17T10:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 16.1,
+     "tcwv_kg_m2": 12.9,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 16.4,
+     "tcwv_kg_m2": 17.2,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4100,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 18.9,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4220,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-17T01:00Z",
+   "valid_aest": "2026-11-17T11:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 16.1,
+     "tcwv_kg_m2": 13.1,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 16.3,
+     "tcwv_kg_m2": 18.1,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4100,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 19,
+     "tcwv_kg_m2": null,
+     "convective_cloud": true,
+     "conv_base_m": 1740,
+     "conv_top_m": 2280,
+     "conv_depth_m": 540,
+     "ptype": null,
+     "freezing_level_m": 4210,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-17T02:00Z",
+   "valid_aest": "2026-11-17T12:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 16.3,
+     "tcwv_kg_m2": 13.6,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 17.2,
+     "tcwv_kg_m2": 19,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4060,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 18.8,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4200,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-17T03:00Z",
+   "valid_aest": "2026-11-17T13:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 16.2,
+     "tcwv_kg_m2": 14,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 17.3,
+     "tcwv_kg_m2": 19,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4030,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 18.3,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4220,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-17T04:00Z",
+   "valid_aest": "2026-11-17T14:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 16,
+     "tcwv_kg_m2": 14.1,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 17.1,
+     "tcwv_kg_m2": 18.4,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 3980,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 18,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4200,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-17T05:00Z",
+   "valid_aest": "2026-11-17T15:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 15.8,
+     "tcwv_kg_m2": 14.2,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 16.4,
+     "tcwv_kg_m2": 17.8,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4010,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 17.7,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4210,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-17T06:00Z",
+   "valid_aest": "2026-11-17T16:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 15.6,
+     "tcwv_kg_m2": 14.7,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 16.5,
+     "tcwv_kg_m2": 19.1,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 3990,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 18.2,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4240,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-17T07:00Z",
+   "valid_aest": "2026-11-17T17:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 15.6,
+     "tcwv_kg_m2": 16.1,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 17.1,
+     "tcwv_kg_m2": 21.1,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4060,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 18,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4270,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-17T08:00Z",
+   "valid_aest": "2026-11-17T18:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 15.1,
+     "tcwv_kg_m2": 18,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 16.1,
+     "tcwv_kg_m2": 22.7,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4300,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 16.3,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4260,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-17T09:00Z",
+   "valid_aest": "2026-11-17T19:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 14.8,
+     "tcwv_kg_m2": 19.2,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 15.5,
+     "tcwv_kg_m2": 21,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4340,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 16.6,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4390,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-17T10:00Z",
+   "valid_aest": "2026-11-17T20:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 14.7,
+     "tcwv_kg_m2": 19.3,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 14.8,
+     "tcwv_kg_m2": 20.7,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4330,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 15.4,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4420,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-17T11:00Z",
+   "valid_aest": "2026-11-17T21:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 14.9,
+     "tcwv_kg_m2": 18.8,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 14.2,
+     "tcwv_kg_m2": 19.9,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4260,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 15.2,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4400,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-17T12:00Z",
+   "valid_aest": "2026-11-17T22:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 14.9,
+     "tcwv_kg_m2": 18.2,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 14.1,
+     "tcwv_kg_m2": 19.2,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4210,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 14.8,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4360,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-17T13:00Z",
+   "valid_aest": "2026-11-17T23:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 14.7,
+     "tcwv_kg_m2": 17.6,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 13.9,
+     "tcwv_kg_m2": 19.9,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4170,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 14.8,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4340,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-17T14:00Z",
+   "valid_aest": "2026-11-18T00:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 14.4,
+     "tcwv_kg_m2": 17,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 13.6,
+     "tcwv_kg_m2": 19.6,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4160,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 14.5,
+     "tcwv_kg_m2": null,
+     "convective_cloud": true,
+     "conv_base_m": 10050,
+     "conv_top_m": 10350,
+     "conv_depth_m": 300,
+     "ptype": null,
+     "freezing_level_m": 4330,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-17T15:00Z",
+   "valid_aest": "2026-11-18T01:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 14.1,
+     "tcwv_kg_m2": 16.7,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 13.3,
+     "tcwv_kg_m2": 19.3,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4180,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 14.4,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4350,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-17T16:00Z",
+   "valid_aest": "2026-11-18T02:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 13.8,
+     "tcwv_kg_m2": 16.9,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 13.1,
+     "tcwv_kg_m2": 18.8,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4240,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 14.2,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4370,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-17T17:00Z",
+   "valid_aest": "2026-11-18T03:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 13.7,
+     "tcwv_kg_m2": 17.5,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 12.9,
+     "tcwv_kg_m2": 18,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4240,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 14.2,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4360,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-17T18:00Z",
+   "valid_aest": "2026-11-18T04:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 13.6,
+     "tcwv_kg_m2": 17.9,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 12.9,
+     "tcwv_kg_m2": 17.3,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4200,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 14.2,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4330,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-17T19:00Z",
+   "valid_aest": "2026-11-18T05:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 13.9,
+     "tcwv_kg_m2": 18,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 12.7,
+     "tcwv_kg_m2": 17.3,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4170,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 14.2,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4280,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-17T20:00Z",
+   "valid_aest": "2026-11-18T06:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 14.4,
+     "tcwv_kg_m2": 18,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 13.3,
+     "tcwv_kg_m2": 17,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4270,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 14.3,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4310,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-17T21:00Z",
+   "valid_aest": "2026-11-18T07:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 14.8,
+     "tcwv_kg_m2": 18.2,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 13.9,
+     "tcwv_kg_m2": 17.1,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4270,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 14.5,
+     "tcwv_kg_m2": null,
+     "convective_cloud": true,
+     "conv_base_m": 1040,
+     "conv_top_m": 1160,
+     "conv_depth_m": 120,
+     "ptype": null,
+     "freezing_level_m": 4300,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-17T22:00Z",
+   "valid_aest": "2026-11-18T08:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 15.3,
+     "tcwv_kg_m2": 18.8,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "rain",
+     "freezing_level_m": null,
+     "precip_mm": 0.1,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 14.3,
+     "tcwv_kg_m2": 17.9,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4230,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 15,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4290,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-17T23:00Z",
+   "valid_aest": "2026-11-18T09:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 15.6,
+     "tcwv_kg_m2": 19.5,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "rain",
+     "freezing_level_m": null,
+     "precip_mm": 0.1,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 14.5,
+     "tcwv_kg_m2": 18.6,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4160,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 15.7,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4300,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-18T00:00Z",
+   "valid_aest": "2026-11-18T10:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 15.8,
+     "tcwv_kg_m2": 20.2,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "rain",
+     "freezing_level_m": null,
+     "precip_mm": 0.1,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 15.1,
+     "tcwv_kg_m2": 18.3,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4190,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 16.2,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4290,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-18T01:00Z",
+   "valid_aest": "2026-11-18T11:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 16.1,
+     "tcwv_kg_m2": 20.6,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 15.8,
+     "tcwv_kg_m2": 18.8,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4210,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 16.7,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4270,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  },
+  {
+   "valid_utc": "2026-11-18T02:00Z",
+   "valid_aest": "2026-11-18T12:00",
+   "models": {
+    "ECMWF": {
+     "wet_bulb_c": 16.4,
+     "tcwv_kg_m2": 20.9,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": "no precipitation",
+     "freezing_level_m": null,
+     "precip_mm": 0,
+     "rain_mm": null,
+     "showers_mm": null,
+     "showers_share": null
+    },
+    "GFS": {
+     "wet_bulb_c": 16.3,
+     "tcwv_kg_m2": 19.1,
+     "convective_cloud": null,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4210,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    },
+    "ICON": {
+     "wet_bulb_c": 17,
+     "tcwv_kg_m2": null,
+     "convective_cloud": false,
+     "conv_base_m": null,
+     "conv_top_m": null,
+     "conv_depth_m": null,
+     "ptype": null,
+     "freezing_level_m": 4280,
+     "precip_mm": 0,
+     "rain_mm": 0,
+     "showers_mm": 0,
+     "showers_share": null
+    }
+   }
+  }
+ ],
+ "field_info": {
+  "wet_bulb_c": {
+   "label": "Wet-bulb temperature (2 m)",
+   "unit": "°C",
+   "source": "wet_bulb_temperature_2m",
+   "note": "Derived by Open-Meteo from each model's 2 m temperature and humidity, so it is not independent of them. A surface value: it is not the wet-bulb freezing level used for hail."
+  },
+  "tcwv_kg_m2": {
+   "label": "Total column water vapour (precipitable water)",
+   "unit": "kg/m²",
+   "source": "total_column_integrated_water_vapour",
+   "note": "Water vapour in the whole air column. 1 kg/m² equals 1 mm of precipitable water. Describes moisture available to rain; it is not a rain amount."
+  },
+  "conv_base_m": {
+   "label": "Convective cloud base",
+   "unit": "m above sea level",
+   "source": "convective_cloud_base",
+   "note": "From ICON's convection scheme. Heights are treated as above mean sea level (DWD definition; consistent with a dew-point check at Toowoomba). Toowoomba sits about 600–700 m above sea level."
+  },
+  "conv_top_m": {
+   "label": "Convective cloud top",
+   "unit": "m above sea level",
+   "source": "convective_cloud_top",
+   "note": "From ICON's convection scheme: how deep the modelled convection reaches. One model's parameterisation, not an observed cloud top."
+  },
+  "conv_depth_m": {
+   "label": "Convective cloud depth",
+   "unit": "m",
+   "source": "convective_cloud_top − convective_cloud_base",
+   "note": "Top minus base, only when ICON shows convective cloud."
+  },
+  "ptype": {
+   "label": "Precipitation type",
+   "unit": "",
+   "source": "precipitation_type",
+   "note": "ECMWF only, and only for hours with at least 0.1 mm. Categories are rain, snow, freezing rain and similar; ECMWF has no hail category."
+  },
+  "freezing_level_m": {
+   "label": "Freezing level",
+   "unit": "m above sea level",
+   "source": "freezing_level_height",
+   "note": "Height of the 0 °C level (Open-Meteo: altitude above sea level). Supplementary field, relevant to whether hail melts before reaching the ground. GFS and ICON only."
+  },
+  "showers_share": {
+   "label": "Convective share of precipitation",
+   "unit": "%",
+   "source": "showers ÷ (rain + showers)",
+   "note": "Share of modelled precipitation from the convection scheme (showers) rather than large-scale rain. GFS and ICON only; ECMWF does not split it in Open-Meteo."
+  }
+ },
+ "errors": [],
+ "notes": [
+  "Descriptive model output only. These fields are not combined into a risk level and do not change the severe assessment.",
+  "Each field is shown only for models that supply it; \"not supplied\" means the model returned no values, not zero.",
+  "ECMWF arrives every 3 hours at this resolution; Open-Meteo interpolates to hourly. ICON and GFS are hourly.",
+  "Values are at the model grid point nearest the area, not a station observation. Official BOM warnings take precedence."
+ ],
+ "attribution": "Model data © Open-Meteo.com (CC BY 4.0) from ECMWF, NOAA and DWD."
+}

@@ -284,6 +284,13 @@ fun ModelsScreen(data: WeatherUiState, openExternal: (String) -> Unit) {
                 TimeSeriesChart(getForecastSeries(forecast, "environmental_gust_kmh"), "km/h")
             }
         }
+        item { SectionHeading("Atmosphere", "EXTRA MODEL FIELDS · EXPERIMENTAL") }
+        item { FeedIndicator(data.atmosphere) }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                AtmosphereSection(data.atmosphere, au.com.seqweather.intelligence.data.ForecastRules.nowAest().toLocalDate().toString())
+            }
+        }
         item { SectionHeading("Model comparison", "DETAILED DATA") }
         items(modelList, key = { it.optString("model", it.hashCode().toString()) }) { m ->
             WeatherCard {

@@ -112,4 +112,26 @@ class SevereTextTest {
         assertEquals(SevereText.BannerKind.REGIONAL, district.kind)
         assertTrue(district.detail.contains("may not reach Toowoomba"))
     }
+
+    @Test fun modelShortNamesIncludeUkmo() {
+        assertEquals("UKMO", SevereText.modelShort("ukmo_global_deterministic_10km"))
+        assertEquals("ECMWF", SevereText.modelShort("ecmwf_ifs025"))
+        assertEquals("other_model", SevereText.modelShort("other_model"))
+    }
+
+    @Test fun backtestLinesKeepOnlyDaysWithContext() {
+        val lines = SevereText.backtestLines(listOf(
+            Triple("2026-11-17", "ok", "thunder was reported near Wellcamp or Amberley airport on about 1 day in 4 (41 of 151)."),
+            Triple("2026-11-18", "ok", "thunder was reported near Wellcamp or Amberley airport on about 5 days in 6 (51 of 60)."),
+            Triple("2026-11-19", null, null),
+            Triple("2027-06-01", "outside_tested_season", "The backtest covered October to March only.")
+        ), today = "2026-11-17")
+        assertEquals(listOf("Today", "Wednesday"), lines.map { it.day })
+        assertTrue(lines[1].text.contains("51 of 60"))
+    }
+
+    @Test fun alsoPossibleOnlyWhenThereAreOtherEqualPeriods() {
+        assertEquals(null, SevereText.alsoPossible(emptyList()))
+        assertTrue(SevereText.alsoPossible(listOf("Mon (12 pm-6 pm)"))!!.startsWith("Equally supportive: Mon (12 pm-6 pm)."))
+    }
 }

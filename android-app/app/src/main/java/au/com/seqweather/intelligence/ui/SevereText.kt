@@ -148,4 +148,33 @@ object SevereText {
         error.contains("HTTP 404") -> "The severe weather service is not switched on yet. It goes live when the backend update is merged."
         else -> error
     }
+
+    /** Short display names for model ids; unknown ids are shown as given. */
+    fun modelShort(id: String): String = when (id) {
+        "ecmwf_ifs025" -> "ECMWF"
+        "ncep_gfs_seamless" -> "GFS"
+        "dwd_icon_global" -> "ICON"
+        "ukmo_global_deterministic_10km" -> "UKMO"
+        else -> id
+    }
+
+    data class BacktestLine(val day: String, val text: String)
+
+    /**
+     * Past-performance context per day from the service's daily[].backtest (Phase 8 backtest).
+     * Days without context (insufficient hours, outside the tested season) are left out.
+     */
+    fun backtestLines(daily: List<Triple<String, String?, String?>>, today: String): List<BacktestLine> =
+        daily.mapNotNull { (date, status, text) ->
+            if (status != "ok" || text.isNullOrBlank()) return@mapNotNull null
+            BacktestLine(if (date == today) "Today" else dayName(date), text)
+        }
+
+    private fun dayName(date: String): String = runCatching {
+        java.time.LocalDate.parse(date).dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH)
+    }.getOrDefault(date)
+
+    /** "Also possible: …" for equal-class periods that were not chosen as the main one. */
+    fun alsoPossible(labels: List<String>): String? =
+        labels.filter { it.isNotBlank() }.takeIf { it.isNotEmpty() }?.let { "Equally supportive: " + it.joinToString(", ") + ". The main period has the most supporting model hours." }
 }

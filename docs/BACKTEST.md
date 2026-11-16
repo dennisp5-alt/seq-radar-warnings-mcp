@@ -42,6 +42,15 @@ First thunderstorm report, hour AEST (days): 5:00 (3), 6:00 (2), 9:00 (1), 10:00
 Same 364 days. ≥ Elevated: current three models POD 40%, FAR 10%, CSI 0.381; with UKMO POD 55%, FAR 15%, CSI 0.5.
 On days where they disagree: current right and UKMO version wrong 5; UKMO version right and current wrong 14.
 
+Four-model engine, how often thunderstorms were reported by class (used for the Severe tab's backtest context, classes 2 and 3 pooled):
+
+| Class | Days | Thunderstorm days | Frequency |
+|---|---|---|---|
+| 0 | 150 | 1 | 1% |
+| 1 | 151 | 41 | 27% |
+| 2 | 48 | 41 | 85% |
+| 3 | 12 | 10 | 83% |
+
 ## Single models (each on its own, ≥ Elevated)
 - ECMWF: POD 67%, FAR 31%, CSI 0.512 (361 days)
 - GFS: POD 34%, FAR 16%, CSI 0.323 (361 days)

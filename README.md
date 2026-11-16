@@ -53,6 +53,14 @@ Cloudflare-native read-only prototype. **The GitHub repository is source code: i
 - [Cloudflare Workers Git integration](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/)
 
 
+## v0.13.0 — Phase 8: evidence-backed severe-assessment changes (Android 0.6.0)
+
+Every change is backed by the backtest in [docs/BACKTEST.md](docs/BACKTEST.md) (364 storm-season days, 2024–26, airport lightning reports). No thresholds changed.
+- **Peak period:** among blocks of equal class, the one with the most supporting model point-hours is the main period (was: the earliest). Backtest: storms inside the chosen block on 55 of 91 days, mean miss 1.2 h, versus 42 and 2.3 h. Other equal blocks are listed as "equally supportive", no longer merged into one long period.
+- **UK Met Office Global 10 km** is a fourth model in the severe assessment (two-of-four agreement). Backtest at ≥ Elevated: CSI 0.381 → 0.5, POD 40% → 55%, FAR 10% → 15%. It is also archived in the Phase 7 forecast points so its temperature and rain skill can be measured before it enters the daily forecast. Not added to the glance forecast or storm map yet (free-tier quota).
+- **Backtest context:** each day in the severe assessment carries `backtest` — how often thunder was reported on past days with the same class, e.g. "about 1 day in 4 (41 of 151)". Shown in the Severe tab. Labelled as a backtest, not a probability.
+- Backtest tooling: `tools/backtest/` with the `backtest` GitHub workflow (cached downloads, results committed to `backtest/`).
+
 ## v0.12.0 — Phase 7: forecast verification and accuracy (Android 0.5.0)
 
 - Archives:

@@ -32,7 +32,9 @@ export function archiveRecord(a,validDay,lead,issuedMs){
  const blocks=(a.timing?.blocks||[]).filter(b=>b.block_start_aest.startsWith(validDay+'T')&&Date.parse(b.block_start_aest+':00+10:00')+6*3600000>start);
  const levels={};
  for(const h of HAZARDS){const ls=blocks.map(b=>b.levels[h]).filter(x=>x!==null&&x!==undefined);levels[h]=ls.length?Math.max(...ls):null;}
- const peak=blocks.length?blocks.reduce((p,b)=>((b.levels.organised??-1)>(p.levels.organised??-1)||((b.levels.organised??-1)===(p.levels.organised??-1)&&(b.levels.development??-1)>(p.levels.development??-1)))?b:p):null;
+ // Peak block: highest class; equal classes go to the block with most supporting evidence (Phase 8 backtest).
+ const peak=blocks.length?blocks.reduce((p,b)=>{const x=[(p.levels.organised??-1),(p.levels.development??-1)],y=[(b.levels.organised??-1),(b.levels.development??-1)];
+  return y[0]>x[0]||(y[0]===x[0]&&y[1]>x[1])||(y[0]===x[0]&&y[1]===x[1]&&(b.support??0)>(p.support??0))?b:p;}):null;
  const today=aestDate(issuedMs)===validDay;
  const app=a.baseline?.existing_app_rule?.[today?'today':'tomorrow'];
  const bomDay=(a.bom_forecast?.days||[]).find(d=>d.date_aest===validDay);

@@ -117,6 +117,12 @@ First thunderstorm report, hour AEST (days): ${result.timing.first_thunder_hour_
 Same ${result.ukmo.days} days. ≥ Elevated: current three models POD ${pct(result.ukmo.baseline_ge2.pod)}, FAR ${pct(result.ukmo.baseline_ge2.far)}, CSI ${result.ukmo.baseline_ge2.csi}; with UKMO POD ${pct(result.ukmo.with_ukmo_ge2.pod)}, FAR ${pct(result.ukmo.with_ukmo_ge2.far)}, CSI ${result.ukmo.with_ukmo_ge2.csi}.
 On days where they disagree: current right and UKMO version wrong ${result.ukmo.paired.baseline_right_candidate_wrong}; UKMO version right and current wrong ${result.ukmo.paired.candidate_right_baseline_wrong}.
 
+Four-model engine, how often thunderstorms were reported by class (used for the Severe tab's backtest context, classes 2 and 3 pooled):
+
+| Class | Days | Thunderstorm days | Frequency |
+|---|---|---|---|
+${[0,1,2,3].map(l=>{const x=result.ukmo.with_ukmo_by_class[l];return `| ${l} | ${x.days} | ${x.observed} | ${pct(x.frequency)} |`;}).join('\n')}
+
 ## Single models (each on its own, ≥ Elevated)
 ${Object.entries(result.single_model).map(([k,v])=>`- ${k}: POD ${pct(v.pod)}, FAR ${pct(v.far)}, CSI ${v.csi} (${v.cases} days)`).join('\n')}
 

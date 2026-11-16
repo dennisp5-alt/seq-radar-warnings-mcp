@@ -154,14 +154,18 @@ map.on('click',e=>{
   '<br>Grid point '+Math.abs(g.points[k][0]).toFixed(2)+'°S '+g.points[k][1].toFixed(2)+'°E'+
   (agree!==null?'<br>'+agree+' of '+p.models_reporting[k]+' models at this level or higher':'')+'<br><span style="color:#94adbf">'+per+'</span>').openOn(map);
 });
+// Main towns are always labelled; the rest get labels from zoom 9, so labels do not collide.
+const MAIN_TOWNS=['toowoomba','dalby','warwick','stanthorpe','kingaroy','gympie','brisbane','ipswich','nambour','millmerran','inglewood'];
 function drawTowns(){
  towns.clearLayers();
+ const zoomed=map.getZoom()>=9;
  for(const t of data.towns||[]){
-  const here=t.id===area||(area==='mooloolah'&&t.id==='mooloolah');
-  L.circleMarker([t.latitude,t.longitude],{radius:here?5:3.5,color:here?'#5ce0e9':'#eaf4fa',weight:1.5,fillOpacity:.9,fillColor:here?'#5ce0e9':'#07111f',interactive:false}).addTo(towns)
-   .bindTooltip(esc(t.name),{permanent:true,direction:'right',offset:[6,0],className:'town'+(here?' here':''),opacity:1});
+  const here=t.id===area;
+  const m=L.circleMarker([t.latitude,t.longitude],{radius:here?5:3.5,color:here?'#5ce0e9':'#eaf4fa',weight:1.5,fillOpacity:.9,fillColor:here?'#5ce0e9':'#07111f',interactive:false}).addTo(towns);
+  if(here||zoomed||MAIN_TOWNS.includes(t.id))m.bindTooltip(esc(t.name),{permanent:true,direction:'right',offset:[6,0],className:'town'+(here?' here':''),opacity:1});
  }
 }
+map.on('zoomend',()=>{if(data)drawTowns();});
 async function warnings(){
  try{
   const w=await (await fetch('/api/warnings?area='+encodeURIComponent(area==='mooloolah'?'sunshine':area))).json();

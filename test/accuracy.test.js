@@ -287,6 +287,17 @@ test('end to end on SQLite: outcomes stored separately; re-running changes nothi
  const cs=await accuracyCase(env,{id:CASE.id});
  assert.equal(cs.status,'ok');assert.equal(cs.live_archive.outcomes.hail.observed,true);
 });
+test('a brand-new database: the report, day view and case all work and say there are no records yet',async()=>{
+ const env={WEATHER_DB:d1()};
+ const r=await accuracyReport(env,{nowMs:Date.parse('2026-11-17T01:30:00Z')});
+ assert.equal(r.status,'no_records_yet');assert.equal(r.at_a_glance.archived_forecasts,0);
+ const day=await accuracyDay(env,{date:'2026-11-16'});
+ assert.equal(day.status,'ok','the seeded 16 Nov reports are there');assert.equal(day.forecast.assessments.length,0);assert.equal(day.observed.reports.length,CASE.reports.length);
+ assert.equal((await accuracyDay(env,{date:'2026-11-10'})).status,'no_records');
+ assert.equal((await accuracyCase(env,{id:CASE.id})).status,'ok');
+ const v=await computeVerification(env,{day:'2026-11-16',nowMs:Date.parse('2026-11-17T01:30:00Z')});
+ assert.equal(v.status,'computed');
+});
 test('a record issued after its valid period began is shown but never scored',()=>{
  const cases=buildCases([{valid_day_aest:'2026-11-18',lead:'d0',issued_utc:'2026-11-18T03:00:00Z',valid_start_utc:'2026-11-17T20:00:00Z',valid_end_utc:'2026-11-18T14:00:00Z',status:'ok',levels_json:'{"organised":2}',models_json:'[]'}],
   [{day_aest:'2026-11-18',outcomes_json:JSON.stringify({organised:{observed:true}})}],[]);

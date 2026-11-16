@@ -1,6 +1,7 @@
 // Phase 7: Forecast Accuracy report (read-only). Assembles archived forecasts, separately stored outcomes
 // and scores into one payload for the Android Accuracy screen and the /accuracy web page.
 import { migrate, VERIFY_STATIONS, POINT_MODELS } from './archive.js';
+import { ensureSevereTables } from './severe-history.js';
 import { CRITERIA, HAZARD_KEYS, scoreSevere, timingError, rankModels, diagnostics, contingency, scores, utcOfAest, aestDate, MS_H, num } from './verify-core.js';
 import CASE_16NOV from './cases/2026-11-16-toowoomba.js';
 import PROPOSALS from './cases/proposals.js';
@@ -88,7 +89,7 @@ export async function accuracyReport(env,{area='toowoomba',days=90,nowMs=Date.no
  if(!db)return {status:'not_configured',note:'D1 database not bound.'};
  if(area!=='toowoomba')return {status:'not_verified_area',verified_areas:['toowoomba']};
  try{
-  await migrate(db);
+  await migrate(db);await ensureSevereTables(db); // a fresh database has no severe archive yet
   const window=Math.min(365,Math.max(7,Math.floor(Number(days)||90)));
   const since=aestDate(nowMs-window*86400000);
   const q=async(sql,...b)=>((await db.prepare(sql).bind(...b).all()).results||[]);
@@ -136,7 +137,7 @@ export async function accuracyDay(env,{date,area='toowoomba'}={}){
  if(!db)return {status:'not_configured'};
  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(date||'')))return {status:'invalid_date',example:'2026-11-16'};
  try{
-  await migrate(db);
+  await migrate(db);await ensureSevereTables(db); // a fresh database has no severe archive yet
   const q=async(sql,...b)=>((await db.prepare(sql).bind(...b).all()).results||[]);
   const [assess,out,blocks,points,events,reports,vd]=await Promise.all([
    q('SELECT * FROM severe_assessments WHERE area=? AND valid_day_aest=?',area,date),

@@ -160,6 +160,7 @@ export async function computeVerification(env,{day,nowMs=Date.now(),area='toowoo
  day=day||aestDate(nowMs-24*MS_H);
  const from=utcOfAest(day)-3*MS_H,to=utcOfAest(day)+34*MS_H;
  const stations=await readObs(db,VERIFY_STATIONS,from,to);
+ // Without a warning log (fresh database) warnings are unknown: zero checks, so warned stays unknown.
  const warnings=(await db.prepare('SELECT kind,ref,observed_utc,detail FROM severe_events WHERE area=? AND day_aest=?').bind(area,day).all().catch(()=>({results:[]}))).results||[];
  const checks=Number((await db.prepare('SELECT checks FROM severe_warning_checks WHERE area=? AND day_aest=?').bind(area,day).first().catch(()=>null))?.checks||0);
  const reports=(await db.prepare('SELECT * FROM local_reports WHERE area=? AND day_aest=?').bind(area,day).all()).results||[];

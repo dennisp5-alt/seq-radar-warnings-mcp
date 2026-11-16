@@ -37,9 +37,10 @@ export function issueSlot(scheduledMs,slot,{anySlot=false}={}){
 }
 
 // Scheduled runs are not waiting on a person, so model requests get a longer timeout and a retry, and do not
-// skip a host that was recently slow for someone else (that rule protects the app's live requests).
+// skip a host that was recently slow for someone else (that rule protects the app's live requests). Models
+// that still fail are tried once more after 90 s; the run's issue time does not change.
 export const ENGINE_FETCH=Object.freeze({timeoutMs:15000,retries:1,skipIfSlow:false,markSlowOnTimeout:false,cacheTtl:600});
-export const RETRY_DELAY_MS=45000;
+export const RETRY_DELAY_MS=90000;
 async function gatherInputs(area,issueMs,{only=SEVERE_MODELS}={}){
  const points=SAMPLING[area].points;
  const from=aestOf(issueMs),to=aestOf(issueMs+(LEAD_HOURS+1)*MS_H);

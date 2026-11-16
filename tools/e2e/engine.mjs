@@ -10,10 +10,12 @@ const before=await get('/api/engine?area=toowoomba');
 ok(['no_runs_yet','ok'].includes(before.status),'engine report served before the run ('+before.status+')');
 await fetch(base+'/__scheduled?cron='+encodeURIComponent('*/30 * * * *'));
 let reports={};
-for(let i=0;i<40;i++){
- await new Promise(r=>setTimeout(r,3000));
+// Areas run one after the other; with timeouts and the retry pause one area can take a few minutes.
+for(let i=0;i<100;i++){
+ await new Promise(r=>setTimeout(r,5000));
  reports={toowoomba:await get('/api/engine?area=toowoomba'),mooloolah:await get('/api/engine?area=mooloolah')};
  if(Object.values(reports).every(r=>r.status==='ok'))break;
+ if(i%12===11)console.log('  waiting for snapshots: '+Object.entries(reports).map(([a,r])=>a+'='+r.status).join(' '));
 }
 for(const [area,r] of Object.entries(reports)){
  writeFileSync(`${out}/engine-${area}.json`,JSON.stringify(r,null,1));

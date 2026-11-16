@@ -26,6 +26,7 @@ Service 0.15.0 · engine `0.1.0-shadow` · Android unchanged (0.7.0)
   - Uses the severe engine's own rules (`severe-core.js`): alignment, two-model agreement and persistence, over the engine's window.
   - No new thresholds.
   - The same classes as the Severe tab, labelled experimental.
+- **Delayed data:** scheduled model requests use a 15 s timeout and one immediate retry, and they don't skip a host that app requests recently found slow. Models that still fail get one more try after 90 s. A run published after the issue time is never used.
 - **Missing data:**
   - Each model is recorded as used or not, with the reason: unavailable, published after issue, or missing fields (for example UKMO has no lifted index).
   - Fewer than 2 usable models stores a visible `insufficient_models` record with no hours.

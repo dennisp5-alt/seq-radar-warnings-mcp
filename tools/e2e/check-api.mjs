@@ -6,7 +6,9 @@ const timed=async(label,f)=>{const t=Date.now();const r=await f();console.log(' 
 mkdirSync(out,{recursive:true});
 const fails=[],get=async p=>{const r=await fetch(base+p);const j=await r.json();writeFileSync(`${out}/api${p.replace(/[/?=&]/g,'_')}.json`,JSON.stringify(j,null,1));return j;};
 const ok=(c,m)=>{if(!c)fails.push(m);console.log((c?'PASS ':'FAIL ')+m);};
-const h=await get('/health');ok(h.version==='0.9.1','staging Worker reports version 0.9.1 (got '+h.version+')');
+import { readFileSync } from 'node:fs';
+const want=JSON.parse(readFileSync('package.json','utf8')).version;
+const h=await get('/health');ok(h.version===want,'staging Worker reports this branch\'s version '+want+' (got '+h.version+')');
 const g=await timed('glance',()=>get('/api/glance?area=toowoomba'));
 console.log('  glance status',g.status,'models',(g.models||[]).map(m=>m.label+':'+m.source_kind).join(', '),'errors',JSON.stringify(g.errors||[]).slice(0,300));
 ok(g.today&&g.tomorrow,'glance has today and tomorrow sections');

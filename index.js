@@ -20,8 +20,9 @@ import { severeAssessment,SAMPLING } from './severe.js';
 import { severeVerification,logWarnings,recordSevere,verifyOutcomes } from './severe-history.js';
 import { aestDate } from './severe-core.js';
 import { forecastGlance } from './glance.js';
+import { atmosphereFields } from './atmosphere.js';
 
-const VERSION='0.9.2';
+const VERSION='0.10.0';
 const MAP_BASE='https://seq-radar-warnings-mcp.dennisp5.workers.dev';
 const AREAS=['toowoomba','brisbane','sunshine','kingaroy','seq'];
 const STATIONS=['toowoomba','wellcamp','oakey','warwick','brisbane','sunshine','kingaroy','dalby','gatton'];
@@ -120,6 +121,10 @@ function createServer(){
   description:'Plain-English forecast for the next few hours, tonight and tomorrow (morning, afternoon, evening, overnight) from ECMWF, GFS and ICON hourly values with the official BOM town forecast. Says where models agree or differ. Guidance, not an official forecast or a probability.',
   inputSchema:{area:z.enum(FORECAST_AREAS).optional()}
  },async({area})=>asText(await forecastGlance({area:area||'toowoomba'})));
+ mcp.registerTool('get_atmospheric_fields',{
+  description:'Extra model fields for the next 48 h from ECMWF, GFS and ICON via Open-Meteo: wet-bulb temperature, total column water vapour (precipitable water), ICON convective cloud base and top, ECMWF precipitation type, freezing level and the convective share of precipitation, with units, run times and which model supplies each field. Descriptive values only; not a risk level.',
+  inputSchema:{area:z.enum(FORECAST_AREAS).optional()}
+ },async({area})=>asText(await atmosphereFields({area:area||'toowoomba'})));
  mcp.registerTool('get_severe_weather_assessment',{
   description:'EXPERIMENTAL severe-thunderstorm environment assessment for the next 48 h: development, organised severe, large hail, damaging wind and heavy rain classes (Limited evidence → Strongly supportive environment, or Insufficient information) from ECMWF/GFS/ICON at several sampled points around the area, with valid-time aligned evidence, value types, field coverage, model run times, BOM observations and BOM warnings. Not a probability or a warning; BOM warnings take precedence.',
   inputSchema:{area:z.enum(Object.keys(SAMPLING)).optional()}
@@ -141,7 +146,7 @@ export default {
   if(isGet(request)&&(path==='/'||path==='/health'))return json({
     service:'SEQ Radar and Warnings MCP',status:'online',version:VERSION,mcp_path:'/mcp',
     history_storage:env?.WEATHER_DB?'configured':'not_configured',
-    radar_map:'/map',dashboard:'/dashboard',data_endpoints:['/api/glance','/api/severe','/api/severe-verification','/api/bom-forecast','/api/outlook','/api/radar','/api/warnings','/api/observations','/api/storm','/api/verification-summary','/api/system-health','/api/skill-history','/api/reliability-history'],
+    radar_map:'/map',dashboard:'/dashboard',data_endpoints:['/api/glance','/api/atmosphere','/api/severe','/api/severe-verification','/api/bom-forecast','/api/outlook','/api/radar','/api/warnings','/api/observations','/api/storm','/api/verification-summary','/api/system-health','/api/skill-history','/api/reliability-history'],
     disclaimer:'Online server health does not guarantee upstream weather feeds.'
   });
   if(isGet(request)&&path==='/dashboard')return new Response(dashboardHtml(),{
@@ -179,6 +184,8 @@ export default {
   }
   if(isGet(request)&&path==='/api/glance')
     return json(await forecastGlance({area:url.searchParams.get('area')||'toowoomba'}));
+  if(isGet(request)&&path==='/api/atmosphere')
+    return json(await atmosphereFields({area:url.searchParams.get('area')||'toowoomba'}));
   if(isGet(request)&&path==='/api/severe')
     return json(await severeAssessment({area:url.searchParams.get('area')||'toowoomba'}));
   if(isGet(request)&&path==='/api/severe-verification')

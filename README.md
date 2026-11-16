@@ -53,6 +53,16 @@ Cloudflare-native read-only prototype. **The GitHub repository is source code: i
 - [Cloudflare Workers Git integration](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/)
 
 
+## v0.10.0 — Phase 5A: extra atmospheric fields (Android 0.3.0)
+
+New endpoint `/api/atmosphere?area=<area>` and MCP tool `get_atmospheric_fields`, from the existing Open-Meteo
+connection: wet-bulb temperature, total column water vapour (precipitable water), ICON convective cloud base
+and top, ECMWF precipitation type, freezing level and the convective share of precipitation. Each model shows
+only what it supplies ("not supplied" is never shown as zero), with units, model run times and Brisbane and UTC
+valid times. Descriptive only: no new thresholds, and the severe assessment is unchanged. The Android Models tab
+has a new "Atmosphere" section. Verified availability, units and the meteorological evaluation:
+[docs/ATMOSPHERE_FIELDS.md](docs/ATMOSPHERE_FIELDS.md).
+
 ## v0.4 — free data and verification upgrade
 
 We retain the existing `/mcp`, RainViewer radar, Queensland CAP-AU/BOM warning feeds, and interactive `/map`. New tools and routes:

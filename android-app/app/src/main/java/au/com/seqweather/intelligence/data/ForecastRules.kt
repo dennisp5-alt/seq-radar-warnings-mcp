@@ -43,6 +43,9 @@ object ForecastRules {
     /** The severe assessment looks 48 hours ahead from the time it was made, so a saved one lasts 3 hours. */
     const val SEVERE_SAVED_MAX_MS = 3 * 3_600_000L
 
+    /** Extra atmospheric fields cover the next 48 hours from the time they were fetched; a saved copy lasts 3 hours. */
+    const val ATMOS_SAVED_MAX_MS = 3 * 3_600_000L
+
     /** A live assessment without model data keeps a recent good one, shown as saved. */
     fun keepSavedSevere(liveStatus: String?, savedStatus: String?): Boolean =
         liveStatus in setOf("unavailable", "insufficient_environmental_data") && savedStatus in setOf("ok", "partial")
@@ -74,6 +77,7 @@ object ForecastRules {
         key.startsWith("outlook_") -> nowMs - receivedMs <= OUTLOOK_SAVED_MAX_MS
         key.startsWith("severe_") -> nowMs - receivedMs <= SEVERE_SAVED_MAX_MS
         key.startsWith("glance_") -> nowMs - receivedMs <= GLANCE_SAVED_MAX_MS
+        key.startsWith("atmos_") -> nowMs - receivedMs <= ATMOS_SAVED_MAX_MS
         else -> true
     }
 

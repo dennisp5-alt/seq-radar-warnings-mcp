@@ -41,6 +41,7 @@ data class WeatherUiState(
     val severe: FeedData = FeedData(),
     val glance: FeedData = FeedData(),
     val severeVerification: FeedData = FeedData(),
+    val atmosphere: FeedData = FeedData(),
     val refreshing: Boolean = false,
     val lastRefreshMs: Long = 0L,
     val networkAvailable: Boolean = true,
@@ -93,6 +94,7 @@ class WeatherRepository(private val context: Context) {
     suspend fun health() = load("health_global", "/api/system-health")
     suspend fun glance(place: WeatherPlace) = load("glance_${place.id}", "/api/glance?area=${place.id}")
     suspend fun severe(place: WeatherPlace) = load("severe_${place.id}", "/api/severe?area=${place.id}")
+    suspend fun atmosphere(place: WeatherPlace) = load("atmos_${place.id}", "/api/atmosphere?area=${place.id}")
     suspend fun severeVerification(place: WeatherPlace) = load("severeverify_${place.id}", "/api/severe-verification?area=${place.id}&days=90")
 
     private suspend fun load(cacheKey: String, path: String, forecastDay: String? = null): FeedData = withContext(Dispatchers.IO) {
@@ -148,7 +150,7 @@ class WeatherRepository(private val context: Context) {
                     ForecastRules.keepSavedSevere(parsed.optString("status"), previous.payload?.optString("status"))) {
                     return@withContext previous.copy(isCached = true, error = "Live models unavailable; showing the last good assessment")
                 }
-                if ((cacheKey.startsWith("outlook_") || cacheKey.startsWith("bom_")) &&
+                if ((cacheKey.startsWith("outlook_") || cacheKey.startsWith("bom_") || cacheKey.startsWith("atmos_")) &&
                     ForecastRules.keepSavedFeed(parsed.optString("status"), previous.payload?.optString("status"))) {
                     return@withContext previous.copy(isCached = true, error = "Live source unavailable; showing the last good copy")
                 }
@@ -201,6 +203,7 @@ class WeatherRepository(private val context: Context) {
         severe = readCache("severe_${place.id}"),
         glance = readCache("glance_${place.id}"),
         severeVerification = readCache("severeverify_${place.id}"),
+        atmosphere = readCache("atmos_${place.id}"),
         networkAvailable = connected(),
         place = place
     )

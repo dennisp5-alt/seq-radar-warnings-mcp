@@ -2,15 +2,23 @@
 // The shading is drawn from /api/storm-map; the interpolation below is exported so it can be tested and is
 // the exact code the page runs.
 
-// Interpolated class value at a point from the grid (rows south → north, columns west → east). Missing
-// corners are left out of the weighting; with no corners available the result is null. Pure.
+// Interpolated class value at a point from the grid (rows south → north, columns west → east).
+// Catmull-Rom bicubic over the surrounding 4 × 4 points: it passes exactly through every grid value and
+// gives smooth band edges; the result is clamped to the classes' range so it never overshoots. Where any
+// of those points is missing it falls back to bilinear over the available corners (missing points are
+// never treated as zero); with no corners available the result is null. Pure.
 export function valueAt(levels,g,lat,lon){
  const gx=Math.min(g.nlon-1,Math.max(0,(lon-g.lon0)/g.step)),gy=Math.min(g.nlat-1,Math.max(0,(lat-g.lat0)/g.step));
- const c0=Math.floor(gx),r0=Math.floor(gy),c1=Math.min(g.nlon-1,c0+1),r1=Math.min(g.nlat-1,r0+1),fx=gx-c0,fy=gy-r0;
- const corners=[[r0,c0,(1-fx)*(1-fy)],[r0,c1,fx*(1-fy)],[r1,c0,(1-fx)*fy],[r1,c1,fx*fy]];
+ const c0=Math.floor(gx),r0=Math.floor(gy),fx=gx-c0,fy=gy-r0;
+ const at=(r,c)=>{r=Math.min(g.nlat-1,Math.max(0,r));c=Math.min(g.nlon-1,Math.max(0,c));const v=levels[r*g.nlon+c];return v===null||v===undefined?null:v;};
+ const cr=(p0,p1,p2,p3,t)=>0.5*(2*p1+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t*t*t);
+ const rows=[];let complete=true;
+ for(let dr=-1;dr<=2&&complete;dr++){const v=[-1,0,1,2].map(dc=>at(r0+dr,c0+dc));if(v.some(x=>x===null))complete=false;else rows.push(cr(v[0],v[1],v[2],v[3],fx));}
+ if(complete){const v=cr(rows[0],rows[1],rows[2],rows[3],fy);return Math.min(3,Math.max(0,v));}
+ const c1=Math.min(g.nlon-1,c0+1),r1=Math.min(g.nlat-1,r0+1);
  let s=0,w=0;
- for(const [r,c,wt] of corners){const v=levels[r*g.nlon+c];if(v!==null&&v!==undefined&&wt>0){s+=v*wt;w+=wt;}}
- if(w===0){const v=levels[Math.round(gy)*g.nlon+Math.round(gx)];return v===null||v===undefined?null:v;}
+ for(const [r,c,wt] of [[r0,c0,(1-fx)*(1-fy)],[r0,c1,fx*(1-fy)],[r1,c0,(1-fx)*fy],[r1,c1,fx*fy]]){const v=at(r,c);if(v!==null&&wt>0){s+=v*wt;w+=wt;}}
+ if(w===0)return at(Math.round(gy),Math.round(gx));
  return s/w;
 }
 // Band edges sit halfway between classes, so a band boundary falls midway between differing grid points.
@@ -33,22 +41,24 @@ body{display:flex;flex-direction:column;min-height:100dvh}
 header{padding:12px 16px 10px;background:var(--panel);border-bottom:1px solid var(--edge)}
 .eyebrow{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--cyan)}
 header strong{display:block;font-size:18px;font-weight:600;margin-top:2px}
-#runs{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.45}
-#warn{display:none;padding:10px 16px;background:rgba(255,124,138,.12);border-bottom:1px solid rgba(255,124,138,.35);color:var(--red);font-size:13px;line-height:1.45}
+#runs{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4}
+#warn{display:none;padding:9px 16px;background:rgba(255,124,138,.12);border-bottom:1px solid rgba(255,124,138,.35);color:var(--red);font-size:13px;line-height:1.45}
 #warn a{color:var(--red)}
+#warn .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#ffd0d6}
 .controls{padding:9px 12px 6px;background:var(--panel);border-bottom:1px solid var(--edge)}
 .hazards,.periods{display:flex;gap:7px;overflow-x:auto;padding-bottom:5px;scrollbar-width:none}
 .hazards::-webkit-scrollbar,.periods::-webkit-scrollbar{display:none}
 .chip{flex:none;font:inherit;font-size:12px;padding:7px 11px;border-radius:999px;border:1px solid rgba(92,224,233,.28);background:rgba(92,224,233,.06);color:var(--muted);cursor:pointer;white-space:nowrap}
 .chip[aria-pressed=true]{color:var(--ink);background:var(--cyan);border-color:var(--cyan);font-weight:600}
 .periods .chip[aria-pressed=true]{background:var(--teal);border-color:var(--teal)}
-#map{flex:1;min-height:340px;background:#0a1728}
+#map{flex:1;min-height:max(380px,58dvh);background:#0a1728}
 .leaflet-tile-pane{filter:brightness(.62) saturate(.55) contrast(1.08)}
 .leaflet-container{font:inherit}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel);color:var(--text);border:1px solid var(--edge)}
 .leaflet-popup-content{margin:11px 13px;font-size:12.5px;line-height:1.5}
-.town{color:var(--text);font-size:11px;font-weight:600;text-shadow:0 0 3px #000,0 0 6px #000;white-space:nowrap}
-.town.here{color:var(--cyan)}
+.leaflet-tooltip.town{background:transparent;border:0;box-shadow:none;padding:0 0 0 2px;color:var(--text);font-size:11px;font-weight:600;text-shadow:0 0 3px #000,0 0 6px #000,0 0 2px #000;white-space:nowrap}
+.leaflet-tooltip.town:before{display:none}
+.leaflet-tooltip.town.here{color:var(--cyan);font-size:12px}
 .legend{padding:10px 16px 4px;background:var(--panel);border-top:1px solid var(--edge);display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;color:var(--muted)}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-3px;margin-right:6px;border:1px solid rgba(255,255,255,.18)}
 #status{padding:4px 16px 8px;background:var(--panel);font-size:12px;color:var(--muted);line-height:1.45}
@@ -160,8 +170,9 @@ async function warnings(){
   }
   if(active.length){
    el('warn').style.display='block';
-   el('warn').innerHTML='<b>Official BOM warning'+(active.length>1?'s':'')+' in the feed — these take precedence over this map.</b><br>'+
-    active.slice(0,3).map(x=>esc(x.title.replace(/\\s+/g,' '))).join('<br>')+'<br><a href="https://www.bom.gov.au/qld/warnings/" target="_blank" rel="noopener">Open BOM warnings</a>';
+   el('warn').innerHTML='<b>'+active.length+' official BOM warning'+(active.length>1?'s':'')+' in the feed take precedence over this map.</b>'+
+    '<span class="t">'+esc(active[0].title.replace(/\\s+/g,' '))+'</span>'+
+    (active.length>1?'+'+(active.length-1)+' more · ':'')+'<a href="https://www.bom.gov.au/qld/warnings/" target="_blank" rel="noopener">Open BOM warnings</a>';
   }else if(w.feed_ok===false){el('warn').style.display='block';el('warn').textContent='Warning feeds could not be checked. This is not an all-clear: check BOM warnings.';}
  }catch(e){el('warn').style.display='block';el('warn').textContent='Warning feeds could not be checked. This is not an all-clear: check BOM warnings.';}
 }
@@ -177,6 +188,7 @@ async function load(){
   '<br>Built '+esc(aest(data.generated_utc))+' · '+esc(data.status==='ok'?'all three models':data.status==='partial'?'not all models available':'unavailable');
  el('method').innerHTML=[...data.notes,...data.method].map(t=>'<p>'+esc(t)+'</p>').join('')+'<p>'+esc(data.attribution)+'</p>';
  chips();legend();drawTowns();render();
+ if(!qs.get('zoom')){const g=data.grid;map.fitBounds([[g.lat0-g.step/2,g.lon0-g.step/2],[g.lat0+(g.nlat-0.5)*g.step,g.lon0+(g.nlon-0.5)*g.step]],{padding:[6,6]});}
 }
 warnings();load();
 })();

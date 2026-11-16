@@ -156,11 +156,17 @@ test('scheduled job end to end: one band per run, a stored map once a model is c
  assert.equal(full.status,'ok');assert.equal(full.served,'stored');
 });
 
-test('page interpolation: exact at grid points, midway between classes, missing corners skipped',()=>{
+test('page interpolation: exact at grid points, smooth, no overshoot, missing points skipped',()=>{
  const g={lat0:0,lon0:0,step:1,nlat:2,nlon:2};
  assert.equal(valueAt([0,2,0,2],g,0,0),0);assert.equal(valueAt([0,2,0,2],g,1,1),2);
- assert.equal(valueAt([0,2,0,2],g,0.5,0.5),1);
- assert.equal(bandOf(valueAt([0,2,0,2],g,0,0.24)),0);assert.equal(bandOf(valueAt([0,2,0,2],g,0,0.26)),1);
+ assert.equal(valueAt([0,2,0,2],g,0.5,0.5),1,'symmetric midpoint');
+ // Catmull-Rom with edge clamping: t + 3t² − 2t³ for a 0 → 2 step, so the 0/1 band edge is at t ≈ 0.29.
+ assert.ok(Math.abs(valueAt([0,2,0,2],g,0,0.3)-(0.3+3*0.09-2*0.027))<1e-9);
+ assert.equal(bandOf(valueAt([0,2,0,2],g,0,0.28)),0);assert.equal(bandOf(valueAt([0,2,0,2],g,0,0.31)),1);
+ // Exact at every grid point of a larger field, and never outside 0–3.
+ const G={lat0:0,lon0:0,step:1,nlat:4,nlon:4},L=[0,3,0,3, 3,0,3,0, 0,3,0,3, 3,0,3,0];
+ for(let r=0;r<4;r++)for(let c=0;c<4;c++)assert.equal(valueAt(L,G,r,c),L[r*4+c]);
+ for(let y=0;y<=3;y+=0.1)for(let x=0;x<=3;x+=0.1){const v=valueAt(L,G,y,x);assert.ok(v>=0&&v<=3,'clamped at '+x+','+y);}
  assert.equal(valueAt([null,2,null,2],g,0.5,0.1),2,'missing corners are not treated as zero');
  assert.equal(valueAt([null,null,null,null],g,0.5,0.5),null);
  assert.equal(bandOf(null),null);assert.equal(bandOf(2.49),2);assert.equal(bandOf(2.5),3);

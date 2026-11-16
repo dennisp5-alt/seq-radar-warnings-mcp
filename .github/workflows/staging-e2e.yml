@@ -29,7 +29,7 @@ jobs:
           sudo sysctl -w net.ipv6.conf.all.disable_ipv6=1 net.ipv6.conf.default.disable_ipv6=1
       - name: Start staging Worker
         run: |
-          nohup npx wrangler dev --local --port 8787 --ip 0.0.0.0 --persist-to .wrangler-staging > worker.log 2>&1 &
+          nohup npx wrangler dev --local --test-scheduled --port 8787 --ip 0.0.0.0 --persist-to .wrangler-staging > worker.log 2>&1 &
           for i in $(seq 1 90); do curl -sf http://localhost:8787/health >/dev/null && break; sleep 2; done
           curl -s http://localhost:8787/health; echo
       - name: Check staging API payloads (up to 3 tries; upstream model APIs can time out from CI)
@@ -44,6 +44,13 @@ jobs:
             sleep 45
           done
           exit 1
+      - name: Storm map - run its scheduled job against live models, check the API, screenshot the page
+        id: stormmap
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          npm install --no-save --no-audit --no-fund playwright-core@1.49.1
+          node tools/e2e/storm-map.mjs http://localhost:8787 e2e | tee e2e/storm-map-report.txt
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -101,5 +108,5 @@ jobs:
             --notes "Emulator screenshots and reports from the local staging Worker run on ${GITHUB_REF_NAME}."
           for f in e2e/*.png e2e/*.txt e2e/*.json; do [ -s "$f" ] && gh release upload "$TAG" "$f" --clobber; done
       - name: Fail if the API or screen checks failed
-        if: steps.verify.outcome == 'failure' || steps.api.outcome == 'failure'
+        if: steps.verify.outcome == 'failure' || steps.api.outcome == 'failure' || steps.stormmap.outcome == 'failure'
         run: exit 1

@@ -53,6 +53,15 @@ Cloudflare-native read-only prototype. **The GitHub repository is source code: i
 - [Cloudflare Workers Git integration](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/)
 
 
+## v0.11.0 — Phase 6: storm-environment outlook map (Android 0.4.0)
+
+`/storm-map` (Android: Severe tab → Map) shades the Severe tab's thunderstorm-environment classes across
+south-east Queensland and the Darling Downs on a 0.5° grid aligned with the ECMWF and GFS grids. It covers
+each 6-hour block and day over 48 h, for organised severe, development, hail, wind and heavy rain. It uses the
+same engine and consensus as the Severe tab, with models combined at the same point and valid hour. Model
+runs are refreshed by a separate 10-minute scheduled job and stored in D1. Experimental; BOM warnings take
+precedence. Details, limits and cost: [docs/STORM_MAP.md](docs/STORM_MAP.md).
+
 ## v0.10.0 — Phase 5A: extra atmospheric fields (Android 0.3.0)
 
 New endpoint `/api/atmosphere?area=<area>` and MCP tool `get_atmospheric_fields`, from the existing Open-Meteo

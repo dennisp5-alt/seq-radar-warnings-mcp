@@ -75,6 +75,15 @@ fun SevereSummaryCard(data: WeatherUiState, openSevere: () -> Unit) {
 fun SevereScreen(data: WeatherUiState, openExternal: (String) -> Unit, openWarnings: () -> Unit) {
     var view by rememberSaveable { mutableIntStateOf(0) }
     val p = data.severe.payload
+    // The map needs the whole screen for panning, so it is not inside the scrolling list.
+    if (view == 3) {
+        Column(Modifier.fillMaxSize().padding(top = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(Modifier.padding(horizontal = 18.dp)) { SectionHeading("Severe weather", "EXPERIMENTAL INTELLIGENCE", data.place.label) }
+            Box(Modifier.padding(horizontal = 18.dp)) { SevereTabs(view) { view = it } }
+            key(data.place.id) { StormMapView(data.place, openExternal, Modifier.weight(1f)) }
+        }
+        return
+    }
     LazyColumn(contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item { SectionHeading("Severe weather", "EXPERIMENTAL INTELLIGENCE", data.place.label) }
         item {
@@ -91,15 +100,7 @@ fun SevereScreen(data: WeatherUiState, openExternal: (String) -> Unit, openWarni
             item { Notice("The severe weather assessment has not loaded. Check BOM forecasts and warnings, and refresh later.", warning = true) }
             return@LazyColumn
         }
-        item {
-            TabRow(selectedTabIndex = view, containerColor = Panel, contentColor = Cyan,
-                modifier = Modifier.clip(RoundedCornerShape(14.dp))) {
-                listOf("Simple", "Technical", "Verification").forEachIndexed { i, label ->
-                    Tab(selected = view == i, onClick = { view = i },
-                        text = { Text(label, fontSize = 13.sp, color = if (view == i) Cyan else TextMuted) })
-                }
-            }
-        }
+        item { SevereTabs(view) { view = it } }
         when (view) {
             0 -> simpleView(p)
             1 -> technicalView(p)
@@ -110,6 +111,19 @@ fun SevereScreen(data: WeatherUiState, openExternal: (String) -> Unit, openWarni
                 fontSize = 11.sp, color = TextMuted, lineHeight = 16.sp)
         }
         item { Text(p.text("attribution", ""), fontSize = 10.sp, color = TextMuted, lineHeight = 15.sp) }
+    }
+}
+
+@Composable
+private fun SevereTabs(view: Int, onSelect: (Int) -> Unit) {
+    ScrollableTabRow(selectedTabIndex = view, containerColor = Panel, contentColor = Cyan, edgePadding = 0.dp,
+        modifier = Modifier.clip(RoundedCornerShape(14.dp))) {
+        listOf("Simple", "Technical", "Map", "Verification").forEachIndexed { i, label ->
+            // Tab order on screen: Simple, Technical, Map, Verification (indices 0, 1, 3, 2).
+            val index = when (i) { 2 -> 3; 3 -> 2; else -> i }
+            Tab(selected = view == index, onClick = { onSelect(index) },
+                text = { Text(label, fontSize = 13.sp, color = if (view == index) Cyan else TextMuted) })
+        }
     }
 }
 

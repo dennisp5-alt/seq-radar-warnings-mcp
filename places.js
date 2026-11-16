@@ -52,7 +52,7 @@ export function resolveLocation(latitude,longitude){
  const pick=curated.distance_km<=CURATED_RADIUS_KM?curated.id:'q:'+town.id;
  const place=regionOf(pick);
  return {status:'ok',area:pick,kind:place.kind,label:place.kind==='curated'?place.name:town.name,district:place.district,
-  rounded:{latitude:la,longitude:lo},distance_km:Math.round(place.kind==='curated'?curated.distance_km:town.distance_km),
+  rounded:{latitude:la,longitude:lo},centre:{latitude:place.latitude,longitude:place.longitude},distance_km:Math.round(place.kind==='curated'?curated.distance_km:town.distance_km),
   coverage:coverageOf(pick),
   nearest_stations:nearestStations(place.latitude,place.longitude,{limit:3,maxKm:150}).map(s=>({id:'bom:'+s.wmo,label:s.label,distance_km:s.distance_km})),
   bom_page:place.kind==='curated'?null:'https://www.bom.gov.au/places/qld/'+town.name.toLowerCase().replace(/\s+/g,'-')+'/forecast/',

@@ -175,15 +175,25 @@ async function loadObservations(){
 }
 function updateStormLink(){
  const map={toowoomba:'toowoomba',brisbane:'brisbane',sunshine:'mooloolah',kingaroy:'kingaroy',seq:'toowoomba'};
- el('stormLink').href='/api/storm?area='+encodeURIComponent(map[el('place').value]||'toowoomba');
+ const v=el('place').value;
+ el('stormLink').href='/api/storm?area='+encodeURIComponent(map[v]||(v.indexOf('q:')===0?v:'toowoomba'));
 }
 el('place').addEventListener('change',function(){const p=places[this.value]||places.toowoomba;map.setView(p.center,p.zoom);updateStormLink();loadWarnings();});
 el('slider').addEventListener('input',function(){stop();loadFrame(Number(this.value));});
 el('play').addEventListener('click',function(){if(playing){stop();return;}if(!valid)return;el('play').textContent='Pause radar';playing=setInterval(()=>loadFrame((frameIndex+1)%frames.length),850);});
 el('station').addEventListener('change',loadObservations);
 el('refresh').addEventListener('click',function(){loadRadar();loadWarnings();loadObservations();});
-const selected=new URLSearchParams(location.search).get('place');
+const qs=new URLSearchParams(location.search),selected=qs.get('place');
 if(selected&&Object.hasOwn(places,selected)){el('place').value=selected;map.setView(places[selected].center,places[selected].zoom);}
+// Phase 9: any Queensland town place from the app (?area=q:roma&lat=&lon=&label=&station=bom:94515).
+const qa=qs.get('area')||'',qlat=Number(qs.get('lat')),qlon=Number(qs.get('lon'));
+if(/^q:[a-z0-9-]{1,40}$/.test(qa)&&qlat<-9&&qlat>-30&&qlon>137&&qlon<154){
+ places[qa]={center:[qlat,qlon],zoom:7};
+ const o=document.createElement('option');o.value=qa;o.textContent=(qs.get('label')||qa.slice(2)).slice(0,40);el('place').appendChild(o);
+ el('place').value=qa;map.setView(places[qa].center,7);
+ const st=qs.get('station')||'';
+ if(/^bom:[0-9]{5}$/.test(st)){const so=document.createElement('option');so.value=st;so.textContent=(qs.get('station_label')||'Nearest BOM station').slice(0,40);el('station').appendChild(so);el('station').value=st;}
+}
 updateStormLink();loadRadar();loadWarnings();loadObservations();
 setInterval(()=>{if(!document.hidden){loadRadar();loadWarnings();loadObservations();}},300000);
 })();

@@ -80,12 +80,19 @@ fun SevereScreen(data: WeatherUiState, openExternal: (String) -> Unit, openWarni
         Column(Modifier.fillMaxSize().padding(top = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(Modifier.padding(horizontal = 18.dp)) { SectionHeading("Severe weather", "EXPERIMENTAL INTELLIGENCE", data.place.label) }
             Box(Modifier.padding(horizontal = 18.dp)) { SevereTabs(view) { view = it } }
-            key(data.place.id) { StormMapView(data.place, openExternal, Modifier.weight(1f)) }
+            if (data.place.hasStormMap) key(data.place.id) { StormMapView(data.place, openExternal, Modifier.weight(1f)) }
+            else Box(Modifier.padding(horizontal = 18.dp)) {
+                Notice("The storm-environment map covers South East Queensland and the Darling Downs only. " +
+                    "For ${data.place.label}, use the Overview and Detail tabs, which use the same models at points around the town.", warning = false)
+            }
         }
         return
     }
     LazyColumn(contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item { SectionHeading("Severe weather", "EXPERIMENTAL INTELLIGENCE", data.place.label) }
+        p?.optJSONObject("regional_verification")?.takeIf { !it.optBoolean("verified", true) && data.place.isTown }?.let { rv ->
+            item { Notice(rv.optString("text"), warning = true) }
+        }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 FeedIndicator(data.severe)

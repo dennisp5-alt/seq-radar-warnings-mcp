@@ -70,9 +70,11 @@ fun RadarScreen(place: WeatherPlace, openExternal: (String) -> Unit) {
                         override fun onPageFinished(view: WebView, url: String) {
                             loading = false
                             // The embedded radar page starts with the selected station.
-                            val js = "(function(){var s=document.getElementById('station');" +
-                                "if(s){s.value='${place.stationId}';s.dispatchEvent(new Event('change'));}})();"
-                            view.evaluateJavascript(js, null)
+                            if (!place.isTown) {
+                                val js = "(function(){var s=document.getElementById('station');" +
+                                    "if(s){s.value='${place.stationId}';s.dispatchEvent(new Event('change'));}})();"
+                                view.evaluateJavascript(js, null)
+                            }
                         }
                         override fun onReceivedError(view: WebView, request: WebResourceRequest,
                             failure: android.webkit.WebResourceError) {
@@ -82,7 +84,7 @@ fun RadarScreen(place: WeatherPlace, openExternal: (String) -> Unit) {
                             }
                         }
                     }
-                    loadUrl(WeatherRepository.RADAR_MAP + "?place=" + place.radarPlace)
+                    loadUrl(radarUrl(place))
                 }
             },
             update = { webView = it }
@@ -92,4 +94,14 @@ fun RadarScreen(place: WeatherPlace, openExternal: (String) -> Unit) {
             color = TextMuted, style = MaterialTheme.typography.labelSmall)
     }
     DisposableEffect(Unit) { onDispose { webView?.destroy(); webView = null } }
+}
+
+/** Radar page for a place: curated areas by name; a town by its id, centre and nearest station (all validated). */
+fun radarUrl(place: WeatherPlace): String {
+    if (!place.isTown || place.latitude == null || place.longitude == null)
+        return WeatherRepository.RADAR_MAP + "?place=" + place.radarPlace
+    val enc = { v: String -> java.net.URLEncoder.encode(v, "UTF-8") }
+    return WeatherRepository.RADAR_MAP + "?area=" + enc(place.id) + "&lat=" + place.latitude + "&lon=" + place.longitude +
+        "&label=" + enc(place.label) + (if (place.stationId.isNotBlank()) "&station=" + enc(place.stationId) +
+        "&station_label=" + enc(place.stationLabel.substringBefore(" BOM station")) else "")
 }

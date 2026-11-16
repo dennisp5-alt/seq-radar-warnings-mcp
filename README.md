@@ -53,6 +53,14 @@ Cloudflare-native read-only prototype. **The GitHub repository is source code: i
 - [Cloudflare Workers Git integration](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/)
 
 
+## v0.14.0 — Phase 9: your location, anywhere in Queensland (Android 0.7.0)
+
+- **Use my location** in the place menu. The app uses approximate location only, rounds it to about 10 km on the phone, and never uses it in the background.
+- `/api/place?lat=&lon=` returns a curated area (within 25 km) or the nearest Queensland BOM forecast town (`q:<town>`). `/api/places` lists all places.
+- Forecasts, BOM forecast, warnings, nearest observations, radar and the severe assessment work for every town.
+- Outside the curated areas, the severe card says it is not verified for that region. Backtest numbers are shown for Toowoomba only. The storm map and Accuracy tab stay SEQ-only.
+- Details: [docs/LOCATION.md](docs/LOCATION.md).
+
 ## v0.13.0 — Phase 8: evidence-backed severe-assessment changes (Android 0.6.0)
 
 Every change is backed by the backtest in [docs/BACKTEST.md](docs/BACKTEST.md) (364 storm-season days, 2024–26, airport lightning reports). No thresholds changed.

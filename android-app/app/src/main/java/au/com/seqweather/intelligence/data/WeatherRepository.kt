@@ -79,13 +79,25 @@ class WeatherRepository(private val context: Context) {
             capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
     }
 
-    // Request parameters come from an allowlisted enum, not unchecked text or GPS.
-    fun selectedPlace(): WeatherPlace = WeatherPlace.fromId(prefs.getString("selected_place", null))
-    fun savePlace(place: WeatherPlace) { prefs.edit().putString("selected_place", place.id).apply() }
+    // Request parameters come from the curated list or a validated town place from /api/place; never free text.
+    fun selectedPlace(): WeatherPlace {
+        val id = prefs.getString("selected_place", null)
+        if (id != null && id.startsWith("q:"))
+            return runCatching { WeatherPlace.fromJson(org.json.JSONObject(prefs.getString("selected_place_json", "{}")!!)) }.getOrNull()
+                ?: WeatherPlace.TOOWOOMBA
+        return WeatherPlace.fromId(id)
+    }
+    fun savePlace(place: WeatherPlace) {
+        prefs.edit().putString("selected_place", place.id)
+            .putString("selected_place_json", if (place.isTown) place.toJson().toString() else null).apply()
+    }
+    /** Place for an approximate location (already rounded to 0.1° by [ApproxLocation]). Not cached. */
+    suspend fun placeFor(lat: Double, lon: Double): FeedData = load("place_lookup", "/api/place?lat=$lat&lon=$lon")
     /** When the app or a background run last fetched, shared so widgets show one time. */
     fun markRefreshed() { prefs.edit().putLong("last_refresh", System.currentTimeMillis()).apply() }
     fun lastRefreshedMs(): Long = prefs.getLong("last_refresh", 0L)
-    suspend fun observations(place: WeatherPlace) = load("observations_${place.id}", "/api/observations?station=${place.stationId}")
+    suspend fun observations(place: WeatherPlace) =
+        if (place.stationId.isBlank()) FeedData() else load("observations_${place.id}", "/api/observations?station=${place.stationId}")
     suspend fun forecast(place: WeatherPlace): FeedData {
         val day = ForecastRules.forecastDay()
         return load("forecast_${place.id}", "/api/storm?area=${place.id}&date=$day", forecastDay = day.toString())
@@ -94,7 +106,8 @@ class WeatherRepository(private val context: Context) {
     suspend fun outlook(place: WeatherPlace) = load("outlook_${place.id}", "/api/outlook?area=${place.id}&days=7")
     suspend fun warnings(place: WeatherPlace) = load("warnings_${place.id}", "/api/warnings?area=${place.warningArea}")
     suspend fun radar() = load("radar_global", "/api/radar")
-    suspend fun skill(place: WeatherPlace) = load("skill_${place.id}", "/api/skill-history?station=${place.skillStation}&days=60")
+    suspend fun skill(place: WeatherPlace) =
+        place.skillStation?.let { load("skill_${place.id}", "/api/skill-history?station=$it&days=60") } ?: FeedData()
     suspend fun health() = load("health_global", "/api/system-health")
     suspend fun glance(place: WeatherPlace) = load("glance_${place.id}", "/api/glance?area=${place.id}")
     suspend fun severe(place: WeatherPlace) = load("severe_${place.id}", "/api/severe?area=${place.id}")
@@ -102,7 +115,7 @@ class WeatherRepository(private val context: Context) {
     suspend fun accuracy() = load("accuracy_toowoomba", "/api/accuracy?area=toowoomba&days=90")
     suspend fun accuracyCase() = load("accuracycase_2026-11-16", "/api/accuracy/case?id=2026-11-16-toowoomba")
     suspend fun atmosphere(place: WeatherPlace) = load("atmos_${place.id}", "/api/atmosphere?area=${place.id}")
-    suspend fun severeVerification(place: WeatherPlace) = load("severeverify_${place.id}", "/api/severe-verification?area=${place.id}&days=90")
+    suspend fun severeVerification(place: WeatherPlace) = if (place.isTown) FeedData() else load("severeverify_${place.id}", "/api/severe-verification?area=${place.id}&days=90")
 
     private suspend fun load(cacheKey: String, path: String, forecastDay: String? = null): FeedData = withContext(Dispatchers.IO) {
         val previous = readCache(cacheKey, forecastDay)

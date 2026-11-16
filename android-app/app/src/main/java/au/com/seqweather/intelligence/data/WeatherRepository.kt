@@ -15,7 +15,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
-private const val BASE_URL = "https://seq-radar-warnings-mcp.dennisp5.workers.dev"
+private val BASE_URL = au.com.seqweather.intelligence.BuildConfig.API_BASE
 private const val MAX_RESPONSE_BYTES = 900_000
 
 data class FeedData(
@@ -51,8 +51,8 @@ class WeatherRepository(private val context: Context) {
     private val prefs = context.getSharedPreferences("seq_readonly_weather_cache", Context.MODE_PRIVATE)
 
     companion object {
-        const val RADAR_MAP = "$BASE_URL/map"
-        const val DASHBOARD = "$BASE_URL/dashboard"
+        val RADAR_MAP = "$BASE_URL/map"
+        val DASHBOARD = "$BASE_URL/dashboard"
         const val BOM_WARNINGS = "https://www.bom.gov.au/weather-and-climate/warnings-and-alerts"
         const val BOM_RADAR = "https://www.bom.gov.au/weather-and-climate/rain-radar-and-weather-maps"
         fun currentDateAest(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {

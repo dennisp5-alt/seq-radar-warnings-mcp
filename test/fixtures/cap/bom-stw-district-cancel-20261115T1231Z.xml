@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
+    <identifier>AusBoM-IDQ21033-2026-11-15T12:31:35+00:00</identifier>
+    <sender>CAP.Message@bom.gov.au</sender>
+    <sent>2026-11-15T12:31:35+00:00</sent>
+    <status>Actual</status>
+    <msgType>Cancel</msgType>
+    <scope>Public</scope>
+    <code>urn:oasis:names:tc:emergency:cap:1.2:profile:CAP-AU:1.0</code>
+    <references>CAP.Message@bom.gov.au,AusBoM-IDQ21033-2026-11-15T07:57:35+00:00,2026-11-15T07:57:35+00:00 CAP.Message@bom.gov.au,AusBoM-IDQ21033-2026-11-15T09:05:14+00:00,2026-11-15T09:05:14+00:00 CAP.Message@bom.gov.au,AusBoM-IDQ21033-2026-11-15T11:21:32+00:00,2026-11-15T11:21:32+00:00</references>
+    <info>
+        <language>en-AU</language>
+        <category>Met</category>
+        <event>Thunderstorm</event>
+        <urgency>Unknown</urgency>
+        <severity>Minor</severity>
+        <certainty>Unknown</certainty>
+        <eventCode>
+            <valueName>https://govshare.gov.au/xmlui/handle/10772/6495</valueName>
+            <value>thunderstorm</value>
+        </eventCode>
+        <effective>2026-11-15T12:31:34+00:00</effective>
+        <expires>2026-11-15T17:31:34+00:00</expires>
+        <senderName>Australian Government Bureau of Meteorology</senderName>
+        <headline>Cancellation of Severe Thunderstorm Warning for Central Highlands and Coalfields, Darling Downs and Granite Belt and Southeast Coast forecast districts</headline>
+        <description>
+          Thunderstorm activity remains ongoing over parts of central and southeast Queensland, but these storms are no longer likely to be severe.
+          
+          
+          
+          This warning is now cancelled.
+           
+        </description>
+        <instruction>Emergency services advise people to:
+* Never drive, walk, play or ride through floodwater. It is dangerous.
+* Stay away from storm water drains.
+* Stay away from fallen powerlines.
+* Drive slowly and never drive through floodwaters. If the road is flooded or damaged, go another way.
+* For storm help, call the SES on 132 500 or download the free SES Assistance QLD app.
+
+</instruction>
+        <web>http://www.bom.gov.au/australia/warnings</web>
+        <contact>http://www.bom.gov.au/inside/contacts.shtml</contact>
+        <area>
+            <areaDesc>Queensland: Central Highlands and Coalfields, Darling Downs and Granite Belt and Southeast Coast</areaDesc>
+            <geocode>
+                <valueName>AMOC-AreaCode</valueName>
+                <value>QLD_PW008</value>
+            </geocode>
+            <geocode>
+                <valueName>AMOC-AreaCode</valueName>
+                <value>QLD_PW013</value>
+            </geocode>
+            <geocode>
+                <valueName>AMOC-AreaCode</valueName>
+                <value>QLD_PW015</value>
+            </geocode>
+        </area>
+    </info>
+</alert>

@@ -39,25 +39,30 @@ const day=t=>t.slice(0,10);
 const hourOf=t=>Number(t.slice(11,13));
 
 // Day parts relative to the current Brisbane time. Hours are local "YYYY-MM-DDTHH:00" strings.
+const SPANS=[['early_morning','Early morning','midnight–6 am',0,6],['morning','Morning','6 am–midday',6,12],['afternoon','Afternoon','midday–6 pm',12,18],
+ ['evening','Evening','6 pm–midnight',18,24],['overnight','Overnight','midnight–6 am',24,30]];
+const longDate=d=>new Date(Date.parse(d+'T00:00:00Z')).toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
+// Day parts relative to the current Brisbane time. Today keeps every part that has not finished
+// (the current one starts at this hour); tomorrow is always the next calendar date.
 export function dayParts(nowMs){
  const now=aestNow(nowMs),h=now.getUTCHours();
  const today=iso(now).slice(0,10)+'T00:00';
  const at=(base,hh)=>addHours(base,hh);
  const cur=iso(now).slice(0,13)+':00';
- // Before 6 am the day ahead is still today's date; from 6 am it is tomorrow.
- const tomorrow=h<6?today:at(today,24);
- const focusTitle=h<6?'Today':'Tomorrow';
+ const tomorrow=at(today,24);
+ const todayParts=SPANS.filter(([id,,,s,e])=>(id!=='early_morning'||h<6)&&at(today,e)>cur).map(([id,label,span,s,e])=>{
+  const started=at(today,s)<cur;
+  return {id,label:started?(id==='evening'?'Rest of evening':id==='overnight'||id==='early_morning'?'Rest of tonight':'Rest of '+label.toLowerCase()):label,
+   span:started?'until '+span.split('–')[1]:span,from:started?cur:at(today,s),to:at(today,e)};
+ });
+ const tomorrowParts=SPANS.slice(1).map(([id,label,span,s,e])=>({id,label,span,from:at(tomorrow,s),to:at(tomorrow,e)}));
+ // Kept for older app versions.
  const parts=[];
  if(h<6)parts.push({id:'rest_of_tonight',label:'Rest of tonight',from:cur,to:at(today,6)});
  else if(h<18)parts.push({id:'rest_of_today',label:'Rest of today',from:cur,to:at(today,18)},{id:'tonight',label:'Tonight',from:at(today,18),to:at(today,30)});
  else parts.push({id:'tonight',label:'Tonight',from:cur,to:at(today,30)});
- const tLabel=new Date(Date.parse(tomorrow+':00Z')).toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
- const tomorrowParts=[
-  {id:'morning',label:'Morning',span:'6 am–midday',from:at(tomorrow,6),to:at(tomorrow,12)},
-  {id:'afternoon',label:'Afternoon',span:'midday–6 pm',from:at(tomorrow,12),to:at(tomorrow,18)},
-  {id:'evening',label:'Evening',span:'6 pm–midnight',from:at(tomorrow,18),to:at(tomorrow,24)},
-  {id:'overnight',label:'Overnight',span:'midnight–6 am',from:at(tomorrow,24),to:at(tomorrow,30)}];
- return {now_aest:cur,today:day(today),tomorrow:day(tomorrow),tomorrow_label:tLabel,focus_title:focusTitle,parts,tomorrowParts};
+ return {now_aest:cur,today:day(today),tomorrow:day(tomorrow),today_label:longDate(day(today)),tomorrow_label:longDate(day(tomorrow)),
+  focus_title:'Tomorrow',parts,todayParts,tomorrowParts};
 }
 const timeWord=t=>{const h=hourOf(t);return h<3?'after midnight':h<6?'early morning':h<9?'early morning':h<12?'mid to late morning':h<15?'early afternoon':h<18?'late afternoon':h<21?'evening':'late evening';};
 const clock=t=>{const h=hourOf(t);return h===0?'midnight':h===12?'midday':(h%12)+(h<12?' am':' pm');};
@@ -124,7 +129,7 @@ export function describePart(part,models){
  const peakMid=peakTimes.length?median(peakTimes.map(t=>Date.parse(t+':00Z'))):null;
  const peakT=peakMid===null?null:iso(new Date(Math.round(peakMid/3600000)*3600000));
  let rain;
- if(!wet.length)rain='Mostly dry in the models.';
+ if(!wet.length)rain='Mostly dry in the main model runs.';
  else{
   const amounts=wet.map(x=>x.s.rain_mm);
   const differ=Math.max(...amounts)>=RULES.amounts_differ_ratio*Math.min(...amounts)&&Math.max(...amounts)>=2;
@@ -190,7 +195,7 @@ export function describePart(part,models){
  const wetAmounts=wet.map(x=>x.s.rain_mm);
  out.rain_amounts=wet.length?(Math.min(...wetAmounts)===Math.max(...wetAmounts)?wetAmounts[0]+' mm':Math.min(...wetAmounts)+'–'+Math.max(...wetAmounts)+' mm')+' in the wetter models':null;
  const rainFull=rain+(wet.length&&out.rain_amounts?' Amounts '+out.rain_amounts.replace(' in the wetter models','')+'.':'')+
-  (out.pop_max!==null?' Peak hourly chance of rain about '+out.pop_max+'% (model ensembles).':'');
+  (out.pop_max===null?'':!wet.length&&out.pop_max>=30?' Their ensembles still give up to a '+out.pop_max+'% chance of a shower in some hours.':' Chance of rain up to '+out.pop_max+'%.');
  out.rain_detail=rainFull;
  // Wind change across the part.
  const ds=avail.map(x=>x.s.dir_start).filter(Boolean),de=avail.map(x=>x.s.dir_end).filter(Boolean);
@@ -223,45 +228,48 @@ export function hourRow(models,t){
   wind_dir:n?compass(((Math.atan2(-u,-w)*180/Math.PI)+360)%360):null,
   storm_models:vals.filter(v=>(v.cape??-1)>=RULES.storm_cape_jkg&&(v.rain??-1)>=RULES.storm_rain_mm).length};
 }
-// Next 6–12 hours: an hourly timeline and plain statements. The first six hours give the immediate
-// outlook; hours 7–12 add what follows.
+// Next 12 hours: immediate conditions and later changes, both from all 12 aligned hours.
 export function nextHours(models,fromAest,hours=12){
  const rows=Array.from({length:hours},(_,k)=>hourRow(models,addHours(fromAest,k+1)));
- const ok=rows.slice(0,6).filter(r=>r.models>0);
+ const ok=rows.filter(r=>r.models>0);
+ if(!ok.length)return {rows,summary:['Model guidance for the next 12 hours is unavailable.'],later:null};
  const lines=[];
- if(!ok.length)return {rows,summary:['Model guidance for the next few hours is unavailable.'],later:null};
- const early=ok.slice(0,2),late=ok.slice(-3);
- const wetShare=rs=>rs.length?rs.reduce((s,r)=>s+r.wet_models/r.models,0)/rs.length:0;
- const e=wetShare(early),l=wetShare(late);
- if(e<0.34&&l>=0.5)lines.push('Showers may develop, most likely after '+late.find(r=>r.wet_models/r.models>=0.5).label+'.');
- else if(e>=0.5&&l<0.34)lines.push('Showers are expected to ease over the next few hours.');
- else if(e>=0.5&&l>=0.5)lines.push('Showers or rain are likely to continue in the models.');
- else if(ok.some(r=>r.wet_models>0))lines.push('Mostly dry, though one model shows a passing shower.');
- else lines.push('No rain in the models for the next few hours.');
- const t0=ok[0].temp_c,t1=ok[ok.length-1].temp_c;
- const d0=ok[0].dew_c,d1=ok[ok.length-1].dew_c;
- const humid=d0!==null&&d1!==null?(d1-d0>=RULES.humid_change_c?' and more humid':d0-d1>=RULES.humid_change_c?' and less humid':''):'';
- if(t0!==null&&t1!==null&&Math.abs(t1-t0)>=RULES.temp_change_c)lines.push('Temperatures '+(t1>t0?'rising':'falling')+' to about '+t1+'°'+humid+'.');
- else if(humid)lines.push('Becoming'+humid.replace(' and','')+'.');
- const c0=median(early.map(r=>r.cloud_pct)),c1=median(late.map(r=>r.cloud_pct));
- if(c0!==null&&c1!==null&&c1-c0>=30)lines.push('Cloud increasing.');else if(c0!==null&&c1!==null&&c0-c1>=30)lines.push('Cloud clearing.');
- const g=ok.map(r=>r.gust_kmh).filter(x=>x!==null);
- if(g.length>1&&Math.max(...g)-g[0]>=RULES.wind_stronger_kmh)lines.push('Winds strengthening, modelled gusts to about '+Math.max(...g)+' km/h.');
- const st=ok.filter(r=>r.storm_models>=2);
- if(st.length)lines.push('Models show storm ingredients from about '+st[0].label+'.');
- else if(ok.some(r=>r.storm_models===1))lines.push('One model shows storm ingredients; the others do not.');
- // Hours 7–12.
- const after=rows.slice(6).filter(r=>r.models>0);
- let later=null;
- if(after.length){
-  const wetA=after.filter(r=>r.wet_models>=Math.min(RULES.rain_agree_models,r.models));
-  const stA=after.filter(r=>r.storm_models>=Math.min(RULES.rain_agree_models,r.models));
-  const ta=after.map(r=>r.temp_c).filter(x=>x!==null);
-  later=(wetA.length?'Later, showers in the models from about '+wetA[0].label:'Later, mostly dry in the models')+
-   (stA.length?', with storm ingredients around '+stA[0].label:'')+
-   (ta.length?'; '+(ta[ta.length-1]<ta[0]-2?'cooling to about '+ta[ta.length-1]+'°':ta[ta.length-1]>ta[0]+2?'warming to about '+ta[ta.length-1]+'°':'temperatures near '+ta[0]+'°'):'')+'.';
+ const agreed=r=>r.wet_models>=Math.min(RULES.rain_agree_models,r.models);
+ const wetIdx=ok.map((r,i)=>agreed(r)?i:-1).filter(i=>i>=0);
+ const until=i=>ok[i]?ok[i].label:null;
+ if(!wetIdx.length){
+  const one=ok.find(r=>r.wet_models>0);
+  lines.push('Mostly dry for the next 12 hours'+(one?', though one model shows a shower around '+one.label:'')+'.');
+ }else{
+  const first=wetIdx[0],last=wetIdx[wetIdx.length-1];
+  const endText=last<ok.length-1?' until about '+until(last+1):'';
+  if(first===0)lines.push('Showers or rain in the models'+(endText?endText+', then mostly dry':' through the next 12 hours')+'.');
+  else lines.push('Mostly dry until about '+ok[first].label+', then showers in the models'+(endText||' for the rest of the period')+'.');
  }
- return {rows,summary:lines,later};
+ const storm=ok.filter(r=>r.storm_models>=Math.min(RULES.rain_agree_models,r.models)&&r.storm_models>0);
+ if(storm.length){
+  const a=storm[0],b=storm[storm.length-1],n=Math.max(...storm.map(r=>r.storm_models));
+  lines.push('Storm ingredients in '+n+' of '+a.models+' models '+(a===b?'around '+a.label:'between '+a.label+' and '+clock(addHours(b.time_aest,1)))+'; whether storms develop remains uncertain.');
+ }else{const one=ok.find(r=>r.storm_models===1);if(one)lines.push('One model shows storm ingredients around '+one.label+'; the others do not.');}
+ const temps=ok.map(r=>r.temp_c);
+ if(temps.every(x=>x!==null)){
+  const t0=temps[0],te=temps[temps.length-1],tm=Math.max(...temps),tn=Math.min(...temps);
+  const at=ok[temps.indexOf(tm)].label,lo=ok[temps.indexOf(tn)].label;
+  if(tm-t0>=RULES.temp_change_c&&te<=tm-RULES.temp_change_c)lines.push('Warming to about '+tm+'° by '+at+', then cooling to about '+te+'°.');
+  else if(tm-t0>=RULES.temp_change_c)lines.push('Warming to about '+tm+'° by '+at+'.');
+  else if(t0-tn>=RULES.temp_change_c)lines.push('Cooling to about '+tn+'° by '+lo+'.');
+ }
+ const d0=ok[0].dew_c,d1=ok[ok.length-1].dew_c;
+ if(d0!==null&&d1!==null&&Math.abs(d1-d0)>=RULES.humid_change_c)lines.push('Becoming '+(d1>d0?'more':'less')+' humid.');
+ const head=ok.slice(0,3),tail=ok.slice(-3);
+ const c0=median(head.map(r=>r.cloud_pct)),c1=median(tail.map(r=>r.cloud_pct));
+ if(c0!==null&&c1!==null&&c1-c0>=30)lines.push('Cloud increasing.');else if(c0!==null&&c1!==null&&c0-c1>=30)lines.push('Cloud clearing.');
+ const g=ok.map(r=>r.gust_kmh);
+ if(g.every(x=>x!==null)&&Math.max(...g)-g[0]>=RULES.wind_stronger_kmh)lines.push('Winds strengthening, modelled gusts to about '+Math.max(...g)+' km/h around '+ok[g.indexOf(Math.max(...g))].label+'.');
+ const mode=a=>{const v=a.filter(Boolean);return v.length?v.slice().sort((p,q)=>v.filter(x=>x===q).length-v.filter(x=>x===p).length)[0]:null;};
+ const w0=mode(head.map(r=>r.wind_dir)),w1=mode(tail.map(r=>r.wind_dir));
+ if(w0&&w1&&w0!==w1&&median(tail.map(r=>r.wind_kmh))>=8)lines.push('Winds turning '+WINDNAME[w1]+'.');
+ return {rows,summary:lines,later:null};
 }
 // Contiguous periods where enough models agree on rain or storm ingredients. Rain amounts and storm
 // environment are reported separately.
@@ -371,15 +379,32 @@ async function fetchModels(place){
  return {models:Object.keys(GLANCE_MODELS).filter(m=>out[m]).map(m=>({model:m,label:GLANCE_MODELS[m],...out[m]})),errors};
 }
 // Pure assembly, exported for tests.
+// One dated day section: BOM first, then model detail, parts and agreement, with its validity window.
+export function daySection(title,date,label,partDefs,bomDay,models){
+ const parts=partDefs.map(p=>describePart(p,models));
+ const from=partDefs.length?partDefs[0].from:date+'T00:00',to=partDefs.length?partDefs[partDefs.length-1].to:addHours(date+'T00:00',30);
+ // Whole-day figures cover the calendar day (not the following overnight), from the first remaining hour.
+ const dayEnd=addHours(date+'T00:00',24);
+ const whole=describePart({id:title.toLowerCase(),label:title,from,to:from<dayEnd?dayEnd:to},models);
+ return {date_aest:date,title,label,valid_from_aest:from,valid_to_aest:to,bom:bomDay,
+  explanation:headlineExplanation(bomDay,parts),
+  temperature:{bom_min:bomDay?.min_c??null,bom_max:bomDay?.max_c??null,model_max:whole.temp_max??null,warmest_aest:whole.warmest_aest??null,
+   warmest_text:whole.warmest_aest?'Warmest around '+clock(whole.warmest_aest)+' in the models.':null},
+  conditions:[whole.sky,whole.humidity].filter(Boolean).join(', ')||null,
+  rain:{bom:bomDay?.rain_text||null,models:whole.rain||null,detail:whole.rain_detail||null,peak_aest:whole.rain_peak_aest??null,pop_max:whole.pop_max??null},
+  wind:{text:whole.wind||null,gust_range_kmh:whole.gust_range_kmh??null,strongest_aest:whole.strongest_wind_aest??null,
+   strongest_text:whole.strongest_wind_aest?'Strongest around '+clock(whole.strongest_wind_aest)+'.':null,
+   gust_note:'Modelled environmental gusts, not thunderstorm gusts.'},
+  storms:{bom:bomDay?bomDay.storm_text:null,models:whole.storms||null,period_aest:whole.storm_ingredients_aest??null},
+  parts,agreement:agreement(whole,models,from,from<dayEnd?dayEnd:to)};
+}
+// Pure assembly, exported for tests.
 export function buildGlance({place,models,bom,nowMs,errors=[]}){
  const dp=dayParts(nowMs);
  const bomDays=bom?.days||[];
  const bomToday=bomLine(bomDays.find(d=>d.date_aest===dp.today));
  const bomTomorrow=bomLine(bomDays.find(d=>d.date_aest===dp.tomorrow));
- const near=dp.parts.map(p=>describePart(p,models));
- const tomorrowParts=dp.tomorrowParts.map(p=>describePart(p,models));
  const hourly48=Array.from({length:48},(_,k)=>hourRow(models,addHours(dp.now_aest,k+1)));
- const whole=describePart({id:'tomorrow',label:'Tomorrow',from:dp.tomorrowParts[0].from.slice(0,10)+'T00:00',to:dp.tomorrowParts[3].from},models);
  return {
   status:models.length===3&&models.every(m=>m.source_kind==='deterministic')?'ok':models.length?'partial':'unavailable',
   area_name:place.name,now_aest:dp.now_aest,today_aest:dp.today,tomorrow_aest:dp.tomorrow,
@@ -387,26 +412,16 @@ export function buildGlance({place,models,bom,nowMs,errors=[]}){
   hourly:hourly48,
   rain_periods:periods(hourly48,models,'wet_models'),
   storm_periods:periods(hourly48,models,'storm_models'),
-  near_term:near,
-  tomorrow:{date_aest:dp.tomorrow,title:dp.focus_title,label:dp.tomorrow_label,bom:bomTomorrow,
-   explanation:headlineExplanation(bomTomorrow,tomorrowParts),
-   temperature:{bom_min:bomTomorrow?.min_c??null,bom_max:bomTomorrow?.max_c??null,model_max:whole.temp_max??null,warmest_aest:whole.warmest_aest??null,
-    warmest_text:whole.warmest_aest?'Warmest around '+clock(whole.warmest_aest)+' in the models.':null},
-   conditions:[whole.sky,whole.humidity].filter(Boolean).join(', ')||null,
-   rain:{bom:bomTomorrow?.rain_text||null,models:whole.rain||null,detail:whole.rain_detail||null,peak_aest:whole.rain_peak_aest??null,pop_max:whole.pop_max??null},
-   wind:{text:whole.wind||null,gust_range_kmh:whole.gust_range_kmh??null,strongest_aest:whole.strongest_wind_aest??null,
-    strongest_text:whole.strongest_wind_aest?'Strongest around '+clock(whole.strongest_wind_aest)+'.':null,
-    gust_note:'Modelled environmental gusts, not thunderstorm gusts.'},
-   storms:{bom:bomTomorrow?bomTomorrow.storm_text:null,models:whole.storms||null,period_aest:whole.storm_ingredients_aest??null},
-   parts:tomorrowParts,
-   agreement:agreement(whole,models,dp.tomorrowParts[0].from.slice(0,10)+'T00:00',dp.tomorrowParts[3].from)},
+  near_term:dp.parts.map(p=>describePart(p,models)),
+  today:daySection('Today',dp.today,dp.today_label,dp.todayParts,bomToday,models),
+  tomorrow:daySection('Tomorrow',dp.tomorrow,dp.tomorrow_label,dp.tomorrowParts,bomTomorrow,models),
   bom_today:bomToday,bom_issued_local:bom?.issued_local||null,bom_status:bom?.status||'unavailable',
   models:models.map(m=>({model:m.model,label:m.label,source_kind:m.source_kind,ensemble_model:m.ensemble_model||null,fetched_utc:m.fetched_utc||null})),
   errors,
-  notes:['Model wording comes from ECMWF, GFS and ICON hourly values at one grid point; it is guidance, not an official forecast.',
-   'Chance of rain is the hourly probability from each model\'s own ensemble (at least 0.1 mm in the hour), averaged across the models that supply it. "2 of 3 models" describes agreement, not a probability.',
+  notes:['Model wording comes from ECMWF, GFS and ICON hourly values at the same grid point and times; it is guidance, not an official forecast.',
+   'Chance of rain in the day parts and hourly forecast is the hourly probability from each model\'s own ensemble (at least 0.1 mm in the hour), averaged across the models that supply it. "2 of 3 models" describes agreement, not a probability.',
    '"Storm ingredients" means modelled instability (CAPE ≥ '+RULES.storm_cape_jkg+' J/kg) with modelled rain in the same hour; it is not a chance of storms.',
-   'BOM\'s chance of rain is a chance of rain, not of thunderstorms. Official BOM warnings take precedence.'],
+   'BOM\'s chance of rain is a daily chance of rain, not of thunderstorms. Official BOM warnings take precedence.'],
   attribution:'Model data © Open-Meteo.com (CC BY 4.0) from ECMWF, NOAA and DWD. Forecast © Bureau of Meteorology.'
  };
 }

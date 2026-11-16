@@ -1,0 +1,31 @@
+// Fetches the staging Worker's payloads, checks their shape and saves them for the UI check.
+// Usage: node tools/e2e/check-api.mjs http://localhost:8787 e2e
+import { writeFileSync, mkdirSync } from 'node:fs';
+const [base='http://localhost:8787',out='e2e']=process.argv.slice(2);
+const timed=async(label,f)=>{const t=Date.now();const r=await f();console.log('  '+label+' '+(Date.now()-t)+' ms');return r;};
+mkdirSync(out,{recursive:true});
+const fails=[],get=async p=>{const r=await fetch(base+p);const j=await r.json();writeFileSync(`${out}/api${p.replace(/[/?=&]/g,'_')}.json`,JSON.stringify(j,null,1));return j;};
+const ok=(c,m)=>{if(!c)fails.push(m);console.log((c?'PASS ':'FAIL ')+m);};
+const h=await get('/health');ok(h.version==='0.9.1','staging Worker reports version 0.9.1 (got '+h.version+')');
+const g=await timed('glance',()=>get('/api/glance?area=toowoomba'));
+console.log('  glance status',g.status,'models',(g.models||[]).map(m=>m.label+':'+m.source_kind).join(', '),'errors',JSON.stringify(g.errors||[]).slice(0,300));
+ok(g.today&&g.tomorrow,'glance has today and tomorrow sections');
+const todayLocal=new Date(Date.now()+10*3600000).toISOString().slice(0,10);
+ok(g.today?.date_aest===todayLocal,'glance today is the Brisbane date '+todayLocal+' (got '+g.today?.date_aest+')');
+ok(g.tomorrow?.date_aest>g.today?.date_aest,'tomorrow follows today');
+ok((g.hourly||[]).length===48,'48 hourly rows');
+ok(g.next_hours?.summary?.length>0,'12-hour summary present');
+const s=await timed('severe',()=>get('/api/severe?area=toowoomba'));
+console.log('  severe status',s.status,'daily',(s.daily||[]).length,'models',(s.models||[]).map(m=>m.model+':'+m.status+':'+(m.source_kind||'')+':'+String(m.reason||'').slice(0,120)).join(' | '));
+ok(Array.isArray(s.daily)&&s.daily.length>0&&s.daily.every(d=>d.valid_from_utc&&d.valid_to_utc),'severe daily entries with validity');
+ok(s.daily?.[0]?.date_aest===todayLocal,'first severe day is today');
+const w=await get('/api/warnings?area=toowoomba');
+ok(typeof w.feed_ok==='boolean','warnings report feed_ok ('+w.feed_ok+')');
+ok((w.warnings||[]).every(x=>x.relevance&&typeof x.active==='boolean'),'every warning has relevance and active');
+const active=(w.warnings||[]).filter(x=>x.active).map(x=>x.relevance+': '+x.title);
+console.log('Active warnings for Toowoomba:',active.length?active.join(' | '):'none');
+const o=await get('/api/observations?station=toowoomba');ok(o.status==='ok'||o.status==='stale_observations','observations '+o.status);
+writeFileSync(`${out}/expected.json`,JSON.stringify({today_label:g.today?.label,tomorrow_label:g.tomorrow?.label,
+ next_first:g.next_hours?.summary?.[0],severe_headline:s.simple?.what_could_happen,
+ warning_titles:(w.warnings||[]).filter(x=>x.active).map(x=>x.title),feed_ok:w.feed_ok},null,1));
+if(fails.length){console.log(fails.length+' API check(s) failed');process.exit(1);}

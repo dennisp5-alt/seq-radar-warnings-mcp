@@ -21,7 +21,7 @@ import { severeVerification,logWarnings,recordSevere,verifyOutcomes } from './se
 import { aestDate } from './severe-core.js';
 import { forecastGlance } from './glance.js';
 
-const VERSION='0.9.0';
+const VERSION='0.9.1';
 const MAP_BASE='https://seq-radar-warnings-mcp.dennisp5.workers.dev';
 const AREAS=['toowoomba','brisbane','sunshine','kingaroy','seq'];
 const STATIONS=['toowoomba','wellcamp','oakey','warwick','brisbane','sunshine','kingaroy','dalby','gatton'];

@@ -238,6 +238,31 @@ export function modelSpread(levels){
  const ok=levels.filter(x=>x!==null&&x!==undefined);
  return ok.length<2?null:Math.max(...ok)-Math.min(...ok);
 }
+// Model agreement at the same grid point and valid hour: for each point and hour, the class at least
+// two models reach there and then (one model alone when it is the only one reporting that point-hour).
+// Regional and daily summaries are derived from these aligned values, never from maxima taken at
+// different towns or times. perModelPoints: [model][point] -> rows (each with time_aest and hazards).
+export function alignedConsensus(perModelPoints){
+ const nPoints=Math.max(0,...perModelPoints.map(p=>p.length));
+ const points=[];
+ for(let k=0;k<nPoints;k++){
+  const byTime=new Map();
+  for(const pts of perModelPoints){
+   const rows=pts[k];if(!rows)continue;
+   for(const r of rows){if(!byTime.has(r.time_aest))byTime.set(r.time_aest,[]);byTime.get(r.time_aest).push(r.hazards);}
+  }
+  points.push([...byTime.keys()].sort().map(t=>{const hz=byTime.get(t);
+   return {time_aest:t,models:hz.length,levels:Object.fromEntries(HAZARDS.map(h=>[h,combineModels(hz.map(x=>x[h]))]))};}));
+ }
+ return points;
+}
+// Classes over a subset of aligned hours, with the usual persistence rule.
+export function levelsOver(hours,keep=()=>true){
+ const sel=hours.filter(keep);
+ return Object.fromEntries(HAZARDS.map(h=>[h,persistentLevel(sel.map(x=>x.levels[h]))]));
+}
+export const maxLevel=a=>{const v=a.filter(x=>x!==null&&x!==undefined);return v.length?Math.max(...v):null;};
+
 // Run age in hours and whether it is stale (older than two update cycles plus delivery time).
 export function runAge(initUtcSeconds,nowMs,staleHours=18){
  const s=num(initUtcSeconds);

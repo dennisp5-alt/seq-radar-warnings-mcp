@@ -65,18 +65,16 @@ class ForecastRulesTest {
         assertFalse(ForecastRules.savedStillUsable("severe_toowoomba", now - 4 * 3_600_000L, now))
     }
 
-    @Test fun theDayAheadMovesAt6amNot8pm() {
-        assertEquals(today.plusDays(1), ForecastRules.glanceFocusDay(at(14)))
+    @Test fun tomorrowIsAlwaysTheNextDate() {
+        assertEquals(today.plusDays(1), ForecastRules.glanceFocusDay(at(1)))
+        assertEquals(today.plusDays(1), ForecastRules.glanceFocusDay(at(8)))
         assertEquals(today.plusDays(1), ForecastRules.glanceFocusDay(at(21)))
-        assertEquals(today, ForecastRules.glanceFocusDay(at(1)))
-        assertEquals(today.plusDays(1), ForecastRules.glanceFocusDay(at(6)))
     }
-    @Test fun aGlanceForTheWrongDayIsNotShown() {
-        assertTrue(ForecastRules.glanceUsable("ok", "2026-11-16", at(21)))
-        assertTrue("BOM part can still show", ForecastRules.glanceUsable("unavailable", "2026-11-16", at(21)))
-        assertFalse(ForecastRules.glanceUsable("ok", "2026-11-15", at(21)))
-        assertFalse(ForecastRules.glanceUsable("ok", "2026-11-16", at(2)))
-        assertFalse(ForecastRules.glanceUsable("invalid_area", "2026-11-16", at(21)))
+    @Test fun aGlanceForAnotherDayIsNotShown() {
+        assertTrue(ForecastRules.glanceUsable("ok", today.toString(), at(8)))
+        assertTrue("BOM part can still show", ForecastRules.glanceUsable("unavailable", today.toString(), at(21)))
+        assertFalse(ForecastRules.glanceUsable("ok", today.minusDays(1).toString(), at(0)))
+        assertFalse(ForecastRules.glanceUsable("invalid_area", today.toString(), at(21)))
     }
     @Test fun missingAndOldObservationsAreLabelled() {
         assertEquals("No current observation", ForecastRules.observationAgeLabel(null, null))

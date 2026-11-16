@@ -1,18 +1,21 @@
 package au.com.seqweather.intelligence.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FilterDrama
 import androidx.compose.material.icons.filled.Grain
 import androidx.compose.material.icons.filled.NightsStay
 import androidx.compose.material.icons.filled.Thunderstorm
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -31,13 +34,17 @@ private fun JSONObject?.int(key: String): Int? = if (this == null || isNull(key)
 private fun JSONObject?.dbl(key: String): Double? = if (this == null || isNull(key) || !has(key)) null else optDouble(key).takeIf { it.isFinite() }
 
 @Composable
-private fun Label(text: String) = Text(text.uppercase(), color = Cyan, fontSize = 10.sp, letterSpacing = 1.sp, fontWeight = FontWeight.Bold)
+private fun Label(text: String) = Text(text.uppercase(), color = Cyan, fontSize = 11.sp, letterSpacing = 1.sp, fontWeight = FontWeight.Bold)
+
+@Composable
+private fun Body(text: String, muted: Boolean = false) =
+    Text(text, fontSize = if (muted) 12.sp else 14.sp, color = if (muted) TextMuted else TextMain, lineHeight = if (muted) 17.sp else 20.sp)
 
 @Composable
 private fun CardTitle(title: String, note: String? = null) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(title, color = Cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp, modifier = Modifier.weight(1f))
-        if (note != null) Text(note, fontSize = 10.sp, color = TextMuted)
+        Text(title, color = Cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp, modifier = Modifier.weight(1f))
+        if (note != null) Text(note, fontSize = 11.sp, color = TextMuted)
     }
 }
 
@@ -52,54 +59,34 @@ private fun hourIcon(r: JSONObject): ImageVector = when (GlanceText.hourSymbol(r
     GlanceText.Symbol.UNKNOWN -> Icons.Filled.Cloud
 }
 
-/** One hour in a strip: time, symbol, temperature, rain, chance of rain, wind. */
+/** One hour: time, symbol, temperature, rain (mm), chance of rain, wind. */
 @Composable
 private fun HourCell(r: JSONObject, showDay: Boolean) {
     val models = r.optInt("models")
-    Column(Modifier.width(58.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Text(if (showDay) r.text("day") else " ", fontSize = 10.sp, color = Cyan, fontWeight = FontWeight.Bold)
-        Text(r.text("label"), fontSize = 11.sp, color = TextMuted)
+    Column(Modifier.width(62.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Text(if (showDay) r.text("day") else " ", fontSize = 11.sp, color = Cyan, fontWeight = FontWeight.Bold)
+        Text(r.text("label"), fontSize = 12.sp, color = TextMuted)
         if (models == 0) { Text("—", color = TextMuted); return@Column }
-        Icon(hourIcon(r), contentDescription = null, tint = if (r.optInt("storm_models") >= 2) Amber else TextMain.copy(alpha = .85f), modifier = Modifier.size(20.dp))
-        Text(r.int("temp_c")?.let { "$it°" } ?: "—", fontSize = 15.sp, color = TextMain, fontWeight = FontWeight.SemiBold)
+        Icon(hourIcon(r), contentDescription = null, tint = if (r.optInt("storm_models") >= 2) Amber else TextMain.copy(alpha = .85f), modifier = Modifier.size(22.dp))
+        Text(r.int("temp_c")?.let { "$it°" } ?: "—", fontSize = 16.sp, color = TextMain, fontWeight = FontWeight.SemiBold)
         val rain = r.dbl("rain_mm")
-        Text(GlanceText.rainCell(rain, r.dbl("rain_max_mm")), fontSize = 10.sp, color = if ((rain ?: 0.0) >= 0.2) Blue else TextMuted)
-        Text(r.int("pop_pct")?.let { "$it%" } ?: "–", fontSize = 10.sp, color = TextMuted)
-        Text(listOfNotNull(r.str("wind_dir"), r.int("wind_kmh")?.toString()).joinToString(" "), fontSize = 10.sp, color = TextMuted)
-        Text(r.int("gust_kmh")?.let { "g$it" } ?: "", fontSize = 9.sp, color = TextMuted)
+        Text(GlanceText.rainCell(rain, r.dbl("rain_max_mm")).let { if (it == "–") it else "$it mm" }, fontSize = 12.sp,
+            color = if ((rain ?: 0.0) >= 0.2) Blue else TextMuted, maxLines = 1)
+        Text(r.int("pop_pct")?.let { "$it%" } ?: "–", fontSize = 12.sp, color = TextMuted)
+        Text(listOfNotNull(r.str("wind_dir"), r.int("wind_kmh")?.toString()).joinToString(" "), fontSize = 11.sp, color = TextMuted, maxLines = 1)
     }
 }
 
-@Composable
-private fun HourStrip(rows: List<JSONObject>) {
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        rows.forEachIndexed { i, r -> HourCell(r, i == 0 || r.text("time_aest").substring(11, 13) == "00") }
-    }
-}
-
-@Composable
-private fun StripLegend() = Text("Rain mm (median of models; wettest model in brackets) · chance of rain from model ensembles · wind km/h · g = modelled gust",
-    fontSize = 9.sp, color = TextMuted, lineHeight = 13.sp)
-
-/** Next 6–12 hours: the immediate outlook, what follows, and the rest of today / tonight. */
+/** Next 12 hours: what happens now and what changes later, in words. The hourly strip is shown once, below. */
 @Composable
 fun NextHoursCard(feed: FeedData) {
     val g = feed.payload ?: return
-    val nh = g.optJSONObject("next_hours")
+    val lines = g.optJSONObject("next_hours")?.optJSONArray("summary").strs()
+    if (lines.isEmpty()) return
     WeatherCard(Modifier.fillMaxWidth()) {
         CardTitle("NEXT 12 HOURS", "Model guidance")
-        nh?.optJSONArray("summary").strs().forEach { Text(it, fontSize = 15.sp, color = TextMain, lineHeight = 21.sp) }
-        nh.str("later")?.let { Text(it, fontSize = 13.sp, color = TextMain, lineHeight = 19.sp) }
-        val rows = nh?.optJSONArray("rows").objs()
-        if (rows.any { it.optInt("models") > 0 }) { HourStrip(rows); StripLegend() }
-        g.optJSONArray("near_term").objs().forEach { p ->
-            HorizontalDivider(color = Edge)
-            Label(p.text("label"))
-            Text(p.str("summary") ?: "—", fontSize = 13.sp, color = TextMain, lineHeight = 19.sp)
-            p.str("wind")?.let { Text(it, fontSize = 11.sp, color = TextMuted, lineHeight = 16.sp) }
-            p.str("source_note")?.let { Text(it, fontSize = 10.sp, color = Amber) }
-        }
-        SourceLine(g, feed)
+        lines.forEachIndexed { i, l -> Text(l, fontSize = if (i == 0) 16.sp else 14.sp, color = TextMain, lineHeight = if (i == 0) 22.sp else 20.sp,
+            fontWeight = if (i == 0) FontWeight.SemiBold else FontWeight.Normal) }
     }
 }
 
@@ -107,90 +94,86 @@ fun NextHoursCard(feed: FeedData) {
 private fun SourceLine(g: JSONObject, feed: FeedData) {
     val models = g.optJSONArray("models").objs()
     val fallback = models.filter { it.optString("source_kind") != "deterministic" }.map { it.text("label") }
-    val text = (if (models.isEmpty()) "Model guidance unavailable." else models.joinToString(", ") { it.text("label") } +
+    val text = (if (models.isEmpty()) "Model guidance unavailable." else "Models: " + models.joinToString(", ") { it.text("label") } +
         if (fallback.isNotEmpty()) " (ensemble-median fallback: ${fallback.joinToString()})" else "") +
-        (if (feed.isCached) " · saved ${WeatherRepository.timeAest(feed.receivedMs)}" else " · checked ${WeatherRepository.timeAest(feed.receivedMs)}")
-    Text(text, fontSize = 10.sp, color = if (fallback.isNotEmpty() || feed.isCached) Amber else TextMuted, lineHeight = 14.sp)
+        (if (feed.isCached) " · saved ${WeatherRepository.timeAest(feed.receivedMs)}" else " · ${WeatherRepository.timeAest(feed.receivedMs)}")
+    Text(text, fontSize = 11.sp, color = if (fallback.isNotEmpty() || feed.isCached) Amber else TextMuted, lineHeight = 15.sp)
 }
 
-/** Tomorrow (or, before 6 am, today) in detail: BOM first, then what the models add. */
-@Composable
-fun TomorrowCard(feed: FeedData, severe: FeedData, warnings: FeedData, openWarnings: () -> Unit) {
-    val g = feed.payload ?: return
-    val t = g.optJSONObject("tomorrow") ?: return
-    val bom = t.optJSONObject("bom")
-    WeatherCard(Modifier.fillMaxWidth()) {
-        Text("${t.text("title", "Tomorrow")} — ${t.text("label", "")}", fontSize = 18.sp, color = TextMain, fontWeight = FontWeight.SemiBold)
-        if (bom != null) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatusPill("BOM OFFICIAL", Teal)
-                g.str("bom_issued_local")?.let { Text("Issued ${it.substring(11, 16)}", fontSize = 10.sp, color = TextMuted) }
-            }
-            Text(bom.str("precis") ?: "No BOM summary", fontSize = 20.sp, color = TextMain, fontWeight = FontWeight.SemiBold, lineHeight = 26.sp)
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Metric("Min", bom.int("min_c")?.toString() ?: "—", "°", Modifier.weight(1f))
-                Metric("Max", bom.int("max_c")?.toString() ?: "—", "°", Modifier.weight(1f))
-                Metric("Rain chance", bom.int("chance_of_rain_percent")?.toString() ?: "—", "%", Modifier.weight(1f))
-            }
-            bom.str("rain_range")?.let { Text("BOM rainfall: $it", fontSize = 12.sp, color = TextMuted) }
-        } else Notice("BOM's forecast for this day is unavailable. Model guidance only below.", warning = true)
-        t.str("explanation")?.let { Text(it, fontSize = 14.sp, color = TextMain, lineHeight = 20.sp) }
-
-        HorizontalDivider(color = Edge)
-        Label("Models · temperature & sky")
-        val temp = t.optJSONObject("temperature")
-        Text(listOfNotNull(t.str("conditions")?.replaceFirstChar { it.uppercase() }?.plus("."), temp.str("warmest_text"),
-            temp.int("model_max")?.let { "Model maximum about $it°." }).joinToString(" ").ifBlank { "Temperature guidance unavailable." },
-            fontSize = 13.sp, color = TextMain, lineHeight = 19.sp)
-
-        val rain = t.optJSONObject("rain")
-        Label("Models · rain")
-        Text(rain.str("detail") ?: rain.str("models") ?: "Rain guidance unavailable.", fontSize = 13.sp, color = TextMain, lineHeight = 19.sp)
-
-        val wind = t.optJSONObject("wind")
-        Label("Models · wind")
-        Text(listOfNotNull(wind.str("text"), wind.str("strongest_text")).joinToString(" ").ifBlank { "Wind guidance unavailable." },
-            fontSize = 13.sp, color = TextMain, lineHeight = 19.sp)
-        Text(wind.str("gust_note") ?: "", fontSize = 10.sp, color = TextMuted)
-
-        val storms = t.optJSONObject("storms")
-        Label("Thunderstorms")
-        val sv = severe.payload
-        val org = sv?.optJSONObject("assessments")?.optJSONObject("organised")
-        val period = sv?.optJSONObject("timing")?.optJSONObject("most_important_period")?.str("label")
-        // Warnings are shown once, in the banner at the top of the screen.
-        GlanceText.stormLines(storms.str("bom"), storms.str("models"),
-            if (org == null || org.isNull("level")) null else org.optInt("level"), period, 0).forEach { (line, emphasis) ->
-            Text(line, fontSize = 13.sp, color = if (emphasis) Amber else TextMain, lineHeight = 19.sp)
-        }
-        SourceLine(g, feed)
+/** The experimental assessment for exactly this calendar day, chosen by validity interval. */
+fun severeDay(severe: FeedData, date: String): GlanceText.SevereDay? {
+    val list = severe.payload?.optJSONArray("daily").objs().map { d ->
+        val lv = d.optJSONObject("levels")
+        GlanceText.SevereDay(d.optString("date_aest"), d.optString("valid_from_utc"), d.optString("valid_to_utc"),
+            lv.int("development"), lv.int("organised"), d.optJSONObject("main_period").str("label"))
     }
+    return GlanceText.severeForDay(list, date)
 }
 
-/** Morning, afternoon, evening and overnight for the day ahead, from the actual model hours. */
+/**
+ * A dated day: BOM first, then the plain-English story, day parts and the storm picture for this day only.
+ * Today is open; Tomorrow shows its essentials and expands for model detail.
+ */
 @Composable
-fun DayPartsCard(feed: FeedData) {
-    val parts = feed.payload?.optJSONObject("tomorrow")?.optJSONArray("parts").objs()
-    if (parts.isEmpty()) return
+fun DayCard(feed: FeedData, key: String, severe: FeedData, startExpanded: Boolean) {
+    val g = feed.payload ?: return
+    val d = g.optJSONObject(key) ?: return
+    val bom = d.optJSONObject("bom")
+    var expanded by rememberSaveable(key) { mutableStateOf(startExpanded) }
+    val date = d.text("date_aest", "")
     WeatherCard(Modifier.fillMaxWidth()) {
-        CardTitle("THROUGH THE DAY")
-        parts.forEachIndexed { i, p ->
-            if (i > 0) HorizontalDivider(color = Edge)
-            Row(verticalAlignment = Alignment.Top) {
-                Column(Modifier.width(88.dp)) {
-                    Text(p.text("label"), fontSize = 13.sp, color = TextMain, fontWeight = FontWeight.SemiBold)
-                    Text(p.text("span", ""), fontSize = 10.sp, color = TextMuted)
-                    GlanceText.tempRange(p.int("temp_min"), p.int("temp_max"))?.let { Text(it, fontSize = 15.sp, color = TextMain) }
-                }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(p.str("summary") ?: "—", fontSize = 13.sp, color = TextMain, lineHeight = 19.sp)
-                    p.str("wind")?.let { Text(it, fontSize = 11.sp, color = TextMuted, lineHeight = 16.sp) }
-                    p.str("source_note")?.let { Text(it, fontSize = 10.sp, color = Amber) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(d.text("title", "").uppercase(), color = Cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+                Text(d.text("label", date), fontSize = 20.sp, color = TextMain, fontWeight = FontWeight.SemiBold)
+            }
+            if (bom != null) StatusPill("BOM", Teal)
+        }
+        if (bom != null) {
+            Text(bom.str("precis") ?: "No BOM summary", fontSize = 19.sp, color = TextMain, fontWeight = FontWeight.SemiBold, lineHeight = 25.sp)
+            Text(GlanceText.bomFigures(bom.int("min_c"), bom.int("max_c"), bom.int("chance_of_rain_percent"), bom.str("rain_range")),
+                fontSize = 14.sp, color = TextMain, lineHeight = 20.sp)
+            g.str("bom_issued_local")?.let { Text("Official BOM forecast · issued ${it.substring(11, 16)}", fontSize = 11.sp, color = TextMuted) }
+        } else Notice("BOM's forecast for this day is not in the feed. Model guidance only.", warning = true)
+        d.str("explanation")?.let { Body(it) }
+
+        // Storm picture for this day only: BOM, models, experimental assessment for intersecting hours.
+        val storms = d.optJSONObject("storms")
+        val sev = severeDay(severe, date)
+        Label("Thunderstorms")
+        GlanceText.stormLines(storms.str("bom"), storms.str("models"), sev?.organised, sev?.periodLabel, 0)
+            .forEach { (line, _) -> Body(line) }
+
+        val parts = d.optJSONArray("parts").objs()
+        if (expanded) {
+            var lastWind: String? = null
+            parts.forEach { p ->
+                HorizontalDivider(color = Edge)
+                Row(verticalAlignment = Alignment.Top) {
+                    Column(Modifier.width(96.dp)) {
+                        Text(p.text("label"), fontSize = 14.sp, color = TextMain, fontWeight = FontWeight.SemiBold)
+                        Text(p.text("span", ""), fontSize = 11.sp, color = TextMuted)
+                        GlanceText.tempRange(p.int("temp_min"), p.int("temp_max"))?.let { Text(it, fontSize = 16.sp, color = TextMain) }
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Body(p.str("summary") ?: "Model guidance does not cover this period.")
+                        // Wind only when it changes from the previous part, to avoid repeating it.
+                        p.str("wind")?.takeIf { it != lastWind }?.let { Body(it, muted = true) }
+                        lastWind = p.str("wind")
+                        p.str("source_note")?.let { Text(it, fontSize = 11.sp, color = Amber) }
+                    }
                 }
             }
+            HorizontalDivider(color = Edge)
+            Body("Chance of rain comes from the models' ensembles. Gusts are modelled environmental gusts, not thunderstorm gusts.", muted = true)
+            SourceLine(g, feed)
         }
-        Text("From ECMWF, GFS and ICON hourly values at the same grid point and times. Guidance, not an official forecast.",
-            fontSize = 10.sp, color = TextMuted, lineHeight = 14.sp)
+        if (parts.isNotEmpty()) {
+            Row(Modifier.fillMaxWidth().clickable { expanded = !expanded }.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(if (expanded) "Show less" else "Morning, afternoon, evening & overnight", fontSize = 13.sp, color = Cyan, modifier = Modifier.weight(1f))
+                Icon(if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null, tint = Cyan)
+            }
+        }
     }
 }
 
@@ -201,10 +184,11 @@ fun HourlyCard(feed: FeedData) {
     if (rows.none { it.optInt("models") > 0 }) return
     WeatherCard(Modifier.fillMaxWidth()) {
         CardTitle("HOURLY · NEXT 48 HOURS", "Scroll →")
-        HourStrip(rows)
-        StripLegend()
-        val wide = rows.filter { (it.int("temp_spread_c") ?: 0) >= 4 }
-        if (wide.isNotEmpty()) Text("Models differ by 4° or more on temperature at ${wide.size} of these hours.", fontSize = 11.sp, color = TextMuted)
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            rows.forEachIndexed { i, r -> HourCell(r, i == 0 || r.text("time_aest").substring(11, 13) == "00") }
+        }
+        Text("Rain is the model median (wettest model in brackets). % is the ensemble chance of rain in that hour. Wind km/h.",
+            fontSize = 11.sp, color = TextMuted, lineHeight = 15.sp)
     }
 }
 
@@ -214,34 +198,39 @@ fun TimingCard(feed: FeedData) {
     val g = feed.payload ?: return
     val rain = g.optJSONArray("rain_periods").objs()
     val storms = g.optJSONArray("storm_periods").objs()
+    if (rain.isEmpty() && storms.isEmpty()) return
     WeatherCard(Modifier.fillMaxWidth()) {
         CardTitle("RAIN & STORM TIMING · 48 H")
-        Label("Rain periods (two or more models agree)")
-        if (rain.isEmpty()) Text("No period where two or more models agree on rain.", fontSize = 13.sp, color = TextMain)
+        if (rain.isNotEmpty()) Label("Rain (two or more models agree)")
         rain.forEach { p ->
             val range = p.optJSONArray("rain_mm_range")
             val amt = if (range != null && range.length() == 2) GlanceText.amountRange(range.optDouble(0), range.optDouble(1)) else null
-            val bits = listOfNotNull(amt, p.int("peak_pop_pct")?.let { "chance of rain up to $it%" })
-            Text(p.text("label") + if (bits.isEmpty()) "" else " · " + bits.joinToString(" · "), fontSize = 13.sp, color = TextMain, lineHeight = 19.sp)
+            val bits = listOfNotNull(amt, p.int("peak_pop_pct")?.let { "chance up to $it%" })
+            Body(p.text("label") + if (bits.isEmpty()) "" else " · " + bits.joinToString(" · "))
         }
-        Label("Storm ingredients (two or more models, same hours)")
-        if (storms.isEmpty()) Text("None where the models agree in time.", fontSize = 13.sp, color = TextMain)
-        storms.forEach { p -> Text("${p.text("label")} · ${p.optInt("max_models")} models", fontSize = 13.sp, color = Amber, lineHeight = 19.sp) }
-        Text("Storm ingredients mean modelled instability with rain in the same hour. They are not a forecast that storms will occur; see the Severe tab for the full assessment.",
-            fontSize = 10.sp, color = TextMuted, lineHeight = 14.sp)
+        if (storms.isNotEmpty()) Label("Storm ingredients (models agree on the same hours)")
+        storms.forEach { p -> Text("${p.text("label")} · ${p.optInt("max_models")} models", fontSize = 14.sp, color = Amber, lineHeight = 20.sp) }
+        Body("Storm ingredients are modelled instability with rain in the same hour, not a forecast that storms will occur.", muted = true)
     }
 }
 
-/** Where the guidance agrees, disagrees or lacks data. */
+/** Where the guidance agrees, disagrees or lacks data. Collapsed: it supports, not leads, the forecast. */
 @Composable
 fun AgreementCard(feed: FeedData) {
     val g = feed.payload ?: return
     val a = g.optJSONObject("tomorrow")?.optJSONObject("agreement") ?: return
-    WeatherCard(Modifier.fillMaxWidth()) {
-        CardTitle("MODEL AGREEMENT & UNCERTAINTY")
-        a.optJSONArray("lines").strs().forEach { Text(it, fontSize = 13.sp, color = TextMain, lineHeight = 19.sp) }
-        val missing = a.optJSONArray("missing").strs()
-        if (missing.isNotEmpty()) Text("Not supplied: " + missing.joinToString("; ") + ".", fontSize = 11.sp, color = TextMuted, lineHeight = 16.sp)
-        g.optJSONArray("notes").strs().forEach { Text(it, fontSize = 10.sp, color = TextMuted, lineHeight = 14.sp) }
+    var open by rememberSaveable { mutableStateOf(false) }
+    WeatherCard(Modifier.fillMaxWidth().clickable { open = !open }) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("MODEL AGREEMENT & SOURCES", color = Cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp, modifier = Modifier.weight(1f))
+            Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null, tint = Cyan)
+        }
+        if (open) {
+            a.optJSONArray("lines").strs().forEach { Body(it) }
+            val missing = a.optJSONArray("missing").strs()
+            if (missing.isNotEmpty()) Body("Not supplied: " + missing.joinToString("; ") + ".", muted = true)
+            g.optJSONArray("notes").strs().forEach { Body(it, muted = true) }
+            SourceLine(g, feed)
+        }
     }
 }

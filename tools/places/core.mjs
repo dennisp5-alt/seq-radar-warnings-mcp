@@ -8,9 +8,10 @@ export function parseTowns(xml){
  return [...String(xml).matchAll(/<area\s[^>]*type="location"[^>]*>/g)].map(m=>m[0])
   .map(t=>({aac:attr(t,'aac'),name:attr(t,'description'),district:attr(t,'parent-aac')})).filter(t=>t.aac&&t.name);
 }
-export function parseDistricts(xml){
+// District areas (type attribute containing "district"), from IDQ11290 and IDQ11295.
+export function parseDistricts(...xmls){
  const out={};
- for(const m of String(xml).matchAll(/<area\s[^>]*type="public-district"[^>]*>/g)){const a=attr(m[0],'aac'),d=attr(m[0],'description');if(a&&d)out[a]=d;}
+ for(const xml of xmls)for(const m of String(xml).matchAll(/<area\s[^>]*type="[^"]*district[^"]*"[^>]*>/g)){const a=attr(m[0],'aac'),d=attr(m[0],'description');if(a&&d)out[a]=d;}
  return out;
 }
 export function parseStations(xml){

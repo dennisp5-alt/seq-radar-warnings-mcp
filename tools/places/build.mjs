@@ -13,7 +13,9 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const UA='SEQWeatherIntelligence/0.7 (personal non-commercial weather tool; +https://github.com/dennisp5-alt)';
 
 const towns=parseTowns(read('IDQ11295.xml'));
-const districts=parseDistricts(read('IDQ11290.xml'));
+const districts=parseDistricts(read('IDQ11290.xml'),read('IDQ11295.xml'));
+for(const f of ['IDQ11290.xml','IDQ11295.xml'])console.log(f,'area types',[...new Set([...read(f).matchAll(/<area\s[^>]*type="([^"]+)"/g)].map(m=>m[1]))].join(', '));
+if(Object.keys(districts).length<10)throw new Error('Too few forecast districts parsed: '+Object.keys(districts).length);
 const stations=parseStations(read('IDQ60920.xml')).filter(s=>inQld(s.latitude,s.longitude));
 console.log('towns',towns.length,'districts',Object.keys(districts).length,'stations',stations.length);
 
@@ -79,6 +81,6 @@ export const QLD_TOWNS=Object.freeze(${JSON.stringify(townRows)});
 export const QLD_STATIONS=Object.freeze(${JSON.stringify(stationRows)});
 `;
 writeFileSync('places-data.js',js);
-const report=`# Queensland places dataset\n\nGenerated ${generated} by \`tools/places/build.mjs\`.\n\n- Towns with a BOM town forecast: ${towns.length}; positioned: ${townRows.length}; not found by geocoding: ${missing.length}${missing.length?` (${missing.join(', ')})`:''}.\n- Forecast districts: ${Object.keys(districts).length}.\n- Observation stations listed: ${stations.length}; with a working JSON feed: ${stationRows.length}.\n- Towns more than 150 km from any station: ${far.length?far.join(', '):'none'}.\n`;
+const report=`# Queensland places dataset\n\nGenerated ${generated} by \`tools/places/build.mjs\`.\n\n- Towns with a BOM town forecast: ${towns.length}; positioned: ${townRows.length}; not found by geocoding: ${missing.length}${missing.length?` (${missing.join(', ')})`:''}.\n- Forecast districts: ${Object.keys(districts).length} (${Object.entries(districts).map(([k,v])=>k+' '+v).join('; ')}).\n- Observation stations listed: ${stations.length}; with a working JSON feed: ${stationRows.length}.\n- Towns more than 150 km from any station: ${far.length?far.join(', '):'none'}.\n`;
 writeFileSync('docs/PLACES_DATA.md',report);
 console.log(report);

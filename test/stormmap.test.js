@@ -114,7 +114,7 @@ function fakeDb(){
    if(sql.startsWith('INSERT OR REPLACE INTO storm_map_chunks')){const [model,run_init_utc,chunk,fetched_utc,grid_json,data_json]=this._a;
     t.chunks=t.chunks.filter(r=>!(r.model===model&&r.run_init_utc===run_init_utc&&r.chunk===chunk));t.chunks.push({model,run_init_utc,chunk,fetched_utc,grid_json,data_json});}
    if(sql.startsWith('DELETE FROM storm_map_chunks')){const [model,keep]=this._a;t.chunks=t.chunks.filter(r=>!(r.model===model&&r.run_init_utc<keep));}
-   if(sql.startsWith('INSERT OR REPLACE INTO storm_map_built')){const [from_aest,built_utc,map_json]=this._a;t.built={from_aest,built_utc,map_json};}
+   if(sql.startsWith('INSERT OR REPLACE INTO storm_map_built')){const [from_aest,runs_key,built_utc,map_json]=this._a;t.built={from_aest,runs_key,built_utc,map_json};}
    return {};},
   async all(){return {results:t.chunks};},
   async first(){return t.built;}};}};
@@ -144,10 +144,15 @@ test('scheduled job end to end: one band per run, a stored map once a model is c
  assert.equal(built.status,'built');assert.equal(built.map_status,'partial');
  const served=await stormMap(env,{nowMs:NOW+20*60000});
  assert.equal(served.served,'stored');assert.ok(served.periods.length>0);
- // Next runs fill the other models; the old run of a model is pruned once a newer one completes.
- for(let i=0;i<2*MAP_CHUNKS;i++)await refreshStormMap(env,{nowMs:NOW});
+ // Next runs fill the other models; each newly complete model triggers a rebuild in the same hour.
+ const seen=[];let r;
+ for(let i=0;i<20&&(r=await refreshStormMap(env,{nowMs:NOW})).status!=='up_to_date';i++)seen.push(r.status);
+ assert.equal(r.status,'up_to_date');
+ assert.equal(seen.filter(s=>s==='fetched').length,2*MAP_CHUNKS);
+ assert.equal(seen.filter(s=>s==='built').length,2,'rebuilt as GFS and then ICON completed');
  assert.equal(new Set(db.t.chunks.map(r=>r.model)).size,3);
- assert.equal((await refreshStormMap(env,{nowMs:NOW})).status,'up_to_date');
+ const full=await stormMap(env,{nowMs:NOW});
+ assert.equal(full.status,'ok');assert.equal(full.served,'stored');
 });
 
 test('page interpolation: exact at grid points, midway between classes, missing corners skipped',()=>{

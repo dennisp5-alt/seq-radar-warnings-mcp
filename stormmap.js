@@ -74,7 +74,7 @@ export function chunkPoints(chunk,points=gridPoints(),n=MAP_CHUNKS){
 }
 export async function ensureMapTables(db){
  await db.prepare('CREATE TABLE IF NOT EXISTS storm_map_chunks (model TEXT NOT NULL, run_init_utc TEXT NOT NULL, chunk INTEGER NOT NULL, fetched_utc TEXT NOT NULL, grid_json TEXT NOT NULL, data_json TEXT NOT NULL, PRIMARY KEY(model,run_init_utc,chunk))').run();
- await db.prepare('CREATE TABLE IF NOT EXISTS storm_map_built (id INTEGER PRIMARY KEY, from_aest TEXT NOT NULL, built_utc TEXT NOT NULL, map_json TEXT NOT NULL)').run();
+ await db.prepare('CREATE TABLE IF NOT EXISTS storm_map_built (id INTEGER PRIMARY KEY, from_aest TEXT NOT NULL, runs_key TEXT NOT NULL, built_utc TEXT NOT NULL, map_json TEXT NOT NULL)').run();
 }
 // Stored chunk rows → per model: the newest complete run (all bands), merged into one grid, and any
 // run still being filled. Pure, exported for tests.
@@ -124,19 +124,21 @@ export function pickRefresh(assembled,runs,nowMs){
 async function readChunks(db){
  return (await db.prepare('SELECT model,run_init_utc,chunk,fetched_utc,grid_json,data_json FROM storm_map_chunks').all()).results||[];
 }
-// Scheduled every 10 minutes (own trigger): rebuild the stored map when the hour has moved on, otherwise
-// fetch one band of one model. Old runs are pruned once a newer one is complete.
+// Scheduled every 10 minutes (own trigger): rebuild the stored map when the hour has moved on or a model's
+// complete run changed, otherwise fetch one band of one model. Old runs are pruned once a newer one is complete.
 export async function refreshStormMap(env,{nowMs=Date.now(),towns=[]}={}){
  const db=env?.WEATHER_DB;if(!db)return {status:'no_storage'};
  await ensureMapTables(db);
  const rows=await readChunks(db);
  const assembled=assembleStored(rows);
  const hour=aestHour(nowMs);
- const built=await db.prepare('SELECT from_aest FROM storm_map_built WHERE id=1').first();
+ const built=await db.prepare('SELECT from_aest,runs_key FROM storm_map_built WHERE id=1').first();
  const anyComplete=Object.values(assembled).some(a=>a.complete);
- if(anyComplete&&built?.from_aest!==hour){
+ // Rebuild when the hour moves on or a model's complete run changes (so a finished run shows straight away).
+ const runsKey=JSON.stringify(Object.keys(MAP_MODELS).map(m=>assembled[m]?.run_init_utc||null));
+ if(anyComplete&&(built?.from_aest!==hour||built?.runs_key!==runsKey)){
   const map=buildStormMap({assembled,nowMs,towns});
-  await db.prepare('INSERT OR REPLACE INTO storm_map_built(id,from_aest,built_utc,map_json) VALUES(1,?,?,?)').bind(hour,new Date(nowMs).toISOString(),JSON.stringify(map)).run();
+  await db.prepare('INSERT OR REPLACE INTO storm_map_built(id,from_aest,runs_key,built_utc,map_json) VALUES(1,?,?,?,?)').bind(hour,runsKey,new Date(nowMs).toISOString(),JSON.stringify(map)).run();
   return {status:'built',from_aest:hour,map_status:map.status};
  }
  const runs=await Promise.all(Object.keys(MAP_MODELS).map(m=>runInfo(m,nowMs).catch(()=>null)));

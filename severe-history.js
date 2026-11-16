@@ -5,10 +5,14 @@ import { severeAssessment, SAMPLING, warningType } from './severe.js';
 import { warningRelevance, LOCAL_RELEVANCE, POSSIBLE_RELEVANCE } from './localwarnings.js';
 import { stationObservations } from './observations.js';
 import { HAZARDS, contingency, scores, calibration, timingErrorHours, maxHourlyRain, aestDate, round } from './severe-core.js';
+import { storeAssessmentBlocks } from './archive.js';
+import { isCancellationOrFinal } from './verify-core.js';
 
 export const VERIFY_AREAS=['toowoomba'];
 // Observed-event definition, from BOM's severe thunderstorm criteria where an observation exists.
 // Hail and tornadoes have no free observation feed, so they are verified only through BOM warnings.
+// Legacy (Phase 2): severe_outcomes counts a warning as an event. Phase 7 verification uses hazard_outcomes
+// (archive.js / verify-core.js), which keeps warnings and observed hazards apart; this table is kept as is.
 export const EVENT_RULES=Object.freeze({gust_kmh:90,one_hour_rain_mm:30,
  note:'Severe event = a BOM severe thunderstorm warning screened to the area, OR a regional BOM station gust ≥ 90 km/h, OR ≥ 30 mm in one hour at a regional station (a flash-flood-rain proxy, not a BOM criterion).'});
 const schema=[
@@ -57,7 +61,9 @@ export async function recordSevere(env,lead,nowMs=Date.now()){
    await db.prepare('INSERT OR IGNORE INTO severe_assessments(area,valid_day_aest,lead,issued_utc,valid_start_utc,valid_end_utc,status,levels_json,peak_block_aest,confidence,models_json,evidence_json,baseline_app,baseline_bom,missing_json) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
     .bind(r.area,r.valid_day_aest,r.lead,r.issued_utc,r.valid_start_utc,r.valid_end_utc,r.status,JSON.stringify(r.levels),r.peak_block_aest,r.confidence,
      JSON.stringify(r.models),JSON.stringify(r.evidence),r.baseline_app,r.baseline_bom,JSON.stringify(r.missing)).run();
-   out.push({area,lead,valid_day_aest:validDay,status:r.status});
+   // Phase 7: every block's classes too (insert-once), so tied peak periods are visible later.
+   const blocks=await storeAssessmentBlocks(db,a,validDay,lead,nowMs).catch(()=>0);
+   out.push({area,lead,valid_day_aest:validDay,status:r.status,blocks});
   }catch(e){out.push({area,lead,status:'error',error:msg(e)});}
  }
  return out;
@@ -75,6 +81,8 @@ export async function logWarnings(env,nowMs=Date.now()){
    for(const w of (r.warnings||[])){
     const type=warningType(w);
     if(!w.active||![...LOCAL_RELEVANCE,...POSSIBLE_RELEVANCE].includes(w.relevance)||!['severe_thunderstorm','thunderstorm','severe_weather'].includes(type))continue;
+    // Cancellation and final notices end a warning; they are not warnings themselves (seen on 15 Nov).
+    if(isCancellationOrFinal(w.title))continue;
     const kind={severe_thunderstorm:'bom_severe_thunderstorm_warning',thunderstorm:'bom_thunderstorm_warning',severe_weather:'bom_severe_weather_warning'}[type];
     // The issue time is never invented: without one, the day comes from when it was seen and observed_utc stays empty.
     const day=w.issued_utc?aestDate(Date.parse(w.issued_utc)):aestDate(nowMs);

@@ -29,6 +29,13 @@ else ok(at.status==='ok'||at.status==='partial','atmosphere fields '+at.status+'
 for(const m of at.models||[])console.log('  atmosphere',m.label,m.status,m.fields?Object.entries(m.fields).map(([k,v])=>k.replace(/_height|_2m|_integrated/g,'')+'='+v).join(' '):m.reason);
 ok((at.models||[]).every(m=>m.status!=='ok'||(m.unit_issues||[]).length===0),'atmosphere units as expected');
 if(!upstreamSlow)ok((at.hourly||[]).length===48&&at.today?.date_aest===todayLocal,'atmosphere has 48 hours and today is '+todayLocal);
+const acc=await timed('accuracy',()=>get('/api/accuracy?area=toowoomba&days=90'));
+ok(['ok','no_records_yet'].includes(acc.status)&&acc.at_a_glance&&acc.severe?.d0&&acc.models,'accuracy report served ('+acc.status+')');
+ok(Object.values(acc.severe?.d0?.hazards||{}).every(h=>h.observed.status!=='provisional'||h.observed.cases>=30),'no severe score shown below 30 cases');
+const accCase=await get('/api/accuracy/case?id=2026-11-16-toowoomba');
+ok(accCase.status==='ok'&&accCase.reports?.length>=5,'16 Nov case served with its reports');
+const accDay=await get('/api/accuracy/day?date=2026-11-16');
+ok(['ok','no_records'].includes(accDay.status),'historical day view served ('+accDay.status+')');
 const w=await get('/api/warnings?area=toowoomba');
 ok(typeof w.feed_ok==='boolean','warnings report feed_ok ('+w.feed_ok+')');
 ok((w.warnings||[]).every(x=>x.relevance&&typeof x.active==='boolean'),'every warning has relevance and active');

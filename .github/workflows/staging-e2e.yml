@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['fix/**', 'feature/**']
-    paths: ['*.js', 'android-app/app/**', 'tools/e2e/**', '.github/workflows/staging-e2e.yml', 'wrangler.jsonc', 'package.json']
+    paths: ['*.js', 'cases/**', 'android-app/app/**', 'tools/e2e/**', '.github/workflows/staging-e2e.yml', 'wrangler.jsonc', 'package.json']
 permissions:
   contents: write
 concurrency:

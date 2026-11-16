@@ -18,13 +18,16 @@ import { dailyOutlook } from './outlook.js';
 import { bomForecast } from './bomforecast.js';
 import { severeAssessment,SAMPLING } from './severe.js';
 import { severeVerification,logWarnings,recordSevere,verifyOutcomes } from './severe-history.js';
+import { captureObservations, captureForecastPoints, computeVerification } from './archive.js';
+import { accuracyReport, accuracyDay, accuracyCase } from './accuracy.js';
+import { accuracyHtml } from './accuracy-page.js';
 import { aestDate } from './severe-core.js';
 import { forecastGlance } from './glance.js';
 import { atmosphereFields } from './atmosphere.js';
 import { stormMap, refreshStormMap } from './stormmap.js';
 import { stormMapHtml } from './stormmap-page.js';
 
-const VERSION='0.11.0';
+const VERSION='0.12.0';
 // Towns shown on the storm-environment map: every severe sampling point, once.
 const STORM_MAP_CRON='5-55/10 * * * *';
 const MAP_TOWNS=(()=>{const seen=new Map();for(const cfg of Object.values(SAMPLING))for(const p of cfg.points)if(!seen.has(p.id))seen.set(p.id,{id:p.id,name:p.name,latitude:p.latitude,longitude:p.longitude});return [...seen.values()];})();
@@ -126,6 +129,10 @@ function createServer(){
   description:'Plain-English forecast for the next few hours, tonight and tomorrow (morning, afternoon, evening, overnight) from ECMWF, GFS and ICON hourly values with the official BOM town forecast. Says where models agree or differ. Guidance, not an official forecast or a probability.',
   inputSchema:{area:z.enum(FORECAST_AREAS).optional()}
  },async({area})=>asText(await forecastGlance({area:area||'toowoomba'})));
+ mcp.registerTool('get_forecast_accuracy',{
+  description:'Forecast verification for Toowoomba from the pre-event archive: severe-weather contingency scores (POD, FAR, CSI, bias) by lead time with observed hazards and BOM warnings kept separate, timing errors, ECMWF/GFS/ICON temperature, gust and 9 am rainfall-day errors on identical samples, observation coverage and quality, recurring-error diagnostics and case studies. Scores read "insufficient evidence" until enough cases exist.',
+  inputSchema:{days:z.number().int().min(7).max(365).optional()}
+ },async({days})=>asText(await accuracyReport(workerEnv,{days:days||90})));
  mcp.registerTool('get_storm_environment_map',{
   description:'EXPERIMENTAL thunderstorm-environment outlook map data for south-east Queensland and the Darling Downs: classes (Limited evidence → Strongly supportive environment) for development, organised severe, hail, wind and heavy rain on a 0.5° grid for each 6-hour block and day over 48 h, from ECMWF, GFS and ICON combined at the same grid point and valid hour, with model run times and agreement. Not a probability or a warning; BOM warnings take precedence. Interactive map at /storm-map.',
   inputSchema:{}
@@ -155,12 +162,16 @@ export default {
   if(isGet(request)&&(path==='/'||path==='/health'))return json({
     service:'SEQ Radar and Warnings MCP',status:'online',version:VERSION,mcp_path:'/mcp',
     history_storage:env?.WEATHER_DB?'configured':'not_configured',
-    radar_map:'/map',dashboard:'/dashboard',storm_map:'/storm-map',data_endpoints:['/api/glance','/api/atmosphere','/api/storm-map','/api/severe','/api/severe-verification','/api/bom-forecast','/api/outlook','/api/radar','/api/warnings','/api/observations','/api/storm','/api/verification-summary','/api/system-health','/api/skill-history','/api/reliability-history'],
+    radar_map:'/map',dashboard:'/dashboard',storm_map:'/storm-map',accuracy:'/accuracy',data_endpoints:['/api/accuracy','/api/accuracy/day','/api/accuracy/case','/api/glance','/api/atmosphere','/api/storm-map','/api/severe','/api/severe-verification','/api/bom-forecast','/api/outlook','/api/radar','/api/warnings','/api/observations','/api/storm','/api/verification-summary','/api/system-health','/api/skill-history','/api/reliability-history'],
     disclaimer:'Online server health does not guarantee upstream weather feeds.'
   });
   if(isGet(request)&&path==='/dashboard')return new Response(dashboardHtml(),{
     headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store',
       'x-content-type-options':'nosniff','referrer-policy':'no-referrer'}
+  });
+  if(isGet(request)&&path==='/accuracy')return new Response(accuracyHtml(),{
+   headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store',
+     'x-content-type-options':'nosniff','referrer-policy':'no-referrer'}
   });
   if(isGet(request)&&path==='/storm-map')return new Response(stormMapHtml(),{
    headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store',
@@ -197,6 +208,12 @@ export default {
   }
   if(isGet(request)&&path==='/api/glance')
     return json(await forecastGlance({area:url.searchParams.get('area')||'toowoomba'}));
+  if(isGet(request)&&path==='/api/accuracy')
+    return json(await accuracyReport(env,{area:url.searchParams.get('area')||'toowoomba',days:url.searchParams.get('days')||90}));
+  if(isGet(request)&&path==='/api/accuracy/day')
+    return json(await accuracyDay(env,{date:url.searchParams.get('date'),area:url.searchParams.get('area')||'toowoomba'}));
+  if(isGet(request)&&path==='/api/accuracy/case')
+    return json(await accuracyCase(env,{id:url.searchParams.get('id')||'2026-11-16-toowoomba'}));
   if(isGet(request)&&path==='/api/storm-map')
     return json(await stormMap(env,{towns:MAP_TOWNS}));
   if(isGet(request)&&path==='/api/atmosphere')
@@ -234,8 +251,12 @@ export default {
      jobs.push(['daily_archive',scheduledDailyArchive(env)]);
      jobs.push(['severe_outcomes',verifyOutcomes(env,aestDate(Date.now()-86400000))]);
    }
-   if(slot===2)jobs.push(['severe_d1',recordSevere(env,'d1')]);  // 01:00 UTC = 11:00 AEST, for tomorrow
-   if(slot===39)jobs.push(['severe_d0',recordSevere(env,'d0')]); // 19:30 UTC = 05:30 AEST, for today
+   if(slot===2){jobs.push(['severe_d1',recordSevere(env,'d1')]);jobs.push(['points_d1',captureForecastPoints(env,'d1')]);}  // 01:00 UTC = 11:00 AEST, for tomorrow
+   if(slot===39){jobs.push(['severe_d0',recordSevere(env,'d0')]);jobs.push(['points_d0',captureForecastPoints(env,'d0')]);} // 19:30 UTC = 05:30 AEST, for today
+   // Phase 7: station history (BOM keeps about 72 h) twice a day, then yesterday's verification after its
+   // 9 am rainfall day has closed.
+   if(slot===3)jobs.push(['verification',captureObservations(env).then(o=>computeVerification(env).then(v=>({status:v.status,day:v.day,obs:o.map(x=>x.station+':'+x.status).join(' ')})))]); // 01:30 UTC = 11:30 AEST
+   if(slot===27)jobs.push(['observations',captureObservations(env).then(o=>({status:'stored',stations:o.length}))]); // 13:30 UTC = 23:30 AEST
    ctx.waitUntil(Promise.allSettled(jobs.map(j=>j[1])).then(results=>{
      console.log('seq_weather_scheduled',JSON.stringify(results.map((r,i)=>({job:jobs[i][0],status:r.status,
        value:r.status==='fulfilled'?(r.value?.status||r.value):String(r.reason?.message||r.reason).slice(0,150)}))));

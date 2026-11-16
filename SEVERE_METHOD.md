@@ -163,3 +163,12 @@ Scores are labelled `insufficient_sample` below 30 days or 5 events. No success 
 - **Aligned consensus:** for each sampled town and valid hour, the class at least two models reach there and then. The regional, 6-hour block and daily classes all come from these aligned values. Maxima from different towns or times are never combined into "agreement". `by_model` is a single-model view only.
 - **Daily entries:** each local date in the window has its own entry with explicit `valid_from`/`valid_to` (AEST and UTC), hours covered, classes and its own main period. The app picks an entry by its validity interval, never by its label.
 - **Warnings:** official CAP polygons decide when present and valid (closed ring, at least 4 points, inside Australian bounds). Without them, a town named in the text counts as `town_named`, and keyword matches count only as `possible_regional`. Superseded issues (same product, newer issue) and final or cancelled notices are inactive. Missing issue times stay missing.
+
+
+## 9. Verification (Phase 7)
+- Archived forecasts are verified against measurements and reports in `hazard_outcomes`, kept separate from BOM warnings. The earlier `severe_outcomes` table counted a warning as an event and is kept only as a legacy record.
+- Every block's classes are now archived, and ties for the peak period are reported rather than resolved silently to the earliest block.
+- Known weaknesses from the first case (16 Nov 2026):
+  - the hail-growth class is gated by the 700–500 hPa lapse rate even when the freezing level is low;
+  - the heavy-rain class rests on two models because ICON has no precipitable water.
+- A candidate hail rule is under evaluation on archived cases. No threshold has been changed. See docs/VERIFICATION.md and docs/CASE_2026-11-16_TOOWOOMBA.md.

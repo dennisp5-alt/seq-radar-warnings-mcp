@@ -10,7 +10,15 @@ export const STATIONS=Object.freeze({
   sunshine: {label:'Sunshine Coast Airport',station:'94569',latitude:-26.60,longitude:153.09},
   kingaroy: {label:'Kingaroy',product:'IDQ60801',station:'94549',latitude:-26.54,longitude:151.84},
   dalby: {label:'Dalby Airport',product:'IDQ60801',station:'94542',latitude:-27.16,longitude:151.26},
-  gatton: {label:'Gatton',product:'IDQ60801',station:'94562',latitude:-27.56,longitude:152.28}
+  gatton: {label:'Gatton',product:'IDQ60801',station:'94562',latitude:-27.56,longitude:152.28},
+  // Added in Phase 7 for verification coverage (station IDs and positions checked against BOM feeds, 16 Nov 2026).
+  anduramba: {label:'Anduramba (BOM portable)',product:'IDQ60801',station:'99128',latitude:-27.2,longitude:152.1,portable:true},
+  amberley: {label:'Amberley',product:'IDQ60801',station:'94568',latitude:-27.6,longitude:152.7},
+  archerfield: {label:'Archerfield',product:'IDQ60801',station:'94575',latitude:-27.6,longitude:153},
+  brisbanecity: {label:'Brisbane',product:'IDQ60801',station:'94576',latitude:-27.5,longitude:153},
+  greenbank: {label:'Greenbank (Defence)',product:'IDQ60801',station:'94419',latitude:-27.7,longitude:153},
+  beaudesert: {label:'Beaudesert',product:'IDQ60801',station:'95575',latitude:-28,longitude:153},
+  applethorpe: {label:'Applethorpe',product:'IDQ60801',station:'94553',latitude:-28.6,longitude:152}
 });
 const num=(value)=>value===null||value===undefined||value===''||value==='-'?null:(Number.isFinite(Number(value))?Number(value):null);
 function bomDate(raw){
@@ -24,6 +32,22 @@ function bomDate(raw){
 async function fetchBom(url){
   const result=await resilientJson(url,{timeoutMs:7500,retries:1,cacheTtl:180,maxBytes:1700000});
   return result;
+}
+// BOM observation rows → readings, newest first. Pure; also used by tests on saved feeds.
+export function parseBomRows(data,label){
+  return (data||[]).map(d=>{
+    const time_utc=bomDate(d.aifstime_utc);
+    if(!time_utc)return null;
+    return {
+      time_utc,
+      temperature_c:num(d.air_temp),apparent_temp_c:num(d.apparent_t),dew_point_c:num(d.dewpt),
+      relative_humidity_percent:num(d.rel_hum),
+      wind_direction:d.wind_dir||null,wind_kmh:num(d.wind_spd_kmh),
+      gust_kmh:num(d.gust_kmh),rain_since_9am_mm:num(d.rain_trace),
+      pressure_msl_hpa:num(d.press_msl),pressure_qnh_hpa:num(d.press_qnh),
+      station_name:d.name||label
+    };
+  }).filter(Boolean).sort((a,b)=>Date.parse(b.time_utc)-Date.parse(a.time_utc));
 }
 export async function stationObservations(key='toowoomba',maxHistory=12){
   if(!Object.hasOwn(STATIONS,key))return {status:'invalid_station',available:Object.keys(STATIONS)};
@@ -39,19 +63,7 @@ export async function stationObservations(key='toowoomba',maxHistory=12){
       const body=upstream.data;
       const data=body?.observations?.data;
       if(!Array.isArray(data)||!data.length)throw new Error('No observation rows in JSON');
-      const history=data.map(d=>{
-        const time_utc=bomDate(d.aifstime_utc);
-        if(!time_utc)return null;
-        return {
-          time_utc,
-          temperature_c:num(d.air_temp),apparent_temp_c:num(d.apparent_t),dew_point_c:num(d.dewpt),
-          relative_humidity_percent:num(d.rel_hum),
-          wind_direction:d.wind_dir||null,wind_kmh:num(d.wind_spd_kmh),
-          gust_kmh:num(d.gust_kmh),rain_since_9am_mm:num(d.rain_trace),
-          pressure_msl_hpa:num(d.press_msl),pressure_qnh_hpa:num(d.press_qnh),
-          station_name:d.name||station.label
-        };
-      }).filter(Boolean).sort((a,b)=>Date.parse(b.time_utc)-Date.parse(a.time_utc));
+      const history=parseBomRows(data,station.label);
       if(!history.length)throw new Error('No valid UTC observation timestamps');
       const age=Math.round((Date.now()-Date.parse(history[0].time_utc))/60000);
       const isFresh=age>=-5&&age<=90;
@@ -59,6 +71,7 @@ export async function stationObservations(key='toowoomba',maxHistory=12){
         status:isFresh?'ok':'stale_observations',checked_utc,station:key,station_label:station.label,
         station_page:'https://www.bom.gov.au/products/'+product+'/'+feed+'.shtml',
         station_location:{latitude:station.latitude,longitude:station.longitude},
+        feed_location:{latitude:num(data[0]?.lat),longitude:num(data[0]?.lon)},
         observed_utc:history[0].time_utc,observation_age_minutes:age,latest:history[0],
         history:history.slice(0,Math.min(500,Math.max(0,maxHistory))),
         source,source_attempts:upstream.attempts,source_latency_ms:upstream.latency_ms,source_fetched_utc:upstream.fetched_utc,rows_available:history.length,

@@ -25,7 +25,7 @@ object AccuracyText {
 
     fun counts(s: JSONObject): String =
         "${s.optInt("hits")} hit${if (s.optInt("hits") == 1) "" else "s"} · ${s.optInt("misses")} missed · " +
-            "${s.optInt("false_alarms")} false alarm${if (s.optInt("false_alarms") == 1) "" else "s"} · ${s.optInt("correct_negatives")} correct no"
+            "${s.optInt("false_alarms")} false alarm${if (s.optInt("false_alarms") == 1) "" else "s"} · ${s.optInt("correct_negatives")} correct no-event"
 
     /** Scores only when the sample allows; otherwise how far the sample is from the minimum. */
     fun scoreLine(s: JSONObject, minCases: Int, minEvents: Int): String =

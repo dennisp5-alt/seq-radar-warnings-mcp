@@ -43,7 +43,7 @@ class AccuracyTest {
 
     @Test fun insufficientSamplesShowNoPercentages() {
         val hail = report.getJSONObject("severe").getJSONObject("d0").getJSONObject("hazards").getJSONObject("hail").getJSONObject("observed")
-        assertEquals("0 hits · 1 missed · 0 false alarms · 0 correct no", AccuracyText.counts(hail))
+        assertEquals("0 hits · 1 missed · 0 false alarms · 0 correct no-event", AccuracyText.counts(hail))
         assertEquals("Insufficient evidence: 1 of 30 cases, 1 of 5 observed events", AccuracyText.scoreLine(hail, 30, 5))
         val ok = JSONObject("""{"status":"provisional","pod":0.667,"far":0.2,"csi":0.571,"bias":0.833}""")
         assertEquals("POD 0.67 · FAR 0.20 · CSI 0.57 · Bias 0.83 (provisional)", AccuracyText.scoreLine(ok, 30, 5))

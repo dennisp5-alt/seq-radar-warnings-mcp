@@ -76,7 +76,7 @@ jobs:
           script: bash tools/e2e/run-app.sh
       - name: Fetch the forecast again after the app run (a new hour or model run can change the wording)
         if: always()
-        run: curl -s 'http://localhost:8787/api/glance?area=toowoomba' > e2e/glance-after.json || true
+        run: curl -s 'http://localhost:8787/api/glance?area=toowoomba' > e2e/glance-after.json || true; curl -s 'http://localhost:8787/api/severe?area=toowoomba' > e2e/severe-after.json || true
       - name: Install OCR (second source of on-screen text)
         if: always()
         run: sudo apt-get install -y -qq tesseract-ocr >/dev/null

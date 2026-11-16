@@ -34,7 +34,11 @@ object AtmosText {
             if (!s.isNull("convective_cloud_hours") && s.optInt("convective_cloud_hours") == 0) "none" else value(s, "conv_top_max")?.let(::km) },
         Row("Freezing level · lowest", "freezing_level_min", "freezing_level_height") { s -> value(s, "freezing_level_min")?.let(::km) },
         Row("Share from convective showers", "showers_share", "showers") { s ->
-            if (s.isNull("showers_share")) null else "${s.optInt("showers_share")}%" },
+            when {
+                !s.isNull("showers_share") -> "${s.optInt("showers_share")}%"
+                !s.isNull("precip_total_mm") && s.optDouble("precip_total_mm") < 0.1 -> "no precipitation"
+                else -> null
+            } },
         Row("Precipitation type", "ptype_hours", "precipitation_type") { s ->
             val p = s.optJSONObject("ptype_hours") ?: return@Row null
             if (p.length() == 0) "no precipitation" else p.keys().asSequence().joinToString(", ") { "$it ${p.optInt(it)} h" } }
@@ -62,6 +66,14 @@ object AtmosText {
         listOfNotNull(payload?.optJSONObject("today"), payload?.optJSONObject("tomorrow"))
             .filter { it.optString("date_aest") >= todayAest }
 
+    /** "TODAY · MONDAY 16 NOVEMBER", the same date style as the Now screen. */
+    fun heading(title: String, dateAest: String): String {
+        val d = runCatching { java.time.LocalDate.parse(dateAest) }.getOrNull()
+            ?: return "${title.uppercase()} · $dateAest"
+        val text = d.format(java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM", java.util.Locale("en", "AU")))
+        return "${title.uppercase()} · ${text.uppercase()}"
+    }
+
     fun runLine(models: List<JSONObject>): String? {
         val bits = models.mapNotNull { m ->
             val run = m.optJSONObject("run")?.optString("run_init_utc")?.takeIf { it.isNotBlank() && it != "null" } ?: return@mapNotNull null
@@ -84,7 +96,7 @@ fun AtmosphereSection(feed: FeedData, todayAest: String) {
     Notice("Descriptive model output only. These fields are not a risk level and do not change the severe assessment. \"Not supplied\" means the model has no such field.")
     for (section in AtmosText.currentSections(p, todayAest)) {
         WeatherCard {
-            Text("${section.optString("title").uppercase()} · ${section.optString("date_aest")}", fontSize = 11.sp,
+            Text(AtmosText.heading(section.optString("title"), section.optString("date_aest")), fontSize = 11.sp,
                 fontWeight = FontWeight.Bold, color = Cyan, letterSpacing = 1.5.sp)
             val lines = section.optJSONArray("lines")
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

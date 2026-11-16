@@ -69,6 +69,13 @@ class AtmosphereTest {
         assertTrue(today["Wet-bulb temperature · highest"]!!.matches(Regex("ECMWF \\d+ °C · GFS \\d+ °C · ICON \\d+ °C")))
     }
 
+    @Test fun aDryDayIsSaidPlainly() {
+        val tomorrow = cells(payload.getJSONObject("tomorrow")).associate { it.first.label to it.second }
+        assertEquals("ECMWF not split · GFS no precipitation · ICON 100%", tomorrow["Share from convective showers"])
+        assertEquals("ECMWF no precipitation · GFS not supplied · ICON not supplied", tomorrow["Precipitation type"])
+        assertEquals("TODAY · MONDAY 16 NOVEMBER", AtmosText.heading("Today", "2026-11-16"))
+    }
+
     @Test fun missingIsNeverZero() {
         assertEquals("not supplied", AtmosText.cell("not_supplied", "0 mm"))
         assertEquals("—", AtmosText.cell("available", null))
@@ -122,7 +129,7 @@ class AtmosphereTest {
             File("build/screenshots/models-atmos-130-%02d.png".format(i)).outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
         val blob = seen.joinToString("\n")
-        for (s in listOf("EXTRA MODEL FIELDS · EXPERIMENTAL", "TODAY · 2026-11-16", "TOMORROW · 2026-11-17", "PRECIPITABLE WATER · HIGHEST", "ICON not supplied"))
+        for (s in listOf("EXTRA MODEL FIELDS · EXPERIMENTAL", "TODAY · MONDAY 16 NOVEMBER", "TOMORROW · TUESDAY 17 NOVEMBER", "PRECIPITABLE WATER · HIGHEST", "ICON not supplied"))
             assertTrue("missing on screen: $s", blob.contains(s))
         assertTrue("risk wording must not appear", !Regex("\\b(risk|likely|chance)\\b", RegexOption.IGNORE_CASE).containsMatchIn(
             seen.filter { it.contains("Precipitable water peaks") || it.contains("convective cloud in") }.joinToString(" ")))

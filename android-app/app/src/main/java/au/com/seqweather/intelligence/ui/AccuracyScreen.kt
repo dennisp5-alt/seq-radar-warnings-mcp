@@ -20,7 +20,7 @@ import org.json.JSONObject
 object AccuracyText {
     val HAZARDS = linkedMapOf("development" to "Thunderstorms", "organised" to "Severe storms", "hail" to "Large hail",
         "wind" to "Damaging wind", "rain" to "Heavy rain")
-    val MODELS = linkedMapOf("ecmwf_ifs025" to "ECMWF", "ncep_gfs_seamless" to "GFS", "dwd_icon_global" to "ICON")
+    val MODELS = linkedMapOf("ecmwf_ifs025" to "ECMWF", "ncep_gfs_seamless" to "GFS", "dwd_icon_global" to "ICON", "ukmo_global_deterministic_10km" to "UKMO")
     val LEVELS = listOf("Limited evidence", "Some supportive ingredients", "Elevated potential", "Strongly supportive environment")
 
     fun counts(s: JSONObject): String =

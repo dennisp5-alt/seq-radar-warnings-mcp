@@ -1,5 +1,6 @@
 // Severe Weather Intelligence: experimental thunderstorm-environment assessment.
 // Regional, multi-model, valid-time aligned. Official BOM warnings always take precedence.
+import { backtestContext } from './backtest-context.js';
 import { resilientJson } from './resilience.js';
 import { radarFrames } from './feeds.js';
 import { warningRelevance, LOCAL_RELEVANCE, POSSIBLE_RELEVANCE } from './localwarnings.js';
@@ -58,8 +59,13 @@ const MODELS=Object.freeze({
  ecmwf_ifs025:{label:'ECMWF IFS 0.25°',meta:'ecmwf_ifs025',ensemble:'ecmwf_ifs025_ensemble'},
  ncep_gfs_seamless:{label:'NOAA GFS',meta:'ncep_gfs025',ensemble:'ncep_gefs_seamless'},
  // ICON EPS carries no CAPE or pressure-level fields (audited 15 Nov 2026), so no fallback for ICON.
- dwd_icon_global:{label:'DWD ICON Global',meta:'dwd_icon',ensemble:null}
+ dwd_icon_global:{label:'DWD ICON Global',meta:'dwd_icon',ensemble:null},
+ // UK Met Office global 10 km (Phase 8): has CAPE, CIN, gusts and pressure levels; no lifted index, freezing
+ // level or TCWV (the freezing level is then interpolated from pressure levels). Backtest 2024–26: adding it
+ // raised CSI for ≥ Elevated from 0.381 to 0.5 (docs/BACKTEST.md). No ensemble fallback.
+ ukmo_global_deterministic_10km:{label:'UK Met Office Global 10 km',meta:'ukmo_global_deterministic_10km',ensemble:null}
 });
+export const SEVERE_MODELS=Object.freeze(Object.keys(MODELS));
 const SURFACE=['temperature_2m','dew_point_2m','precipitation','cape','convective_inhibition','lifted_index',
  'freezing_level_height','wind_speed_10m','wind_direction_10m','wind_gusts_10m','total_column_integrated_water_vapour'];
 const PRESSURE=[
@@ -296,19 +302,23 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
  const blocks=blockKeys.map(b=>{
   const lv=Object.fromEntries(HAZARDS.map(h=>[h,maxLevel(cons.map(hours=>persistentLevel(hours.filter(x=>blockOf(x.time_aest)===b).map(x=>x.levels[h]))))]));
   const hoursAhead=round((Date.parse(b+':00+10:00')-nowMs)/3600000,0);
+  // Supporting evidence: point-hours in the block at or above the block's development class (used to
+  // choose between blocks of equal class; Phase 8 backtest, docs/BACKTEST.md).
+  const top=lv.development??0;
+  const support=top<1?0:cons.reduce((s2,hours)=>s2+hours.filter(x=>blockOf(x.time_aest)===b&&(x.levels.development??-1)>=top).length,0);
   return {block_start_aest:b,block_end_aest:addH(b,6),label:blockLabel(b),hours_ahead:Math.max(0,hoursAhead),
-   horizon:hoursAhead<12?'0–12 h':'12–48 h',levels:lv,labels:Object.fromEntries(HAZARDS.map(h=>[h,levelLabel(lv[h])]))};
+   horizon:hoursAhead<12?'0–12 h':'12–48 h',levels:lv,support,labels:Object.fromEntries(HAZARDS.map(h=>[h,levelLabel(lv[h])]))};
  });
  const rank=b=>[(b.levels.organised??-1),(b.levels.development??-1)];
- // The most important period within a set of blocks, merged with adjacent blocks of equal classes.
+ // The most important period: the highest-class block; among blocks of equal class, the one with the most
+ // supporting evidence (backtest 2024–26: storms inside the chosen block on 55 of 91 days, mean miss 1.2 h,
+ // versus 42 and 2.3 h when ties went to the earliest block). Other equal blocks are listed, not merged.
  const periodOf=list=>{
-  const top=list.length?list.reduce((a,b)=>{const x=rank(a),y=rank(b);return y[0]>x[0]||(y[0]===x[0]&&y[1]>x[1])?b:a;}):null;
+  const top=list.length?list.reduce((a,b)=>{const x=rank(a),y=rank(b);
+   return y[0]>x[0]||(y[0]===x[0]&&y[1]>x[1])||(y[0]===x[0]&&y[1]===x[1]&&(b.support??0)>(a.support??0))?b:a;}):null;
   if(!top||(top.levels.development??0)<1)return null;
-  const i=list.indexOf(top),same=b=>b&&rank(b)[0]===rank(top)[0]&&rank(b)[1]===rank(top)[1];
-  let a=i,z=i;while(same(list[a-1]))a--;while(same(list[z+1]))z++;
-  return {...top,block_start_aest:list[a].block_start_aest,block_end_aest:list[z].block_end_aest,hours_ahead:list[a].hours_ahead,horizon:list[a].horizon,
-   blocks_spanned:z-a+1,label:a===z?top.label:list[a].label.replace(/ \(.*/,'')+' to '+list[z].label.replace(/^\S+ /,'').replace(/^(\w+).*/,'$1')+
-    ' ('+list[a].label.match(/\((.*)–/)[1]+'–'+list[z].label.match(/–(.*)\)/)[1]+')'};
+  const same=list.filter(b=>b!==top&&rank(b)[0]===rank(top)[0]&&rank(b)[1]===rank(top)[1]);
+  return {...top,blocks_spanned:1,also_supportive:same.map(b=>b.label),tie_break:same.length?'most supporting evidence':null};
  };
  const period=periodOf(blocks);
  // One entry per local date in the window, each with explicit validity, so a daily forecast only
@@ -326,7 +336,8 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
    valid_from_utc:new Date(Date.parse(from+':00+10:00')).toISOString(),valid_to_utc:new Date(Date.parse(to+':00+10:00')).toISOString(),
    hours_covered:hours,complete_day:hours>=24,status:hours<3?'insufficient_hours':'ok',
    levels:hours<3?Object.fromEntries(HAZARDS.map(h=>[h,null])):lv,labels:Object.fromEntries(HAZARDS.map(h=>[h,levelLabel(hours<3?null:lv[h])])),
-   main_period:p?{label:p.label,from_aest:p.block_start_aest,to_aest:p.block_end_aest}:null,where};
+   main_period:p?{label:p.label,from_aest:p.block_start_aest,to_aest:p.block_end_aest,also_possible:p.also_supportive}:null,where,
+   backtest:hours<3?null:backtestContext(lv.development,d)};
  });
 
  // Geography: each sampled point's combined classes and its sector.
@@ -379,13 +390,14 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
    basis:'Agreement at the same sampled town and hour; by_model shows each model on its own.'}]));
  const bomDays=(bom.days||[]).slice(0,3).map(d=>({date_aest:d.date_aest,precis:d.precis,storm_mentioned:d.storm_mentioned}));
  const result={
-  status:insufficient?'insufficient_environmental_data':ok.length===3&&deterministic.length===3?'ok':'partial',
+  status:insufficient?'insufficient_environmental_data':ok.length===SEVERE_MODELS.length&&deterministic.length===SEVERE_MODELS.length?'ok':'partial',
   version:SEVERE_VERSION,experimental:true,area,region:cfg.label,checked_utc,timezone:'Australia/Brisbane',
   window_aest:{from:fromAest,to:toAest},phase,
   official_warnings:warn,
   simple:simpleText(final,where,period,conf,warn.text),
   assessments,
-  timing:{most_important_period:period?{label:period.label,block_start_aest:period.block_start_aest,blocks_spanned:period.blocks_spanned,horizon:period.horizon,hours_ahead:period.hours_ahead}:null,
+  timing:{most_important_period:period?{label:period.label,block_start_aest:period.block_start_aest,blocks_spanned:period.blocks_spanned,horizon:period.horizon,hours_ahead:period.hours_ahead,
+   also_possible:period.also_supportive,tie_break:period.tie_break}:null,
    blocks,uncertainty:period?'Six-hour blocks; models commonly misplace storm timing by several hours and location by tens of kilometres.':'No period stands out.'},
   daily,
   geography,

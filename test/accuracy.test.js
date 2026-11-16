@@ -342,9 +342,13 @@ test('a record issued after its valid period began is shown but never scored',()
  assert.equal(severeScores(cases).d0.hazards.organised.observed.cases,0);
 });
 test('model comparison reports per lead and withholds rankings without identical-sample days',()=>{
- const rows=['ecmwf_ifs025','ncep_gfs_seamless','dwd_icon_global'].map((m,i)=>({day_aest:'2026-11-15',lead:'d1',model:m,variable:'temperature',status:'ok',n:24,mae:1+i,bias:0,rmse:1+i}));
+ const row=(d,m,i)=>({day_aest:d,lead:'d1',model:m,variable:'temperature',status:'ok',n:24,mae:1+i,bias:0,rmse:1+i});
+ const rows=['ecmwf_ifs025','ncep_gfs_seamless','dwd_icon_global','ukmo_global_deterministic_10km'].map((m,i)=>row('2026-11-17',m,i));
+ // A day archived before UKMO was added is reported, but is not an identical-sample day.
+ rows.push(...['ecmwf_ifs025','ncep_gfs_seamless','dwd_icon_global'].map((m,i)=>row('2026-11-16',m,i)));
  const mc=modelComparison(rows);
  assert.equal(mc['d1:temperature'].models.ecmwf_ifs025.mae,1);assert.equal(mc['d1:temperature'].common_days,1);
+ assert.equal(mc['d1:temperature'].models.ukmo_global_deterministic_10km.mae,4);
  assert.equal(mc['d1:temperature'].ranking.status,'insufficient_evidence');assert.equal(mc['d0:temperature'].days,0);
 });
 test('no public write path: the report modules only read, and reports come from reviewed files',()=>{

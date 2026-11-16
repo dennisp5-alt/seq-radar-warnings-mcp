@@ -52,7 +52,7 @@ a{color:var(--cyan)}
 <section><h2>At a glance</h2><div class="tiles" id="tiles"></div><div class="card" id="storms"></div></section>
 <section><h2>Severe-weather forecasts</h2><div class="sub">Forecast “yes” = Elevated potential or higher. <b>Observed</b> uses measurements and reports only; <b>Warned</b> compares with BOM warnings, which are not proof that severe weather occurred.</div>
  <div class="seg" id="lead"></div><div class="seg" id="src"></div><div class="card scroll" id="severe"></div><div class="card" id="timing"></div></section>
-<section><h2>Model comparison</h2><div class="sub">ECMWF, GFS and ICON at the Toowoomba station, compared only on hours every model has. Rankings need enough such days.</div><div class="card scroll" id="models"></div></section>
+<section><h2>Model comparison</h2><div class="sub">ECMWF, GFS, ICON and UKMO (from 17 Nov 2026) at the Toowoomba station, compared only on hours every model has. Rankings need enough such days.</div><div class="card scroll" id="models"></div></section>
 <section><h2>Severe-weather review</h2><div class="sub">Each archived forecast beside what was observed. ✓ observed · ✗ not observed · ? unknown.</div><div class="card scroll" id="review"></div></section>
 <section><h2>Forecast history</h2><div class="sub">Pick a day to see the forecast exactly as it was archived before the day, and what happened, side by side.</div>
  <div class="seg"><input type="date" id="date" aria-label="Day"><button id="go">Show</button></div><div id="day"></div></section>
@@ -68,7 +68,7 @@ const el=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const HZ={development:'Thunderstorms',organised:'Severe storms',hail:'Large hail',wind:'Damaging wind',rain:'Heavy rain'};
 const LV=['Limited evidence','Some supportive ingredients','Elevated potential','Strongly supportive environment'];
-const MODELS={ecmwf_ifs025:'ECMWF',ncep_gfs_seamless:'GFS',dwd_icon_global:'ICON'};
+const MODELS={ecmwf_ifs025:'ECMWF',ncep_gfs_seamless:'GFS',dwd_icon_global:'ICON',ukmo_global_deterministic_10km:'UKMO'};
 const aest=iso=>iso?new Date(iso).toLocaleString('en-AU',{timeZone:'Australia/Brisbane',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true}):'—';
 const lvl=v=>v===null||v===undefined?'<span class="lvl l0">–</span>':'<span class="lvl l'+v+'" title="'+esc(LV[v])+'">'+v+'</span>';
 const mark=v=>v===true?'<span class="pill ok">✓</span>':v===false?'<span class="pill na">✗</span>':'<span class="pill na">?</span>';

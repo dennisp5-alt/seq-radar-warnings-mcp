@@ -15,9 +15,9 @@ function hourly(fields,fn){
  return h;
 }
 // Afternoon instability with westerly shear; each model can scale CAPE and shear.
-function value(f,hh,{cape=1,shear=1,blank=[]}){
+function value(f,hh,{cape=1,shear=1,blank=[],from=12,to=19}){
  if(blank.includes(f))return null;
- const aft=hh>=12&&hh<=19;
+ const aft=hh>=from&&hh<=to;
  const base={temperature_2m:aft?31:20,dew_point_2m:18,precipitation:aft?1.2:0,cape:aft?1800*cape:200,
   convective_inhibition:-30,lifted_index:aft?-5:0,freezing_level_height:4300,wind_speed_10m:12,wind_direction_10m:80,
   wind_gusts_10m:35,total_column_integrated_water_vapour:42,
@@ -68,12 +68,20 @@ test('all upstream sources down: insufficient environmental data, no class, no p
  assert.ok(r.models.every(m=>m.status==='unavailable'&&m.reason));
 });
 
-test('three models: one request per model for every sampled point, aligned evidence with type labels',async()=>{
- const calls=mockFetch({models:{ecmwf_ifs025:{},ncep_gfs_seamless:{},dwd_icon_global:{}}});
+const UKMO_MISSING=['lifted_index','freezing_level_height','total_column_integrated_water_vapour'];
+test('four models: one request per model for every sampled point, aligned evidence with type labels',async()=>{
+ const calls=mockFetch({models:{ecmwf_ifs025:{},ncep_gfs_seamless:{},dwd_icon_global:{},ukmo_global_deterministic_10km:{blank:UKMO_MISSING}}});
  const r=await severeAssessment({area:'toowoomba',nowMs:NOW,useCache:false});
  assert.equal(r.status,'ok');
  const forecastCalls=calls.filter(u=>u.includes('api.open-meteo.com/v1/forecast'));
- assert.equal(forecastCalls.length,3,'one multi-point request per model');
+ assert.equal(forecastCalls.length,4,'one multi-point request per model');
+ const uk=r.models.find(m=>m.model==='ukmo_global_deterministic_10km');
+ assert.equal(uk.status,'ok');assert.equal(uk.source_kind,'deterministic');
+ assert.equal(uk.field_coverage.lifted_index,'unavailable');
+ assert.equal(uk.field_coverage.cape,'complete');
+ const ukEv=r.evidence.find(x=>x.model==='ukmo_global_deterministic_10km').aligned;
+ assert.equal(ukEv.freezing_level_agl.type,'calculated','UKMO freezing level interpolated from pressure levels');
+ assert.ok(calls.some(u=>u.includes('/data/ukmo_global_deterministic_10km/static/meta.json')),'UKMO run time looked up');
  assert.equal(new URL(forecastCalls[0]).searchParams.get('latitude').split(',').length,SAMPLING.toowoomba.points.length);
  assert.equal(r.window_aest.from,'2026-11-16T10:00');
  assert.equal(r.window_aest.to,'2026-11-18T10:00');
@@ -90,6 +98,20 @@ test('three models: one request per model for every sampled point, aligned evide
  assert.equal(r.models[0].field_coverage.cape,'complete');
  assert.ok(r.baseline.existing_app_rule.today===true);
  assert.match(r.disclaimer,/not a warning or a probability/);
+});
+
+test('equal blocks: the one with more supportive hours is the main period, not the earliest',async()=>{
+ // Instability 16:00–23:00 AEST: two hours in the 12:00 block, six in the 18:00 block.
+ const w={from:16,to:23};
+ mockFetch({models:{ecmwf_ifs025:w,ncep_gfs_seamless:w,dwd_icon_global:w}});
+ const r=await severeAssessment({area:'toowoomba',nowMs:NOW,useCache:false});
+ const b=k=>r.timing.blocks.find(x=>x.block_start_aest==='2026-11-16T'+k);
+ assert.deepEqual(b('12:00').levels,b('18:00').levels,'the two blocks have equal classes');
+ assert.ok(b('18:00').support>b('12:00').support);
+ assert.equal(r.timing.most_important_period.block_start_aest,'2026-11-16T18:00');
+ assert.equal(r.timing.most_important_period.tie_break,'most supporting evidence');
+ assert.ok(r.timing.most_important_period.also_possible.some(l=>/12/.test(l)||/noon|midday/i.test(l)));
+ assert.equal(r.daily.find(d=>d.date_aest==='2026-11-16').main_period.from_aest,'2026-11-16T18:00');
 });
 
 test('model fallback is identified: GFS down uses GEFS control, ICON has no fallback',async()=>{

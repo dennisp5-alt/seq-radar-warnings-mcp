@@ -18,7 +18,9 @@ export const VERIFY_STATIONS=AREA_STATIONS.toowoomba;
 const MOVED_KM=15; // BOM feeds give positions to 0.1°; a portable station redeployed elsewhere moves much further
 const kmBetween=(a,b,c,d)=>{const R=6371,x=(d-b)*Math.PI/180*Math.cos((a+c)/2*Math.PI/180),y=(c-a)*Math.PI/180;return R*Math.hypot(x,y);};
 export const FORECAST_STATION='toowoomba';
-export const POINT_MODELS=Object.freeze({ecmwf_ifs025:'ECMWF',ncep_gfs_seamless:'GFS',dwd_icon_global:'ICON'});
+// UKMO added in Phase 8 (from 0.13.0): archived so its temperature and rain skill can be measured before it
+// enters the daily forecast. Rankings use only days every model was archived.
+export const POINT_MODELS=Object.freeze({ecmwf_ifs025:'ECMWF',ncep_gfs_seamless:'GFS',dwd_icon_global:'ICON',ukmo_global_deterministic_10km:'UKMO'});
 const iso=ms=>new Date(ms??Date.now()).toISOString();
 const msg=e=>String(e?.message||e).slice(0,160);
 

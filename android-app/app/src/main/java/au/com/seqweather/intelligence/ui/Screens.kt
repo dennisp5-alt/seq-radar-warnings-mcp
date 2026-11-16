@@ -384,6 +384,7 @@ fun InsightsScreen(data: WeatherUiState, openExternal: (String) -> Unit, openApp
                             "ecmwf_ifs025" -> "ECMWF IFS"
                             "ncep_gfs_seamless" -> "NOAA GFS"
                             "dwd_icon_global" -> "DWD ICON"
+                            "ukmo_global_deterministic_10km" -> "UK Met Office"
                             else -> m.text("model")
                         }
                         Text(name, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)

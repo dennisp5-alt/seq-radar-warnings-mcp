@@ -32,8 +32,8 @@ fun modelRows(json: org.json.JSONObject?): List<org.json.JSONObject> {
 }
 
 fun getForecastSeries(json: org.json.JSONObject?, variable: String): List<ForecastSeries> {
-    val colorMap = mapOf("ecmwf_ifs025" to Cyan, "ncep_gfs_seamless" to Amber, "dwd_icon_global" to Teal)
-    val labelMap = mapOf("ecmwf_ifs025" to "ECMWF", "ncep_gfs_seamless" to "GFS", "dwd_icon_global" to "ICON")
+    val colorMap = mapOf("ecmwf_ifs025" to Cyan, "ncep_gfs_seamless" to Amber, "dwd_icon_global" to Teal, "ukmo_global_deterministic_10km" to Blue)
+    val labelMap = mapOf("ecmwf_ifs025" to "ECMWF", "ncep_gfs_seamless" to "GFS", "dwd_icon_global" to "ICON", "ukmo_global_deterministic_10km" to "UKMO")
     return modelRows(json).filter { it.optString("status") == "ok" }.mapNotNull { model ->
         val id = model.optString("model")
         val hours: JSONArray = model.optJSONArray("hourly") ?: return@mapNotNull null

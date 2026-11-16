@@ -167,6 +167,23 @@ private fun androidx.compose.foundation.lazy.LazyListScope.simpleView(p: JSONObj
             Text(conf?.text("note", "") ?: "", fontSize = 11.sp, color = TextMuted)
         }
     }
+    val today = p.optJSONObject("window_aest")?.optString("from")?.take(10) ?: ""
+    val past = SevereText.backtestLines(p.optJSONArray("daily").objects().map { d ->
+        val b = d.optJSONObject("backtest")
+        Triple(d.optString("date_aest"), b?.optString("status"), b?.optString("text"))
+    }, today)
+    if (past.isNotEmpty()) item {
+        WeatherCard(Modifier.fillMaxWidth()) {
+            Text("ON PAST DAYS LIKE THIS · BACKTEST", color = Cyan, fontSize = 10.sp, letterSpacing = 1.sp)
+            past.forEach { line ->
+                Text(line.day, fontSize = 12.sp, color = TextMain, fontWeight = FontWeight.SemiBold)
+                Text(line.text, fontSize = 13.sp, color = TextMain, lineHeight = 19.sp)
+            }
+            Text("From two past storm seasons (Oct–Mar 2024–26), using model data close to analysis time, so real forecasts do somewhat worse. " +
+                "Counts thunder at two airports, not severe hail, wind or flooding. Not a probability forecast.",
+                fontSize = 11.sp, color = TextMuted, lineHeight = 16.sp)
+        }
+    }
     item {
         WeatherCard(Modifier.fillMaxWidth()) {
             Text("ENVIRONMENT BY HAZARD · NEXT 48 H", color = Cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
@@ -201,6 +218,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.simpleView(p: JSONObj
                     LevelBar(shown)
                 }
             }
+            SevereText.alsoPossible(p.optJSONObject("timing")?.optJSONObject("most_important_period")?.optJSONArray("also_possible").strings())
+                ?.let { Text(it, fontSize = 11.sp, color = TextMuted, lineHeight = 16.sp) }
             Text(p.optJSONObject("timing")?.text("uncertainty", "") ?: "", fontSize = 11.sp, color = TextMuted, lineHeight = 16.sp)
         }
     }
@@ -265,7 +284,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.technicalView(p: JSON
                 val by = a.optJSONObject(key)?.optJSONObject("by_model") ?: JSONObject()
                 Text(name, fontSize = 12.sp, color = TextMain)
                 Text(by.keys().asSequence().joinToString("  ·  ") { k ->
-                    when (k) { "ecmwf_ifs025" -> "ECMWF"; "ncep_gfs_seamless" -> "GFS"; "dwd_icon_global" -> "ICON"; else -> k } + ": " + by.optString(k)
+                    SevereText.modelShort(k) + ": " + by.optString(k)
                 }, fontSize = 10.sp, color = TextMuted, lineHeight = 14.sp)
             }
             Text("The overall class is the one at least two models reach, so one model alone cannot raise it.",
@@ -326,7 +345,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.technicalView(p: JSON
                 else {
                     val diffs = o.optJSONArray("model_comparison").objects().mapNotNull { c ->
                         c.number("dew_point_obs_minus_model_c")?.let { d ->
-                            (when (c.optString("model")) { "ecmwf_ifs025" -> "EC"; "ncep_gfs_seamless" -> "GFS"; else -> "ICON" }) +
+                            SevereText.modelShort(c.optString("model")) +
                                 " " + (if (d > 0) "+" else "") + prettyNumber(d, 1)
                         }
                     }

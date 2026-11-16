@@ -4,11 +4,25 @@ const RETRYABLE=new Set([408,425,429,500,502,503,504]);
 // Some providers, BOM among them, refuse requests that do not say what they are.
 export const USER_AGENT='SEQWeatherIntelligence/0.7 (personal non-commercial weather tool; +https://github.com/dennisp5-alt)';
 const sleep=(ms)=>new Promise(resolve=>setTimeout(resolve,ms));
+// A host that just timed out is skipped for a few minutes (per Worker isolate), so a slow upstream
+// costs one wait, not one per request. Callers opt in; fallbacks (e.g. ensembles) still run.
+export const SLOW_HOLD_MS=5*60000;
+const slowUntil=new Map();
+const hostOf=u=>{try{return new URL(u).host;}catch{return String(u);}};
+export const isTimeout=e=>/timeout|timed out|aborted|skipped: recently slow/i.test(String(e?.message||e));
+export function hostSlow(url,now=Date.now()){return (slowUntil.get(hostOf(url))||0)>now;}
+export function markSlow(url,now=Date.now()){slowUntil.set(hostOf(url),now+SLOW_HOLD_MS);}
+export function resetSlowHosts(){slowUntil.clear();}
 function safeError(e){
  return String(e?.message||e||'unknown upstream error').replace(/\s+/g,' ').slice(0,240);
 }
-export async function resilientJson(url,{timeoutMs=9500,retries=1,cacheTtl=180,maxBytes=1800000}={}){
+export async function resilientJson(url,{timeoutMs=9500,retries=1,cacheTtl=180,maxBytes=1800000,skipIfSlow=false,markSlowOnTimeout=false}={}){
  const start=Date.now();let last;
+ if(skipIfSlow&&hostSlow(url)){
+  const err=new Error('Weather upstream skipped: recently slow ('+hostOf(url)+' timed out in the last '+SLOW_HOLD_MS/60000+' min)');
+  err.source_url=new URL(url).origin;err.skipped=true;
+  throw err;
+ }
  for(let attempt=1;attempt<=retries+1;attempt++){
   try{
    const response=await fetch(url,{
@@ -37,6 +51,7 @@ export async function resilientJson(url,{timeoutMs=9500,retries=1,cacheTtl=180,m
     await sleep(pause);
   }
  }
+ if(markSlowOnTimeout&&isTimeout(last))markSlow(url);
  const err=new Error('Weather upstream unavailable after '+(retries+1)+' attempts: '+safeError(last));
  err.source_url=new URL(url).origin;
  throw err;

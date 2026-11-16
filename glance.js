@@ -4,7 +4,7 @@
 // The only probability shown is the hourly chance of rain each model's ensemble supplies (via Open-Meteo);
 // the share of models showing rain is never presented as a probability, and BOM's chance of rain is
 // never presented as a chance of storms.
-import { resilientJson } from './resilience.js';
+import { resilientJson, isTimeout } from './resilience.js';
 import { REGIONS } from './diagnostics.js';
 import { bomForecast } from './bomforecast.js';
 
@@ -350,20 +350,25 @@ function decode(data,model){
 async function fetchModels(place){
  const base={latitude:String(place.latitude),longitude:String(place.longitude),timezone:'Australia/Brisbane',forecast_days:'3',wind_speed_unit:'kmh'};
  const url=q=>{const u=new URL('https://api.open-meteo.com/v1/forecast');for(const [k,v]of Object.entries({...base,...q}))u.searchParams.set(k,v);return u.toString();};
- const out={},errors=[];
+ const out={},errors=[];let combinedTimedOut=false;
  try{
-  const r=await resilientJson(url({models:Object.keys(GLANCE_MODELS).join(','),hourly:FIELDS.join(',')}),{timeoutMs:9000,retries:1,cacheTtl:900,maxBytes:1500000});
+  // One attempt with a short wait; a timeout marks the host slow so later requests go straight to the
+  // ensemble fallback for a few minutes instead of waiting again.
+  const r=await resilientJson(url({models:Object.keys(GLANCE_MODELS).join(','),hourly:FIELDS.join(',')}),{timeoutMs:6000,retries:0,cacheTtl:900,maxBytes:1500000,skipIfSlow:true,markSlowOnTimeout:true});
   for(const m of Object.keys(GLANCE_MODELS)){const s=decode(r.data,m);if(s)out[m]={series:s,source_kind:'deterministic',fetched_utc:r.fetched_utc};}
- }catch(e){errors.push('combined: '+String(e.message||e).slice(0,90));}
+ }catch(e){errors.push('combined: '+String(e.message||e).slice(0,110));combinedTimedOut=isTimeout(e);}
  await Promise.all(Object.keys(GLANCE_MODELS).filter(m=>!out[m]).map(async m=>{
   try{
-   const r=await resilientJson(url({models:m,hourly:FIELDS.join(',')}),{timeoutMs:7000,retries:0,cacheTtl:900,maxBytes:600000});
+   // After a timeout the same host is not asked again per model; only a model missing from an
+   // otherwise good combined answer is retried on its own.
+   if(combinedTimedOut)throw new Error('deterministic host timed out');
+   const r=await resilientJson(url({models:m,hourly:FIELDS.join(',')}),{timeoutMs:6000,retries:0,cacheTtl:900,maxBytes:600000,skipIfSlow:true,markSlowOnTimeout:true});
    const s=decode(r.data,m);if(!s)throw new Error('no values');out[m]={series:s,source_kind:'deterministic',fetched_utc:r.fetched_utc};
   }catch(e){
    try{
     const u=new URL('https://ensemble-api.open-meteo.com/v1/ensemble');
     for(const [k,v]of Object.entries({...base,models:ENSEMBLE[m],hourly:ENS_FIELDS.join(',')}))u.searchParams.set(k,v);
-    const r=await resilientJson(u.toString(),{timeoutMs:9000,retries:0,cacheTtl:900,maxBytes:2500000});
+    const r=await resilientJson(u.toString(),{timeoutMs:8000,retries:0,cacheTtl:900,maxBytes:2500000});
     const h=r.data?.hourly;if(!Array.isArray(h?.time))throw new Error('no ensemble times');
     const series={time:h.time,wind_direction_10m:null};
     for(const f of ENS_FIELDS){const keys=Object.keys(h).filter(k=>k===f||new RegExp('^'+f+'_member\\d+$').test(k));

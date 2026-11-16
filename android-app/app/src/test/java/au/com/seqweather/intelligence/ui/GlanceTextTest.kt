@@ -83,4 +83,8 @@ class GlanceTextTest {
         assertEquals("Severe Thunderstorm Warning", GlanceText.cleanTitle("Severe Thunderstorm Warning"))
         assertEquals("20°", GlanceText.tempRange(20, 20))
     }
+
+    @Test fun feedTitlesWithLineBreaksAreTidied() {
+        assertEquals("Severe Thunderstorm Warning", GlanceText.cleanTitle("16/12:32 EST\n                Severe Thunderstorm Warning\n  "))
+    }
 }

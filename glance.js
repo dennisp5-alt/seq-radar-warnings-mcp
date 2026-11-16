@@ -5,7 +5,7 @@
 // the share of models showing rain is never presented as a probability, and BOM's chance of rain is
 // never presented as a chance of storms.
 import { resilientJson, isTimeout } from './resilience.js';
-import { REGIONS } from './diagnostics.js';
+import { REGIONS, regionOf } from './places.js';
 import { bomForecast } from './bomforecast.js';
 
 export const GLANCE_MODELS=Object.freeze({ecmwf_ifs025:'ECMWF',ncep_gfs_seamless:'GFS',dwd_icon_global:'ICON'});
@@ -432,7 +432,7 @@ export function buildGlance({place,models,bom,nowMs,errors=[]}){
 }
 const memo=new Map();
 export async function forecastGlance({area='toowoomba',nowMs=Date.now(),useCache=true}={}){
- const place=REGIONS[area];
+ const place=regionOf(area);
  if(!place)return {status:'invalid_area',valid_areas:Object.keys(REGIONS)};
  const key=area+':'+Math.floor(nowMs/600000);
  if(useCache&&memo.has(key))return memo.get(key);

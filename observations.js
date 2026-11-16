@@ -1,4 +1,5 @@
 import { resilientJson } from './resilience.js';
+import { QLD_STATIONS } from './places-data.js';
 // BOM's publicly documented latest-observation JSON feeds.
 // Read-only; station codes are fixed to verified BOM pages.
 export const STATIONS=Object.freeze({
@@ -49,9 +50,17 @@ export function parseBomRows(data,label){
     };
   }).filter(Boolean).sort((a,b)=>Date.parse(b.time_utc)-Date.parse(a.time_utc));
 }
+// Curated station key, or bom:<WMO id> for any Queensland station in places-data.js (Phase 9).
+export function stationFor(key){
+  if(Object.hasOwn(STATIONS,key))return STATIONS[key];
+  const m=/^bom:(\d{5})$/.exec(String(key||''));
+  const s=m&&QLD_STATIONS.find(x=>x[0]===m[1]);
+  return s?{label:s[1],station:s[0],product:s[4],latitude:s[2],longitude:s[3]}:null;
+}
 export async function stationObservations(key='toowoomba',maxHistory=12){
-  if(!Object.hasOwn(STATIONS,key))return {status:'invalid_station',available:Object.keys(STATIONS)};
-  const station=STATIONS[key],checked_utc=new Date().toISOString(),product=station.product||'IDQ60901',feed=product+'.'+station.station;
+  const station=stationFor(key);
+  if(!station)return {status:'invalid_station',available:Object.keys(STATIONS),note:'Any Queensland BOM station is also accepted as bom:<WMO id>.'};
+  const checked_utc=new Date().toISOString(),product=station.product||'IDQ60901',feed=product+'.'+station.station;
   const sources=[
     'https://www.bom.gov.au/fwo/'+product+'/'+feed+'.json',
     'https://reg.bom.gov.au/fwo/'+product+'/'+feed+'.json'

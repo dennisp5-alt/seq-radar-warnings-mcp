@@ -1,5 +1,6 @@
 import { resilientJson } from './resilience.js';
-import { REGIONS, FORECAST_MODELS, dateAest } from './diagnostics.js';
+import { FORECAST_MODELS, dateAest } from './diagnostics.js';
+import { REGIONS, regionOf } from './places.js';
 // Seven-day daily outlook from the same three free models, side by side. Each model's numbers are
 // reported as they came; the app summarises agreement. Missing values stay null, never zero.
 const DAILY=['temperature_2m_max','temperature_2m_min','precipitation_sum','wind_gusts_10m_max'];
@@ -61,7 +62,7 @@ async function ensembleDaily(place,count,model){
 }
 
 export async function dailyOutlook({area='toowoomba',days=7}={}){
- const checked_utc=new Date().toISOString(),place=REGIONS[area];
+ const checked_utc=new Date().toISOString(),place=regionOf(area);
  if(!place)return {status:'invalid_area',valid_areas:Object.keys(REGIONS)};
  const count=Math.max(2,Math.min(7,Number(days)||7));
  const names=Object.keys(FORECAST_MODELS);

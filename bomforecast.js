@@ -1,4 +1,5 @@
 import { USER_AGENT } from './resilience.js';
+import { regionOf, isTownArea } from './places.js';
 // BOM's official town forecasts (product IDQ11295) and district forecasts (IDQ11290).
 // www.bom.gov.au refuses automated requests, so these come from BOM's reg.bom.gov.au mirror of the
 // same public products. Default BOM copyright terms apply: credit BOM, personal non-commercial use.
@@ -74,8 +75,8 @@ async function getXml(url){
 }
 
 export async function bomForecast({area='toowoomba'}={}){
- const checked_utc=new Date().toISOString(),place=BOM_TOWNS[area];
- if(!place)return {status:'invalid_area',valid_areas:Object.keys(BOM_TOWNS)};
+ const checked_utc=new Date().toISOString(),place=BOM_TOWNS[area]??(isTownArea(area)?{town:regionOf(area).town}:null);
+ if(!place)return {status:'invalid_area',valid_areas:Object.keys(BOM_TOWNS),note:'Any Queensland BOM forecast town is also accepted as q:<town id> (see /api/places).'};
  const official_page='https://www.bom.gov.au/places/qld/'+place.town.toLowerCase().replace(/\s+/g,'-')+'/forecast/';
  let precis;
  try{

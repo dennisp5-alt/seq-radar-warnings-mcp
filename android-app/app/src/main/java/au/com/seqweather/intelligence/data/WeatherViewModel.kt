@@ -32,6 +32,35 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
         refresh()
     }
 
+    /** Message about the last "use my location" attempt (null when none or it worked). */
+    var locationMessage by mutableStateOf<String?>(null)
+        private set
+    var locating by mutableStateOf(false)
+        private set
+
+    /** Finds the place for the device's approximate location and switches to it. */
+    fun useMyLocation() {
+        if (locating) return
+        locating = true; locationMessage = null
+        viewModelScope.launch {
+            try {
+                val app = getApplication<Application>()
+                val pos = ApproxLocation.current(app)
+                if (pos == null) { locationMessage = "Location unavailable. Check location is on, or choose a place."; return@launch }
+                // A saved answer from an earlier lookup is not used: it may be for somewhere else.
+                val feed = repository.placeFor(pos.first, pos.second)
+                val r = if (feed.isCached) null else feed.payload
+                if (r == null) { locationMessage = "Couldn't reach the weather service to look up your location. Try again."; return@launch }
+                val place = r?.let { WeatherPlace.fromPlaceResponse(it) }
+                when {
+                    place != null -> selectPlace(place)
+                    r?.optString("status") == "outside_coverage" -> locationMessage = "Your location is outside Queensland. This app covers Queensland only."
+                    else -> locationMessage = "Couldn't find a place for your location. Choose one from the list."
+                }
+            } finally { locating = false }
+        }
+    }
+
     /** Coming back to the app fetches fresh data once the last fetch is ten minutes old. */
     fun refreshIfStale() {
         if (ForecastRules.needsRefresh(state.lastRefreshMs, System.currentTimeMillis(), state.refreshing)) refresh()

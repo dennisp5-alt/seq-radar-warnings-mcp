@@ -1,5 +1,6 @@
 // Severe Weather Intelligence: experimental thunderstorm-environment assessment.
 // Regional, multi-model, valid-time aligned. Official BOM warnings always take precedence.
+import { samplingFor, coverageOf } from './places.js';
 import { backtestContext } from './backtest-context.js';
 import { resilientJson } from './resilience.js';
 import { radarFrames } from './feeds.js';
@@ -255,8 +256,8 @@ async function observationsFor(cfg,models,nowMs){
  });
 }
 export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCache=true}={}){
- const cfg=SAMPLING[area];
- if(!cfg)return {status:'invalid_area',valid_areas:Object.keys(SAMPLING)};
+ const cfg=SAMPLING[area]??samplingFor(area);
+ if(!cfg)return {status:'invalid_area',valid_areas:Object.keys(SAMPLING),note:'Any Queensland BOM forecast town is also accepted as q:<town id>.'};
  const key=area+':'+Math.floor(nowMs/600000);
  if(useCache&&memo.has(key))return memo.get(key);
  const checked_utc=new Date(nowMs).toISOString();
@@ -337,7 +338,7 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
    hours_covered:hours,complete_day:hours>=24,status:hours<3?'insufficient_hours':'ok',
    levels:hours<3?Object.fromEntries(HAZARDS.map(h=>[h,null])):lv,labels:Object.fromEntries(HAZARDS.map(h=>[h,levelLabel(hours<3?null:lv[h])])),
    main_period:p?{label:p.label,from_aest:p.block_start_aest,to_aest:p.block_end_aest,also_possible:p.also_supportive}:null,where,
-   backtest:hours<3?null:backtestContext(lv.development,d)};
+   backtest:hours<3||area!=='toowoomba'?null:backtestContext(lv.development,d)};
  });
 
  // Geography: each sampled point's combined classes and its sector.
@@ -391,7 +392,9 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
  const bomDays=(bom.days||[]).slice(0,3).map(d=>({date_aest:d.date_aest,precis:d.precis,storm_mentioned:d.storm_mentioned}));
  const result={
   status:insufficient?'insufficient_environmental_data':ok.length===SEVERE_MODELS.length&&deterministic.length===SEVERE_MODELS.length?'ok':'partial',
-  version:SEVERE_VERSION,experimental:true,area,region:cfg.label,checked_utc,timezone:'Australia/Brisbane',
+  version:SEVERE_VERSION,experimental:true,area,region:cfg.label,coverage:coverageOf(area),
+  regional_verification:cfg.dynamic?{verified:false,text:'Not verified for this region. The rules and the backtest come from the Toowoomba area; storms out west and in the tropics often behave differently (higher cloud bases, dry downbursts, monsoon rain). Treat the classes as a guide to the ingredients only.'}:{verified:area==='toowoomba',text:area==='toowoomba'?'Backtested for this area (docs/BACKTEST.md).':'Same rules as Toowoomba; not separately backtested for this area.'},
+  checked_utc,timezone:'Australia/Brisbane',
   window_aest:{from:fromAest,to:toAest},phase,
   official_warnings:warn,
   simple:simpleText(final,where,period,conf,warn.text),

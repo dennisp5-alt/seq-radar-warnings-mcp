@@ -42,6 +42,22 @@ ok((w.warnings||[]).every(x=>x.relevance&&typeof x.active==='boolean'),'every wa
 const active=(w.warnings||[]).filter(x=>x.active).map(x=>x.relevance+': '+x.title);
 console.log('Active warnings for Toowoomba:',active.length?active.join(' | '):'none');
 const o=await get('/api/observations?station=toowoomba');ok(o.status==='ok'||o.status==='stale_observations','observations '+o.status);
+// Phase 9: a location out west resolves to a BOM town, and every per-place endpoint serves it.
+const pl=await get('/api/place?lat=-26.57&lon=148.79');
+ok(pl.status==='ok'&&pl.area==='q:roma'&&pl.coverage?.severe_verified===false,'location near Roma resolves to q:roma ('+pl.area+')');
+ok((await get('/api/place?lat=-27.6&lon=151.9')).area==='toowoomba','location near Toowoomba keeps the curated area');
+ok((await get('/api/place?lat=-33.9&lon=151.2')).status==='outside_coverage','Sydney is outside coverage');
+const rg=await timed('glance roma',()=>get('/api/glance?area=q:roma'));
+ok(rg.today&&(rg.hourly||[]).length===48,'Roma glance has today and 48 hours ('+rg.status+')');
+const rs=await timed('severe roma',()=>get('/api/severe?area=q:roma'));
+console.log('  roma severe',rs.status,'points',(rs.geography||[]).length,'models',(rs.models||[]).map(m=>m.model+':'+m.status).join(' '));
+ok(Array.isArray(rs.daily)&&rs.daily.length>0&&rs.regional_verification?.verified===false,'Roma severe served and labelled not verified');
+ok((rs.daily||[]).every(d=>d.backtest===null||d.backtest===undefined),'no Toowoomba backtest numbers shown for Roma');
+const rb=await get('/api/bom-forecast?area=q:roma');ok(rb.status==='ok'&&rb.town==='Roma','Roma BOM forecast ('+rb.status+')');
+const rw=await get('/api/warnings?area=q:roma');ok(typeof rw.feed_ok==='boolean','Roma warnings served');
+const st=(await get('/api/place?lat=-26.57&lon=148.79')).nearest_stations?.[0];
+if(st){const ro=await get('/api/observations?station='+st.id);ok(ro.status==='ok'||ro.status==='stale_observations','nearest station to Roma '+st.label+' '+ro.status);}
+else ok(false,'place response lists nearest stations');
 writeFileSync(`${out}/expected.json`,JSON.stringify({today_label:g.today?.label,tomorrow_label:g.tomorrow?.label,
  next_first:g.next_hours?.summary?.[0],severe_headline:s.simple?.what_could_happen,
  warning_titles:(w.warnings||[]).filter(x=>x.active).map(x=>x.title),feed_ok:w.feed_ok},null,1));

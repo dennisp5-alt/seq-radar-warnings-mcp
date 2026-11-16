@@ -58,7 +58,10 @@ class MainActivity : ComponentActivity() {
                             isRefreshing = data.refreshing,
                             place = data.place,
                             onRefresh = vm::refresh,
-                            onPlaceChange = vm::selectPlace
+                            onPlaceChange = vm::selectPlace,
+                            onUseLocation = vm::useMyLocation,
+                            locating = vm.locating,
+                            locationMessage = vm.locationMessage
                         )
                     },
                     bottomBar = {

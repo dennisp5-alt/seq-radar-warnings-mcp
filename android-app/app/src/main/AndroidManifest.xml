@@ -5,7 +5,9 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Only for the opt-in alert when a new BOM warning matches the chosen area. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- No location, storage, camera or microphone permissions. Background updates use WorkManager. -->
+    <!-- Approximate location only, asked for when the person taps "Use my location" (Phase 9); used once,
+         rounded to about 10 km, never in the background. No storage, camera or microphone permissions. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"

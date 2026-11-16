@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CloudQueue
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.*
 import androidx.compose.runtime.getValue
@@ -42,8 +43,13 @@ import java.util.TimeZone
 
 @Composable
 fun HeaderBar(section: String, isRefreshing: Boolean, place: WeatherPlace,
-              onRefresh: () -> Unit, onPlaceChange: (WeatherPlace) -> Unit) {
+              onRefresh: () -> Unit, onPlaceChange: (WeatherPlace) -> Unit,
+              onUseLocation: () -> Unit = {}, locating: Boolean = false, locationMessage: String? = null) {
     var expanded by remember { mutableStateOf(false) }
+    // Approximate location only, asked for when the person taps "Use my location".
+    val permission = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted -> if (granted) onUseLocation() }
+    val context = androidx.compose.ui.platform.LocalContext.current
     Surface(color = Ink, tonalElevation = 0.dp) {
         Column {
             Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
@@ -79,6 +85,30 @@ fun HeaderBar(section: String, isRefreshing: Boolean, place: WeatherPlace,
                             tint = TextMuted, modifier = Modifier.size(18.dp))
                     }
                     DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                        DropdownMenuItem(
+                            text = {
+                                Column {
+                                    Text("Use my location", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Cyan)
+                                    Text("Approximate (about 10 km) · anywhere in Queensland", color = TextMuted, fontSize = 11.sp)
+                                }
+                            },
+                            onClick = {
+                                expanded = false
+                                if (au.com.seqweather.intelligence.data.ApproxLocation.hasPermission(context)) onUseLocation()
+                                else permission.launch(android.Manifest.permission.ACCESS_COARSE_LOCATION)
+                            },
+                            leadingIcon = { Icon(Icons.Filled.MyLocation, contentDescription = null, tint = Cyan, modifier = Modifier.size(18.dp)) }
+                        )
+                        if (place.isTown) DropdownMenuItem(
+                            text = {
+                                Column {
+                                    Text(place.label, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                    Text(place.region, color = TextMuted, fontSize = 11.sp)
+                                }
+                            },
+                            onClick = { expanded = false },
+                            leadingIcon = { Icon(Icons.Filled.Place, contentDescription = null, tint = Cyan, modifier = Modifier.size(18.dp)) }
+                        )
                         WeatherPlace.entries.forEach { option ->
                             DropdownMenuItem(
                                 text = {
@@ -98,7 +128,15 @@ fun HeaderBar(section: String, isRefreshing: Boolean, place: WeatherPlace,
                         }
                     }
                 }
-                Text("Manual · no GPS", fontSize = 10.sp, color = TextMuted)
+                Text(when {
+                    locating -> "Finding your area…"
+                    place.fromLocation -> "From your location · approx."
+                    else -> "Chosen place"
+                }, fontSize = 10.sp, color = TextMuted)
+            }
+            if (locationMessage != null) {
+                Text(locationMessage, fontSize = 11.sp, color = Amber,
+                    modifier = Modifier.padding(start = 18.dp, end = 18.dp, bottom = 8.dp))
             }
         }
     }
@@ -131,6 +169,7 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
                 StatusPill(if (data.networkAvailable) "ONLINE" else "OFFLINE", if (data.networkAvailable) Teal else Amber)
             }
         }
+        data.place.coverageNote?.let { note -> item { Notice(data.place.label + ": " + note, warning = false) } }
         item { ActiveWarningsPanel(data, openWarnings) }
         item {
             Surface(shape = RoundedCornerShape(25.dp),

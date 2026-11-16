@@ -106,5 +106,6 @@ object GlanceText {
     }
 
     /** BOM titles in the RSS feed start with the issue time ("15/12:21 EST "); it is shown separately. */
-    fun cleanTitle(title: String): String = title.replace(Regex("^\\d{1,2}/\\d{1,2}:\\d{2}\\s*[A-Z]{3,4}\\s+"), "").trim()
+    fun cleanTitle(title: String): String = title.replace(Regex("\\s+"), " ").trim()
+        .replace(Regex("^\\d{1,2}/\\d{1,2}:\\d{2}\\s*[A-Z]{3,4}\\s+"), "").trim()
 }

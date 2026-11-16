@@ -178,3 +178,9 @@ An **optional later upgrade**, if you want permanent, multi-device, continuously
 - The schedule is now one half-hourly trigger (`*/30 * * * *`). Every run logs warnings. The daily archive runs at 10:30 AEST, and severe records are written at 05:30 and 11:00 AEST.
 - Method, field availability, limitations and review items: [SEVERE_METHOD.md](SEVERE_METHOD.md). Tests: `npm test`.
 - `/api/glance?area=` and MCP tool `get_forecast_at_a_glance`: next few hours, rest of today and tonight, and the day ahead by morning, afternoon, evening and overnight. Built from one combined ECMWF/GFS/ICON request plus the BOM town forecast. The day ahead switches at 6 am, not 8 pm, so evening and overnight are always covered.
+
+## v0.9.2 — faster when Open-Meteo is slow
+
+- One short attempt at the Open-Meteo forecast host (6–7 s). A timeout marks the host slow for 5 minutes in that Worker instance, and requests go straight to the labelled ensemble fallbacks. Forecast and storm responses stay near 10–15 s when Open-Meteo is struggling, instead of about 26 s.
+- Model run-time lookups now run alongside the model requests.
+- Warning titles from the feeds have line breaks and repeated spaces collapsed.

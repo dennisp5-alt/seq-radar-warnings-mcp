@@ -84,7 +84,7 @@ async function fetchDeterministic(model,points){
  const q={latitude:points.map(p=>p.latitude).join(','),longitude:points.map(p=>p.longitude).join(','),
   timezone:'Australia/Brisbane',forecast_days:'3',models:model,hourly:FIELDS.join(','),wind_speed_unit:'kmh'};
  for(const [k,x]of Object.entries(q))url.searchParams.set(k,x);
- const r=await resilientJson(url.toString(),{timeoutMs:9500,retries:1,cacheTtl:1800,maxBytes:2500000});
+ const r=await resilientJson(url.toString(),{timeoutMs:7000,retries:0,cacheTtl:1800,maxBytes:2500000,skipIfSlow:true,markSlowOnTimeout:true});
  if(r.data?.error)throw new Error('Open-Meteo: '+String(r.data.reason||'error').slice(0,100));
  const list=Array.isArray(r.data)?r.data:[r.data];
  if(list.length!==points.length)throw new Error('Expected '+points.length+' locations, got '+list.length);
@@ -98,7 +98,7 @@ async function fetchFallback(model,point){
  const q={latitude:String(point.latitude),longitude:String(point.longitude),timezone:'Australia/Brisbane',
   forecast_days:'3',models:ens,hourly:FALLBACK_FIELDS.join(','),wind_speed_unit:'kmh'};
  for(const [k,x]of Object.entries(q))url.searchParams.set(k,x);
- const r=await resilientJson(url.toString(),{timeoutMs:10000,retries:0,cacheTtl:1800,maxBytes:3500000});
+ const r=await resilientJson(url.toString(),{timeoutMs:8000,retries:0,cacheTtl:1800,maxBytes:3500000});
  if(r.data?.error)throw new Error('Ensemble: '+String(r.data.reason||'error').slice(0,100));
  const d=Array.isArray(r.data)?r.data[0]:r.data;
  const hourly={time:d?.hourly?.time};
@@ -113,7 +113,7 @@ async function runInfo(model,nowMs,ensembleModel=null){
  const errors=[];
  for(const host of ['https://api.open-meteo.com','https://openmeteo.s3.amazonaws.com']){
   try{
-   const r=await resilientJson(host+'/data/'+name+'/static/meta.json',{timeoutMs:4000,retries:0,cacheTtl:900,maxBytes:400000});
+   const r=await resilientJson(host+'/data/'+name+'/static/meta.json',{timeoutMs:3000,retries:0,cacheTtl:900,maxBytes:400000});
    if(num(r.data?.last_run_initialisation_time)===null)throw new Error('run time missing');
    return {...runAge(r.data.last_run_initialisation_time,nowMs),
     available_utc:num(r.data?.last_run_availability_time)?new Date(r.data.last_run_availability_time*1000).toISOString():null,
@@ -255,6 +255,10 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
  if(useCache&&memo.has(key))return memo.get(key);
  const checked_utc=new Date(nowMs).toISOString();
  const fromAest=aestHour(nowMs),toAest=aestHour(nowMs+48*3600000);
+ // Run-time lookups start now, alongside the model requests, for both the deterministic run and its
+ // ensemble fallback, so a fallback adds no extra wait.
+ const detRunsP=Promise.all(Object.keys(MODELS).map(m=>runInfo(m,nowMs)));
+ const ensRunsP=Promise.all(Object.keys(MODELS).map(m=>MODELS[m].ensemble?runInfo(m,nowMs,MODELS[m].ensemble):Promise.resolve({run_init_utc:null,age_hours:null,stale:null})));
  const [modelResults,warn,radar,bom]=await Promise.all([
   Promise.all(Object.keys(MODELS).map(async model=>{
    try{return analyseModel(model,await fetchDeterministic(model,cfg.points),cfg.points,fromAest,toAest,'deterministic');}
@@ -270,7 +274,8 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
   radarFrames().catch(e=>({status:'unavailable',error:msg(e)})),
   bomForecast({area:cfg.bom_area}).catch(e=>({status:'unavailable',reason:msg(e)}))
  ]);
- const runs=await Promise.all(modelResults.map(m=>runInfo(m.model,nowMs,m.source_kind==='ensemble_control_fallback'?m.ensemble_model:null)));
+ const [detRuns,ensRuns]=await Promise.all([detRunsP,ensRunsP]);
+ const runs=modelResults.map((m,i)=>m.source_kind==='ensemble_control_fallback'?ensRuns[i]:detRuns[i]);
  modelResults.forEach((m,i)=>Object.assign(m,{run:runs[i]}));
  const ok=modelResults.filter(m=>m.status==='ok');
  const deterministic=ok.filter(m=>m.source_kind==='deterministic');

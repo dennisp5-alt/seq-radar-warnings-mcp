@@ -149,8 +149,9 @@ export function parseWarnings(xml, source, nowMs = Date.now()) {
       // CAP polygons as supplied ("lat,lon lat,lon …"); validated before use in localwarnings.js.
       const polygons=areaNodes.flatMap(a=>arr(a.polygon).map(p=>s(p))).filter(Boolean).slice(0,10).map(p=>p.slice(0,20000));
       const geocodes=areaNodes.flatMap(a=>arr(a.geocode).map(g=>({name:ownText(g,'valueName'),value:ownText(g,'value')}))).filter(g=>g.value).slice(0,40);
-      const title=ownText(info,'headline','event') || ownText(node,'title') || 'Weather warning';
-      const summary=ownText(info,'description') || ownText(node,'description','summary') || '';
+      // Feeds can put line breaks and runs of spaces inside titles; they are collapsed to single spaces.
+      const title=(ownText(info,'headline','event') || ownText(node,'title') || 'Weather warning').replace(/\s+/g,' ').trim();
+      const summary=(ownText(info,'description') || ownText(node,'description','summary') || '').replace(/\s+/g,' ').trim();
       const id=(identifier || ownText(node,'guid','id') || (title + '|' + issued + '|' + summary.slice(0,20))) + (infos.length>1?'#'+k:'');
       if (seen.has(id)) return;
       seen.add(id);

@@ -1,20 +1,12 @@
 #!/bin/bash
-mkdir -p capdump; cd capdump
-for f in StormWarnings_capau.xml-publicconte.xml; do :; done
-for f in *.xml; do echo "## $f bytes=$(wc -c <$f) alerts=$(grep -oE '<([a-z]+:)?alert[ >]' $f|wc -l) polygons=$(grep -oE '<([a-z]+:)?polygon>' $f|wc -l) circles=$(grep -oE '<([a-z]+:)?circle>' $f|wc -l) cancel=$(grep -oE 'msgType>Cancel' $f|wc -l) geocode=$(grep -oE '<([a-z]+:)?geocode>' $f|wc -l) root=$(head -c 300 $f | tr '\n' ' ' | cut -c1-200)"; done
-python3 - <<'PY'
-import re,urllib.request
-x=open('bom-rss.xml').read()
-items=re.findall(r'<item>(.*?)</item>',x,re.S)
-k=0
-for it in items:
-    title=re.search(r'<title>(.*?)</title>',it,re.S).group(1).strip();link=re.search(r'<link>(.*?)</link>',it,re.S).group(1).strip()
-    if not re.search(r'Darling Downs|Granite Belt|Greater Brisbane|Queensland|Southeast Coast|Condamine|Warrill|Logan|Wide Bay|Capricornia',title):continue
-    if k>=30:break
-    try:
-        c=urllib.request.urlopen(urllib.request.Request(link,headers={'User-Agent':'SEQWeatherIntelligence probe'}),timeout=30).read().decode('utf-8','replace')
-    except Exception as e:print('## fail',e);continue
-    fn='qld-%02d.xml'%k;open(fn,'w').write(c);k+=1
-    g=lambda tag:re.findall(r'<(?:\w+:)?'+tag+r'>(.*?)</(?:\w+:)?'+tag+'>',c,re.S)
-    print('##',fn,'|',title[:90],'| type',g('msgType')[:1],'sent',g('sent')[:1],'exp',g('expires')[:1],'poly',len(g('polygon')),'geocode',len(g('geocode')),'refs',len(g('references')))
-PY
+export WRANGLER_SEND_METRICS=false CI=true
+for ref in 0a0f870dff67c6f0b2dd0b3c6a92a8f93f6cc43d f564d90 466c7e7; do
+  rm -rf /tmp/w && git clone -q https://github.com/dennisp5-alt/seq-radar-warnings-mcp.git /tmp/w && cd /tmp/w && git checkout -q $ref
+  echo "## ===== $ref $(git log -1 --format=%s | cut -c1-60) | version $(grep -o "VERSION='[0-9.]*'" index.js)"
+  echo "## lockfile: $(ls package-lock.json 2>/dev/null || echo none)"
+  npm install --no-audit --no-fund >/tmp/npm.log 2>&1; echo "## npm install exit $? $(tail -2 /tmp/npm.log | tr '\n' ' ' | cut -c1-200)"
+  npx wrangler --version 2>/dev/null | head -1 | sed 's/^/## wrangler /'
+  npx wrangler deploy --dry-run --outdir /tmp/dist > /tmp/d.log 2>&1; echo "## deploy --dry-run exit $?"; grep -E "Total Upload|bindings|Error|ERROR|✘|warn" /tmp/d.log | head -12 | sed 's/^/##   /'
+  npx wrangler versions upload --dry-run > /tmp/v.log 2>&1; echo "## versions upload --dry-run exit $?"; grep -E "Total Upload|Error|ERROR|✘|not supported|triggers|cron" /tmp/v.log | head -12 | sed 's/^/##   /'
+  cd - >/dev/null
+done

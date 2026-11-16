@@ -26,7 +26,7 @@ import { stormMapHtml } from './stormmap-page.js';
 
 const VERSION='0.11.0';
 // Towns shown on the storm-environment map: every severe sampling point, once.
-export const STORM_MAP_CRON='5-55/10 * * * *';
+const STORM_MAP_CRON='5-55/10 * * * *';
 const MAP_TOWNS=(()=>{const seen=new Map();for(const cfg of Object.values(SAMPLING))for(const p of cfg.points)if(!seen.has(p.id))seen.set(p.id,{id:p.id,name:p.name,latitude:p.latitude,longitude:p.longitude});return [...seen.values()];})();
 const MAP_BASE='https://seq-radar-warnings-mcp.dennisp5.workers.dev';
 const AREAS=['toowoomba','brisbane','sunshine','kingaroy','seq'];

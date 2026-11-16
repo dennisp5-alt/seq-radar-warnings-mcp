@@ -31,7 +31,7 @@ jobs:
         run: |
           nohup npx wrangler dev --local --test-scheduled --port 8787 --ip 0.0.0.0 --persist-to .wrangler-staging > worker.log 2>&1 &
           for i in $(seq 1 90); do curl -sf http://localhost:8787/health >/dev/null && break; sleep 2; done
-          curl -s http://localhost:8787/health; echo
+          curl -sf http://localhost:8787/health || { echo '--- worker.log ---'; sed 's/\x1b\[[0-9;]*m//g' worker.log | tail -80; exit 1; }; echo
       - name: Check staging API payloads (up to 3 tries; upstream model APIs can time out from CI)
         id: api
         continue-on-error: true

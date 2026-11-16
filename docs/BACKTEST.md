@@ -1,6 +1,6 @@
 # Phase 8 backtest: thunderstorm development, 2024–25 and 2025–26 seasons
 
-Generated 2026-11-16T12:23:29.915Z by `tools/backtest` (GitHub Actions). Nothing in the app was changed by this run.
+Generated 2026-11-16T12:34:55.168Z by `tools/backtest` (GitHub Actions). Nothing in the app was changed by this run.
 
 ## What was tested
 - **Forecast:** the current severe engine (`severe-core.js`, unchanged thresholds), with ECMWF, GFS and ICON at the six Toowoomba sampling points, for every day from 1 Oct to 31 Mar in both seasons. Window 05:00–24:00 AEST, as for the 05:30 same-day assessment.

@@ -40,16 +40,16 @@ def verify(e2e):
     exp = json.load(open(f'{e2e}/expected.json'))
     import glob
     now = set(); sev = set(); alerts = set(); refreshed = set(); font = set()
-    for f in sorted(glob.glob(f'{e2e}/[0-9]*.png')):
+    for f in sorted(glob.glob(f'{e2e}/*.png')):
         name = f.split('/')[-1]
         x = f[:-4] + '.xml'
         t = set(texts(x)) | set(ocr(f))
         open(f[:-4] + '-text.txt', 'w').write('\n'.join(sorted(t)))
-        if name.startswith(('01', '02', '03', '04', '05')): now |= t
-        if name.startswith('06'): refreshed |= t
-        if name.startswith('07'): sev |= t
-        if name.startswith('08'): alerts |= t
-        if name.startswith(('09', '10', '11', '12')): font |= t
+        if name.startswith('now-'): now |= t
+        if name.startswith('refresh-'): refreshed |= t
+        if name.startswith('tab-severe'): sev |= t
+        if name.startswith('tab-alerts'): alerts |= t
+        if name.startswith('font130-'): font |= t
     norm = lambda x: re.sub(r'\s+', ' ', x).lower()
     blob = lambda s: norm(' '.join(s))
     checks = [

@@ -80,7 +80,9 @@ jobs:
       - name: Verify screens against the staging API
         id: verify
         continue-on-error: true
-        run: python3 tools/e2e/ui.py verify e2e | tee e2e/ui-report.txt
+        run: |
+          set -o pipefail
+          python3 tools/e2e/ui.py verify e2e | tee e2e/ui-report.txt
       - name: Request log from the staging Worker
         if: always()
         run: grep -E "GET /api/" worker.log | sed 's/\x1b\[[0-9;]*m//g' | tail -60 | tee e2e/worker-requests.txt

@@ -18,22 +18,22 @@ adb shell settings put system font_scale 1.0
 adb shell pm clear $PKG
 adb shell am start -W -n $PKG/$ACT
 sleep 25
-shot 01-now-fresh
-for i in 2 3 4 5; do adb shell input swipe 540 1900 540 700 500; sleep 2; shot 0$i-now-scroll; done
+shot now-00-fresh
+for i in 01 02 03 04 05 06 07 08 09 10; do adb shell input swipe 540 1900 540 700 500; sleep 2; shot now-$i-scroll; done
 # Back to the top, then pull down to refresh.
-for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 540 700 540 1900 150; done
+for i in $(seq 1 16); do adb shell input swipe 540 700 540 1900 150; done
 sleep 2
 adb shell input swipe 540 500 540 1700 700
 sleep 20
-shot 06-now-after-refresh
-nav Severe 444; sleep 6; shot 07-severe
-nav Alerts 813; sleep 4; shot 08-alerts
+shot refresh-after
+nav Severe 444; sleep 6; shot tab-severe
+nav Alerts 813; sleep 4; shot tab-alerts
 # Larger system font.
 adb shell settings put system font_scale 1.3
 adb shell am force-stop $PKG
 adb shell am start -W -n $PKG/$ACT
 sleep 20
-nav Now 81; sleep 3; shot 09-now-font130
-for i in 10 11 12; do adb shell input swipe 540 1900 540 700 500; sleep 2; shot $i-now-font130-scroll; done
+nav Now 81; sleep 3; shot font130-00
+for i in 01 02 03 04 05 06; do adb shell input swipe 540 1900 540 700 500; sleep 2; shot font130-$i; done
 adb shell settings put system font_scale 1.0
 adb logcat -d -s AndroidRuntime:E > $E/crash-log.txt || true

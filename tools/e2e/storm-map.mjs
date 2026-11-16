@@ -7,11 +7,16 @@ mkdirSync(out,{recursive:true});
 const fails=[],ok=(c,m)=>{if(!c)fails.push(m);console.log((c?'PASS ':'FAIL ')+m);};
 const cron=encodeURIComponent('5-55/10 * * * *');
 const log=[];
-for(let i=0;i<16;i++){
+// Each scheduled run finishes in the background (waitUntil), so wait for its result to show in the API
+// before starting the next one, as the real 10-minute trigger would.
+const progress=m=>JSON.stringify([m.status,m.served,(m.models||[]).map(x=>[x.run_init_utc,x.refresh_bands_done,x.used])]);
+for(let i=0;i<18;i++){
+ const before=progress(await (await fetch(base+'/api/storm-map')).json());
  const t=Date.now();const r=await fetch(base+'/__scheduled?cron='+cron);
- log.push(r.status+' '+(Date.now()-t)+' ms');
- const m=await (await fetch(base+'/api/storm-map')).json();
- if(m.status==='ok'&&m.served==='stored')break;
+ let now=before,m;
+ for(let w=0;w<40&&now===before;w++){await new Promise(z=>setTimeout(z,1000));m=await (await fetch(base+'/api/storm-map')).json();now=progress(m);}
+ log.push(r.status+' '+Math.round((Date.now()-t)/1000)+' s');
+ if(m&&m.status==='ok'&&m.served==='stored')break;
 }
 console.log('  scheduled runs:',log.join(' | '));
 const map=await (await fetch(base+'/api/storm-map')).json();

@@ -38,6 +38,11 @@ def tap(label, path):
 
 def verify(e2e):
     exp = json.load(open(f'{e2e}/expected.json'))
+    summaries = [exp.get('next_first') or '']
+    try:
+        summaries.append(json.load(open(f'{e2e}/glance-after.json'))['next_hours']['summary'][0])
+    except Exception:
+        pass
     import glob
     now = set(); sev = set(); alerts = set(); refreshed = set(); font = set()
     for f in sorted(glob.glob(f'{e2e}/*.png')):
@@ -55,7 +60,7 @@ def verify(e2e):
     checks = [
         ('Now shows today label from staging API: ' + str(exp['today_label']), norm(exp['today_label']) in blob(now)),
         ('Now shows tomorrow label from staging API: ' + str(exp['tomorrow_label']), norm(exp['tomorrow_label']) in blob(now)),
-        ('Now shows the 12-hour summary from staging API', norm((exp['next_first'] or '')[:30]) in blob(now)),
+        ('Now shows the 12-hour summary from staging API (before or after the app run)', any(norm(x[:30]) in blob(now) for x in summaries if x)),
         ('After pull-to-refresh the screen still shows today: ' + str(exp['today_label']), norm(exp['today_label']) in blob(refreshed) or 'toowoomba' in blob(refreshed)),
         ('Severe tab shows the staging headline', norm((exp['severe_headline'] or '')[:30]) in blob(sev)),
         ('Alerts tab shows an active warning title from staging', any(norm(re.sub(r'^\d+/\d+:\d+ \w+ ', '', t))[:25] in blob(alerts) for t in exp['warning_titles']) if exp['warning_titles'] else True),

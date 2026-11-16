@@ -62,7 +62,7 @@ function mockFetch({spec=SPEC,metaAvailAfterIssue=[],bomForecastBody='<product>s
 const env=(extra={})=>({WEATHER_DB:d1(),ENGINE_MODE:'shadow',...extra});
 // Both areas, as two scheduled invocations (06:00 Toowoomba, 06:30 Mooloolah).
 async function runBoth(e,nowMs=ISSUE){
- const a=await runEngine(e,{scheduledMs:ISSUE,slot:40,nowMs});const b=await runEngine(e,{scheduledMs:ISSUE+1800000,slot:41,nowMs:nowMs+1800000});
+ const a=await runEngine(e,{retryDelayMs:0,scheduledMs:ISSUE,slot:40,nowMs});const b=await runEngine(e,{retryDelayMs:0,scheduledMs:ISSUE+1800000,slot:41,nowMs:nowMs+1800000});
  return {status:a.status===b.status?a.status:'mixed',results:[...(a.results||[]),...(b.results||[])]};
 }
 
@@ -158,17 +158,38 @@ test('archive: immutable snapshot with issue/valid times, run ids, input timesta
 
 test('idempotent: a repeated or overlapping run for the same slot stores one snapshot only',async()=>{
  mockFetch();const e=env();
- await Promise.all([runEngine(e,{scheduledMs:ISSUE,slot:40,nowMs:ISSUE}),runEngine(e,{scheduledMs:ISSUE,slot:40,nowMs:ISSUE+60000})]);
- const again=await runEngine(e,{scheduledMs:ISSUE,slot:40,nowMs:ISSUE+120000});
+ await Promise.all([runEngine(e,{retryDelayMs:0,scheduledMs:ISSUE,slot:40,nowMs:ISSUE}),runEngine(e,{retryDelayMs:0,scheduledMs:ISSUE,slot:40,nowMs:ISSUE+60000})]);
+ const again=await runEngine(e,{retryDelayMs:0,scheduledMs:ISSUE,slot:40,nowMs:ISSUE+120000});
  assert.deepEqual(again.results.map(x=>x.status),['already_stored']);
  const db=e.WEATHER_DB.raw;
  assert.equal(db.prepare('SELECT COUNT(*) n FROM engine_runs').get().n,1);
  assert.equal(db.prepare('SELECT COUNT(*) n FROM engine_hours').get().n,48,'48 hours, none mixed between overlapping runs');
 });
 
+test('a model that fails first time is retried once; a run published during the pause is not used',async()=>{
+ // The first two GFS requests fail (the request's own retry included), so the engine's retry pass is needed.
+ let fails=2;mockFetch();const inner=globalThis.fetch;
+ globalThis.fetch=async(input)=>{const u=String(input);if(fails>0&&u.includes('models=ncep_gfs_seamless')){fails--;return new Response('busy',{status:503});}return inner(input);};
+ const e=env();
+ const r=await runEngine(e,{retryDelayMs:0,scheduledMs:ISSUE,slot:40,nowMs:ISSUE});
+ assert.equal(r.results[0].status,'ok','GFS recovered on retry');
+ const run=(await engineReport(e)).runs[0];
+ assert.equal(run.models.find(m=>m.model==='ncep_gfs_seamless').retried,true);
+ const e2=env();mockFetch({metaAvailAfterIssue:['dwd_icon_global']});
+ const r2=await runEngine(e2,{retryDelayMs:0,scheduledMs:ISSUE,slot:40,nowMs:ISSUE});
+ assert.equal(r2.results[0].status,'partial');
+ assert.equal((await engineReport(e2)).runs[0].models.find(m=>m.model==='dwd_icon_global').status,'excluded_published_after_issue');
+});
+
+test('engine requests use a longer timeout and do not skip hosts marked slow by app requests',async()=>{
+ const { ENGINE_FETCH } = await import('../engine.js');
+ assert.equal(ENGINE_FETCH.skipIfSlow,false);assert.equal(ENGINE_FETCH.markSlowOnTimeout,false);assert.ok(ENGINE_FETCH.timeoutMs>=15000);assert.equal(ENGINE_FETCH.retries,1);
+ assert.equal(issueSlot(Date.parse('2026-11-17T23:14:00Z'),5,{anySlot:true}),'2026-11-18T09:00','staging slots are whole half hours');
+});
+
 test('missing or failed models are reported; total failure stores a visible gap and never throws',async()=>{
  mockFetch({spec:{ecmwf_ifs025:SPEC.ecmwf_ifs025,dwd_icon_global:SPEC.dwd_icon_global}});const e=env();
- const r=await runEngine(e,{scheduledMs:ISSUE,slot:16,nowMs:ISSUE});
+ const r=await runEngine(e,{retryDelayMs:0,scheduledMs:ISSUE,slot:16,nowMs:ISSUE});
  assert.equal(r.results[0].status,'partial');assert.deepEqual(r.results[0].missing.sort(),['ncep_gfs_seamless','ukmo_global_deterministic_10km']);
  globalThis.fetch=async()=>{throw new Error('network down');};
  const e2=env();
@@ -176,7 +197,7 @@ test('missing or failed models are reported; total failure stores a visible gap 
  assert.deepEqual(r2.results.map(x=>x.status),['insufficient_models','insufficient_models']);
  assert.equal(e2.WEATHER_DB.raw.prepare('SELECT COUNT(*) n FROM engine_hours').get().n,0);
  const broken={WEATHER_DB:{prepare(){throw new Error('D1 down');},batch(){throw new Error('D1 down');}},ENGINE_MODE:'shadow'};
- const r3=await runEngine(broken,{scheduledMs:ISSUE,slot:40});
+ const r3=await runEngine(broken,{retryDelayMs:0,scheduledMs:ISSUE,slot:40});
  assert.equal(r3.status,'migration_failed');
 });
 
@@ -186,7 +207,7 @@ test('feature switch: off by default, shadow only, visible runs as shadow; engin
  const v=engineMode({ENGINE_MODE:'visible'});assert.equal(v.mode,'shadow');assert.match(v.note,/not permitted/);
  const calls=mockFetch();
  assert.equal((await runEngine({WEATHER_DB:d1(),ENGINE_MODE:'off'},{scheduledMs:ISSUE,slot:40})).status,'off');
- assert.equal((await runEngine(env(),{scheduledMs:ISSUE,slot:39})).status,'not_an_engine_slot','never in the 05:30 archive slot');
+ assert.equal((await runEngine(env(),{retryDelayMs:0,scheduledMs:ISSUE,slot:39})).status,'not_an_engine_slot','never in the 05:30 archive slot');
  assert.equal(calls.length,0,'nothing fetched when off or outside its slots');
  assert.deepEqual(Object.keys(ENGINE_SLOTS).map(Number).sort((a,b)=>a-b),[16,17,40,41]);
  for(const busy of [1,2,3,27,39])assert.ok(!ENGINE_SLOTS[busy],'slot '+busy+' belongs to existing jobs');

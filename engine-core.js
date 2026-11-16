@@ -143,7 +143,7 @@ export function buildSnapshot({area,issueMs,issueSlot,inputs,observation=null}){
   const after=x.run?.available_utc&&Date.parse(x.run.available_utc)>issueMs; // published after issue: never used
   const ok=x.status==='ok'&&!after&&x.centre?.hourly;
   if(ok)usable[m]={hourly:x.centre.hourly};
-  return {model:m,status:after?'excluded_published_after_issue':x.status,reason:x.reason||null,used:!!ok,
+  return {model:m,status:after?'excluded_published_after_issue':x.status,reason:x.reason||null,used:!!ok,retried:!!x.retried,
    run_init_utc:x.run?.run_init_utc??null,run_available_utc:x.run?.available_utc??null,run_age_hours:x.run?.age_hours??null,
    stale:x.run?.stale??null,run_error:x.run?.run_error??null,data_fetched_utc:x.fetched_utc??null,
    missing_fields:x.missing_fields||[],grid:x.centre?{latitude:x.centre.latitude??null,longitude:x.centre.longitude??null,elevation_m:x.centre.elevation??null}:null};

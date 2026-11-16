@@ -73,12 +73,12 @@ export const FALLBACK_FIELDS=['temperature_2m','dew_point_2m','precipitation','c
  'wind_speed_850hPa','wind_direction_850hPa','wind_speed_700hPa','wind_direction_700hPa','wind_speed_300hPa','wind_direction_300hPa'];
 export const CORE=['cape','wind_speed_500hPa','temperature_2m','dew_point_2m'];
 
-export async function fetchDeterministic(model,points,fields=FIELDS){
+export async function fetchDeterministic(model,points,fields=FIELDS,opts={}){
  const url=new URL('https://api.open-meteo.com/v1/forecast');
  const q={latitude:points.map(p=>p.latitude).join(','),longitude:points.map(p=>p.longitude).join(','),
   timezone:'Australia/Brisbane',forecast_days:'3',models:model,hourly:fields.join(','),wind_speed_unit:'kmh'};
  for(const [k,x]of Object.entries(q))url.searchParams.set(k,x);
- const r=await resilientJson(url.toString(),{timeoutMs:7000,retries:0,cacheTtl:1800,maxBytes:2500000,skipIfSlow:true,markSlowOnTimeout:true});
+ const r=await resilientJson(url.toString(),{timeoutMs:7000,retries:0,cacheTtl:1800,maxBytes:2500000,skipIfSlow:true,markSlowOnTimeout:true,...opts});
  if(r.data?.error)throw new Error('Open-Meteo: '+String(r.data.reason||'error').slice(0,100));
  const list=Array.isArray(r.data)?r.data:[r.data];
  if(list.length!==points.length)throw new Error('Expected '+points.length+' locations, got '+list.length);

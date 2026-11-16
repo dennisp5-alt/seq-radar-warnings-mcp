@@ -31,16 +31,21 @@ export function engineMode(env){
 }
 // Nominal issue slot for a scheduled time: the AEST date and the slot's issue time.
 export function issueSlot(scheduledMs,slot,{anySlot=false}={}){
- const at=ENGINE_SLOTS[slot]?.at??(anySlot?aestOf(scheduledMs).slice(11,16):null);
- return at?aestOf(scheduledMs).slice(0,10)+'T'+at:null;
+ const half=aestOf(Math.floor(scheduledMs/1800000)*1800000);
+ const at=ENGINE_SLOTS[slot]?.at??(anySlot?half.slice(11,16):null);
+ return at?half.slice(0,10)+'T'+at:null;
 }
 
-async function gatherInputs(area,issueMs){
+// Scheduled runs are not waiting on a person, so model requests get a longer timeout and a retry, and do not
+// skip a host that was recently slow for someone else (that rule protects the app's live requests).
+export const ENGINE_FETCH=Object.freeze({timeoutMs:15000,retries:1,skipIfSlow:false,markSlowOnTimeout:false,cacheTtl:600});
+export const RETRY_DELAY_MS=45000;
+async function gatherInputs(area,issueMs,{only=SEVERE_MODELS}={}){
  const points=SAMPLING[area].points;
  const from=aestOf(issueMs),to=aestOf(issueMs+(LEAD_HOURS+1)*MS_H);
- const entries=await Promise.all(SEVERE_MODELS.map(async m=>{
+ const entries=await Promise.all(only.map(async m=>{
   const [data,run]=await Promise.all([
-   fetchDeterministic(m,points,ENGINE_FIELDS).then(d=>({ok:true,d}),e=>({ok:false,reason:msg(e)})),
+   fetchDeterministic(m,points,ENGINE_FIELDS,ENGINE_FETCH).then(d=>({ok:true,d}),e=>({ok:false,reason:msg(e)})),
    runInfo(m,issueMs).catch(e=>({run_init_utc:null,run_error:msg(e)}))
   ]);
   if(!data.ok)return [m,{status:'unavailable',reason:data.reason,run}];
@@ -85,7 +90,7 @@ export function snapshotStatements(db,snap,mode,createdMs,nonce=crypto.randomUUI
 
 // One scheduled run. Each area is independent: a failure in one never stops the other, and nothing here
 // can throw into the caller (the scheduled handler also isolates it with allSettled).
-export async function runEngine(env,{scheduledMs=Date.now(),slot=null,nowMs=null}={}){
+export async function runEngine(env,{scheduledMs=Date.now(),slot=null,nowMs=null,retryDelayMs=RETRY_DELAY_MS}={}){
  const m=engineMode(env);
  if(m.mode!=='shadow')return {status:'off',mode:m};
  const db=env.WEATHER_DB;if(!db)return {status:'no_database'};
@@ -102,6 +107,14 @@ export async function runEngine(env,{scheduledMs=Date.now(),slot=null,nowMs=null
    if(exists){results.push({area,status:'already_stored'});continue;}
    const issueMs=nowMs??Date.now();
    const [inputs,observation]=await Promise.all([gatherInputs(area,issueMs),observationAt(area,issueMs)]);
+   // Delayed or failed models get one more try after a pause; the issue time stays the original one, and
+   // the retry can only use runs already published before it (checked in buildSnapshot).
+   const failed=Object.keys(inputs).filter(k=>inputs[k].status!=='ok');
+   if(failed.length){
+    await new Promise(r=>setTimeout(r,retryDelayMs));
+    const again=await gatherInputs(area,issueMs,{only:failed});
+    for(const k of failed)inputs[k]=again[k].status==='ok'?{...again[k],retried:true}:{...again[k],reason:inputs[k].reason+' | retry: '+(again[k].reason||'failed')};
+   }
    const snap=buildSnapshot({area,issueMs,issueSlot:issue,inputs,observation});
    const stmts=snapshotStatements(db,snap,m.mode,Date.now());
    await db.batch(stmts); // one transaction: the run and its hours are stored together or not at all

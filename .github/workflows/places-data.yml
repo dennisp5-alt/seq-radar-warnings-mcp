@@ -1,0 +1,43 @@
+name: Places data (Phase 9)
+# Builds places-data.js (Queensland BOM forecast towns and observation stations). Runs by hand or when the
+# generator changes on the location branch; the result is committed back for review.
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/location-9]
+    paths: ['tools/places/**', '.github/workflows/places-data.yml']
+permissions:
+  contents: write
+concurrency:
+  group: places-data
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/cache@v4
+        with:
+          path: data/places
+          key: places-data-v1-${{ github.run_id }}
+          restore-keys: places-data-v1-
+      - name: Download BOM products (https mirror, then BOM public FTP)
+        run: |
+          mkdir -p data/places
+          UA="SEQWeatherIntelligence/0.7 (personal non-commercial weather tool; +https://github.com/dennisp5-alt)"
+          for p in IDQ11295 IDQ11290 IDQ60920; do
+            curl -fsS -A "$UA" --retry 3 -o data/places/$p.xml "https://reg.bom.gov.au/fwo/$p.xml" \
+              || curl -fsS --retry 3 -o data/places/$p.xml "ftp://ftp.bom.gov.au/anon/gen/fwo/$p.xml"
+            grep -q "<product" data/places/$p.xml && echo "$p ok $(wc -c < data/places/$p.xml) bytes"
+          done
+      - name: Build
+        run: node tools/places/build.mjs
+      - name: Commit
+        run: |
+          git config user.name "places-bot"; git config user.email "places-bot@users.noreply.github.com"
+          git add places-data.js docs/PLACES_DATA.md
+          git commit -m "Places data [skip ci]" || exit 0
+          git pull --rebase -q && git push

@@ -125,6 +125,7 @@ function installFetch(calls){
   if(url.pathname.endsWith('/static/meta.json'))return new Response(JSON.stringify({last_run_initialisation_time:Date.parse(RUN)/1000}),{status:200});
   if(url.pathname==='/v1/forecast'){
    const m=url.searchParams.get('models');calls.push(m);
+   assert.equal(url.searchParams.get('cell_selection'),'nearest','map requests exact grid cells');
    const lats=url.searchParams.get('latitude').split(',').map(Number),lons=url.searchParams.get('longitude').split(',').map(Number);
    const pts=lats.map((la,i)=>({latitude:la,longitude:lons[i],row:Math.round((la-GRID.lat0)/GRID.step),col:Math.round((lons[i]-GRID.lon0)/GRID.step)}));
    return new Response(JSON.stringify(locs(pts,SCALE[m])),{status:200});

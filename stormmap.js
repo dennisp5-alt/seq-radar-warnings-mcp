@@ -60,7 +60,10 @@ export function analyseModelGrid(list,points,fromAest,hours=MAP_WINDOW_HOURS){
 async function fetchModelGrid(model,points){
  const url=new URL('https://api.open-meteo.com/v1/forecast');
  const q={latitude:points.map(p=>p.latitude).join(','),longitude:points.map(p=>p.longitude).join(','),
-  timezone:'Australia/Brisbane',forecast_days:'4',models:model,hourly:FIELDS.join(','),wind_speed_unit:'kmh'};
+  timezone:'Australia/Brisbane',forecast_days:'4',models:model,hourly:FIELDS.join(','),wind_speed_unit:'kmh',
+  // Exact grid cells. Open-Meteo's default ("land") may swap in a neighbouring cell with a closer elevation,
+  // which moved ECMWF points up to 28 km in the staging run; the map must stay on the model grid.
+  cell_selection:'nearest'};
  for(const [k,x]of Object.entries(q))url.searchParams.set(k,x);
  // Scheduled only, never on a page request, so a longer wait is acceptable here.
  const r=await resilientJson(url.toString(),{timeoutMs:20000,retries:1,cacheTtl:1800,maxBytes:8000000});

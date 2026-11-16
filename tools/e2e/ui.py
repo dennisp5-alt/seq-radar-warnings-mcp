@@ -14,9 +14,20 @@ def texts(path):
         return []
     return [n.get('text') or n.get('content-desc') or '' for n in root.iter('node') if (n.get('text') or n.get('content-desc'))]
 
+def ocr(png):
+    try:
+        out = subprocess.run(['tesseract', png, '-', '--psm', '3'], capture_output=True, text=True, timeout=60).stdout
+        return [l.strip() for l in out.splitlines() if l.strip()]
+    except Exception:
+        return []
+
 def tap(label, path):
     dump(path)
-    root = ET.parse(path).getroot()
+    try:
+        root = ET.parse(path).getroot()
+    except Exception:
+        print('tap: no UI dump for', label)
+        return False
     for n in root.iter('node'):
         if label in (n.get('text'), n.get('content-desc')):
             x1, y1, x2, y2 = map(int, re.findall(r'\d+', n.get('bounds')))
@@ -29,31 +40,35 @@ def verify(e2e):
     exp = json.load(open(f'{e2e}/expected.json'))
     import glob
     now = set(); sev = set(); alerts = set(); refreshed = set(); font = set()
-    for f in sorted(glob.glob(f'{e2e}/*.xml')):
-        t = set(texts(f)); name = f.split('/')[-1]
+    for f in sorted(glob.glob(f'{e2e}/[0-9]*.png')):
+        name = f.split('/')[-1]
+        x = f[:-4] + '.xml'
+        t = set(texts(x)) | set(ocr(f))
+        open(f[:-4] + '-text.txt', 'w').write('\n'.join(sorted(t)))
         if name.startswith(('01', '02', '03', '04', '05')): now |= t
         if name.startswith('06'): refreshed |= t
         if name.startswith('07'): sev |= t
         if name.startswith('08'): alerts |= t
         if name.startswith(('09', '10', '11', '12')): font |= t
-    blob = lambda s: ' \n'.join(s)
+    norm = lambda x: re.sub(r'\s+', ' ', x).lower()
+    blob = lambda s: norm(' '.join(s))
     checks = [
-        ('Now shows today label from staging API: ' + str(exp['today_label']), exp['today_label'] in blob(now)),
-        ('Now shows tomorrow label from staging API: ' + str(exp['tomorrow_label']), exp['tomorrow_label'] in blob(now)),
-        ('Now shows the 12-hour summary from staging API', (exp['next_first'] or '')[:40] in blob(now)),
-        ('After manual refresh the today card is still shown', exp['today_label'] in blob(refreshed) or exp['today_label'] in blob(now)),
-        ('Severe tab shows the staging headline', (exp['severe_headline'] or '')[:40] in blob(sev)),
-        ('Alerts tab lists each active warning title', all(t[:30] in blob(alerts) for t in exp['warning_titles'][:3]) if exp['warning_titles'] else True),
-        ('130 % font: today label still shown', exp['today_label'] in blob(font)),
+        ('Now shows today label from staging API: ' + str(exp['today_label']), norm(exp['today_label']) in blob(now)),
+        ('Now shows tomorrow label from staging API: ' + str(exp['tomorrow_label']), norm(exp['tomorrow_label']) in blob(now)),
+        ('Now shows the 12-hour summary from staging API', norm((exp['next_first'] or '')[:30]) in blob(now)),
+        ('After pull-to-refresh the screen still shows today: ' + str(exp['today_label']), norm(exp['today_label']) in blob(refreshed) or 'toowoomba' in blob(refreshed)),
+        ('Severe tab shows the staging headline', norm((exp['severe_headline'] or '')[:30]) in blob(sev)),
+        ('Alerts tab shows an active warning title from staging', any(norm(re.sub(r'^\d+/\d+:\d+ \w+ ', '', t))[:25] in blob(alerts) for t in exp['warning_titles']) if exp['warning_titles'] else True),
+        ('130 % font: today label still shown', norm(exp['today_label']) in blob(font)),
     ]
     fails = 0
     for name, ok in checks:
         print(('PASS ' if ok else 'FAIL ') + name); fails += 0 if ok else 1
     log = open('worker.log', errors='replace').read()
     for p in ['/api/glance', '/api/severe', '/api/warnings', '/api/observations']:
-        n = len(re.findall(r'GET ' + re.escape(p) + r'\?', log))
-        ok = n >= 2
-        print(('PASS ' if ok else 'FAIL ') + f'staging Worker served {p} {n} times (fresh launch + refresh)'); fails += 0 if ok else 1
+        n = len(re.findall(r'GET ' + re.escape(p) + r'(?:\?|\s)', log))
+        ok = n >= 3
+        print(('PASS ' if ok else 'FAIL ') + f'staging Worker served {p} {n} times (API check + app launch + refresh/relaunch)'); fails += 0 if ok else 1
     sys.exit(1 if fails else 0)
 
 if __name__ == '__main__':

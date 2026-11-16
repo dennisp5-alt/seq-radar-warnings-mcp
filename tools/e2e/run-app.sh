@@ -5,7 +5,12 @@ E=e2e; mkdir -p $E
 PKG=au.com.seqweather.intelligence.staging
 ACT=au.com.seqweather.intelligence.MainActivity
 APK=android-app/app/build/outputs/apk/staging/app-staging.apk
-shot(){ adb exec-out screencap -p > $E/$1.png; python3 tools/e2e/ui.py dump $E/$1.xml; }
+# Dismiss any system dialog (e.g. a System UI "isn't responding" prompt on a slow CI emulator).
+calm(){ adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1; }
+shot(){ calm; sleep 1; adb exec-out screencap -p > $E/$1.png; python3 tools/e2e/ui.py dump $E/$1.xml; }
+# Bottom navigation by label, falling back to the bar's position (Pixel 6 profile, 1080×2400).
+nav(){ python3 tools/e2e/ui.py tap "$1" $E/tmp.xml || adb shell input tap $2 2265; }
+sleep 40; calm
 adb install -r "$APK"
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb shell settings put system font_scale 1.0
@@ -21,14 +26,14 @@ sleep 2
 adb shell input swipe 540 500 540 1700 700
 sleep 20
 shot 06-now-after-refresh
-python3 tools/e2e/ui.py tap Severe $E/tmp.xml; sleep 6; shot 07-severe
-python3 tools/e2e/ui.py tap Alerts $E/tmp.xml; sleep 4; shot 08-alerts
+nav Severe 444; sleep 6; shot 07-severe
+nav Alerts 813; sleep 4; shot 08-alerts
 # Larger system font.
 adb shell settings put system font_scale 1.3
 adb shell am force-stop $PKG
 adb shell am start -W -n $PKG/$ACT
 sleep 20
-python3 tools/e2e/ui.py tap Now $E/tmp.xml; sleep 3; shot 09-now-font130
+nav Now 81; sleep 3; shot 09-now-font130
 for i in 10 11 12; do adb shell input swipe 540 1900 540 700 500; sleep 2; shot $i-now-font130-scroll; done
 adb shell settings put system font_scale 1.0
 adb logcat -d -s AndroidRuntime:E > $E/crash-log.txt || true

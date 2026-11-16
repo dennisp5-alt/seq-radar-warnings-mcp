@@ -55,13 +55,18 @@ jobs:
       - name: Run the app on an emulator against the staging Worker
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: 30
           arch: x86_64
-          target: google_apis
+          target: default
           profile: pixel_6
+          cores: 4
+          ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -timezone Australia/Brisbane
           script: bash tools/e2e/run-app.sh
+      - name: Install OCR (second source of on-screen text)
+        if: always()
+        run: sudo apt-get install -y -qq tesseract-ocr >/dev/null
       - name: Verify screens against the staging API
         id: verify
         continue-on-error: true
@@ -79,7 +84,7 @@ jobs:
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --target "$GITHUB_SHA" \
             --title "End-to-end staging check v$VERSION (test results, not an app release)" \
             --notes "Emulator screenshots and reports from the local staging Worker run on ${GITHUB_REF_NAME}."
-          for f in e2e/*.png e2e/*.txt e2e/*.json; do [ -f "$f" ] && gh release upload "$TAG" "$f" --clobber; done
+          for f in e2e/*.png e2e/*.txt e2e/*.json; do [ -s "$f" ] && gh release upload "$TAG" "$f" --clobber; done
       - name: Fail if the screen checks failed
         if: steps.verify.outcome == 'failure'
         run: exit 1

@@ -86,6 +86,8 @@ details p{margin:7px 0}
 <script>
 (function(){
 'use strict';
+// The Worker bundler may wrap named inner functions in __name(); define it so the embedded code runs as is.
+var __name=function(f){return f;};
 ${valueAt.toString()}
 ${bandOf.toString()}
 const HAZARDS={organised:'Organised severe',development:'Storm development',hail:'Large hail',wind:'Damaging wind',rain:'Heavy rain'};

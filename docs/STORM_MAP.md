@@ -21,11 +21,13 @@ precedence. Warning polygons are drawn when the feed supplies them; BOM's curren
 
 ## How the data is aligned
 - **Grid:** 0.5° from 29.0°S to 25.5°S and 150.5°E to 153.5°E (7 × 8 = 56 points, about 55 km apart).
-  Every point is an exact ECMWF and GFS 0.25° grid point, so those models are used at their own points.
-  ICON uses its nearest cell. Requests use `cell_selection=nearest`, because Open-Meteo's default may swap
+  Every point is an exact ECMWF 0.25° grid point, and also falls on ICON's 0.125° grid as Open-Meteo serves it
+  (measured offset 0 km in staging). GFS is used as the Severe tab uses it, "GFS seamless", which blends in
+  a finer GFS grid (about 0.13°) that does not line up with 0.5°. GFS therefore uses its nearest cell
+  (measured offset up to 8.3 km). Requests use `cell_selection=nearest`, because Open-Meteo's default may swap
   in a neighbouring land cell with a closer elevation; in the first staging run that moved ECMWF points
-  by up to 28 km. The largest offset is measured and reported for each model (CI checks ECMWF and GFS
-  ≤ 1 km and ICON ≤ 10 km).
+  by up to 28 km. The largest offset is reported for each model; CI checks ECMWF ≤ 1 km and GFS and
+  ICON ≤ 10 km.
 - **Same engine as the Severe tab.** At each point, every hour goes through the same `severe-core`
   ingredients, thresholds and hazard rules. There are no map-only thresholds; a test checks that map
   levels equal the engine's levels at that point.

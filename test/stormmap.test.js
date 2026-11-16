@@ -178,4 +178,11 @@ test('page embeds the tested interpolation and keeps the precedence wording',()=
  assert.match(html,/take precedence over this map/);
  assert.match(html,/not an all-clear/);
  assert.doesNotMatch(html,/\$\{/,'no unrendered template placeholders');
+ // The Worker bundler (esbuild keepNames) wraps named inner functions in __name(); the page must define it
+ // before the embedded code, or the map fails in production with "__name is not defined" (seen in staging).
+ assert.ok(html.indexOf('var __name=')>-1&&html.indexOf('var __name=')<html.indexOf(valueAt.toString()));
+ const script=html.slice(html.indexOf('var __name='),html.indexOf('const HAZARDS'));
+ const wrapped=script.replace('const at=','const at=__name(').replace(';const v=levels[r*g.nlon+c];return v===null||v===undefined?null:v;};',';const v=levels[r*g.nlon+c];return v===null||v===undefined?null:v;},"at");');
+ assert.notEqual(wrapped,script,'simulated bundler wrapping applied');
+ assert.equal(new Function(wrapped+';return valueAt([0,2,0,2],{lat0:0,lon0:0,step:1,nlat:2,nlon:2},0.5,0.5);')(),1);
 });

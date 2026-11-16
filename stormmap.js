@@ -1,8 +1,9 @@
 // Phase 6: geographically shaded thunderstorm-environment outlook map (experimental).
 //
 // Same engine as the severe assessment (severe-core: deriveHour → ingredients → hazards, persistence,
-// second-highest model consensus), applied on a regular 0.5° grid aligned with the ECMWF and GFS 0.25°
-// grids, so ECMWF/GFS values are their own grid points and ICON is its nearest cell. Models are combined
+// second-highest model consensus), applied on a regular 0.5° grid. Every point is an ECMWF 0.25° grid point
+// (and ICON's 0.125° grid as Open-Meteo serves it); GFS seamless, the same GFS product the severe assessment
+// uses, includes a finer grid that does not line up, so GFS uses its nearest cell (offset measured). Models are combined
 // only at the same grid point and the same valid hour.
 //
 // Cost and limits: each model's grid is fetched at most once per new model run (not more often than every
@@ -220,7 +221,7 @@ export function buildStormMap({assembled,nowMs,towns=[]}){
   periods,
   towns:towns.map(t=>({...t,grid_index:nearestPoint(t.latitude,t.longitude)})),
   method:['Same ingredients, thresholds, 2-hour persistence and model consensus (second-highest of the models available at that hour) as the severe assessment.',
-   'Models are combined only at the same grid point and valid hour. ECMWF and GFS points are their own 0.25° grid points; ICON uses its nearest cell (largest offset listed per model).',
+   'Models are combined only at the same grid point and valid hour. Each point is an exact ECMWF grid point; GFS (seamless, as on the Severe tab) and ICON use their nearest cell, with the largest offset listed per model.',
    'Grid points are about '+Math.round(GRID.step*111)+' km apart. Shading between them is interpolated and does not resolve local detail such as the escarpment or individual storms.'],
   notes:['Experimental thunderstorm-environment guidance from model ingredients. It is not a forecast that storms will occur, not a probability, and not a warning.',
    'Official BOM warnings always take precedence.'],

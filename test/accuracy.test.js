@@ -7,8 +7,8 @@ import { parseBomRows } from '../observations.js';
 import { qualityFlags, thirdPartyFlags, rainfallDayOf, rainfallWindow, observedRainfallDay, rainIncrements, maxRainInHour, forecastRainfallDay,
  continuous, matchHourly, commonSample, rankModels, timingError, stationEvidence, hazardOutcomes, scoreSevere, diagnostics, evaluateCandidate,
  isCancellationOrFinal, CRITERIA, utcOfAest } from '../verify-core.js';
-import { migrate, MIGRATIONS, obsRows, captureObservations, forecastRows, verifyPoints, computeVerification, storeAssessmentBlocks, VERIFY_STATIONS } from '../archive.js';
-import { buildCases, severeScores, modelComparison, accuracyReport, accuracyDay, accuracyCase } from '../accuracy.js';
+import { migrate, MIGRATIONS, obsRows, captureObservations, forecastRows, verifyPoints, computeVerification, storeAssessmentBlocks, VERIFY_STATIONS, ARCHIVE_STATIONS, AREA_STATIONS } from '../archive.js';
+import { buildCases, severeScores, modelComparison, accuracyReport, accuracyDay, accuracyCase, clearAccuracyMemo } from '../accuracy.js';
 import CASE from '../cases/2026-11-16-toowoomba.js';
 import PROPOSALS, { CANDIDATES } from '../cases/proposals.js';
 import { replayDay, baselineLevel } from '../cases/replay-engine.js';
@@ -18,7 +18,10 @@ const H=3600000;
 const FEED_TIME=Date.parse('2026-11-16T08:21:00Z'); // BOM feed issued 18:21 AEST
 const bom=s=>JSON.parse(readFileSync(new URL('./fixtures/cases/bom-2026-11-16-'+s+'.json',import.meta.url))).observations.data;
 const stationRows=s=>obsRows({history:parseBomRows(bom(s),s)},FEED_TIME);
-const STATIONS=()=>VERIFY_STATIONS.map(s=>({station:s,label:s,rows:stationRows(s)}));
+// Saved 16 Nov feeds exist for six stations; the others are treated as having no data (unknown, not zero).
+const FIX=['toowoomba','wellcamp','oakey','warwick','gatton','dalby'];
+const STATIONS=()=>VERIFY_STATIONS.map(s=>({station:s,label:s,rows:FIX.includes(s)?stationRows(s):[]}));
+const fixtureFetch=async s=>FIX.includes(s)?({status:'ok',source:'fixture',history:parseBomRows(bom(s),s)}):({status:'unavailable_not_zero'});
 const REPLAY=JSON.parse(readFileSync(new URL('./fixtures/cases/2026-11-16-replay.json',import.meta.url)));
 // Warnings exactly as logged in production D1 on 15–16 Nov (detail trimmed).
 const WARN16=[
@@ -224,19 +227,21 @@ test('migrations: versioned, idempotent, additive; existing records untouched; c
  const db=await legacyDb();
  const before=db.raw.prepare('SELECT * FROM severe_assessments').all();
  const m1=await migrate(db);assert.deepEqual(m1.applied,MIGRATIONS.map(m=>m.version));
- const m2=await migrate(db);assert.deepEqual(m2.applied,[]);assert.equal(m2.current,2);
+ const m2=await migrate(db);assert.deepEqual(m2.applied,[]);assert.equal(m2.current,3);
  assert.deepEqual(db.raw.prepare('SELECT * FROM severe_assessments').all(),before,'existing forecast record unchanged');
  assert.equal(db.raw.prepare('SELECT COUNT(*) AS n FROM local_reports').get().n,CASE.reports.length);
- assert.equal(db.raw.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n,2);
+ assert.equal(db.raw.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n,3);
 });
 test('scheduled observation capture is idempotent; forecast blocks are insert-once',async()=>{
  const db=await legacyDb();const env={WEATHER_DB:db};
- const fetchStation=async s=>({status:'ok',source:'fixture',history:parseBomRows(bom(s),s)});
+ const fetchStation=fixtureFetch;
  const a=await captureObservations(env,{nowMs:FEED_TIME,fetchStation});
  const n1=db.raw.prepare('SELECT COUNT(*) AS n FROM obs_records').get().n;
  await captureObservations(env,{nowMs:FEED_TIME,fetchStation});
  assert.equal(db.raw.prepare('SELECT COUNT(*) AS n FROM obs_records').get().n,n1,'second run adds nothing');
- assert.ok(a.every(x=>x.status==='stored'));
+ assert.equal(a.length,ARCHIVE_STATIONS.length);
+ assert.deepEqual(a.filter(x=>x.status==='stored').map(x=>x.station).sort(),[...FIX].sort());
+ assert.ok(a.filter(x=>!FIX.includes(x.station)).every(x=>x.status==='unavailable_not_zero'),'stations without data are reported, not stored as zeros');
  const assessment={area:'toowoomba',timing:{blocks:[{block_start_aest:'2026-11-17T12:00',levels:{organised:1}}]}};
  await storeAssessmentBlocks(db,assessment,'2026-11-17','d1',Date.parse('2026-11-16T01:00:00Z'));
  await storeAssessmentBlocks(db,{...assessment,timing:{blocks:[{block_start_aest:'2026-11-17T12:00',levels:{organised:3}}]}},'2026-11-17','d1',Date.parse('2026-11-16T02:00:00Z'));
@@ -264,7 +269,7 @@ test('rainfall-day scores: forecasts issued after 9 am are not scored for that d
 });
 test('end to end on SQLite: outcomes stored separately; re-running changes nothing; report and day view',async()=>{
  const db=await legacyDb();const env={WEATHER_DB:db};
- await captureObservations(env,{nowMs:FEED_TIME,fetchStation:async s=>({status:'ok',source:'fixture',history:parseBomRows(bom(s),s)})});
+ await captureObservations(env,{nowMs:FEED_TIME,fetchStation:fixtureFetch});
  const now=Date.parse('2026-11-17T01:30:00Z');
  const r1=await computeVerification(env,{day:'2026-11-16',nowMs:now});
  await computeVerification(env,{day:'2026-11-16',nowMs:now});
@@ -297,6 +302,38 @@ test('a brand-new database: the report, day view and case all work and say there
  assert.equal((await accuracyCase(env,{id:CASE.id})).status,'ok');
  const v=await computeVerification(env,{day:'2026-11-16',nowMs:Date.parse('2026-11-17T01:30:00Z')});
  assert.equal(v.status,'computed');
+});
+test('stations: 16 archived, 8 count for Toowoomba; a moved portable station is excluded',async()=>{
+ assert.equal(ARCHIVE_STATIONS.length,16);assert.equal(new Set(ARCHIVE_STATIONS).size,16);
+ assert.deepEqual(AREA_STATIONS.toowoomba,VERIFY_STATIONS);
+ assert.ok(['anduramba','amberley'].every(s=>VERIFY_STATIONS.includes(s)));
+ assert.ok(['brisbanecity','beaudesert','applethorpe','kingaroy'].every(s=>!VERIFY_STATIONS.includes(s)),'distant stations never count for Toowoomba');
+ const db=d1();const env={WEATHER_DB:db};
+ const rows=[{time_utc:'2026-11-16T05:00:00Z',temperature_c:25,gust_kmh:95,rain_since_9am_mm:1}];
+ const r=await captureObservations(env,{nowMs:FEED_TIME,fetchStation:async s=>s==='anduramba'?{status:'ok',source:'x',history:rows,feed_location:{latitude:-23.4,longitude:150.5}}:
+  s==='toowoomba'?{status:'ok',source:'x',history:rows,feed_location:{latitude:-27.5,longitude:151.9}}:{status:'unavailable_not_zero'}});
+ assert.equal(r.find(x=>x.station==='anduramba').status,'stored_flagged_moved');
+ assert.equal(r.find(x=>x.station==='toowoomba').status,'stored','0.1° feed rounding is not a move');
+ const stored=db.raw.prepare("SELECT station,flags FROM obs_records").all();
+ assert.ok(JSON.parse(stored.find(x=>x.station==='anduramba').flags).includes('station_moved'));
+ const ev=stationEvidence([{station:'anduramba',label:'a',rows:[{...rows[0],flags:['station_moved']}]}],'2026-11-16');
+ assert.equal(ev[0].max_gust,null,'readings from a moved station are not used');
+});
+test('the report reads a small daily coverage summary, not every stored reading',async()=>{
+ const db=await legacyDb();const env={WEATHER_DB:db};
+ await captureObservations(env,{nowMs:FEED_TIME,fetchStation:fixtureFetch});
+ const now=Date.parse('2026-11-17T01:30:00Z');
+ await computeVerification(env,{day:'2026-11-16',nowMs:now});
+ const sd=db.raw.prepare("SELECT * FROM station_days WHERE day_aest='2026-11-16'").all();
+ assert.equal(sd.length,ARCHIVE_STATIONS.length,'one summary row per archived station');
+ assert.equal(sd.find(x=>x.station==='toowoomba').readings,61);assert.equal(sd.find(x=>x.station==='anduramba').readings,0);
+ const src=readFileSync(new URL('../accuracy.js',import.meta.url),'utf8');
+ assert.doesNotMatch(src,/FROM obs_records/,'the report never scans raw readings');
+ const rep=await accuracyReport(env,{nowMs:now+1,days:30});
+ const tw=rep.evidence_quality.stations.find(s=>s.station==='toowoomba');
+ assert.equal(tw.in_area,true);assert.equal(tw.readings,61);assert.equal(tw.days,1);
+ assert.equal(rep.evidence_quality.stations.find(s=>s.station==='applethorpe').in_area,false);
+ assert.equal(rep.evidence_quality.area_stations,8);
 });
 test('a record issued after its valid period began is shown but never scored',()=>{
  const cases=buildCases([{valid_day_aest:'2026-11-18',lead:'d0',issued_utc:'2026-11-18T03:00:00Z',valid_start_utc:'2026-11-17T20:00:00Z',valid_end_utc:'2026-11-18T14:00:00Z',status:'ok',levels_json:'{"organised":2}',models_json:'[]'}],

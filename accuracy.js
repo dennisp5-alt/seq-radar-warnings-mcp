@@ -1,6 +1,7 @@
 // Phase 7: Forecast Accuracy report (read-only). Assembles archived forecasts, separately stored outcomes
 // and scores into one payload for the Android Accuracy screen and the /accuracy web page.
-import { migrate, VERIFY_STATIONS, POINT_MODELS } from './archive.js';
+import { migrate, ARCHIVE_STATIONS, AREA_STATIONS, POINT_MODELS } from './archive.js';
+import { STATIONS } from './observations.js';
 import { ensureSevereTables } from './severe-history.js';
 import { CRITERIA, HAZARD_KEYS, scoreSevere, timingError, rankModels, diagnostics, contingency, scores, utcOfAest, aestDate, MS_H, num } from './verify-core.js';
 import CASE_16NOV from './cases/2026-11-16-toowoomba.js';
@@ -76,15 +77,27 @@ export function modelComparison(rows){
  return out;
 }
 // Pure: observation coverage and quality per station.
-export function coverage(obsStats,checks){
- return {stations:VERIFY_STATIONS.map(s=>{const x=obsStats.find(o=>o.station===s)||{};
-  return {station:s,readings:Number(x.readings||0),flagged:Number(x.flagged||0),days:Number(x.days||0),latest_utc:x.latest||null,
-   expected_readings:Number(x.days||0)*48,coverage:x.days?Math.min(1,Number(x.readings)/(Number(x.days)*48)):null};}),
+// obsStats: per station {readings, half_hours, flagged, days, latest} from the daily station_days summary.
+export function coverage(obsStats,checks,area='toowoomba'){
+ return {stations:ARCHIVE_STATIONS.map(s=>{const x=obsStats.find(o=>o.station===s)||{};
+  return {station:s,label:STATIONS[s]?.label||s,in_area:AREA_STATIONS[area].includes(s),portable:!!STATIONS[s]?.portable,
+   readings:Number(x.readings||0),flagged:Number(x.flagged||0),days:Number(x.days||0),latest_utc:x.latest||null,
+   coverage:x.days?Math.min(1,Number(x.half_hours||0)/(Number(x.days)*48)):null};}),
+  area_stations:AREA_STATIONS[area].length,
   warning_feed:{days:checks.length,checks:checks.reduce((s,c)=>s+Number(c.checks||0),0),failures:checks.reduce((s,c)=>s+Number(c.failures||0),0),
    days_under_24_checks:checks.filter(c=>Number(c.checks)<24).length}};
 }
 
+const memo=new Map();
+export function clearAccuracyMemo(){memo.clear();}
 export async function accuracyReport(env,{area='toowoomba',days=90,nowMs=Date.now()}={}){
+ const key=area+':'+days+':'+Math.floor(nowMs/600000);
+ if(memo.has(key))return memo.get(key);
+ const r=await buildReport(env,{area,days,nowMs});
+ if(r.status==='ok'||r.status==='no_records_yet'){memo.clear();memo.set(key,r);}
+ return r;
+}
+async function buildReport(env,{area,days,nowMs}){
  const db=env?.WEATHER_DB;
  if(!db)return {status:'not_configured',note:'D1 database not bound.'};
  if(area!=='toowoomba')return {status:'not_verified_area',verified_areas:['toowoomba']};
@@ -98,7 +111,7 @@ export async function accuracyReport(env,{area='toowoomba',days=90,nowMs=Date.no
    q('SELECT * FROM hazard_outcomes WHERE area=? AND day_aest>=?',area,since),
    q('SELECT * FROM assessment_blocks WHERE area=? AND valid_day_aest>=?',area,since),
    q('SELECT * FROM verification_days WHERE day_aest>=?',since),
-   q("SELECT station,COUNT(*) AS readings,SUM(CASE WHEN flags<>'[]' THEN 1 ELSE 0 END) AS flagged,COUNT(DISTINCT substr(time_utc,1,10)) AS days,MAX(time_utc) AS latest FROM obs_records WHERE time_utc>=? GROUP BY station",since+'T00:00'),
+   q('SELECT station,SUM(readings) AS readings,SUM(half_hours) AS half_hours,SUM(flagged) AS flagged,COUNT(*) AS days,MAX(latest_utc) AS latest FROM station_days WHERE day_aest>=? GROUP BY station',since),
    q('SELECT * FROM severe_warning_checks WHERE area=? AND day_aest>=?',area,since),
    q('SELECT id,day_aest,kind,size_mm,time_precision,verification,confidence,description,source FROM local_reports WHERE area=? AND day_aest>=? ORDER BY day_aest DESC',area,since)]);
   const cases=buildCases(assess,outs,blocks);
@@ -119,7 +132,7 @@ export async function accuracyReport(env,{area='toowoomba',days=90,nowMs=Date.no
     outcomes:c.outcomes?Object.fromEntries(HAZARD_KEYS.map(h=>[h,{observed:c.outcomes[h]?.observed??null,warned:c.outcomes[h]?.warned??null,basis:c.outcomes[h]?.basis||[]}])):null,
     reports:reports.filter(r=>r.day_aest===c.day).length})),
    evidence_quality:{...coverage(obs,checks),reports:reports.map(r=>({...r})),
-    notes:['BOM station readings are measurements at points; storms between stations can be missed.','Eyewitness reports are kept with their provenance and confidence and are never treated as measurements.',
+    notes:['Outcomes for Toowoomba use the '+AREA_STATIONS.toowoomba.length+' BOM stations within about 80 km; the others are archived for future areas.','BOM station readings are measurements at points; storms between stations can be missed.','Eyewitness reports are kept with their provenance and confidence and are never treated as measurements.',
      'A BOM warning is warning evidence, not proof that severe weather occurred at a place.','Missing readings are unknown, never zero rain or "no event".']},
    diagnostics:diagnostics(cases),
    proposals:PROPOSALS.summary,

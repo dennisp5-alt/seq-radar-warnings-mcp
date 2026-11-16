@@ -2,13 +2,21 @@
 // Versioned, additive migrations (existing tables and rows are never altered). Forecast tables are
 // insert-once (INSERT OR IGNORE): the first pre-event record stands. Derived results (outcomes and
 // scores) are kept in separate tables and may be recomputed from the records.
-import { stationObservations } from './observations.js';
+import { stationObservations, STATIONS } from './observations.js';
 import { runInfo } from './severe.js';
 import { resilientJson } from './resilience.js';
 import { qualityFlags, hazardOutcomes, matchHourly, continuous, commonSample, observedRainfallDay, forecastRainfallDay, aestDate, utcOfAest, MS_H } from './verify-core.js';
 import CASE_16NOV from './cases/2026-11-16-toowoomba.js';
 
-export const VERIFY_STATIONS=['toowoomba','wellcamp','oakey','warwick','gatton','dalby'];
+// Stations archived (16 BOM automatic weather stations; checked against the BOM feeds on 16 Nov 2026).
+export const ARCHIVE_STATIONS=['toowoomba','wellcamp','oakey','gatton','anduramba','warwick','amberley','dalby',
+ 'kingaroy','archerfield','brisbanecity','greenbank','beaudesert','brisbane','applethorpe','sunshine'];
+// Stations whose measurements count for an area's outcomes: within about 80 km of the area's sampled points.
+// Others are archived for future areas but never mixed into Toowoomba's outcomes.
+export const AREA_STATIONS=Object.freeze({toowoomba:['toowoomba','wellcamp','oakey','gatton','anduramba','warwick','amberley','dalby']});
+export const VERIFY_STATIONS=AREA_STATIONS.toowoomba;
+const MOVED_KM=15; // BOM feeds give positions to 0.1°; a portable station redeployed elsewhere moves much further
+const kmBetween=(a,b,c,d)=>{const R=6371,x=(d-b)*Math.PI/180*Math.cos((a+c)/2*Math.PI/180),y=(c-a)*Math.PI/180;return R*Math.hypot(x,y);};
 export const FORECAST_STATION='toowoomba';
 export const POINT_MODELS=Object.freeze({ecmwf_ifs025:'ECMWF',ncep_gfs_seamless:'GFS',dwd_icon_global:'ICON'});
 const iso=ms=>new Date(ms??Date.now()).toISOString();
@@ -24,7 +32,9 @@ export const MIGRATIONS=[
   'CREATE TABLE IF NOT EXISTS verification_days (station TEXT NOT NULL, day_aest TEXT NOT NULL, lead TEXT NOT NULL, model TEXT NOT NULL, variable TEXT NOT NULL, status TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, common_hours INTEGER NOT NULL DEFAULT 0, mae REAL, bias REAL, rmse REAL, forecast_total REAL, observed_total REAL, computed_utc TEXT NOT NULL, PRIMARY KEY(station,day_aest,lead,model,variable))',
   'CREATE INDEX IF NOT EXISTS obs_records_by_time ON obs_records(time_utc)'
  ]},
- {version:2,description:'Local reports for the 16 Nov 2026 Toowoomba case (eyewitness and third-party, with provenance)',seed:'case_16nov'}
+ {version:2,description:'Local reports for the 16 Nov 2026 Toowoomba case (eyewitness and third-party, with provenance)',seed:'case_16nov'},
+ {version:3,description:'Daily coverage summary per station (keeps the accuracy report cheap to read)',sql:[
+  'CREATE TABLE IF NOT EXISTS station_days (station TEXT NOT NULL, day_aest TEXT NOT NULL, readings INTEGER NOT NULL, half_hours INTEGER NOT NULL, flagged INTEGER NOT NULL, latest_utc TEXT, computed_utc TEXT NOT NULL, PRIMARY KEY(station,day_aest))']}
 ];
 
 export async function migrate(db){
@@ -64,14 +74,18 @@ export function obsRows(result,fetchedMs){
 export async function captureObservations(env,{nowMs=Date.now(),fetchStation=stationObservations}={}){
  const db=env.WEATHER_DB;await migrate(db);
  const out=[];
- for(const station of VERIFY_STATIONS){
+ for(const station of ARCHIVE_STATIONS){
   try{
    const r=await fetchStation(station,500);
    if(!['ok','stale_observations'].includes(r.status)){out.push({station,status:r.status});continue;}
    const rows=obsRows(r,nowMs);
+   // A station (especially a portable one) reporting a position far from its registered one is excluded.
+   const reg=STATIONS[station],fl=r.feed_location;
+   const moved=reg&&fl&&fl.latitude!==null&&fl.longitude!==null&&kmBetween(reg.latitude,reg.longitude,fl.latitude,fl.longitude)>MOVED_KM;
+   if(moved)for(const h of rows)h.flags.push('station_moved');
    await batchRun(db,rows.map(h=>db.prepare('INSERT OR IGNORE INTO obs_records(station,time_utc,temperature_c,dew_point_c,relative_humidity_percent,wind_kmh,gust_kmh,rain_since_9am_mm,pressure_msl_hpa,source,fetched_utc,flags) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)')
     .bind(station,h.time_utc,h.temperature_c??null,h.dew_point_c??null,h.relative_humidity_percent??null,h.wind_kmh??null,h.gust_kmh??null,h.rain_since_9am_mm??null,h.pressure_msl_hpa??null,r.source||'bom',iso(nowMs),JSON.stringify(h.flags))));
-   out.push({station,status:'stored',rows:rows.length,flagged:rows.filter(h=>h.flags.length).length});
+   out.push({station,status:moved?'stored_flagged_moved':'stored',rows:rows.length,flagged:rows.filter(h=>h.flags.length).length});
   }catch(e){out.push({station,status:'error',error:msg(e)});}
  }
  return out;
@@ -164,6 +178,12 @@ export async function computeVerification(env,{day,nowMs=Date.now(),area='toowoo
  const warnings=(await db.prepare('SELECT kind,ref,observed_utc,detail FROM severe_events WHERE area=? AND day_aest=?').bind(area,day).all().catch(()=>({results:[]}))).results||[];
  const checks=Number((await db.prepare('SELECT checks FROM severe_warning_checks WHERE area=? AND day_aest=?').bind(area,day).first().catch(()=>null))?.checks||0);
  const reports=(await db.prepare('SELECT * FROM local_reports WHERE area=? AND day_aest=?').bind(area,day).all()).results||[];
+ // Coverage summary for every archived station (cheap for the report to read later).
+ const dayFrom=utcOfAest(day),dayTo=dayFrom+24*MS_H;
+ const all=await readObs(db,ARCHIVE_STATIONS,dayFrom,dayTo);
+ await batchRun(db,all.map(s=>{const half=new Set(s.rows.map(r=>Math.floor(Date.parse(r.time_utc)/1800000))).size;
+  return db.prepare('INSERT INTO station_days(station,day_aest,readings,half_hours,flagged,latest_utc,computed_utc) VALUES(?,?,?,?,?,?,?) ON CONFLICT(station,day_aest) DO UPDATE SET readings=excluded.readings,half_hours=excluded.half_hours,flagged=excluded.flagged,latest_utc=excluded.latest_utc,computed_utc=excluded.computed_utc')
+   .bind(s.station,day,s.rows.length,half,s.rows.filter(r=>r.flags.length).length,s.rows.length?s.rows[s.rows.length-1].time_utc:null,iso(nowMs));}));
  const h=hazardOutcomes({day,stations,warnings,warningChecks:checks,reports,nowMs});
  if(h.status==='ok')await db.prepare('INSERT INTO hazard_outcomes(area,day_aest,computed_utc,outcomes_json,stations_json,warnings_json,first_measured_severe_utc,first_signature_utc) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(area,day_aest) DO UPDATE SET computed_utc=excluded.computed_utc,outcomes_json=excluded.outcomes_json,stations_json=excluded.stations_json,warnings_json=excluded.warnings_json,first_measured_severe_utc=excluded.first_measured_severe_utc,first_signature_utc=excluded.first_signature_utc')
   .bind(area,day,iso(nowMs),JSON.stringify(h.outcomes),JSON.stringify(h.stations),JSON.stringify(h.warnings),h.first_measured_severe_utc,h.first_signature_utc).run();

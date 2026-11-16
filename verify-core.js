@@ -182,7 +182,7 @@ export function stationEvidence(stations,day){
  const from=utcOfAest(day),to=from+24*MS_H;
  return stations.map(s=>{
   const rows=(s.rows||[]).filter(r=>{const t=Date.parse(r.time_utc);return t>=from&&t<to;}).sort((a,b)=>Date.parse(a.time_utc)-Date.parse(b.time_utc));
-  const clean=rows.filter(r=>!(r.flags||[]).some(f=>/implausible|below_mean/.test(f)));
+  const clean=rows.filter(r=>!(r.flags||[]).some(f=>/implausible|below_mean|station_moved/.test(f)));
   let gust=null;for(const r of clean)if(num(r.gust_kmh)!==null&&(!gust||num(r.gust_kmh)>gust.kmh))gust={kmh:num(r.gust_kmh),time_utc:r.time_utc};
   // Expected about 48 routine readings a day; coverage counts distinct half-hours with a reading.
   const halfHours=new Set(rows.map(r=>Math.floor(Date.parse(r.time_utc)/(30*60000)))).size;

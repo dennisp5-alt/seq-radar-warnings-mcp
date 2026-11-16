@@ -10,7 +10,15 @@ export const STATIONS=Object.freeze({
   sunshine: {label:'Sunshine Coast Airport',station:'94569',latitude:-26.60,longitude:153.09},
   kingaroy: {label:'Kingaroy',product:'IDQ60801',station:'94549',latitude:-26.54,longitude:151.84},
   dalby: {label:'Dalby Airport',product:'IDQ60801',station:'94542',latitude:-27.16,longitude:151.26},
-  gatton: {label:'Gatton',product:'IDQ60801',station:'94562',latitude:-27.56,longitude:152.28}
+  gatton: {label:'Gatton',product:'IDQ60801',station:'94562',latitude:-27.56,longitude:152.28},
+  // Added in Phase 7 for verification coverage (station IDs and positions checked against BOM feeds, 16 Nov 2026).
+  anduramba: {label:'Anduramba (BOM portable)',product:'IDQ60801',station:'99128',latitude:-27.2,longitude:152.1,portable:true},
+  amberley: {label:'Amberley',product:'IDQ60801',station:'94568',latitude:-27.6,longitude:152.7},
+  archerfield: {label:'Archerfield',product:'IDQ60801',station:'94575',latitude:-27.6,longitude:153},
+  brisbanecity: {label:'Brisbane',product:'IDQ60801',station:'94576',latitude:-27.5,longitude:153},
+  greenbank: {label:'Greenbank (Defence)',product:'IDQ60801',station:'94419',latitude:-27.7,longitude:153},
+  beaudesert: {label:'Beaudesert',product:'IDQ60801',station:'95575',latitude:-28,longitude:153},
+  applethorpe: {label:'Applethorpe',product:'IDQ60801',station:'94553',latitude:-28.6,longitude:152}
 });
 const num=(value)=>value===null||value===undefined||value===''||value==='-'?null:(Number.isFinite(Number(value))?Number(value):null);
 function bomDate(raw){
@@ -63,6 +71,7 @@ export async function stationObservations(key='toowoomba',maxHistory=12){
         status:isFresh?'ok':'stale_observations',checked_utc,station:key,station_label:station.label,
         station_page:'https://www.bom.gov.au/products/'+product+'/'+feed+'.shtml',
         station_location:{latitude:station.latitude,longitude:station.longitude},
+        feed_location:{latitude:num(data[0]?.lat),longitude:num(data[0]?.lon)},
         observed_utc:history[0].time_utc,observation_age_minutes:age,latest:history[0],
         history:history.slice(0,Math.min(500,Math.max(0,maxHistory))),
         source,source_attempts:upstream.attempts,source_latency_ms:upstream.latency_ms,source_fetched_utc:upstream.fetched_utc,rows_available:history.length,

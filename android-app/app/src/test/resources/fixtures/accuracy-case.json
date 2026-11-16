@@ -351,8 +351,8 @@
      "station signature: toowoomba",
      "station signature: wellcamp",
      "station signature: oakey",
-     "station signature: warwick",
-     "station signature: gatton"
+     "station signature: gatton",
+     "station signature: warwick"
     ],
     "warned": true
    },
@@ -439,6 +439,31 @@
     "convective_signature_utc": "2026-11-16T05:55:00Z"
    },
    {
+    "station": "gatton",
+    "label": "gatton",
+    "readings": 56,
+    "coverage": 0.7708333333333334,
+    "max_gust": {
+     "kmh": 67,
+     "time_utc": "2026-11-16T05:22:00Z"
+    },
+    "max_rain_1h": {
+     "mm": 14.8,
+     "from_utc": "2026-11-16T05:00:00.000Z",
+     "to_utc": "2026-11-16T06:00:00.000Z"
+    },
+    "convective_signature_utc": "2026-11-16T05:22:00Z"
+   },
+   {
+    "station": "anduramba",
+    "label": "anduramba",
+    "readings": 0,
+    "coverage": 0,
+    "max_gust": null,
+    "max_rain_1h": null,
+    "convective_signature_utc": null
+   },
+   {
     "station": "warwick",
     "label": "warwick",
     "readings": 40,
@@ -455,20 +480,13 @@
     "convective_signature_utc": "2026-11-16T05:27:00Z"
    },
    {
-    "station": "gatton",
-    "label": "gatton",
-    "readings": 56,
-    "coverage": 0.7708333333333334,
-    "max_gust": {
-     "kmh": 67,
-     "time_utc": "2026-11-16T05:22:00Z"
-    },
-    "max_rain_1h": {
-     "mm": 14.8,
-     "from_utc": "2026-11-16T05:00:00.000Z",
-     "to_utc": "2026-11-16T06:00:00.000Z"
-    },
-    "convective_signature_utc": "2026-11-16T05:22:00Z"
+    "station": "amberley",
+    "label": "amberley",
+    "readings": 0,
+    "coverage": 0,
+    "max_gust": null,
+    "max_rain_1h": null,
+    "convective_signature_utc": null
    },
    {
     "station": "dalby",

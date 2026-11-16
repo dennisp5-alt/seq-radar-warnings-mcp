@@ -23,7 +23,8 @@ accurate. Until enough cases exist, every score reads **Insufficient evidence**.
 |---|---|---|
 | `forecast_points` | forecast, insert-once | ECMWF/GFS/ICON hourly temperature, gust and rain at the Toowoomba station point, captured at 05:30 (same day) and 11:00 (next day). Includes run time, availability time, issue time, valid time, lead hours and grid point |
 | `assessment_blocks` | forecast, insert-once | Every 6-hour block's classes from each archived severe assessment |
-| `obs_records` | observation | BOM readings for Toowoomba, Wellcamp, Oakey, Warwick, Gatton and Dalby, with source, fetch time and quality flags |
+| `obs_records` | observation | BOM readings from 16 automatic weather stations, with source, fetch time and quality flags. Eight stations within about 80 km count for Toowoomba: Toowoomba, Wellcamp, Oakey, Gatton, Anduramba (portable), Warwick, Amberley and Dalby. The others (Kingaroy, Archerfield, Brisbane, Greenbank, Beaudesert, Brisbane Airport, Applethorpe and Sunshine Coast) are archived for future areas. A station whose feed position is more than 15 km from its registered one, such as a moved portable station, is flagged and excluded |
+| `station_days` | derived | Daily readings, half-hour coverage and flagged count per station, so the report never scans raw readings |
 | `local_reports` | observation | Eyewitness and third-party reports with provenance, verification and confidence. Added only from reviewed files in the repository, so there is no public write endpoint |
 | `hazard_outcomes` | derived | Per hazard: **warned** (BOM warning evidence) and **observed** (measurements and reports), each true, false or unknown |
 | `verification_days` | derived | Per day, lead, model and variable: n, MAE, bias, RMSE, rainfall totals and status |
@@ -33,7 +34,7 @@ Scheduled jobs:
 - **11:30:** observation capture, then verification of yesterday.
 - **23:30:** a second observation capture.
 
-The added cost is about 6 BOM requests twice a day, plus 1 Open-Meteo request (3 models, 1 point) twice a day. That is well within free limits.
+The added cost is about 16 BOM requests twice a day, plus 1 Open-Meteo request (3 models, 1 point) twice a day. That is well within free limits.
 
 ## 3. Rules
 - **Time alignment.** A forecast is used only if it was issued before its valid period. Hourly pairs need a reading within 10 minutes of the valid hour.
@@ -75,7 +76,7 @@ Proposed rule changes are replayed on stored engine inputs from archived cases, 
 ## 5. Limitations
 - The archive began on 15 Nov 2026. Most scores will read insufficient evidence for months, by design.
 - Hail and thunder have no free automatic observations, so they depend on reports and are often unknown.
-- Station points cannot see storms between stations. The station network is six points.
+- Station points cannot see storms between stations. Eight BOM stations cover the Toowoomba area. BOM flood-warning rain gauges are denser but are published only as HTML bulletins, so they are not used yet.
 - WeatherMation data is used only as a reported reading (screenshot), not ingested. Its licence and data access have not been established.
 - Forecast points are archived for Toowoomba only.
 

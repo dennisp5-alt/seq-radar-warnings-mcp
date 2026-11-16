@@ -252,9 +252,10 @@ private fun LazyListScope.evidenceView(p: JSONObject) {
     item {
         WeatherCard {
             Text("BOM STATION COVERAGE", color = Cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            Text("${q.optInt("area_stations")} stations within about 80 km count for Toowoomba; the rest are archived for other areas.", fontSize = 12.sp, color = TextMuted, lineHeight = 17.sp)
             q.optJSONArray("stations").objs().forEach { s ->
                 val cov = if (s.isNull("coverage")) null else s.optDouble("coverage")
-                Text(s.optString("station").replaceFirstChar { it.uppercase() } + " · ${s.optInt("readings")} readings" +
+                Text(s.optString("label", s.optString("station")) + (if (s.optBoolean("in_area")) " · Toowoomba area" else "") + " · ${s.optInt("readings")} readings" +
                     (cov?.let { " · ${Math.round(it * 100)}%" } ?: "") + (if (s.optInt("flagged") > 0) " · ${s.optInt("flagged")} flagged" else ""),
                     fontSize = 12.sp, lineHeight = 17.sp)
                 Bar(cov)

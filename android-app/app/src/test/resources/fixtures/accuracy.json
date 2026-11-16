@@ -16,7 +16,7 @@
    "lead": "d0"
   },
   "timing_scored": 1,
-  "observation_days": 4,
+  "observation_days": 1,
   "criteria": {
    "severe_gust_kmh": 90,
    "heavy_rain_1h_mm": 30,
@@ -800,8 +800,8 @@
       "station signature: toowoomba",
       "station signature: wellcamp",
       "station signature: oakey",
-      "station signature: warwick",
-      "station signature: gatton"
+      "station signature: gatton",
+      "station signature: warwick"
      ]
     },
     "organised": {
@@ -839,59 +839,182 @@
   "stations": [
    {
     "station": "toowoomba",
-    "readings": 196,
+    "label": "Toowoomba",
+    "in_area": true,
+    "portable": false,
+    "readings": 61,
     "flagged": 0,
-    "days": 4,
+    "days": 1,
     "latest_utc": "2026-11-16T08:00:00Z",
-    "expected_readings": 192,
-    "coverage": 1
+    "coverage": 0.7708333333333334
    },
    {
     "station": "wellcamp",
-    "readings": 191,
+    "label": "Wellcamp Airport",
+    "in_area": true,
+    "portable": false,
+    "readings": 58,
     "flagged": 0,
-    "days": 4,
+    "days": 1,
     "latest_utc": "2026-11-16T08:00:00Z",
-    "expected_readings": 192,
-    "coverage": 0.9947916666666666
+    "coverage": 0.7708333333333334
    },
    {
     "station": "oakey",
-    "readings": 174,
+    "label": "Oakey Aero",
+    "in_area": true,
+    "portable": false,
+    "readings": 49,
     "flagged": 0,
-    "days": 4,
+    "days": 1,
     "latest_utc": "2026-11-16T08:00:00Z",
-    "expected_readings": 192,
-    "coverage": 0.90625
-   },
-   {
-    "station": "warwick",
-    "readings": 172,
-    "flagged": 0,
-    "days": 4,
-    "latest_utc": "2026-11-16T08:00:00Z",
-    "expected_readings": 192,
-    "coverage": 0.8958333333333334
+    "coverage": 0.7708333333333334
    },
    {
     "station": "gatton",
-    "readings": 176,
+    "label": "Gatton",
+    "in_area": true,
+    "portable": false,
+    "readings": 56,
     "flagged": 0,
-    "days": 4,
+    "days": 1,
     "latest_utc": "2026-11-16T08:00:00Z",
-    "expected_readings": 192,
-    "coverage": 0.9166666666666666
+    "coverage": 0.7708333333333334
+   },
+   {
+    "station": "anduramba",
+    "label": "Anduramba (BOM portable)",
+    "in_area": true,
+    "portable": true,
+    "readings": 0,
+    "flagged": 0,
+    "days": 1,
+    "latest_utc": null,
+    "coverage": 0
+   },
+   {
+    "station": "warwick",
+    "label": "Warwick",
+    "in_area": true,
+    "portable": false,
+    "readings": 40,
+    "flagged": 0,
+    "days": 1,
+    "latest_utc": "2026-11-16T08:00:00Z",
+    "coverage": 0.7708333333333334
+   },
+   {
+    "station": "amberley",
+    "label": "Amberley",
+    "in_area": true,
+    "portable": false,
+    "readings": 0,
+    "flagged": 0,
+    "days": 1,
+    "latest_utc": null,
+    "coverage": 0
    },
    {
     "station": "dalby",
-    "readings": 161,
+    "label": "Dalby Airport",
+    "in_area": true,
+    "portable": false,
+    "readings": 46,
     "flagged": 0,
-    "days": 4,
+    "days": 1,
     "latest_utc": "2026-11-16T08:00:00Z",
-    "expected_readings": 192,
-    "coverage": 0.8385416666666666
+    "coverage": 0.7708333333333334
+   },
+   {
+    "station": "kingaroy",
+    "label": "Kingaroy",
+    "in_area": false,
+    "portable": false,
+    "readings": 0,
+    "flagged": 0,
+    "days": 1,
+    "latest_utc": null,
+    "coverage": 0
+   },
+   {
+    "station": "archerfield",
+    "label": "Archerfield",
+    "in_area": false,
+    "portable": false,
+    "readings": 0,
+    "flagged": 0,
+    "days": 1,
+    "latest_utc": null,
+    "coverage": 0
+   },
+   {
+    "station": "brisbanecity",
+    "label": "Brisbane",
+    "in_area": false,
+    "portable": false,
+    "readings": 0,
+    "flagged": 0,
+    "days": 1,
+    "latest_utc": null,
+    "coverage": 0
+   },
+   {
+    "station": "greenbank",
+    "label": "Greenbank (Defence)",
+    "in_area": false,
+    "portable": false,
+    "readings": 0,
+    "flagged": 0,
+    "days": 1,
+    "latest_utc": null,
+    "coverage": 0
+   },
+   {
+    "station": "beaudesert",
+    "label": "Beaudesert",
+    "in_area": false,
+    "portable": false,
+    "readings": 0,
+    "flagged": 0,
+    "days": 1,
+    "latest_utc": null,
+    "coverage": 0
+   },
+   {
+    "station": "brisbane",
+    "label": "Brisbane Airport",
+    "in_area": false,
+    "portable": false,
+    "readings": 0,
+    "flagged": 0,
+    "days": 1,
+    "latest_utc": null,
+    "coverage": 0
+   },
+   {
+    "station": "applethorpe",
+    "label": "Applethorpe",
+    "in_area": false,
+    "portable": false,
+    "readings": 0,
+    "flagged": 0,
+    "days": 1,
+    "latest_utc": null,
+    "coverage": 0
+   },
+   {
+    "station": "sunshine",
+    "label": "Sunshine Coast Airport",
+    "in_area": false,
+    "portable": false,
+    "readings": 0,
+    "flagged": 0,
+    "days": 1,
+    "latest_utc": null,
+    "coverage": 0
    }
   ],
+  "area_stations": 8,
   "warning_feed": {
    "days": 1,
    "checks": 37,
@@ -967,6 +1090,7 @@
    }
   ],
   "notes": [
+   "Outcomes for Toowoomba use the 8 BOM stations within about 80 km; the others are archived for future areas.",
    "BOM station readings are measurements at points; storms between stations can be missed.",
    "Eyewitness reports are kept with their provenance and confidence and are never treated as measurements.",
    "A BOM warning is warning evidence, not proof that severe weather occurred at a place.",

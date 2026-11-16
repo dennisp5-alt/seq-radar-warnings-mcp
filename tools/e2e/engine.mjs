@@ -1,0 +1,37 @@
+// Staging check for the Stage 1 independent engine (shadow mode): runs the half-hourly scheduled job with
+// the staging-only ENGINE_TEST_ANY_SLOT switch, against live Open-Meteo, then checks the stored snapshots.
+// Usage: node tools/e2e/engine.mjs http://localhost:8787 e2e
+import { writeFileSync, mkdirSync } from 'node:fs';
+const [base='http://localhost:8787',out='e2e']=process.argv.slice(2);
+mkdirSync(out,{recursive:true});
+const fails=[],ok=(c,m)=>{if(!c)fails.push(m);console.log((c?'PASS ':'FAIL ')+m);};
+const get=async p=>{const r=await fetch(base+p);return r.json();};
+const before=await get('/api/engine?area=toowoomba');
+ok(['no_runs_yet','ok'].includes(before.status),'engine report served before the run ('+before.status+')');
+await fetch(base+'/__scheduled?cron='+encodeURIComponent('*/30 * * * *'));
+let reports={};
+for(let i=0;i<40;i++){
+ await new Promise(r=>setTimeout(r,3000));
+ reports={toowoomba:await get('/api/engine?area=toowoomba'),mooloolah:await get('/api/engine?area=mooloolah')};
+ if(Object.values(reports).every(r=>r.status==='ok'))break;
+}
+for(const [area,r] of Object.entries(reports)){
+ writeFileSync(`${out}/engine-${area}.json`,JSON.stringify(r,null,1));
+ ok(r.status==='ok','engine snapshot stored for '+area+' ('+r.status+')');
+ const run=r.runs?.[0];if(!run)continue;
+ console.log('  '+area,run.issue_slot_aest,run.status,'models',run.models.map(m=>m.model+':'+m.status+(m.used?'':'(unused)')+' run '+(m.run_init_utc||'?')).join(' | '));
+ ok(['ok','partial'].includes(run.status),area+' snapshot status '+run.status);
+ ok(run.hours.length>=40&&run.hours.every(h=>h.lead_h>0&&h.lead_h<=48),area+' has '+run.hours.length+' hours, all after issue and within 48 h');
+ ok(run.models.filter(m=>m.used).length>=2,area+' uses at least two models');
+ ok(run.models.every(m=>!m.used||!m.run_available_utc||Date.parse(m.run_available_utc)<=Date.parse(run.issue_utc)),area+' uses no model run published after issue');
+ const h=run.hours.find(x=>x.temp!==null);
+ ok(h&&h.temp_lo<=h.temp&&h.temp<=h.temp_hi,area+' median lies within the model range');
+ ok(/shadow mode/.test(r.label)&&/Not an official forecast/.test(r.label),area+' labelled experimental shadow output');
+ console.log('  '+area+' summary: '+(run.text||[]).map(t=>t.heading+': '+t.text).join(' / ').slice(0,600));
+}
+// A second scheduled run in the same slot must not add snapshots.
+await fetch(base+'/__scheduled?cron='+encodeURIComponent('*/30 * * * *'));
+await new Promise(r=>setTimeout(r,8000));
+const again=await get('/api/engine?area=toowoomba');
+ok(again.runs_stored===reports.toowoomba?.runs_stored,'repeat run in the same slot stored nothing new ('+again.runs_stored+')');
+if(fails.length){console.log(fails.length+' engine check(s) failed');process.exit(1);}

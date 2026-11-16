@@ -44,6 +44,13 @@ if(chromium){
   await page.waitForTimeout(2500);
   await page.screenshot({path:`${out}/${name}.png`});
  }
+  // Phase 7 accuracy page.
+ await page.goto(base+'/accuracy',{waitUntil:'networkidle'});await page.waitForTimeout(1500);
+ await page.screenshot({path:`${out}/accuracy-page.png`,fullPage:true});
+ const head=await page.locator('#head').innerText();
+ console.log('  accuracy page:',head.slice(0,160));
+ ok(!/unavailable/i.test(head),'accuracy page rendered');
+ await page.goto(base+'/storm-map?area=toowoomba',{waitUntil:'networkidle'});await page.waitForTimeout(2000);
  const text=await page.locator('#status').innerText();
  console.log('  page status line:',text);
  ok(/Tap the map/.test(text),'map page rendered its shading and status line');

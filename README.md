@@ -53,6 +53,20 @@ Cloudflare-native read-only prototype. **The GitHub repository is source code: i
 - [Cloudflare Workers Git integration](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/)
 
 
+## v0.12.0 — Phase 7: forecast verification and accuracy (Android 0.5.0)
+
+- Archives:
+  - pre-event model forecasts (ECMWF, GFS and ICON at Toowoomba) and every severe-assessment block;
+  - BOM station observations with quality flags;
+  - eyewitness and third-party reports with provenance.
+- Scores archived forecasts against BOM measurements and reports. Warnings and observed hazards are kept separate.
+- Covers severe-weather scores (POD, FAR, CSI, bias), timing, model errors on identical samples and 9 am rainfall days.
+- Every score reads "Insufficient evidence" until the sample allows.
+- Web page `/accuracy`. Android: the Accuracy tab (formerly Insights).
+- Documentation:
+  - method and rules: [docs/VERIFICATION.md](docs/VERIFICATION.md);
+  - first case study: [docs/CASE_2026-11-16_TOOWOOMBA.md](docs/CASE_2026-11-16_TOOWOOMBA.md).
+
 ## v0.11.0 — Phase 6: storm-environment outlook map (Android 0.4.0)
 
 `/storm-map` (Android: Severe tab → Map) shades the Severe tab's thunderstorm-environment classes across

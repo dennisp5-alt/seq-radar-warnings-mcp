@@ -358,7 +358,11 @@ fun InsightsScreen(data: WeatherUiState, openExternal: (String) -> Unit, openApp
     val skill = data.skill.payload
     val summaries = skill?.optJSONArray("model_summaries")
     val health = data.health.payload?.optJSONObject("checks")
+    var accView by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
+    var accLead by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf("d0") }
+    var accSource by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf("observed") }
     LazyColumn(contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        accuracySection(data.accuracy, data.accuracyCase, accView, { accView = it }, accLead, { accLead = it }, accSource, { accSource = it })
         item { SectionHeading("Background & widgets", "SETTINGS", data.place.label) }
         item { BackgroundCard(openAppSettings) }
         item { SectionHeading("Forecast intelligence", "EVIDENCE & RELIABILITY", data.place.label) }

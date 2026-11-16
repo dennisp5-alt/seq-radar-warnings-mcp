@@ -42,6 +42,8 @@ data class WeatherUiState(
     val glance: FeedData = FeedData(),
     val severeVerification: FeedData = FeedData(),
     val atmosphere: FeedData = FeedData(),
+    val accuracy: FeedData = FeedData(),
+    val accuracyCase: FeedData = FeedData(),
     val refreshing: Boolean = false,
     val lastRefreshMs: Long = 0L,
     val networkAvailable: Boolean = true,
@@ -96,6 +98,9 @@ class WeatherRepository(private val context: Context) {
     suspend fun health() = load("health_global", "/api/system-health")
     suspend fun glance(place: WeatherPlace) = load("glance_${place.id}", "/api/glance?area=${place.id}")
     suspend fun severe(place: WeatherPlace) = load("severe_${place.id}", "/api/severe?area=${place.id}")
+    // Verification is recorded for Toowoomba; it is the same report whichever place is selected.
+    suspend fun accuracy() = load("accuracy_toowoomba", "/api/accuracy?area=toowoomba&days=90")
+    suspend fun accuracyCase() = load("accuracycase_2026-11-16", "/api/accuracy/case?id=2026-11-16-toowoomba")
     suspend fun atmosphere(place: WeatherPlace) = load("atmos_${place.id}", "/api/atmosphere?area=${place.id}")
     suspend fun severeVerification(place: WeatherPlace) = load("severeverify_${place.id}", "/api/severe-verification?area=${place.id}&days=90")
 
@@ -206,6 +211,8 @@ class WeatherRepository(private val context: Context) {
         glance = readCache("glance_${place.id}"),
         severeVerification = readCache("severeverify_${place.id}"),
         atmosphere = readCache("atmos_${place.id}"),
+        accuracy = readCache("accuracy_toowoomba"),
+        accuracyCase = readCache("accuracycase_2026-11-16"),
         networkAvailable = connected(),
         place = place
     )

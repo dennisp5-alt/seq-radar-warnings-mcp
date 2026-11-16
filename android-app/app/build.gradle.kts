@@ -11,8 +11,8 @@ android {
         applicationId = "au.com.seqweather.intelligence"
         minSdk = 26
         targetSdk = 36
-        versionCode = 19
-        versionName = "0.4.0"
+        versionCode = 20
+        versionName = "0.5.0"
         // The service the app reads. Production unless a staging build overrides it.
         buildConfigField("String", "API_BASE", "\"https://seq-radar-warnings-mcp.dennisp5.workers.dev\"")
     }

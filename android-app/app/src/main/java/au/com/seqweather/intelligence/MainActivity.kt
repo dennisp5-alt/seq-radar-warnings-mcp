@@ -31,7 +31,7 @@ enum class Screen(val title: String, val icon: ImageVector) {
     NOW("Now", Icons.Filled.Cloud), RADAR("Radar", Icons.Filled.Map),
     SEVERE("Severe", Icons.Filled.Thunderstorm),
     MODELS("Models", Icons.Filled.ShowChart), ALERTS("Alerts", Icons.Filled.WarningAmber),
-    INSIGHTS("Insights", Icons.Filled.Analytics)
+    INSIGHTS("Accuracy", Icons.Filled.Analytics)
 }
 
 class MainActivity : ComponentActivity() {

@@ -25,6 +25,22 @@ async function fetchBom(url){
   const result=await resilientJson(url,{timeoutMs:7500,retries:1,cacheTtl:180,maxBytes:1700000});
   return result;
 }
+// BOM observation rows → readings, newest first. Pure; also used by tests on saved feeds.
+export function parseBomRows(data,label){
+  return (data||[]).map(d=>{
+    const time_utc=bomDate(d.aifstime_utc);
+    if(!time_utc)return null;
+    return {
+      time_utc,
+      temperature_c:num(d.air_temp),apparent_temp_c:num(d.apparent_t),dew_point_c:num(d.dewpt),
+      relative_humidity_percent:num(d.rel_hum),
+      wind_direction:d.wind_dir||null,wind_kmh:num(d.wind_spd_kmh),
+      gust_kmh:num(d.gust_kmh),rain_since_9am_mm:num(d.rain_trace),
+      pressure_msl_hpa:num(d.press_msl),pressure_qnh_hpa:num(d.press_qnh),
+      station_name:d.name||label
+    };
+  }).filter(Boolean).sort((a,b)=>Date.parse(b.time_utc)-Date.parse(a.time_utc));
+}
 export async function stationObservations(key='toowoomba',maxHistory=12){
   if(!Object.hasOwn(STATIONS,key))return {status:'invalid_station',available:Object.keys(STATIONS)};
   const station=STATIONS[key],checked_utc=new Date().toISOString(),product=station.product||'IDQ60901',feed=product+'.'+station.station;
@@ -39,19 +55,7 @@ export async function stationObservations(key='toowoomba',maxHistory=12){
       const body=upstream.data;
       const data=body?.observations?.data;
       if(!Array.isArray(data)||!data.length)throw new Error('No observation rows in JSON');
-      const history=data.map(d=>{
-        const time_utc=bomDate(d.aifstime_utc);
-        if(!time_utc)return null;
-        return {
-          time_utc,
-          temperature_c:num(d.air_temp),apparent_temp_c:num(d.apparent_t),dew_point_c:num(d.dewpt),
-          relative_humidity_percent:num(d.rel_hum),
-          wind_direction:d.wind_dir||null,wind_kmh:num(d.wind_spd_kmh),
-          gust_kmh:num(d.gust_kmh),rain_since_9am_mm:num(d.rain_trace),
-          pressure_msl_hpa:num(d.press_msl),pressure_qnh_hpa:num(d.press_qnh),
-          station_name:d.name||station.label
-        };
-      }).filter(Boolean).sort((a,b)=>Date.parse(b.time_utc)-Date.parse(a.time_utc));
+      const history=parseBomRows(data,station.label);
       if(!history.length)throw new Error('No valid UTC observation timestamps');
       const age=Math.round((Date.now()-Date.parse(history[0].time_utc))/60000);
       const isFresh=age>=-5&&age<=90;

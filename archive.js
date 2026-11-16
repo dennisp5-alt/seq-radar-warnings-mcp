@@ -1,0 +1,174 @@
+// Phase 7: verification archive in the existing D1 database.
+// Versioned, additive migrations (existing tables and rows are never altered). Forecast tables are
+// insert-once (INSERT OR IGNORE): the first pre-event record stands. Derived results (outcomes and
+// scores) are kept in separate tables and may be recomputed from the records.
+import { stationObservations } from './observations.js';
+import { runInfo } from './severe.js';
+import { resilientJson } from './resilience.js';
+import { qualityFlags, hazardOutcomes, matchHourly, continuous, commonSample, observedRainfallDay, forecastRainfallDay, aestDate, utcOfAest, MS_H } from './verify-core.js';
+import CASE_16NOV from './cases/2026-11-16-toowoomba.js';
+
+export const VERIFY_STATIONS=['toowoomba','wellcamp','oakey','warwick','gatton','dalby'];
+export const FORECAST_STATION='toowoomba';
+export const POINT_MODELS=Object.freeze({ecmwf_ifs025:'ECMWF',ncep_gfs_seamless:'GFS',dwd_icon_global:'ICON'});
+const iso=ms=>new Date(ms??Date.now()).toISOString();
+const msg=e=>String(e?.message||e).slice(0,160);
+
+export const MIGRATIONS=[
+ {version:1,description:'Phase 7 verification archive: observations, forecast points, local reports, block levels, derived outcomes and scores',sql:[
+  'CREATE TABLE IF NOT EXISTS obs_records (station TEXT NOT NULL, time_utc TEXT NOT NULL, temperature_c REAL, dew_point_c REAL, relative_humidity_percent REAL, wind_kmh REAL, gust_kmh REAL, rain_since_9am_mm REAL, pressure_msl_hpa REAL, source TEXT NOT NULL, fetched_utc TEXT NOT NULL, flags TEXT NOT NULL DEFAULT \'[]\', PRIMARY KEY(station,time_utc))',
+  'CREATE TABLE IF NOT EXISTS forecast_points (station TEXT NOT NULL, model TEXT NOT NULL, target_day_aest TEXT NOT NULL, lead TEXT NOT NULL, valid_utc TEXT NOT NULL, issued_utc TEXT NOT NULL, run_init_utc TEXT, run_available_utc TEXT, lead_hours REAL, grid_lat REAL, grid_lon REAL, grid_elev REAL, temp_c REAL, gust_kmh REAL, rain_mm REAL, source_kind TEXT NOT NULL, PRIMARY KEY(station,model,target_day_aest,lead,valid_utc))',
+  'CREATE TABLE IF NOT EXISTS local_reports (id TEXT PRIMARY KEY, area TEXT NOT NULL, day_aest TEXT NOT NULL, kind TEXT NOT NULL, size_mm REAL, time_utc TEXT, time_precision TEXT NOT NULL, description TEXT NOT NULL, source TEXT NOT NULL, verification TEXT NOT NULL, confidence TEXT NOT NULL, details_json TEXT, added_utc TEXT NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS assessment_blocks (area TEXT NOT NULL, valid_day_aest TEXT NOT NULL, lead TEXT NOT NULL, block_start_aest TEXT NOT NULL, issued_utc TEXT NOT NULL, levels_json TEXT NOT NULL, PRIMARY KEY(area,valid_day_aest,lead,block_start_aest))',
+  'CREATE TABLE IF NOT EXISTS hazard_outcomes (area TEXT NOT NULL, day_aest TEXT NOT NULL, computed_utc TEXT NOT NULL, outcomes_json TEXT NOT NULL, stations_json TEXT NOT NULL, warnings_json TEXT NOT NULL, first_measured_severe_utc TEXT, first_signature_utc TEXT, PRIMARY KEY(area,day_aest))',
+  'CREATE TABLE IF NOT EXISTS verification_days (station TEXT NOT NULL, day_aest TEXT NOT NULL, lead TEXT NOT NULL, model TEXT NOT NULL, variable TEXT NOT NULL, status TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, common_hours INTEGER NOT NULL DEFAULT 0, mae REAL, bias REAL, rmse REAL, forecast_total REAL, observed_total REAL, computed_utc TEXT NOT NULL, PRIMARY KEY(station,day_aest,lead,model,variable))',
+  'CREATE INDEX IF NOT EXISTS obs_records_by_time ON obs_records(time_utc)'
+ ]},
+ {version:2,description:'Local reports for the 16 Nov 2026 Toowoomba case (eyewitness and third-party, with provenance)',seed:'case_16nov'}
+];
+
+export async function migrate(db){
+ await db.prepare('CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, description TEXT NOT NULL, applied_utc TEXT NOT NULL)').run();
+ const done=new Set(((await db.prepare('SELECT version FROM schema_migrations').all()).results||[]).map(r=>Number(r.version)));
+ const applied=[];
+ for(const m of MIGRATIONS){
+  if(done.has(m.version))continue;
+  for(const sql of m.sql||[])await db.prepare(sql).run();
+  if(m.seed==='case_16nov')for(const r of CASE_16NOV.reports)await insertReport(db,r);
+  await db.prepare('INSERT OR IGNORE INTO schema_migrations(version,description,applied_utc) VALUES(?,?,?)').bind(m.version,m.description,iso()).run();
+  applied.push(m.version);
+ }
+ return {applied,current:Math.max(0,...done,...applied)};
+}
+// Reports come from reviewed files in the repository (auditable in git), never from a public endpoint.
+export async function insertReport(db,r){
+ await db.prepare('INSERT OR IGNORE INTO local_reports(id,area,day_aest,kind,size_mm,time_utc,time_precision,description,source,verification,confidence,details_json,added_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)')
+  .bind(r.id,r.area,r.day_aest,r.kind,r.size_mm??null,r.time_utc??null,r.time_precision,r.description,r.source,r.verification,r.confidence,r.details?JSON.stringify(r.details):null,r.added_utc).run();
+}
+async function batchRun(db,stmts){
+ if(!stmts.length)return;
+ if(typeof db.batch==='function'){for(let i=0;i<stmts.length;i+=50)await db.batch(stmts.slice(i,i+50));}
+ else for(const s of stmts)await s.run();
+}
+
+// Pure: BOM station result → rows with quality flags, oldest first. Exported for tests.
+export function obsRows(result,fetchedMs){
+ const hist=[...(result?.history||[])].sort((a,b)=>Date.parse(a.time_utc)-Date.parse(b.time_utc));
+ const rows=hist.map((h,i)=>({...h,flags:qualityFlags(h,hist[i-1]||null)}));
+ // The newest reading is stale if it was already more than 90 minutes old when fetched.
+ const last=rows[rows.length-1];
+ if(last&&fetchedMs!==undefined&&fetchedMs-Date.parse(last.time_utc)>90*60000)last.flags.push('stale_when_fetched');
+ return rows;
+}
+// Scheduled: store the BOM rolling history (about 72 h) for the verification stations. Idempotent.
+export async function captureObservations(env,{nowMs=Date.now(),fetchStation=stationObservations}={}){
+ const db=env.WEATHER_DB;await migrate(db);
+ const out=[];
+ for(const station of VERIFY_STATIONS){
+  try{
+   const r=await fetchStation(station,500);
+   if(!['ok','stale_observations'].includes(r.status)){out.push({station,status:r.status});continue;}
+   const rows=obsRows(r,nowMs);
+   await batchRun(db,rows.map(h=>db.prepare('INSERT OR IGNORE INTO obs_records(station,time_utc,temperature_c,dew_point_c,relative_humidity_percent,wind_kmh,gust_kmh,rain_since_9am_mm,pressure_msl_hpa,source,fetched_utc,flags) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)')
+    .bind(station,h.time_utc,h.temperature_c??null,h.dew_point_c??null,h.relative_humidity_percent??null,h.wind_kmh??null,h.gust_kmh??null,h.rain_since_9am_mm??null,h.pressure_msl_hpa??null,r.source||'bom',iso(nowMs),JSON.stringify(h.flags))));
+   out.push({station,status:'stored',rows:rows.length,flagged:rows.filter(h=>h.flags.length).length});
+  }catch(e){out.push({station,status:'error',error:msg(e)});}
+ }
+ return out;
+}
+
+// Pure: one combined Open-Meteo response → forecast point rows for a target day (calendar day plus the
+// rainfall day, 00:00 AEST to 09:00 the next day). Exported for tests.
+export function forecastRows(data,{target,lead,issuedMs,runs,station=FORECAST_STATION}){
+ const from=utcOfAest(target),to=from+33*MS_H;
+ const t=data?.hourly?.time||[];
+ const rows=[];
+ Object.keys(POINT_MODELS).forEach((m,i)=>{
+  const g=k=>data.hourly[k+'_'+m]||[];
+  const temp=g('temperature_2m'),gust=g('wind_gusts_10m'),rain=g('precipitation');
+  if(![...temp,...rain].some(v=>v!==null&&v!==undefined))return; // model absent: no rows, not zeros
+  t.forEach((s,k)=>{
+   const ms=typeof s==='number'?s*1000:Date.parse(s);
+   if(ms<=from||ms>to)return;
+   rows.push({station,model:m,target_day_aest:target,lead,valid_utc:iso(ms),issued_utc:iso(issuedMs),
+    run_init_utc:runs?.[i]?.run_init_utc||null,run_available_utc:runs?.[i]?.available_utc||null,
+    lead_hours:runs?.[i]?.run_init_utc?Math.round((ms-Date.parse(runs[i].run_init_utc))/MS_H):null,
+    grid_lat:data.latitude??null,grid_lon:data.longitude??null,grid_elev:data.elevation??null,
+    temp_c:temp[k]??null,gust_kmh:gust[k]??null,rain_mm:rain[k]??null,source_kind:'deterministic'});
+  });
+ });
+ return rows;
+}
+// Scheduled with the severe archive (d0 05:30, d1 11:00 AEST): what the models said, as the system saw it.
+export async function captureForecastPoints(env,lead,{nowMs=Date.now()}={}){
+ const db=env.WEATHER_DB;await migrate(db);
+ const target=lead==='d0'?aestDate(nowMs):aestDate(nowMs+24*MS_H);
+ const st={latitude:-27.54,longitude:151.91}; // BOM Toowoomba station (95551)
+ const u=new URL('https://api.open-meteo.com/v1/forecast');
+ for(const [k,v] of Object.entries({latitude:String(st.latitude),longitude:String(st.longitude),hourly:'temperature_2m,wind_gusts_10m,precipitation',
+  models:Object.keys(POINT_MODELS).join(','),forecast_days:'3',timezone:'GMT',timeformat:'unixtime',wind_speed_unit:'kmh'}))u.searchParams.set(k,v);
+ try{
+  const [r,runs]=await Promise.all([resilientJson(u.toString(),{timeoutMs:15000,retries:1,cacheTtl:600,maxBytes:1500000}),
+   Promise.all(Object.keys(POINT_MODELS).map(m=>runInfo(m,nowMs).catch(()=>null)))]);
+  const rows=forecastRows(r.data,{target,lead,issuedMs:nowMs,runs});
+  await batchRun(db,rows.map(x=>db.prepare('INSERT OR IGNORE INTO forecast_points(station,model,target_day_aest,lead,valid_utc,issued_utc,run_init_utc,run_available_utc,lead_hours,grid_lat,grid_lon,grid_elev,temp_c,gust_kmh,rain_mm,source_kind) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+   .bind(x.station,x.model,x.target_day_aest,x.lead,x.valid_utc,x.issued_utc,x.run_init_utc,x.run_available_utc,x.lead_hours,x.grid_lat,x.grid_lon,x.grid_elev,x.temp_c,x.gust_kmh,x.rain_mm,x.source_kind)));
+  return {status:'stored',target,lead,rows:rows.length,models:[...new Set(rows.map(x=>x.model))]};
+ }catch(e){return {status:'error',target,lead,error:msg(e)};}
+}
+// Block levels from the severe assessment, stored with the existing archive record (insert-once).
+export async function storeAssessmentBlocks(db,a,validDay,lead,issuedMs){
+ await migrate(db);
+ const blocks=(a?.timing?.blocks||[]).filter(b=>b.block_start_aest.startsWith(validDay+'T'));
+ await batchRun(db,blocks.map(b=>db.prepare('INSERT OR IGNORE INTO assessment_blocks(area,valid_day_aest,lead,block_start_aest,issued_utc,levels_json) VALUES(?,?,?,?,?,?)')
+  .bind(a.area,validDay,lead,b.block_start_aest,iso(issuedMs),JSON.stringify(b.levels))));
+ return blocks.length;
+}
+
+// ---------- Derived: outcomes and scores for a finished day ----------
+export async function readObs(db,stations,fromMs,toMs){
+ const rows=(await db.prepare('SELECT * FROM obs_records WHERE time_utc>=? AND time_utc<? ORDER BY time_utc').bind(iso(fromMs),iso(toMs)).all()).results||[];
+ return stations.map(s=>({station:s,label:s,rows:rows.filter(r=>r.station===s).map(r=>({...r,flags:JSON.parse(r.flags||'[]')}))}));
+}
+// Pure: per model, per variable verification for one target day and lead. Exported for tests.
+export function verifyPoints(points,obsRowsToowoomba,day,nowMs){
+ const byLead={};
+ for(const p of points)((byLead[p.lead]??={})[p.model]??=[]).push(p);
+ const out=[];
+ for(const [lead,byModel] of Object.entries(byLead)){
+  for(const [variable,key,obsKey] of [['temperature','temp_c','temperature_c'],['gust','gust_kmh','gust_kmh']]){
+   const dayFrom=utcOfAest(day),dayTo=dayFrom+24*MS_H;
+   const pairs=Object.fromEntries(Object.entries(byModel).map(([m,hs])=>[m,matchHourly(hs.filter(h=>{const t=Date.parse(h.valid_utc);return t>dayFrom&&t<=dayTo;}),obsRowsToowoomba,key,obsKey,{issuedMs:Date.parse(hs[0].issued_utc)})]));
+   const common=commonSample(pairs);
+   for(const [m,ps] of Object.entries(common.by_model)){const s=continuous(ps);out.push({lead,model:m,variable,status:s.status,n:s.n,common_hours:common.hours.length,mae:s.mae,bias:s.bias,rmse:s.rmse,forecast_total:null,observed_total:null});}
+  }
+  const obs=observedRainfallDay(obsRowsToowoomba,day,nowMs);
+  for(const [m,hs] of Object.entries(byModel)){
+   // A forecast issued after the rainfall day began cannot be scored for the whole day.
+   const issued=Date.parse(hs[0].issued_utc),started=utcOfAest(day,'09:00');
+   const f=forecastRainfallDay(hs,day);
+   const status=issued>started?'issued_after_rainfall_day_began':obs.status!=='complete'?'observation_'+obs.status:f.status!=='complete'?'forecast_incomplete':'ok';
+   out.push({lead,model:m,variable:'rainfall_day',status,n:status==='ok'?1:0,common_hours:0,mae:status==='ok'?Math.abs(f.total_mm-obs.total_mm):null,
+    bias:status==='ok'?Math.round((f.total_mm-obs.total_mm)*10)/10:null,rmse:null,forecast_total:f.total_mm,observed_total:obs.total_mm});
+  }
+ }
+ return out;
+}
+// Scheduled daily (11:30 AEST): outcomes and scores for yesterday (calendar day and its 9 am rainfall day).
+export async function computeVerification(env,{day,nowMs=Date.now(),area='toowoomba'}={}){
+ const db=env.WEATHER_DB;await migrate(db);
+ day=day||aestDate(nowMs-24*MS_H);
+ const from=utcOfAest(day)-3*MS_H,to=utcOfAest(day)+34*MS_H;
+ const stations=await readObs(db,VERIFY_STATIONS,from,to);
+ const warnings=(await db.prepare('SELECT kind,ref,observed_utc,detail FROM severe_events WHERE area=? AND day_aest=?').bind(area,day).all().catch(()=>({results:[]}))).results||[];
+ const checks=Number((await db.prepare('SELECT checks FROM severe_warning_checks WHERE area=? AND day_aest=?').bind(area,day).first().catch(()=>null))?.checks||0);
+ const reports=(await db.prepare('SELECT * FROM local_reports WHERE area=? AND day_aest=?').bind(area,day).all()).results||[];
+ const h=hazardOutcomes({day,stations,warnings,warningChecks:checks,reports,nowMs});
+ if(h.status==='ok')await db.prepare('INSERT INTO hazard_outcomes(area,day_aest,computed_utc,outcomes_json,stations_json,warnings_json,first_measured_severe_utc,first_signature_utc) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(area,day_aest) DO UPDATE SET computed_utc=excluded.computed_utc,outcomes_json=excluded.outcomes_json,stations_json=excluded.stations_json,warnings_json=excluded.warnings_json,first_measured_severe_utc=excluded.first_measured_severe_utc,first_signature_utc=excluded.first_signature_utc')
+  .bind(area,day,iso(nowMs),JSON.stringify(h.outcomes),JSON.stringify(h.stations),JSON.stringify(h.warnings),h.first_measured_severe_utc,h.first_signature_utc).run();
+ const points=(await db.prepare('SELECT * FROM forecast_points WHERE station=? AND target_day_aest=?').bind(FORECAST_STATION,day).all()).results||[];
+ const res=verifyPoints(points,stations.find(s=>s.station===FORECAST_STATION).rows,day,nowMs);
+ await batchRun(db,res.map(x=>db.prepare('INSERT INTO verification_days(station,day_aest,lead,model,variable,status,n,common_hours,mae,bias,rmse,forecast_total,observed_total,computed_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(station,day_aest,lead,model,variable) DO UPDATE SET status=excluded.status,n=excluded.n,common_hours=excluded.common_hours,mae=excluded.mae,bias=excluded.bias,rmse=excluded.rmse,forecast_total=excluded.forecast_total,observed_total=excluded.observed_total,computed_utc=excluded.computed_utc')
+  .bind(FORECAST_STATION,day,x.lead,x.model,x.variable,x.status,x.n,x.common_hours,x.mae,x.bias,x.rmse,x.forecast_total,x.observed_total,iso(nowMs))));
+ return {status:'computed',day,outcomes:h.status,model_rows:res.length};
+}

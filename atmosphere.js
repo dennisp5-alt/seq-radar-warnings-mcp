@@ -11,7 +11,7 @@
 //  - freezing_level_height (supplementary, hail-relevant): GFS and ICON; ECMWF returns nulls.
 //  - rain vs showers split: GFS and ICON; ECMWF puts everything in rain (showers always 0).
 import { resilientJson } from './resilience.js';
-import { REGIONS } from './diagnostics.js';
+import { REGIONS, regionOf } from './places.js';
 import { runInfo } from './severe.js';
 
 export const ATMOS_MODELS=Object.freeze({ecmwf_ifs025:'ECMWF',ncep_gfs_seamless:'GFS',dwd_icon_global:'ICON'});
@@ -200,7 +200,7 @@ async function fetchAll(place){
 
 const memo=new Map();
 export async function atmosphereFields({area='toowoomba',nowMs=Date.now(),useCache=true}={}){
- const place=REGIONS[area];
+ const place=regionOf(area);
  if(!place)return {status:'invalid_area',valid_areas:Object.keys(REGIONS)};
  const key=area+':'+Math.floor(nowMs/600000);
  if(useCache&&memo.has(key))return memo.get(key);

@@ -1,13 +1,8 @@
 import { resilientJson } from './resilience.js';
 // Extra storm ingredients from the free Open-Meteo non-commercial forecast API.
 // Values describe numerical environments; no calculated severe-weather warning or hail-size probability.
-export const REGIONS=Object.freeze({
- toowoomba:{name:'Toowoomba / Darling Downs',latitude:-27.56056,longitude:151.95386},
- brisbane:{name:'Brisbane',latitude:-27.47,longitude:153.03},
- mooloolah:{name:'Mooloolah Valley / Sunshine Coast',latitude:-26.76551,longitude:152.95871},
- kingaroy:{name:'Kingaroy / South Burnett',latitude:-26.54,longitude:151.84},
- warwick:{name:'Warwick / Southern Downs',latitude:-28.21,longitude:152.10}
-});
+import { REGIONS, regionOf } from './places.js';
+export { REGIONS };
 export const FORECAST_MODELS=Object.freeze({
  ecmwf_ifs025:'ECMWF IFS 0.25°',
  ncep_gfs_seamless:'NOAA GFS Seamless',
@@ -147,7 +142,7 @@ async function openMeteoModel(place,model,targetDay){
 }
 
 export async function stormDiagnostics({area='toowoomba',date=null,model='all'}={}){
- const checked_utc=new Date().toISOString(), place=REGIONS[area];
+ const checked_utc=new Date().toISOString(), place=regionOf(area);
  if(!place)return {status:'invalid_area',valid_areas:Object.keys(REGIONS)};
  const day=date||dateAest(),delta=dateDelta(day,dateAest());
  if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(delta)||delta<0||delta>2)

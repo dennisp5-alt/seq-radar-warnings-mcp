@@ -1,3 +1,4 @@
+import { resolveLocation, placeList } from './places.js';
 import { env as workerEnv } from 'cloudflare:workers';
 import { modelApiHealth } from './resilience.js';
 // SEQ Weather Intelligence 0.4: read-only forecasts, radar, observations, warnings and verification.
@@ -27,7 +28,7 @@ import { atmosphereFields } from './atmosphere.js';
 import { stormMap, refreshStormMap } from './stormmap.js';
 import { stormMapHtml } from './stormmap-page.js';
 
-const VERSION='0.13.0';
+const VERSION='0.14.0';
 // Towns shown on the storm-environment map: every severe sampling point, once.
 const STORM_MAP_CRON='5-55/10 * * * *';
 const MAP_TOWNS=(()=>{const seen=new Map();for(const cfg of Object.values(SAMPLING))for(const p of cfg.points)if(!seen.has(p.id))seen.set(p.id,{id:p.id,name:p.name,latitude:p.latitude,longitude:p.longitude});return [...seen.values()];})();
@@ -35,6 +36,8 @@ const MAP_BASE='https://seq-radar-warnings-mcp.dennisp5.workers.dev';
 const AREAS=['toowoomba','brisbane','sunshine','kingaroy','seq'];
 const STATIONS=['toowoomba','wellcamp','oakey','warwick','brisbane','sunshine','kingaroy','dalby','gatton'];
 const FORECAST_AREAS=['toowoomba','brisbane','mooloolah','kingaroy','warwick'];
+// Curated area ids, or q:<town id> for any Queensland BOM forecast town (see /api/places).
+const AREA_ARG=z.string().regex(/^([a-z]+|q:[a-z0-9-]+)$/).describe('Curated area (toowoomba, brisbane, mooloolah, kingaroy, warwick) or q:<town id> for any Queensland BOM forecast town, e.g. q:roma');
 const MODELS=['ecmwf_ifs025','ncep_gfs_seamless','dwd_icon_global'];
 const asText=(v)=>({content:[{type:'text',text:JSON.stringify(v)}]});
 const json=v=>new Response(JSON.stringify(v),{headers:{
@@ -82,7 +85,7 @@ function createServer(){
  },async()=>asText(await queenslandWarnings()));
  mcp.registerTool('get_area_warning_screen',{
   description:'Screen warning headlines/area text against Toowoomba, Brisbane, Sunshine Coast or Kingaroy keywords, but RETAIN unmatched warnings and never claim exact geographic warning coverage.',
-  inputSchema:{area:z.enum(['toowoomba','warwick','brisbane','sunshine','kingaroy']).optional()}
+  inputSchema:{area:z.union([z.enum(['toowoomba','warwick','brisbane','sunshine','kingaroy']),AREA_ARG]).optional()}
  },async({area})=>asText(await warningRelevance(area||'toowoomba')));
  mcp.registerTool('get_bom_station_observations',{
   description:'Get real recent BOM station readings from nine SEQ/Darling Downs locations, including temperatures, dewpoint, gusts and rainfall since 9am. Include timestamp, station age and errors; not modelled weather.',
@@ -94,7 +97,7 @@ function createServer(){
  },async()=>asText(await regionalObservations()));
  mcp.registerTool('get_storm_diagnostics',{
   description:'Analyse forecast CAPE, CIN, lifted index, freezing level, environmental gusts, precipitation and pressure-layer vector wind shear for 1–3 free ECMWF/GFS/ICON models. No storm warning/probability.',
-  inputSchema:{area:z.enum(FORECAST_AREAS).optional(),date:z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),model:z.enum(['all',...MODELS]).optional()}
+  inputSchema:{area:AREA_ARG.optional(),date:z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),model:z.enum(['all',...MODELS]).optional()}
  },async(args)=>asText(await stormDiagnostics(args)));
  mcp.registerTool('verify_recent_model_run',{
   description:'Use Open-Meteo archived Single Runs and BOM 72h station readings to score historical temperature and wind gust errors; rainfall verified only when the full model 9am-to-hour accumulation aligns with a BOM measurement; otherwise unavailable.',
@@ -119,15 +122,15 @@ function createServer(){
  },async(args)=>asText(await persistentReliabilityHistory(workerEnv,args)));
  mcp.registerTool('get_bom_forecast',{
   description:'Official BOM town forecast for Toowoomba, Brisbane, Nambour (for Mooloolah Valley), Kingaroy or Warwick: each day\'s précis, chance of rain, rain range, min/max and BOM district wording. Retrieved automatically from BOM\'s public product.',
-  inputSchema:{area:z.enum(FORECAST_AREAS).optional()}
+  inputSchema:{area:AREA_ARG.optional()}
  },async(args)=>asText(await bomForecast(args)));
  mcp.registerTool('get_daily_outlook',{
   description:'Seven-day daily outlook from ECMWF, GFS and ICON side by side: max/min temperature, rain total and peak gust per model. Model guidance only, not an official forecast or a chance of rain.',
-  inputSchema:{area:z.enum(FORECAST_AREAS).optional(),days:z.number().int().min(2).max(7).optional()}
+  inputSchema:{area:AREA_ARG.optional(),days:z.number().int().min(2).max(7).optional()}
  },async(args)=>asText(await dailyOutlook(args)));
  mcp.registerTool('get_forecast_at_a_glance',{
   description:'Plain-English forecast for the next few hours, tonight and tomorrow (morning, afternoon, evening, overnight) from ECMWF, GFS and ICON hourly values with the official BOM town forecast. Says where models agree or differ. Guidance, not an official forecast or a probability.',
-  inputSchema:{area:z.enum(FORECAST_AREAS).optional()}
+  inputSchema:{area:AREA_ARG.optional()}
  },async({area})=>asText(await forecastGlance({area:area||'toowoomba'})));
  mcp.registerTool('get_forecast_accuracy',{
   description:'Forecast verification for Toowoomba from the pre-event archive: severe-weather contingency scores (POD, FAR, CSI, bias) by lead time with observed hazards and BOM warnings kept separate, timing errors, ECMWF/GFS/ICON temperature, gust and 9 am rainfall-day errors on identical samples, observation coverage and quality, recurring-error diagnostics and case studies. Scores read "insufficient evidence" until enough cases exist.',
@@ -139,11 +142,11 @@ function createServer(){
  },async()=>asText(await stormMap(workerEnv,{towns:MAP_TOWNS})));
  mcp.registerTool('get_atmospheric_fields',{
   description:'Extra model fields for the next 48 h from ECMWF, GFS and ICON via Open-Meteo: wet-bulb temperature, total column water vapour (precipitable water), ICON convective cloud base and top, ECMWF precipitation type, freezing level and the convective share of precipitation, with units, run times and which model supplies each field. Descriptive values only; not a risk level.',
-  inputSchema:{area:z.enum(FORECAST_AREAS).optional()}
+  inputSchema:{area:AREA_ARG.optional()}
  },async({area})=>asText(await atmosphereFields({area:area||'toowoomba'})));
  mcp.registerTool('get_severe_weather_assessment',{
   description:'EXPERIMENTAL severe-thunderstorm environment assessment for the next 48 h: development, organised severe, large hail, damaging wind and heavy rain classes (Limited evidence → Strongly supportive environment, or Insufficient information) from ECMWF/GFS/ICON at several sampled points around the area, with valid-time aligned evidence, value types, field coverage, model run times, BOM observations and BOM warnings. Not a probability or a warning; BOM warnings take precedence.',
-  inputSchema:{area:z.enum(Object.keys(SAMPLING)).optional()}
+  inputSchema:{area:AREA_ARG.optional()}
  },async({area})=>asText(await severeAssessment({area:area||'toowoomba'})));
  mcp.registerTool('get_severe_weather_verification',{
   description:'Verification of the experimental severe-storm assessment against BOM warnings and station observations, compared with the existing app rule and the BOM forecast on the same days. Reports hits, misses, false alarms, POD/FAR/CSI and sample sufficiency; no success rate is claimed without enough cases.',
@@ -162,7 +165,7 @@ export default {
   if(isGet(request)&&(path==='/'||path==='/health'))return json({
     service:'SEQ Radar and Warnings MCP',status:'online',version:VERSION,mcp_path:'/mcp',
     history_storage:env?.WEATHER_DB?'configured':'not_configured',
-    radar_map:'/map',dashboard:'/dashboard',storm_map:'/storm-map',accuracy:'/accuracy',data_endpoints:['/api/accuracy','/api/accuracy/day','/api/accuracy/case','/api/glance','/api/atmosphere','/api/storm-map','/api/severe','/api/severe-verification','/api/bom-forecast','/api/outlook','/api/radar','/api/warnings','/api/observations','/api/storm','/api/verification-summary','/api/system-health','/api/skill-history','/api/reliability-history'],
+    radar_map:'/map',dashboard:'/dashboard',storm_map:'/storm-map',accuracy:'/accuracy',data_endpoints:['/api/accuracy','/api/accuracy/day','/api/accuracy/case','/api/place','/api/places','/api/glance','/api/atmosphere','/api/storm-map','/api/severe','/api/severe-verification','/api/bom-forecast','/api/outlook','/api/radar','/api/warnings','/api/observations','/api/storm','/api/verification-summary','/api/system-health','/api/skill-history','/api/reliability-history'],
     disclaimer:'Online server health does not guarantee upstream weather feeds.'
   });
   if(isGet(request)&&path==='/dashboard')return new Response(dashboardHtml(),{
@@ -202,6 +205,11 @@ export default {
     const station=url.searchParams.get('station')||'toowoomba';
     return json(station==='all'?await regionalObservations():await stationObservations(station,0));
   }
+  if(isGet(request)&&path==='/api/place'){
+    // Approximate device location → place id. Not logged or stored; rounded to 0.1° before use.
+    return json(resolveLocation(url.searchParams.get('lat'),url.searchParams.get('lon')));
+  }
+  if(isGet(request)&&path==='/api/places')return json(placeList());
   if(isGet(request)&&path==='/api/storm'){
     const area=url.searchParams.get('area')||'toowoomba';
     return json(await stormDiagnostics({area,date:url.searchParams.get('date'),model:url.searchParams.get('model')||'all'}));

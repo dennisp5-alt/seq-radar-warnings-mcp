@@ -2,7 +2,7 @@
 // otherwise a town named in the warning text, then regional keywords (a *possible* regional warning only).
 // Never turns a keyword match into a claim that a place is inside a warning.
 import {queenslandWarnings} from './feeds.js';
-import {REGIONS as PLACES} from './diagnostics.js';
+import {REGIONS as PLACES,regionOf,isTownArea,nearestTowns} from './places.js';
 
 // BOM AMOC area codes seen in real CAP messages (15 Nov 2026): QLD_ME010 = Toowoomba council area,
 // QLD_ME011 = Southern Downs, QLD_PW013 = Darling Downs and Granite Belt district, QLD_PW015 = Southeast
@@ -41,13 +41,26 @@ export function warningKey(w){
  return norm(w.title).replace(/^\d{1,2}\/\d{1,2}:\d{2}\s*[a-z]{3,4}\s*/,'').replace(/\b(initial|final|updated?|renewal|revised|cancellation|cancelled|minor|moderate|major)\b/g,'').replace(/\s+/g,' ').trim()+'|'+(w.source||'');
 }
 const INACTIVE=/final|cancel|past_stated_expiry|test_or_exercise/;
+// Warning matching for a BOM forecast town (Phase 9): the town and BOM towns within 25 km named in the text,
+// its BOM forecast district code, and the district name as a regional keyword. No council codes (not
+// confirmed for most of Queensland), so polygons, then towns, then the district decide.
+export function warningConfig(area){
+ if(Object.hasOwn(AREAS,area))return AREAS[area];
+ if(!isTownArea(area))return null;
+ const p=regionOf(area);
+ const near=nearestTowns(p.latitude,p.longitude,{limit:6,maxKm:25}).map(t=>norm(t.name));
+ return {place:area,label:p.name,position:{latitude:p.latitude,longitude:p.longitude},whole_words:true,
+  towns:[...new Set([norm(p.town),...near])],council:[],district:p.district_aac&&p.district?{[p.district_aac]:p.district}:{},
+  keywords:p.district?[norm(p.district)]:[]};
+}
 // Pure: classify every warning for one area. Exported for tests.
 export function classifyWarnings(items,area){
- const cfg=AREAS[area],place=PLACES[cfg.place];
+ const cfg=warningConfig(area),place=cfg.position||PLACES[cfg.place];
  const out=items.map(w=>{
   const text=norm([w.title,w.summary,...(w.areas||[])].join(' '));
   const polys=(w.polygons||[]).map(parsePolygon).filter(Boolean);
-  const towns=cfg.towns.filter(t=>text.includes(t)),keys=cfg.keywords.filter(k=>text.includes(k));
+  const has=t=>cfg.whole_words?new RegExp('\\b'+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b').test(text):text.includes(t);
+  const towns=cfg.towns.filter(has),keys=cfg.keywords.filter(has);
   const codes=(w.geocodes||[]).map(g=>g.value);
   const council=codes.filter(c=>cfg.council.includes(c)),district=codes.filter(c=>cfg.district[c]);
   let relevance,basis;
@@ -85,7 +98,7 @@ export function classifyWarnings(items,area){
  return out;
 }
 export async function warningRelevance(area='toowoomba'){
- if(!Object.hasOwn(AREAS,area))return {status:'invalid_area',areas:Object.keys(AREAS)};
+ if(!warningConfig(area))return {status:'invalid_area',areas:Object.keys(AREAS),note:'Any Queensland BOM forecast town is also accepted as q:<town id>.'};
  const raw=await queenslandWarnings();
  const results=classifyWarnings(raw.warnings||[],area);
  const order={inside_official_polygon:0,council_area_includes_place:1,town_named:2,district_includes_place:3,possible_regional:4,outside_official_polygon:5,not_matched:6};

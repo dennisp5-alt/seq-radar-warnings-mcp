@@ -54,6 +54,8 @@ class WeatherRepository(private val context: Context) {
     companion object {
         val RADAR_MAP = "$BASE_URL/map"
         val DASHBOARD = "$BASE_URL/dashboard"
+        val STORM_MAP = "$BASE_URL/storm-map"
+        val APP_BASE: String get() = BASE_URL
         const val BOM_WARNINGS = "https://www.bom.gov.au/weather-and-climate/warnings-and-alerts"
         const val BOM_RADAR = "https://www.bom.gov.au/weather-and-climate/rain-radar-and-weather-maps"
         fun currentDateAest(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {

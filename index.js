@@ -21,8 +21,13 @@ import { severeVerification,logWarnings,recordSevere,verifyOutcomes } from './se
 import { aestDate } from './severe-core.js';
 import { forecastGlance } from './glance.js';
 import { atmosphereFields } from './atmosphere.js';
+import { stormMap, refreshStormMap } from './stormmap.js';
+import { stormMapHtml } from './stormmap-page.js';
 
-const VERSION='0.10.0';
+const VERSION='0.11.0';
+// Towns shown on the storm-environment map: every severe sampling point, once.
+const STORM_MAP_CRON='5-55/10 * * * *';
+const MAP_TOWNS=(()=>{const seen=new Map();for(const cfg of Object.values(SAMPLING))for(const p of cfg.points)if(!seen.has(p.id))seen.set(p.id,{id:p.id,name:p.name,latitude:p.latitude,longitude:p.longitude});return [...seen.values()];})();
 const MAP_BASE='https://seq-radar-warnings-mcp.dennisp5.workers.dev';
 const AREAS=['toowoomba','brisbane','sunshine','kingaroy','seq'];
 const STATIONS=['toowoomba','wellcamp','oakey','warwick','brisbane','sunshine','kingaroy','dalby','gatton'];
@@ -121,6 +126,10 @@ function createServer(){
   description:'Plain-English forecast for the next few hours, tonight and tomorrow (morning, afternoon, evening, overnight) from ECMWF, GFS and ICON hourly values with the official BOM town forecast. Says where models agree or differ. Guidance, not an official forecast or a probability.',
   inputSchema:{area:z.enum(FORECAST_AREAS).optional()}
  },async({area})=>asText(await forecastGlance({area:area||'toowoomba'})));
+ mcp.registerTool('get_storm_environment_map',{
+  description:'EXPERIMENTAL thunderstorm-environment outlook map data for south-east Queensland and the Darling Downs: classes (Limited evidence → Strongly supportive environment) for development, organised severe, hail, wind and heavy rain on a 0.5° grid for each 6-hour block and day over 48 h, from ECMWF, GFS and ICON combined at the same grid point and valid hour, with model run times and agreement. Not a probability or a warning; BOM warnings take precedence. Interactive map at /storm-map.',
+  inputSchema:{}
+ },async()=>asText(await stormMap(workerEnv,{towns:MAP_TOWNS})));
  mcp.registerTool('get_atmospheric_fields',{
   description:'Extra model fields for the next 48 h from ECMWF, GFS and ICON via Open-Meteo: wet-bulb temperature, total column water vapour (precipitable water), ICON convective cloud base and top, ECMWF precipitation type, freezing level and the convective share of precipitation, with units, run times and which model supplies each field. Descriptive values only; not a risk level.',
   inputSchema:{area:z.enum(FORECAST_AREAS).optional()}
@@ -146,12 +155,16 @@ export default {
   if(isGet(request)&&(path==='/'||path==='/health'))return json({
     service:'SEQ Radar and Warnings MCP',status:'online',version:VERSION,mcp_path:'/mcp',
     history_storage:env?.WEATHER_DB?'configured':'not_configured',
-    radar_map:'/map',dashboard:'/dashboard',data_endpoints:['/api/glance','/api/atmosphere','/api/severe','/api/severe-verification','/api/bom-forecast','/api/outlook','/api/radar','/api/warnings','/api/observations','/api/storm','/api/verification-summary','/api/system-health','/api/skill-history','/api/reliability-history'],
+    radar_map:'/map',dashboard:'/dashboard',storm_map:'/storm-map',data_endpoints:['/api/glance','/api/atmosphere','/api/storm-map','/api/severe','/api/severe-verification','/api/bom-forecast','/api/outlook','/api/radar','/api/warnings','/api/observations','/api/storm','/api/verification-summary','/api/system-health','/api/skill-history','/api/reliability-history'],
     disclaimer:'Online server health does not guarantee upstream weather feeds.'
   });
   if(isGet(request)&&path==='/dashboard')return new Response(dashboardHtml(),{
     headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store',
       'x-content-type-options':'nosniff','referrer-policy':'no-referrer'}
+  });
+  if(isGet(request)&&path==='/storm-map')return new Response(stormMapHtml(),{
+   headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store',
+     'x-content-type-options':'nosniff','referrer-policy':'no-referrer'}
   });
   if(isGet(request)&&path==='/map')return new Response(radarMapHtml(),{
    headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store',
@@ -184,6 +197,8 @@ export default {
   }
   if(isGet(request)&&path==='/api/glance')
     return json(await forecastGlance({area:url.searchParams.get('area')||'toowoomba'}));
+  if(isGet(request)&&path==='/api/storm-map')
+    return json(await stormMap(env,{towns:MAP_TOWNS}));
   if(isGet(request)&&path==='/api/atmosphere')
     return json(await atmosphereFields({area:url.searchParams.get('area')||'toowoomba'}));
   if(isGet(request)&&path==='/api/severe')
@@ -205,6 +220,12 @@ export default {
  },
  async scheduled(controller,env,ctx){
    if(!env.WEATHER_DB)return;
+   // Separate 10-minute trigger for the storm-environment map, so its work never shares an invocation
+   // with the warning log.
+   if(controller.cron===STORM_MAP_CRON){
+     ctx.waitUntil(refreshStormMap(env,{towns:MAP_TOWNS}).then(r=>console.log('seq_storm_map',JSON.stringify(r))).catch(e=>console.log('seq_storm_map_error',String(e?.message||e).slice(0,160))));
+     return;
+   }
    // One half-hourly trigger. Each run logs BOM thunderstorm warnings; set times add the daily jobs,
    // spread out so no single run exceeds the free plan's subrequest limit.
    const t=new Date(controller.scheduledTime||Date.now()),slot=t.getUTCHours()*2+Math.floor(t.getUTCMinutes()/30);

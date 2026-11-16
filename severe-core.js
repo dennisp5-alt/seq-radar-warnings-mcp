@@ -218,7 +218,7 @@ export function pointHours(hourly,elevation,fromAest,toAest){
  const rows=[];
  for(let i=0;i<times.length;i++){
   if(times[i]<fromAest||times[i]>=toAest)continue;
-  rows.push({i,...deriveHour(hourly,i,elevation)});
+  const r=deriveHour(hourly,i,elevation);r.i=i;rows.push(r); // no object spread: this runs for every point-hour
  }
  for(const r of rows){
   const near=[r.i-1,r.i,r.i+1].map(j=>num(hourly.precipitation?.[j])).filter(x=>x!==null);

@@ -238,7 +238,7 @@ An **optional later upgrade**, if you want permanent, multi-device, continuously
 ## v0.8 — BOM's own forecast, and the warning feed fixed
 
 - **BOM warnings feed restored.** `www.bom.gov.au` now answers automated requests with 403, so the Queensland warnings RSS comes from BOM's `reg.bom.gov.au` mirror of the same feed.
-- **Official BOM forecast:** `/api/bom-forecast?area=toowoomba` and the MCP tool `get_bom_forecast` read BOM's Queensland town forecasts (IDQ11295) and district wording (IDQ11290) from the same mirror: each day's précis, chance of rain, rain range and min/max. Mooloolah Valley uses Nambour, the nearest listed town. BOM's app API is not used, as its terms forbid it.
+- **Official BOM forecast:** `/api/bom-forecast?area=toowoomba` and the MCP tool `get_bom_forecast` read BOM's Queensland town forecasts (IDQ11295) and public district wording (IDQ10606) from the same mirror: each day's précis, chance of rain, rain range and min/max. Mooloolah Valley uses Nambour, the nearest listed town. BOM's app API is not used, as its terms forbid it.
 - The 7-day model outlook waits up to 12 s for Open-Meteo, which was timing out at 8 s.
 
 ## v0.8.1 — outlook resilience and rainfall check

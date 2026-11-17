@@ -83,7 +83,7 @@ Nothing in Stage 2 feeds the engine, and nothing is scored yet.
 |---|---|---|---|
 | Independent engine snapshot | `engine_runs`, `engine_hours` (Stage 1) | `independent_engine` | Median of the four models, as issued |
 | Each model's values | `engine_hours.per_model_json` (Stage 1) | `model_forecast` | ECMWF, GFS, ICON, UKMO, from the same snapshot |
-| Official BOM forecast | `bom_forecasts` (new) | `official_forecast` | BOM town forecast IDQ11295 and district forecast IDQ11290, as issued |
+| Official BOM forecast | `bom_forecasts` (new) | `official_forecast` | BOM town forecast IDQ11295 and public district forecast IDQ10606 (IDQ11290 before v0.17.0, which held no district wording), as issued |
 | Station readings | `obs_records` (Phase 7, reused) | `measured_observation` | BOM station feed IDQ60801 |
 | Station used for each area | `verification_stations` (new) | reference | Toowoomba 95551, 4.5 km; Nambour 95572, 13.6 km from Mooloolah Valley |
 | Capture attempts | `baseline_log` (new) | log | Every attempt, including failures |

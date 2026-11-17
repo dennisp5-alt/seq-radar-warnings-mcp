@@ -25,7 +25,10 @@ function mockBom(state){
  globalThis.fetch=async(input)=>{const u=String(input);calls.push(u);
   if(state.fail)return new Response('busy',{status:503});
   if(u.includes('IDQ11295'))return new Response(precisXml(state));
-  if(u.includes('IDQ11290'))return new Response('<product><forecast></forecast></product>');
+  if(u.includes('IDQ10606'))return new Response(`<product><forecast><area aac="QLD_PW013" description="Darling Downs and Granite Belt" type="public-district" parent-aac="QLD_FA001">
+<forecast-period index="0" start-time-local="2026-11-18T00:00:00+10:00" end-time-local="2026-11-19T00:00:00+10:00"><text type="forecast">Mostly sunny. Winds east to northeasterly 15 to 25 km/h.</text><text type="fire_danger">Moderate</text></forecast-period>
+</area></forecast></product>`);
+  if(u.includes('IDQ11290'))throw new Error('IDQ11290 is the coastal waters product and must not be requested');
   return new Response('x',{status:404});};
  return calls;
 }
@@ -59,6 +62,8 @@ test('BOM forecast archived as issued: issue time, days, temperatures, rain chan
  assert.equal(rows[1].max_c,27);assert.equal(rows[1].min_c,14);assert.equal(rows[0].min_c,null,'not given, not zero');
  assert.equal(rows[1].chance_of_rain_percent,40);assert.equal(rows[1].rain_min_mm,0);assert.equal(rows[1].rain_max_mm,2);assert.equal(rows[1].rain_range_text,'0 to 2 mm');
  assert.equal(rows[1].precis,'Possible shower.');assert.equal(rows[1].bom_aac,'QLD_PT021');assert.equal(rows[1].district_aac,'QLD_PW013');assert.equal(rows[1].bom_issue_local,'2026-11-17T16:20:00+10:00');
+ assert.equal(rows[1].district_text,'Mostly sunny. Winds east to northeasterly 15 to 25 km/h.','district wording from IDQ10606');assert.equal(rows[0].district_text,null,'no district period for that day: null, not invented');
+ assert.match(rows[1].source,/IDQ10606/);
  assert.equal(rows[1].captured_utc,'2026-11-17T08:00:30.000Z');assert.equal(rows[1].capture_slot_aest,'2026-11-17T18:00');
  const m=await captureBaseline({WEATHER_DB:env.WEATHER_DB},{area:'mooloolah',slotAest:'2026-11-17T18:30'});
  assert.equal(m.status,'stored');

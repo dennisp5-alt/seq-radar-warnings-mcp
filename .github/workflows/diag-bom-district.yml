@@ -7,17 +7,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Fetch IDQ11290 and show the Darling Downs and Wide Bay district blocks
+      - name: Probe Queensland forecast products for the district wording
         run: |
-          set -x
-          curl -sS -A "Mozilla/5.0 (seq-weather diagnostic)" -o d.xml -w "%{http_code} %{size_download} %{content_type}\n" https://reg.bom.gov.au/fwo/IDQ11290.xml || true
-          head -c 600 d.xml; echo
-          grep -o '<area [^>]*>' d.xml | head -30
+          for id in IDQ11295 IDQ10605 IDQ11260 IDQ11300 IDQ10600 IDQ11296 IDQ11297 IDQ10606 IDQ10609 IDQ11050 IDQ11255 IDQ11250; do
+            code=$(curl -sS -A "Mozilla/5.0 (seq-weather diagnostic)" -o $id.xml -w "%{http_code} %{size_download}" https://reg.bom.gov.au/fwo/$id.xml || echo fail)
+            title=$(grep -o '<product-type>[^<]*\|<service>[^<]*' $id.xml 2>/dev/null | head -2 | tr '\n' ' ')
+            types=$(grep -o 'type="[a-z_-]*"' $id.xml 2>/dev/null | sort | uniq -c | sort -rn | head -8 | tr '\n' ' ')
+            echo "== $id $code | $title | $types"
+          done
           python3 - <<'PY'
-          import re
-          s=open('d.xml',encoding='utf-8',errors='replace').read()
-          for aac in ['QLD_PW013','QLD_PW015']:
-              m=re.search(r'<area aac="'+aac+r'"[^>]*>(.*?)</area>',s,re.S)
-              print('====',aac,'found' if m else 'NOT FOUND')
-              if m: print(m.group(0)[:2500])
+          import re,os
+          for f in sorted(x for x in os.listdir('.') if x.endswith('.xml')):
+              s=open(f,encoding='utf-8',errors='replace').read()
+              m=re.search(r'<area aac="QLD_PW013"[^>]*>(.*?)</area>',s,re.S)
+              if m: print('####',f,'QLD_PW013 block:'); print(m.group(0)[:1800])
           PY

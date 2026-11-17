@@ -5,7 +5,9 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 const [base='http://localhost:8787',out='e2e']=process.argv.slice(2);
 mkdirSync(out,{recursive:true});
 const fails=[],ok=(c,m)=>{if(!c)fails.push(m);console.log((c?'PASS ':'FAIL ')+m);};
-const get=async p=>{const r=await fetch(base+p);return r.json();};
+// Raw engine routes are private: send the staging token (ENGINE_API_TOKEN, generated per CI run) as a Bearer header.
+const AUTH=process.env.ENGINE_API_TOKEN?{authorization:'Bearer '+process.env.ENGINE_API_TOKEN}:{};
+const get=async p=>{const r=await fetch(base+p,{headers:AUTH});return r.json();};
 const before=await get('/api/engine?area=toowoomba');
 ok(['no_runs_yet','ok'].includes(before.status),'engine report served before the run ('+before.status+')');
 await fetch(base+'/__scheduled?cron='+encodeURIComponent('*/30 * * * *'));

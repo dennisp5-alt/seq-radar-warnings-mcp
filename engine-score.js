@@ -20,11 +20,18 @@ import { BASELINE_AREAS } from './baseline.js';
 import { windows, observedDay, forecastDay, seriesFromRun, bomAt, cleanObs, RAIN_DAY_MM_OBS } from './verify-pairs.js';
 import { timingError, num, aestDate, YES_LEVEL } from './verify-core.js';
 
-export const SCORE_VERSION=1;
+// Scoring version 2 (v0.17.1): records only for final days. Version 1 (v0.17.0) could store a day as soon as
+// coverage passed. Any version-1 rows are kept untouched (immutable) but never read by the reports.
+export const SCORE_VERSION=2;
 export const MS_H=3600000,DAY=24*MS_H;
 export const MAX_GRID_KM=35;            // model grid point must represent the area (ECMWF 0.25° half-diagonal ≈ 20 km)
-export const FINAL_AFTER_H=60;          // a day's records are final once its observations can no longer arrive (BOM keeps ~72 h)
-export const EARLIEST_AFTER_H=12;       // first attempt: after the 11:30 AEST observation capture the next day
+// A day's records are stored only once no further readings for it can arrive: BOM's station feeds keep
+// about 72 hours, and the archive captures them at 11:30 and 23:30 AEST, so the last capture that can add a
+// reading from day D is 23:30 on D+2. Records are therefore built from 60 hours after D ends (the 12:30
+// AEST job on D+3), never earlier, even if coverage already passes the minimum: a reading arriving late
+// could change a maximum, minimum, gust, rain total or hourly pair, and stored records are immutable.
+export const FINAL_AFTER_H=60;
+export const EARLIEST_AFTER_H=FINAL_AFTER_H; // kept for readers; equal to FINAL_AFTER_H since v0.17.1
 export const MODELS=SEVERE_MODELS;
 export const SOURCES=Object.freeze(['engine',...MODELS,'four_model_mean']);
 export const LEADS=Object.freeze({
@@ -102,6 +109,9 @@ const okv=x=>x&&x.status==='ok'&&x.value!==null;
 export function scoreDay({area,day,runs,bomRows=[],obsRows=[],hazard=null,station,nowMs=Date.now()}){
  const observed=observedDay(obsRows,day,nowMs);
  const final=nowMs>=dayStart(day)+DAY+FINAL_AFTER_H*MS_H;
+ // Ingestion audit kept with each record: the latest archive capture seen for this station's readings.
+ const fetched=(obsRows||[]).map(r=>r.fetched_utc).filter(Boolean).sort();
+ const ingest={latest_capture_utc:fetched[fetched.length-1]??null,readings:(obsRows||[]).length};
  const scheduled=new Map(),ignored=[];
  for(const r of runs||[]){
   const isSched=typeof r.issue_slot_aest==='string'&&Object.values(areaSlots(area)).includes(r.issue_slot_aest.slice(11));
@@ -146,7 +156,7 @@ export function scoreDay({area,day,runs,bomRows=[],obsRows=[],hazard=null,statio
     chance_percent:bom.chance_of_rain_percent,range_min_mm:bom.rain_min_mm,range_max_mm:bom.rain_max_mm,range_text:bom.rain_range_text,
     note:'BOM gives a chance of rain and a range, not a single amount; scored as a probability and as a range, never as an amount.'};
    else sources.bom={value:null,status:'not_comparable',note:'BOM town forecasts give no gust value'};
-   out.push(base(variable,lead,p,{status:statusOf(sources.engine,obs),final:final||okv(obs),observed:obs,sources,exclusions}));
+   out.push(base(variable,lead,p,{status:statusOf(sources.engine,obs),final,observed:{...obs,archive:ingest},sources,exclusions}));
   }
  }
 
@@ -156,7 +166,12 @@ export function scoreDay({area,day,runs,bomRows=[],obsRows=[],hazard=null,statio
   const outcomes=hazard?.outcomes??null;
   const obs=outcomes?{status:'ok',development:outcomes.development?.observed??null,organised:outcomes.organised?.observed??null,
     hail:outcomes.hail?.observed??null,wind:outcomes.wind?.observed??null,rain:outcomes.rain?.observed??null,
-    warned_severe:outcomes.organised?.warned??null,first_signature_utc:hazard.first_signature_utc??null,first_measured_severe_utc:hazard.first_measured_severe_utc??null}
+    warned_severe:outcomes.organised?.warned??null,first_signature_utc:hazard.first_signature_utc??null,first_measured_severe_utc:hazard.first_measured_severe_utc??null,
+    // Provenance of each outcome. Gusts and heavy rain are station measurements; hail is known only from
+    // eyewitness or third-party reports (no instrument measures hail); a warning is never an observed event.
+    evidence:Object.fromEntries(['development','wind','rain','hail'].map(k=>[k,outcomes[k]?.basis??[]])),
+    evidence_kind:{wind:'station measurement',rain:'station measurement',hail:'reports only (eyewitness or third party), not an instrument measurement',
+     development:'station convective signature or reports',organised:'any of wind, rain or hail above'}}
    :{status:area==='toowoomba'?'insufficient':'no_observation_source',value:null,
     reason:area==='toowoomba'?'no observed storm outcome computed for this day':'no storm observation source for this area (only the Toowoomba area has the multi-station outcome record)'};
   if(!run){out.push(base('storm',lead,null,{status:'no_forecast',final,observed:obs,sources:{},exclusions:[{source:'engine',reason:'no stored run for '+slot}]}));continue;}
@@ -173,7 +188,7 @@ export function scoreDay({area,day,runs,bomRows=[],obsRows=[],hazard=null,statio
   const sources={engine:{...engine,timing},bom:bom?{status:bom.storm_mentioned===null?'not_given':'ok',value:bom.storm_mentioned,bom_issue_utc:bom.bom_issue_utc,
    note:'Storms mentioned in the BOM town forecast wording (not a class, not a warning).'}:{status:'no_baseline',value:null}};
   const st=!okv(engine)?'forecast_not_usable':obs.status!=='ok'?'observation_unavailable':'complete';
-  out.push(base('storm',lead,p,{status:st,final:final||obs.status==='ok',observed:obs,sources,exclusions:p.usable.excluded}));
+  out.push(base('storm',lead,p,{status:st,final,observed:obs,sources,exclusions:p.usable.excluded}));
  }
 
  // Hourly temperature by lead band: each hour of the day is scored once per band, from the single
@@ -195,10 +210,9 @@ export function scoreDay({area,day,runs,bomRows=[],obsRows=[],hazard=null,statio
    for(const e of p.usable.excluded)exclusions.set(e.source+e.reason,e);
   }
   const matched=pairs.filter(x=>x[2]!==null&&x[3]!==null).length;
-  const obsFinal=final||pairs.length>0&&pairs.every(x=>x[2]!==null);
   const status=!pairs.length?'no_forecast':nowMs<dayTo?'pending':matched>=18?'complete':'observation_unavailable';
   out.push({area,day_aest:day,variable:'hourly_temp',lead:band,score_version:SCORE_VERSION,station:station?.id??null,
-   issue_run_id:runs.map(s=>area+'|'+s).join(',')||null,issue_utc:null,lead_hours:null,status,final:obsFinal&&nowMs>=dayTo,
+   issue_run_id:runs.map(s=>area+'|'+s).join(',')||null,issue_utc:null,lead_hours:null,status,final,
    observed:{status:matched>=18?'ok':'insufficient',matched_hours:matched,expected_hours:24,rule:'a day counts when at least 18 of its 24 hours are paired (±10 min)'},
    sources:{columns:['hour_aest','lead_h','observed',...SOURCES,'run'],runs,pairs},exclusions:[...exclusions.values()]});
  }
@@ -222,10 +236,10 @@ export function storageRow(r,nowMs){
 // One statement for all rows (json_each), so the job stays far below the free plan's query limit.
 export const INSERT_SQL=`INSERT OR IGNORE INTO engine_verification(${COLS.join(',')}) SELECT ${COLS.map(c=>`json_extract(value,'$.${c}')`).join(',')} FROM json_each(?)`;
 
-// Scheduled once a day (12:30 AEST, after the 11:30 observation capture). For each area, the last few
-// closed days: records not yet stored are computed; a record is stored once its observations are complete
-// or the day is final. Re-running stores nothing new (insert-once). Never throws.
-export async function scoreEngine(env,{nowMs=Date.now(),lookbackDays=4,areas=Object.keys(BASELINE_AREAS)}={}){
+// Scheduled once a day (12:30 AEST, after the 11:30 observation capture). For each area, the days that
+// became final in the last few days (60 hours after they end, so day D on D+3, with two retries): records
+// not yet stored are computed and stored once. Re-running stores nothing new (insert-once). Never throws.
+export async function scoreEngine(env,{nowMs=Date.now(),lookbackDays=5,areas=Object.keys(BASELINE_AREAS)}={}){
  const db=env.WEATHER_DB;if(!db)return {status:'no_database'};
  try{await migrate(db);}catch(e){return {status:'migration_failed',reason:msg(e)};}
  const results=[];
@@ -235,7 +249,7 @@ export async function scoreEngine(env,{nowMs=Date.now(),lookbackDays=4,areas=Obj
    const first=(await db.prepare('SELECT MIN(issue_slot_aest) AS f FROM engine_runs WHERE area=?').bind(area).first())?.f;
    if(!first){results.push({area,status:'no_engine_runs'});continue;}
    const days=[];
-   for(let k=1;k<=lookbackDays;k++){const d=aestDate(nowMs-k*DAY);if(d>first.slice(0,10)&&nowMs>=dayStart(d)+DAY+EARLIEST_AFTER_H*MS_H)days.push(d);}
+   for(let k=1;k<=lookbackDays;k++){const d=aestDate(nowMs-k*DAY);if(d>first.slice(0,10)&&nowMs>=dayStart(d)+DAY+FINAL_AFTER_H*MS_H)days.push(d);}
    if(!days.length){results.push({area,status:'nothing_due'});continue;}
    const q=days.map(()=>'?').join(',');
    const have=(await db.prepare(`SELECT day_aest,variable,lead FROM engine_verification WHERE area=? AND score_version=? AND day_aest IN (${q})`).bind(area,SCORE_VERSION,...days).all()).results||[];

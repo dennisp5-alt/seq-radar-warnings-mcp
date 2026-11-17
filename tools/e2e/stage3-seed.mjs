@@ -6,8 +6,8 @@
 import { runsFor, observations, bomFor, addDays, aest } from '../../test/stage3-world.js';
 const [area='toowoomba',nDays='4']=process.argv.slice(2);
 const q=v=>v===null||v===undefined?'NULL':typeof v==='number'?String(v):"'"+String(v).replace(/'/g,"''")+"'";
-// The last day the scoring job may score now: a day closes for scoring at 12:00 AEST the next day.
-const last=aest(Date.now()-36*3600000),first=addDays(last,-(Number(nDays)-1));
+// The last day the scoring job may score now: a day is final 60 hours after it ends (84 h after it starts).
+const last=aest(Date.now()-84*3600000),first=addDays(last,-(Number(nDays)-1));
 const out=[],runs=new Map();
 for(let d=first;d<=last;d=addDays(d,1)){
  for(const r of runsFor(area,d))runs.set(r.run_id,r);

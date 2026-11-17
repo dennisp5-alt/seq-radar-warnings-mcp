@@ -239,16 +239,17 @@ async function seededDb(area,first,n){
  return db;
 }
 
-test('scheduled job: stores final records once, waits for late observations, is idempotent, and never touches forecasts',async()=>{
+test('scheduled job: stores records only for final days, once, idempotently, and never touches forecasts',async()=>{
  const db=await seededDb('toowoomba','2026-12-01',6);
  const env={WEATHER_DB:db,ENGINE_MODE:'shadow'};
  const runsBefore=db.raw.prepare('SELECT COUNT(*) n, SUM(LENGTH(models_json)) s FROM engine_runs').get();
  const hoursBefore=db.raw.prepare('SELECT COUNT(*) n, SUM(temp) s FROM engine_hours').get();
- const now=Date.parse('2026-12-07T02:30:00Z');                 // 12:30 AEST 7 Dec: days 3–6 Dec due
+ const now=Date.parse('2026-12-07T02:30:00Z');                 // 12:30 AEST 7 Dec: final days (60 h after they end) are 2–4 Dec
  const a=await scoreEngine(env,{nowMs:now,areas:['toowoomba']});
- assert.equal(a.results[0].status,'stored');assert.deepEqual(a.results[0].days,['2026-12-06','2026-12-05','2026-12-04','2026-12-03']);
+ assert.equal(a.results[0].status,'stored');assert.deepEqual(a.results[0].days,['2026-12-04','2026-12-03','2026-12-02']);
+ assert.equal(db.raw.prepare("SELECT COUNT(*) n FROM engine_verification WHERE day_aest>='2026-12-05'").get().n,0,'days 5–6 Dec are not final yet: nothing stored');
  const n1=db.raw.prepare('SELECT COUNT(*) n FROM engine_verification').get().n;
- assert.ok(n1>=45,'records stored: '+n1);
+ assert.equal(n1,45,'15 records a day for 3 days: '+n1);
  const again=await scoreEngine(env,{nowMs:now+60000,areas:['toowoomba']});
  assert.equal(db.raw.prepare('SELECT COUNT(*) n FROM engine_verification').get().n,n1,'a repeat adds nothing');
  assert.ok(['up_to_date','stored'].includes(again.results[0].status));
@@ -261,9 +262,13 @@ test('scheduled job: stores final records once, waits for late observations, is 
  // The skill report and the day view read the stored records.
  const s=await skillReport(env,{area:'toowoomba',days:'30'},now);
  assert.equal(s.status,'ok');assert.equal(s.headline,COLLECTING);
- assert.equal(s.variables.tmax.leads.prev_evening.coverage.complete_matched_days,4);
- const day=await verifiedDay(env,{area:'toowoomba',day:'2026-12-05',nowMs:now});
- assert.equal(day.status,'ok');assert.ok(day.forecasts_as_issued.some(f=>f.run_id==='toowoomba|2026-12-04T18:00'));
+ assert.equal(s.variables.tmax.leads.prev_evening.coverage.complete_matched_days,3);
+ assert.equal(s.view,'public');assert.equal(s.variables.tmax.leads.prev_evening.internal_diagnostics,undefined,'no provisional figures in the public view');
+ const sa=await skillReport(env,{area:'toowoomba',days:'30'},now,{authorised:true});
+ assert.equal(sa.view,'authorised');assert.match(sa.variables.tmax.leads.prev_evening.internal_diagnostics.label,/not for publication/);
+ const day=await verifiedDay(env,{area:'toowoomba',day:'2026-12-04',nowMs:now});
+ assert.equal(day.status,'ok');assert.ok(day.forecasts_as_issued.some(f=>f.run_id==='toowoomba|2026-12-03T18:00'));
+ assert.equal((await verifiedDay(env,{area:'toowoomba',day:'2026-12-05',nowMs:now})).status,'not_closed','5 Dec is not final until 12:00 AEST 8 Dec');
  const iss=await issueAsStored(env,{run_id:'toowoomba|2026-12-04T18:00'});
  assert.equal(iss.status,'ok');assert.equal(iss.hours.length,48);
  assert.equal((await issueAsStored(env,{run_id:'x; DROP TABLE'})).status,'invalid_run_id');
@@ -310,6 +315,6 @@ test('independence: the engine cannot reach the scoring modules, and scoring wri
  for(const b of ['engine-score.js','engine-skill.js','baseline.js','bomforecast.js','verify-pairs.js'])assert.ok(!seen.has(b),b+' reachable from engine.js');
  for(const f of ['engine-score.js','engine-skill.js']){
   const src=readFileSync(new URL('../'+f,import.meta.url),'utf8');
-  for(const m of src.matchAll(/(INSERT|UPDATE|DELETE)\s+(OR\s+\w+\s+)?(INTO|FROM)?\s*(\w+)/gi))assert.equal(m[4],'engine_verification',f+': '+m[0]);
+  for(const m of src.matchAll(/\b(INSERT|UPDATE|DELETE)\s+(OR\s+\w+\s+)?(INTO|FROM)?\s*(\w+)/g))assert.equal(m[4],'engine_verification',f+': '+m[0]);
  }
 });

@@ -2,6 +2,7 @@ import { runEngine, engineReport, engineMode, ENGINE_SLOTS, issueSlot } from './
 import { captureBaseline, matchedRecords, BASELINE_AREAS } from './baseline.js';
 import { scoreEngine } from './engine-score.js';
 import { skillReport, verifiedDay, issueAsStored } from './engine-skill.js';
+import { engineAuthorised, restrictedResponse, RESTRICTED_PATHS } from './engine-access.js';
 import { resolveLocation, placeList } from './places.js';
 import { env as workerEnv } from 'cloudflare:workers';
 import { modelApiHealth } from './resilience.js';
@@ -32,7 +33,7 @@ import { atmosphereFields } from './atmosphere.js';
 import { stormMap, refreshStormMap } from './stormmap.js';
 import { stormMapHtml } from './stormmap-page.js';
 
-const VERSION='0.17.0';
+const VERSION='0.17.1';
 // Towns shown on the storm-environment map: every severe sampling point, once.
 const STORM_MAP_CRON='5-55/10 * * * *';
 const MAP_TOWNS=(()=>{const seen=new Map();for(const cfg of Object.values(SAMPLING))for(const p of cfg.points)if(!seen.has(p.id))seen.set(p.id,{id:p.id,name:p.name,latitude:p.latitude,longitude:p.longitude});return [...seen.values()];})();
@@ -209,15 +210,20 @@ export default {
     const station=url.searchParams.get('station')||'toowoomba';
     return json(station==='all'?await regionalObservations():await stationObservations(station,0));
   }
+  // Raw experimental engine forecasts and per-day records: private (engine-access.js). Checked before any work.
+  if(isGet(request)&&RESTRICTED_PATHS.includes(path)&&!(await engineAuthorised(request,env)))return restrictedResponse();
   if(isGet(request)&&path==='/api/engine/matched')
     return json(await matchedRecords(env,{area:url.searchParams.get('area')||'toowoomba',day:url.searchParams.get('day')}));
   if(isGet(request)&&path==='/api/engine/skill'){
-    // Records change once a day, so a computed report is kept at the edge for an hour (cheap repeat reads).
+    // Public: coverage and results that meet the evidence rules. Authorised callers also get the internal
+    // provisional diagnostics; their responses are never cached. Public reports are kept at the edge for an hour.
+    const q=Object.fromEntries(['area','from','to','days','lead','variable','model','min_coverage'].map(k=>[k,url.searchParams.get(k)]));
+    if(await engineAuthorised(request,env))return json(await skillReport(env,q,Date.now(),{authorised:true}));
     const key=new Request(url.origin+'/__engine_skill_cache'+url.search+'&h='+Math.floor(Date.now()/3600000));
     const cache=globalThis.caches?.default;
     const hit=cache?await cache.match(key).catch(()=>null):null;
     if(hit)return new Response(hit.body,{headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','access-control-allow-origin':'*','x-engine-skill-cache':'hit'}});
-    const res=json(await skillReport(env,Object.fromEntries(['area','from','to','days','lead','variable','model','min_coverage'].map(k=>[k,url.searchParams.get(k)]))));
+    const res=json(await skillReport(env,q));
     if(cache)ctx.waitUntil(cache.put(key,new Response(res.clone().body,{headers:{'content-type':'application/json; charset=utf-8','cache-control':'max-age=3600'}})).catch(()=>{}));
     return res;
   }

@@ -1,0 +1,38 @@
+name: Production check (read-only)
+# GET requests against the live Worker's public API only; no credentials, no writes.
+# Runs manually (Actions → Production check → Run workflow) and once when this check itself changes in a PR.
+on:
+  workflow_dispatch:
+    inputs:
+      expect_private:
+        description: 'Fail if raw engine routes are publicly readable (use after the access fix is deployed)'
+        type: boolean
+        default: true
+      expect_version:
+        description: 'Expected Worker version (blank to skip)'
+        type: string
+        default: ''
+  pull_request:
+    paths:
+      - '.github/workflows/production-check.yml'
+      - 'tools/prodcheck/**'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the live public API
+        env:
+          EXPECT_PRIVATE: ${{ github.event_name == 'workflow_dispatch' && inputs.expect_private }}
+          EXPECT_VERSION: ${{ inputs.expect_version }}
+        run: |
+          ARGS=""
+          if [ "$EXPECT_PRIVATE" = "true" ]; then ARGS="$ARGS --expect-private"; fi
+          if [ -n "$EXPECT_VERSION" ]; then ARGS="$ARGS --expect-version=$EXPECT_VERSION"; fi
+          node tools/prodcheck/check.mjs https://seq-radar-warnings-mcp.dennisp5.workers.dev $ARGS

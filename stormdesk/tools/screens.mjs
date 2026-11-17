@@ -2,14 +2,16 @@
 // Usage: node tools/screens.mjs <base-url> <out-dir> [paths...]
 // Fails on horizontal overflow, clipped text, elements wider than the viewport, or oversized panels.
 import { createRequire } from 'node:module';
-const { chromium }=createRequire(import.meta.url)('playwright');
+const req=createRequire(import.meta.url);
+// Locally the full playwright package; in CI playwright-core with the runner's installed Chrome.
+const { chromium }=(()=>{try{return req('playwright');}catch{return req('playwright-core');}})();
 import { mkdirSync, writeFileSync } from 'node:fs';
 const [base='http://localhost:8788',out='screens',...extra]=process.argv.slice(2);
 mkdirSync(out,{recursive:true});
 const WIDTHS=[[360,780,'360'],[393,852,'393'],[430,932,'430'],[820,1180,'tablet'],[1366,900,'desktop']];
 const PATHS=extra.length?extra:['/?area=toowoomba','/?area=mooloolah','/reports','/bulletin/toowoomba-storm-review-2026-11-16'];
 const fails=[],notes=[];
-const browser=await chromium.launch();
+const browser=await chromium.launch(process.env.BROWSER_CHANNEL?{channel:process.env.BROWSER_CHANNEL}:{});
 for(const [w,h,name] of WIDTHS){
  const ctx=await browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:name==='desktop'||name==='tablet'?1:2,colorScheme:'dark'});
  const page=await ctx.newPage();

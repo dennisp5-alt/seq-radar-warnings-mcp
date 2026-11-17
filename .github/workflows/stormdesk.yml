@@ -26,7 +26,7 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           (cd stormdesk && npm install --no-audit --no-fund)
-          (cd stormdesk && npm install --no-save --no-audit --no-fund playwright@1.56.1 && npx playwright install --with-deps chromium)
+          (cd stormdesk && npm install --no-save --no-audit --no-fund playwright-core@1.49.1)
       - name: Unit tests
         run: cd stormdesk && npm test
       - name: Start the engine and the website (local runtime, live upstreams)
@@ -46,10 +46,10 @@ jobs:
         run: |
           cd stormdesk
           curl -s "http://localhost:8788/?area=toowoomba" > /dev/null; sleep 2
-          node tools/screens.mjs http://localhost:8788 screens
+          BROWSER_CHANNEL=chrome node tools/screens.mjs http://localhost:8788 screens
       - name: Logs
         if: always()
-        run: tail -40 site.log; tail -20 engine.log
+        run: tail -40 site.log || true; tail -20 engine.log || true
       - name: Commit screenshots and fixtures for review
         if: always()
         run: |

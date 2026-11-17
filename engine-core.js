@@ -130,7 +130,8 @@ export function summaryText(days,nModels){
   if(d.temp_max&&d.temp_max.high-d.temp_max.low>=3)disagree.push(`top temperature (${Math.round(d.temp_max.high-d.temp_max.low)} °C apart)`);
   if(d.rain_total&&d.rain_models>0&&d.rain_models<d.rain_total.models)disagree.push('whether it rains');
   if(disagree.length)s.push('Models disagree on '+disagree.join(' and ')+'.');
-  return {date_aest:d.date_aest,heading:dayName(d.date_aest)+(d.partial?` (from ${hourText(d.from_aest)})`:''),text:s.join(' '),disagreement:disagree};
+  const part=!d.partial?'':d.from_aest.slice(11,13)==='00'?` (until ${hourText(d.to_aest)})`:` (from ${hourText(d.from_aest)})`;
+  return {date_aest:d.date_aest,heading:dayName(d.date_aest)+part,text:s.join(' '),disagreement:disagree};
  });
 }
 

@@ -152,6 +152,8 @@ test('archive: immutable snapshot with issue/valid times, run ids, input timesta
  assert.equal(Object.keys(run.hours[0].per_model).length,4,'each model value is kept for matched comparisons later');
  assert.ok(run.inputs.observation_at_issue&&Date.parse(run.inputs.observation_at_issue.observed_utc)<=Date.parse(run.issue_utc));
  assert.match(rep.label,/shadow mode.*Not an official forecast/);
+ assert.match(run.text[0].heading,/\(from 7 am\)/);assert.match(run.text[run.text.length-1].heading,/\(until 6 am\)/);
+ assert.match(run.text[0].text,/models \d+–\d+ °C/);
  assert.throws(()=>e.WEATHER_DB.raw.prepare("UPDATE engine_hours SET temp=99").run(),/immutable/);
  assert.throws(()=>e.WEATHER_DB.raw.prepare("DELETE FROM engine_runs").run(),/immutable/);
 });

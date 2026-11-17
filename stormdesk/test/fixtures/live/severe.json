@@ -1,0 +1,1892 @@
+{
+ "status": "ok",
+ "version": "1.0.0-experimental",
+ "experimental": true,
+ "area": "toowoomba",
+ "region": "Toowoomba & Darling Downs",
+ "coverage": {
+  "forecast": true,
+  "bom_forecast": true,
+  "warnings": true,
+  "radar": true,
+  "observations": true,
+  "severe": true,
+  "severe_verified": true,
+  "storm_map": true,
+  "accuracy": true,
+  "backtest_context": true,
+  "note": null
+ },
+ "regional_verification": {
+  "verified": true,
+  "text": "Backtested for this area (docs/BACKTEST.md)."
+ },
+ "checked_utc": "2026-11-17T06:03:33.757Z",
+ "timezone": "Australia/Brisbane",
+ "window_aest": {
+  "from": "2026-11-17T16:00",
+  "to": "2026-11-19T16:00"
+ },
+ "phase": "12–48 h",
+ "official_warnings": {
+  "status": "feed_retrieved",
+  "feed_ok": true,
+  "checked_utc": "2026-11-17T06:03:33.759Z",
+  "local_warnings": [],
+  "possible_regional_warnings": [
+   {
+    "title": "17/13:50 EST Minor Flood Warning for the Upper Condamine River",
+    "type": "flood",
+    "relevance": "possible_regional",
+    "relevance_basis": "Regional keywords only (upper condamine); exact area not verified.",
+    "issued_utc": "2026-11-17T03:50:56.000Z",
+    "expires": null,
+    "url": "https://reg.bom.gov.au/qld/warnings/flood/upper-condamine.shtml",
+    "validity": "current_status_not_verified",
+    "source": "https://reg.bom.gov.au/fwo/IDZ00056.warnings_qld.xml"
+   }
+  ],
+  "possible_local_thunderstorm_warnings": [],
+  "text": "Possible regional BOM warning nearby; its exact area is not verified for this place.",
+  "coverage_note": "Official polygons are used when the feed supplies them; otherwise the warning text. Open the BOM warning to confirm the area and current status.",
+  "official_page": "https://www.bom.gov.au/qld/warnings/"
+ },
+ "simple": {
+  "what_could_happen": "The forecast environment gives little support for thunderstorms.",
+  "main_hazards": "No hazard stands out above \"some supportive ingredients\".",
+  "period_that_matters": null,
+  "where": null,
+  "confidence": "Moderate",
+  "official_warnings": "Possible regional BOM warning nearby; its exact area is not verified for this place.",
+  "reminder": "Experimental guidance from model ingredients, not a forecast that storms will occur. Follow BOM warnings."
+ },
+ "assessments": {
+  "development": {
+   "name": "Thunderstorm development",
+   "level": 0,
+   "label": "Limited evidence",
+   "selected_place": "Limited evidence",
+   "by_model": {
+    "ecmwf_ifs025": "Limited evidence",
+    "ncep_gfs_seamless": "Limited evidence",
+    "dwd_icon_global": "Limited evidence",
+    "ukmo_global_deterministic_10km": "Limited evidence"
+   },
+   "models_agreeing": 4,
+   "basis": "Agreement at the same sampled town and hour; by_model shows each model on its own."
+  },
+  "organised": {
+   "name": "Organised severe thunderstorms",
+   "level": 0,
+   "label": "Limited evidence",
+   "selected_place": "Limited evidence",
+   "by_model": {
+    "ecmwf_ifs025": "Limited evidence",
+    "ncep_gfs_seamless": "Limited evidence",
+    "dwd_icon_global": "Limited evidence",
+    "ukmo_global_deterministic_10km": "Limited evidence"
+   },
+   "models_agreeing": 4,
+   "basis": "Agreement at the same sampled town and hour; by_model shows each model on its own."
+  },
+  "hail": {
+   "name": "Large hail environment",
+   "level": 0,
+   "label": "Limited evidence",
+   "selected_place": "Limited evidence",
+   "by_model": {
+    "ecmwf_ifs025": "Limited evidence",
+    "ncep_gfs_seamless": "Limited evidence",
+    "dwd_icon_global": "Limited evidence",
+    "ukmo_global_deterministic_10km": "Limited evidence"
+   },
+   "models_agreeing": 4,
+   "basis": "Agreement at the same sampled town and hour; by_model shows each model on its own."
+  },
+  "wind": {
+   "name": "Damaging wind environment",
+   "level": 0,
+   "label": "Limited evidence",
+   "selected_place": "Limited evidence",
+   "by_model": {
+    "ecmwf_ifs025": "Limited evidence",
+    "ncep_gfs_seamless": "Limited evidence",
+    "dwd_icon_global": "Limited evidence",
+    "ukmo_global_deterministic_10km": "Limited evidence"
+   },
+   "models_agreeing": 4,
+   "basis": "Agreement at the same sampled town and hour; by_model shows each model on its own."
+  },
+  "rain": {
+   "name": "Heavy rain / flash flooding",
+   "level": 0,
+   "label": "Limited evidence",
+   "selected_place": "Limited evidence",
+   "by_model": {
+    "ecmwf_ifs025": "Limited evidence",
+    "ncep_gfs_seamless": "Limited evidence",
+    "dwd_icon_global": "Insufficient information",
+    "ukmo_global_deterministic_10km": "Insufficient information"
+   },
+   "models_agreeing": 2,
+   "basis": "Agreement at the same sampled town and hour; by_model shows each model on its own."
+  }
+ },
+ "timing": {
+  "most_important_period": null,
+  "blocks": [
+   {
+    "block_start_aest": "2026-11-17T12:00",
+    "block_end_aest": "2026-11-17T18:00",
+    "label": "Tue afternoon (midday–6 pm)",
+    "hours_ahead": 0,
+    "horizon": "0–12 h",
+    "levels": {
+     "development": 0,
+     "organised": 0,
+     "hail": 0,
+     "wind": 0,
+     "rain": 0
+    },
+    "support": 0,
+    "labels": {
+     "development": "Limited evidence",
+     "organised": "Limited evidence",
+     "hail": "Limited evidence",
+     "wind": "Limited evidence",
+     "rain": "Limited evidence"
+    }
+   },
+   {
+    "block_start_aest": "2026-11-17T18:00",
+    "block_end_aest": "2026-11-18T00:00",
+    "label": "Tue evening (6 pm–midnight)",
+    "hours_ahead": 2,
+    "horizon": "0–12 h",
+    "levels": {
+     "development": 0,
+     "organised": 0,
+     "hail": 0,
+     "wind": 0,
+     "rain": 0
+    },
+    "support": 0,
+    "labels": {
+     "development": "Limited evidence",
+     "organised": "Limited evidence",
+     "hail": "Limited evidence",
+     "wind": "Limited evidence",
+     "rain": "Limited evidence"
+    }
+   },
+   {
+    "block_start_aest": "2026-11-18T00:00",
+    "block_end_aest": "2026-11-18T06:00",
+    "label": "Wed overnight (midnight–6 am)",
+    "hours_ahead": 8,
+    "horizon": "0–12 h",
+    "levels": {
+     "development": 0,
+     "organised": 0,
+     "hail": 0,
+     "wind": 0,
+     "rain": 0
+    },
+    "support": 0,
+    "labels": {
+     "development": "Limited evidence",
+     "organised": "Limited evidence",
+     "hail": "Limited evidence",
+     "wind": "Limited evidence",
+     "rain": "Limited evidence"
+    }
+   },
+   {
+    "block_start_aest": "2026-11-18T06:00",
+    "block_end_aest": "2026-11-18T12:00",
+    "label": "Wed morning (6 am–midday)",
+    "hours_ahead": 14,
+    "horizon": "12–48 h",
+    "levels": {
+     "development": 0,
+     "organised": 0,
+     "hail": 0,
+     "wind": 0,
+     "rain": 0
+    },
+    "support": 0,
+    "labels": {
+     "development": "Limited evidence",
+     "organised": "Limited evidence",
+     "hail": "Limited evidence",
+     "wind": "Limited evidence",
+     "rain": "Limited evidence"
+    }
+   },
+   {
+    "block_start_aest": "2026-11-18T12:00",
+    "block_end_aest": "2026-11-18T18:00",
+    "label": "Wed afternoon (midday–6 pm)",
+    "hours_ahead": 20,
+    "horizon": "12–48 h",
+    "levels": {
+     "development": 0,
+     "organised": 0,
+     "hail": 0,
+     "wind": 0,
+     "rain": 0
+    },
+    "support": 0,
+    "labels": {
+     "development": "Limited evidence",
+     "organised": "Limited evidence",
+     "hail": "Limited evidence",
+     "wind": "Limited evidence",
+     "rain": "Limited evidence"
+    }
+   },
+   {
+    "block_start_aest": "2026-11-18T18:00",
+    "block_end_aest": "2026-11-19T00:00",
+    "label": "Wed evening (6 pm–midnight)",
+    "hours_ahead": 26,
+    "horizon": "12–48 h",
+    "levels": {
+     "development": 0,
+     "organised": 0,
+     "hail": 0,
+     "wind": 0,
+     "rain": 0
+    },
+    "support": 0,
+    "labels": {
+     "development": "Limited evidence",
+     "organised": "Limited evidence",
+     "hail": "Limited evidence",
+     "wind": "Limited evidence",
+     "rain": "Limited evidence"
+    }
+   },
+   {
+    "block_start_aest": "2026-11-19T00:00",
+    "block_end_aest": "2026-11-19T06:00",
+    "label": "Thu overnight (midnight–6 am)",
+    "hours_ahead": 32,
+    "horizon": "12–48 h",
+    "levels": {
+     "development": 0,
+     "organised": 0,
+     "hail": 0,
+     "wind": 0,
+     "rain": 0
+    },
+    "support": 0,
+    "labels": {
+     "development": "Limited evidence",
+     "organised": "Limited evidence",
+     "hail": "Limited evidence",
+     "wind": "Limited evidence",
+     "rain": "Limited evidence"
+    }
+   },
+   {
+    "block_start_aest": "2026-11-19T06:00",
+    "block_end_aest": "2026-11-19T12:00",
+    "label": "Thu morning (6 am–midday)",
+    "hours_ahead": 38,
+    "horizon": "12–48 h",
+    "levels": {
+     "development": 0,
+     "organised": 0,
+     "hail": 0,
+     "wind": 0,
+     "rain": 0
+    },
+    "support": 0,
+    "labels": {
+     "development": "Limited evidence",
+     "organised": "Limited evidence",
+     "hail": "Limited evidence",
+     "wind": "Limited evidence",
+     "rain": "Limited evidence"
+    }
+   },
+   {
+    "block_start_aest": "2026-11-19T12:00",
+    "block_end_aest": "2026-11-19T18:00",
+    "label": "Thu afternoon (midday–6 pm)",
+    "hours_ahead": 44,
+    "horizon": "12–48 h",
+    "levels": {
+     "development": 0,
+     "organised": 0,
+     "hail": 0,
+     "wind": 0,
+     "rain": 0
+    },
+    "support": 0,
+    "labels": {
+     "development": "Limited evidence",
+     "organised": "Limited evidence",
+     "hail": "Limited evidence",
+     "wind": "Limited evidence",
+     "rain": "Limited evidence"
+    }
+   }
+  ],
+  "uncertainty": "No period stands out."
+ },
+ "daily": [
+  {
+   "date_aest": "2026-11-17",
+   "valid_from_aest": "2026-11-17T16:00",
+   "valid_to_aest": "2026-11-18T00:00",
+   "valid_from_utc": "2026-11-17T06:00:00.000Z",
+   "valid_to_utc": "2026-11-17T14:00:00.000Z",
+   "hours_covered": 8,
+   "complete_day": false,
+   "status": "ok",
+   "levels": {
+    "development": 0,
+    "organised": 0,
+    "hail": 0,
+    "wind": 0,
+    "rain": 0
+   },
+   "labels": {
+    "development": "Limited evidence",
+    "organised": "Limited evidence",
+    "hail": "Limited evidence",
+    "wind": "Limited evidence",
+    "rain": "Limited evidence"
+   },
+   "main_period": null,
+   "where": [],
+   "backtest": {
+    "status": "ok",
+    "class_group": "Limited evidence",
+    "days": 150,
+    "thunder_days": 1,
+    "text": "On past storm-season days rated “Limited evidence”, thunder was reported near Wellcamp or Amberley airport on fewer than 1 day in 100 (1 of 150).",
+    "caveat": "Backtest using model data close to analysis time, so real forecasts will do somewhat worse. It measures thunder at two airports, not severe hail, wind or flooding. Not a probability forecast.",
+    "source": "Phase 8 backtest: ECMWF, GFS, ICON and UKMO, 1 Oct–31 Mar 2024–25 and 2025–26 (361 days with observations)"
+   }
+  },
+  {
+   "date_aest": "2026-11-18",
+   "valid_from_aest": "2026-11-18T00:00",
+   "valid_to_aest": "2026-11-19T00:00",
+   "valid_from_utc": "2026-11-17T14:00:00.000Z",
+   "valid_to_utc": "2026-11-18T14:00:00.000Z",
+   "hours_covered": 24,
+   "complete_day": true,
+   "status": "ok",
+   "levels": {
+    "development": 0,
+    "organised": 0,
+    "hail": 0,
+    "wind": 0,
+    "rain": 0
+   },
+   "labels": {
+    "development": "Limited evidence",
+    "organised": "Limited evidence",
+    "hail": "Limited evidence",
+    "wind": "Limited evidence",
+    "rain": "Limited evidence"
+   },
+   "main_period": null,
+   "where": [],
+   "backtest": {
+    "status": "ok",
+    "class_group": "Limited evidence",
+    "days": 150,
+    "thunder_days": 1,
+    "text": "On past storm-season days rated “Limited evidence”, thunder was reported near Wellcamp or Amberley airport on fewer than 1 day in 100 (1 of 150).",
+    "caveat": "Backtest using model data close to analysis time, so real forecasts will do somewhat worse. It measures thunder at two airports, not severe hail, wind or flooding. Not a probability forecast.",
+    "source": "Phase 8 backtest: ECMWF, GFS, ICON and UKMO, 1 Oct–31 Mar 2024–25 and 2025–26 (361 days with observations)"
+   }
+  },
+  {
+   "date_aest": "2026-11-19",
+   "valid_from_aest": "2026-11-19T00:00",
+   "valid_to_aest": "2026-11-19T16:00",
+   "valid_from_utc": "2026-11-18T14:00:00.000Z",
+   "valid_to_utc": "2026-11-19T06:00:00.000Z",
+   "hours_covered": 16,
+   "complete_day": false,
+   "status": "ok",
+   "levels": {
+    "development": 0,
+    "organised": 0,
+    "hail": 0,
+    "wind": 0,
+    "rain": 0
+   },
+   "labels": {
+    "development": "Limited evidence",
+    "organised": "Limited evidence",
+    "hail": "Limited evidence",
+    "wind": "Limited evidence",
+    "rain": "Limited evidence"
+   },
+   "main_period": null,
+   "where": [],
+   "backtest": {
+    "status": "ok",
+    "class_group": "Limited evidence",
+    "days": 150,
+    "thunder_days": 1,
+    "text": "On past storm-season days rated “Limited evidence”, thunder was reported near Wellcamp or Amberley airport on fewer than 1 day in 100 (1 of 150).",
+    "caveat": "Backtest using model data close to analysis time, so real forecasts will do somewhat worse. It measures thunder at two airports, not severe hail, wind or flooding. Not a probability forecast.",
+    "source": "Phase 8 backtest: ECMWF, GFS, ICON and UKMO, 1 Oct–31 Mar 2024–25 and 2025–26 (361 days with observations)"
+   }
+  }
+ ],
+ "geography": [
+  {
+   "id": "toowoomba",
+   "name": "Toowoomba",
+   "sector": "centre",
+   "latitude": -27.56056,
+   "longitude": 151.95386,
+   "model_grids": {
+    "ecmwf_ifs025": {
+     "latitude": -27.5,
+     "longitude": 152
+    },
+    "ncep_gfs_seamless": {
+     "latitude": -27.588669,
+     "longitude": 151.99219
+    },
+    "dwd_icon_global": {
+     "latitude": -27.5,
+     "longitude": 152
+    },
+    "ukmo_global_deterministic_10km": {
+     "latitude": -27.5625,
+     "longitude": 152.01562
+    }
+   },
+   "models_reporting": 4,
+   "levels": {
+    "development": 0,
+    "organised": 0,
+    "hail": 0,
+    "wind": 0,
+    "rain": 0
+   },
+   "labels": {
+    "development": "Limited evidence",
+    "organised": "Limited evidence",
+    "hail": "Limited evidence",
+    "wind": "Limited evidence",
+    "rain": "Limited evidence"
+   }
+  },
+  {
+   "id": "dalby",
+   "name": "Dalby",
+   "sector": "west · Darling Downs",
+   "latitude": -27.18169,
+   "longitude": 151.26205,
+   "model_grids": {
+    "ecmwf_ifs025": {
+     "latitude": -27.25,
+     "longitude": 151.25
+    },
+    "ncep_gfs_seamless": {
+     "latitude": -27.23722,
+     "longitude": 151.28906
+    },
+    "dwd_icon_global": {
+     "latitude": -27.125,
+     "longitude": 151.25
+    },
+    "ukmo_global_deterministic_10km": {
+     "latitude": -27.1875,
+     "longitude": 151.3125
+    }
+   },
+   "models_reporting": 4,
+   "levels": {
+    "development": 0,
+    "organised": 0,
+    "hail": 0,
+    "wind": 0,
+    "rain": 0
+   },
+   "labels": {
+    "development": "Limited evidence",
+    "organised": "Limited evidence",
+    "hail": "Limited evidence",
+    "wind": "Limited evidence",
+    "rain": "Limited evidence"
+   }
+  },
+  {
+   "id": "millmerran",
+   "name": "Millmerran",
+   "sector": "south-west",
+   "latitude": -27.87913,
+   "longitude": 151.27058,
+   "model_grids": {
+    "ecmwf_ifs025": {
+     "latitude": -28,
+     "longitude": 151.25
+    },
+    "ncep_gfs_seamless": {
+     "latitude": -27.822968,
+     "longitude": 151.28906
+    },
+    "dwd_icon_global": {
+     "latitude": -27.875,
+     "longitude": 151.25
+    },
+    "ukmo_global_deterministic_10km": {
+     "latitude": -27.84375,
+     "longitude": 151.3125
+    }
+   },
+   "models_reporting": 4,
+   "levels": {
+    "development": 0,
+    "organised": 0,
+    "hail": 0,
+    "wind": 0,
+    "rain": 0
+   },
+   "labels": {
+    "development": "Limited evidence",
+    "organised": "Limited evidence",
+    "hail": "Limited evidence",
+    "wind": "Limited evidence",
+    "rain": "Limited evidence"
+   }
+  },
+  {
+   "id": "warwick",
+   "name": "Warwick",
+   "sector": "south · Southern Downs",
+   "latitude": -28.21901,
+   "longitude": 152.03438,
+   "model_grids": {
+    "ecmwf_ifs025": {
+     "latitude": -28.25,
+     "longitude": 152
+    },
+    "ncep_gfs_seamless": {
+     "latitude": -28.174416,
+     "longitude": 151.99219
+    },
+    "dwd_icon_global": {
+     "latitude": -28.25,
+     "longitude": 152
+    },
+    "ukmo_global_deterministic_10km": {
+     "latitude": -28.21875,
+     "longitude": 152.01562
+    }
+   },
+   "models_reporting": 4,
+   "levels": {
+    "development": 0,
+    "organised": 0,
+    "hail": 0,
+    "wind": 0,
+    "rain": 0
+   },
+   "labels": {
+    "development": "Limited evidence",
+    "organised": "Limited evidence",
+    "hail": "Limited evidence",
+    "wind": "Limited evidence",
+    "rain": "Limited evidence"
+   }
+  },
+  {
+   "id": "gatton",
+   "name": "Gatton",
+   "sector": "east · Lockyer Valley",
+   "latitude": -27.55873,
+   "longitude": 152.27618,
+   "model_grids": {
+    "ecmwf_ifs025": {
+     "latitude": -27.5,
+     "longitude": 152.25
+    },
+    "ncep_gfs_seamless": {
+     "latitude": -27.588669,
+     "longitude": 152.22656
+    },
+    "dwd_icon_global": {
+     "latitude": -27.5,
+     "longitude": 152.25
+    },
+    "ukmo_global_deterministic_10km": {
+     "latitude": -27.5625,
+     "longitude": 152.29688
+    }
+   },
+   "models_reporting": 4,
+   "levels": {
+    "development": 0,
+    "organised": 0,
+    "hail": 0,
+    "wind": 0,
+    "rain": 0
+   },
+   "labels": {
+    "development": "Limited evidence",
+    "organised": "Limited evidence",
+    "hail": "Limited evidence",
+    "wind": "Limited evidence",
+    "rain": "Limited evidence"
+   }
+  },
+  {
+   "id": "ipswich",
+   "name": "Ipswich",
+   "sector": "east · towards Brisbane",
+   "latitude": -27.62343,
+   "longitude": 152.76067,
+   "model_grids": {
+    "ecmwf_ifs025": {
+     "latitude": -27.5,
+     "longitude": 152.75
+    },
+    "ncep_gfs_seamless": {
+     "latitude": -27.588669,
+     "longitude": 152.8125
+    },
+    "dwd_icon_global": {
+     "latitude": -27.625,
+     "longitude": 152.75
+    },
+    "ukmo_global_deterministic_10km": {
+     "latitude": -27.65625,
+     "longitude": 152.71875
+    }
+   },
+   "models_reporting": 4,
+   "levels": {
+    "development": 0,
+    "organised": 0,
+    "hail": 0,
+    "wind": 0,
+    "rain": 0
+   },
+   "labels": {
+    "development": "Limited evidence",
+    "organised": "Limited evidence",
+    "hail": "Limited evidence",
+    "wind": "Limited evidence",
+    "rain": "Limited evidence"
+   }
+  }
+ ],
+ "confidence": {
+  "label": "Moderate",
+  "reasons": [
+   "4 models available",
+   "models broadly agree"
+  ],
+  "note": "Confidence describes how consistent and complete the evidence is, not the chance of storms."
+ },
+ "evidence": [
+  {
+   "model": "ecmwf_ifs025",
+   "label": "ECMWF IFS 0.25°",
+   "source_kind": "deterministic",
+   "run_init_utc": "2026-11-16T18:00:00.000Z",
+   "point": "Ipswich",
+   "grid": {
+    "latitude": -27.5,
+    "longitude": 152.75,
+    "elevation_m": 39
+   },
+   "field_owner": "ECMWF IFS 0.25° only — no field is taken from another model",
+   "aligned": {
+    "valid_time_aest": "2026-11-17T16:00",
+    "cape": {
+     "value": 180,
+     "type": "direct",
+     "unit": "J/kg"
+    },
+    "cin": {
+     "value": null,
+     "type": "unavailable",
+     "unit": "J/kg",
+     "method": "signed as supplied by the provider; cap strength uses the magnitude"
+    },
+    "lifted_index": {
+     "value": null,
+     "type": "unavailable",
+     "unit": "°C"
+    },
+    "temperature": {
+     "value": 25.4,
+     "type": "direct",
+     "unit": "°C"
+    },
+    "dew_point": {
+     "value": 16.8,
+     "type": "direct",
+     "unit": "°C"
+    },
+    "dew_point_850hpa": {
+     "value": 8,
+     "type": "direct",
+     "unit": "°C"
+    },
+    "precipitable_water": {
+     "value": 24,
+     "type": "direct",
+     "unit": "mm"
+    },
+    "lapse_rate_700_500": {
+     "value": 6.91,
+     "type": "calculated",
+     "unit": "°C/km",
+     "method": "(T700 − T500) ÷ (Z500 − Z700)"
+    },
+    "bulk_shear_0_6km": {
+     "value": 84.2,
+     "type": "calculated",
+     "unit": "km/h",
+     "method": "10 m wind vs wind interpolated to 6 km above ground between bracketing pressure levels (geopotential height); coarse vertical resolution"
+    },
+    "wind_difference_10m_500hpa": {
+     "value": 77.9,
+     "type": "approximation",
+     "unit": "km/h",
+     "method": "10 m to 500 hPa vector difference; NOT 0–6 km shear"
+    },
+    "low_level_shear": {
+     "value": 24.3,
+     "type": "approximation",
+     "unit": "km/h",
+     "method": "10 m to 850 hPa vector difference over 1.5 km above ground"
+    },
+    "freezing_level_agl": {
+     "value": 4261,
+     "type": "calculated",
+     "unit": "m",
+     "method": "0 °C height interpolated between 850–500 hPa, minus ground height"
+    },
+    "cloud_base_estimate": {
+     "value": 1075,
+     "type": "estimated",
+     "unit": "m above ground",
+     "method": "≈125 m × (T − Td) (Espy)"
+    },
+    "mean_wind_850_300": {
+     "value": {
+      "speed_kmh": 60.6,
+      "from_deg": 249
+     },
+     "type": "estimated",
+     "unit": "km/h / from°",
+     "method": "mean of 850, 700, 500, 300 hPa winds; storms often move near this, deviant storms do not"
+    },
+    "wind_700hpa": {
+     "value": 40.6,
+     "type": "direct",
+     "unit": "km/h"
+    },
+    "wind_300hpa": {
+     "value": 136.4,
+     "type": "direct",
+     "unit": "km/h"
+    },
+    "vertical_velocity_700hpa": {
+     "value": -0.19,
+     "type": "direct",
+     "unit": "m/s",
+     "method": "provider vertical velocity; positive = upward (checked against model rain, 15 Nov 2026)"
+    },
+    "model_rain": {
+     "value": 0,
+     "type": "direct",
+     "unit": "mm/h",
+     "method": "grid-cell rain, not a storm rain rate"
+    }
+   },
+   "centre_timed_peaks": {
+    "peak_cape": {
+     "value": 20,
+     "time_aest": "2026-11-18T15:00"
+    },
+    "peak_shear": {
+     "value": 96.4,
+     "time_aest": "2026-11-17T16:00"
+    },
+    "strongest_cap": null,
+    "weakest_cap": null,
+    "peaks_hours_apart": 23,
+    "note": "Peak instability and peak shear occur 23 h apart; they are not a combined setup."
+   },
+   "forcing": {
+    "z500_change_24h_m": {
+     "value": 44,
+     "type": "calculated",
+     "note": "Falling 500 hPa heights suggest an approaching trough"
+    },
+    "t500_change_24h_c": {
+     "value": 2.1,
+     "type": "calculated",
+     "note": "Mid-level cooling steepens lapse rates"
+    }
+   }
+  },
+  {
+   "model": "ncep_gfs_seamless",
+   "label": "NOAA GFS",
+   "source_kind": "deterministic",
+   "run_init_utc": "2026-11-17T00:00:00.000Z",
+   "point": "Ipswich",
+   "grid": {
+    "latitude": -27.588669,
+    "longitude": 152.8125,
+    "elevation_m": 39
+   },
+   "field_owner": "NOAA GFS only — no field is taken from another model",
+   "aligned": {
+    "valid_time_aest": "2026-11-17T16:00",
+    "cape": {
+     "value": 130,
+     "type": "direct",
+     "unit": "J/kg"
+    },
+    "cin": {
+     "value": 85,
+     "type": "direct",
+     "unit": "J/kg",
+     "method": "signed as supplied by the provider; cap strength uses the magnitude"
+    },
+    "lifted_index": {
+     "value": -1.6,
+     "type": "direct",
+     "unit": "°C"
+    },
+    "temperature": {
+     "value": 26,
+     "type": "direct",
+     "unit": "°C"
+    },
+    "dew_point": {
+     "value": 16.3,
+     "type": "direct",
+     "unit": "°C"
+    },
+    "dew_point_850hpa": {
+     "value": 10.7,
+     "type": "direct",
+     "unit": "°C"
+    },
+    "precipitable_water": {
+     "value": 26.8,
+     "type": "direct",
+     "unit": "mm"
+    },
+    "lapse_rate_700_500": {
+     "value": 7.21,
+     "type": "calculated",
+     "unit": "°C/km",
+     "method": "(T700 − T500) ÷ (Z500 − Z700)"
+    },
+    "bulk_shear_0_6km": {
+     "value": 76.3,
+     "type": "calculated",
+     "unit": "km/h",
+     "method": "10 m wind vs wind interpolated to 6 km above ground between bracketing pressure levels (geopotential height); coarse vertical resolution"
+    },
+    "wind_difference_10m_500hpa": {
+     "value": 68.1,
+     "type": "approximation",
+     "unit": "km/h",
+     "method": "10 m to 500 hPa vector difference; NOT 0–6 km shear"
+    },
+    "low_level_shear": {
+     "value": 19.4,
+     "type": "approximation",
+     "unit": "km/h",
+     "method": "10 m to 850 hPa vector difference over 1.5 km above ground"
+    },
+    "freezing_level_agl": {
+     "value": 4301,
+     "type": "direct",
+     "unit": "m",
+     "method": "provider freezing level minus ground height"
+    },
+    "cloud_base_estimate": {
+     "value": 1213,
+     "type": "estimated",
+     "unit": "m above ground",
+     "method": "≈125 m × (T − Td) (Espy)"
+    },
+    "mean_wind_850_300": {
+     "value": {
+      "speed_kmh": 54.3,
+      "from_deg": 247
+     },
+     "type": "estimated",
+     "unit": "km/h / from°",
+     "method": "mean of 850, 700, 500, 300 hPa winds; storms often move near this, deviant storms do not"
+    },
+    "wind_700hpa": {
+     "value": 43.7,
+     "type": "direct",
+     "unit": "km/h"
+    },
+    "wind_300hpa": {
+     "value": 129.2,
+     "type": "direct",
+     "unit": "km/h"
+    },
+    "vertical_velocity_700hpa": {
+     "value": -0.12,
+     "type": "direct",
+     "unit": "m/s",
+     "method": "provider vertical velocity; positive = upward (checked against model rain, 15 Nov 2026)"
+    },
+    "model_rain": {
+     "value": 0,
+     "type": "direct",
+     "unit": "mm/h",
+     "method": "grid-cell rain, not a storm rain rate"
+    }
+   },
+   "centre_timed_peaks": {
+    "peak_cape": {
+     "value": 40,
+     "time_aest": "2026-11-17T18:00"
+    },
+    "peak_shear": {
+     "value": 104.5,
+     "time_aest": "2026-11-17T17:00"
+    },
+    "strongest_cap": {
+     "cin_jkg": 88,
+     "time_aest": "2026-11-17T18:00"
+    },
+    "weakest_cap": {
+     "cin_jkg": 0,
+     "time_aest": "2026-11-17T19:00"
+    },
+    "peaks_hours_apart": 1,
+    "note": null
+   },
+   "forcing": {
+    "z500_change_24h_m": {
+     "value": 44,
+     "type": "calculated",
+     "note": "Falling 500 hPa heights suggest an approaching trough"
+    },
+    "t500_change_24h_c": {
+     "value": 2.1,
+     "type": "calculated",
+     "note": "Mid-level cooling steepens lapse rates"
+    }
+   }
+  },
+  {
+   "model": "dwd_icon_global",
+   "label": "DWD ICON Global",
+   "source_kind": "deterministic",
+   "run_init_utc": "2026-11-17T00:00:00.000Z",
+   "point": "Gatton",
+   "grid": {
+    "latitude": -27.5,
+    "longitude": 152.25,
+    "elevation_m": 110
+   },
+   "field_owner": "DWD ICON Global only — no field is taken from another model",
+   "aligned": {
+    "valid_time_aest": "2026-11-18T12:00",
+    "cape": {
+     "value": 40,
+     "type": "direct",
+     "unit": "J/kg"
+    },
+    "cin": {
+     "value": null,
+     "type": "unavailable",
+     "unit": "J/kg",
+     "method": "signed as supplied by the provider; cap strength uses the magnitude"
+    },
+    "lifted_index": {
+     "value": null,
+     "type": "unavailable",
+     "unit": "°C"
+    },
+    "temperature": {
+     "value": 26,
+     "type": "direct",
+     "unit": "°C"
+    },
+    "dew_point": {
+     "value": 16.3,
+     "type": "direct",
+     "unit": "°C"
+    },
+    "dew_point_850hpa": {
+     "value": 8.7,
+     "type": "direct",
+     "unit": "°C"
+    },
+    "precipitable_water": {
+     "value": null,
+     "type": "unavailable",
+     "unit": "mm"
+    },
+    "lapse_rate_700_500": {
+     "value": 6.25,
+     "type": "calculated",
+     "unit": "°C/km",
+     "method": "(T700 − T500) ÷ (Z500 − Z700)"
+    },
+    "bulk_shear_0_6km": {
+     "value": 50.7,
+     "type": "calculated",
+     "unit": "km/h",
+     "method": "10 m wind vs wind interpolated to 6 km above ground between bracketing pressure levels (geopotential height); coarse vertical resolution"
+    },
+    "wind_difference_10m_500hpa": {
+     "value": 48.6,
+     "type": "approximation",
+     "unit": "km/h",
+     "method": "10 m to 500 hPa vector difference; NOT 0–6 km shear"
+    },
+    "low_level_shear": {
+     "value": 2,
+     "type": "approximation",
+     "unit": "km/h",
+     "method": "10 m to 850 hPa vector difference over 1.5 km above ground"
+    },
+    "freezing_level_agl": {
+     "value": 4190,
+     "type": "direct",
+     "unit": "m",
+     "method": "provider freezing level minus ground height"
+    },
+    "cloud_base_estimate": {
+     "value": 1213,
+     "type": "estimated",
+     "unit": "m above ground",
+     "method": "≈125 m × (T − Td) (Espy)"
+    },
+    "mean_wind_850_300": {
+     "value": {
+      "speed_kmh": 26.9,
+      "from_deg": 266
+     },
+     "type": "estimated",
+     "unit": "km/h / from°",
+     "method": "mean of 850, 700, 500, 300 hPa winds; storms often move near this, deviant storms do not"
+    },
+    "wind_700hpa": {
+     "value": 15.6,
+     "type": "direct",
+     "unit": "km/h"
+    },
+    "wind_300hpa": {
+     "value": 79.2,
+     "type": "direct",
+     "unit": "km/h"
+    },
+    "vertical_velocity_700hpa": {
+     "value": null,
+     "type": "unavailable",
+     "unit": "m/s",
+     "method": "provider vertical velocity; positive = upward (checked against model rain, 15 Nov 2026)"
+    },
+    "model_rain": {
+     "value": 0,
+     "type": "direct",
+     "unit": "mm/h",
+     "method": "grid-cell rain, not a storm rain rate"
+    }
+   },
+   "centre_timed_peaks": {
+    "peak_cape": {
+     "value": 20,
+     "time_aest": "2026-11-18T13:00"
+    },
+    "peak_shear": {
+     "value": 100.6,
+     "time_aest": "2026-11-17T17:00"
+    },
+    "strongest_cap": null,
+    "weakest_cap": null,
+    "peaks_hours_apart": 20,
+    "note": "Peak instability and peak shear occur 20 h apart; they are not a combined setup."
+   },
+   "forcing": {
+    "z500_change_24h_m": {
+     "value": 44,
+     "type": "calculated",
+     "note": "Falling 500 hPa heights suggest an approaching trough"
+    },
+    "t500_change_24h_c": {
+     "value": 1.8,
+     "type": "calculated",
+     "note": "Mid-level cooling steepens lapse rates"
+    }
+   }
+  },
+  {
+   "model": "ukmo_global_deterministic_10km",
+   "label": "UK Met Office Global 10 km",
+   "source_kind": "deterministic",
+   "run_init_utc": "2026-11-16T18:00:00.000Z",
+   "point": "Dalby",
+   "grid": {
+    "latitude": -27.1875,
+    "longitude": 151.3125,
+    "elevation_m": 345
+   },
+   "field_owner": "UK Met Office Global 10 km only — no field is taken from another model",
+   "aligned": {
+    "valid_time_aest": "2026-11-18T14:00",
+    "cape": {
+     "value": 170,
+     "type": "direct",
+     "unit": "J/kg"
+    },
+    "cin": {
+     "value": 0,
+     "type": "direct",
+     "unit": "J/kg",
+     "method": "signed as supplied by the provider; cap strength uses the magnitude"
+    },
+    "lifted_index": {
+     "value": null,
+     "type": "unavailable",
+     "unit": "°C"
+    },
+    "temperature": {
+     "value": 28.4,
+     "type": "direct",
+     "unit": "°C"
+    },
+    "dew_point": {
+     "value": 11.1,
+     "type": "direct",
+     "unit": "°C"
+    },
+    "dew_point_850hpa": {
+     "value": 7.6,
+     "type": "direct",
+     "unit": "°C"
+    },
+    "precipitable_water": {
+     "value": null,
+     "type": "unavailable",
+     "unit": "mm"
+    },
+    "lapse_rate_700_500": {
+     "value": 5.87,
+     "type": "calculated",
+     "unit": "°C/km",
+     "method": "(T700 − T500) ÷ (Z500 − Z700)"
+    },
+    "bulk_shear_0_6km": {
+     "value": 49.2,
+     "type": "calculated",
+     "unit": "km/h",
+     "method": "10 m wind vs wind interpolated to 6 km above ground between bracketing pressure levels (geopotential height); coarse vertical resolution"
+    },
+    "wind_difference_10m_500hpa": {
+     "value": 43.3,
+     "type": "approximation",
+     "unit": "km/h",
+     "method": "10 m to 500 hPa vector difference; NOT 0–6 km shear"
+    },
+    "low_level_shear": {
+     "value": 2,
+     "type": "approximation",
+     "unit": "km/h",
+     "method": "10 m to 850 hPa vector difference over 1.2 km above ground"
+    },
+    "freezing_level_agl": {
+     "value": 3867,
+     "type": "calculated",
+     "unit": "m",
+     "method": "0 °C height interpolated between 850–500 hPa, minus ground height"
+    },
+    "cloud_base_estimate": {
+     "value": 2162,
+     "type": "estimated",
+     "unit": "m above ground",
+     "method": "≈125 m × (T − Td) (Espy)"
+    },
+    "mean_wind_850_300": {
+     "value": {
+      "speed_kmh": 19.9,
+      "from_deg": 258
+     },
+     "type": "estimated",
+     "unit": "km/h / from°",
+     "method": "mean of 850, 700, 500, 300 hPa winds; storms often move near this, deviant storms do not"
+    },
+    "wind_700hpa": {
+     "value": 10.6,
+     "type": "direct",
+     "unit": "km/h"
+    },
+    "wind_300hpa": {
+     "value": 58.8,
+     "type": "direct",
+     "unit": "km/h"
+    },
+    "vertical_velocity_700hpa": {
+     "value": -0.05,
+     "type": "direct",
+     "unit": "m/s",
+     "method": "provider vertical velocity; positive = upward (checked against model rain, 15 Nov 2026)"
+    },
+    "model_rain": {
+     "value": 0,
+     "type": "direct",
+     "unit": "mm/h",
+     "method": "grid-cell rain, not a storm rain rate"
+    }
+   },
+   "centre_timed_peaks": {
+    "peak_cape": {
+     "value": 130,
+     "time_aest": "2026-11-18T12:00"
+    },
+    "peak_shear": {
+     "value": 96.7,
+     "time_aest": "2026-11-17T17:00"
+    },
+    "strongest_cap": {
+     "cin_jkg": -217,
+     "time_aest": "2026-11-17T18:00"
+    },
+    "weakest_cap": {
+     "cin_jkg": 0,
+     "time_aest": "2026-11-17T19:00"
+    },
+    "peaks_hours_apart": 19,
+    "note": "Peak instability and peak shear occur 19 h apart; they are not a combined setup."
+   },
+   "forcing": {
+    "z500_change_24h_m": {
+     "value": 43,
+     "type": "calculated",
+     "note": "Falling 500 hPa heights suggest an approaching trough"
+    },
+    "t500_change_24h_c": {
+     "value": 2.3,
+     "type": "calculated",
+     "note": "Mid-level cooling steepens lapse rates"
+    }
+   }
+  }
+ ],
+ "models": [
+  {
+   "model": "ecmwf_ifs025",
+   "label": "ECMWF IFS 0.25°",
+   "status": "ok",
+   "source_kind": "deterministic",
+   "ensemble_model": null,
+   "run": {
+    "run_init_utc": "2026-11-16T18:00:00.000Z",
+    "age_hours": 12.1,
+    "stale": false,
+    "available_utc": "2026-11-17T01:04:53.000Z",
+    "run_source": "ecmwf_ifs025"
+   },
+   "fetched_utc": "2026-11-17T06:03:35.712Z",
+   "latency_ms": 1954,
+   "points": 6,
+   "shear_basis": [
+    "0-6km"
+   ],
+   "field_coverage": {
+    "temperature_2m": "complete",
+    "dew_point_2m": "complete",
+    "precipitation": "complete",
+    "cape": "complete",
+    "convective_inhibition": "unavailable",
+    "lifted_index": "unavailable",
+    "freezing_level_height": "unavailable",
+    "wind_speed_10m": "complete",
+    "wind_direction_10m": "complete",
+    "wind_gusts_10m": "complete",
+    "total_column_integrated_water_vapour": "complete",
+    "temperature_850hPa": "complete",
+    "temperature_700hPa": "complete",
+    "temperature_600hPa": "complete",
+    "temperature_500hPa": "complete",
+    "dew_point_850hPa": "complete",
+    "dew_point_700hPa": "complete",
+    "geopotential_height_850hPa": "complete",
+    "geopotential_height_700hPa": "complete",
+    "geopotential_height_600hPa": "complete",
+    "geopotential_height_500hPa": "complete",
+    "geopotential_height_400hPa": "complete",
+    "wind_speed_850hPa": "complete",
+    "wind_direction_850hPa": "complete",
+    "wind_speed_700hPa": "complete",
+    "wind_direction_700hPa": "complete",
+    "wind_speed_500hPa": "complete",
+    "wind_direction_500hPa": "complete",
+    "wind_speed_400hPa": "complete",
+    "wind_direction_400hPa": "complete",
+    "wind_speed_300hPa": "complete",
+    "wind_direction_300hPa": "complete",
+    "vertical_velocity_700hPa": "complete",
+    "vertical_velocity_500hPa": "complete"
+   },
+   "reason": null,
+   "note": null
+  },
+  {
+   "model": "ncep_gfs_seamless",
+   "label": "NOAA GFS",
+   "status": "ok",
+   "source_kind": "deterministic",
+   "ensemble_model": null,
+   "run": {
+    "run_init_utc": "2026-11-17T00:00:00.000Z",
+    "age_hours": 6.1,
+    "stale": false,
+    "available_utc": "2026-11-17T05:34:12.000Z",
+    "run_source": "ncep_gfs025 (GFS 0.25° run time; the seamless blend may include other GFS grids)"
+   },
+   "fetched_utc": "2026-11-17T06:03:35.012Z",
+   "latency_ms": 1254,
+   "points": 6,
+   "shear_basis": [
+    "0-6km"
+   ],
+   "field_coverage": {
+    "temperature_2m": "complete",
+    "dew_point_2m": "complete",
+    "precipitation": "complete",
+    "cape": "complete",
+    "convective_inhibition": "complete",
+    "lifted_index": "complete",
+    "freezing_level_height": "complete",
+    "wind_speed_10m": "complete",
+    "wind_direction_10m": "complete",
+    "wind_gusts_10m": "complete",
+    "total_column_integrated_water_vapour": "complete",
+    "temperature_850hPa": "complete",
+    "temperature_700hPa": "complete",
+    "temperature_600hPa": "complete",
+    "temperature_500hPa": "complete",
+    "dew_point_850hPa": "complete",
+    "dew_point_700hPa": "complete",
+    "geopotential_height_850hPa": "complete",
+    "geopotential_height_700hPa": "complete",
+    "geopotential_height_600hPa": "complete",
+    "geopotential_height_500hPa": "complete",
+    "geopotential_height_400hPa": "complete",
+    "wind_speed_850hPa": "complete",
+    "wind_direction_850hPa": "complete",
+    "wind_speed_700hPa": "complete",
+    "wind_direction_700hPa": "complete",
+    "wind_speed_500hPa": "complete",
+    "wind_direction_500hPa": "complete",
+    "wind_speed_400hPa": "complete",
+    "wind_direction_400hPa": "complete",
+    "wind_speed_300hPa": "complete",
+    "wind_direction_300hPa": "complete",
+    "vertical_velocity_700hPa": "complete",
+    "vertical_velocity_500hPa": "complete"
+   },
+   "reason": null,
+   "note": null
+  },
+  {
+   "model": "dwd_icon_global",
+   "label": "DWD ICON Global",
+   "status": "ok",
+   "source_kind": "deterministic",
+   "ensemble_model": null,
+   "run": {
+    "run_init_utc": "2026-11-17T00:00:00.000Z",
+    "age_hours": 6.1,
+    "stale": false,
+    "available_utc": "2026-11-17T03:45:10.000Z",
+    "run_source": "dwd_icon"
+   },
+   "fetched_utc": "2026-11-17T06:03:35.524Z",
+   "latency_ms": 1766,
+   "points": 6,
+   "shear_basis": [
+    "0-6km"
+   ],
+   "field_coverage": {
+    "temperature_2m": "complete",
+    "dew_point_2m": "complete",
+    "precipitation": "complete",
+    "cape": "complete",
+    "convective_inhibition": "unavailable",
+    "lifted_index": "unavailable",
+    "freezing_level_height": "complete",
+    "wind_speed_10m": "complete",
+    "wind_direction_10m": "complete",
+    "wind_gusts_10m": "complete",
+    "total_column_integrated_water_vapour": "unavailable",
+    "temperature_850hPa": "complete",
+    "temperature_700hPa": "complete",
+    "temperature_600hPa": "complete",
+    "temperature_500hPa": "complete",
+    "dew_point_850hPa": "complete",
+    "dew_point_700hPa": "complete",
+    "geopotential_height_850hPa": "complete",
+    "geopotential_height_700hPa": "complete",
+    "geopotential_height_600hPa": "complete",
+    "geopotential_height_500hPa": "complete",
+    "geopotential_height_400hPa": "complete",
+    "wind_speed_850hPa": "complete",
+    "wind_direction_850hPa": "complete",
+    "wind_speed_700hPa": "complete",
+    "wind_direction_700hPa": "complete",
+    "wind_speed_500hPa": "complete",
+    "wind_direction_500hPa": "complete",
+    "wind_speed_400hPa": "complete",
+    "wind_direction_400hPa": "complete",
+    "wind_speed_300hPa": "complete",
+    "wind_direction_300hPa": "complete",
+    "vertical_velocity_700hPa": "unavailable",
+    "vertical_velocity_500hPa": "unavailable"
+   },
+   "reason": null,
+   "note": null
+  },
+  {
+   "model": "ukmo_global_deterministic_10km",
+   "label": "UK Met Office Global 10 km",
+   "status": "ok",
+   "source_kind": "deterministic",
+   "ensemble_model": null,
+   "run": {
+    "run_init_utc": "2026-11-16T18:00:00.000Z",
+    "age_hours": 12.1,
+    "stale": false,
+    "available_utc": "2026-11-17T00:53:51.000Z",
+    "run_source": "ukmo_global_deterministic_10km"
+   },
+   "fetched_utc": "2026-11-17T06:03:35.026Z",
+   "latency_ms": 1268,
+   "points": 6,
+   "shear_basis": [
+    "0-6km"
+   ],
+   "field_coverage": {
+    "temperature_2m": "complete",
+    "dew_point_2m": "complete",
+    "precipitation": "complete",
+    "cape": "complete",
+    "convective_inhibition": "complete",
+    "lifted_index": "unavailable",
+    "freezing_level_height": "unavailable",
+    "wind_speed_10m": "complete",
+    "wind_direction_10m": "complete",
+    "wind_gusts_10m": "complete",
+    "total_column_integrated_water_vapour": "unavailable",
+    "temperature_850hPa": "complete",
+    "temperature_700hPa": "complete",
+    "temperature_600hPa": "complete",
+    "temperature_500hPa": "complete",
+    "dew_point_850hPa": "complete",
+    "dew_point_700hPa": "complete",
+    "geopotential_height_850hPa": "complete",
+    "geopotential_height_700hPa": "complete",
+    "geopotential_height_600hPa": "complete",
+    "geopotential_height_500hPa": "complete",
+    "geopotential_height_400hPa": "complete",
+    "wind_speed_850hPa": "complete",
+    "wind_direction_850hPa": "complete",
+    "wind_speed_700hPa": "complete",
+    "wind_direction_700hPa": "complete",
+    "wind_speed_500hPa": "complete",
+    "wind_direction_500hPa": "complete",
+    "wind_speed_400hPa": "complete",
+    "wind_direction_400hPa": "complete",
+    "wind_speed_300hPa": "complete",
+    "wind_direction_300hPa": "complete",
+    "vertical_velocity_700hPa": "complete",
+    "vertical_velocity_500hPa": "complete"
+   },
+   "reason": null,
+   "note": null
+  }
+ ],
+ "observations": {
+  "type": "observed",
+  "stations": [
+   {
+    "station": "toowoomba",
+    "label": "Toowoomba",
+    "status": "ok",
+    "type": "observed",
+    "observed_utc": "2026-11-17T05:30:00Z",
+    "age_minutes": 34,
+    "temperature_c": 23.9,
+    "dew_point_c": 14.3,
+    "wind": "E 17 km/h",
+    "gust_kmh": 24,
+    "max_recent_gust_kmh": 26,
+    "rain_since_9am_mm": 0.2,
+    "compared_with": "Toowoomba",
+    "model_comparison": [
+     {
+      "model": "ecmwf_ifs025",
+      "model_dew_point_c": 11.1,
+      "model_temp_c": 24.1,
+      "dew_point_obs_minus_model_c": 3.2
+     },
+     {
+      "model": "ncep_gfs_seamless",
+      "model_dew_point_c": 8.9,
+      "model_temp_c": 27,
+      "dew_point_obs_minus_model_c": 5.4
+     },
+     {
+      "model": "dwd_icon_global",
+      "model_dew_point_c": 12.3,
+      "model_temp_c": 25.1,
+      "dew_point_obs_minus_model_c": 2
+     },
+     {
+      "model": "ukmo_global_deterministic_10km",
+      "model_dew_point_c": 10.5,
+      "model_temp_c": 23.8,
+      "dew_point_obs_minus_model_c": 3.8
+     }
+    ]
+   },
+   {
+    "station": "oakey",
+    "label": "Oakey Aero",
+    "status": "ok",
+    "type": "observed",
+    "observed_utc": "2026-11-17T05:30:00Z",
+    "age_minutes": 34,
+    "temperature_c": 27.5,
+    "dew_point_c": 15.2,
+    "wind": "E 17 km/h",
+    "gust_kmh": 28,
+    "max_recent_gust_kmh": 30,
+    "rain_since_9am_mm": 0,
+    "compared_with": "Toowoomba",
+    "model_comparison": [
+     {
+      "model": "ecmwf_ifs025",
+      "model_dew_point_c": 11.1,
+      "model_temp_c": 24.1,
+      "dew_point_obs_minus_model_c": 4.1
+     },
+     {
+      "model": "ncep_gfs_seamless",
+      "model_dew_point_c": 8.9,
+      "model_temp_c": 27,
+      "dew_point_obs_minus_model_c": 6.3
+     },
+     {
+      "model": "dwd_icon_global",
+      "model_dew_point_c": 12.3,
+      "model_temp_c": 25.1,
+      "dew_point_obs_minus_model_c": 2.9
+     },
+     {
+      "model": "ukmo_global_deterministic_10km",
+      "model_dew_point_c": 10.5,
+      "model_temp_c": 23.8,
+      "dew_point_obs_minus_model_c": 4.7
+     }
+    ]
+   },
+   {
+    "station": "dalby",
+    "label": "Dalby Airport",
+    "status": "ok",
+    "type": "observed",
+    "observed_utc": "2026-11-17T05:30:00Z",
+    "age_minutes": 34,
+    "temperature_c": 30.3,
+    "dew_point_c": 7.5,
+    "wind": "WSW 11 km/h",
+    "gust_kmh": 20,
+    "max_recent_gust_kmh": 28,
+    "rain_since_9am_mm": 0,
+    "compared_with": "Dalby",
+    "model_comparison": [
+     {
+      "model": "ecmwf_ifs025",
+      "model_dew_point_c": 8,
+      "model_temp_c": 28.2,
+      "dew_point_obs_minus_model_c": -0.5
+     },
+     {
+      "model": "ncep_gfs_seamless",
+      "model_dew_point_c": 5.8,
+      "model_temp_c": 29.1,
+      "dew_point_obs_minus_model_c": 1.7
+     },
+     {
+      "model": "dwd_icon_global",
+      "model_dew_point_c": 5.6,
+      "model_temp_c": 30.3,
+      "dew_point_obs_minus_model_c": 1.9
+     },
+     {
+      "model": "ukmo_global_deterministic_10km",
+      "model_dew_point_c": 8.4,
+      "model_temp_c": 30,
+      "dew_point_obs_minus_model_c": -0.9
+     }
+    ]
+   },
+   {
+    "station": "warwick",
+    "label": "Warwick",
+    "status": "ok",
+    "type": "observed",
+    "observed_utc": "2026-11-17T05:30:00Z",
+    "age_minutes": 34,
+    "temperature_c": 25.1,
+    "dew_point_c": 11.6,
+    "wind": "S 11 km/h",
+    "gust_kmh": 20,
+    "max_recent_gust_kmh": 22,
+    "rain_since_9am_mm": 0,
+    "compared_with": "Warwick",
+    "model_comparison": [
+     {
+      "model": "ecmwf_ifs025",
+      "model_dew_point_c": 9.3,
+      "model_temp_c": 25.5,
+      "dew_point_obs_minus_model_c": 2.3
+     },
+     {
+      "model": "ncep_gfs_seamless",
+      "model_dew_point_c": 8.6,
+      "model_temp_c": 26.1,
+      "dew_point_obs_minus_model_c": 3
+     },
+     {
+      "model": "dwd_icon_global",
+      "model_dew_point_c": 10.8,
+      "model_temp_c": 26.2,
+      "dew_point_obs_minus_model_c": 0.8
+     },
+     {
+      "model": "ukmo_global_deterministic_10km",
+      "model_dew_point_c": 8.3,
+      "model_temp_c": 25.8,
+      "dew_point_obs_minus_model_c": 3.3
+     }
+    ]
+   },
+   {
+    "station": "gatton",
+    "label": "Gatton",
+    "status": "ok",
+    "type": "observed",
+    "observed_utc": "2026-11-17T05:30:00Z",
+    "age_minutes": 34,
+    "temperature_c": 28.2,
+    "dew_point_c": 12.5,
+    "wind": "E 4 km/h",
+    "gust_kmh": 9,
+    "max_recent_gust_kmh": 17,
+    "rain_since_9am_mm": 0,
+    "compared_with": "Gatton",
+    "model_comparison": [
+     {
+      "model": "ecmwf_ifs025",
+      "model_dew_point_c": 13.3,
+      "model_temp_c": 27.8,
+      "dew_point_obs_minus_model_c": -0.8
+     },
+     {
+      "model": "ncep_gfs_seamless",
+      "model_dew_point_c": 12.2,
+      "model_temp_c": 29.2,
+      "dew_point_obs_minus_model_c": 0.3
+     },
+     {
+      "model": "dwd_icon_global",
+      "model_dew_point_c": 13.5,
+      "model_temp_c": 29.2,
+      "dew_point_obs_minus_model_c": -1
+     },
+     {
+      "model": "ukmo_global_deterministic_10km",
+      "model_dew_point_c": 11.8,
+      "model_temp_c": 27.4,
+      "dew_point_obs_minus_model_c": 0.7
+     }
+    ]
+   }
+  ],
+  "note": "BOM automatic weather stations. Positive dew point difference = air moister than the model expected."
+ },
+ "radar": {
+  "status": "ok",
+  "newest_frame_utc": "2026-11-17T06:00:00.000Z",
+  "frame_age_minutes": 3.6,
+  "storm_motion": {
+   "status": "unavailable",
+   "method": "Radar images are not analysed by this service, so no radar-derived storm track is given.",
+   "model_estimate": "See mean_wind_850_300 in the evidence: a model estimate of how storms might move, not an observed track."
+  },
+  "note": "Past radar frames only (RainViewer); not simulated or forecast radar."
+ },
+ "bom_forecast": {
+  "status": "ok",
+  "issued_local": "2026-11-17T15:10:00+10:00",
+  "days": [
+   {
+    "date_aest": "2026-11-17",
+    "precis": "Mostly clear.",
+    "storm_mentioned": false
+   },
+   {
+    "date_aest": "2026-11-18",
+    "precis": "Partly cloudy.",
+    "storm_mentioned": false
+   },
+   {
+    "date_aest": "2026-11-19",
+    "precis": "Partly cloudy.",
+    "storm_mentioned": false
+   }
+  ]
+ },
+ "baseline": {
+  "existing_app_rule": {
+   "today": false,
+   "tomorrow": false,
+   "rule": "Any model hour 11:00–20:00 at the centre with CAPE ≥ 1000 J/kg and rain ≥ 0.3 mm (limited signal only)"
+  }
+ },
+ "horizons": {
+  "12–48 h": "Model environment: instability, moisture, shear, lapse rates, forcing, model agreement and regional differences.",
+  "0–12 h": "Same, from the latest runs, plus current BOM station readings compared with the models.",
+  "during_event": "BOM warnings, station gusts and rain, and past radar frames. No automated storm tracking."
+ },
+ "method_notes": [
+  "Each model is analysed on its own profile. Fields are never mixed between models; a field one model lacks stays unavailable for that model.",
+  "Every class is judged hour by hour at one grid point, so peaks at different times are never combined.",
+  "CIN of 0 is accepted as valid model output (no cap that hour). It never raises a class on its own; only a strong cap lowers one.",
+  "Classes describe how supportive the environment is, not a probability, and are not calibrated yet."
+ ],
+ "unavailable": [
+  {
+   "field": "Storm-relative helicity",
+   "reason": "Needs a defensible storm motion and a finely resolved 0–3 km wind profile; pressure levels here are too coarse (only 850 and 700 hPa below 3 km)."
+  },
+  {
+   "field": "Downdraft CAPE",
+   "reason": "Not supplied by the providers used."
+  },
+  {
+   "field": "Radar-derived storm motion",
+   "reason": "Radar images are not analysed."
+  },
+  {
+   "field": "Surface boundaries and fronts",
+   "reason": "Not supplied as a field. Only hinted at by regional differences in dew point and wind."
+  },
+  {
+   "field": "Lightning",
+   "reason": "No free lightning feed is used."
+  }
+ ],
+ "thresholds": {
+  "cape_jkg": {
+   "some": 250,
+   "elevated": 1000,
+   "strong": 2000,
+   "note": "Model CAPE (provider definition varies: surface-based or most-unstable)."
+  },
+  "lifted_index_c": {
+   "some": -1,
+   "elevated": -3,
+   "strong": -6,
+   "note": "Lower is more unstable. Used only when CAPE is missing."
+  },
+  "cin_strong_cap_jkg": {
+   "value": 100,
+   "note": "|CIN| above this lowers development by one class (capping inversion)."
+  },
+  "dew_point_min_c": {
+   "value": 10,
+   "note": "Surface dew point below this caps development at \"some\" (too dry for sustained storms)."
+  },
+  "bulk_shear_0_6km_kmh": {
+   "some": 37,
+   "elevated": 56,
+   "strong": 74,
+   "note": "≈20, 30, 40 knots: multicell, organised multicell/supercell-supportive, strongly supercell-supportive."
+  },
+  "lapse_rate_700_500_c_per_km": {
+   "some": 6.5,
+   "elevated": 7,
+   "strong": 7.5,
+   "note": "Steep mid-level lapse rates support hail growth."
+  },
+  "freezing_level_agl_m": {
+   "favourable_below": 4300,
+   "note": "Lower freezing level above ground helps hail reach the ground unmelted."
+  },
+  "precipitable_water_mm": {
+   "some": 30,
+   "elevated": 40,
+   "strong": 50,
+   "note": "Column moisture for heavy rain."
+  },
+  "wind_700hpa_kmh": {
+   "some": 40,
+   "elevated": 55,
+   "strong": 75,
+   "note": "Mid-level wind available to be mixed down in downdrafts."
+  },
+  "dry_subcloud_spread_c": {
+   "value": 15,
+   "note": "Surface T−Td at or above this (high cloud base) favours evaporative downbursts."
+  },
+  "slow_storm_motion_kmh": {
+   "value": 20,
+   "note": "Mean 850–300 hPa wind at or below this suggests slow storms and rain accumulation."
+  },
+  "model_rain_signal_mm": {
+   "value": 0.5,
+   "note": "Modelled hourly rain within ±1 h at the point: model has convection or lift."
+  },
+  "ascent_700hpa_ms": {
+   "value": 0.05,
+   "note": "Upward vertical velocity at 700 hPa (positive = upward; checked against model rain) treated as ascent."
+  },
+  "persistence_hours": {
+   "value": 2,
+   "note": "A class must hold for at least this many hours at a point to count."
+  }
+ },
+ "bom_severe_criteria": [
+  "Hailstones 2 cm in diameter or larger",
+  "Wind gusts of 90 km/h or stronger",
+  "Heavy rainfall which may lead to flash flooding",
+  "Tornadoes"
+ ],
+ "level_scale": [
+  "Limited evidence",
+  "Some supportive ingredients",
+  "Elevated potential",
+  "Strongly supportive environment",
+  "Insufficient information"
+ ],
+ "disclaimer": "Experimental assessment of the forecast environment. It is not a warning or a probability, and it does not say storms will occur. BOM warnings always take precedence.",
+ "attribution": "Model data © Open-Meteo.com (CC BY 4.0) from ECMWF, NOAA and DWD. Observations, forecasts and warnings © Bureau of Meteorology. Radar frames: RainViewer."
+}

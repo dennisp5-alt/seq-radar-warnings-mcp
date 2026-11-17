@@ -1,0 +1,1153 @@
+{
+ "status": "no_records_yet",
+ "area": "toowoomba",
+ "checked_utc": "2026-11-17T06:03:36.749Z",
+ "window_days": 90,
+ "at_a_glance": {
+  "archived_forecasts": 0,
+  "verified_forecasts": 0,
+  "awaiting_outcome": 0,
+  "storm_forecasts": {
+   "hits": 0,
+   "misses": 0,
+   "false_alarms": 0,
+   "correct_negatives": 0,
+   "status": "insufficient_evidence",
+   "lead": "d0"
+  },
+  "timing_scored": 0,
+  "observation_days": 0,
+  "criteria": {
+   "severe_gust_kmh": 90,
+   "heavy_rain_1h_mm": 30,
+   "large_hail_mm": 20,
+   "min_cases": 30,
+   "min_events": 5,
+   "min_rank_days": 7
+  }
+ },
+ "severe": {
+  "d0": {
+   "label": "Same day (issued 05:30)",
+   "records": 0,
+   "with_outcome": 0,
+   "hazards": {
+    "development": {
+     "label": "Thunderstorms",
+     "observed": {
+      "hits": 0,
+      "misses": 0,
+      "false_alarms": 0,
+      "correct_negatives": 0,
+      "skipped": 0,
+      "cases": 0,
+      "observed_events": 0,
+      "pod": null,
+      "far": null,
+      "csi": null,
+      "bias": null,
+      "sample": "insufficient_sample",
+      "note": "POD = hits/(hits+misses); FAR = false alarms/(hits+false alarms); CSI = hits/(hits+misses+false alarms); bias = forecast yes/observed yes.",
+      "status": "insufficient_evidence"
+     },
+     "warned": {
+      "hits": 0,
+      "misses": 0,
+      "false_alarms": 0,
+      "correct_negatives": 0,
+      "skipped": 0,
+      "cases": 0,
+      "observed_events": 0,
+      "pod": null,
+      "far": null,
+      "csi": null,
+      "bias": null,
+      "sample": "insufficient_sample",
+      "note": "POD = hits/(hits+misses); FAR = false alarms/(hits+false alarms); CSI = hits/(hits+misses+false alarms); bias = forecast yes/observed yes.",
+      "status": "insufficient_evidence"
+     }
+    },
+    "organised": {
+     "label": "Severe storms",
+     "observed": {
+      "hits": 0,
+      "misses": 0,
+      "false_alarms": 0,
+      "correct_negatives": 0,
+      "skipped": 0,
+      "cases": 0,
+      "observed_events": 0,
+      "pod": null,
+      "far": null,
+      "csi": null,
+      "bias": null,
+      "sample": "insufficient_sample",
+      "note": "POD = hits/(hits+misses); FAR = false alarms/(hits+false alarms); CSI = hits/(hits+misses+false alarms); bias = forecast yes/observed yes.",
+      "status": "insufficient_evidence"
+     },
+     "warned": {
+      "hits": 0,
+      "misses": 0,
+      "false_alarms": 0,
+      "correct_negatives": 0,
+      "skipped": 0,
+      "cases": 0,
+      "observed_events": 0,
+      "pod": null,
+      "far": null,
+      "csi": null,
+      "bias": null,
+      "sample": "insufficient_sample",
+      "note": "POD = hits/(hits+misses); FAR = false alarms/(hits+false alarms); CSI = hits/(hits+misses+false alarms); bias = forecast yes/observed yes.",
+      "status": "insufficient_evidence"
+     }
+    },
+    "hail": {
+     "label": "Large hail",
+     "observed": {
+      "hits": 0,
+      "misses": 0,
+      "false_alarms": 0,
+      "correct_negatives": 0,
+      "skipped": 0,
+      "cases": 0,
+      "observed_events": 0,
+      "pod": null,
+      "far": null,
+      "csi": null,
+      "bias": null,
+      "sample": "insufficient_sample",
+      "note": "POD = hits/(hits+misses); FAR = false alarms/(hits+false alarms); CSI = hits/(hits+misses+false alarms); bias = forecast yes/observed yes.",
+      "status": "insufficient_evidence"
+     },
+     "warned": {
+      "hits": 0,
+      "misses": 0,
+      "false_alarms": 0,
+      "correct_negatives": 0,
+      "skipped": 0,
+      "cases": 0,
+      "observed_events": 0,
+      "pod": null,
+      "far": null,
+      "csi": null,
+      "bias": null,
+      "sample": "insufficient_sample",
+      "note": "POD = hits/(hits+misses); FAR = false alarms/(hits+false alarms); CSI = hits/(hits+misses+false alarms); bias = forecast yes/observed yes.",
+      "status": "insufficient_evidence"
+     }
+    },
+    "wind": {
+     "label": "Damaging wind",
+     "observed": {
+      "hits": 0,
+      "misses": 0,
+      "false_alarms": 0,
+      "correct_negatives": 0,
+      "skipped": 0,
+      "cases": 0,
+      "observed_events": 0,
+      "pod": null,
+      "far": null,
+      "csi": null,
+      "bias": null,
+      "sample": "insufficient_sample",
+      "note": "POD = hits/(hits+misses); FAR = false alarms/(hits+false alarms); CSI = hits/(hits+misses+false alarms); bias = forecast yes/observed yes.",
+      "status": "insufficient_evidence"
+     },
+     "warned": {
+      "hits": 0,
+      "misses": 0,
+      "false_alarms": 0,
+      "correct_negatives": 0,
+      "skipped": 0,
+      "cases": 0,
+      "observed_events": 0,
+      "pod": null,
+      "far": null,
+      "csi": null,
+      "bias": null,
+      "sample": "insufficient_sample",
+      "note": "POD = hits/(hits+misses); FAR = false alarms/(hits+false alarms); CSI = hits/(hits+misses+false alarms); bias = forecast yes/observed yes.",
+      "status": "insufficient_evidence"
+     }
+    },
+    "rain": {
+     "label": "Heavy rain",
+     "observed": {
+      "hits": 0,
+      "misses": 0,
+      "false_alarms": 0,
+      "correct_negatives": 0,
+      "skipped": 0,
+      "cases": 0,
+      "observed_events": 0,
+      "pod": null,
+      "far": null,
+      "csi": null,
+      "bias": null,
+      "sample": "insufficient_sample",
+      "note": "POD = hits/(hits+misses); FAR = false alarms/(hits+false alarms); CSI = hits/(hits+misses+false alarms); bias = forecast yes/observed yes.",
+      "status": "insufficient_evidence"
+     },
+     "warned": {
+      "hits": 0,
+      "misses": 0,
+      "false_alarms": 0,
+      "correct_negatives": 0,
+      "skipped": 0,
+      "cases": 0,
+      "observed_events": 0,
+      "pod": null,
+      "far": null,
+      "csi": null,
+      "bias": null,
+      "sample": "insufficient_sample",
+      "note": "POD = hits/(hits+misses); FAR = false alarms/(hits+false alarms); CSI = hits/(hits+misses+false alarms); bias = forecast yes/observed yes.",
+      "status": "insufficient_evidence"
+     }
+    }
+   },
+   "baselines": {
+    "common_days": 0,
+    "experimental": {
+     "hits": 0,
+     "misses": 0,
+     "false_alarms": 0,
+     "correct_negatives": 0,
+     "skipped": 0,
+     "cases": 0,
+     "observed_events": 0,
+     "pod": null,
+     "far": null,
+     "csi": null,
+     "bias": null,
+     "sample": "insufficient_sample",
+     "note": "POD = hits/(hits+misses); FAR = false alarms/(hits+false alarms); CSI = hits/(hits+misses+false alarms); bias = forecast yes/observed yes.",
+     "status": "insufficient_evidence"
+    },
+    "app_rule": {
+     "hits": 0,
+     "misses": 0,
+     "false_alarms": 0,
+     "correct_negatives": 0,
+     "skipped": 0,
+     "cases": 0,
+     "observed_events": 0,
+     "pod": null,
+     "far": null,
+     "csi": null,
+     "bias": null,
+     "sample": "insufficient_sample",
+     "note": "POD = hits/(hits+misses); FAR = false alarms/(hits+false alarms); CSI = hits/(hits+misses+false alarms); bias = forecast yes/observed yes.",
+     "status": "insufficient_evidence"
+    },
+    "bom_forecast": {
+     "hits": 0,
+     "misses": 0,
+     "false_alarms": 0,
+     "correct_negatives": 0,
+     "skipped": 0,
+     "cases": 0,
+     "observed_events": 0,
+     "pod": null,
+     "far": null,
+     "csi": null,
+     "bias": null,
+     "sample": "insufficient_sample",
+     "note": "POD = hits/(hits+misses); FAR = false alarms/(hits+false alarms); CSI = hits/(hits+misses+false alarms); bias = forecast yes/observed yes.",
+     "status": "insufficient_evidence"
+    }
+   },
+   "timing": {
+    "scored_cases": 0,
+    "status": "insufficient_evidence",
+    "mean_signed_hours": null,
+    "mean_absolute_hours": null,
+    "inside_period": 0,
+    "cases": []
+   }
+  },
+  "d1": {
+   "label": "Next day (issued 11:00 the day before)",
+   "records": 0,
+   "with_outcome": 0,
+   "hazards": {
+    "development": {
+     "label": "Thunderstorms",
+     "observed": {
+      "hits": 0,
+      "misses": 0,
+      "false_alarms": 0,
+      "correct_negatives": 0,
+      "skipped": 0,
+      "cases": 0,
+      "observed_events": 0,
+      "pod": null,
+      "far": null,
+      "csi": null,
+      "bias": null,
+      "sample": "insufficient_sample",
+      "note": "POD = hits/(hits+misses); FAR = false alarms/(hits+false alarms); CSI = hits/(hits+misses+false alarms); bias = forecast yes/observed yes.",
+      "status": "insufficient_evidence"
+     },
+     "warned": {
+      "hits": 0,
+      "misses": 0,
+      "false_alarms": 0,
+      "correct_negatives": 0,
+      "skipped": 0,
+      "cases": 0,
+      "observed_events": 0,
+      "pod": null,
+      "far": null,
+      "csi": null,
+      "bias": null,
+      "sample": "insufficient_sample",
+      "note": "POD = hits/(hits+misses); FAR = false alarms/(hits+false alarms); CSI = hits/(hits+misses+false alarms); bias = forecast yes/observed yes.",
+      "status": "insufficient_evidence"
+     }
+    },
+    "organised": {
+     "label": "Severe storms",
+     "observed": {
+      "hits": 0,
+      "misses": 0,
+      "false_alarms": 0,
+      "correct_negatives": 0,
+      "skipped": 0,
+      "cases": 0,
+      "observed_events": 0,
+      "pod": null,
+      "far": null,
+      "csi": null,
+      "bias": null,
+      "sample": "insufficient_sample",
+      "note": "POD = hits/(hits+misses); FAR = false alarms/(hits+false alarms); CSI = hits/(hits+misses+false alarms); bias = forecast yes/observed yes.",
+      "status": "insufficient_evidence"
+     },
+     "warned": {
+      "hits": 0,
+      "misses": 0,
+      "false_alarms": 0,
+      "correct_negatives": 0,
+      "skipped": 0,
+      "cases": 0,
+      "observed_events": 0,
+      "pod": null,
+      "far": null,
+      "csi": null,
+      "bias": null,
+      "sample": "insufficient_sample",
+      "note": "POD = hits/(hits+misses); FAR = false alarms/(hits+false alarms); CSI = hits/(hits+misses+false alarms); bias = forecast yes/observed yes.",
+      "status": "insufficient_evidence"
+     }
+    },
+    "hail": {
+     "label": "Large hail",
+     "observed": {
+      "hits": 0,
+      "misses": 0,
+      "false_alarms": 0,
+      "correct_negatives": 0,
+      "skipped": 0,
+      "cases": 0,
+      "observed_events": 0,
+      "pod": null,
+      "far": null,
+      "csi": null,
+      "bias": null,
+      "sample": "insufficient_sample",
+      "note": "POD = hits/(hits+misses); FAR = false alarms/(hits+false alarms); CSI = hits/(hits+misses+false alarms); bias = forecast yes/observed yes.",
+      "status": "insufficient_evidence"
+     },
+     "warned": {
+      "hits": 0,
+      "misses": 0,
+      "false_alarms": 0,
+      "correct_negatives": 0,
+      "skipped": 0,
+      "cases": 0,
+      "observed_events": 0,
+      "pod": null,
+      "far": null,
+      "csi": null,
+      "bias": null,
+      "sample": "insufficient_sample",
+      "note": "POD = hits/(hits+misses); FAR = false alarms/(hits+false alarms); CSI = hits/(hits+misses+false alarms); bias = forecast yes/observed yes.",
+      "status": "insufficient_evidence"
+     }
+    },
+    "wind": {
+     "label": "Damaging wind",
+     "observed": {
+      "hits": 0,
+      "misses": 0,
+      "false_alarms": 0,
+      "correct_negatives": 0,
+      "skipped": 0,
+      "cases": 0,
+      "observed_events": 0,
+      "pod": null,
+      "far": null,
+      "csi": null,
+      "bias": null,
+      "sample": "insufficient_sample",
+      "note": "POD = hits/(hits+misses); FAR = false alarms/(hits+false alarms); CSI = hits/(hits+misses+false alarms); bias = forecast yes/observed yes.",
+      "status": "insufficient_evidence"
+     },
+     "warned": {
+      "hits": 0,
+      "misses": 0,
+      "false_alarms": 0,
+      "correct_negatives": 0,
+      "skipped": 0,
+      "cases": 0,
+      "observed_events": 0,
+      "pod": null,
+      "far": null,
+      "csi": null,
+      "bias": null,
+      "sample": "insufficient_sample",
+      "note": "POD = hits/(hits+misses); FAR = false alarms/(hits+false alarms); CSI = hits/(hits+misses+false alarms); bias = forecast yes/observed yes.",
+      "status": "insufficient_evidence"
+     }
+    },
+    "rain": {
+     "label": "Heavy rain",
+     "observed": {
+      "hits": 0,
+      "misses": 0,
+      "false_alarms": 0,
+      "correct_negatives": 0,
+      "skipped": 0,
+      "cases": 0,
+      "observed_events": 0,
+      "pod": null,
+      "far": null,
+      "csi": null,
+      "bias": null,
+      "sample": "insufficient_sample",
+      "note": "POD = hits/(hits+misses); FAR = false alarms/(hits+false alarms); CSI = hits/(hits+misses+false alarms); bias = forecast yes/observed yes.",
+      "status": "insufficient_evidence"
+     },
+     "warned": {
+      "hits": 0,
+      "misses": 0,
+      "false_alarms": 0,
+      "correct_negatives": 0,
+      "skipped": 0,
+      "cases": 0,
+      "observed_events": 0,
+      "pod": null,
+      "far": null,
+      "csi": null,
+      "bias": null,
+      "sample": "insufficient_sample",
+      "note": "POD = hits/(hits+misses); FAR = false alarms/(hits+false alarms); CSI = hits/(hits+misses+false alarms); bias = forecast yes/observed yes.",
+      "status": "insufficient_evidence"
+     }
+    }
+   },
+   "baselines": {
+    "common_days": 0,
+    "experimental": {
+     "hits": 0,
+     "misses": 0,
+     "false_alarms": 0,
+     "correct_negatives": 0,
+     "skipped": 0,
+     "cases": 0,
+     "observed_events": 0,
+     "pod": null,
+     "far": null,
+     "csi": null,
+     "bias": null,
+     "sample": "insufficient_sample",
+     "note": "POD = hits/(hits+misses); FAR = false alarms/(hits+false alarms); CSI = hits/(hits+misses+false alarms); bias = forecast yes/observed yes.",
+     "status": "insufficient_evidence"
+    },
+    "app_rule": {
+     "hits": 0,
+     "misses": 0,
+     "false_alarms": 0,
+     "correct_negatives": 0,
+     "skipped": 0,
+     "cases": 0,
+     "observed_events": 0,
+     "pod": null,
+     "far": null,
+     "csi": null,
+     "bias": null,
+     "sample": "insufficient_sample",
+     "note": "POD = hits/(hits+misses); FAR = false alarms/(hits+false alarms); CSI = hits/(hits+misses+false alarms); bias = forecast yes/observed yes.",
+     "status": "insufficient_evidence"
+    },
+    "bom_forecast": {
+     "hits": 0,
+     "misses": 0,
+     "false_alarms": 0,
+     "correct_negatives": 0,
+     "skipped": 0,
+     "cases": 0,
+     "observed_events": 0,
+     "pod": null,
+     "far": null,
+     "csi": null,
+     "bias": null,
+     "sample": "insufficient_sample",
+     "note": "POD = hits/(hits+misses); FAR = false alarms/(hits+false alarms); CSI = hits/(hits+misses+false alarms); bias = forecast yes/observed yes.",
+     "status": "insufficient_evidence"
+    }
+   },
+   "timing": {
+    "scored_cases": 0,
+    "status": "insufficient_evidence",
+    "mean_signed_hours": null,
+    "mean_absolute_hours": null,
+    "inside_period": 0,
+    "cases": []
+   }
+  }
+ },
+ "models": {
+  "d0:temperature": {
+   "lead": "d0",
+   "variable": "temperature",
+   "units": "°C",
+   "days": 0,
+   "common_days": 0,
+   "models": {
+    "ecmwf_ifs025": {
+     "label": "ECMWF",
+     "days": 0,
+     "pairs": 0,
+     "mae": null,
+     "bias": null,
+     "rmse": null,
+     "not_scored": []
+    },
+    "ncep_gfs_seamless": {
+     "label": "GFS",
+     "days": 0,
+     "pairs": 0,
+     "mae": null,
+     "bias": null,
+     "rmse": null,
+     "not_scored": []
+    },
+    "dwd_icon_global": {
+     "label": "ICON",
+     "days": 0,
+     "pairs": 0,
+     "mae": null,
+     "bias": null,
+     "rmse": null,
+     "not_scored": []
+    },
+    "ukmo_global_deterministic_10km": {
+     "label": "UKMO",
+     "days": 0,
+     "pairs": 0,
+     "mae": null,
+     "bias": null,
+     "rmse": null,
+     "not_scored": []
+    }
+   },
+   "ranking": {
+    "status": "insufficient_evidence",
+    "days": 0,
+    "needed": 7,
+    "ranking": null
+   }
+  },
+  "d0:gust": {
+   "lead": "d0",
+   "variable": "gust",
+   "units": "km/h",
+   "days": 0,
+   "common_days": 0,
+   "models": {
+    "ecmwf_ifs025": {
+     "label": "ECMWF",
+     "days": 0,
+     "pairs": 0,
+     "mae": null,
+     "bias": null,
+     "rmse": null,
+     "not_scored": []
+    },
+    "ncep_gfs_seamless": {
+     "label": "GFS",
+     "days": 0,
+     "pairs": 0,
+     "mae": null,
+     "bias": null,
+     "rmse": null,
+     "not_scored": []
+    },
+    "dwd_icon_global": {
+     "label": "ICON",
+     "days": 0,
+     "pairs": 0,
+     "mae": null,
+     "bias": null,
+     "rmse": null,
+     "not_scored": []
+    },
+    "ukmo_global_deterministic_10km": {
+     "label": "UKMO",
+     "days": 0,
+     "pairs": 0,
+     "mae": null,
+     "bias": null,
+     "rmse": null,
+     "not_scored": []
+    }
+   },
+   "ranking": {
+    "status": "insufficient_evidence",
+    "days": 0,
+    "needed": 7,
+    "ranking": null
+   }
+  },
+  "d0:rainfall_day": {
+   "lead": "d0",
+   "variable": "rainfall_day",
+   "units": "mm",
+   "days": 0,
+   "common_days": 0,
+   "models": {
+    "ecmwf_ifs025": {
+     "label": "ECMWF",
+     "days": 0,
+     "pairs": 0,
+     "mae": null,
+     "bias": null,
+     "rmse": null,
+     "not_scored": []
+    },
+    "ncep_gfs_seamless": {
+     "label": "GFS",
+     "days": 0,
+     "pairs": 0,
+     "mae": null,
+     "bias": null,
+     "rmse": null,
+     "not_scored": []
+    },
+    "dwd_icon_global": {
+     "label": "ICON",
+     "days": 0,
+     "pairs": 0,
+     "mae": null,
+     "bias": null,
+     "rmse": null,
+     "not_scored": []
+    },
+    "ukmo_global_deterministic_10km": {
+     "label": "UKMO",
+     "days": 0,
+     "pairs": 0,
+     "mae": null,
+     "bias": null,
+     "rmse": null,
+     "not_scored": []
+    }
+   },
+   "ranking": {
+    "status": "insufficient_evidence",
+    "days": 0,
+    "needed": 14,
+    "ranking": null
+   }
+  },
+  "d1:temperature": {
+   "lead": "d1",
+   "variable": "temperature",
+   "units": "°C",
+   "days": 0,
+   "common_days": 0,
+   "models": {
+    "ecmwf_ifs025": {
+     "label": "ECMWF",
+     "days": 0,
+     "pairs": 0,
+     "mae": null,
+     "bias": null,
+     "rmse": null,
+     "not_scored": []
+    },
+    "ncep_gfs_seamless": {
+     "label": "GFS",
+     "days": 0,
+     "pairs": 0,
+     "mae": null,
+     "bias": null,
+     "rmse": null,
+     "not_scored": []
+    },
+    "dwd_icon_global": {
+     "label": "ICON",
+     "days": 0,
+     "pairs": 0,
+     "mae": null,
+     "bias": null,
+     "rmse": null,
+     "not_scored": []
+    },
+    "ukmo_global_deterministic_10km": {
+     "label": "UKMO",
+     "days": 0,
+     "pairs": 0,
+     "mae": null,
+     "bias": null,
+     "rmse": null,
+     "not_scored": []
+    }
+   },
+   "ranking": {
+    "status": "insufficient_evidence",
+    "days": 0,
+    "needed": 7,
+    "ranking": null
+   }
+  },
+  "d1:gust": {
+   "lead": "d1",
+   "variable": "gust",
+   "units": "km/h",
+   "days": 0,
+   "common_days": 0,
+   "models": {
+    "ecmwf_ifs025": {
+     "label": "ECMWF",
+     "days": 0,
+     "pairs": 0,
+     "mae": null,
+     "bias": null,
+     "rmse": null,
+     "not_scored": []
+    },
+    "ncep_gfs_seamless": {
+     "label": "GFS",
+     "days": 0,
+     "pairs": 0,
+     "mae": null,
+     "bias": null,
+     "rmse": null,
+     "not_scored": []
+    },
+    "dwd_icon_global": {
+     "label": "ICON",
+     "days": 0,
+     "pairs": 0,
+     "mae": null,
+     "bias": null,
+     "rmse": null,
+     "not_scored": []
+    },
+    "ukmo_global_deterministic_10km": {
+     "label": "UKMO",
+     "days": 0,
+     "pairs": 0,
+     "mae": null,
+     "bias": null,
+     "rmse": null,
+     "not_scored": []
+    }
+   },
+   "ranking": {
+    "status": "insufficient_evidence",
+    "days": 0,
+    "needed": 7,
+    "ranking": null
+   }
+  },
+  "d1:rainfall_day": {
+   "lead": "d1",
+   "variable": "rainfall_day",
+   "units": "mm",
+   "days": 0,
+   "common_days": 0,
+   "models": {
+    "ecmwf_ifs025": {
+     "label": "ECMWF",
+     "days": 0,
+     "pairs": 0,
+     "mae": null,
+     "bias": null,
+     "rmse": null,
+     "not_scored": []
+    },
+    "ncep_gfs_seamless": {
+     "label": "GFS",
+     "days": 0,
+     "pairs": 0,
+     "mae": null,
+     "bias": null,
+     "rmse": null,
+     "not_scored": []
+    },
+    "dwd_icon_global": {
+     "label": "ICON",
+     "days": 0,
+     "pairs": 0,
+     "mae": null,
+     "bias": null,
+     "rmse": null,
+     "not_scored": []
+    },
+    "ukmo_global_deterministic_10km": {
+     "label": "UKMO",
+     "days": 0,
+     "pairs": 0,
+     "mae": null,
+     "bias": null,
+     "rmse": null,
+     "not_scored": []
+    }
+   },
+   "ranking": {
+    "status": "insufficient_evidence",
+    "days": 0,
+    "needed": 14,
+    "ranking": null
+   }
+  }
+ },
+ "review": [],
+ "evidence_quality": {
+  "stations": [
+   {
+    "station": "toowoomba",
+    "label": "Toowoomba",
+    "in_area": true,
+    "portable": false,
+    "readings": 0,
+    "flagged": 0,
+    "days": 0,
+    "latest_utc": null,
+    "coverage": null
+   },
+   {
+    "station": "wellcamp",
+    "label": "Wellcamp Airport",
+    "in_area": true,
+    "portable": false,
+    "readings": 0,
+    "flagged": 0,
+    "days": 0,
+    "latest_utc": null,
+    "coverage": null
+   },
+   {
+    "station": "oakey",
+    "label": "Oakey Aero",
+    "in_area": true,
+    "portable": false,
+    "readings": 0,
+    "flagged": 0,
+    "days": 0,
+    "latest_utc": null,
+    "coverage": null
+   },
+   {
+    "station": "gatton",
+    "label": "Gatton",
+    "in_area": true,
+    "portable": false,
+    "readings": 0,
+    "flagged": 0,
+    "days": 0,
+    "latest_utc": null,
+    "coverage": null
+   },
+   {
+    "station": "anduramba",
+    "label": "Anduramba (BOM portable)",
+    "in_area": true,
+    "portable": true,
+    "readings": 0,
+    "flagged": 0,
+    "days": 0,
+    "latest_utc": null,
+    "coverage": null
+   },
+   {
+    "station": "warwick",
+    "label": "Warwick",
+    "in_area": true,
+    "portable": false,
+    "readings": 0,
+    "flagged": 0,
+    "days": 0,
+    "latest_utc": null,
+    "coverage": null
+   },
+   {
+    "station": "amberley",
+    "label": "Amberley",
+    "in_area": true,
+    "portable": false,
+    "readings": 0,
+    "flagged": 0,
+    "days": 0,
+    "latest_utc": null,
+    "coverage": null
+   },
+   {
+    "station": "dalby",
+    "label": "Dalby Airport",
+    "in_area": true,
+    "portable": false,
+    "readings": 0,
+    "flagged": 0,
+    "days": 0,
+    "latest_utc": null,
+    "coverage": null
+   },
+   {
+    "station": "kingaroy",
+    "label": "Kingaroy",
+    "in_area": false,
+    "portable": false,
+    "readings": 0,
+    "flagged": 0,
+    "days": 0,
+    "latest_utc": null,
+    "coverage": null
+   },
+   {
+    "station": "archerfield",
+    "label": "Archerfield",
+    "in_area": false,
+    "portable": false,
+    "readings": 0,
+    "flagged": 0,
+    "days": 0,
+    "latest_utc": null,
+    "coverage": null
+   },
+   {
+    "station": "brisbanecity",
+    "label": "Brisbane",
+    "in_area": false,
+    "portable": false,
+    "readings": 0,
+    "flagged": 0,
+    "days": 0,
+    "latest_utc": null,
+    "coverage": null
+   },
+   {
+    "station": "greenbank",
+    "label": "Greenbank (Defence)",
+    "in_area": false,
+    "portable": false,
+    "readings": 0,
+    "flagged": 0,
+    "days": 0,
+    "latest_utc": null,
+    "coverage": null
+   },
+   {
+    "station": "beaudesert",
+    "label": "Beaudesert",
+    "in_area": false,
+    "portable": false,
+    "readings": 0,
+    "flagged": 0,
+    "days": 0,
+    "latest_utc": null,
+    "coverage": null
+   },
+   {
+    "station": "brisbane",
+    "label": "Brisbane Airport",
+    "in_area": false,
+    "portable": false,
+    "readings": 0,
+    "flagged": 0,
+    "days": 0,
+    "latest_utc": null,
+    "coverage": null
+   },
+   {
+    "station": "applethorpe",
+    "label": "Applethorpe",
+    "in_area": false,
+    "portable": false,
+    "readings": 0,
+    "flagged": 0,
+    "days": 0,
+    "latest_utc": null,
+    "coverage": null
+   },
+   {
+    "station": "sunshine",
+    "label": "Sunshine Coast Airport",
+    "in_area": false,
+    "portable": false,
+    "readings": 0,
+    "flagged": 0,
+    "days": 0,
+    "latest_utc": null,
+    "coverage": null
+   }
+  ],
+  "area_stations": 8,
+  "warning_feed": {
+   "days": 0,
+   "checks": 0,
+   "failures": 0,
+   "days_under_24_checks": 0
+  },
+  "reports": [
+   {
+    "id": "2026-11-16-first-storm-thunder",
+    "day_aest": "2026-11-16",
+    "kind": "thunder",
+    "size_mm": null,
+    "time_precision": "unknown",
+    "verification": "eyewitness",
+    "confidence": "high",
+    "description": "First storm: frequent thunder and substantial thunderstorm-cloud development. Strongest activity appeared to pass south of the observation location.",
+    "source": "app owner (eyewitness)"
+   },
+   {
+    "id": "2026-11-16-first-storm-hail",
+    "day_aest": "2026-11-16",
+    "kind": "hail",
+    "size_mm": 40,
+    "time_precision": "unknown",
+    "verification": "eyewitness",
+    "confidence": "moderate",
+    "description": "Hail estimated at golf-ball size, about 40–45 mm, for several minutes but relatively sparse. Size estimated by eye, not measured.",
+    "source": "app owner (eyewitness)"
+   },
+   {
+    "id": "2026-11-16-second-storm-rain",
+    "day_aest": "2026-11-16",
+    "kind": "heavy_rain_report",
+    "size_mm": null,
+    "time_precision": "unknown",
+    "verification": "eyewitness",
+    "confidence": "high",
+    "description": "Second storm: very heavy rainfall with strong surface runoff down a driveway; no water entered the house. Intensity inferred from runoff, not measured.",
+    "source": "app owner (eyewitness)"
+   },
+   {
+    "id": "2026-11-16-second-storm-small-hail",
+    "day_aest": "2026-11-16",
+    "kind": "small_hail",
+    "size_mm": null,
+    "time_precision": "unknown",
+    "verification": "eyewitness",
+    "confidence": "moderate",
+    "description": "Further smaller hail during the second storm; size not estimated.",
+    "source": "app owner (eyewitness)"
+   },
+   {
+    "id": "2026-11-16-second-storm-movement",
+    "day_aest": "2026-11-16",
+    "kind": "storm_movement",
+    "size_mm": null,
+    "time_precision": "unknown",
+    "verification": "eyewitness",
+    "confidence": "low",
+    "description": "Apparent east-to-north-east movement; not radar-verified. Rain then stopped and thunder became distant.",
+    "source": "app owner (eyewitness)"
+   },
+   {
+    "id": "2026-11-16-weathermation-usq",
+    "day_aest": "2026-11-16",
+    "kind": "station_reading",
+    "size_mm": null,
+    "time_precision": "exact",
+    "verification": "third_party_station",
+    "confidence": "moderate",
+    "description": "Rain since 9 am 10.6 mm, air temperature 17.9 °C, humidity 81.8 %, pressure 933.9 hPa at 16:16:24 AEST. A screenshot, not a validated archive; its soil temperature of −20 °C is implausible, so the sensor set needs checking.",
+    "source": "WeatherMation USQ Toowoomba station (screenshot supplied by the app owner)"
+   }
+  ],
+  "notes": [
+   "Outcomes for Toowoomba use the 8 BOM stations within about 80 km; the others are archived for future areas.",
+   "BOM station readings are measurements at points; storms between stations can be missed.",
+   "Eyewitness reports are kept with their provenance and confidence and are never treated as measurements.",
+   "A BOM warning is warning evidence, not proof that severe weather occurred at a place.",
+   "Missing readings are unknown, never zero rain or \"no event\"."
+  ]
+ },
+ "diagnostics": [
+  {
+   "id": "late_timing",
+   "title": "Storms later than the forecast peak period",
+   "cases": [],
+   "count": 0,
+   "status": "not_seen",
+   "likely_cause": null
+  },
+  {
+   "id": "hail_underestimated",
+   "title": "Large hail with a hail class below Elevated",
+   "cases": [],
+   "count": 0,
+   "status": "not_seen",
+   "likely_cause": null
+  },
+  {
+   "id": "heavy_rain_underestimated",
+   "title": "Heavy rain with a rain class below Elevated",
+   "cases": [],
+   "count": 0,
+   "status": "not_seen",
+   "likely_cause": null
+  },
+  {
+   "id": "reduced_model_coverage",
+   "title": "Fewer than three models in the forecast",
+   "cases": [],
+   "count": 0,
+   "status": "not_seen",
+   "likely_cause": null
+  }
+ ],
+ "proposals": {
+  "status": "insufficient_evidence",
+  "adopted": [],
+  "candidates": [
+   {
+    "id": "hail_fzl_aware",
+    "title": "Hail environment: better of lapse-rate and low-freezing-level classes",
+    "cases_evaluated": 1,
+    "baseline_hail_class": {
+     "2026-11-16": 0
+    },
+    "candidate_hail_class": {
+     "2026-11-16": 2
+    },
+    "observed_large_hail": {
+     "2026-11-16": "eyewitness 40–45 mm"
+    },
+    "result": "Would have turned the 16 Nov hail miss into a hit. Not adopted: one case cannot show whether it also adds false alarms on days without hail. It will be re-evaluated as archived cases accumulate."
+   }
+  ],
+  "note": "Proposals are tested on archived engine inputs; historical forecasts are never rewritten."
+ },
+ "cases": [
+  {
+   "id": "2026-11-16-toowoomba",
+   "title": "Toowoomba thunderstorms, 16 November 2026",
+   "label": "Local reported event: eyewitness reports and BOM measurements, kept separate"
+  }
+ ],
+ "method": [
+  "Forecasts come from the immutable pre-event archive; outcomes are computed afterwards into separate tables.",
+  "Forecast \"yes\" = class Elevated potential or higher. Scores (POD, FAR, CSI, bias) need 30 matched cases and 5 observed events; until then they read Insufficient evidence.",
+  "Models are compared only on hours every model has; rankings need 7 such days (14 for rainfall days).",
+  "Rainfall uses the 9 am rainfall day and is scored only after it closes, from a clean reading within 45 minutes of 9 am."
+ ]
+}

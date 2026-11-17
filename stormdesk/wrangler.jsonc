@@ -1,0 +1,24 @@
+{
+  // StormDesk Pro public website. A separate Worker from the weather engine (seq-radar-warnings-mcp):
+  // it reads the engine's public read-only API through a service binding and never runs forecasts itself.
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "seq-weather-stormdesk",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": true,
+  "d1_databases": [
+    {
+      "binding": "PUBLICATIONS",
+      "database_name": "seq-weather-publications",
+      "database_id": "80966f0f-8136-4d4d-9c2e-150279435440"
+    }
+  ],
+  "services": [
+    { "binding": "ENGINE", "service": "seq-radar-warnings-mcp" }
+  ],
+  // Bulletins at 07:00, 12:30 and 17:30 AEST (21:00, 02:30, 07:30 UTC). One expression keeps the
+  // account's cron-trigger count low; the handler ignores the three other half-hours it matches.
+  "triggers": { "crons": ["0,30 2,7,21 * * *"] },
+  "observability": { "enabled": true }
+}

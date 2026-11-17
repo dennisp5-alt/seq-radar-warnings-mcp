@@ -11,7 +11,8 @@ const fails=[],ok=(c,m)=>{if(!c)fails.push(m);console.log((c?'PASS ':'FAIL ')+m)
 const get=async p=>{const r=await fetch(base+p);return r.json();};
 const COLLECTING='Collecting verification data — insufficient evidence for a reliable model ranking.';
 const aest=ms=>new Date(ms+36e6).toISOString().slice(0,10);
-const today=aest(Date.now()),yesterday=aest(Date.now()-864e5);
+// The latest day the job can score now (it closes at 12:00 AEST the next day), whatever the time of day.
+const today=aest(Date.now()),lastClosed=aest(Date.now()-36*3600e3);
 
 if(phase==='before'){
  const s=await get('/api/engine/skill?area=toowoomba');
@@ -32,11 +33,11 @@ if(phase==='before'){
  const before=(await get('/api/engine/skill?area=toowoomba&days=10&v='+Date.now())).archive?.verification_records??0;
  await fetch(base+'/__scheduled?cron='+encodeURIComponent('*/30 * * * *'));
  let d;
- for(let i=0;i<30;i++){await new Promise(r=>setTimeout(r,4000));d=await get('/api/engine/day?area=toowoomba&day='+yesterday);if(d.status==='ok')break;}
+ for(let i=0;i<30;i++){await new Promise(r=>setTimeout(r,4000));d=await get('/api/engine/day?area=toowoomba&day='+lastClosed);if(d.status==='ok')break;}
  writeFileSync(`${out}/stage3-day.json`,JSON.stringify(d,null,1));
- ok(d.status==='ok','records stored for '+yesterday+' by the scheduled job ('+d.status+', '+(d.records?.length||0)+' records)');
+ ok(d.status==='ok','records stored for '+lastClosed+' by the scheduled job ('+d.status+', '+(d.records?.length||0)+' records)');
  const tmax=d.records?.find(r=>r.variable==='tmax'&&r.lead==='prev_evening');
- ok(tmax?.status==='complete'&&tmax.issue_run_id==='toowoomba|'+aest(Date.parse(yesterday+'T12:00:00+10:00')-864e5)+'T18:00','maximum scored from the evening-before run ('+tmax?.status+', '+tmax?.issue_run_id+')');
+ ok(tmax?.status==='complete'&&tmax.issue_run_id==='toowoomba|'+aest(Date.parse(lastClosed+'T12:00:00+10:00')-864e5)+'T18:00','maximum scored from the evening-before run ('+tmax?.status+', '+tmax?.issue_run_id+')');
  ok(tmax&&typeof tmax.observed.value==='number'&&typeof tmax.sources.engine.value==='number'&&tmax.sources.bom?.status==='ok','engine, observation and BOM values present');
  const rain=d.records?.find(r=>r.variable==='rain'&&r.lead==='prev_evening');
  ok(rain&&rain.observed.status==='ok'&&rain.sources.bom.value===null&&rain.sources.bom.range_text,'rain: counter total, BOM kept as chance and range');

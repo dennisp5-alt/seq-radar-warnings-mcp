@@ -16,25 +16,25 @@ class AtmosphereRetrievalTest {
 
     @Test fun liveShowsRetrievalTime() {
         val line = AtmosText.retrievalLine(p("""{"status":"ok","retrieval":{"mode":"live","retrieved_utc":"2026-11-17T08:42:00Z","age_minutes":0}}"""))
-        assertEquals("Retrieved 6:42 PM", line)
+        assertEquals("Retrieved 6:42 PM AEST", line)
     }
 
     @Test fun lastGoodCopySaysHowOldAndWhy() {
         val line = AtmosText.retrievalLine(p("""{"status":"ok","retrieval":{"mode":"last_good","retrieved_utc":"2026-11-17T08:42:00Z","age_minutes":35,
             "reason":"Weather upstream skipped: recently slow (api.open-meteo.com timed out in the last 5 min)"}}"""))!!
-        assertTrue(line.startsWith("Showing the last good copy, retrieved 6:42 PM (35 min ago)."))
+        assertTrue(line.startsWith("Showing the last good copy, retrieved 6:42 PM AEST (35 min ago)."))
         assertTrue(line.contains("Open-Meteo was slow a few minutes ago"))
     }
 
     @Test fun nothingWithinThreeHours() {
         val line = AtmosText.retrievalLine(p("""{"status":"unavailable","retrieval":{"mode":"none","retrieved_utc":"2026-11-17T02:00:00Z","max_age_minutes":180,"reason":"Upstream HTTP 503"}}"""))!!
-        assertTrue(line, line.startsWith("No data in the last 3 hours (last retrieved 12:00 PM). Upstream HTTP 503."))
+        assertTrue(line, line.startsWith("No data in the last 3 hours (last retrieved 12:00 PM AEST). Upstream HTTP 503."))
     }
 
     @Test fun modelsFilledFromLastGoodCopyAreNamed() {
         val line = AtmosText.cachedModelsLine(p("""{"retrieval":{"mode":"live"},"models":[
             {"label":"ECMWF","status":"ok","from_cache":false},{"label":"ICON","status":"ok","from_cache":true,"fetched_utc":"2026-11-17T08:12:00Z"}]}"""))
-        assertEquals("ICON from the copy retrieved 6:12 PM (missing from the latest update).", line)
+        assertEquals("ICON from the copy retrieved 6:12 PM AEST (missing from the latest update).", line)
         assertNull(AtmosText.cachedModelsLine(p("""{"retrieval":{"mode":"live"},"models":[{"label":"ECMWF","status":"ok","from_cache":false}]}""")))
     }
 

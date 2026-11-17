@@ -53,6 +53,17 @@ Cloudflare-native read-only prototype. **The GitHub repository is source code: i
 - [Cloudflare Workers Git integration](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/)
 
 
+## v0.15.0 — Independent forecast engine, Stage 1 (shadow mode; Android unchanged)
+
+- New `engine-core.js` and `engine.js`. Twice a day, for Toowoomba (06:00 and 18:00 AEST) and Mooloolah Valley (06:30 and 18:30), the engine combines ECMWF, GFS, ICON and UKMO into a 48-hour forecast:
+  - each hour is the median of the models, with the model range and the models used;
+  - thunderstorm classes come from the severe engine's own rules.
+- Snapshots are immutable (D1 migration 4: new tables, with triggers refusing UPDATE and DELETE). Each stores its issue time, valid times, every model's run and fetch times and its own values, and the engine version.
+- It never reads BOM forecasts; tests check the import graph and the requests made. It is not shown in the app, and `GET /api/engine` is read-only and labelled experimental.
+- `ENGINE_MODE` in `wrangler.jsonc`: `shadow` in Stage 1; set it to `off` to roll back.
+- The severe engine's inputs moved unchanged to `severe-models.js`, and `severe.js` re-exports them.
+- Details, matching rules for later verification and resource use: [docs/ENGINE.md](docs/ENGINE.md).
+
 ## v0.14.0 — Phase 9: your location, anywhere in Queensland (Android 0.7.0)
 
 - **Use my location** in the place menu. The app uses approximate location only, rounds it to about 10 km on the phone, and never uses it in the background.

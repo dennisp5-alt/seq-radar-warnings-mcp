@@ -3,7 +3,7 @@
 // insert-once (INSERT OR IGNORE): the first pre-event record stands. Derived results (outcomes and
 // scores) are kept in separate tables and may be recomputed from the records.
 import { stationObservations, STATIONS } from './observations.js';
-import { runInfo } from './severe.js';
+import { runInfo } from './severe-models.js';
 import { resilientJson } from './resilience.js';
 import { qualityFlags, hazardOutcomes, matchHourly, continuous, commonSample, observedRainfallDay, forecastRainfallDay, aestDate, utcOfAest, MS_H } from './verify-core.js';
 import CASE_16NOV from './cases/2026-11-16-toowoomba.js';
@@ -36,7 +36,16 @@ export const MIGRATIONS=[
  ]},
  {version:2,description:'Local reports for the 16 Nov 2026 Toowoomba case (eyewitness and third-party, with provenance)',seed:'case_16nov'},
  {version:3,description:'Daily coverage summary per station (keeps the accuracy report cheap to read)',sql:[
-  'CREATE TABLE IF NOT EXISTS station_days (station TEXT NOT NULL, day_aest TEXT NOT NULL, readings INTEGER NOT NULL, half_hours INTEGER NOT NULL, flagged INTEGER NOT NULL, latest_utc TEXT, computed_utc TEXT NOT NULL, PRIMARY KEY(station,day_aest))']}
+  'CREATE TABLE IF NOT EXISTS station_days (station TEXT NOT NULL, day_aest TEXT NOT NULL, readings INTEGER NOT NULL, half_hours INTEGER NOT NULL, flagged INTEGER NOT NULL, latest_utc TEXT, computed_utc TEXT NOT NULL, PRIMARY KEY(station,day_aest))']},
+ // Stage 1 independent engine (shadow mode): immutable snapshots. New tables only; triggers refuse any
+ // UPDATE or DELETE so a stored forecast can never be changed after its issue time.
+ {version:4,description:'Independent forecast engine snapshots (shadow mode, immutable)',sql:[
+  'CREATE TABLE IF NOT EXISTS engine_runs (run_id TEXT PRIMARY KEY, area TEXT NOT NULL, issue_slot_aest TEXT NOT NULL, issue_utc TEXT NOT NULL, engine_version TEXT NOT NULL, mode TEXT NOT NULL, status TEXT NOT NULL, models_json TEXT NOT NULL, inputs_json TEXT NOT NULL, days_json TEXT NOT NULL, text_json TEXT NOT NULL, thunder_json TEXT NOT NULL, hours INTEGER NOT NULL, nonce TEXT NOT NULL, created_utc TEXT NOT NULL, UNIQUE(area,issue_slot_aest))',
+  'CREATE TABLE IF NOT EXISTS engine_hours (run_id TEXT NOT NULL, valid_utc TEXT NOT NULL, lead_h REAL NOT NULL, temp REAL, temp_lo REAL, temp_hi REAL, rh REAL, rh_lo REAL, rh_hi REAL, dew REAL, dew_lo REAL, dew_hi REAL, wind REAL, wind_lo REAL, wind_hi REAL, dir REAL, dir_spread REAL, gust REAL, gust_lo REAL, gust_hi REAL, cloud REAL, cloud_lo REAL, cloud_hi REAL, rain REAL, rain_lo REAL, rain_hi REAL, rain_models INTEGER, models_n INTEGER, thunder_dev INTEGER, thunder_org INTEGER, per_model_json TEXT NOT NULL, PRIMARY KEY(run_id,valid_utc))',
+  "CREATE TRIGGER IF NOT EXISTS engine_runs_immutable_u BEFORE UPDATE ON engine_runs BEGIN SELECT RAISE(ABORT,'engine snapshots are immutable'); END",
+  "CREATE TRIGGER IF NOT EXISTS engine_runs_immutable_d BEFORE DELETE ON engine_runs BEGIN SELECT RAISE(ABORT,'engine snapshots are immutable'); END",
+  "CREATE TRIGGER IF NOT EXISTS engine_hours_immutable_u BEFORE UPDATE ON engine_hours BEGIN SELECT RAISE(ABORT,'engine snapshots are immutable'); END",
+  "CREATE TRIGGER IF NOT EXISTS engine_hours_immutable_d BEFORE DELETE ON engine_hours BEGIN SELECT RAISE(ABORT,'engine snapshots are immutable'); END"]}
 ];
 
 export async function migrate(db){

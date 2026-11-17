@@ -20,6 +20,11 @@
       "simple": { "limit": 60, "period": 60 }
     }
   ],
+  // Stage 1 independent engine. "shadow" = runs and archives only, never shown in the app.
+  // Rollback: set to "off" (stops new runs; stored snapshots stay). "visible" is not permitted in Stage 1.
+  "vars": {
+    "ENGINE_MODE": "shadow"
+  },
   "triggers": {
     "crons": [
       "*/30 * * * *",

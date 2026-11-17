@@ -1,10 +1,11 @@
 import { USER_AGENT } from './resilience.js';
 import { regionOf, isTownArea } from './places.js';
-// BOM's official town forecasts (product IDQ11295) and district forecasts (IDQ11290).
+// BOM's official town forecasts (product IDQ11295) and public district forecasts (IDQ10606).
+// (IDQ11290, used before v0.17.0, is the coastal waters forecast and has no district wording.)
 // www.bom.gov.au refuses automated requests, so these come from BOM's reg.bom.gov.au mirror of the
 // same public products. Default BOM copyright terms apply: credit BOM, personal non-commercial use.
 export const PRECIS_URL='https://reg.bom.gov.au/fwo/IDQ11295.xml';
-export const DISTRICT_URL='https://reg.bom.gov.au/fwo/IDQ11290.xml';
+export const DISTRICT_URL='https://reg.bom.gov.au/fwo/IDQ10606.xml';
 // The app's areas and the BOM forecast town used for each. Mooloolah Valley has no forecast of its
 // own, so it uses Nambour, the nearest listed town in a similar low-lying setting.
 export const BOM_TOWNS=Object.freeze({

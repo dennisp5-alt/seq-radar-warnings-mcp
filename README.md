@@ -53,6 +53,14 @@ Cloudflare-native read-only prototype. **The GitHub repository is source code: i
 - [Cloudflare Workers Git integration](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/)
 
 
+## v0.17.0 — Independent engine Stage 3: verification and skill measurement (Android unchanged)
+
+- A daily job (12:30 AEST) builds verification records for closed days from the archive only: daytime maximum, overnight minimum, hourly temperature, calendar-day rain (amount and occurrence), strongest gust and storm environment, for the engine, ECMWF, GFS, ICON, UKMO, the four-model mean and BOM where comparable. D1 migration 6 adds `engine_verification` (insert-once, immutable).
+- Fair matching: fixed issue slots per lead, the same snapshot for engine and models, BOM as available at the engine's issue time, identical windows and identical days for every comparison. Missing stays missing.
+- Rain totals now come from the station's 9 am counter across its reset (also used by `/api/engine/matched`).
+- `GET /api/engine/skill`, `/api/engine/day` and `/api/engine/issue`. No result or ranking is published before 30 matched days; until then: "Collecting verification data — insufficient evidence for a reliable model ranking."
+- `ENGINE_MODE` stays `shadow`. Nothing is calibrated, re-weighted or shown in the app. Details: [docs/ENGINE.md](docs/ENGINE.md#stage-3-verification-and-skill-measurement-v0170).
+
 ## v0.16.0 — Engine Stage 2 baselines and Atmosphere reliability (Android 0.7.1)
 
 - **Stage 2 (shadow mode, nothing scored yet):**
@@ -230,7 +238,7 @@ An **optional later upgrade**, if you want permanent, multi-device, continuously
 ## v0.8 — BOM's own forecast, and the warning feed fixed
 
 - **BOM warnings feed restored.** `www.bom.gov.au` now answers automated requests with 403, so the Queensland warnings RSS comes from BOM's `reg.bom.gov.au` mirror of the same feed.
-- **Official BOM forecast:** `/api/bom-forecast?area=toowoomba` and the MCP tool `get_bom_forecast` read BOM's Queensland town forecasts (IDQ11295) and district wording (IDQ11290) from the same mirror: each day's précis, chance of rain, rain range and min/max. Mooloolah Valley uses Nambour, the nearest listed town. BOM's app API is not used, as its terms forbid it.
+- **Official BOM forecast:** `/api/bom-forecast?area=toowoomba` and the MCP tool `get_bom_forecast` read BOM's Queensland town forecasts (IDQ11295) and public district wording (IDQ10606) from the same mirror: each day's précis, chance of rain, rain range and min/max. Mooloolah Valley uses Nambour, the nearest listed town. BOM's app API is not used, as its terms forbid it.
 - The 7-day model outlook waits up to 12 s for Open-Meteo, which was timing out at 8 s.
 
 ## v0.8.1 — outlook resilience and rainfall check

@@ -28,7 +28,7 @@ export function baselineRows(area,f,{capturedMs,slotAest}){
   period_start_local:d.start_local??null,period_end_local:d.end_local??null,min_c:d.min_c??null,max_c:d.max_c??null,
   chance_of_rain_percent:d.chance_of_rain_percent??null,rain_range_text:d.rain_range??null,rain_min_mm:d.rain_min_mm??null,rain_max_mm:d.rain_max_mm??null,
   precis:d.precis??null,district_text:d.district_text??null,icon_code:d.icon_code??null,storm_mentioned:d.storm_mentioned?1:0,
-  source:'Bureau of Meteorology town forecast (IDQ11295) and district forecast (IDQ11290)'}));
+  source:'Bureau of Meteorology town forecast (IDQ11295) and public district forecast (IDQ10606)'}));
 }
 const COLS=['area','bom_town','bom_aac','district_aac','bom_issue_utc','bom_issue_local','next_issue_local','captured_utc','capture_slot_aest','day_aest','day_index',
  'period_start_local','period_end_local','min_c','max_c','chance_of_rain_percent','rain_range_text','rain_min_mm','rain_max_mm','precis','district_text','icon_code','storm_mentioned','source'];

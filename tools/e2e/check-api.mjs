@@ -59,6 +59,7 @@ console.log('  roma severe',rs.status,'points',(rs.geography||[]).length,'models
 ok(Array.isArray(rs.daily)&&rs.daily.length>0&&rs.regional_verification?.verified===false,'Roma severe served and labelled not verified');
 ok((rs.daily||[]).every(d=>d.backtest===null||d.backtest===undefined),'no Toowoomba backtest numbers shown for Roma');
 const rb=await get('/api/bom-forecast?area=q:roma');ok(rb.status==='ok'&&rb.town==='Roma','Roma BOM forecast ('+rb.status+')');
+ok(rb.status!=='ok'||rb.district==='Maranoa and Warrego'&&rb.days.some(d=>typeof d.district_text==='string'&&d.district_text.length>10),'BOM district wording present (IDQ10606): '+rb.district);
 const rw=await get('/api/warnings?area=q:roma');ok(typeof rw.feed_ok==='boolean','Roma warnings served');
 const st=(await get('/api/place?lat=-26.57&lon=148.79')).nearest_stations?.[0];
 if(st){const ro=await get('/api/observations?station='+st.id);ok(ro.status==='ok'||ro.status==='stale_observations','nearest station to Roma '+st.label+' '+ro.status);}

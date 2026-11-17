@@ -51,6 +51,16 @@ jobs:
           set -o pipefail
           node tools/e2e/engine.mjs http://localhost:8787 e2e | tee e2e/engine-report.txt
           grep -o 'seq_weather_scheduled.*' worker.log | sed 's/\x1b\[[0-9;]*m//g' | tail -4 | tee -a e2e/engine-report.txt
+      - name: Stage 3 verification - live archive first, then a synthetic past archive seeded into the LOCAL staging database only, scored by the real scheduled job
+        id: stage3
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          node tools/e2e/stage3.mjs http://localhost:8787 e2e before | tee e2e/stage3-report.txt
+          node tools/e2e/stage3-seed.mjs toowoomba 4 > e2e/stage3-seed.sql
+          npx wrangler d1 execute seq-weather-history --local --persist-to .wrangler-staging --file e2e/stage3-seed.sql --yes 2>&1 | tail -4 | tee -a e2e/stage3-report.txt
+          node tools/e2e/stage3.mjs http://localhost:8787 e2e after | tee -a e2e/stage3-report.txt
+          grep -o 'seq_weather_scheduled.*' worker.log | sed 's/\x1b\[[0-9;]*m//g' | tail -2 | tee -a e2e/stage3-report.txt
       - name: Storm map - run its scheduled job against live models, check the API, screenshot the page
         id: stormmap
         continue-on-error: true
@@ -116,5 +126,5 @@ jobs:
             --notes "Emulator screenshots and reports from the local staging Worker run on ${GITHUB_REF_NAME}."
           for f in e2e/*.png e2e/*.txt e2e/*.json; do [ -s "$f" ] && gh release upload "$TAG" "$f" --clobber; done
       - name: Fail if the API or screen checks failed
-        if: steps.verify.outcome == 'failure' || steps.api.outcome == 'failure' || steps.stormmap.outcome == 'failure' || steps.engine.outcome == 'failure'
+        if: steps.verify.outcome == 'failure' || steps.api.outcome == 'failure' || steps.stormmap.outcome == 'failure' || steps.engine.outcome == 'failure' || steps.stage3.outcome == 'failure'
         run: exit 1

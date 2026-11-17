@@ -1,0 +1,23 @@
+name: Diagnostic - BOM district XML (temporary, throwaway branch)
+on:
+  push:
+    branches: [diag/bom-district]
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch IDQ11290 and show the Darling Downs and Wide Bay district blocks
+        run: |
+          set -x
+          curl -sS -A "Mozilla/5.0 (seq-weather diagnostic)" -o d.xml -w "%{http_code} %{size_download} %{content_type}\n" https://reg.bom.gov.au/fwo/IDQ11290.xml || true
+          head -c 600 d.xml; echo
+          grep -o '<area [^>]*>' d.xml | head -30
+          python3 - <<'PY'
+          import re
+          s=open('d.xml',encoding='utf-8',errors='replace').read()
+          for aac in ['QLD_PW013','QLD_PW015']:
+              m=re.search(r'<area aac="'+aac+r'"[^>]*>(.*?)</area>',s,re.S)
+              print('====',aac,'found' if m else 'NOT FOUND')
+              if m: print(m.group(0)[:2500])
+          PY

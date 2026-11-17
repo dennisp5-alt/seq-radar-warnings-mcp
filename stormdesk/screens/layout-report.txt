@@ -1,21 +1,21 @@
-360 /?area=toowoomba: page 2692px, tallest panel sev 528px, forecast top 399/787
-360 /?area=mooloolah: page 2658px, tallest panel sev 545px, forecast top 345/734
+360 /?area=toowoomba: page 2610px, tallest panel sev 545px, forecast top 316/688
+360 /?area=mooloolah: page 2559px, tallest panel sev 545px, forecast top 263/635
 360 /reports: page 780px, tallest rep 150px, forecast top 
 360 /bulletin/toowoomba-storm-review-2026-11-16: page 1664px, tallest undefined undefinedpx, forecast top 
-393 /?area=toowoomba: page 2541px, tallest panel sev 511px, forecast top 342/723
-393 /?area=mooloolah: page 2527px, tallest panel sev 511px, forecast top 326/707
+393 /?area=toowoomba: page 2495px, tallest panel sev 528px, forecast top 278/659
+393 /?area=mooloolah: page 2462px, tallest panel sev 511px, forecast top 263/643
 393 /reports: page 852px, tallest rep 150px, forecast top 
 393 /bulletin/toowoomba-storm-review-2026-11-16: page 1506px, tallest undefined undefinedpx, forecast top 
-430 /?area=toowoomba: page 2477px, tallest panel sev 511px, forecast top 314/695
-430 /?area=mooloolah: page 2441px, tallest panel sev 511px, forecast top 278/659
+430 /?area=toowoomba: page 2413px, tallest panel sev 511px, forecast top 250/631
+430 /?area=mooloolah: page 2377px, tallest panel sev 511px, forecast top 214/595
 430 /reports: page 932px, tallest rep 150px, forecast top 
 430 /bulletin/toowoomba-storm-review-2026-11-16: page 1444px, tallest undefined undefinedpx, forecast top 
-tablet /?area=toowoomba: page 2061px, tallest panel sev 410px, forecast top 260/652
-tablet /?area=mooloolah: page 2043px, tallest panel sev 410px, forecast top 242/634
+tablet /?area=toowoomba: page 2017px, tallest panel sev 410px, forecast top 215/607
+tablet /?area=mooloolah: page 1998px, tallest panel sev 410px, forecast top 197/589
 tablet /reports: page 1180px, tallest rep 110px, forecast top 
 tablet /bulletin/toowoomba-storm-review-2026-11-16: page 1180px, tallest undefined undefinedpx, forecast top 
-desktop /?area=toowoomba: page 1574px, tallest panel sev 427px, forecast top 266/658
-desktop /?area=mooloolah: page 1573px, tallest panel sev 445px, forecast top 248/640
+desktop /?area=toowoomba: page 1547px, tallest panel sev 445px, forecast top 221/613
+desktop /?area=mooloolah: page 1528px, tallest panel sev 445px, forecast top 203/595
 desktop /reports: page 900px, tallest rep 110px, forecast top 
 desktop /bulletin/toowoomba-storm-review-2026-11-16: page 923px, tallest undefined undefinedpx, forecast top 
 

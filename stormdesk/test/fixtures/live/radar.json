@@ -1,8 +1,8 @@
 {
  "status": "ok",
- "checked_utc": "2026-11-17T06:01:11.107Z",
+ "checked_utc": "2026-11-17T06:03:36.818Z",
  "newest_frame_utc": "2026-11-17T06:00:00.000Z",
- "newest_frame_age_minutes": 1.2,
+ "newest_frame_age_minutes": 3.6,
  "frames": [
   {
    "time_utc": "2026-11-17T04:00:00.000Z",

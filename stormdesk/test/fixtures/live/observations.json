@@ -1,6 +1,6 @@
 {
  "status": "ok",
- "checked_utc": "2026-11-17T06:01:10.936Z",
+ "checked_utc": "2026-11-17T06:03:36.707Z",
  "station": "toowoomba",
  "station_label": "Toowoomba",
  "station_page": "https://www.bom.gov.au/products/IDQ60901/IDQ60901.95551.shtml",
@@ -13,7 +13,7 @@
   "longitude": 151.9
  },
  "observed_utc": "2026-11-17T05:30:00Z",
- "observation_age_minutes": 31,
+ "observation_age_minutes": 34,
  "latest": {
   "time_utc": "2026-11-17T05:30:00Z",
   "temperature_c": 23.9,
@@ -31,8 +31,8 @@
  "history": [],
  "source": "https://reg.bom.gov.au/fwo/IDQ60901/IDQ60901.95551.json",
  "source_attempts": 1,
- "source_latency_ms": 78,
- "source_fetched_utc": "2026-11-17T06:01:11.025Z",
+ "source_latency_ms": 16,
+ "source_fetched_utc": "2026-11-17T06:03:36.734Z",
  "rows_available": 195,
  "data_type": "BOM automatic weather station readings (not a numerical model)",
  "rain_note": "rain_since_9am_mm is a running 9 am local total, NOT a per-hour rain rate; resets daily at 9 am",

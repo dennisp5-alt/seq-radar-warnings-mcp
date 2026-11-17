@@ -138,14 +138,17 @@ function rainGroup(rows,{sources}){
  // Engine against BOM on the same days, both as Brier scores (the engine's yes/no scores 0 or 1 per day).
  const paired=bomDays.filter(r=>typeof r.sources.engine?.rain_day==='boolean');
  const engVsBom=compare(paired,'bom',r=>{const o=obsYes(r)?1:0,e=r.sources.engine.rain_day?1:0,p=num(r.sources.bom.chance_percent)/100;return {a:(e-o)**2,b:(p-o)**2,n:1,day:r.day_aest};},[r0(rows),'rain_brier'].join('|'),'brier');
- if(engVsBom.verdict!=='insufficient_evidence'&&!(wet>=MIN_EVENTS&&dry>=MIN_EVENTS)){engVsBom.verdict='insufficient_evidence';engVsBom.verdict_text=VERDICT_TEXT.insufficient_evidence+' (too few rain or dry days)';engVsBom.ci95=null;engVsBom.skill_score=null;}
+ // Event minimums are counted on the paired sample itself, not on the (possibly larger) BOM-only days.
+ const pWet=paired.filter(obsYes).length,pDry=paired.length-pWet;
+ engVsBom.paired_rain_days=pWet;engVsBom.paired_dry_days=pDry;
+ if(engVsBom.verdict!=='insufficient_evidence'&&!(pWet>=MIN_EVENTS&&pDry>=MIN_EVENTS)){engVsBom.verdict='insufficient_evidence';engVsBom.verdict_text=VERDICT_TEXT.insufficient_evidence+' (too few rain or dry days in the paired sample)';engVsBom.ci95=null;engVsBom.skill_score=null;}
  engVsBom.note='Brier score on identical days: BOM\'s chance of rain against the engine\'s yes/no rain day (≥ 0.2 mm). No probability is made up from how many models show rain.';
  return {occurrence:occ,bom_probability:bomBrier,bom_range:range,engine_vs_bom_brier:engVsBom};
 }
 
 // ---------- Storms (Toowoomba area outcomes only) ----------
 const HAZ=['development','organised','hail','wind','rain'];
-const HAZ_LABEL={development:'Thunderstorms',organised:'Severe storms',hail:'Large hail',wind:'Damaging wind',rain:'Heavy rain'};
+const HAZ_LABEL={development:'Thunderstorms',organised:'Severe storms',hail:'Large hail (reports only; no instrument measures hail)',wind:'Damaging wind (measured gusts)',rain:'Heavy rain (measured)'};
 function stormGroup(rows){
  const usable=rows.filter(r=>r.status==='complete');
  const hazards=Object.fromEntries(HAZ.map(h=>{
@@ -226,6 +229,14 @@ function dataQuality(all){
   note:'Model values are excluded (not estimated) when the engine did not use the model, its run was published after the issue time, or its grid point is too far from the area.'};
 }
 
+// A source's own error figures are published only when that source has MIN_DAYS matched days itself.
+function publishable(own,hourly){
+ return Object.fromEntries(Object.entries(own).map(([k,e])=>{
+  const days=hourly?e.days:e.n;
+  return [k,days>=MIN_DAYS?e:{label:e.label,n:e.n,...(hourly?{days:e.days}:{}),status:'insufficient_evidence',mae:null,bias:null,rmse:null,needed_days:MIN_DAYS-days}];
+ }));
+}
+
 // ---------- The report ----------
 export function buildSkill(rows,{area,from,to,possibleDays,leads=null,variables=null,sources=SOURCES,minCoverage=0.8,firstIssue=null,runsStored=null}){
  const src=['engine',...sources.filter(s=>s!=='engine'&&SOURCES.includes(s))];
@@ -249,7 +260,7 @@ export function buildSkill(rows,{area,from,to,possibleDays,leads=null,variables=
     const pub=g.comparisons.filter(c=>c.verdict!=='insufficient_evidence');
     if(pub.length)anyPublished=true;
     const n=g.complete.length;
-    L.results=n>=MIN_DAYS?{status:'ok',errors:g.own,comparisons:g.comparisons,common_sample:g.common}
+    L.results=n>=MIN_DAYS?{status:'ok',errors:publishable(g.own,v==='hourly_temp'),comparisons:g.comparisons,common_sample:g.common}
      :{status:'insufficient_evidence',message:COLLECTING,complete_matched_days:n,needed:MIN_DAYS-n};
     if(v==='hourly_temp')L.hours=g.hours;
     if(v==='rain'){g.rain=rainGroup(rs,{sources:src});L.rain=g.rain;if(g.rain.engine_vs_bom_brier.verdict!=='insufficient_evidence')anyPublished=true;}
@@ -281,7 +292,35 @@ export const parseRecord=r=>({...r,observed:JSON.parse(r.observed_json),sources:
 const isDay=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'');
 const list=(s,allowed)=>s?String(s).split(',').map(x=>x.trim()).filter(x=>allowed.includes(x)):null;
 
-export async function skillReport(env,q={},nowMs=Date.now()){
+// Public view: no provisional figures. Internal diagnostics and diagnostics with fewer than MIN_DAYS days
+// are visible only to authorised callers (engine-access.js).
+export function publicView(r){
+ const out=structuredClone(r);
+ const maskCmp=c=>c&&c.verdict==='insufficient_evidence'?{...c,engine:null,reference:null,difference:null,ci95:null,skill_score:null,withheld:'fewer than '+MIN_DAYS+' matched days'}:c;
+ const maskTable=t=>t&&t.status==='insufficient_evidence'?{...t,hits:null,misses:null,false_alarms:null,correct_negatives:null,withheld:'not enough cases or events'}:t;
+ for(const v of Object.values(out.variables||{}))for(const L of Object.values(v.leads||{})){
+  delete L.internal_diagnostics;
+  if(L.results?.comparisons)L.results.comparisons=L.results.comparisons.map(maskCmp);
+  if(L.results?.common_sample&&!L.results.common_sample.ranking)L.results.common_sample.mae=null;
+  if(L.rain){
+   for(const k of Object.keys(L.rain.occurrence))L.rain.occurrence[k]=maskTable(L.rain.occurrence[k]);
+   if(L.rain.bom_range.status!=='ok')Object.assign(L.rain.bom_range,{within:null,below:null,above:null,withheld:'fewer than '+MIN_DAYS+' days'});
+   L.rain.engine_vs_bom_brier=maskCmp(L.rain.engine_vs_bom_brier);
+  }
+  if(L.storm){
+   for(const k of Object.keys(L.storm.hazards))L.storm.hazards[k]=maskTable(L.storm.hazards[k]);
+   L.storm.bom_storm_wording=maskTable(L.storm.bom_storm_wording);
+   if(L.storm.timing.status!=='ok')Object.assign(L.storm.timing,{late:null,early:null,inside:null,withheld:'fewer than '+MIN_TIMING+' timed cases'});
+  }
+ }
+ const shown=(out.diagnostics||[]).filter(d=>(d.days??d.count??0)>=MIN_DAYS&&!/provisional|too_few/.test(d.status||''));
+ out.diagnostics_withheld=(out.diagnostics||[]).length-shown.length;
+ out.diagnostics=shown;
+ out.view='public';
+ return out;
+}
+
+export async function skillReport(env,q={},nowMs=Date.now(),{authorised=false}={}){
  const area=q.area||'toowoomba';
  const base={mode:engineMode(env).mode};
  if(!BASELINE_AREAS[area])return {...base,status:'invalid_area',areas:Object.keys(BASELINE_AREAS)};
@@ -299,7 +338,8 @@ export async function skillReport(env,q={},nowMs=Date.now()){
   const possible=startDay&&a<=to?Math.round((dayStart(to)-dayStart(a))/DAY)+1:0;
   const r=buildSkill(rows,{area,from,to,possibleDays:possible,leads:list(q.lead,[...Object.keys(LEADS),...Object.keys(HOURLY_BANDS)]),
    variables:list(q.variable,Object.keys(VARIABLES)),sources:list(q.model,SOURCES)||SOURCES,minCoverage,firstIssue:first?.f??null,runsStored:first?.n??0});
-  const res={...base,...r,filters:{area,from,to,days,lead:q.lead||'all',variable:q.variable||'all',model:q.model||'all',min_coverage:minCoverage}};
+  const full={...base,...r,filters:{area,from,to,days,lead:q.lead||'all',variable:q.variable||'all',model:q.model||'all',min_coverage:minCoverage}};
+  const res=authorised?{...full,view:'authorised'}:publicView(full);
   return res;
  }catch(e){return /no such table/i.test(String(e?.message))?{...base,status:'no_records_yet',headline:COLLECTING}:{...base,status:'unavailable',reason:String(e?.message||e).slice(0,160)};}
 }
@@ -314,7 +354,7 @@ export async function verifiedDay(env,{area='toowoomba',day,nowMs=Date.now()}={}
   const runs=[...new Set(rows.flatMap(r=>String(r.issue_run_id||'').split(',')).filter(Boolean))];
   const closesMs=dayStart(day)+DAY+EARLIEST_AFTER_H*MS_H;
   return {status:rows.length?'ok':nowMs<closesMs?'not_closed':'not_scored_yet',area,day_aest:day,score_version:SCORE_VERSION,
-   note:rows.length?'Stored verification records for this day. The forecasts are linked exactly as issued, before the weather.':nowMs<closesMs?'Records are built after 12:30 AEST the next day.':'No records yet: observations may still be arriving (final after about 60 hours), or no engine run covered this day.',
+   note:rows.length?'Stored verification records for this day. The forecasts are linked exactly as issued, before the weather.':nowMs<closesMs?'Records are built once no more readings can arrive: from the 12:30 AEST run three days later.':'No records yet: no engine run covered this day, or the job has not run since the day became final.',
    forecasts_as_issued:runs.map(id=>({run_id:id,link:'/api/engine/issue?run_id='+encodeURIComponent(id)})),records:rows};
  }catch(e){return /no such table/i.test(String(e?.message))?{status:'no_records_yet'}:{status:'unavailable',reason:String(e?.message||e).slice(0,160)};}
 }

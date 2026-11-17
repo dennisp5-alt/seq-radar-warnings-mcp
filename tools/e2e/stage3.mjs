@@ -8,13 +8,25 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 const [base='http://localhost:8787',out='e2e',phase='before']=process.argv.slice(2);
 mkdirSync(out,{recursive:true});
 const fails=[],ok=(c,m)=>{if(!c)fails.push(m);console.log((c?'PASS ':'FAIL ')+m);};
-const get=async p=>{const r=await fetch(base+p);return r.json();};
+// Raw engine routes are private: send the staging token (ENGINE_API_TOKEN, generated per CI run) as a Bearer header.
+const AUTH=process.env.ENGINE_API_TOKEN?{authorization:'Bearer '+process.env.ENGINE_API_TOKEN}:{};
+const get=async p=>{const r=await fetch(base+p,{headers:AUTH});return r.json();};
+const status=async(p,h={})=>(await fetch(base+p,{headers:h})).status;
 const COLLECTING='Collecting verification data — insufficient evidence for a reliable model ranking.';
 const aest=ms=>new Date(ms+36e6).toISOString().slice(0,10);
-// The latest day the job can score now (it closes at 12:00 AEST the next day), whatever the time of day.
-const today=aest(Date.now()),lastClosed=aest(Date.now()-36*3600e3);
+// The latest day the job can score now (final 60 hours after it ends), whatever the time of day.
+const today=aest(Date.now()),lastClosed=aest(Date.now()-84*3600e3),notFinal=aest(Date.now()-864e5);
 
 if(phase==='before'){
+ ok(!!process.env.ENGINE_API_TOKEN,'staging token present for the private routes');
+ for(const p of ['/api/engine?area=toowoomba','/api/engine/matched?area=toowoomba&day='+today,'/api/engine/day?area=toowoomba&day='+today,'/api/engine/issue?run_id='+encodeURIComponent('toowoomba|'+today+'T06:00')]){
+  ok(await status(p)===401,'private without a token: '+p.split('?')[0]);
+  ok(await status(p,{authorization:'Bearer wrong-token-'+'x'.repeat(40)})===401,'private with a wrong token: '+p.split('?')[0]);
+  ok(await status(p+'&token='+encodeURIComponent(process.env.ENGINE_API_TOKEN||''))===401,'a token in the URL is never accepted: '+p.split('?')[0]);
+ }
+ const pub=await (await fetch(base+'/api/engine/skill?area=toowoomba')).json();
+ ok(pub.view==='public'&&!JSON.stringify(pub).includes('internal_diagnostics'),'skill report public without provisional figures');
+ const ok200=await status('/api/bom-forecast?area=toowoomba');ok(ok200===200,'official BOM forecast still public ('+ok200+')');
  const s=await get('/api/engine/skill?area=toowoomba');
  writeFileSync(`${out}/stage3-skill-before.json`,JSON.stringify(s,null,1));
  ok(s.status==='ok'&&s.headline===COLLECTING,'skill report served, collecting ('+s.status+')');
@@ -41,10 +53,12 @@ if(phase==='before'){
  ok(tmax&&typeof tmax.observed.value==='number'&&typeof tmax.sources.engine.value==='number'&&tmax.sources.bom?.status==='ok','engine, observation and BOM values present');
  const rain=d.records?.find(r=>r.variable==='rain'&&r.lead==='prev_evening');
  ok(rain&&rain.observed.status==='ok'&&rain.sources.bom.value===null&&rain.sources.bom.range_text,'rain: counter total, BOM kept as chance and range');
+ const nf=await get('/api/engine/day?area=toowoomba&day='+notFinal);
+ ok(nf.status==='not_closed','yesterday is not final yet: nothing stored ('+nf.status+')');
  const s=await get('/api/engine/skill?area=toowoomba&days=10&v2='+Date.now());
  writeFileSync(`${out}/stage3-skill-after.json`,JSON.stringify(s,null,1));
  const c=s.variables?.tmax?.leads?.prev_evening?.coverage;
- ok(c&&c.complete_matched_days>=3&&c.complete_matched_days<30,'coverage counted: '+JSON.stringify(c&&{possible:c.possible_days,complete:c.complete_matched_days,needed:c.needed_for_comparison}));
+ ok(c&&c.complete_matched_days>=2&&c.complete_matched_days<30,'coverage counted: '+JSON.stringify(c&&{possible:c.possible_days,complete:c.complete_matched_days,needed:c.needed_for_comparison}));
  ok(s.headline===COLLECTING&&s.variables.tmax.leads.prev_evening.results.status==='insufficient_evidence','still collecting: no ranking published');
  ok(/not for publication/.test(s.variables.tmax.leads.prev_evening.internal_diagnostics?.label||''),'provisional figures labelled as not for publication');
  const n1=s.archive.verification_records;

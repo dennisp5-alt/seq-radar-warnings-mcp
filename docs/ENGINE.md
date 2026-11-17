@@ -121,8 +121,9 @@ Nothing in Stage 2 feeds the engine, and nothing is scored yet.
 Stage 3 measures performance. It changes no forecast, weight or threshold, and nothing it computes reaches the engine (`engine.js` cannot import `engine-score.js` or `engine-skill.js`; tested).
 
 **Records** (`engine_verification`, D1 migration 6, insert-once, UPDATE and DELETE refused):
-- One record per area, day, variable, lead and scoring version, built by a scheduled job at 12:30 AEST (after the 11:30 observation capture) for the last four closed days.
-- A record is stored once its observations are complete, or once the day is final (60 hours after it ends, when BOM's 72-hour history can add nothing more). A day still waiting for readings is not scored early.
+- One record per area, day, variable, lead and scoring version, built by a scheduled job at 12:30 AEST (after the 11:30 observation capture).
+- **Records are stored only once a day is final:** 60 hours after it ends, so day D is scored by the 12:30 run on D+3 (with two retries). BOM's station feeds keep about 72 hours and the archive captures them at 11:30 and 23:30, so the last capture that can add a reading from day D is 23:30 on D+2. A day that already meets the coverage minimum is **not** stored earlier: a late reading could still change a maximum, minimum, gust, rain total or hourly pair, and records cannot be changed afterwards. (v0.17.0 stored a record as soon as coverage passed. v0.17.1 corrects this as scoring version 2: any version-1 rows that v0.17.0 may store before the fix is deployed stay untouched in the table but are never read.)
+- Each record keeps an ingestion audit: the latest archive capture time and the number of readings used.
 - A new scoring method gets a new `score_version`; stored records are never rewritten.
 
 **Leads are fixed issue slots, so no forecast is chosen after the weather:**
@@ -146,12 +147,12 @@ Stage 3 measures performance. It changes no forecast, weight or threshold, and n
 | Rain occurrence (≥ 0.2 mm) | engine, four models, mean | hits, misses, false alarms; POD, FAR, CSI, frequency bias |
 | BOM chance of rain | BOM | Brier score; Brier skill against the sample's rain-day frequency |
 | BOM rain range | BOM | count of days the measured total fell within, below or above the range |
-| Engine against BOM, rain | engine, BOM | Brier score on identical days (the engine's yes/no scores 0 or 1 a day). No probability is made from model counts. |
+| Engine against BOM, rain | engine, BOM | Brier score on identical days (the engine's yes/no scores 0 or 1 a day). The rain-day and dry-day minimums are counted on those paired days. No probability is made from model counts. |
 | Strongest gust | engine, four models, mean | MAE, bias. The station reports the strongest gust in the 10 minutes before each reading, so the measured daily maximum is a lower bound and a positive forecast bias is expected. |
 | Storm environment (Toowoomba area) | engine classes; BOM storm wording | contingency per hazard (thunderstorms, severe storms, large hail, damaging wind, heavy rain) at Elevated or higher, against the Phase 7 observed outcomes; timing against the first measured event |
 
 - Observed storm outcomes exist only for the Toowoomba area (several stations plus reports). Mooloolah Valley has no storm observation source, so its storm records say so.
-- Unknown outcomes are not negatives. Warnings are not events. Eyewitness hail keeps its provenance and is not an instrument reading.
+- Unknown outcomes are not negatives. Warnings are not events (a warned day with no measurement or report stays unknown). Each storm record keeps the evidence behind each outcome: gusts and heavy rain are station measurements; large hail is known only from eyewitness or third-party reports (no instrument measures hail) and is labelled so.
 
 **Model values are excluded, never estimated, when:** the engine did not use the model; the model run was published after the issue time; or the model's grid point is more than 35 km from the area centre. The four-model mean exists only when all four are present.
 
@@ -162,18 +163,26 @@ Stage 3 measures performance. It changes no forecast, weight or threshold, and n
 - **Minimum:** 30 complete matched days per area, variable and lead before any comparison or ranking is published. Rain occurrence, Brier scores and storm scores also need at least 5 events (and 5 non-events where relevant); storm timing needs 5 timed cases.
 - **Same sample:** every comparison uses only days where both sources and the observation exist; the ranking uses only days where every model source exists.
 - **Uncertainty:** 95% interval of the difference in mean error from a non-overlapping block bootstrap (blocks of 3 consecutive scored days, 400 resamples, fixed seed). "Lower error" is stated only when the whole interval is below zero; otherwise "no clear difference". A skill score is shown only alongside a comparison that has enough days.
-- **Below the minimum:** the report says "Collecting verification data — insufficient evidence for a reliable model ranking." Any figures appear only under `internal_diagnostics`, labelled as not for publication.
+- **Below the minimum:** the report says "Collecting verification data — insufficient evidence for a reliable model ranking." A source's own error figures are published only once that source has 30 days itself; comparisons, hit and miss counts, range counts and timing counts below their minimums are withheld from the public report. Provisional figures and diagnostics appear only in the authorised view, labelled as not for publication.
 - **Diagnostics** (warm or cool bias, missed rain, false rain, excessive rain, storm timing, model disagreement, missing data) are recorded for Stage 4 review. Nothing changes automatically.
 - Only forecasts archived in real time before the weather are scored. The historical backtest (near-analysis data) is never mixed in. The 16 November 2026 storm predates the engine and is not an engine verification.
 
+**Access (v0.17.1).** Raw engine forecasts are private until verification supports publication:
+- `/api/engine`, `/api/engine/matched`, `/api/engine/day` and `/api/engine/issue` need `Authorization: Bearer <token>`, where the token is the Worker secret `ENGINE_API_TOKEN` (at least 32 characters; set in Cloudflare, never in the repository). Without it they return 401 `restricted`. With no secret set, they are closed to everyone.
+- Tokens are never accepted in the URL, compared in constant time, and never revealed; responses do not say whether a secret is configured.
+- `/api/engine/skill` stays public, without provisional figures. With the token it also returns the internal diagnostics (not cached).
+- No MCP tool and no Android screen reads engine data. Official BOM forecasts and every Android feature are unchanged.
+- Set the secret: Cloudflare dashboard → Workers & Pages → seq-radar-warnings-mcp → Settings → Variables and Secrets → Add → type Secret, name `ENGINE_API_TOKEN`. Secrets persist across Workers Builds deployments.
+- A read-only check of the live public API: `.github/workflows/production-check.yml` (run it manually from Actions).
+
 **API (read-only)**
 - `GET /api/engine/skill?area=toowoomba|mooloolah` with optional `days` (default 90, up to 365) or `from`/`to`, `lead`, `variable` (tmax, tmin, rain, gust, storm, hourly_temp), `model` (comma list of sources) and `min_coverage` (0.8–1). Coverage, results, comparisons, diagnostics and data quality. Cached at the edge for an hour.
-- `GET /api/engine/day?area=&day=YYYY-MM-DD`: the stored records for one day, with links to the forecasts as issued.
-- `GET /api/engine/issue?run_id=toowoomba|2026-11-17T18:00`: one snapshot exactly as stored at its issue time.
+- `GET /api/engine/day?area=&day=YYYY-MM-DD` (private): the stored records for one day, with links to the forecasts as issued.
+- `GET /api/engine/issue?run_id=toowoomba|2026-11-17T18:00` (private): one snapshot exactly as stored at its issue time.
 
 **Resources:** the job uses about 10 database queries per area and one insert statement (all rows through `json_each`), no external requests, and about 3–7 ms of CPU per day scored (measured in Node 22). It writes about 15 records per area per day (roughly 20 KB). A full 90-day skill report takes about 30–40 ms of CPU once 90 days exist (measured; less with filters or fewer days); it is computed at most once an hour per Cloudflare location because of the edge cache, the same tolerance the severe endpoint already relies on.
 
-**Stage 4 can begin when:** at least 30 complete matched days exist for the variable and lead in question in both areas (about mid-to-late December 2026 for temperature, given the first scored day of 18 November), with the BOM baseline captured on most of those days; rain and storm work needs more, because events are rarer (likely 60–90 days, through the storm season).
+**Stage 4 can begin when:** at least 30 complete matched days exist for the variable and lead in question in both areas (about mid-to-late December 2026 for temperature: the first scored day is 18 November, stored on 21 November), with the BOM baseline captured on most of those days; rain and storm work needs more, because events are rarer (likely 60–90 days, through the storm season).
 
 ## Schedule and free-plan resources
 - **Cron:** no new cron trigger. The engine uses four slots of the existing half-hourly trigger: 20:00, 20:30, 08:00 and 08:30 UTC.

@@ -29,6 +29,10 @@ jobs:
           sudo sysctl -w net.ipv6.conf.all.disable_ipv6=1 net.ipv6.conf.default.disable_ipv6=1
       - name: Start staging Worker
         run: |
+          # A random token for the private engine routes, for this run only: masked in logs, passed to the
+          # local Worker through .dev.vars (never on the command line) and to the checks through the environment.
+          TOKEN=$(openssl rand -hex 32); echo "::add-mask::$TOKEN"; echo "ENGINE_API_TOKEN=$TOKEN" >> "$GITHUB_ENV"
+          printf 'ENGINE_API_TOKEN=%s\n' "$TOKEN" > .dev.vars
           nohup npx wrangler dev --local --test-scheduled --port 8787 --ip 0.0.0.0 --persist-to .wrangler-staging --var ENGINE_TEST_ANY_SLOT:1 > worker.log 2>&1 &
           for i in $(seq 1 90); do curl -sf http://localhost:8787/health >/dev/null && break; sleep 2; done
           curl -sf http://localhost:8787/health || { echo '--- worker.log ---'; sed 's/\x1b\[[0-9;]*m//g' worker.log | tail -80; exit 1; }; echo

@@ -53,6 +53,13 @@ Cloudflare-native read-only prototype. **The GitHub repository is source code: i
 - [Cloudflare Workers Git integration](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/)
 
 
+## v0.17.1 — Stage 3 post-merge review
+
+- Raw engine forecasts (`/api/engine`, `/matched`, `/day`, `/issue`) are private: `Authorization: Bearer` with the Worker secret `ENGINE_API_TOKEN`; closed to everyone until the secret is set. The aggregate `/api/engine/skill` stays public without provisional figures.
+- Verification records are stored only once a day is final (60 hours after it ends), so late readings are never lost from immutable records.
+- The engine-against-BOM Brier comparison counts its rain-day and dry-day minimums on the paired days; per-source figures are published only with 30 days of their own; storm records keep the evidence behind each outcome (hail: reports only).
+- Read-only production check: `.github/workflows/production-check.yml`.
+
 ## v0.17.0 — Independent engine Stage 3: verification and skill measurement (Android unchanged)
 
 - A daily job (12:30 AEST) builds verification records for closed days from the archive only: daytime maximum, overnight minimum, hourly temperature, calendar-day rain (amount and occurrence), strongest gust and storm environment, for the engine, ECMWF, GFS, ICON, UKMO, the four-model mean and BOM where comparable. D1 migration 6 adds `engine_verification` (insert-once, immutable).

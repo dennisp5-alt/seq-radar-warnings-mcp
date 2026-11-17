@@ -90,7 +90,7 @@ export async function bomForecast({area='toowoomba'}={}){
  try{district=parseDistrict(await getXml(DISTRICT_URL),precis.district_aac);}catch{}
  return {
   status:'ok',checked_utc,source:'Bureau of Meteorology',town:place.town,town_note:place.note||null,
-  issued_local:precis.issued_local,next_issue_local:precis.next_issue_local,district:district?.name||null,
+  issued_local:precis.issued_local,next_issue_local:precis.next_issue_local,aac:precis.aac,district_aac:precis.district_aac,district:district?.name||null,
   days:precis.days.map(d=>({...d,district_text:district?.days?.[d.date_aest]||null})),
   official_page,
   note:'Official BOM forecast, retrieved automatically. Warnings take priority: check BOM warnings during severe weather.',

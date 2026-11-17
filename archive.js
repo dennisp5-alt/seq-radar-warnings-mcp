@@ -10,7 +10,8 @@ import CASE_16NOV from './cases/2026-11-16-toowoomba.js';
 
 // Stations archived (16 BOM automatic weather stations; checked against the BOM feeds on 16 Nov 2026).
 export const ARCHIVE_STATIONS=['toowoomba','wellcamp','oakey','gatton','anduramba','warwick','amberley','dalby',
- 'kingaroy','archerfield','brisbanecity','greenbank','beaudesert','brisbane','applethorpe','sunshine'];
+ 'kingaroy','archerfield','brisbanecity','greenbank','beaudesert','brisbane','applethorpe','sunshine',
+ 'nambour']; // Nambour from Stage 2 of the independent engine (Mooloolah Valley verification)
 // Stations whose measurements count for an area's outcomes: within about 80 km of the area's sampled points.
 // Others are archived for future areas but never mixed into Toowoomba's outcomes.
 export const AREA_STATIONS=Object.freeze({toowoomba:['toowoomba','wellcamp','oakey','gatton','anduramba','warwick','amberley','dalby']});
@@ -45,7 +46,18 @@ export const MIGRATIONS=[
   "CREATE TRIGGER IF NOT EXISTS engine_runs_immutable_u BEFORE UPDATE ON engine_runs BEGIN SELECT RAISE(ABORT,'engine snapshots are immutable'); END",
   "CREATE TRIGGER IF NOT EXISTS engine_runs_immutable_d BEFORE DELETE ON engine_runs BEGIN SELECT RAISE(ABORT,'engine snapshots are immutable'); END",
   "CREATE TRIGGER IF NOT EXISTS engine_hours_immutable_u BEFORE UPDATE ON engine_hours BEGIN SELECT RAISE(ABORT,'engine snapshots are immutable'); END",
-  "CREATE TRIGGER IF NOT EXISTS engine_hours_immutable_d BEFORE DELETE ON engine_hours BEGIN SELECT RAISE(ABORT,'engine snapshots are immutable'); END"]}
+  "CREATE TRIGGER IF NOT EXISTS engine_hours_immutable_d BEFORE DELETE ON engine_hours BEGIN SELECT RAISE(ABORT,'engine snapshots are immutable'); END"]},
+ // Stage 2: official BOM forecasts as issued (baseline for later verification) and the verification
+ // station chosen for each engine area. New tables only; forecasts are immutable like engine snapshots.
+ {version:5,description:'Stage 2 baselines: BOM forecasts as issued, capture log, verification stations',sql:[
+  'CREATE TABLE IF NOT EXISTS bom_forecasts (area TEXT NOT NULL, bom_town TEXT NOT NULL, bom_aac TEXT, district_aac TEXT, bom_issue_utc TEXT NOT NULL, bom_issue_local TEXT NOT NULL, next_issue_local TEXT, captured_utc TEXT NOT NULL, capture_slot_aest TEXT NOT NULL, day_aest TEXT NOT NULL, day_index INTEGER NOT NULL, period_start_local TEXT, period_end_local TEXT, min_c REAL, max_c REAL, chance_of_rain_percent REAL, rain_range_text TEXT, rain_min_mm REAL, rain_max_mm REAL, precis TEXT, district_text TEXT, icon_code INTEGER, storm_mentioned INTEGER, source TEXT NOT NULL, PRIMARY KEY(area,bom_issue_utc,day_aest))',
+  'CREATE INDEX IF NOT EXISTS bom_forecasts_by_day ON bom_forecasts(area,day_aest)',
+  "CREATE TRIGGER IF NOT EXISTS bom_forecasts_immutable_u BEFORE UPDATE ON bom_forecasts BEGIN SELECT RAISE(ABORT,'archived BOM forecasts are immutable'); END",
+  "CREATE TRIGGER IF NOT EXISTS bom_forecasts_immutable_d BEFORE DELETE ON bom_forecasts BEGIN SELECT RAISE(ABORT,'archived BOM forecasts are immutable'); END",
+  'CREATE TABLE IF NOT EXISTS baseline_log (id INTEGER PRIMARY KEY AUTOINCREMENT, area TEXT NOT NULL, capture_slot_aest TEXT NOT NULL, captured_utc TEXT NOT NULL, status TEXT NOT NULL, bom_issue_utc TEXT, rows_new INTEGER NOT NULL DEFAULT 0, reason TEXT)',
+  'CREATE TABLE IF NOT EXISTS verification_stations (area TEXT NOT NULL, station TEXT NOT NULL, wmo TEXT NOT NULL, label TEXT NOT NULL, latitude REAL NOT NULL, longitude REAL NOT NULL, distance_km REAL NOT NULL, role TEXT NOT NULL, note TEXT, units_json TEXT NOT NULL, added_utc TEXT NOT NULL, PRIMARY KEY(area,station))',
+  "INSERT OR IGNORE INTO verification_stations VALUES('toowoomba','toowoomba','95551','Toowoomba',-27.5425,151.9134,4.5,'primary','BOM automatic weather station 4.5 km west-north-west of the engine centre point.','{\"temperature\":\"°C\",\"humidity\":\"%\",\"wind\":\"km/h\",\"gust\":\"km/h\",\"rain\":\"mm since 09:00 AEST\",\"pressure\":\"hPa\"}','2026-11-17T09:30:00Z')",
+  "INSERT OR IGNORE INTO verification_stations VALUES('mooloolah','nambour','95572','Nambour',-26.6442,152.9383,13.6,'primary','Nearest BOM station, about 14 km north of Mooloolah Valley; no BOM station in the valley, so scores are approximate.','{\"temperature\":\"°C\",\"humidity\":\"%\",\"wind\":\"km/h\",\"gust\":\"km/h\",\"rain\":\"mm since 09:00 AEST\",\"pressure\":\"hPa\"}','2026-11-17T09:30:00Z')"]}
 ];
 
 export async function migrate(db){

@@ -114,7 +114,9 @@ class WeatherRepository(private val context: Context) {
     // Verification is recorded for Toowoomba; it is the same report whichever place is selected.
     suspend fun accuracy() = load("accuracy_toowoomba", "/api/accuracy?area=toowoomba&days=90")
     suspend fun accuracyCase() = load("accuracycase_2026-11-16", "/api/accuracy/case?id=2026-11-16-toowoomba")
-    suspend fun atmosphere(place: WeatherPlace) = load("atmos_${place.id}", "/api/atmosphere?area=${place.id}")
+    /** refresh = a manual retry; the service allows one a minute per area and still respects its slow-host pause. */
+    suspend fun atmosphere(place: WeatherPlace, refresh: Boolean = false) =
+        load("atmos_${place.id}", "/api/atmosphere?area=${place.id}" + if (refresh) "&refresh=1" else "")
     suspend fun severeVerification(place: WeatherPlace) = if (place.isTown) FeedData() else load("severeverify_${place.id}", "/api/severe-verification?area=${place.id}&days=90")
 
     private suspend fun load(cacheKey: String, path: String, forecastDay: String? = null): FeedData = withContext(Dispatchers.IO) {

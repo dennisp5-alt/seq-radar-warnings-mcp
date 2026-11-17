@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { atmosphereFields, buildAtmosphere, hourValues, availability, summarise, describeDay, EXPECTED_UNITS, ATMOS_FIELDS } from '../atmosphere.js';
+import { atmosphereFields, buildAtmosphere, hourValues, availability, summarise, describeDay, EXPECTED_UNITS, ATMOS_FIELDS, resetAtmosphereState } from '../atmosphere.js';
 import { resetSlowHosts } from '../resilience.js';
 
 const REAL=JSON.parse(readFileSync(new URL('./fixtures/atmos/combined-16-nov-2026.json',import.meta.url)));
@@ -28,7 +28,7 @@ function install({fail=false,body=REAL,dropModel=null}={}){
  };
  return calls;
 }
-const fresh=()=>{resetSlowHosts();};
+const fresh=()=>{resetSlowHosts();resetAtmosphereState();};
 
 test('availability is read from the data: each model supplies a different subset (real 16 Nov response)',()=>{
  const a=m=>availability(REAL.hourly,m,true);

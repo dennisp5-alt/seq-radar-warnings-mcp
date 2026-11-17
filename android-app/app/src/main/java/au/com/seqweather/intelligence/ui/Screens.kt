@@ -287,7 +287,7 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
 }
 
 @Composable
-fun ModelsScreen(data: WeatherUiState, openExternal: (String) -> Unit) {
+fun ModelsScreen(data: WeatherUiState, openExternal: (String) -> Unit, onRetryAtmosphere: (() -> Unit)? = null, atmosphereRetrying: Boolean = false) {
     val forecast = data.forecast.payload
     val modelList = modelRows(forecast)
     LazyColumn(contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -327,7 +327,8 @@ fun ModelsScreen(data: WeatherUiState, openExternal: (String) -> Unit) {
         item { FeedIndicator(data.atmosphere) }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                AtmosphereSection(data.atmosphere, au.com.seqweather.intelligence.data.ForecastRules.nowAest().toLocalDate().toString())
+                AtmosphereSection(data.atmosphere, au.com.seqweather.intelligence.data.ForecastRules.nowAest().toLocalDate().toString(),
+                    onRetry = onRetryAtmosphere, retrying = atmosphereRetrying)
             }
         }
         item { SectionHeading("Model comparison", "DETAILED DATA") }

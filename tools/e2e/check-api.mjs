@@ -29,6 +29,11 @@ else ok(at.status==='ok'||at.status==='partial','atmosphere fields '+at.status+'
 for(const m of at.models||[])console.log('  atmosphere',m.label,m.status,m.fields?Object.entries(m.fields).map(([k,v])=>k.replace(/_height|_2m|_integrated/g,'')+'='+v).join(' '):m.reason);
 ok((at.models||[]).every(m=>m.status!=='ok'||(m.unit_issues||[]).length===0),'atmosphere units as expected');
 if(!upstreamSlow)ok((at.hourly||[]).length===48&&at.today?.date_aest===todayLocal,'atmosphere has 48 hours and today is '+todayLocal);
+// Retrieval details are always present; a refresh straight after a fetch is declined (no extra upstream call).
+ok(['live','last_good','none'].includes(at.retrieval?.mode),'atmosphere says how it was retrieved ('+at.retrieval?.mode+' '+(at.retrieval?.retrieved_utc||'')+')');
+const atR=await get('/api/atmosphere?area=toowoomba&refresh=1');
+ok(atR.refresh?.accepted===false&&atR.refresh.retry_after_s>0&&atR.refresh.retry_after_s<=60,'atmosphere refresh within a minute is declined ('+JSON.stringify(atR.refresh)+')');
+ok(atR.status===at.status,'declined refresh still returns the same data ('+atR.status+')');
 const acc=await timed('accuracy',()=>get('/api/accuracy?area=toowoomba&days=90'));
 ok(['ok','no_records_yet'].includes(acc.status)&&acc.at_a_glance&&acc.severe?.d0&&acc.models,'accuracy report served ('+acc.status+')');
 ok(Object.values(acc.severe?.d0?.hazards||{}).every(h=>h.observed.status!=='provisional'||h.observed.cases>=30),'no severe score shown below 30 cases');

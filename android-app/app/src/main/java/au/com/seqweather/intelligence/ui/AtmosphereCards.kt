@@ -74,6 +74,55 @@ object AtmosText {
         return "${title.uppercase()} · ${text.uppercase()}"
     }
 
+    private fun clock(iso: String?): String? = iso?.takeIf { it.isNotBlank() && it != "null" }?.let {
+        runCatching { au.com.seqweather.intelligence.data.WeatherRepository.timeAest(java.time.Instant.parse(it).toEpochMilli()) }.getOrNull()
+    }
+
+    /**
+     * When the data was retrieved and whether it is a fallback copy (server field "retrieval").
+     * Live: "Retrieved 6:42 pm". Last good: the time, its age and why the update failed.
+     */
+    fun retrievalLine(p: JSONObject?): String? {
+        val r = p?.optJSONObject("retrieval") ?: return null
+        val at = clock(r.optString("retrieved_utc"))
+        return when (r.optString("mode")) {
+            "live" -> at?.let { "Retrieved $it" }
+            "last_good" -> "Showing the last good copy, retrieved ${at ?: "earlier"} (${r.optInt("age_minutes")} min ago). " +
+                "The latest update did not complete: " + shortReason(r.optString("reason")) + "."
+            "none" -> "No data in the last ${r.optInt("max_age_minutes", 180) / 60} hours" + (at?.let { " (last retrieved $it)" } ?: "") +
+                ". " + shortReason(r.optString("reason")) + "."
+            else -> null
+        }
+    }
+
+    /** Models filled in from the last good copy because this update lacked them. */
+    fun cachedModelsLine(p: JSONObject?): String? {
+        if (p?.optJSONObject("retrieval")?.optString("mode") != "live") return null
+        val arr = p.optJSONArray("models") ?: return null
+        val cached = (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }.filter { it.optBoolean("from_cache") && it.optString("status") == "ok" }
+        if (cached.isEmpty()) return null
+        return cached.joinToString("; ") { m -> m.optString("label") + " from the copy retrieved " + (clock(m.optString("fetched_utc")) ?: "earlier") } +
+            " (missing from the latest update)."
+    }
+
+    fun shortReason(reason: String?): String = when {
+        reason.isNullOrBlank() -> "reason not given"
+        reason.contains("recently slow") -> "Open-Meteo was slow a few minutes ago, so updates pause for up to 5 minutes"
+        reason.contains("timeout", true) || reason.contains("timed out", true) -> "Open-Meteo did not answer in time"
+        else -> reason.take(120)
+    }
+
+    /** Message for a manual retry the server refused (at most one per minute). */
+    fun refreshRefused(p: JSONObject?): String? {
+        val r = p?.optJSONObject("refresh") ?: return null
+        return if (r.optBoolean("accepted", true)) null else "Updated less than a minute ago. Try again in ${r.optInt("retry_after_s", 60)} s."
+    }
+
+    fun showRetry(feed: au.com.seqweather.intelligence.data.FeedData): Boolean {
+        val p = feed.payload ?: return true
+        return feed.isCached || p.optString("status") == "unavailable" || p.optJSONObject("retrieval")?.optString("mode") == "last_good"
+    }
+
     fun runLine(models: List<JSONObject>): String? {
         val bits = models.mapNotNull { m ->
             val run = m.optJSONObject("run")?.optString("run_init_utc")?.takeIf { it.isNotBlank() && it != "null" } ?: return@mapNotNull null
@@ -85,14 +134,31 @@ object AtmosText {
 
 /** Rows for the Models screen. */
 @Composable
-fun AtmosphereSection(feed: FeedData, todayAest: String) {
+fun AtmosphereSection(feed: FeedData, todayAest: String, onRetry: (() -> Unit)? = null, retrying: Boolean = false) {
     val p = feed.payload
-    if (p == null) { Notice(feed.error ?: "Extra model fields unavailable.", warning = true); return }
+    val retry: @Composable () -> Unit = {
+        if (onRetry != null && AtmosText.showRetry(feed)) {
+            androidx.compose.material3.OutlinedButton(onClick = onRetry, enabled = !retrying) {
+                Text(if (retrying) "Checking…" else "Try again", fontSize = 13.sp)
+            }
+            AtmosText.refreshRefused(p)?.let { Text(it, fontSize = 11.sp, color = TextMuted) }
+        }
+    }
+    if (p == null) { Notice(feed.error ?: "Extra model fields unavailable.", warning = true); retry(); return }
     val models = (0 until (p.optJSONArray("models")?.length() ?: 0)).mapNotNull { p.optJSONArray("models")?.optJSONObject(it) }
     if (p.optString("status") == "unavailable") {
-        Notice("Extra model fields are temporarily unavailable." + (p.optJSONArray("errors")?.optString(0)?.let { " $it" } ?: ""), warning = true)
+        Notice("Extra model fields are temporarily unavailable. " + (AtmosText.retrievalLine(p)
+            ?: (p.optJSONArray("errors")?.optString(0)?.let { AtmosText.shortReason(it) + "." } ?: "")), warning = true)
+        retry()
         return
     }
+    AtmosText.retrievalLine(p)?.let { line ->
+        val fallback = p.optJSONObject("retrieval")?.optString("mode") == "last_good"
+        if (fallback) Notice(line, warning = true) else Text(line, fontSize = 11.sp, color = TextMuted)
+    }
+    AtmosText.cachedModelsLine(p)?.let { Text(it, fontSize = 11.sp, color = TextMuted, lineHeight = 16.sp) }
+    if (feed.isCached) feed.error?.let { Text(it, fontSize = 11.sp, color = TextMuted) }
+    retry()
     Notice("Descriptive model output only. These fields are not a risk level and do not change the severe assessment. \"Not supplied\" means the model has no such field.")
     for (section in AtmosText.currentSections(p, todayAest)) {
         WeatherCard {

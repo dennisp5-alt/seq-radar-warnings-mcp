@@ -9,6 +9,8 @@ export const STATIONS=Object.freeze({
   warwick: {label:'Warwick',station:'94555',latitude:-28.21,longitude:152.10},
   brisbane: {label:'Brisbane Airport',station:'94578',latitude:-27.39,longitude:153.13},
   sunshine: {label:'Sunshine Coast Airport',station:'94569',latitude:-26.60,longitude:153.09},
+  // Stage 2 (17 Nov 2026): verification station for the Mooloolah Valley engine area, about 14 km north of the valley.
+  nambour: {label:'Nambour',station:'95572',product:'IDQ60801',latitude:-26.64,longitude:152.94},
   kingaroy: {label:'Kingaroy',product:'IDQ60801',station:'94549',latitude:-26.54,longitude:151.84},
   dalby: {label:'Dalby Airport',product:'IDQ60801',station:'94542',latitude:-27.16,longitude:151.26},
   gatton: {label:'Gatton',product:'IDQ60801',station:'94562',latitude:-27.56,longitude:152.28},

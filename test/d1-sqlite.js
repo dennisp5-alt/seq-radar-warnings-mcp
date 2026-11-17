@@ -7,5 +7,5 @@ export function d1(){
   async run(){const r=db.prepare(sql).run(...args.map(v=>v===undefined?null:v));return {meta:{changes:r.changes}};},
   async all(){return {results:db.prepare(sql).all(...args.map(v=>v===undefined?null:v))};},
   async first(){return db.prepare(sql).get(...args.map(v=>v===undefined?null:v))??null;}});
- return {raw:db,prepare:sql=>stmt(sql),async batch(list){db.exec('BEGIN');try{for(const s of list)await s.run();db.exec('COMMIT');}catch(e){db.exec('ROLLBACK');throw e;}}};
+ return {raw:db,prepare:sql=>stmt(sql),async batch(list){db.exec('BEGIN');try{const out=[];for(const s of list)out.push(await s.run());db.exec('COMMIT');return out;}catch(e){db.exec('ROLLBACK');throw e;}}};
 }

@@ -120,7 +120,7 @@ test('engine module never imports the BOM forecast module (static import graph)'
  while(stack.length){const f=stack.pop();if(seen.has(f))continue;seen.add(f);
   const src=readFileSync(new URL('../'+f,import.meta.url),'utf8');
   for(const m of src.matchAll(/^import[^'"]*['"]\.\/([^'"]+)['"]/gm))stack.push(m[1].replace(/^\.\//,''));}
- for(const banned of ['bomforecast.js','glance.js','severe.js','outlook.js','localwarnings.js'])assert.ok(!seen.has(banned),banned+' reachable from engine.js');
+ for(const banned of ['bomforecast.js','baseline.js','verify-pairs.js','glance.js','severe.js','outlook.js','localwarnings.js'])assert.ok(!seen.has(banned),banned+' reachable from engine.js');
  assert.ok(seen.has('severe-core.js')&&seen.has('severe-models.js'),'reuses the severe engine rules and inputs');
 });
 
@@ -229,3 +229,4 @@ test('existing severe engine interface is unchanged by the refactor',()=>{
  assert.equal(typeof severe.severeAssessment,'function');
  assert.ok(ENGINE_FIELDS.length===models.FIELDS.length+2,'engine adds humidity and cloud only');
 });
+

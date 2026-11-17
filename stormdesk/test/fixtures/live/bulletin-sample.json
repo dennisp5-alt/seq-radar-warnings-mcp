@@ -1,0 +1,22 @@
+{
+ "result": {
+  "status": "published",
+  "reason": null,
+  "slug": "forecast-toowoomba-2026-11-17-afternoon"
+ },
+ "bulletins": [
+  {
+   "slug": "forecast-toowoomba-2026-11-17-afternoon",
+   "issued_aest": "2026-11-17T12:30+10:00",
+   "published_utc": "2026-11-17T06:01:11.915Z",
+   "updated_utc": "2026-11-17T06:01:11.915Z",
+   "area": "toowoomba",
+   "category": "Automated forecast",
+   "title": "Afternoon update: Toowoomba, Tue 17 Nov",
+   "summary": "BOM: Mostly clear. Storm environment: limited (experimental).",
+   "body_text": "Official BOM forecast for today (issued 2026-11-17T15:10:00+10:00): Mostly clear. Chance of rain 5%.\n\nOfficial warnings: none issued for Toowoomba when checked at 4:01 pm; 1 for the wider district may apply (17/13:50 EST Minor Flood Warning for the Upper Condamine River). Warnings can be issued at any time.\n\nIndependent model guidance (experimental): The models keep the day mostly dry. Mostly dry in the main model runs. Winds around 17 km/h, modelled gusts 36–39 km/h.\n\nStorm environment today, on the 0–3 support scale (not a probability): thunderstorms 0 (limited), organised severe storms 0 (limited), large hail 0 (limited), damaging wind 0 (limited), heavy rain no data. Confidence: Low.\n\nTomorrow: BOM: Partly cloudy. Maximum 24°. Chance of rain 20%. Models: The models keep the day mostly dry. Mostly dry in the main model runs. Storm environment: thunderstorms 0 (limited), organised severe storms 0 (limited), large hail 0 (limited), damaging wind 0 (limited), heavy rain no data.\n\nThis bulletin is experimental guidance, not an official forecast or warning. Check the Bureau of Meteorology for current warnings.",
+   "source_notes": "Prepared 2026-11-17 12:30 AEST by fixed rules, not by a person or an AI writer. Official: BOM forecast and warnings. Independent: ECMWF, GFS, ICON via Open-Meteo, and the SEQ Weather Intelligence storm-environment assessment. Checks: models: ECMWF (ensemble median fallback), GFS (ensemble median fallback), ICON (ensemble median fallback); fetched within 0 min; BOM forecast issued 2026-11-17T15:10:00+10:00; official warning feeds checked; storm environment assessed (partial).",
+   "status": "published"
+  }
+ ]
+}

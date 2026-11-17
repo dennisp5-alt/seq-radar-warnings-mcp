@@ -142,7 +142,7 @@ function placeBar(v){
 <span class="stamp">${v.updated?'Updated '+esc(v.updated)+' AEST':'Not updated'}</span></div>
 ${v.cache==='stale'?`<p class="notice stale" role="status">Showing the last good forecast from ${esc(v.stale_age_min)} minutes ago. The weather service did not respond (${esc(v.stale_reason)}).</p>`:''}
 ${!v.available?`<p class="notice stale" role="status">The forecast is unavailable right now, and there is no recent copy to show. This does not mean the weather is fine: check the Bureau of Meteorology.</p>`:''}
-${v.available&&v.partial&&v.cache!=='stale'?`<p class="notice" role="status">Some sources did not respond, so parts of this page are incomplete. Each panel says what it is based on.</p>`:''}`;
+${v.available&&v.partial&&v.cache!=='stale'?`<p class="notice" role="status">Some forecast data is incomplete right now (a source did not respond or a model is using its backup data). Each panel says what it is based on.</p>`:''}`;
 }
 function officialBlock(v){
  const w=v.warnings;
@@ -174,7 +174,7 @@ function nowPanel(v){
 <div><small>Today's max <i>${isNum(s.today_max.bom)?'BOM'+(isNum(s.today_max.model)?' (models '+deg(s.today_max.model)+')':''):'models'}</i></small><b>${deg(s.today_max.bom??s.today_max.model)}</b></div>
 <div><small>Tonight's min <i>${isNum(s.tonight_min.bom)?'BOM':'models'}</i></small><b>${deg(s.tonight_min.bom??s.tonight_min.model)}</b></div>
 <div><small>Chance of rain <i>${s.rain_chance?'BOM, today':'not supplied'}</i></small><b>${s.rain_chance?s.rain_chance.value+'%':'–'}</b></div>
-<div><small>Rainfall <i>${s.rain_amount.bom?'BOM, today':s.rain_amount.model?'models, rest of today':''}</i></small><b>${s.rain_amount.bom?esc(s.rain_amount.bom):s.rain_amount.model?s.rain_amount.model.median+' mm':'–'}</b></div></div>
+<div><small>Rainfall <i>${s.rain_amount.bom?'BOM, today':s.rain_amount.model?'models, today':''}</i></small><b>${s.rain_amount.bom?esc(s.rain_amount.bom):s.rain_amount.model?s.rain_amount.model.median+' mm':'–'}</b></div></div>
 ${s.precis?`<p class="precis">BOM: ${esc(s.precis)}</p>`:''}`:'';
  return `<section class="panel" id="forecast" aria-label="Current weather"><div class="now">${head}${range}</div>${facts}${sum}</section>`;
 }

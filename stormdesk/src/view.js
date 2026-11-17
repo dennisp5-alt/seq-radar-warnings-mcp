@@ -137,7 +137,9 @@ export function buildView(snap,{nowMs=Date.now()}={}){
    confidence:s.confidence?.label||null,confidence_reasons:(s.confidence?.reasons||[]).slice(0,3),
    models:(s.models||[]).filter(m=>m.status==='ok').length,models_total:(s.models||[]).length,
    issued:s.checked_utc?whenAest(s.checked_utc,nowMs):null,
-   verification:s.regional_verification?.text||null,simple:s.simple||null};
+   verification:s.regional_verification?.verified?'The rules were backtested on the 2024–26 storm seasons for the Toowoomba area.'
+    :s.regional_verification?.text?String(s.regional_verification.text).replace(/\s*\(docs\/[^)]*\)/g,''):null,
+   simple:s.simple||null};
  }else v.severe=null;
  // Accuracy: counts only; scores appear on the accuracy page once the engine's minimum sample is met.
  const ag=acc?.at_a_glance;

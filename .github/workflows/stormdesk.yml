@@ -1,0 +1,62 @@
+name: StormDesk website (tests, live preview, screenshots)
+# Runs the website and the weather engine locally on Cloudflare's runtime (wrangler dev --local) with live
+# upstream data and a throwaway database, checks the layout at five widths, and commits the screenshots
+# and fixtures back to the branch for review. Production is never touched.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feature/stormdesk-**']
+    paths: ['stormdesk/**', '.github/workflows/stormdesk.yml']
+permissions:
+  contents: write
+concurrency:
+  group: stormdesk-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Install
+        run: |
+          npm install --no-audit --no-fund
+          (cd stormdesk && npm install --no-audit --no-fund)
+          (cd stormdesk && npm install --no-save --no-audit --no-fund playwright@1.56.1 && npx playwright install --with-deps chromium)
+      - name: Unit tests
+        run: cd stormdesk && npm test
+      - name: Start the engine and the website (local runtime, live upstreams)
+        run: |
+          nohup npx wrangler dev --local --port 8787 --persist-to .wrangler-engine > engine.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:8787/ >/dev/null && break; sleep 2; done
+          cd stormdesk
+          npx wrangler d1 execute seq-weather-publications --local --persist-to ../.wrangler-site --file test/fixtures/seed.sql
+          nohup npx wrangler dev --local --port 8788 --persist-to ../.wrangler-site > ../site.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:8788/api/health >/dev/null && break; sleep 2; done
+          curl -s http://localhost:8788/api/health | head -c 1500; echo
+      - name: Capture live fixtures and test one publication
+        run: cd stormdesk && node tools/capture.mjs http://localhost:8787 test/fixtures/live
+      - name: Layout checks and screenshots
+        id: screens
+        continue-on-error: true
+        run: |
+          cd stormdesk
+          curl -s "http://localhost:8788/?area=toowoomba" > /dev/null; sleep 2
+          node tools/screens.mjs http://localhost:8788 screens
+      - name: Logs
+        if: always()
+        run: tail -40 site.log; tail -20 engine.log
+      - name: Commit screenshots and fixtures for review
+        if: always()
+        run: |
+          git config user.name "stormdesk-bot"; git config user.email "stormdesk-bot@users.noreply.github.com"
+          git add stormdesk/screens stormdesk/test/fixtures/live || true
+          git commit -m "StormDesk preview screenshots [skip ci]" || exit 0
+          git pull --rebase -q && git push
+      - name: Result
+        if: steps.screens.outcome == 'failure'
+        run: cat stormdesk/screens/layout-report.txt; exit 1

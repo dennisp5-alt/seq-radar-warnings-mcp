@@ -1,4 +1,4 @@
-# Independent forecast engine: Stages 1 and 2 (shadow mode)
+# Independent forecast engine: Stages 1–3 (shadow mode)
 
 Service 0.15.0 · engine `0.1.0-shadow` · Android unchanged (0.7.0)
 
@@ -113,9 +113,67 @@ Nothing in Stage 2 feeds the engine, and nothing is scored yet.
 
 **API:** `GET /api/engine/matched?area=toowoomba|mooloolah&day=YYYY-MM-DD` (read-only) returns, for each engine snapshot covering that day: lead in days, the daily values for the engine, each model and the four-model mean, the BOM forecast current at that issue, hourly temperature pairs, and the observed values with their status. It computes no scores.
 
-**Stage 3 (scoring) needs enough matched days first:** at least 30 complete days per area and lead before any figure is shown, and the same days for every source. No bias correction, weighting or calibration is part of Stage 2.
+**Scoring** is Stage 3 (below). No bias correction, weighting or calibration is part of Stage 2.
 
 **Resources:** per engine slot, one BOM forecast request (cached 15 min at the edge) plus the district product: 8 BOM requests a day. D1: 3 rows per capture plus one log row, about 16 rows a day.
+
+## Stage 3: verification and skill measurement (v0.17.0)
+Stage 3 measures performance. It changes no forecast, weight or threshold, and nothing it computes reaches the engine (`engine.js` cannot import `engine-score.js` or `engine-skill.js`; tested).
+
+**Records** (`engine_verification`, D1 migration 6, insert-once, UPDATE and DELETE refused):
+- One record per area, day, variable, lead and scoring version, built by a scheduled job at 12:30 AEST (after the 11:30 observation capture) for the last four closed days.
+- A record is stored once its observations are complete, or once the day is final (60 hours after it ends, when BOM's 72-hour history can add nothing more). A day still waiting for readings is not scored early.
+- A new scoring method gets a new `score_version`; stored records are never rewritten.
+
+**Leads are fixed issue slots, so no forecast is chosen after the weather:**
+| Lead | Issue | Variables |
+|---|---|---|
+| `prev_evening` | 18:00 the day before (Mooloolah 18:30) | maximum, minimum, rain, gust, storms |
+| `prev_morning` | 06:00 the day before (Mooloolah 06:30) | maximum, minimum, rain, gust, storms |
+| `two_evenings` | 18:00 two days before | minimum only (the 48-hour run does not cover the next day's maximum window or the full rain day) |
+| `h01_12` … `h37_48` | the one scheduled run whose lead for that hour falls in the band | hourly temperature |
+
+- The 06:00 run of the same day is never scored for that day's maximum, minimum or rain: it is issued after those windows begin.
+- Runs at other times (staging) are ignored and listed; a second record for the same slot is ignored.
+- Each day counts once per variable and lead.
+
+**What is scored**
+| Variable | Sources | Measure |
+|---|---|---|
+| Daytime maximum, overnight minimum | engine, ECMWF, GFS, ICON, UKMO, four-model mean, BOM | MAE, signed bias, RMSE |
+| Hourly temperature | engine, four models, mean | MAE, bias, RMSE; summed per day |
+| Rain amount | engine, four models, mean | MAE, bias (BOM gives a range, not an amount) |
+| Rain occurrence (≥ 0.2 mm) | engine, four models, mean | hits, misses, false alarms; POD, FAR, CSI, frequency bias |
+| BOM chance of rain | BOM | Brier score; Brier skill against the sample's rain-day frequency |
+| BOM rain range | BOM | count of days the measured total fell within, below or above the range |
+| Engine against BOM, rain | engine, BOM | Brier score on identical days (the engine's yes/no scores 0 or 1 a day). No probability is made from model counts. |
+| Strongest gust | engine, four models, mean | MAE, bias. The station reports the strongest gust in the 10 minutes before each reading, so the measured daily maximum is a lower bound and a positive forecast bias is expected. |
+| Storm environment (Toowoomba area) | engine classes; BOM storm wording | contingency per hazard (thunderstorms, severe storms, large hail, damaging wind, heavy rain) at Elevated or higher, against the Phase 7 observed outcomes; timing against the first measured event |
+
+- Observed storm outcomes exist only for the Toowoomba area (several stations plus reports). Mooloolah Valley has no storm observation source, so its storm records say so.
+- Unknown outcomes are not negatives. Warnings are not events. Eyewitness hail keeps its provenance and is not an instrument reading.
+
+**Model values are excluded, never estimated, when:** the engine did not use the model; the model run was published after the issue time; or the model's grid point is more than 35 km from the area centre. The four-model mean exists only when all four are present.
+
+**Observations:** readings flagged by the archive (implausible values, a decreasing rain counter, a moved station) or failing the same range checks now are excluded and counted; duplicates count once. Temperature windows need 80% of their half-hours; a day of hourly temperature counts when at least 18 of its 24 hours pair with a reading within 10 minutes.
+
+**Statistics**
+- **Unit of evidence:** the weather day. Hourly pairs are summed per day, so hundreds of hours from two days are still two days.
+- **Minimum:** 30 complete matched days per area, variable and lead before any comparison or ranking is published. Rain occurrence, Brier scores and storm scores also need at least 5 events (and 5 non-events where relevant); storm timing needs 5 timed cases.
+- **Same sample:** every comparison uses only days where both sources and the observation exist; the ranking uses only days where every model source exists.
+- **Uncertainty:** 95% interval of the difference in mean error from a non-overlapping block bootstrap (blocks of 3 consecutive scored days, 400 resamples, fixed seed). "Lower error" is stated only when the whole interval is below zero; otherwise "no clear difference". A skill score is shown only alongside a comparison that has enough days.
+- **Below the minimum:** the report says "Collecting verification data — insufficient evidence for a reliable model ranking." Any figures appear only under `internal_diagnostics`, labelled as not for publication.
+- **Diagnostics** (warm or cool bias, missed rain, false rain, excessive rain, storm timing, model disagreement, missing data) are recorded for Stage 4 review. Nothing changes automatically.
+- Only forecasts archived in real time before the weather are scored. The historical backtest (near-analysis data) is never mixed in. The 16 November 2026 storm predates the engine and is not an engine verification.
+
+**API (read-only)**
+- `GET /api/engine/skill?area=toowoomba|mooloolah` with optional `days` (default 90, up to 365) or `from`/`to`, `lead`, `variable` (tmax, tmin, rain, gust, storm, hourly_temp), `model` (comma list of sources) and `min_coverage` (0.8–1). Coverage, results, comparisons, diagnostics and data quality. Cached at the edge for an hour.
+- `GET /api/engine/day?area=&day=YYYY-MM-DD`: the stored records for one day, with links to the forecasts as issued.
+- `GET /api/engine/issue?run_id=toowoomba|2026-11-17T18:00`: one snapshot exactly as stored at its issue time.
+
+**Resources:** the job uses about 10 database queries per area and one insert statement (all rows through `json_each`), no external requests, and about 3–7 ms of CPU per day scored (measured in Node 22). It writes about 15 records per area per day (roughly 20 KB). A full 90-day skill report takes about 30–40 ms of CPU once 90 days exist (measured; less with filters or fewer days); it is computed at most once an hour per Cloudflare location because of the edge cache, the same tolerance the severe endpoint already relies on.
+
+**Stage 4 can begin when:** at least 30 complete matched days exist for the variable and lead in question in both areas (about mid-to-late December 2026 for temperature, given the first scored day of 18 November), with the BOM baseline captured on most of those days; rain and storm work needs more, because events are rarer (likely 60–90 days, through the storm season).
 
 ## Schedule and free-plan resources
 - **Cron:** no new cron trigger. The engine uses four slots of the existing half-hourly trigger: 20:00, 20:30, 08:00 and 08:30 UTC.

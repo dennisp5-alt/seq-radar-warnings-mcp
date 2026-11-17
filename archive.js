@@ -57,7 +57,14 @@ export const MIGRATIONS=[
   'CREATE TABLE IF NOT EXISTS baseline_log (id INTEGER PRIMARY KEY AUTOINCREMENT, area TEXT NOT NULL, capture_slot_aest TEXT NOT NULL, captured_utc TEXT NOT NULL, status TEXT NOT NULL, bom_issue_utc TEXT, rows_new INTEGER NOT NULL DEFAULT 0, reason TEXT)',
   'CREATE TABLE IF NOT EXISTS verification_stations (area TEXT NOT NULL, station TEXT NOT NULL, wmo TEXT NOT NULL, label TEXT NOT NULL, latitude REAL NOT NULL, longitude REAL NOT NULL, distance_km REAL NOT NULL, role TEXT NOT NULL, note TEXT, units_json TEXT NOT NULL, added_utc TEXT NOT NULL, PRIMARY KEY(area,station))',
   "INSERT OR IGNORE INTO verification_stations VALUES('toowoomba','toowoomba','95551','Toowoomba',-27.5425,151.9134,4.5,'primary','BOM automatic weather station 4.5 km west-north-west of the engine centre point.','{\"temperature\":\"°C\",\"humidity\":\"%\",\"wind\":\"km/h\",\"gust\":\"km/h\",\"rain\":\"mm since 09:00 AEST\",\"pressure\":\"hPa\"}','2026-11-17T09:30:00Z')",
-  "INSERT OR IGNORE INTO verification_stations VALUES('mooloolah','nambour','95572','Nambour',-26.6442,152.9383,13.6,'primary','Nearest BOM station, about 14 km north of Mooloolah Valley; no BOM station in the valley, so scores are approximate.','{\"temperature\":\"°C\",\"humidity\":\"%\",\"wind\":\"km/h\",\"gust\":\"km/h\",\"rain\":\"mm since 09:00 AEST\",\"pressure\":\"hPa\"}','2026-11-17T09:30:00Z')"]}
+  "INSERT OR IGNORE INTO verification_stations VALUES('mooloolah','nambour','95572','Nambour',-26.6442,152.9383,13.6,'primary','Nearest BOM station, about 14 km north of Mooloolah Valley; no BOM station in the valley, so scores are approximate.','{\"temperature\":\"°C\",\"humidity\":\"%\",\"wind\":\"km/h\",\"gust\":\"km/h\",\"rain\":\"mm since 09:00 AEST\",\"pressure\":\"hPa\"}','2026-11-17T09:30:00Z')"]},
+ // Stage 3: one verification record per area, day, variable, lead and scoring version, built from the archive
+ // after the day has closed. Insert-once and immutable; a new scoring method gets a new version, never a rewrite.
+ {version:6,description:'Stage 3 verification records for the independent engine (insert-once, immutable)',sql:[
+  'CREATE TABLE IF NOT EXISTS engine_verification (area TEXT NOT NULL, day_aest TEXT NOT NULL, variable TEXT NOT NULL, lead TEXT NOT NULL, score_version INTEGER NOT NULL, status TEXT NOT NULL, issue_run_id TEXT, issue_utc TEXT, lead_hours REAL, station TEXT, observed_json TEXT NOT NULL, sources_json TEXT NOT NULL, exclusions_json TEXT NOT NULL, computed_utc TEXT NOT NULL, PRIMARY KEY(area,day_aest,variable,lead,score_version))',
+  'CREATE INDEX IF NOT EXISTS engine_verification_by_day ON engine_verification(area,score_version,day_aest)',
+  "CREATE TRIGGER IF NOT EXISTS engine_verification_immutable_u BEFORE UPDATE ON engine_verification BEGIN SELECT RAISE(ABORT,'verification records are immutable'); END",
+  "CREATE TRIGGER IF NOT EXISTS engine_verification_immutable_d BEFORE DELETE ON engine_verification BEGIN SELECT RAISE(ABORT,'verification records are immutable'); END"]}
 ];
 
 export async function migrate(db){

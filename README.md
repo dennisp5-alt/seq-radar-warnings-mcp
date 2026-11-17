@@ -53,6 +53,14 @@ Cloudflare-native read-only prototype. **The GitHub repository is source code: i
 - [Cloudflare Workers Git integration](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/)
 
 
+## v0.17.0 — Independent engine Stage 3: verification and skill measurement (Android unchanged)
+
+- A daily job (12:30 AEST) builds verification records for closed days from the archive only: daytime maximum, overnight minimum, hourly temperature, calendar-day rain (amount and occurrence), strongest gust and storm environment, for the engine, ECMWF, GFS, ICON, UKMO, the four-model mean and BOM where comparable. D1 migration 6 adds `engine_verification` (insert-once, immutable).
+- Fair matching: fixed issue slots per lead, the same snapshot for engine and models, BOM as available at the engine's issue time, identical windows and identical days for every comparison. Missing stays missing.
+- Rain totals now come from the station's 9 am counter across its reset (also used by `/api/engine/matched`).
+- `GET /api/engine/skill`, `/api/engine/day` and `/api/engine/issue`. No result or ranking is published before 30 matched days; until then: "Collecting verification data — insufficient evidence for a reliable model ranking."
+- `ENGINE_MODE` stays `shadow`. Nothing is calibrated, re-weighted or shown in the app. Details: [docs/ENGINE.md](docs/ENGINE.md#stage-3-verification-and-skill-measurement-v0170).
+
 ## v0.16.0 — Engine Stage 2 baselines and Atmosphere reliability (Android 0.7.1)
 
 - **Stage 2 (shadow mode, nothing scored yet):**

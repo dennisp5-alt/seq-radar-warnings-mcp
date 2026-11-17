@@ -61,6 +61,25 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    var atmosphereRetrying by mutableStateOf(false)
+        private set
+    private var lastAtmosphereRetryMs = 0L
+
+    /** Manual retry of the Atmosphere fields only; other sections are not refetched. At most once a minute. */
+    fun retryAtmosphere() {
+        val now = System.currentTimeMillis()
+        if (atmosphereRetrying || now - lastAtmosphereRetryMs < 60_000L) return
+        lastAtmosphereRetryMs = now
+        atmosphereRetrying = true
+        val place = state.place
+        viewModelScope.launch {
+            try {
+                val fresh = repository.atmosphere(place, refresh = true)
+                if (state.place == place) state = state.copy(atmosphere = fresh)
+            } finally { atmosphereRetrying = false }
+        }
+    }
+
     /** Coming back to the app fetches fresh data once the last fetch is ten minutes old. */
     fun refreshIfStale() {
         if (ForecastRules.needsRefresh(state.lastRefreshMs, System.currentTimeMillis(), state.refreshing)) refresh()

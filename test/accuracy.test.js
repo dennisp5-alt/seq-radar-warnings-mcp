@@ -227,10 +227,10 @@ test('migrations: versioned, idempotent, additive; existing records untouched; c
  const db=await legacyDb();
  const before=db.raw.prepare('SELECT * FROM severe_assessments').all();
  const m1=await migrate(db);assert.deepEqual(m1.applied,MIGRATIONS.map(m=>m.version));
- const m2=await migrate(db);assert.deepEqual(m2.applied,[]);assert.equal(m2.current,4);
+ const m2=await migrate(db);assert.deepEqual(m2.applied,[]);assert.equal(m2.current,5);
  assert.deepEqual(db.raw.prepare('SELECT * FROM severe_assessments').all(),before,'existing forecast record unchanged');
  assert.equal(db.raw.prepare('SELECT COUNT(*) AS n FROM local_reports').get().n,CASE.reports.length);
- assert.equal(db.raw.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n,4);
+ assert.equal(db.raw.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n,5);
 });
 test('scheduled observation capture is idempotent; forecast blocks are insert-once',async()=>{
  const db=await legacyDb();const env={WEATHER_DB:db};
@@ -303,8 +303,8 @@ test('a brand-new database: the report, day view and case all work and say there
  const v=await computeVerification(env,{day:'2026-11-16',nowMs:Date.parse('2026-11-17T01:30:00Z')});
  assert.equal(v.status,'computed');
 });
-test('stations: 16 archived, 8 count for Toowoomba; a moved portable station is excluded',async()=>{
- assert.equal(ARCHIVE_STATIONS.length,16);assert.equal(new Set(ARCHIVE_STATIONS).size,16);
+test('stations: 17 archived (Nambour from Stage 2), 8 count for Toowoomba; a moved portable station is excluded',async()=>{
+ assert.equal(ARCHIVE_STATIONS.length,17);assert.equal(new Set(ARCHIVE_STATIONS).size,17);
  assert.deepEqual(AREA_STATIONS.toowoomba,VERIFY_STATIONS);
  assert.ok(['anduramba','amberley'].every(s=>VERIFY_STATIONS.includes(s)));
  assert.ok(['brisbanecity','beaudesert','applethorpe','kingaroy'].every(s=>!VERIFY_STATIONS.includes(s)),'distant stations never count for Toowoomba');

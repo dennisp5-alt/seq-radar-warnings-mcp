@@ -40,4 +40,22 @@ await fetch(base+'/__scheduled?cron='+encodeURIComponent('*/30 * * * *'));
 await new Promise(r=>setTimeout(r,8000));
 const again=await get('/api/engine?area=toowoomba');
 ok(again.runs_stored===reports.toowoomba?.runs_stored,'repeat run in the same slot stored nothing new ('+again.runs_stored+')');
+// Stage 2: the BOM forecast current at the engine slot is archived after the engine, and matched records are served.
+const tomorrow=new Date(Date.now()+34*3600000).toISOString().slice(0,10);
+for(const area of ['toowoomba','mooloolah']){
+ let m;
+ for(let i=0;i<12;i++){m=await get('/api/engine/matched?area='+area+'&day='+tomorrow);if((m.counts?.bom_issues||0)>=1)break;await new Promise(r=>setTimeout(r,5000));}
+ writeFileSync(`${out}/matched-${area}.json`,JSON.stringify(m,null,1));
+ ok(m.status==='ok','matched records served for '+area+' '+tomorrow+' ('+m.status+(m.reason?' '+m.reason:'')+')');
+ ok(m.station?.wmo===(area==='toowoomba'?'95551':'95572'),area+' verified against station '+m.station?.wmo+' '+(m.station?.distance_km??'?')+' km');
+ const bomOk=(m.counts?.bom_issues||0)>=1;
+ if(!bomOk)console.log('SKIP '+area+' BOM baseline content: no BOM issue archived (BOM may have refused CI) — counts '+JSON.stringify(m.counts));
+ else{
+  const run=m.runs?.find(r=>r.bom);
+  ok(run&&Number.isFinite(run.bom.tmax??run.bom.tmin)&&run.bom.bom_issue_utc<=run.issue_utc,area+' BOM forecast issued at or before the engine ('+run?.bom?.bom_issue_utc+' <= '+run?.issue_utc+')');
+ }
+ const r=m.runs?.[m.runs.length-1];
+ if(r)console.log('  '+area+' matched: lead '+r.lead_days+' d, engine max '+r.daily.engine.tmax.value+', four-model mean max '+r.daily.four_model_mean.tmax.value+', BOM max '+(r.bom?.tmax??'—')+', observed '+m.observed.tmax.status);
+ ok(/No accuracy scores yet/.test(m.label),area+' matched records carry no scores');
+}
 if(fails.length){console.log(fails.length+' engine check(s) failed');process.exit(1);}

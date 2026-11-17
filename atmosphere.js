@@ -10,7 +10,7 @@
 //    reported for hours with precipitation.
 //  - freezing_level_height (supplementary, hail-relevant): GFS and ICON; ECMWF returns nulls.
 //  - rain vs showers split: GFS and ICON; ECMWF puts everything in rain (showers always 0).
-import { resilientJson } from './resilience.js';
+import { resilientJson, isTimeout } from './resilience.js';
 import { REGIONS, regionOf } from './places.js';
 import { runInfo } from './severe.js';
 
@@ -156,7 +156,7 @@ export function buildAtmosphere({place,fetched,runs,nowMs,errors=[]}){
   if(!f)return {model,label,status:'unavailable',reason:f===undefined?'no response':'no hourly data',fields:null,rows:[],run:runs?.[i]||null};
   const unitIssues=ATMOS_FIELDS.filter(x=>f.avail[x]!=='not_supplied'&&f.units[x]!==null&&f.units[x]!==EXPECTED_UNITS[x]).map(x=>x+': got '+f.units[x]);
   const rows=hoursIdx.map(t=>{const i=f.times.indexOf(t);return {valid_utc:utcIso(t),valid_aest:aestIso(t),...(i<0?hourValues(()=>null):hourValues(x=>f.get(i,x),{split:SPLIT_MODELS.includes(model)}))};});
-  return {model,label,status:'ok',fields:SPLIT_MODELS.includes(model)?f.avail:{...f.avail,showers:'not_split'},units:f.units,unit_issues:unitIssues,rows,run:runs?.[i]||null,fetched_utc:f.fetched_utc,grid:f.grid};
+  return {model,label,status:'ok',fields:SPLIT_MODELS.includes(model)?f.avail:{...f.avail,showers:'not_split'},units:f.units,unit_issues:unitIssues,rows,run:runs?.[i]||null,fetched_utc:f.fetched_utc,from_cache:!!f.from_cache,grid:f.grid};
  });
  const daySection=(title,date)=>{
   const fromMs=Math.max(start,Date.parse(date+'T00:00:00Z')-10*MS_H),toMs=Date.parse(date+'T00:00:00Z')+14*MS_H;
@@ -184,31 +184,99 @@ export function buildAtmosphere({place,fetched,runs,nowMs,errors=[]}){
  };
 }
 
-async function fetchAll(place){
+// One combined request for the three models. Returns the raw Open-Meteo response so it can be kept as
+// the last good copy and decoded again later for a different "now".
+async function fetchRaw(place,nowMs=Date.now()){
  const u=new URL('https://api.open-meteo.com/v1/forecast');
  for(const [k,v]of Object.entries({latitude:String(place.latitude),longitude:String(place.longitude),hourly:ATMOS_FIELDS.join(','),
   models:Object.keys(ATMOS_MODELS).join(','),forecast_days:'3',timezone:'GMT',timeformat:'unixtime'}))u.searchParams.set(k,v);
  const r=await resilientJson(u.toString(),{timeoutMs:6000,retries:0,cacheTtl:900,maxBytes:1500000,skipIfSlow:true,markSlowOnTimeout:true});
  if(r.data?.error)throw new Error('Open-Meteo: '+String(r.data.reason||'error').slice(0,100));
+ // Retrieval time on the same clock as the request (the real clock in production).
+ return {data:r.data,fetched_utc:new Date(nowMs).toISOString()};
+}
+function decodeRaw(raw,{fromCache=false}={}){
  const out={};
  for(const m of Object.keys(ATMOS_MODELS)){
-  const d=decode(r.data,m,true);
-  out[m]=d?{...d,fetched_utc:r.fetched_utc,grid:{latitude:r.data.latitude,longitude:r.data.longitude,elevation_m:r.data.elevation}}:null;
+  const d=decode(raw.data,m,true);
+  out[m]=d?{...d,fetched_utc:raw.fetched_utc,from_cache:fromCache,grid:{latitude:raw.data.latitude,longitude:raw.data.longitude,elevation_m:raw.data.elevation}}:null;
  }
  return out;
 }
 
-const memo=new Map();
-export async function atmosphereFields({area='toowoomba',nowMs=Date.now(),useCache=true}={}){
+// Reliability (17 Nov 2026). The Open-Meteo "slow host" mark is shared by every request to
+// api.open-meteo.com in a Worker isolate (glance, severe, atmosphere), so a timeout in a heavier request
+// used to make Atmosphere return "unavailable" for five minutes even when a good response from minutes
+// earlier existed. Now:
+//  - the last good response per area is kept (in memory and in the edge cache) and served, clearly dated,
+//    for up to ATMOS_MAX_AGE_MS when an update is skipped or fails;
+//  - a failed update is not repeated for FAIL_HOLD_MS (the slow mark still covers timeouts for 5 min);
+//  - a model missing from a fresh response is filled from the last good copy, marked with its own time;
+//  - a manual refresh is allowed at most once per REFRESH_MIN_MS per area and still respects the slow mark.
+export const ATMOS_FRESH_MS=10*60000;     // normal reuse window (unchanged)
+export const ATMOS_MAX_AGE_MS=180*60000;  // last good copy shown for up to 3 h: models update every 3-6 h, and 45+ of the 48 hours stay ahead of "now"
+export const FAIL_HOLD_MS=60000;
+export const REFRESH_MIN_MS=60000;
+const lastGood=new Map(), failUntil=new Map(), lastAttempt=new Map(), memo=new Map();
+const cacheKey=area=>new Request('https://atmosphere.cache/v1/'+area);
+export function resetAtmosphereState(){lastGood.clear();failUntil.clear();lastAttempt.clear();memo.clear();}
+async function readLast(area,cache){
+ if(lastGood.has(area))return lastGood.get(area);
+ try{const r=await cache?.match(cacheKey(area));if(r){const v=await r.json();lastGood.set(area,v);return v;}}catch{}
+ return null;
+}
+async function saveLast(area,raw,cache){
+ lastGood.set(area,raw);
+ try{await cache?.put(cacheKey(area),new Response(JSON.stringify(raw),{headers:{'content-type':'application/json','cache-control':'public, max-age='+ATMOS_MAX_AGE_MS/1000}}));}catch{}
+}
+
+export async function atmosphereFields({area='toowoomba',nowMs=Date.now(),useCache=true,refresh=false,cache=globalThis.caches?.default}={}){
  const place=regionOf(area);
  if(!place)return {status:'invalid_area',valid_areas:Object.keys(REGIONS)};
- const key=area+':'+Math.floor(nowMs/600000);
- if(useCache&&memo.has(key))return memo.get(key);
+ const key=area+':'+Math.floor(nowMs/ATMOS_FRESH_MS);
+ // Manual refresh: at most once a minute per area; otherwise it behaves like a normal request.
+ let refreshInfo=null;
+ if(refresh){
+  const since=nowMs-(lastAttempt.get(area)??-Infinity);
+  refreshInfo=since>=REFRESH_MIN_MS?{accepted:true}:{accepted:false,retry_after_s:Math.ceil((REFRESH_MIN_MS-since)/1000),reason:'Updated less than a minute ago.'};
+ }
+ const forceTry=refresh&&refreshInfo.accepted;
+ if(useCache&&!forceTry&&memo.has(key))return withRefresh(memo.get(key),refreshInfo);
  const errors=[];
- const [fetched,runs]=await Promise.all([
-  fetchAll(place).catch(e=>{errors.push(String(e.message||e).slice(0,160));return {};}),
-  Promise.all(Object.keys(ATMOS_MODELS).map(m=>runInfo(m,nowMs).catch(()=>null)))]);
+ let raw=null,attempted=false;
+ const held=(failUntil.get(area)?.until??0)>nowMs;
+ if(held&&!forceTry)errors.push(failUntil.get(area).reason+' (not retried until '+new Date(failUntil.get(area).until).toISOString().slice(11,19)+' UTC)');
+ else{
+  attempted=true;lastAttempt.set(area,nowMs);
+  try{raw=await fetchRaw(place,nowMs);failUntil.delete(area);}
+  catch(e){const reason=String(e.message||e).slice(0,160);errors.push(reason);
+   // A skip caused by the shared slow mark already has its own 5-minute hold; real failures get one here.
+   // Timeouts are covered by the shared 5-minute slow mark; other failures (HTTP errors, bad data) get a 1-minute hold.
+   if(!e.skipped&&!isTimeout(e))failUntil.set(area,{until:nowMs+FAIL_HOLD_MS,reason});}
+ }
+ const runs=await Promise.all(Object.keys(ATMOS_MODELS).map(m=>runInfo(m,nowMs).catch(()=>null)));
+ const last=await readLast(area,cache);
+ const lastAge=last?nowMs-Date.parse(last.fetched_utc):null;
+ const lastUsable=last&&lastAge>=0&&lastAge<=ATMOS_MAX_AGE_MS;
+ let fetched,retrieval;
+ if(raw){
+  fetched=decodeRaw(raw);
+  // Fill a model missing from this response from the last good copy (its own time is shown).
+  if(lastUsable){const old=decodeRaw(last,{fromCache:true});for(const m of Object.keys(fetched))if(!fetched[m]&&old[m])fetched[m]=old[m];}
+  retrieval={mode:'live',retrieved_utc:raw.fetched_utc,age_minutes:0};
+ }else if(lastUsable){
+  fetched=decodeRaw(last,{fromCache:true});
+  retrieval={mode:'last_good',retrieved_utc:last.fetched_utc,age_minutes:Math.round(lastAge/60000),max_age_minutes:ATMOS_MAX_AGE_MS/60000,
+   reason:errors[0]||'update not attempted'};
+ }else{
+  fetched={};
+  retrieval={mode:'none',retrieved_utc:last?.fetched_utc??null,age_minutes:lastAge===null?null:Math.round(lastAge/60000),max_age_minutes:ATMOS_MAX_AGE_MS/60000,
+   reason:errors[0]||'no data',note:last?'The last good copy is older than '+ATMOS_MAX_AGE_MS/3600000+' hours, so it is not shown.':null};
+ }
  const result=buildAtmosphere({place,fetched,runs,nowMs,errors});
- if(useCache&&result.status!=='unavailable'){memo.clear();memo.set(key,result);}
- return result;
+ result.retrieval={...retrieval,update_attempted:attempted};
+ if(raw&&Object.values(decodeRaw(raw)).some(Boolean))await saveLast(area,raw,cache);
+ if(useCache&&raw&&result.status!=='unavailable'){memo.clear();memo.set(key,result);}
+ return withRefresh(result,refreshInfo);
 }
+const withRefresh=(r,info)=>info?{...r,refresh:info}:r;

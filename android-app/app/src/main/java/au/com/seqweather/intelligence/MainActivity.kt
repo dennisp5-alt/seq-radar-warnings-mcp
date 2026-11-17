@@ -93,7 +93,7 @@ class MainActivity : ComponentActivity() {
                             Screen.RADAR -> key(data.place.id) { RadarScreen(data.place, openExternal = ::openExternal) }
                             Screen.SEVERE -> SevereScreen(data, openExternal = ::openExternal,
                                 openWarnings = { screen = Screen.ALERTS })
-                            Screen.MODELS -> ModelsScreen(data, openExternal = ::openExternal)
+                            Screen.MODELS -> ModelsScreen(data, openExternal = ::openExternal, onRetryAtmosphere = vm::retryAtmosphere, atmosphereRetrying = vm.atmosphereRetrying)
                             Screen.ALERTS -> AlertsScreen(data, openExternal = ::openExternal)
                             Screen.INSIGHTS -> InsightsScreen(data, openExternal = ::openExternal, openAppSettings = ::openAppSettings)
                         }

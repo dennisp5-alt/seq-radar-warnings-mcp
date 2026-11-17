@@ -1,4 +1,4 @@
-# Independent forecast engine: Stage 1 (shadow mode)
+# Independent forecast engine: Stages 1 and 2 (shadow mode)
 
 Service 0.15.0 · engine `0.1.0-shadow` · Android unchanged (0.7.0)
 
@@ -67,12 +67,55 @@ Service 0.15.0 · engine `0.1.0-shadow` · Android unchanged (0.7.0)
 - **Engine vs the existing Phase 7 archive** (05:30 same-day and 11:00 next-day, Toowoomba only):
   - Compare only hours where both forecasts used the same model run (`run_init_utc` per model), with leads compared in bands (0–12, 12–24, 24–48 h).
   - Never compare a 06:00 engine issue against a 05:30 archive issue as if they had the same lead.
-- **Engine vs BOM** (Stage 2 stores BOM's forecast at its issue time): daily maximum and minimum temperature, and rain occurrence, for the BOM forecast day.
+- **Engine vs BOM:** daily maximum and minimum temperature, and calendar-day rain, using the BOM forecast that was current at the engine's issue time (Stage 2, below).
 - **Observation definitions:**
-  - **Temperature and humidity:** the hourly value at the valid time against the station reading nearest that time, within ±15 min.
+  - **Temperature and humidity:** the hourly value at the valid time against the station reading nearest that time, within ±10 min.
   - **Gusts:** the highest reading in the hour ending at the valid time.
-  - **Rain:** hourly values are the total for the hour ending at the valid time, compared with increments of the station's running 9 am total. Daily rain uses the 9 am to 9 am day, as in Phase 7.
+  - **Rain:** hourly values are the total for the hour ending at the valid time, compared with increments of the station's running 9 am total.
   - Each score names its station. Mooloolah scores use Nambour, which is labelled as approximate.
+- Daily windows are defined in Stage 2 below and are identical for every source.
+
+## Stage 2: official BOM forecasts and observations archived for fair comparison (v0.16.0)
+Nothing in Stage 2 feeds the engine, and nothing is scored yet.
+
+**What is archived**
+| Record | Table | Kind | Source |
+|---|---|---|---|
+| Independent engine snapshot | `engine_runs`, `engine_hours` (Stage 1) | `independent_engine` | Median of the four models, as issued |
+| Each model's values | `engine_hours.per_model_json` (Stage 1) | `model_forecast` | ECMWF, GFS, ICON, UKMO, from the same snapshot |
+| Official BOM forecast | `bom_forecasts` (new) | `official_forecast` | BOM town forecast IDQ11295 and district forecast IDQ11290, as issued |
+| Station readings | `obs_records` (Phase 7, reused) | `measured_observation` | BOM station feed IDQ60801 |
+| Station used for each area | `verification_stations` (new) | reference | Toowoomba 95551, 4.5 km; Nambour 95572, 13.6 km from Mooloolah Valley |
+| Capture attempts | `baseline_log` (new) | log | Every attempt, including failures |
+
+- **BOM forecasts** (D1 migration 5, new tables only):
+  - Captured in the engine's own slots: Toowoomba at 06:00 and 18:00 AEST, Mooloolah Valley (BOM town Nambour) at 06:30 and 18:30. BOM issues routinely at about 04:20 and 16:20 AEST, so each engine slot captures the issue that was current when the engine ran.
+  - The capture runs only after the engine has stored its snapshot, in a separate module (`baseline.js`) that `engine.js` cannot reach. Tests check the import graph.
+  - Each row keeps the BOM issue time (local and UTC), next routine issue, capture time and slot, the day and its period, minimum and maximum, chance of rain, the rain range as text and as numbers, the town wording, the district wording and the icon code. Values BOM did not give stay null.
+  - Rows are keyed by BOM issue time and day. A repeated capture of the same issue adds nothing; a new issue adds new rows. Triggers refuse UPDATE and DELETE.
+  - Three days are kept per issue (today, tomorrow, the day after).
+- **Observations:** the Phase 7 archive is reused, not duplicated. Nambour (95572) was added to its station list, now 17 stations. Readings keep source, observation time, fetch time and quality flags. Units are recorded in `verification_stations`: °C, %, km/h, mm since 09:00 AEST and hPa.
+- **Mooloolah Valley:** BOM has no town forecast or station there. Nambour is both the nearest BOM forecast town and the nearest station, about 14 km north. Every Mooloolah record says so, and its scores will be labelled approximate.
+
+**Daily windows (identical for every source and the observations)**
+- **Daytime maximum for day D:** highest value from 06:00 to 21:00 AEST.
+- **Overnight minimum for day D:** lowest value from 21:00 the evening before to 09:00 AEST.
+- **Rain for day D:** 00:00 to 24:00 AEST, the period of BOM's chance of rain and rain range. A rain day is 0.2 mm or more.
+- These replace the Stage 1 note that daily rain would use the 9 am day: BOM's forecast rain refers to the calendar day, so all sources are compared on that.
+- BOM's minimum and maximum are compared with these windows. BOM's own definitions differ slightly (its maximum is for the day, its minimum for the night before), which is the reason for using the same fixed windows for every source.
+
+**Matching rules**
+- A forecast enters a comparison only if it was issued before the period starts (`issued_too_late` otherwise) and covers every hour of it (`not_covered` otherwise).
+- BOM is the latest BOM issue at or before the engine's issue time, so both had the same information time.
+- The four-model mean exists only for hours where all four models have a value. A three-model average is not called a four-model mean.
+- Observations: readings with quality flags are excluded. Temperature needs at least 80% of the half-hours in the window; rain needs increments covering at least 90% of the day. Otherwise the value is null with the reason (`insufficient`, or `pending` before the window closes). Missing data is never zero.
+- Hourly temperature pairs: forecast hour against a station reading within 10 minutes, for forecasts issued before the valid time.
+
+**API:** `GET /api/engine/matched?area=toowoomba|mooloolah&day=YYYY-MM-DD` (read-only) returns, for each engine snapshot covering that day: lead in days, the daily values for the engine, each model and the four-model mean, the BOM forecast current at that issue, hourly temperature pairs, and the observed values with their status. It computes no scores.
+
+**Stage 3 (scoring) needs enough matched days first:** at least 30 complete days per area and lead before any figure is shown, and the same days for every source. No bias correction, weighting or calibration is part of Stage 2.
+
+**Resources:** per engine slot, one BOM forecast request (cached 15 min at the edge) plus the district product: 8 BOM requests a day. D1: 3 rows per capture plus one log row, about 16 rows a day.
 
 ## Schedule and free-plan resources
 - **Cron:** no new cron trigger. The engine uses four slots of the existing half-hourly trigger: 20:00, 20:30, 08:00 and 08:30 UTC.

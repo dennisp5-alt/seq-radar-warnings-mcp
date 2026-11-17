@@ -1,4 +1,5 @@
-import { runEngine, engineReport, engineMode, ENGINE_SLOTS } from './engine.js';
+import { runEngine, engineReport, engineMode, ENGINE_SLOTS, issueSlot } from './engine.js';
+import { captureBaseline, matchedRecords, BASELINE_AREAS } from './baseline.js';
 import { resolveLocation, placeList } from './places.js';
 import { env as workerEnv } from 'cloudflare:workers';
 import { modelApiHealth } from './resilience.js';
@@ -29,7 +30,7 @@ import { atmosphereFields } from './atmosphere.js';
 import { stormMap, refreshStormMap } from './stormmap.js';
 import { stormMapHtml } from './stormmap-page.js';
 
-const VERSION='0.15.0';
+const VERSION='0.16.0';
 // Towns shown on the storm-environment map: every severe sampling point, once.
 const STORM_MAP_CRON='5-55/10 * * * *';
 const MAP_TOWNS=(()=>{const seen=new Map();for(const cfg of Object.values(SAMPLING))for(const p of cfg.points)if(!seen.has(p.id))seen.set(p.id,{id:p.id,name:p.name,latitude:p.latitude,longitude:p.longitude});return [...seen.values()];})();
@@ -166,7 +167,7 @@ export default {
   if(isGet(request)&&(path==='/'||path==='/health'))return json({
     service:'SEQ Radar and Warnings MCP',status:'online',version:VERSION,mcp_path:'/mcp',
     history_storage:env?.WEATHER_DB?'configured':'not_configured',
-    radar_map:'/map',dashboard:'/dashboard',storm_map:'/storm-map',accuracy:'/accuracy',data_endpoints:['/api/accuracy','/api/accuracy/day','/api/accuracy/case','/api/place','/api/places','/api/engine','/api/glance','/api/atmosphere','/api/storm-map','/api/severe','/api/severe-verification','/api/bom-forecast','/api/outlook','/api/radar','/api/warnings','/api/observations','/api/storm','/api/verification-summary','/api/system-health','/api/skill-history','/api/reliability-history'],
+    radar_map:'/map',dashboard:'/dashboard',storm_map:'/storm-map',accuracy:'/accuracy',data_endpoints:['/api/accuracy','/api/accuracy/day','/api/accuracy/case','/api/place','/api/places','/api/engine','/api/engine/matched','/api/glance','/api/atmosphere','/api/storm-map','/api/severe','/api/severe-verification','/api/bom-forecast','/api/outlook','/api/radar','/api/warnings','/api/observations','/api/storm','/api/verification-summary','/api/system-health','/api/skill-history','/api/reliability-history'],
     disclaimer:'Online server health does not guarantee upstream weather feeds.'
   });
   if(isGet(request)&&path==='/dashboard')return new Response(dashboardHtml(),{
@@ -206,6 +207,8 @@ export default {
     const station=url.searchParams.get('station')||'toowoomba';
     return json(station==='all'?await regionalObservations():await stationObservations(station,0));
   }
+  if(isGet(request)&&path==='/api/engine/matched')
+    return json(await matchedRecords(env,{area:url.searchParams.get('area')||'toowoomba',day:url.searchParams.get('day')}));
   if(isGet(request)&&path==='/api/engine')
     return json(await engineReport(env,{area:url.searchParams.get('area')||'toowoomba',limit:url.searchParams.get('limit')||1}));
   if(isGet(request)&&path==='/api/place'){
@@ -228,7 +231,7 @@ export default {
   if(isGet(request)&&path==='/api/storm-map')
     return json(await stormMap(env,{towns:MAP_TOWNS}));
   if(isGet(request)&&path==='/api/atmosphere')
-    return json(await atmosphereFields({area:url.searchParams.get('area')||'toowoomba'}));
+    return json(await atmosphereFields({area:url.searchParams.get('area')||'toowoomba',refresh:url.searchParams.get('refresh')==='1'}));
   if(isGet(request)&&path==='/api/severe')
     return json(await severeAssessment({area:url.searchParams.get('area')||'toowoomba'}));
   if(isGet(request)&&path==='/api/severe-verification')
@@ -273,7 +276,18 @@ export default {
    if(ENGINE_SLOTS[slot]!==undefined||env.ENGINE_TEST_ANY_SLOT==='1'){
      // Starts only after the warning log has finished and been stored, so even if this run were stopped
      // for CPU time, the warning log for this half hour is already saved.
-     if(engineMode(env).mode==='shadow')jobs.push(['engine',warnings.catch(()=>null).then(()=>runEngine(env,{scheduledMs:t.getTime(),slot}))]);
+     if(engineMode(env).mode==='shadow'){
+       const engine=warnings.catch(()=>null).then(()=>runEngine(env,{scheduledMs:t.getTime(),slot}));
+       jobs.push(['engine',engine]);
+       // Stage 2: the official BOM forecast current at this slot, archived only after the engine has stored
+       // its own snapshot, so nothing from BOM can reach the engine's calculation.
+       const slotAest=issueSlot(t.getTime(),slot,{anySlot:env.ENGINE_TEST_ANY_SLOT==='1'});
+       // Only in the four engine slots (or any slot on staging); never on the other half-hours.
+       if(slotAest){
+        const areas=ENGINE_SLOTS[slot]?[ENGINE_SLOTS[slot].area]:Object.keys(BASELINE_AREAS);
+        jobs.push(['baseline',engine.catch(()=>null).then(()=>Promise.all(areas.map(a=>captureBaseline(env,{area:a,slotAest}))))]);
+       }
+     }
    }
    if(slot===27)jobs.push(['observations',captureObservations(env).then(o=>({status:'stored',stations:o.length}))]); // 13:30 UTC = 23:30 AEST
    ctx.waitUntil(Promise.allSettled(jobs.map(j=>j[1])).then(results=>{

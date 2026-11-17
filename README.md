@@ -53,6 +53,17 @@ Cloudflare-native read-only prototype. **The GitHub repository is source code: i
 - [Cloudflare Workers Git integration](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/)
 
 
+## v0.16.0 — Engine Stage 2 baselines and Atmosphere reliability (Android 0.7.1)
+
+- **Stage 2 (shadow mode, nothing scored yet):**
+  - Official BOM town and district forecasts are archived as issued for Toowoomba and for Nambour (the BOM town for Mooloolah Valley), in the engine's slots and only after the engine has stored its snapshot. D1 migration 5 adds `bom_forecasts`, `baseline_log` and `verification_stations`; BOM forecast rows are immutable.
+  - Nambour station (95572) joins the observation archive (17 stations), labelled as about 14 km from Mooloolah Valley.
+  - `GET /api/engine/matched?area=&day=` lines up the engine, each model, the four-model mean and the BOM forecast current at the engine's issue time with the same observations over identical windows. Details: [docs/ENGINE.md](docs/ENGINE.md).
+- **Atmosphere reliability:**
+  - Cause of "Weather upstream skipped: recently slow": any app request to api.open-meteo.com that timed out (usually the heavier severe or glance request) marked the host slow for 5 minutes in that Worker instance. Atmosphere then skipped its request, as designed, but had no copy to fall back on, so the section went blank while Models still worked from the ensemble host.
+  - Now the last good response is kept (in memory and in the edge cache) and shown for up to 3 hours with its retrieval time and the reason the update failed. Models missing from a partial response are filled from that copy and labelled. The 5-minute slow rule is unchanged. Other failures are held for 1 minute, so a refresh does not hammer the upstream. `?refresh=1` is accepted once a minute per area.
+  - Android 0.7.1 shows the retrieval time, a notice when the copy is older, and a "Try again" button (throttled to once a minute).
+
 ## v0.15.0 — Independent forecast engine, Stage 1 (shadow mode; Android unchanged)
 
 - New `engine-core.js` and `engine.js`. Twice a day, for Toowoomba (06:00 and 18:00 AEST) and Mooloolah Valley (06:30 and 18:30), the engine combines ECMWF, GFS, ICON and UKMO into a 48-hour forecast:

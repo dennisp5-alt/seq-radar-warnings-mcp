@@ -447,8 +447,6 @@ private fun androidx.compose.foundation.lazy.LazyListScope.verificationView(v: J
     }
 }
 
-/** A compact banner for an active warning relevant to this place, at any hour. Full details stay on Alerts. */
-@Composable
 /** The warning feed's items and whether it was checked successfully, as the banner reads them. */
 fun warningItems(data: WeatherUiState): Pair<List<SevereText.WarningItem>, Boolean> {
     val p = data.warnings.payload
@@ -471,6 +469,7 @@ fun warningStatus(data: WeatherUiState): String? {
     return SevereText.warningStatusLine(items, ok && data.warnings.payload != null, data.place.label, checked, data.warnings.isCached)
 }
 
+/** A compact banner for an active warning relevant to this place, at any hour. Full details stay on Alerts. */
 @Composable
 fun ActiveWarningsPanel(data: WeatherUiState, openWarnings: () -> Unit) {
     val (items, ok) = warningItems(data)

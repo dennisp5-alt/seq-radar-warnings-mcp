@@ -94,6 +94,7 @@ class NowScreenshotTest {
         compose.onAllNodesWithText("Mon afternoon", substring = true).assertCountEquals(0)
         compose.onAllNodesWithText("could support organised severe storms", substring = true).assertCountEquals(0)
         compose.onNodeWithText("Thunderstorms not mentioned.", substring = true).assertExists()
+        compose.onNodeWithText("BOM town forecast · issued 4:40 am · 3 h ago", substring = true).assertExists()
         compose.onAllNodesWithText("No storm ingredients", substring = true).assertCountEquals(0)
     }
 

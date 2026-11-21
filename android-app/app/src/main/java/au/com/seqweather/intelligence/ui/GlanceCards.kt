@@ -135,7 +135,7 @@ fun DayCard(feed: FeedData, key: String, severe: FeedData, startExpanded: Boolea
             Text(GlanceText.bomFigures(bom.int("min_c"), bom.int("max_c"), bom.int("chance_of_rain_percent"), bom.str("rain_range")),
                 fontSize = 14.sp, color = TextMain, lineHeight = 20.sp)
             // The issue time with its age, so an earlier forecast never looks newly updated.
-            (GlanceText.issuedLine(g.str("bom_town"), g.str("bom_issued_local"), System.currentTimeMillis())
+            (GlanceText.issuedLine(g.str("bom_town"), g.str("bom_issued_local"), au.com.seqweather.intelligence.data.ForecastRules.nowAest().toInstant().toEpochMilli())
                 ?: g.str("bom_issued_local")?.let { "Official BOM forecast · issued ${it.substring(11, 16)}" })
                 ?.let { Text(it, fontSize = 11.sp, color = TextMuted) }
         } else Notice("BOM's forecast for this day is not in the feed. Model guidance only.", warning = true)

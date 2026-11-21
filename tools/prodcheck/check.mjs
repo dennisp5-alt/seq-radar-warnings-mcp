@@ -39,5 +39,29 @@ for(const p of ['/api/engine?area=toowoomba','/api/engine/matched?area=toowoomba
 for(const p of ['/api/bom-forecast?area=toowoomba','/api/glance?area=toowoomba','/api/warnings?area=toowoomba']){
  const r=await get(p);ok(r.status===200,'public route still public: '+p.split('?')[0]+' ('+r.status+')');
 }
+// At a Glance: four models from the live service, each with its fields (0.18.0).
+{
+ const g=(await get('/api/glance?area=toowoomba&v='+Date.now())).json||{};
+ info('glance status '+g.status+'; models '+(g.models||[]).map(m=>m.label+':'+m.source_kind).join(', ')+'; expected '+g.models_expected+'; errors '+JSON.stringify(g.errors||[]));
+ ok(g.models_expected===4,'glance expects four models');
+ const labels=(g.models||[]).map(m=>m.label);
+ for(const l of ['ECMWF','GFS','ICON','UKMO'])ok(labels.includes(l),'glance includes '+l);
+ const uk=(g.models||[]).find(m=>m.model==='ukmo_global_deterministic_10km');
+ if(uk)info('UKMO source '+uk.source_kind+(uk.source_model?' ('+uk.source_model+')':''));
+ // Per-model values in the hourly rows and the day parts.
+ const rows=(g.hourly||[]).slice(0,24);
+ ok(rows.length>0&&rows.every(r=>r.models>=1),'hourly rows present');
+ info('hourly rows with 4 models: '+rows.filter(r=>r.models===4).length+' of '+rows.length);
+ const parts=[...(g.today?.parts||[]),...(g.tomorrow?.parts||[])];
+ const ukPart=parts.flatMap(p=>(p.models||[]).filter(m=>m.label==='UKMO').map(m=>({part:p.label,...m})));
+ ok(ukPart.length>0,'UKMO values appear in the day parts');
+ if(ukPart[0])info('UKMO in '+ukPart[0].part+': '+JSON.stringify(ukPart[0]));
+ const fieldsSeen=['temp_max','temp_min','rain_mm','gust_max','wind_mean','pop_max','cape_max','rh_mean','dew_mean','cloud'].filter(k=>ukPart.some(m=>m[k]!==null&&m[k]!==undefined));
+ info('UKMO day-part fields with values: '+fieldsSeen.join(', '));
+ const pm=g.today?.storms?.models_check?.per_model||g.tomorrow?.storms?.models_check?.per_model||{};
+ ok(pm.UKMO&&pm.UKMO.cape_coverage===true,'UKMO supplies CAPE to the storm check ('+JSON.stringify(pm.UKMO||null)+')');
+ info('storm check: '+(g.today?.storms?.models_check?.status)+' | '+(g.today?.storms?.models||''));
+ ok(!/No storm ingredients/.test(JSON.stringify(g)),'no "No storm ingredients" overstatement');
+}
 if(fails.length){console.log(fails.length+' production check(s) failed');process.exit(1);}
 console.log('Production check complete (read-only).');

@@ -405,6 +405,7 @@ fun InsightsScreen(data: WeatherUiState, openExternal: (String) -> Unit, openApp
         accuracySection(data.accuracy, data.accuracyCase, accView, { accView = it }, accLead, { accLead = it }, accSource, { accSource = it })
         item { SectionHeading("Background & widgets", "SETTINGS", data.place.label) }
         item { BackgroundCard(openAppSettings) }
+        item { DiagnosticCard(data) }
         item { SectionHeading("Forecast intelligence", "EVIDENCE & RELIABILITY", data.place.label) }
         item { FeedIndicator(data.skill) }
         item { FeedAlert(data.skill, "Verification history") }

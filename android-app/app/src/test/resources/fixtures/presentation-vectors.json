@@ -1,0 +1,314 @@
+{
+ "note": "Shared by test/appview.test.js (presentation.js) and PresentationVectorsTest.kt (GlanceText/SevereText). Both must produce exactly these outputs.",
+ "issued": [
+  {
+   "town": "Toowoomba",
+   "issued_local": "2026-11-21T11:43:00+10:00",
+   "now_ms": 1795236240000,
+   "expected": "BOM Toowoomba town forecast · issued 11:43 am · 3 h ago"
+  },
+  {
+   "town": "Toowoomba",
+   "issued_local": "2026-11-20T15:10:00+10:00",
+   "now_ms": 1795236240000,
+   "expected": "BOM Toowoomba town forecast · issued Fri 3:10 pm · 23 h ago"
+  },
+  {
+   "town": null,
+   "issued_local": "2026-11-21T14:30:00+10:00",
+   "now_ms": 1795236240000,
+   "expected": "BOM town forecast · issued 2:30 pm · 14 min ago"
+  },
+  {
+   "town": "Toowoomba",
+   "issued_local": "2026-11-18T09:00:00+10:00",
+   "now_ms": 1795236240000,
+   "expected": "BOM Toowoomba town forecast · issued Wed 9:00 am · 3 days ago"
+  },
+  {
+   "town": "Toowoomba",
+   "issued_local": null,
+   "now_ms": 1795236240000,
+   "expected": null
+  }
+ ],
+ "warning_status": [
+  {
+   "kind": "none",
+   "place": "Toowoomba",
+   "checked": "2:40 pm AEST",
+   "cached": false,
+   "expected": "Official warnings: none found for Toowoomba in the BOM feeds checked at 2:40 pm AEST. A general chance of thunderstorms is not a warning, and no warning does not mean storms cannot develop."
+  },
+  {
+   "kind": "none",
+   "place": "Toowoomba",
+   "checked": "1:05 pm AEST",
+   "cached": true,
+   "expected": "Official warnings: none found for Toowoomba in the BOM feeds checked at 1:05 pm AEST (saved data). A general chance of thunderstorms is not a warning, and no warning does not mean storms cannot develop."
+  },
+  {
+   "kind": "none",
+   "place": "Toowoomba",
+   "checked": null,
+   "cached": false,
+   "expected": "Official warnings: none found for Toowoomba in the BOM feeds. A general chance of thunderstorms is not a warning, and no warning does not mean storms cannot develop."
+  },
+  {
+   "kind": "feed_down",
+   "place": "Toowoomba",
+   "checked": null,
+   "cached": false,
+   "expected": "Official warnings: could not be checked. This is not an all-clear; check BOM warnings directly."
+  },
+  {
+   "kind": "local",
+   "place": "Toowoomba",
+   "checked": "2:40 pm AEST",
+   "cached": false,
+   "expected": "Official warnings: a BOM warning includes Toowoomba (see the banner above). It takes precedence."
+  },
+  {
+   "kind": "regional",
+   "place": "Warwick",
+   "checked": "2:40 pm AEST",
+   "cached": false,
+   "expected": "Official warnings: a possible regional BOM warning; check whether it reaches Warwick."
+  }
+ ],
+ "scales": [
+  {
+   "town": "Toowoomba",
+   "district": "Darling Downs and Granite Belt",
+   "points": [
+    "Toowoomba",
+    "Dalby",
+    "Millmerran",
+    "Warwick",
+    "Gatton",
+    "Ipswich"
+   ],
+   "expected": "Scales: BOM town forecast (Toowoomba); BOM district forecast (the whole Darling Downs and Granite Belt district); routine models (one grid point near Toowoomba, grids about 10–25 km); experimental assessment (Toowoomba, Dalby, Millmerran, Warwick, Gatton, Ipswich). None is a forecast for a particular suburb or street."
+  },
+  {
+   "town": null,
+   "district": null,
+   "points": [],
+   "expected": "Scales: routine models (one grid point near the town, grids about 10–25 km). None is a forecast for a particular suburb or street."
+  }
+ ],
+ "period_now": [
+  {
+   "label": "Sat afternoon (midday–6 pm)",
+   "from": "2026-11-21T12:00",
+   "to": "2026-11-21T18:00",
+   "now": "2026-11-21T09:00",
+   "expected": "Sat afternoon (midday–6 pm)"
+  },
+  {
+   "label": "Sat afternoon (midday–6 pm)",
+   "from": "2026-11-21T12:00",
+   "to": "2026-11-21T18:00",
+   "now": "2026-11-21T15:45",
+   "expected": "until 6 pm"
+  },
+  {
+   "label": "Sat evening",
+   "from": "2026-11-21T18:00",
+   "to": "2026-11-22T00:00",
+   "now": "2026-11-21T20:10",
+   "expected": "until midnight"
+  },
+  {
+   "label": "Sat morning",
+   "from": "2026-11-21T06:00",
+   "to": "2026-11-21T12:00",
+   "now": "2026-11-21T07:00",
+   "expected": "until midday"
+  },
+  {
+   "label": "Sat afternoon (midday–6 pm)",
+   "from": "2026-11-21T12:00",
+   "to": "2026-11-21T18:00",
+   "now": "2026-11-21T18:30",
+   "expected": null
+  },
+  {
+   "label": "Sat afternoon",
+   "from": null,
+   "to": null,
+   "now": "2026-11-21T15:45",
+   "expected": "Sat afternoon"
+  }
+ ],
+ "storm_section": [
+  {
+   "name": "21 Nov reconcile",
+   "input": {
+    "bom": "BOM Toowoomba town forecast (issued 11:43 am): “Possible shower.” Thunderstorms not mentioned. BOM Darling Downs and Granite Belt district forecast (issued 11:43 am): “The chance of a thunderstorm in the afternoon and evening.” The town forecast does not mention thunderstorms but the district forecast does. The district forecast covers the whole district, so it does not say whether storms will reach Toowoomba.",
+    "models": "ECMWF and UKMO show some atmospheric instability (up to 1020 J/kg); GFS and ICON show little. The routine storm trigger (CAPE ≥ 500 J/kg with rain ≥ 0.5 mm in the same hour) is not met in any model, so thunderstorm development remains uncertain.",
+    "organisedLevel": 1,
+    "period": "until 6 pm",
+    "activeWarnings": 0,
+    "bomLines": [
+     "BOM Toowoomba town forecast (issued 11:43 am): “Possible shower.” Thunderstorms not mentioned.",
+     "BOM Darling Downs and Granite Belt district forecast (issued 11:43 am): “The chance of a thunderstorm in the afternoon and evening.”",
+     "The town forecast does not mention thunderstorms but the district forecast does. The district forecast covers the whole district, so it does not say whether storms will reach Toowoomba."
+    ],
+    "modelsStatus": "instability_only",
+    "where": [
+     "Toowoomba",
+     "Millmerran"
+    ],
+    "severeInsufficient": false,
+    "warningStatus": "Official warnings: none found for Toowoomba in the BOM feeds checked at 2:40 pm AEST. A general chance of thunderstorms is not a warning, and no warning does not mean storms cannot develop.",
+    "developmentLevel": 1,
+    "place": "Toowoomba",
+    "scales": "Scales: BOM town forecast (Toowoomba); BOM district forecast (the whole Darling Downs and Granite Belt district); routine models (one grid point near Toowoomba, grids about 10–25 km); experimental assessment (Toowoomba, Dalby, Millmerran, Warwick, Gatton, Ipswich). None is a forecast for a particular suburb or street."
+   },
+   "expected": {
+    "alert": "Official warnings: none found for Toowoomba in the BOM feeds checked at 2:40 pm AEST. A general chance of thunderstorms is not a warning, and no warning does not mean storms cannot develop.",
+    "alert_strong": false,
+    "summary": "Routine forecast models show limited agreement on thunderstorm development. The experimental regional assessment identifies some supportive atmospheric conditions, mainly until 6 pm. Isolated storms remain possible, but confidence in development at Toowoomba is limited.",
+    "official": [
+     "BOM Toowoomba town forecast (issued 11:43 am): “Possible shower.” Thunderstorms not mentioned.",
+     "BOM Darling Downs and Granite Belt district forecast (issued 11:43 am): “The chance of a thunderstorm in the afternoon and evening.”",
+     "The town forecast does not mention thunderstorms but the district forecast does. The district forecast covers the whole district, so it does not say whether storms will reach Toowoomba."
+    ],
+    "shown": [],
+    "details": [
+     "ECMWF and UKMO show some atmospheric instability (up to 1020 J/kg); GFS and ICON show little. The routine storm trigger (CAPE ≥ 500 J/kg with rain ≥ 0.5 mm in the same hour) is not met in any model, so thunderstorm development remains uncertain.",
+     "Experimental regional assessment: some ingredients for organised storms, but not a strong setup, mainly until 6 pm. Most support near Toowoomba, Millmerran. It describes the environment, not a chance of storms.",
+     "Why these differ: the routine check looks at one grid point near the town, in ECMWF, GFS, ICON and UKMO, for hours with both CAPE ≥ 500 J/kg and rain. The experimental assessment samples several places across the region and weighs instability, shear and lift separately, so it can find supportive conditions the routine check does not. Neither says storms will or won't form.",
+     "Scales: BOM town forecast (Toowoomba); BOM district forecast (the whole Darling Downs and Granite Belt district); routine models (one grid point near Toowoomba, grids about 10–25 km); experimental assessment (Toowoomba, Dalby, Millmerran, Warwick, Gatton, Ipswich). None is a forecast for a particular suburb or street."
+    ]
+   }
+  },
+  {
+   "name": "calm",
+   "input": {
+    "bom": null,
+    "models": "Current model guidance shows limited support for thunderstorm development: CAPE stays below 500 J/kg in ECMWF, GFS, ICON and UKMO at this grid point.",
+    "organisedLevel": 0,
+    "period": null,
+    "activeWarnings": 0,
+    "bomLines": [],
+    "modelsStatus": "limited",
+    "where": [],
+    "severeInsufficient": false,
+    "warningStatus": null,
+    "developmentLevel": 0,
+    "place": null,
+    "scales": null
+   },
+   "expected": {
+    "alert": null,
+    "alert_strong": false,
+    "summary": null,
+    "official": [
+     "BOM forecast unavailable."
+    ],
+    "shown": [
+     "Current model guidance shows limited support for thunderstorm development: CAPE stays below 500 J/kg in ECMWF, GFS, ICON and UKMO at this grid point.",
+     "Experimental regional assessment: little support for organised severe storms."
+    ],
+    "details": []
+   }
+  },
+  {
+   "name": "organised 2 with warning active",
+   "input": {
+    "bom": "BOM town forecast: “Storm.”",
+    "models": "Models agree storm ingredients are present, mainly early afternoon.",
+    "organisedLevel": 2,
+    "period": "Mon afternoon (midday–6 pm)",
+    "activeWarnings": 1,
+    "bomLines": [],
+    "modelsStatus": "ingredients",
+    "where": [
+     "Toowoomba"
+    ],
+    "severeInsufficient": false,
+    "warningStatus": null,
+    "developmentLevel": 2,
+    "place": "Toowoomba",
+    "scales": null
+   },
+   "expected": {
+    "alert": "A BOM warning in the feed matches this area. It takes precedence: check it now.",
+    "alert_strong": true,
+    "summary": null,
+    "official": [
+     "BOM town forecast: “Storm.”"
+    ],
+    "shown": [
+     "Models agree storm ingredients are present, mainly early afternoon.",
+     "Experimental regional assessment: the environment could support organised severe storms, mainly Mon afternoon (midday–6 pm). Most support near Toowoomba. Exact location and timing remain uncertain."
+    ],
+    "details": []
+   }
+  },
+  {
+   "name": "insufficient",
+   "input": {
+    "bom": null,
+    "models": "Insufficient model data to assess thunderstorm potential.",
+    "organisedLevel": null,
+    "period": null,
+    "activeWarnings": 0,
+    "bomLines": [],
+    "modelsStatus": "insufficient_data",
+    "where": [],
+    "severeInsufficient": true,
+    "warningStatus": "Official warnings: could not be checked. This is not an all-clear; check BOM warnings directly.",
+    "developmentLevel": null,
+    "place": null,
+    "scales": null
+   },
+   "expected": {
+    "alert": "Official warnings: could not be checked. This is not an all-clear; check BOM warnings directly.",
+    "alert_strong": false,
+    "summary": null,
+    "official": [
+     "BOM forecast unavailable."
+    ],
+    "shown": [
+     "Insufficient model data to assess thunderstorm potential.",
+     "Experimental regional assessment: insufficient model data for this day, so no class is given."
+    ],
+    "details": []
+   }
+  },
+  {
+   "name": "unprefixed model text",
+   "input": {
+    "bom": null,
+    "models": "something else",
+    "organisedLevel": null,
+    "period": null,
+    "activeWarnings": 0,
+    "bomLines": [],
+    "modelsStatus": null,
+    "where": [],
+    "severeInsufficient": false,
+    "warningStatus": null,
+    "developmentLevel": null,
+    "place": null,
+    "scales": null
+   },
+   "expected": {
+    "alert": null,
+    "alert_strong": false,
+    "summary": null,
+    "official": [
+     "BOM forecast unavailable."
+    ],
+    "shown": [
+     "Models: something else"
+    ],
+    "details": []
+   }
+  }
+ ],
+ "why_different": "Why these differ: the routine check looks at one grid point near the town, in ECMWF, GFS, ICON and UKMO, for hours with both CAPE ≥ 500 J/kg and rain. The experimental assessment samples several places across the region and weighs instability, shear and lift separately, so it can find supportive conditions the routine check does not. Neither says storms will or won't form."
+}

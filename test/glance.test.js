@@ -32,15 +32,15 @@ test('after 8 pm the screen still covers tonight, and tomorrow is unchanged',()=
 test('after midnight: today starts with the rest of tonight; tomorrow is the next date',()=>{
  const d=dayParts(at('2026-11-16',1,0));
  assert.deepEqual(d.todayParts.map(p=>p.id),['early_morning','morning','afternoon','evening','overnight']);
- assert.equal(d.todayParts[0].label,'Rest of tonight');assert.equal(d.todayParts[0].from,'2026-11-16T01:00');
+ assert.equal(d.todayParts[0].label,'Early morning');assert.equal(d.todayParts[0].from,'2026-11-16T01:00');
  assert.equal(d.tomorrow,'2026-11-17');
 });
 test('today keeps only unfinished parts; after 8 pm it is a useful tonight',()=>{
  const m=dayParts(at('2026-11-16',7,58));
- assert.deepEqual(m.todayParts.map(p=>p.label),['Rest of morning','Afternoon','Evening','Overnight']);
+ assert.deepEqual(m.todayParts.map(p=>p.label),['Morning','Afternoon','Evening','Overnight']);
  assert.equal(m.todayParts[0].from,'2026-11-16T07:00');
  const e=dayParts(at('2026-11-16',20,30));
- assert.deepEqual(e.todayParts.map(p=>p.label),['Rest of evening','Overnight']);
+ assert.deepEqual(e.todayParts.map(p=>p.label),['Evening','Overnight']);
  assert.equal(e.todayParts[1].to,'2026-11-17T06:00');
  assert.equal(e.tomorrowParts[0].from,'2026-11-17T06:00','no overlap with tonight');
 });

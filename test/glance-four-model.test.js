@@ -64,7 +64,7 @@ test('21 Nov 2026, 2:44 pm: instability in ECMWF and UKMO without the routine tr
  const g=await forecastGlance({area:'toowoomba',nowMs:AT,useCache:false});
  assert.equal(g.today.date_aest,'2026-11-21');
  const aft=g.today.parts.find(p=>p.id==='afternoon');
- assert.equal(aft.label,'Rest of afternoon');
+ assert.equal(aft.label,'Afternoon');
  assert.equal(aft.from_aest,'2026-11-21T14:00','only hours still to come');
  const c=aft.storm_check;
  assert.equal(c.status,'instability_only');
@@ -75,7 +75,7 @@ test('21 Nov 2026, 2:44 pm: instability in ECMWF and UKMO without the routine tr
  assert.ok(!/No storm ingredients|no storm/i.test(JSON.stringify(g)),'never declares ingredients absent');
  // BOM's district forecast mentions thunderstorms, and the headline says so without promising storms.
  assert.equal(g.today.storms.bom_status,'district_only');
- assert.match(g.today.explanation,/Isolated thunderstorms remain possible in the rest of afternoon and evening: BOM mentions them and some models show atmospheric instability\. Development at this location is uncertain\./);
+ assert.match(g.today.explanation,/Isolated thunderstorms remain possible in the afternoon and evening: BOM mentions them and some models show atmospheric instability\. Development at this location is uncertain\./);
  // The next 12 hours carry the instability with its end time, not a storm forecast.
  assert.ok(g.next_hours.summary.some(l=>/^Some atmospheric instability in 2 of 4 models from 3 pm until about 7 pm, but the routine storm trigger is not met/.test(l)),g.next_hours.summary.join(' | '));
  // No probability is invented where the runs carry none.
@@ -175,7 +175,7 @@ test('3:45 pm: morning storm signals have expired and are not shown as approachi
  const models=['ECMWF','GFS','ICON','UKMO'].map(mk);
  const g=buildGlance({place:{name:'Toowoomba'},models,bom:null,nowMs:Date.parse('2026-11-21T05:45:00Z')});
  assert.equal(g.now_aest,'2026-11-21T15:00');
- assert.deepEqual(g.today.parts.map(p=>p.label),['Rest of afternoon','Evening','Overnight']);
+ assert.deepEqual(g.today.parts.map(p=>p.label),['Afternoon','Evening','Overnight']);
  assert.ok(g.today.parts.every(p=>p.storm_check.status==='limited'),'no part carries the expired morning signal');
  assert.equal(g.storm_periods.length,0);
  assert.ok(!g.next_hours.summary.some(l=>/storm ingredients|instability/i.test(l)));
@@ -187,7 +187,7 @@ test('3:45 pm: morning storm signals have expired and are not shown as approachi
 test('midnight and AEST boundaries with four models',()=>{
  const late=dayParts(Date.parse('2026-11-21T13:59:00Z'));   // 11:59 pm Saturday
  assert.equal(late.today,'2026-11-21');
- assert.deepEqual(late.todayParts.map(p=>p.label),['Rest of evening','Overnight']);
+ assert.deepEqual(late.todayParts.map(p=>p.label),['Evening','Overnight']);
  const after=dayParts(Date.parse('2026-11-21T14:01:00Z'));  // 12:01 am Sunday, still Saturday in UTC
  assert.equal(after.today,'2026-11-22');
  assert.equal(after.todayParts[0].label,'Early morning');
@@ -201,4 +201,19 @@ test('Stage 3 untouched: the engine keeps its own model list and shadow mode; gl
  }
  assert.equal(engineMode({ENGINE_MODE:'shadow'}).mode,'shadow');
  assert.match(readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8'),/"ENGINE_MODE":\s*"shadow"/);
+});
+
+test('period wording through the day: a part under way keeps its name with when it ends',()=>{
+ const at=hhmm=>dayParts(Date.parse('2026-11-22T'+hhmm+':00+10:00')).todayParts.map(p=>p.label+' · '+p.span);
+ // 5:54 am: early morning, until 6 am (it used to read "Rest of tonight").
+ assert.deepEqual(at('05:54'),['Early morning · until 6 am','Morning · 6 am–midday','Afternoon · midday–6 pm','Evening · 6 pm–midnight','Overnight · midnight–6 am']);
+ assert.equal(at('00:20')[0],'Early morning · midnight–6 am','in the first hour the part starts at this hour, so it shows its full span');
+ assert.equal(at('01:05')[0],'Early morning · until 6 am');
+ assert.equal(at('06:00')[0],'Morning · 6 am–midday','on the hour the part has not started yet');
+ assert.equal(at('09:30')[0],'Morning · until midday');
+ assert.equal(at('15:45')[0],'Afternoon · until 6 pm');
+ assert.equal(at('20:10')[0],'Evening · until midnight');
+ assert.deepEqual(at('23:59'),['Evening · until midnight','Overnight · midnight–6 am']);
+ assert.ok(dayParts(Date.parse('2026-11-22T05:54:00+10:00')).todayParts[0].started);
+ assert.ok(!at('05:54').some(l=>/Rest of/.test(l)));
 });

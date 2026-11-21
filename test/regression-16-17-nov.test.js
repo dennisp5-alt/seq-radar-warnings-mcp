@@ -15,7 +15,7 @@ test('glance at 7:58 am Monday: Today has Monday storms, Tomorrow has Tuesday on
  const g=await forecastGlance({area:'toowoomba',nowMs:NOW,useCache:false});
  assert.equal(g.today.date_aest,'2026-11-16');assert.equal(g.today.label,'Monday 16 November');
  assert.equal(g.tomorrow.date_aest,'2026-11-17');assert.equal(g.tomorrow.label,'Tuesday 17 November');
- assert.deepEqual(g.today.parts.map(p=>p.label),['Rest of morning','Afternoon','Evening','Overnight']);
+ assert.deepEqual(g.today.parts.map(p=>p.label),['Morning','Afternoon','Evening','Overnight']);
  assert.match(g.today.parts[1].summary,/Models agree storm ingredients/);
  assert.match(g.today.storms.models,/Models agree storm ingredients/);
  assert.match(g.tomorrow.storms.models,/^Current model guidance shows limited support for thunderstorm development/);

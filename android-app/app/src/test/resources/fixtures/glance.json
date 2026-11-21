@@ -1304,6 +1304,16 @@
    "storm_ingredients_aest": "2026-11-16T14:00",
    "storms": "Models agree storm ingredients are present, mainly early afternoon.",
    "storm_models": 3,
+   "storm_check": {
+    "status": "ingredients",
+    "models_checked": [
+     "ECMWF",
+     "GFS",
+     "ICON"
+    ],
+    "models_without_cape": [],
+    "rule": "CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point"
+   },
    "sky": "Mostly cloudy",
    "cloud_pct": 71,
    "humidity": "becoming more humid",
@@ -1372,8 +1382,18 @@
    ],
    "strongest_wind_aest": "2026-11-17T00:00",
    "wind": "South to southwesterly winds around 15 km/h, modelled gusts 35 km/h, turning south to southeasterly.",
-   "storms": "No storm ingredients in the models for this period.",
+   "storms": "Models (ECMWF, GFS and ICON) show limited storm support at this grid point: no hour with both CAPE ≥ 500 J/kg and rain. That does not rule out storms.",
    "storm_models": 0,
+   "storm_check": {
+    "status": "limited",
+    "models_checked": [
+     "ECMWF",
+     "GFS",
+     "ICON"
+    ],
+    "models_without_cape": [],
+    "rule": "CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point"
+   },
    "sky": "Partly cloudy",
    "cloud_pct": 43,
    "humidity": "becoming less humid",
@@ -1401,8 +1421,32 @@
    "rain_range": "1 to 15 mm",
    "storm_mentioned": true,
    "district_text": null,
+   "storm_sources": {
+    "town": {
+     "status": "mentioned",
+     "source": "BOM town forecast (IDQ11295)",
+     "place": null,
+     "text": "Showers increasing. Storm.",
+     "issued_local": null
+    },
+    "district": {
+     "status": "unavailable",
+     "source": "BOM public district forecast (IDQ10606)",
+     "place": null,
+     "text": null,
+     "storm_sentences": [],
+     "issued_local": null,
+     "reason": "District forecast could not be retrieved."
+    }
+   },
+   "storm_status": "town",
+   "storm_mentioned_district": false,
+   "storm_lines": [
+    "BOM town forecast: “Showers increasing. Storm.”",
+    "BOM district forecast: not available to check."
+   ],
    "rain_text": "BOM: 80% chance of rain, 1 to 15 mm.",
-   "storm_text": "BOM forecasts thunderstorms."
+   "storm_text": "BOM town forecast: “Showers increasing. Storm.” BOM district forecast: not available to check."
   },
   "explanation": "The models show showers in the afternoon and evening, with the rest of morning and overnight mostly dry. Atmospheric conditions in the models support storms, mainly in the afternoon; exact timing and location remain uncertain.",
   "temperature": {
@@ -1431,8 +1475,23 @@
    "gust_note": "Modelled environmental gusts, not thunderstorm gusts."
   },
   "storms": {
-   "bom": "BOM forecasts thunderstorms.",
+   "bom": "BOM town forecast: “Showers increasing. Storm.” BOM district forecast: not available to check.",
+   "bom_lines": [
+    "BOM town forecast: “Showers increasing. Storm.”",
+    "BOM district forecast: not available to check."
+   ],
+   "bom_status": "town",
    "models": "Models agree storm ingredients are present, mainly early afternoon.",
+   "models_check": {
+    "status": "ingredients",
+    "models_checked": [
+     "ECMWF",
+     "GFS",
+     "ICON"
+    ],
+    "models_without_cape": [],
+    "rule": "CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point"
+   },
    "period_aest": "2026-11-16T14:00"
   },
   "parts": [
@@ -1490,8 +1549,18 @@
     ],
     "strongest_wind_aest": "2026-11-16T07:00",
     "wind": "West to northwesterly winds around 12 km/h, modelled gusts 30 km/h.",
-    "storms": "No storm ingredients in the models for this period.",
+    "storms": "Models (ECMWF, GFS and ICON) show limited storm support at this grid point: no hour with both CAPE ≥ 500 J/kg and rain. That does not rule out storms.",
     "storm_models": 0,
+    "storm_check": {
+     "status": "limited",
+     "models_checked": [
+      "ECMWF",
+      "GFS",
+      "ICON"
+     ],
+     "models_without_cape": [],
+     "rule": "CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point"
+    },
     "sky": "Mostly cloudy",
     "cloud_pct": 55,
     "humidity": null,
@@ -1563,6 +1632,16 @@
     "storm_ingredients_aest": "2026-11-16T14:00",
     "storms": "Models agree storm ingredients are present, mainly early afternoon.",
     "storm_models": 3,
+    "storm_check": {
+     "status": "ingredients",
+     "models_checked": [
+      "ECMWF",
+      "GFS",
+      "ICON"
+     ],
+     "models_without_cape": [],
+     "rule": "CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point"
+    },
     "sky": "Cloudy",
     "cloud_pct": 84,
     "humidity": "becoming more humid",
@@ -1631,8 +1710,18 @@
     ],
     "strongest_wind_aest": "2026-11-16T18:00",
     "wind": "West to northwesterly winds around 12 km/h, modelled gusts 30 km/h.",
-    "storms": "No storm ingredients in the models for this period.",
+    "storms": "Models (ECMWF, GFS and ICON) show limited storm support at this grid point: no hour with both CAPE ≥ 500 J/kg and rain. That does not rule out storms.",
     "storm_models": 0,
+    "storm_check": {
+     "status": "limited",
+     "models_checked": [
+      "ECMWF",
+      "GFS",
+      "ICON"
+     ],
+     "models_without_cape": [],
+     "rule": "CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point"
+    },
     "sky": "Mostly cloudy",
     "cloud_pct": 61,
     "humidity": "humid",
@@ -1698,8 +1787,18 @@
     ],
     "strongest_wind_aest": "2026-11-17T00:00",
     "wind": "South to southeasterly winds around 18 km/h, modelled gusts 35 km/h.",
-    "storms": "No storm ingredients in the models for this period.",
+    "storms": "Models (ECMWF, GFS and ICON) show limited storm support at this grid point: no hour with both CAPE ≥ 500 J/kg and rain. That does not rule out storms.",
     "storm_models": 0,
+    "storm_check": {
+     "status": "limited",
+     "models_checked": [
+      "ECMWF",
+      "GFS",
+      "ICON"
+     ],
+     "models_without_cape": [],
+     "rule": "CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point"
+    },
     "sky": "Partly cloudy",
     "cloud_pct": 25,
     "humidity": null,
@@ -1737,8 +1836,33 @@
    "rain_range": null,
    "storm_mentioned": false,
    "district_text": null,
+   "storm_sources": {
+    "town": {
+     "status": "not_mentioned",
+     "source": "BOM town forecast (IDQ11295)",
+     "place": null,
+     "text": "Partly cloudy.",
+     "issued_local": null
+    },
+    "district": {
+     "status": "unavailable",
+     "source": "BOM public district forecast (IDQ10606)",
+     "place": null,
+     "text": null,
+     "storm_sentences": [],
+     "issued_local": null,
+     "reason": "District forecast could not be retrieved."
+    }
+   },
+   "storm_status": "unknown",
+   "storm_mentioned_district": false,
+   "storm_lines": [
+    "BOM town forecast: “Partly cloudy.” Thunderstorms not mentioned.",
+    "BOM district forecast: not available to check.",
+    "The district forecast could not be checked, so BOM's thunderstorm outlook is incomplete."
+   ],
    "rain_text": "BOM: 10% chance of rain.",
-   "storm_text": "BOM does not mention thunderstorms."
+   "storm_text": "BOM town forecast: “Partly cloudy.” Thunderstorms not mentioned. BOM district forecast: not available to check. The district forecast could not be checked, so BOM's thunderstorm outlook is incomplete."
   },
   "explanation": "The models keep the day mostly dry.",
   "temperature": {
@@ -1767,8 +1891,24 @@
    "gust_note": "Modelled environmental gusts, not thunderstorm gusts."
   },
   "storms": {
-   "bom": "BOM does not mention thunderstorms.",
-   "models": "No storm ingredients in the models for this period.",
+   "bom": "BOM town forecast: “Partly cloudy.” Thunderstorms not mentioned. BOM district forecast: not available to check. The district forecast could not be checked, so BOM's thunderstorm outlook is incomplete.",
+   "bom_lines": [
+    "BOM town forecast: “Partly cloudy.” Thunderstorms not mentioned.",
+    "BOM district forecast: not available to check.",
+    "The district forecast could not be checked, so BOM's thunderstorm outlook is incomplete."
+   ],
+   "bom_status": "unknown",
+   "models": "Models (ECMWF, GFS and ICON) show limited storm support at this grid point: no hour with both CAPE ≥ 500 J/kg and rain. That does not rule out storms.",
+   "models_check": {
+    "status": "limited",
+    "models_checked": [
+     "ECMWF",
+     "GFS",
+     "ICON"
+    ],
+    "models_without_cape": [],
+    "rule": "CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point"
+   },
    "period_aest": null
   },
   "parts": [
@@ -1826,8 +1966,18 @@
     ],
     "strongest_wind_aest": "2026-11-17T06:00",
     "wind": "South to southeasterly winds around 18 km/h, modelled gusts 35 km/h.",
-    "storms": "No storm ingredients in the models for this period.",
+    "storms": "Models (ECMWF, GFS and ICON) show limited storm support at this grid point: no hour with both CAPE ≥ 500 J/kg and rain. That does not rule out storms.",
     "storm_models": 0,
+    "storm_check": {
+     "status": "limited",
+     "models_checked": [
+      "ECMWF",
+      "GFS",
+      "ICON"
+     ],
+     "models_without_cape": [],
+     "rule": "CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point"
+    },
     "sky": "Partly cloudy",
     "cloud_pct": 25,
     "humidity": null,
@@ -1893,8 +2043,18 @@
     ],
     "strongest_wind_aest": "2026-11-17T12:00",
     "wind": "South to southeasterly winds around 18 km/h, modelled gusts 35 km/h.",
-    "storms": "No storm ingredients in the models for this period.",
+    "storms": "Models (ECMWF, GFS and ICON) show limited storm support at this grid point: no hour with both CAPE ≥ 500 J/kg and rain. That does not rule out storms.",
     "storm_models": 0,
+    "storm_check": {
+     "status": "limited",
+     "models_checked": [
+      "ECMWF",
+      "GFS",
+      "ICON"
+     ],
+     "models_without_cape": [],
+     "rule": "CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point"
+    },
     "sky": "Partly cloudy",
     "cloud_pct": 25,
     "humidity": null,
@@ -1960,8 +2120,18 @@
     ],
     "strongest_wind_aest": "2026-11-17T18:00",
     "wind": "South to southeasterly winds around 18 km/h, modelled gusts 35 km/h.",
-    "storms": "No storm ingredients in the models for this period.",
+    "storms": "Models (ECMWF, GFS and ICON) show limited storm support at this grid point: no hour with both CAPE ≥ 500 J/kg and rain. That does not rule out storms.",
     "storm_models": 0,
+    "storm_check": {
+     "status": "limited",
+     "models_checked": [
+      "ECMWF",
+      "GFS",
+      "ICON"
+     ],
+     "models_without_cape": [],
+     "rule": "CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point"
+    },
     "sky": "Partly cloudy",
     "cloud_pct": 25,
     "humidity": null,
@@ -2027,8 +2197,18 @@
     ],
     "strongest_wind_aest": "2026-11-18T00:00",
     "wind": "West to northwesterly winds around 12 km/h, modelled gusts 30 km/h.",
-    "storms": "No storm ingredients in the models for this period.",
+    "storms": "Models (ECMWF, GFS and ICON) show limited storm support at this grid point: no hour with both CAPE ≥ 500 J/kg and rain. That does not rule out storms.",
     "storm_models": 0,
+    "storm_check": {
+     "status": "limited",
+     "models_checked": [
+      "ECMWF",
+      "GFS",
+      "ICON"
+     ],
+     "models_without_cape": [],
+     "rule": "CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point"
+    },
     "sky": "Mostly cloudy",
     "cloud_pct": 55,
     "humidity": null,
@@ -2045,7 +2225,7 @@
    "lines": [
     "Temperatures: the models agree on the maximum within 0°.",
     "Rain: mostly dry in the main model runs.",
-    "Storm ingredients: no storm ingredients in the models for this period."
+    "Storm ingredients: models (ECMWF, GFS and ICON) show limited storm support at this grid point: no hour with both CAPE ≥ 500 J/kg and rain. That does not rule out storms."
    ],
    "missing": [],
    "fallbacks": []
@@ -2060,11 +2240,39 @@
   "rain_range": "1 to 15 mm",
   "storm_mentioned": true,
   "district_text": null,
+  "storm_sources": {
+   "town": {
+    "status": "mentioned",
+    "source": "BOM town forecast (IDQ11295)",
+    "place": null,
+    "text": "Showers increasing. Storm.",
+    "issued_local": null
+   },
+   "district": {
+    "status": "unavailable",
+    "source": "BOM public district forecast (IDQ10606)",
+    "place": null,
+    "text": null,
+    "storm_sentences": [],
+    "issued_local": null,
+    "reason": "District forecast could not be retrieved."
+   }
+  },
+  "storm_status": "town",
+  "storm_mentioned_district": false,
+  "storm_lines": [
+   "BOM town forecast: “Showers increasing. Storm.”",
+   "BOM district forecast: not available to check."
+  ],
   "rain_text": "BOM: 80% chance of rain, 1 to 15 mm.",
-  "storm_text": "BOM forecasts thunderstorms."
+  "storm_text": "BOM town forecast: “Showers increasing. Storm.” BOM district forecast: not available to check."
  },
  "bom_issued_local": "2026-11-16T04:40:00+10:00",
  "bom_status": "ok",
+ "bom_district": null,
+ "bom_district_issued_local": null,
+ "bom_district_status": "unknown",
+ "bom_town": null,
  "models": [
   {
    "model": "ecmwf_ifs025",
@@ -2092,7 +2300,8 @@
  "notes": [
   "Model wording comes from ECMWF, GFS and ICON hourly values at the same grid point and times; it is guidance, not an official forecast.",
   "Chance of rain in the day parts and hourly forecast is the hourly probability from each model's own ensemble (at least 0.1 mm in the hour), averaged across the models that supply it. \"2 of 3 models\" describes agreement, not a probability.",
-  "\"Storm ingredients\" means modelled instability (CAPE ≥ 500 J/kg) with modelled rain in the same hour; it is not a chance of storms.",
+  "\"Storm ingredients\" means modelled instability (CAPE ≥ 500 J/kg) with modelled rain in the same hour at the selected grid point, in ECMWF, GFS and ICON; it is not a chance of storms. The experimental severe assessment (/api/severe) is a separate, wider check (four models including UKMO, several places across the region, shear and lift) and can find ingredients this check does not.",
+  "BOM thunderstorm wording is reported from the town forecast and the district forecast separately. \"Not mentioned\" is BOM's wording, not a statement that storms cannot occur.",
   "BOM's chance of rain is a daily chance of rain, not of thunderstorms. Official BOM warnings take precedence."
  ],
  "attribution": "Model data © Open-Meteo.com (CC BY 4.0) from ECMWF, NOAA and DWD. Forecast © Bureau of Meteorology."

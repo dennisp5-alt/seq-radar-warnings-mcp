@@ -447,9 +447,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.verificationView(v: J
     }
 }
 
-/** A compact banner for an active warning relevant to this place, at any hour. Full details stay on Alerts. */
-@Composable
-fun ActiveWarningsPanel(data: WeatherUiState, openWarnings: () -> Unit) {
+/** The warning feed's items and whether it was checked successfully, as the banner reads them. */
+fun warningItems(data: WeatherUiState): Pair<List<SevereText.WarningItem>, Boolean> {
     val p = data.warnings.payload
     val feedOk = p != null && !p.optString("status").startsWith("unavailable") && (!p.has("feed_ok") || p.optBoolean("feed_ok"))
     val items = p?.optJSONArray("warnings").objects().map { w ->
@@ -459,7 +458,22 @@ fun ActiveWarningsPanel(data: WeatherUiState, openWarnings: () -> Unit) {
             w.optString("relevance").takeIf { it.isNotBlank() } ?: if (w.optString("regional_screen") == "possible_regional_match") "possible_regional" else null,
             if (w.has("active")) w.optBoolean("active") else null)
     }
-    val b = SevereText.banner(items, feedOk || p == null && data.warnings.error == null, data.place.label) ?: return
+    return items to (feedOk || p == null && data.warnings.error == null)
+}
+
+/** The Now screen's warnings line: what the feeds showed, when they were checked, never an all-clear. */
+fun warningStatus(data: WeatherUiState): String? {
+    if (data.warnings.payload == null && data.warnings.error == null) return null   // not loaded yet
+    val (items, ok) = warningItems(data)
+    val checked = if (data.warnings.receivedMs > 0) au.com.seqweather.intelligence.data.WeatherRepository.timeAest(data.warnings.receivedMs).replace("AM", "am").replace("PM", "pm") else null
+    return SevereText.warningStatusLine(items, ok && data.warnings.payload != null, data.place.label, checked, data.warnings.isCached)
+}
+
+/** A compact banner for an active warning relevant to this place, at any hour. Full details stay on Alerts. */
+@Composable
+fun ActiveWarningsPanel(data: WeatherUiState, openWarnings: () -> Unit) {
+    val (items, ok) = warningItems(data)
+    val b = SevereText.banner(items, ok, data.place.label) ?: return
     val colour = when (b.kind) { SevereText.BannerKind.LOCAL -> Red; SevereText.BannerKind.REGIONAL -> Amber; else -> TextMuted }
     androidx.compose.material3.Surface(
         modifier = Modifier.fillMaxWidth().clickable { openWarnings() },

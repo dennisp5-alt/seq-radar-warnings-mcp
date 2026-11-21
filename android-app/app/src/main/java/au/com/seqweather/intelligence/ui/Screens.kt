@@ -233,7 +233,7 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
         val useGlance = glance != null && glance.has("today") && au.com.seqweather.intelligence.data.ForecastRules.glanceUsable(
             glance.optString("status"), glance.optString("today_aest"))
         if (useGlance) {
-            item { DayCard(data.glance, "today", data.severe, startExpanded = true) }
+            item { DayCard(data.glance, "today", data.severe, startExpanded = true, warningStatus = warningStatus(data)) }
             item { NextHoursCard(data.glance) }
             item { HourlyCard(data.glance) }
             item { DayCard(data.glance, "tomorrow", data.severe, startExpanded = false) }

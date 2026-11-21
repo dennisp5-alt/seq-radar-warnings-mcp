@@ -70,4 +70,18 @@ class BomForecastTest {
         assertEquals("Models partial · 3 ensemble fallbacks", fallback.models)
         assertNull(fallback.summary)
     }
+
+    // Fallback card: the district forecast's thunderstorm wording is shown, never replaced by "does not mention".
+    @Test fun districtThunderstormWordingIsKept() {
+        val d = BomDay(java.time.LocalDate.parse("2026-11-21"), "Possible shower.", 40, null, null, null, 24, false,
+            "Partly cloudy. High chance of showers over the Granite Belt, medium chance elsewhere. The chance of a thunderstorm during this afternoon and evening. Winds north to northeasterly 15 to 20 km/h.")
+        val g = combineGlance(d, null)!!
+        assertTrue(g.storms.contains("\u201cThe chance of a thunderstorm during this afternoon and evening.\u201d"))
+        assertTrue(g.storms.startsWith("BOM's town forecast does not mention storms, but its district forecast says"))
+        assertEquals(listOf("The chance of a thunderstorm during this afternoon and evening."), districtStormSentences(d.districtText))
+        val noDistrict = combineGlance(d.copy(districtText = null), null)!!
+        assertTrue(noDistrict.storms.contains("district forecast was not available to check"))
+        val neither = combineGlance(d.copy(districtText = "Partly cloudy. Winds northeasterly 15 to 25 km/h."), null)!!
+        assertTrue(neither.storms.contains("not a guarantee"))
+    }
 }

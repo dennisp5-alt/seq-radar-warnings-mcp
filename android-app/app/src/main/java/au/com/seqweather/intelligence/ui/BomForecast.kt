@@ -58,15 +58,24 @@ fun combineGlance(bom: BomDay?, models: PlainSummary?): Glance? {
         models != null -> models.temperature to "Modelled maximum"
         else -> "Unavailable" to "BOM forecast"
     }
+    val districtStorm = districtStormSentences(bom.districtText)
     val storms = when {
         bom.storm && models?.stormIngredients == true -> "BOM forecasts storms, and the models show storm ingredients. Check radar and warnings."
         bom.storm -> "BOM forecasts storms. Check radar and warnings."
+        districtStorm.isNotEmpty() -> "BOM's town forecast does not mention storms, but its district forecast says: \u201c" + districtStorm.joinToString(" ") +
+            "\u201d The district forecast covers a large area." + if (models?.stormIngredients == true) " Some model storm ingredients are present." else ""
+        bom.districtText == null -> "BOM's town forecast does not mention storms; the district forecast was not available to check." +
+            if (models?.stormIngredients == true) " Some model storm ingredients are present." else ""
         models?.stormIngredients == true -> "BOM does not mention storms, though some model storm ingredients are present."
-        else -> "BOM does not mention storms. Warnings take priority if issued."
+        else -> "BOM's town and district forecasts do not mention storms. That is not a guarantee; warnings take priority if issued."
     }
     return Glance(headline, detail, temperature, note, models?.gusts ?: "Unavailable", storms,
         official = true, limited = false)
 }
+
+/** BOM's own thunderstorm sentences from the district forecast, verbatim. */
+fun districtStormSentences(text: String?): List<String> = text?.split(Regex("(?<=[.!?])\\s+"))
+    ?.map { it.trim() }?.filter { it.isNotEmpty() && Regex("thunder|storm", RegexOption.IGNORE_CASE).containsMatchIn(it) } ?: emptyList()
 
 fun bomIssuedMs(feed: FeedData): Long? = runCatching {
     OffsetDateTime.parse(feed.payload?.optString("issued_local")).toInstant().toEpochMilli()

@@ -53,6 +53,13 @@ Cloudflare-native read-only prototype. **The GitHub repository is source code: i
 - [Cloudflare Workers Git integration](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/)
 
 
+## v0.17.2 — Storm reporting repair, 21 Nov 2026 case (Android 0.7.2)
+
+- BOM thunderstorm wording comes from the **town forecast and the district forecast separately**, each quoted as BOM wrote it with its own issue time (`/api/bom` `days[].storm_sources`, `/api/glance` `storms.bom_lines` and `storms.bom_status`: `town`, `district_only`, `none` or `unknown`). Before, "BOM does not mention thunderstorms" came from the town précis alone while the district forecast in the same payload said "The chance of a thunderstorm during this afternoon and evening". "Not mentioned" is reported as BOM's wording, never as "cannot occur"; a district forecast that could not be read makes BOM's outlook "incomplete", not "none".
+- The routine model check no longer says "No storm ingredients in the models". It is a narrow test (same-hour CAPE ≥ 500 J/kg and rain at one grid point in ECMWF, GFS and ICON), now worded as limited support that does not rule out storms. Models without instability data are named, and no instability data at all gives "Insufficient model data" (`storms.models_check`).
+- The archived BOM baseline (`bom_forecasts.storm_mentioned`, `severe_assessments.baseline_bom`) is unchanged: still the town précis, so Stage 3 and severe verification keep their meaning. `ENGINE_MODE` stays `shadow`; no thresholds, weights or rules changed.
+- Android 0.7.2, Now screen: town and district lines with issue times and ages, the routine check, the experimental severe assessment (with where it is most supportive), a line explaining why those two can differ, and an official-warnings line that says when no warning was found and that this is not an all-clear. Findings: [docs/CASE_2026-11-21_STORM_REPORTING.md](docs/CASE_2026-11-21_STORM_REPORTING.md).
+
 ## v0.17.1 — Stage 3 post-merge review
 
 - Raw engine forecasts (`/api/engine`, `/matched`, `/day`, `/issue`) are private: `Authorization: Bearer` with the Worker secret `ENGINE_API_TOKEN`; closed to everyone until the secret is set. The aggregate `/api/engine/skill` stays public without provisional figures.

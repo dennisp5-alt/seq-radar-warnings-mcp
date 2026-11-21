@@ -45,11 +45,11 @@ export function parsePrecis(xml,town){
   next_issue_local:issued(xml,'next-routine-issue-time-local'),days};
 }
 
-/** The district's worded forecast for each day, where the district product has one. */
+/** The district's worded forecast for each day, where the district product has one, with the product's own issue time. */
 export function parseDistrict(xml,aac){
  const area=xml.match(new RegExp('<area aac="'+esc(aac)+'" description="([^"]+)"[^>]*>([\\s\\S]*?)</area>'));
  if(!area)return null;
- const out={name:decode(area[1]),days:{}};
+ const out={name:decode(area[1]),issued_local:issued(xml,'issue-time-local'),days:{}};
  const re=/<forecast-period[^>]*start-time-local="([^"]+)"[^>]*>([\s\S]*?)<\/forecast-period>/g;
  let m;
  while((m=re.exec(area[2]))){
@@ -57,6 +57,26 @@ export function parseDistrict(xml,aac){
   if(words)out.days[m[1].slice(0,10)]=words;
  }
  return out;
+}
+
+// Thunderstorm wording, exactly as BOM wrote it. Only the presence of the word is detected; BOM's own
+// sentence (with any area or time it names) is kept verbatim and never rephrased or strengthened.
+const STORM_WORD=/thunder|storm/i;
+export const stormSentences=text=>String(text??'').split(/(?<=[.!?])\s+/).map(x=>x.trim()).filter(x=>x&&STORM_WORD.test(x));
+/**
+ * Source-aware thunderstorm status for one day: the town forecast and the district forecast separately.
+ * status: 'mentioned' | 'not_mentioned' | 'unavailable'. "not_mentioned" means only that BOM's wording
+ * does not mention thunderstorms; it never means thunderstorms cannot occur.
+ */
+export function stormSources({town,precis,townIssued,district,districtText,districtIssued,districtChecked}){
+ const townStatus=precis===null||precis===undefined||precis===''?'unavailable':STORM_WORD.test(precis)?'mentioned':'not_mentioned';
+ const districtStatus=!districtChecked||!districtText?'unavailable':STORM_WORD.test(districtText)?'mentioned':'not_mentioned';
+ return {
+  town:{status:townStatus,source:'BOM town forecast (IDQ11295)',place:town||null,text:precis??null,issued_local:townIssued||null},
+  district:{status:districtStatus,source:'BOM public district forecast (IDQ10606)',place:district||null,
+   text:districtText??null,storm_sentences:districtStatus==='mentioned'?stormSentences(districtText):[],issued_local:districtIssued||null,
+   reason:districtStatus==='unavailable'?(!districtChecked?'District forecast could not be retrieved.':'District forecast has no wording for this day.'):null}
+ };
 }
 
 async function getXml(url){
@@ -87,12 +107,17 @@ export async function bomForecast({area='toowoomba'}={}){
   return {status:'unavailable',checked_utc,town:place.town,official_page,reason:String(e.message||e).slice(0,160),
    note:'BOM forecast unavailable here. Open the official BOM page; missing data is not fine weather.'};
  }
- let district=null;
- try{district=parseDistrict(await getXml(DISTRICT_URL),precis.district_aac);}catch{}
+ let district=null,districtError=null;
+ try{district=parseDistrict(await getXml(DISTRICT_URL),precis.district_aac);if(!district)districtError='District '+precis.district_aac+' not found in the BOM district forecasts';}
+ catch(e){districtError=String(e.message||e).slice(0,160);}
  return {
   status:'ok',checked_utc,source:'Bureau of Meteorology',town:place.town,town_note:place.note||null,
   issued_local:precis.issued_local,next_issue_local:precis.next_issue_local,aac:precis.aac,district_aac:precis.district_aac,district:district?.name||null,
-  days:precis.days.map(d=>({...d,district_text:district?.days?.[d.date_aest]||null})),
+  district_issued_local:district?.issued_local||null,district_status:district?'ok':'unavailable',district_reason:districtError,
+  // storm_mentioned stays the town précis only (archived and verified as BOM's baseline); storm_sources adds the district.
+  days:precis.days.map(d=>{const district_text=district?.days?.[d.date_aest]||null;
+   return {...d,district_text,storm_sources:stormSources({town:place.town,precis:d.precis,townIssued:precis.issued_local,
+    district:district?.name||null,districtText:district_text,districtIssued:district?.issued_local||null,districtChecked:!!district})};}),
   official_page,
   note:'Official BOM forecast, retrieved automatically. Warnings take priority: check BOM warnings during severe weather.',
   attribution:'Forecast © Commonwealth of Australia, Bureau of Meteorology.'

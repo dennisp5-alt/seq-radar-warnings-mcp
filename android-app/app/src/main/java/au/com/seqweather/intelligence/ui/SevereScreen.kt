@@ -465,7 +465,7 @@ fun warningItems(data: WeatherUiState): Pair<List<SevereText.WarningItem>, Boole
 fun warningStatus(data: WeatherUiState): String? {
     if (data.warnings.payload == null && data.warnings.error == null) return null   // not loaded yet
     val (items, ok) = warningItems(data)
-    val checked = if (data.warnings.receivedMs > 0) au.com.seqweather.intelligence.data.WeatherRepository.timeAest(data.warnings.receivedMs).lowercase() else null
+    val checked = if (data.warnings.receivedMs > 0) au.com.seqweather.intelligence.data.WeatherRepository.timeAest(data.warnings.receivedMs).replace("AM", "am").replace("PM", "pm") else null
     return SevereText.warningStatusLine(items, ok && data.warnings.payload != null, data.place.label, checked, data.warnings.isCached)
 }
 

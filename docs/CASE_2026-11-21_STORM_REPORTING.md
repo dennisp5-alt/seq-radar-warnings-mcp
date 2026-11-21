@@ -23,7 +23,10 @@ Toowoomba: "Possible shower", BOM forecast issued 11:43, max 24°, 40% chance of
 - Town (Toowoomba): "Possible shower." 24°, 40%. `storm_mentioned = 0`.
 - District (Darling Downs and Granite Belt, QLD_PW013): "Partly cloudy. High chance of showers over the Granite Belt, medium chance elsewhere. **The chance of a thunderstorm during this afternoon and evening.** …"
 
-The 11:43 issue the app showed was not archived, because captures are at 06:00 and 18:00 AEST. It could not be fetched afterwards either: BOM and the production Worker cannot be reached from the repair environment. Its town fields as displayed match the 03:10 issue.
+The 11:43 issue was not archived, because captures are at 06:00 and 18:00 AEST. **Live confirmation:** the staging end-to-end run on this branch (live BOM data through the local Worker, about 3:16 pm AEST) read the district forecast **issued 11:43:38 AEST**, the issue current when the screenshots were taken. It said: "The chance of a thunderstorm in the afternoon and evening." With this repair, the Now screen in that run showed:
+- "BOM Toowoomba town forecast (issued 3:10 pm): “Mostly clear.” Thunderstorms not mentioned."
+- "BOM Darling Downs and Granite Belt district forecast (issued 3:15 pm): “The chance of a thunderstorm.”"
+- the town/district explanation, the routine check ("limited storm support at this grid point … does not rule out storms") and the experimental assessment (class 1, most support near Toowoomba, Dalby, Millmerran, Warwick, Gatton), followed by "Why these differ" and "Official warnings: none found for Toowoomba in the BOM feeds checked at 3:26 pm …".
 
 **Experimental assessment, archived** (`severe_assessments`, d0 issued 05:30 AEST):
 - Classes: development 1, organised 1. Peak block 12:00–18:00. Confidence Moderate.

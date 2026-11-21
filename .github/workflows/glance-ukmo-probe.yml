@@ -1,0 +1,24 @@
+name: Probe — UKMO for At a Glance (read-only)
+# Read-only: asks Open-Meteo which glance fields UKMO supplies and fetches the archived 21 Nov 2026 runs as
+# a test fixture. Uploads results as an Actions artifact. Touches no Worker, database or release.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['fix/glance-four-model']
+    paths: ['tools/probe/**', '.github/workflows/glance-ukmo-probe.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/probe/glance-ukmo.mjs
+      # The account's artifact storage is full, so the small result files go into the log (gzip + base64).
+      - name: Print results
+        run: |
+          for f in probe-out/*.json; do echo "FILE_BEGIN $(basename $f)"; gzip -9c "$f" | base64 -w0; echo; echo "FILE_END"; done

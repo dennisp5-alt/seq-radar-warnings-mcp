@@ -149,7 +149,7 @@ test('8. no instability from any model: insufficient data, never "no storm ingre
  const p=describePart({id:'afternoon',label:'Afternoon',from:'2026-11-21T14:00',to:'2026-11-21T18:00'},
   [model('ECMWF',quiet,{cape:false}),model('GFS',quiet,{cape:false}),model('ICON',quiet,{cape:false})]);
  assert.equal(p.storm_check.status,'insufficient_data');
- assert.match(p.storms,/^Insufficient model data to judge storm ingredients/);
+ assert.equal(p.storms,'Insufficient model data to assess thunderstorm potential.');
  const none=describePart({id:'afternoon',label:'Afternoon',from:'2026-11-21T14:00',to:'2026-11-21T18:00'},[]);
  assert.equal(none.storms,undefined);
  assert.equal(none.summary,'Model guidance does not cover this period.');
@@ -162,7 +162,7 @@ test('9. a model without instability data is named, and sparse CAPE counts as mi
  assert.equal(p.storm_check.status,'limited');
  assert.deepEqual(p.storm_check.models_checked,['ECMWF','GFS']);
  assert.deepEqual(p.storm_check.models_without_cape,['ICON']);
- assert.match(p.storms,/^Models \(ECMWF and GFS\) show limited storm support at this grid point/);
+ assert.match(p.storms,/limited support for thunderstorm development: CAPE stays below 500 J\/kg in ECMWF and GFS/);
  assert.match(p.storms,/ICON supplied no instability data\./);
  // CAPE in only 1 of 4 hours is not coverage.
  const sparse=model('GFS',quiet);sparse.series.cape=sparse.series.cape.map((v,i)=>sparse.series.time[i]==='2026-11-21T14:00'?300:null);
@@ -174,9 +174,9 @@ test('9. a model without instability data is named, and sparse CAPE counts as mi
 test('10. the routine check says limited support while the experimental class is 1; both are labelled as different checks',()=>{
  const g=buildGlance({place:{name:'Toowoomba / Darling Downs'},models:[model('ECMWF',quiet),model('GFS',quiet),model('ICON',quiet)],bom:null,nowMs:NOW});
  assert.equal(g.today.storms.models_check.status,'limited');
- assert.match(g.today.storms.models,/limited storm support at this grid point/);
+ assert.match(g.today.storms.models,/limited support for thunderstorm development/);
  assert.ok(!/No storm ingredients/.test(JSON.stringify(g)),'the overstated wording is gone everywhere');
- assert.ok(g.notes.some(n=>/experimental severe assessment .* separate, wider check .* UKMO/.test(n)));
+ assert.ok(g.notes.some(n=>/ECMWF, GFS, ICON and UKMO.*experimental severe assessment .* separate, wider check \(several places across the region, shear and lift\)/.test(n)));
  // The experimental side, from the archived 21 Nov d0 evidence: UKMO 1020 J/kg and ECMWF 800 J/kg at class 1, ICON weak.
  assert.equal(combineModels([1,1,0,1]),1);
 });

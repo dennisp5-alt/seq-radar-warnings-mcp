@@ -21,38 +21,83 @@ object GlanceText {
     }
 
     /**
-     * Thunderstorm lines with emphasis flags, in a fixed order: official warnings, BOM's outlook (town and
-     * district forecasts, each with its issue time), the routine model check, the experimental severe
-     * assessment, and why the last two can differ. The experimental assessment is supplementary and never
-     * stated as a chance of storms. Missing data is said to be missing, never read as no risk.
+     * The Now screen's thunderstorm section, kept apart by source: official warnings, a one-line outlook when
+     * the routine and experimental checks need reconciling, BOM's own lines, the routine four-model check and
+     * the experimental regional assessment, then optional detail (why they differ, the scales involved).
+     * Missing data is said to be missing, never read as no risk; nothing here is a warning or a probability.
      */
+    data class StormSection(val alert: String?, val alertStrong: Boolean, val summary: String?, val official: List<String>,
+                            val shown: List<String>, val details: List<String>)
+
+    fun stormSection(bom: String?, models: String?, organisedLevel: Int?, period: String?, activeWarnings: Int,
+                     bomLines: List<String> = emptyList(), modelsStatus: String? = null, where: List<String> = emptyList(),
+                     severeInsufficient: Boolean = false, warningStatus: String? = null, developmentLevel: Int? = null,
+                     bomStatus: String? = null, place: String? = null, scales: String? = null): StormSection {
+        val alert = if (activeWarnings > 0) "A BOM warning in the feed matches this area. It takes precedence: check it now." else warningStatus
+        val strong = activeWarnings > 0 || (warningStatus?.contains("warning includes") == true)
+        val official = bomLines.ifEmpty { listOf(bom ?: "BOM forecast unavailable.") }
+        val modelLine = models?.let { if (Regex("^(Models?|One model|Some models|No storm|Insufficient|Current model|Most models|ECMWF|GFS|ICON|UKMO)").containsMatchIn(it)) it else "Models: $it" }
+        val whereText = where.takeIf { it.isNotEmpty() }?.let { " Most support near ${it.joinToString(", ")}." } ?: ""
+        val experimental = when {
+            severeInsufficient -> "Experimental regional assessment: insufficient model data for this day, so no class is given."
+            organisedLevel == null -> null
+            organisedLevel >= 2 -> "Experimental regional assessment: the environment could support organised severe storms" +
+                (period?.let { ", mainly $it" } ?: "") + "." + whereText + " Exact location and timing remain uncertain."
+            organisedLevel == 1 -> "Experimental regional assessment: some ingredients for organised storms, but not a strong setup" +
+                (period?.let { ", mainly $it" } ?: "") + "." + whereText + " It describes the environment, not a chance of storms."
+            else -> "Experimental regional assessment: little support for organised severe storms."
+        }
+        val routineWeak = modelsStatus == "limited" || modelsStatus == "instability_only"
+        val supportive = !severeInsufficient && ((organisedLevel ?: 0) >= 1 || (developmentLevel ?: 0) >= 1)
+        val summary = when {
+            routineWeak && supportive -> "Routine forecast models show limited agreement on thunderstorm development. The experimental regional assessment identifies " +
+                "some supportive atmospheric conditions" + (period?.let { ", mainly $it" } ?: "") + ". Isolated storms remain possible, but confidence in development" +
+                (place?.let { " at $it" } ?: " here") + " is limited."
+            else -> null
+        }
+        val why = if (routineWeak && supportive) WHY_DIFFERENT else null
+        // With a summary, the routine and experimental lines become detail; otherwise they are shown.
+        val shown = if (summary == null) listOfNotNull(modelLine, experimental) else emptyList()
+        val details = (if (summary != null) listOfNotNull(modelLine, experimental) else emptyList()) + listOfNotNull(why, scales)
+        return StormSection(alert, strong, summary, official, shown, details)
+    }
+
+    /** Every line in reading order, with emphasis flags (kept for callers that list them all). */
     fun stormLines(bom: String?, models: String?, organisedLevel: Int?, period: String?, activeWarnings: Int,
                    bomLines: List<String> = emptyList(), modelsStatus: String? = null, where: List<String> = emptyList(),
                    severeInsufficient: Boolean = false, warningStatus: String? = null): List<Pair<String, Boolean>> {
-        val out = mutableListOf<Pair<String, Boolean>>()
-        if (activeWarnings > 0) out += "A BOM warning in the feed matches this area. It takes precedence: check it now." to true
-        else warningStatus?.let { out += it to false }
-        if (bomLines.isNotEmpty()) bomLines.forEach { out += it to false } else out += (bom ?: "BOM forecast unavailable.") to false
-        models?.let { out += (if (Regex("^(Models?|One model|Some models|No storm|Insufficient)").containsMatchIn(it)) it else "Models: $it") to false }
-        val whereText = where.takeIf { it.isNotEmpty() }?.let { " Most support near ${it.joinToString(", ")}." } ?: ""
-        when {
-            severeInsufficient -> out += "Experimental severe assessment: insufficient model data for this day, so no class is given." to false
-            organisedLevel == null -> {}
-            organisedLevel >= 2 -> out += ("Experimental severe assessment: the environment could support organised severe storms" +
-                (period?.let { ", mainly $it" } ?: "") + "." + whereText + " Exact location and timing remain uncertain.") to false
-            organisedLevel == 1 -> out += ("Experimental severe assessment: some ingredients for organised storms, but not a strong setup" +
-                (period?.let { ", mainly $it" } ?: "") + "." + whereText + " It describes the environment, not a chance of storms.") to false
-            else -> out += "Experimental severe assessment: little support for organised severe storms." to false
-        }
-        if (modelsStatus == "limited" && (organisedLevel ?: 0) >= 1 && !severeInsufficient)
-            out += WHY_DIFFERENT to false
-        return out
+        val s = stormSection(bom, models, organisedLevel, period, activeWarnings, bomLines, modelsStatus, where, severeInsufficient, warningStatus)
+        return listOfNotNull(s.alert?.let { it to s.alertStrong }, s.summary?.let { it to false }) +
+            (s.official + s.shown + s.details).map { it to false }
     }
 
-    /** Why the routine model line and the experimental assessment can legitimately disagree. */
-    const val WHY_DIFFERENT = "Why these differ: the routine check looks at one grid point for hours with both CAPE ≥ 500 J/kg and rain, " +
-        "in ECMWF, GFS and ICON. The experimental assessment samples several places across the region with four models (including UKMO) " +
-        "and weighs instability, shear and lift separately, so it can find ingredients the routine check misses. Neither says storms will or won't form."
+    /** Why the routine model check and the experimental assessment can legitimately disagree. */
+    const val WHY_DIFFERENT = "Why these differ: the routine check looks at one grid point near the town, in ECMWF, GFS, ICON and UKMO, " +
+        "for hours with both CAPE ≥ 500 J/kg and rain. The experimental assessment samples several places across the region and weighs " +
+        "instability, shear and lift separately, so it can find supportive conditions the routine check does not. Neither says storms will or won't form."
+
+    /** The geographic scale of each source, so a regional signal is never read as a forecast for one suburb. */
+    fun scalesLine(town: String?, district: String?, points: List<String>): String =
+        "Scales: " + listOfNotNull(
+            town?.let { "BOM town forecast ($it)" },
+            district?.let { "BOM district forecast (the whole $it district)" },
+            "routine models (one grid point near " + (town ?: "the town") + ", grids about 10–25 km)",
+            points.takeIf { it.isNotEmpty() }?.let { "experimental assessment (${it.joinToString(", ")})" }
+        ).joinToString("; ") + ". None is a forecast for a particular suburb or street."
+
+    /**
+     * The experimental period as it stands now: a block that has already started is "until 6 pm", so hours
+     * already gone are not shown as still ahead. Times are "YYYY-MM-DDTHH:MM" in Brisbane time.
+     */
+    fun periodNow(label: String?, fromAest: String?, toAest: String?, nowAest: String): String? {
+        if (label == null) return null
+        if (fromAest == null || toAest == null || fromAest.length < 16 || toAest.length < 16) return label
+        if (nowAest < fromAest) return label
+        if (nowAest >= toAest) return null
+        val h = toAest.substring(11, 13).toIntOrNull() ?: return label
+        val clock = when (h) { 0 -> "midnight"; 12 -> "midday"; else -> "${(h + 11) % 12 + 1} ${if (h < 12) "am" else "pm"}" }
+        return "until $clock"
+    }
 
     /** "BOM Toowoomba town forecast · issued 11:43 am · 3 h ago"; the weekday is added when it is not today. */
     fun issuedLine(town: String?, issuedLocal: String?, nowMs: Long): String? {
@@ -108,7 +153,8 @@ object GlanceText {
     fun rainSinceLabel(hourAest: Int): String = if (hourAest < 9) "Rain since 9 am yesterday" else "Rain since 9 am"
 
     data class SevereDay(val date: String, val fromUtc: String, val toUtc: String, val development: Int?, val organised: Int?,
-                         val periodLabel: String?, val where: List<String> = emptyList(), val insufficient: Boolean = false)
+                         val periodLabel: String?, val where: List<String> = emptyList(), val insufficient: Boolean = false,
+                         val periodFrom: String? = null, val periodTo: String? = null)
 
     /**
      * The severe-assessment entry for one calendar day, chosen by its validity interval intersecting that

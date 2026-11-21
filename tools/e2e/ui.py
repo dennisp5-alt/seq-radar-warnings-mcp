@@ -52,7 +52,7 @@ def verify(e2e):
     except Exception:
         pass
     import glob
-    now = set(); sev = set(); alerts = set(); refreshed = set(); font = set()
+    now = set(); sev = set(); alerts = set(); refreshed = set(); font = set(); radar = set(); mdl = set(); acc = set()
     for f in sorted(glob.glob(f'{e2e}/*.png')):
         name = f.split('/')[-1]
         x = f[:-4] + '.xml'
@@ -63,6 +63,9 @@ def verify(e2e):
         if name.startswith('tab-severe'): sev |= t
         if name.startswith('tab-alerts'): alerts |= t
         if name.startswith('font130-'): font |= t
+        if name.startswith('tab-radar'): radar |= t
+        if name.startswith('tab-models'): mdl |= t
+        if name.startswith('tab-accuracy'): acc |= t
     norm = lambda x: re.sub(r'\s+', ' ', x).lower()
     blob = lambda s: norm(' '.join(s))
     checks = [
@@ -73,6 +76,11 @@ def verify(e2e):
         ('Severe tab shows the staging headline, or the BOM-precedence line when a local warning arrived', any(norm(x[:30]) in blob(sev) for x in severe_lines if x)),
         ('Alerts tab shows an active warning title from staging', any(norm(re.sub(r'^\d+/\d+:\d+ \w+ ', '', t))[:25] in blob(alerts) for t in exp['warning_titles']) if exp['warning_titles'] else True),
         ('130 % font: today label still shown', norm(exp['today_label']) in blob(font)),
+        ('Radar tab says the frames are historical, not a predicted track', 'historical radar' in blob(radar) or 'not a predicted storm track' in blob(radar)),
+        ('Models tab shows model guidance (ECMWF listed)', 'ecmwf' in blob(mdl)),
+        ('Accuracy tab opens', 'accuracy' in blob(acc)),
+        ('Now shows the official-warnings line, never as an all-clear', 'official warnings' in blob(now)),
+        ('Now never says "No storm ingredients"', 'no storm ingredients' not in blob(now)),
     ]
     fails = 0
     for name, ok in checks:

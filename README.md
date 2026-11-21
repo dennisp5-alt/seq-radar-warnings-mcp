@@ -53,6 +53,18 @@ Cloudflare-native read-only prototype. **The GitHub repository is source code: i
 - [Cloudflare Workers Git integration](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/)
 
 
+## v0.18.0 — Four-model At a Glance (Android 0.8.0)
+
+- At a Glance adds **UKMO Global 10 km** in the same single combined Open-Meteo request (probed: every glance field, including the hourly chance of rain). Its ensemble (`ukmo_global_ensemble_20km`) is the fallback, used only if UKMO fails. Wording, counts, status and fallbacks work for any number of models. "Agree" still means two models.
+- Storm wording separates instability, the routine CAPE-plus-rain trigger and missing data (`storms.models_check.status`: `ingredients`, `instability_only`, `limited`, `insufficient_data`). It names the models behind each signal and never says ingredients are absent when one model shows instability.
+- Model disagreement is named (for example "Two models (ECMWF and UKMO) show showers; two remain mostly dry", or the coolest and warmest model). The chance of rain is described as the highest hourly ensemble chance, not a whole-period probability; the numbers are unchanged.
+- Android 0.8.0, Now screen:
+  - a one-line thunderstorm outlook when the routine and experimental checks differ;
+  - BOM's town and district lines;
+  - optional detail: the routine and experimental lines, why they differ, and the geographic scale of each source;
+  - an experimental period that has started reads "until 6 pm".
+- The engine, its model list, Stage 3, D1 archives and `ENGINE_MODE=shadow` are unchanged. Details: [docs/GLANCE.md](docs/GLANCE.md).
+
 ## v0.17.2 — Storm reporting repair, 21 Nov 2026 case (Android 0.7.2)
 
 - BOM thunderstorm wording comes from the **town forecast and the district forecast separately**, each quoted as BOM wrote it with its own issue time (`/api/bom` `days[].storm_sources`, `/api/glance` `storms.bom_lines` and `storms.bom_status`: `town`, `district_only`, `none` or `unknown`). Before, "BOM does not mention thunderstorms" came from the town précis alone while the district forecast in the same payload said "The chance of a thunderstorm during this afternoon and evening". "Not mentioned" is reported as BOM's wording, never as "cannot occur"; a district forecast that could not be read makes BOM's outlook "incomplete", not "none".

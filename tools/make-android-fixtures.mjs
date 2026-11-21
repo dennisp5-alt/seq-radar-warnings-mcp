@@ -12,7 +12,7 @@ import { atmosphereFields } from '../atmosphere.js';
 const out='android-app/app/src/test/resources/fixtures';
 mkdirSync(out,{recursive:true});
 const FIELDS=['temperature_2m','precipitation','wind_speed_10m','wind_direction_10m','wind_gusts_10m','cape','relative_humidity_2m','dew_point_2m','cloud_cover','precipitation_probability'];
-const models=[['ecmwf_ifs025','ECMWF',{}],['ncep_gfs_seamless','GFS',{cape:0.8}],['dwd_icon_global','ICON',{cape:1.2}]]
+const models=[['ecmwf_ifs025','ECMWF',{}],['ncep_gfs_seamless','GFS',{cape:0.8}],['dwd_icon_global','ICON',{cape:1.2}],['ukmo_global_deterministic_10km','UKMO',{cape:1.1}]]
  .map(([model,label,o])=>({model,label,source_kind:'deterministic',fetched_utc:'2026-11-15T21:50:00.000Z',series:hourlyFor(FIELDS,o)}));
 const glance=buildGlance({place:{name:'Toowoomba / Darling Downs'},models,bom:BOM,nowMs:NOW});
 installFetch({models:{ecmwf_ifs025:{},ncep_gfs_seamless:{cape:0.8},dwd_icon_global:{cape:1.2}}});

@@ -1,6 +1,6 @@
 // Forecast at a glance: next few hours, tonight and tomorrow by day part, for the Now screen.
-// One combined Open-Meteo request for ECMWF, GFS and ICON (per-model and ensemble fallbacks only on
-// failure), plus the official BOM town forecast. Wording is generated from the data by fixed rules.
+// One combined Open-Meteo request for ECMWF, GFS, ICON and UKMO (per-model and ensemble fallbacks only on
+// failure), plus the official BOM town and district forecasts. Wording is generated from the data by fixed rules.
 // The only probability shown is the hourly chance of rain each model's ensemble supplies (via Open-Meteo);
 // the share of models showing rain is never presented as a probability, and BOM's chance of rain is
 // never presented as a chance of storms.
@@ -8,8 +8,12 @@ import { resilientJson, isTimeout } from './resilience.js';
 import { REGIONS, regionOf } from './places.js';
 import { bomForecast, stormSources } from './bomforecast.js';
 
-export const GLANCE_MODELS=Object.freeze({ecmwf_ifs025:'ECMWF',ncep_gfs_seamless:'GFS',dwd_icon_global:'ICON'});
-const ENSEMBLE={ecmwf_ifs025:'ecmwf_ifs025_ensemble',ncep_gfs_seamless:'ncep_gefs_seamless',dwd_icon_global:'icon_global_eps'};
+// UKMO Global 10 km added in 0.18.0. Probed 21 Nov 2026 (tools/probe/glance-ukmo.mjs): it returns every glance
+// field, including precipitation_probability, in the same combined request (16 kB for four models against
+// 12 kB for three). Its ensemble (ukmo_global_ensemble_20km, 17 members) carries every fallback field.
+export const GLANCE_MODELS=Object.freeze({ecmwf_ifs025:'ECMWF',ncep_gfs_seamless:'GFS',dwd_icon_global:'ICON',ukmo_global_deterministic_10km:'UKMO'});
+export const GLANCE_MODEL_COUNT=Object.keys(GLANCE_MODELS).length;
+const ENSEMBLE={ecmwf_ifs025:'ecmwf_ifs025_ensemble',ncep_gfs_seamless:'ncep_gefs_seamless',dwd_icon_global:'icon_global_eps',ukmo_global_deterministic_10km:'ukmo_global_ensemble_20km'};
 const FIELDS=['temperature_2m','precipitation','wind_speed_10m','wind_direction_10m','wind_gusts_10m','cape',
  'relative_humidity_2m','dew_point_2m','cloud_cover','precipitation_probability'];
 const ENS_FIELDS=['temperature_2m','precipitation','wind_speed_10m','wind_gusts_10m','cape','relative_humidity_2m','dew_point_2m','cloud_cover'];
@@ -29,6 +33,9 @@ export const RULES=Object.freeze({
  rain_agree_models:2    // an hour counts in a rain or storm period when at least this many models show it
 });
 const joinList=a=>a.length<=1?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const WORD=['no','one','two','three','four','five','six'];
+const word=n=>WORD[n]??String(n);
+const cap1=x=>x.charAt(0).toUpperCase()+x.slice(1);
 const num=x=>x!==null&&x!==undefined&&Number.isFinite(Number(x))?Number(x):null;
 const round=(x,n=0)=>x===null?null:Number(x.toFixed(n));
 const median=a=>{const s=a.filter(x=>x!==null).sort((x,y)=>x-y);if(!s.length)return null;const m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;};
@@ -89,6 +96,9 @@ export function modelSpan(series,from,to){
  const storm=idx.filter(i=>(g('cape',i)??-1)>=RULES.storm_cape_jkg&&(g('precipitation',i)??-1)>=RULES.storm_rain_mm).map(i=>series.time[i]);
  // Instability counts as known for a model only when it covers at least half the hours, as rain must.
  const capeHours=idx.filter(i=>g('cape',i)!==null).length;
+ // Instability on its own (CAPE at or above the same threshold, with or without rain in that hour).
+ const unstable=idx.filter(i=>(g('cape',i)??-1)>=RULES.storm_cape_jkg).map(i=>series.time[i]);
+ const capes=idx.map(i=>g('cape',i)).filter(x=>x!==null);
  const maxT=temps.length?Math.max(...temps):null;
  const warmest=maxT===null?null:series.time[idx.find(i=>g('temperature_2m',i)===maxT)];
  const peakGust=gusts.length?gusts.reduce((a,b)=>b.v>a.v?b:a):null;
@@ -98,6 +108,7 @@ export function modelSpan(series,from,to){
   gust_max:peakGust?round(peakGust.v):null,gust_time:peakGust?.t||null,
   wind_mean:speeds.length?round(speeds.reduce((a,b)=>a+b,0)/speeds.length):null,wind_dir:dir===null?null:compass(dir),
   storm_hours:storm,cape_hours:capeHours,has_cape:capeHours>=Math.ceil(expected/2),
+  unstable_hours:unstable,cape_max:capes.length?Math.max(...capes):null,
   cloud:avg(idx.map(i=>g('cloud_cover',i))),
   dew_start:first(idx.map(i=>g('dew_point_2m',i))),dew_end:first(idx.map(i=>g('dew_point_2m',i)).reverse()),
   dew_mean:avg(idx.map(i=>g('dew_point_2m',i))),rh_mean:avg(idx.map(i=>g('relative_humidity_2m',i))),
@@ -136,8 +147,9 @@ export function describePart(part,models){
   const amounts=wet.map(x=>x.s.rain_mm);
   const differ=Math.max(...amounts)>=RULES.amounts_differ_ratio*Math.min(...amounts)&&Math.max(...amounts)>=2;
   const when=peakT?(spreadH<=3?', most likely '+timeWord(peakT):', though they differ on timing'):'';
-  if(wet.length===n)rain=(n===1?'The available model shows':n===2?'Both available models show':'All three models show')+' showers or rain'+when+'.'+(differ?' They differ on how much will fall.':'');
-  else rain=wet.length+' of '+n+' models '+(wet.length===1?'shows':'show')+' showers'+when+'; '+(n-wet.length===1?'the other is':'the others are')+' mostly dry.';
+  if(wet.length===n)rain=(n===1?'The available model shows':n===2?'Both available models show':'All '+word(n)+' models show')+' showers or rain'+when+'.'+(differ?' They differ on how much will fall.':'');
+  else if(n>=4&&wet.length*2===n)rain=cap1(word(wet.length))+' models ('+joinList(wet.map(x=>x.m.label))+') show showers'+when+'; '+word(n-wet.length)+' remain mostly dry.';
+  else rain=cap1(word(wet.length))+' of '+word(n)+' models '+(wet.length===1?'shows':'show')+' showers'+when+' ('+joinList(wet.map(x=>x.m.label))+'); '+(n-wet.length===1?'the other is':'the others are')+' mostly dry.';
  }
  out.rain=rain;out.rain_peak_aest=wet.length&&spreadH<=3?peakT:null;
  out.rain_model_range_mm=wet.length?[Math.min(...avail.map(x=>x.s.rain_mm)),Math.max(...avail.map(x=>x.s.rain_mm))]:null;
@@ -170,17 +182,26 @@ export function describePart(part,models){
   out.storm_ingredients_aest=stormy.length>=2&&close?mid:null;
  }else if(!withCape.length){
   // Missing instability is never read as no instability.
-  storms='Insufficient model data to judge storm ingredients: no model supplied instability (CAPE) for this period.';
+  storms='Insufficient model data to assess thunderstorm potential.';
  }else{
-  // A narrow test (same-hour CAPE and rain at one grid point, three models), so it is stated as limited
-  // support, never as "no storm ingredients": other assessments sample more places, models and ingredients.
-  storms='Models ('+joinList(withCape.map(x=>x.m.label))+') show limited storm support at this grid point: no hour with both CAPE ≥ '+RULES.storm_cape_jkg+' J/kg and rain. That does not rule out storms.'+
-   (withoutCape.length?' '+joinList(withoutCape.map(x=>x.m.label))+(withoutCape.length===1?' supplied':' supplied')+' no instability data.':'');
+  // The routine trigger (same-hour CAPE and rain at one grid point) is narrow. Instability on its own is
+  // reported separately, so a model with CAPE but little rain in that hour is never read as "no ingredients".
+  const unstable=withCape.filter(x=>x.s.unstable_hours.length),calm=withCape.filter(x=>!x.s.unstable_hours.length);
+  if(unstable.length){
+   const peak=Math.round(Math.max(...unstable.map(x=>x.s.cape_max))/10)*10;
+   const who=unstable.length===1&&withCape.length>=3?'Most models show little instability, but '+unstable[0].m.label+' indicates greater atmospheric instability (up to '+peak+' J/kg)':
+    joinList(unstable.map(x=>x.m.label))+(unstable.length===1?' shows':' show')+' some atmospheric instability (up to '+peak+' J/kg)'+(calm.length?'; '+joinList(calm.map(x=>x.m.label))+(calm.length===1?' shows':' show')+' little':'');
+   storms=who+'. The routine storm trigger (CAPE ≥ '+RULES.storm_cape_jkg+' J/kg with rain ≥ '+RULES.storm_rain_mm+' mm in the same hour) is not met in any model, so thunderstorm development remains uncertain.';
+  }else storms='Current model guidance shows limited support for thunderstorm development: CAPE stays below '+RULES.storm_cape_jkg+' J/kg in '+joinList(withCape.map(x=>x.m.label))+' at this grid point.';
+  if(withoutCape.length)storms+=' '+joinList(withoutCape.map(x=>x.m.label))+' supplied no instability data.';
  }
  out.storms=storms;out.storm_models=stormy.length;
- out.storm_check={status:stormy.length?'ingredients':!withCape.length?'insufficient_data':'limited',
+ const unstableAll=withCape.filter(x=>x.s.unstable_hours.length);
+ out.storm_check={status:stormy.length?'ingredients':!withCape.length?'insufficient_data':unstableAll.length?'instability_only':'limited',
   models_checked:withCape.map(x=>x.m.label),models_without_cape:withoutCape.map(x=>x.m.label),
-  rule:'CAPE ≥ '+RULES.storm_cape_jkg+' J/kg and rain ≥ '+RULES.storm_rain_mm+' mm in the same hour, at the selected grid point'};
+  instability_models:unstableAll.map(x=>x.m.label),trigger_models:stormy.map(x=>x.m.label),
+  per_model:Object.fromEntries(avail.map(x=>[x.m.label,{cape_max:x.s.cape_max,instability_hours:x.s.unstable_hours.length,trigger_hours:x.s.storm_hours.length,cape_coverage:x.s.has_cape}])),
+  rule:'Trigger: CAPE ≥ '+RULES.storm_cape_jkg+' J/kg and rain ≥ '+RULES.storm_rain_mm+' mm in the same hour, at the selected grid point. Instability: CAPE ≥ '+RULES.storm_cape_jkg+' J/kg in any hour.'};
  const fallbacks=avail.filter(x=>x.m.source_kind!=='deterministic').length;
  // Sky, temperature and humidity: one sentence from the medians of the models.
  const night=/tonight|evening|overnight/.test(part.id);
@@ -208,7 +229,11 @@ export function describePart(part,models){
  const wetAmounts=wet.map(x=>x.s.rain_mm);
  out.rain_amounts=wet.length?(Math.min(...wetAmounts)===Math.max(...wetAmounts)?wetAmounts[0]+' mm':Math.min(...wetAmounts)+'–'+Math.max(...wetAmounts)+' mm')+' in the wetter models':null;
  const rainFull=rain+(wet.length&&out.rain_amounts?' Amounts '+out.rain_amounts.replace(' in the wetter models','')+'.':'')+
-  (out.pop_max===null?'':!wet.length&&out.pop_max>=30?' Their ensembles still give up to a '+out.pop_max+'% chance of a shower in some hours.':' Chance of rain up to '+out.pop_max+'%.');
+  (out.pop_max===null?'':!wet.length&&out.pop_max>=30?' Their ensembles still give up to a '+out.pop_max+'% chance of a shower in some hours.':' Highest hourly ensemble chance of rain: '+out.pop_max+'%.');
+ // pop_max: for each model, its highest hourly ensemble probability in the part; then the median across the
+ // models that supply one. A summary of hourly values, not a probability of rain over the whole part.
+ out.pop_basis=pops.length?'median of '+pops.length+' model'+(pops.length===1?'':'s')+'\' highest hourly ensemble chance (more than 0.1 mm in an hour)':null;
+ out.pop_models=pops.length;
  out.rain_detail=rainFull;
  // Wind change across the part.
  const ds=avail.map(x=>x.s.dir_start).filter(Boolean),de=avail.map(x=>x.s.dir_end).filter(Boolean);
@@ -239,7 +264,8 @@ export function hourRow(models,t){
   cloud_pct:round(median(vals.map(v=>v.cloud))),rh_pct:round(median(vals.map(v=>v.rh))),dew_c:round(median(vals.map(v=>v.dew))),
   gust_kmh:round(median(vals.map(v=>v.gust))),wind_kmh:round(median(vals.map(v=>v.wind))),
   wind_dir:n?compass(((Math.atan2(-u,-w)*180/Math.PI)+360)%360):null,
-  storm_models:vals.filter(v=>(v.cape??-1)>=RULES.storm_cape_jkg&&(v.rain??-1)>=RULES.storm_rain_mm).length};
+  storm_models:vals.filter(v=>(v.cape??-1)>=RULES.storm_cape_jkg&&(v.rain??-1)>=RULES.storm_rain_mm).length,
+  unstable_models:vals.filter(v=>(v.cape??-1)>=RULES.storm_cape_jkg).length,cape_models:vals.filter(v=>v.cape!==null).length};
 }
 // Next 12 hours: immediate conditions and later changes, both from all 12 aligned hours.
 export function nextHours(models,fromAest,hours=12){
@@ -263,7 +289,14 @@ export function nextHours(models,fromAest,hours=12){
  if(storm.length){
   const a=storm[0],b=storm[storm.length-1],n=Math.max(...storm.map(r=>r.storm_models));
   lines.push('Storm ingredients in '+n+' of '+a.models+' models '+(a===b?'around '+a.label:'between '+a.label+' and '+clock(addHours(b.time_aest,1)))+'; whether storms develop remains uncertain.');
- }else{const one=ok.find(r=>r.storm_models===1);if(one)lines.push('One model shows storm ingredients around '+one.label+'; the others do not.');}
+ }else{const one=ok.find(r=>r.storm_models===1);if(one)lines.push('One model shows storm ingredients around '+one.label+'; the others do not.');
+  else{
+   // Instability without the trigger: said as such, with when it ends, and never as storms expected.
+   const un=ok.map((r,i)=>r.unstable_models>0?i:-1).filter(i=>i>=0);
+   if(un.length){const a=ok[un[0]],last=un[un.length-1],n=Math.max(...un.map(i=>ok[i].unstable_models));
+    lines.push('Some atmospheric instability in '+n+' of '+a.models+' models '+(un[0]===last?'around '+a.label:'from '+a.label+' until about '+clock(addHours(ok[last].time_aest,1)))+', but the routine storm trigger is not met; thunderstorm development remains uncertain.');}
+   else if(ok.every(r=>r.cape_models===0))lines.push('Insufficient model data to assess thunderstorm potential.');
+  }}
  const temps=ok.map(r=>r.temp_c);
  if(temps.every(x=>x!==null)){
   const t0=temps[0],te=temps[temps.length-1],tm=Math.max(...temps),tn=Math.min(...temps);
@@ -309,8 +342,10 @@ export function agreement(whole,models,fromAest,toAest){
  const maxima=(whole.models||[]).map(m=>m.temp_max).filter(x=>x!==null);
  if(maxima.length>1){
   const sp=Math.max(...maxima)-Math.min(...maxima);
+  const ms=(whole.models||[]).filter(m=>m.temp_max!==null);
+  const lo=ms.reduce((a,b)=>b.temp_max<a.temp_max?b:a),hi=ms.reduce((a,b)=>b.temp_max>a.temp_max?b:a);
   lines.push(sp<=RULES.temp_spread_c?'Temperatures: the models agree on the maximum within '+sp+'°.':
-   'Temperatures: the models differ by '+sp+'° on the maximum ('+Math.min(...maxima)+'° to '+Math.max(...maxima)+'°).');
+   'Temperatures: the models differ by '+sp+'° on the maximum ('+lo.label+' '+lo.temp_max+'° to '+hi.label+' '+hi.temp_max+'°).');
  }
  if(whole.rain)lines.push('Rain: '+whole.rain.charAt(0).toLowerCase()+whole.rain.slice(1)+(whole.rain_amounts?' Totals '+whole.rain_amounts+'.':''));
  if(whole.storms)lines.push('Storm ingredients: '+whole.storms.charAt(0).toLowerCase()+whole.storms.slice(1));
@@ -322,7 +357,7 @@ export function agreement(whole,models,fromAest,toAest){
  }
  const fallbacks=models.filter(m=>m.source_kind!=='deterministic').map(m=>m.label);
  if(fallbacks.length)lines.push('Fallback: '+fallbacks.join(', ')+' replaced by '+(fallbacks.length>1?'ensemble medians':'an ensemble median')+'.');
- if(models.length<3)lines.push('Only '+models.length+' of 3 models available.');
+ if(models.length<GLANCE_MODEL_COUNT)lines.push('Only '+models.length+' of '+GLANCE_MODEL_COUNT+' models available'+(models.length?' ('+models.map(m=>m.label).join(', ')+')':'')+'.');
  return {lines,missing,fallbacks};
 }
 // BOM's day forecast, with a plain explanation that never turns chance of rain into chance of storms.
@@ -380,8 +415,16 @@ export function headlineExplanation(bom,parts){
  const stormParts=parts.filter(p=>p.storm_models>=2&&p.storm_ingredients_aest);
  const st=bom?.storm_status??(bom?.storm_mentioned?'town':bom?'none':'unknown');
  if(stormParts.length)s.push((st==='town'||st==='district_only'?'Atmospheric conditions in the models support storms, ':st==='none'?'Although BOM does not mention storms, the models show storm ingredients, ':'The models show storm ingredients, ')+'mainly in the '+names(stormParts)+'; exact timing and location remain uncertain.');
- else if(st==='town')s.push('BOM forecasts thunderstorms; the models do not agree on a clear period for them.');
- else if(st==='district_only')s.push('BOM\'s district forecast mentions thunderstorms; the models at this grid point do not agree on a clear period for them.');
+ else{
+  // Instability without the routine trigger, in parts still to come: only said with BOM's own storm wording,
+  // and the rainfall clause only when most models are dry in those parts.
+  const unstable=parts.filter(p=>p.resolved&&p.storm_check?.status==='instability_only');
+  const dryMost=unstable.length&&unstable.every(p=>(p.models||[]).filter(m=>(m.rain_mm??0)>=RULES.wet_part_mm).length*2<(p.models||[]).length);
+  if((st==='town'||st==='district_only')&&unstable.length)
+   s.push('Isolated thunderstorms remain possible in the '+names(unstable)+': BOM mentions them and some models show atmospheric instability'+(dryMost?', although most models favour limited rainfall':'')+'. Development at this location is uncertain.');
+  else if(st==='town')s.push('BOM forecasts thunderstorms; the models do not agree on a clear period for them.');
+  else if(st==='district_only')s.push('BOM\'s district forecast mentions thunderstorms; the models at this grid point do not agree on a clear period for them.');
+ }
  if(unresolved.length)s.push('Model guidance does not cover the '+names(unresolved)+'.');
  return s.join(' ')||null;
 }
@@ -458,7 +501,8 @@ export function buildGlance({place,models,bom,nowMs,errors=[]}){
  const bomTomorrow=bomLine(bomDays.find(d=>d.date_aest===dp.tomorrow),dp.today);
  const hourly48=Array.from({length:48},(_,k)=>hourRow(models,addHours(dp.now_aest,k+1)));
  return {
-  status:models.length===3&&models.every(m=>m.source_kind==='deterministic')?'ok':models.length?'partial':'unavailable',
+  status:models.length===GLANCE_MODEL_COUNT&&models.every(m=>m.source_kind==='deterministic')?'ok':models.length?'partial':'unavailable',
+  models_expected:GLANCE_MODEL_COUNT,
   area_name:place.name,now_aest:dp.now_aest,today_aest:dp.today,tomorrow_aest:dp.tomorrow,
   next_hours:nextHours(models,dp.now_aest),
   hourly:hourly48,
@@ -472,9 +516,9 @@ export function buildGlance({place,models,bom,nowMs,errors=[]}){
   bom_town:bom?.town||null,
   models:models.map(m=>({model:m.model,label:m.label,source_kind:m.source_kind,ensemble_model:m.ensemble_model||null,fetched_utc:m.fetched_utc||null})),
   errors,
-  notes:['Model wording comes from ECMWF, GFS and ICON hourly values at the same grid point and times; it is guidance, not an official forecast.',
-   'Chance of rain in the day parts and hourly forecast is the hourly probability from each model\'s own ensemble (at least 0.1 mm in the hour), averaged across the models that supply it. "2 of 3 models" describes agreement, not a probability.',
-   '"Storm ingredients" means modelled instability (CAPE ≥ '+RULES.storm_cape_jkg+' J/kg) with modelled rain in the same hour at the selected grid point, in ECMWF, GFS and ICON; it is not a chance of storms. The experimental severe assessment (/api/severe) is a separate, wider check (four models including UKMO, several places across the region, shear and lift) and can find ingredients this check does not.',
+  notes:['Model wording comes from ECMWF, GFS, ICON and UKMO hourly values at the same grid point and times; it is guidance, not an official forecast. "Agree" means at least '+RULES.rain_agree_models+' models.',
+   'Chance of rain: each model\'s hourly ensemble probability (more than 0.1 mm in an hour). A day part shows the median across models of each model\'s highest hour; the hourly row shows their mean. Neither is a probability of rain over the whole period, and neither is BOM\'s daily chance of rain. "2 of 4 models" describes agreement on measurable rain (at least '+RULES.wet_hour_mm+' mm in an hour), not a probability.',
+   'Storm wording separates three things: atmospheric instability (CAPE ≥ '+RULES.storm_cape_jkg+' J/kg in any hour), the routine storm trigger (that CAPE with rain ≥ '+RULES.storm_rain_mm+' mm in the same hour) and missing data. All are at the selected grid point, in ECMWF, GFS, ICON and UKMO, and none is a chance of storms. The experimental severe assessment (/api/severe) is a separate, wider check (several places across the region, shear and lift) and can find supportive conditions this check does not.',
    'BOM thunderstorm wording is reported from the town forecast and the district forecast separately. "Not mentioned" is BOM\'s wording, not a statement that storms cannot occur.',
    'BOM\'s chance of rain is a daily chance of rain, not of thunderstorms. Official BOM warnings take precedence.'],
   attribution:'Model data © Open-Meteo.com (CC BY 4.0) from ECMWF, NOAA and DWD. Forecast © Bureau of Meteorology.'

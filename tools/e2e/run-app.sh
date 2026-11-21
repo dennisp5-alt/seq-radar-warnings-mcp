@@ -1,5 +1,5 @@
 #!/bin/bash
-# Runs in the CI emulator: fresh launch, scroll, manual refresh, Severe and Alerts tabs, 130 % font.
+# Runs in the CI emulator: fresh launch, scroll, manual refresh, Severe, Alerts, Radar, Models and Accuracy tabs, 130 % font.
 set -u
 E=e2e; mkdir -p $E
 PKG=au.com.seqweather.intelligence.staging
@@ -28,6 +28,9 @@ sleep 20
 shot refresh-after
 nav Severe 444; sleep 6; shot tab-severe
 nav Alerts 813; sleep 4; shot tab-alerts
+nav Radar 263; sleep 8; shot tab-radar
+nav Models 628; sleep 6; shot tab-models
+nav Accuracy 995; sleep 6; shot tab-accuracy
 # Larger system font.
 adb shell settings put system font_scale 1.3
 adb shell am force-stop $PKG

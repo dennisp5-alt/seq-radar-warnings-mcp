@@ -1,6 +1,6 @@
 {
   "name": "seq-radar-warnings-mcp",
-  "version": "0.17.2",
+  "version": "0.18.0",
   "private": true,
   "type": "module",
   "description": "Read-only Queensland radar and warning feed MCP for Cloudflare Workers",

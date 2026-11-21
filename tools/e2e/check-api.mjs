@@ -23,6 +23,11 @@ console.log('  live model storm check today:',g.today?.storms?.models_check?.sta
 ok(g.bom_status!=='ok'||(Array.isArray(g.today?.storms?.bom_lines)&&g.today.storms.bom_lines.length>=2),'BOM storm wording comes as town and district lines');
 ok(g.bom_status!=='ok'||['town','district_only','none','unknown'].includes(g.today?.storms?.bom_status),'BOM storm status is one of town, district_only, none, unknown');
 ok(!/No storm ingredients/.test(JSON.stringify(g)),'no "No storm ingredients" overstatement anywhere in the glance');
+// 0.18.0: four models in At a Glance, from one combined request.
+console.log('  live glance models:',(g.models||[]).map(m=>m.label+':'+m.source_kind).join(', '),'| expected',g.models_expected,'| storm check',JSON.stringify(g.today?.storms?.models_check?.per_model||{}));
+ok(g.models_expected===4,'glance expects four models');
+ok((g.models||[]).some(m=>m.model==='ukmo_global_deterministic_10km'),'UKMO present in the live glance');
+ok(['ingredients','instability_only','limited','insufficient_data'].includes(g.today?.storms?.models_check?.status),'model storm status is one of the four defined states');
 ok(g.bom_status!=='ok'||g.bom_district_status!=='ok'||!!g.bom_district_issued_local,'district forecast issue time present when the district forecast was read');
 const s=await timed('severe',()=>get('/api/severe?area=toowoomba'));
 console.log('  severe status',s.status,'daily',(s.daily||[]).length,'models',(s.models||[]).map(m=>m.model+':'+m.status+':'+(m.source_kind||'')+':'+String(m.reason||'').slice(0,120)).join(' | '));

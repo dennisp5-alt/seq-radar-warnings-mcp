@@ -347,7 +347,9 @@ export default {
    if(slot===27)jobs.push(['observations',captureObservations(env).then(o=>({status:'stored',stations:o.length}))]); // 13:30 UTC = 23:30 AEST
    ctx.waitUntil(Promise.allSettled(jobs.map(j=>j[1])).then(results=>{
      console.log('seq_weather_scheduled',JSON.stringify(results.map((r,i)=>({job:jobs[i][0],status:r.status,
-       value:r.status==='fulfilled'?(r.value?.status||r.value):String(r.reason?.message||r.reason).slice(0,150)}))));
+       value:r.status==='fulfilled'?(Array.isArray(r.value?.results)&&jobs[i][0]==='engine'
+        ?r.value.status+' '+r.value.results.map(x=>x.area+':'+x.status+(x.reason?' ('+String(x.reason).slice(0,100)+')':'')).join(' ') // per-area outcome, for diagnosis
+        :(r.value?.status||r.value)):String(r.reason?.message||r.reason).slice(0,150)}))));
    }));
  }
 };

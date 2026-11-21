@@ -48,17 +48,6 @@ jobs:
             sleep 45
           done
           exit 1
-      - name: MCP client - read-only app tools (get_app_*) over Streamable HTTP, as ChatGPT calls them
-        id: mcp
-        continue-on-error: true
-        run: |
-          for t in 1 2; do
-            echo "== attempt $t" | tee -a e2e/mcp-report.txt
-            node tools/e2e/check-mcp.mjs http://localhost:8787 | tee -a e2e/mcp-report.txt
-            [ "${PIPESTATUS[0]}" = 0 ] && exit 0
-            sleep 30
-          done
-          exit 1
       - name: Independent engine (shadow) - run its scheduled job against live models and check the snapshots
         id: engine
         continue-on-error: true
@@ -126,6 +115,17 @@ jobs:
         run: |
           set -o pipefail
           python3 tools/e2e/ui.py verify e2e | tee e2e/ui-report.txt
+      - name: MCP client - read-only app tools (get_app_*) over Streamable HTTP, as ChatGPT calls them (after the engine and app runs, so its burst of requests cannot crowd their live fetches)
+        id: mcp
+        continue-on-error: true
+        run: |
+          for t in 1 2; do
+            echo "== attempt $t" | tee -a e2e/mcp-report.txt
+            node tools/e2e/check-mcp.mjs http://localhost:8787 | tee -a e2e/mcp-report.txt
+            [ "${PIPESTATUS[0]}" = 0 ] && exit 0
+            sleep 30
+          done
+          exit 1
       - name: Request log from the staging Worker
         if: always()
         run: grep -E "GET /api/" worker.log | sed 's/\x1b\[[0-9;]*m//g' | tail -60 | tee e2e/worker-requests.txt

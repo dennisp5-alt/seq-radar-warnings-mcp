@@ -90,19 +90,21 @@ export function coverage(obsStats,checks,area='toowoomba'){
 
 const memo=new Map();
 export function clearAccuracyMemo(){memo.clear();}
-export async function accuracyReport(env,{area='toowoomba',days=90,nowMs=Date.now()}={}){
- const key=area+':'+days+':'+Math.floor(nowMs/600000);
+// readOnly: only SELECTs reach the database (no migrations or table creation); used by the read-only
+// MCP app tools. A database without the tables yet reports no_records_yet.
+export async function accuracyReport(env,{area='toowoomba',days=90,nowMs=Date.now(),readOnly=false}={}){
+ const key=area+':'+days+':'+Math.floor(nowMs/600000)+(readOnly?':ro':'');
  if(memo.has(key))return memo.get(key);
- const r=await buildReport(env,{area,days,nowMs});
+ const r=await buildReport(env,{area,days,nowMs,readOnly});
  if(r.status==='ok'||r.status==='no_records_yet'){memo.clear();memo.set(key,r);}
  return r;
 }
-async function buildReport(env,{area,days,nowMs}){
+async function buildReport(env,{area,days,nowMs,readOnly=false}){
  const db=env?.WEATHER_DB;
  if(!db)return {status:'not_configured',note:'D1 database not bound.'};
  if(area!=='toowoomba')return {status:'not_verified_area',verified_areas:['toowoomba']};
  try{
-  await migrate(db);await ensureSevereTables(db); // a fresh database has no severe archive yet
+  if(!readOnly){await migrate(db);await ensureSevereTables(db);} // a fresh database has no severe archive yet
   const window=Math.min(365,Math.max(7,Math.floor(Number(days)||90)));
   const since=aestDate(nowMs-window*86400000);
   const q=async(sql,...b)=>((await db.prepare(sql).bind(...b).all()).results||[]);
@@ -141,7 +143,10 @@ async function buildReport(env,{area,days,nowMs}){
     'Forecast "yes" = class Elevated potential or higher. Scores (POD, FAR, CSI, bias) need '+CRITERIA.min_cases+' matched cases and '+CRITERIA.min_events+' observed events; until then they read Insufficient evidence.',
     'Models are compared only on hours every model has; rankings need '+CRITERIA.min_rank_days+' such days (14 for rainfall days).',
     'Rainfall uses the 9 am rainfall day and is scored only after it closes, from a clean reading within 45 minutes of 9 am.']};
- }catch(e){return {status:'database_error',error:msg(e)};}
+ }catch(e){
+  if(readOnly&&/no such table/i.test(msg(e)))return {status:'no_records_yet',note:'No accuracy archive tables yet.'};
+  return {status:'database_error',error:msg(e)};
+ }
 }
 
 // One historical day as it was forecast (no hindsight), with what happened shown separately.

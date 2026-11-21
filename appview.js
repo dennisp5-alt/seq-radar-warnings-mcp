@@ -202,7 +202,7 @@ const accuracySummary=a=>a&&{status:a.status,checked_utc:a.checked_utc??null,win
 async function sectionAccuracy(place,env){
  const curated=place.kind==='curated';
  const [acc,sv,skill,engine]=await Promise.all([
-  settle(accuracyReport(env,{area:'toowoomba',days:90})),
+  settle(accuracyReport(env,{area:'toowoomba',days:90,readOnly:true})),
   curated?settle(severeVerification(env,{area:place.id,days:90})):null,
   place.skill_station?settle(persistentSkillHistory(env,{station:place.skill_station,days:60})):null,
   ['toowoomba','mooloolah'].includes(place.id)?settle(skillReport(env,{area:place.id})):null]);

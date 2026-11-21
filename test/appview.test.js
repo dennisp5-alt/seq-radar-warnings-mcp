@@ -149,3 +149,22 @@ test('read-only: no writes, no credentials, no private engine records in the vie
  assert.match(read('../appview.js'),/skillReport\(env,\{area:place\.id\}\)/);
  assert.deepEqual(SECTIONS,['place','now','hourly','severe','models','warnings','radar','accuracy','health']);
 });
+
+// Runtime check, not just source text: every database statement the tools reach is a SELECT, even on a
+// fresh database with no tables (where the app's own routes would create them).
+test('read-only at run time: the tools send only SELECT statements to the database',at(NOW+3600000,async()=>{
+ installFetch({models:FOUR});
+ const seen=[];
+ const stmt=sql=>{seen.push(sql.trim().split(/\s+/)[0].toUpperCase());const s={bind:()=>s,
+  all:async()=>{throw new Error('D1_ERROR: no such table: x');},first:async()=>{throw new Error('D1_ERROR: no such table: x');},
+  run:async()=>{throw new Error('write attempted: '+sql.slice(0,60));}};return s;};
+ const db={prepare:stmt,batch:async()=>{throw new Error('batch attempted');},exec:async()=>{throw new Error('exec attempted');}};
+ const env={WEATHER_DB:db,ENGINE_MODE:'shadow'};
+ for(const area of ['toowoomba','mooloolah','brisbane']){
+  await appSnapshot({area,env,sections:SECTIONS});
+  await appSection({area,env,section:'accuracy',detail:'technical'});
+  await appDiagnostics({area,env});
+ }
+ assert.ok(seen.length>0,'the accuracy section did read the database');
+ assert.deepEqual([...new Set(seen)],['SELECT'],'statements: '+[...new Set(seen)].join(','));
+}));

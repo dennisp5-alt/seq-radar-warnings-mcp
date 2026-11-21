@@ -1,5 +1,6 @@
 {
  "status": "ok",
+ "models_expected": 4,
  "area_name": "Toowoomba / Darling Downs",
  "now_aest": "2026-11-16T07:00",
  "today_aest": "2026-11-16",
@@ -11,7 +12,7 @@
     "label": "8 am",
     "day": "Mon",
     "night": false,
-    "models": 3,
+    "models": 4,
     "temp_c": 21,
     "temp_spread_c": 0,
     "rain_mm": 0,
@@ -24,14 +25,16 @@
     "gust_kmh": 30,
     "wind_kmh": 12,
     "wind_dir": "WNW",
-    "storm_models": 0
+    "storm_models": 0,
+    "unstable_models": 0,
+    "cape_models": 4
    },
    {
     "time_aest": "2026-11-16T09:00",
     "label": "9 am",
     "day": "Mon",
     "night": false,
-    "models": 3,
+    "models": 4,
     "temp_c": 22,
     "temp_spread_c": 0,
     "rain_mm": 0,
@@ -44,14 +47,16 @@
     "gust_kmh": 30,
     "wind_kmh": 12,
     "wind_dir": "WNW",
-    "storm_models": 0
+    "storm_models": 0,
+    "unstable_models": 0,
+    "cape_models": 4
    },
    {
     "time_aest": "2026-11-16T10:00",
     "label": "10 am",
     "day": "Mon",
     "night": false,
-    "models": 3,
+    "models": 4,
     "temp_c": 23,
     "temp_spread_c": 0,
     "rain_mm": 0,
@@ -64,14 +69,16 @@
     "gust_kmh": 30,
     "wind_kmh": 12,
     "wind_dir": "WNW",
-    "storm_models": 0
+    "storm_models": 0,
+    "unstable_models": 0,
+    "cape_models": 4
    },
    {
     "time_aest": "2026-11-16T11:00",
     "label": "11 am",
     "day": "Mon",
     "night": false,
-    "models": 3,
+    "models": 4,
     "temp_c": 25,
     "temp_spread_c": 0,
     "rain_mm": 0,
@@ -84,14 +91,16 @@
     "gust_kmh": 30,
     "wind_kmh": 12,
     "wind_dir": "WNW",
-    "storm_models": 0
+    "storm_models": 0,
+    "unstable_models": 0,
+    "cape_models": 4
    },
    {
     "time_aest": "2026-11-16T12:00",
     "label": "midday",
     "day": "Mon",
     "night": false,
-    "models": 3,
+    "models": 4,
     "temp_c": 26,
     "temp_spread_c": 0,
     "rain_mm": 0,
@@ -104,19 +113,21 @@
     "gust_kmh": 30,
     "wind_kmh": 12,
     "wind_dir": "WNW",
-    "storm_models": 0
+    "storm_models": 0,
+    "unstable_models": 0,
+    "cape_models": 4
    },
    {
     "time_aest": "2026-11-16T13:00",
     "label": "1 pm",
     "day": "Mon",
     "night": false,
-    "models": 3,
+    "models": 4,
     "temp_c": 27,
     "temp_spread_c": 0,
     "rain_mm": 0.8,
     "rain_max_mm": 0.8,
-    "wet_models": 3,
+    "wet_models": 4,
     "pop_pct": 65,
     "cloud_pct": 90,
     "rh_pct": 70,
@@ -124,19 +135,21 @@
     "gust_kmh": 30,
     "wind_kmh": 12,
     "wind_dir": "WNW",
-    "storm_models": 0
+    "storm_models": 0,
+    "unstable_models": 0,
+    "cape_models": 4
    },
    {
     "time_aest": "2026-11-16T14:00",
     "label": "2 pm",
     "day": "Mon",
     "night": false,
-    "models": 3,
+    "models": 4,
     "temp_c": 25,
     "temp_spread_c": 0,
     "rain_mm": 3,
     "rain_max_mm": 3,
-    "wet_models": 3,
+    "wet_models": 4,
     "pop_pct": 65,
     "cloud_pct": 90,
     "rh_pct": 70,
@@ -144,19 +157,21 @@
     "gust_kmh": 30,
     "wind_kmh": 12,
     "wind_dir": "WNW",
-    "storm_models": 3
+    "storm_models": 4,
+    "unstable_models": 4,
+    "cape_models": 4
    },
    {
     "time_aest": "2026-11-16T15:00",
     "label": "3 pm",
     "day": "Mon",
     "night": false,
-    "models": 3,
+    "models": 4,
     "temp_c": 25,
     "temp_spread_c": 0,
     "rain_mm": 3,
     "rain_max_mm": 3,
-    "wet_models": 3,
+    "wet_models": 4,
     "pop_pct": 65,
     "cloud_pct": 90,
     "rh_pct": 70,
@@ -164,19 +179,21 @@
     "gust_kmh": 30,
     "wind_kmh": 12,
     "wind_dir": "WNW",
-    "storm_models": 3
+    "storm_models": 4,
+    "unstable_models": 4,
+    "cape_models": 4
    },
    {
     "time_aest": "2026-11-16T16:00",
     "label": "4 pm",
     "day": "Mon",
     "night": false,
-    "models": 3,
+    "models": 4,
     "temp_c": 25,
     "temp_spread_c": 0,
     "rain_mm": 3,
     "rain_max_mm": 3,
-    "wet_models": 3,
+    "wet_models": 4,
     "pop_pct": 65,
     "cloud_pct": 90,
     "rh_pct": 70,
@@ -184,19 +201,21 @@
     "gust_kmh": 30,
     "wind_kmh": 12,
     "wind_dir": "WNW",
-    "storm_models": 3
+    "storm_models": 4,
+    "unstable_models": 4,
+    "cape_models": 4
    },
    {
     "time_aest": "2026-11-16T17:00",
     "label": "5 pm",
     "day": "Mon",
     "night": false,
-    "models": 3,
+    "models": 4,
     "temp_c": 20,
     "temp_spread_c": 0,
     "rain_mm": 0.8,
     "rain_max_mm": 0.8,
-    "wet_models": 3,
+    "wet_models": 4,
     "pop_pct": 65,
     "cloud_pct": 90,
     "rh_pct": 70,
@@ -204,19 +223,21 @@
     "gust_kmh": 30,
     "wind_kmh": 12,
     "wind_dir": "WNW",
-    "storm_models": 0
+    "storm_models": 0,
+    "unstable_models": 0,
+    "cape_models": 4
    },
    {
     "time_aest": "2026-11-16T18:00",
     "label": "6 pm",
     "day": "Mon",
     "night": false,
-    "models": 3,
+    "models": 4,
     "temp_c": 20,
     "temp_spread_c": 0,
     "rain_mm": 0.8,
     "rain_max_mm": 0.8,
-    "wet_models": 3,
+    "wet_models": 4,
     "pop_pct": 65,
     "cloud_pct": 90,
     "rh_pct": 70,
@@ -224,14 +245,16 @@
     "gust_kmh": 30,
     "wind_kmh": 12,
     "wind_dir": "WNW",
-    "storm_models": 0
+    "storm_models": 0,
+    "unstable_models": 0,
+    "cape_models": 4
    },
    {
     "time_aest": "2026-11-16T19:00",
     "label": "7 pm",
     "day": "Mon",
     "night": true,
-    "models": 3,
+    "models": 4,
     "temp_c": 20,
     "temp_spread_c": 0,
     "rain_mm": 0,
@@ -244,12 +267,14 @@
     "gust_kmh": 30,
     "wind_kmh": 12,
     "wind_dir": "WNW",
-    "storm_models": 0
+    "storm_models": 0,
+    "unstable_models": 0,
+    "cape_models": 4
    }
   ],
   "summary": [
    "Mostly dry until about 1 pm, then showers in the models until about 7 pm.",
-   "Storm ingredients in 3 of 3 models between 2 pm and 5 pm; whether storms develop remains uncertain.",
+   "Storm ingredients in 4 of 4 models between 2 pm and 5 pm; whether storms develop remains uncertain.",
    "Warming to about 27° by 1 pm, then cooling to about 20°.",
    "Becoming more humid.",
    "Cloud increasing."
@@ -262,7 +287,7 @@
    "label": "8 am",
    "day": "Mon",
    "night": false,
-   "models": 3,
+   "models": 4,
    "temp_c": 21,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -275,14 +300,16 @@
    "gust_kmh": 30,
    "wind_kmh": 12,
    "wind_dir": "WNW",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-16T09:00",
    "label": "9 am",
    "day": "Mon",
    "night": false,
-   "models": 3,
+   "models": 4,
    "temp_c": 22,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -295,14 +322,16 @@
    "gust_kmh": 30,
    "wind_kmh": 12,
    "wind_dir": "WNW",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-16T10:00",
    "label": "10 am",
    "day": "Mon",
    "night": false,
-   "models": 3,
+   "models": 4,
    "temp_c": 23,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -315,14 +344,16 @@
    "gust_kmh": 30,
    "wind_kmh": 12,
    "wind_dir": "WNW",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-16T11:00",
    "label": "11 am",
    "day": "Mon",
    "night": false,
-   "models": 3,
+   "models": 4,
    "temp_c": 25,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -335,14 +366,16 @@
    "gust_kmh": 30,
    "wind_kmh": 12,
    "wind_dir": "WNW",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-16T12:00",
    "label": "midday",
    "day": "Mon",
    "night": false,
-   "models": 3,
+   "models": 4,
    "temp_c": 26,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -355,19 +388,21 @@
    "gust_kmh": 30,
    "wind_kmh": 12,
    "wind_dir": "WNW",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-16T13:00",
    "label": "1 pm",
    "day": "Mon",
    "night": false,
-   "models": 3,
+   "models": 4,
    "temp_c": 27,
    "temp_spread_c": 0,
    "rain_mm": 0.8,
    "rain_max_mm": 0.8,
-   "wet_models": 3,
+   "wet_models": 4,
    "pop_pct": 65,
    "cloud_pct": 90,
    "rh_pct": 70,
@@ -375,19 +410,21 @@
    "gust_kmh": 30,
    "wind_kmh": 12,
    "wind_dir": "WNW",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-16T14:00",
    "label": "2 pm",
    "day": "Mon",
    "night": false,
-   "models": 3,
+   "models": 4,
    "temp_c": 25,
    "temp_spread_c": 0,
    "rain_mm": 3,
    "rain_max_mm": 3,
-   "wet_models": 3,
+   "wet_models": 4,
    "pop_pct": 65,
    "cloud_pct": 90,
    "rh_pct": 70,
@@ -395,19 +432,21 @@
    "gust_kmh": 30,
    "wind_kmh": 12,
    "wind_dir": "WNW",
-   "storm_models": 3
+   "storm_models": 4,
+   "unstable_models": 4,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-16T15:00",
    "label": "3 pm",
    "day": "Mon",
    "night": false,
-   "models": 3,
+   "models": 4,
    "temp_c": 25,
    "temp_spread_c": 0,
    "rain_mm": 3,
    "rain_max_mm": 3,
-   "wet_models": 3,
+   "wet_models": 4,
    "pop_pct": 65,
    "cloud_pct": 90,
    "rh_pct": 70,
@@ -415,19 +454,21 @@
    "gust_kmh": 30,
    "wind_kmh": 12,
    "wind_dir": "WNW",
-   "storm_models": 3
+   "storm_models": 4,
+   "unstable_models": 4,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-16T16:00",
    "label": "4 pm",
    "day": "Mon",
    "night": false,
-   "models": 3,
+   "models": 4,
    "temp_c": 25,
    "temp_spread_c": 0,
    "rain_mm": 3,
    "rain_max_mm": 3,
-   "wet_models": 3,
+   "wet_models": 4,
    "pop_pct": 65,
    "cloud_pct": 90,
    "rh_pct": 70,
@@ -435,19 +476,21 @@
    "gust_kmh": 30,
    "wind_kmh": 12,
    "wind_dir": "WNW",
-   "storm_models": 3
+   "storm_models": 4,
+   "unstable_models": 4,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-16T17:00",
    "label": "5 pm",
    "day": "Mon",
    "night": false,
-   "models": 3,
+   "models": 4,
    "temp_c": 20,
    "temp_spread_c": 0,
    "rain_mm": 0.8,
    "rain_max_mm": 0.8,
-   "wet_models": 3,
+   "wet_models": 4,
    "pop_pct": 65,
    "cloud_pct": 90,
    "rh_pct": 70,
@@ -455,19 +498,21 @@
    "gust_kmh": 30,
    "wind_kmh": 12,
    "wind_dir": "WNW",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-16T18:00",
    "label": "6 pm",
    "day": "Mon",
    "night": false,
-   "models": 3,
+   "models": 4,
    "temp_c": 20,
    "temp_spread_c": 0,
    "rain_mm": 0.8,
    "rain_max_mm": 0.8,
-   "wet_models": 3,
+   "wet_models": 4,
    "pop_pct": 65,
    "cloud_pct": 90,
    "rh_pct": 70,
@@ -475,14 +520,16 @@
    "gust_kmh": 30,
    "wind_kmh": 12,
    "wind_dir": "WNW",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-16T19:00",
    "label": "7 pm",
    "day": "Mon",
    "night": true,
-   "models": 3,
+   "models": 4,
    "temp_c": 20,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -495,14 +542,16 @@
    "gust_kmh": 30,
    "wind_kmh": 12,
    "wind_dir": "WNW",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-16T20:00",
    "label": "8 pm",
    "day": "Mon",
    "night": true,
-   "models": 3,
+   "models": 4,
    "temp_c": 20,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -515,14 +564,16 @@
    "gust_kmh": 30,
    "wind_kmh": 12,
    "wind_dir": "WNW",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-16T21:00",
    "label": "9 pm",
    "day": "Mon",
    "night": true,
-   "models": 3,
+   "models": 4,
    "temp_c": 20,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -535,14 +586,16 @@
    "gust_kmh": 30,
    "wind_kmh": 12,
    "wind_dir": "WNW",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-16T22:00",
    "label": "10 pm",
    "day": "Mon",
    "night": true,
-   "models": 3,
+   "models": 4,
    "temp_c": 20,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -555,14 +608,16 @@
    "gust_kmh": 30,
    "wind_kmh": 12,
    "wind_dir": "WNW",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-16T23:00",
    "label": "11 pm",
    "day": "Mon",
    "night": true,
-   "models": 3,
+   "models": 4,
    "temp_c": 20,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -575,14 +630,16 @@
    "gust_kmh": 30,
    "wind_kmh": 12,
    "wind_dir": "WNW",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-17T00:00",
    "label": "midnight",
    "day": "Tue",
    "night": true,
-   "models": 3,
+   "models": 4,
    "temp_c": 14,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -595,14 +652,16 @@
    "gust_kmh": 35,
    "wind_kmh": 18,
    "wind_dir": "SSE",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-17T01:00",
    "label": "1 am",
    "day": "Tue",
    "night": true,
-   "models": 3,
+   "models": 4,
    "temp_c": 14,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -615,14 +674,16 @@
    "gust_kmh": 35,
    "wind_kmh": 18,
    "wind_dir": "SSE",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-17T02:00",
    "label": "2 am",
    "day": "Tue",
    "night": true,
-   "models": 3,
+   "models": 4,
    "temp_c": 14,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -635,14 +696,16 @@
    "gust_kmh": 35,
    "wind_kmh": 18,
    "wind_dir": "SSE",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-17T03:00",
    "label": "3 am",
    "day": "Tue",
    "night": true,
-   "models": 3,
+   "models": 4,
    "temp_c": 14,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -655,14 +718,16 @@
    "gust_kmh": 35,
    "wind_kmh": 18,
    "wind_dir": "SSE",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-17T04:00",
    "label": "4 am",
    "day": "Tue",
    "night": true,
-   "models": 3,
+   "models": 4,
    "temp_c": 14,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -675,14 +740,16 @@
    "gust_kmh": 35,
    "wind_kmh": 18,
    "wind_dir": "SSE",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-17T05:00",
    "label": "5 am",
    "day": "Tue",
    "night": true,
-   "models": 3,
+   "models": 4,
    "temp_c": 14,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -695,14 +762,16 @@
    "gust_kmh": 35,
    "wind_kmh": 18,
    "wind_dir": "SSE",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-17T06:00",
    "label": "6 am",
    "day": "Tue",
    "night": false,
-   "models": 3,
+   "models": 4,
    "temp_c": 14,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -715,14 +784,16 @@
    "gust_kmh": 35,
    "wind_kmh": 18,
    "wind_dir": "SSE",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-17T07:00",
    "label": "7 am",
    "day": "Tue",
    "night": false,
-   "models": 3,
+   "models": 4,
    "temp_c": 15,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -735,14 +806,16 @@
    "gust_kmh": 35,
    "wind_kmh": 18,
    "wind_dir": "SSE",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-17T08:00",
    "label": "8 am",
    "day": "Tue",
    "night": false,
-   "models": 3,
+   "models": 4,
    "temp_c": 16,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -755,14 +828,16 @@
    "gust_kmh": 35,
    "wind_kmh": 18,
    "wind_dir": "SSE",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-17T09:00",
    "label": "9 am",
    "day": "Tue",
    "night": false,
-   "models": 3,
+   "models": 4,
    "temp_c": 18,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -775,14 +850,16 @@
    "gust_kmh": 35,
    "wind_kmh": 18,
    "wind_dir": "SSE",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-17T10:00",
    "label": "10 am",
    "day": "Tue",
    "night": false,
-   "models": 3,
+   "models": 4,
    "temp_c": 19,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -795,14 +872,16 @@
    "gust_kmh": 35,
    "wind_kmh": 18,
    "wind_dir": "SSE",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-17T11:00",
    "label": "11 am",
    "day": "Tue",
    "night": false,
-   "models": 3,
+   "models": 4,
    "temp_c": 20,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -815,14 +894,16 @@
    "gust_kmh": 35,
    "wind_kmh": 18,
    "wind_dir": "SSE",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-17T12:00",
    "label": "midday",
    "day": "Tue",
    "night": false,
-   "models": 3,
+   "models": 4,
    "temp_c": 21,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -835,14 +916,16 @@
    "gust_kmh": 35,
    "wind_kmh": 18,
    "wind_dir": "SSE",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-17T13:00",
    "label": "1 pm",
    "day": "Tue",
    "night": false,
-   "models": 3,
+   "models": 4,
    "temp_c": 22,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -855,14 +938,16 @@
    "gust_kmh": 35,
    "wind_kmh": 18,
    "wind_dir": "SSE",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-17T14:00",
    "label": "2 pm",
    "day": "Tue",
    "night": false,
-   "models": 3,
+   "models": 4,
    "temp_c": 24,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -875,14 +960,16 @@
    "gust_kmh": 35,
    "wind_kmh": 18,
    "wind_dir": "SSE",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-17T15:00",
    "label": "3 pm",
    "day": "Tue",
    "night": false,
-   "models": 3,
+   "models": 4,
    "temp_c": 24,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -895,14 +982,16 @@
    "gust_kmh": 35,
    "wind_kmh": 18,
    "wind_dir": "SSE",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-17T16:00",
    "label": "4 pm",
    "day": "Tue",
    "night": false,
-   "models": 3,
+   "models": 4,
    "temp_c": 24,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -915,14 +1004,16 @@
    "gust_kmh": 35,
    "wind_kmh": 18,
    "wind_dir": "SSE",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-17T17:00",
    "label": "5 pm",
    "day": "Tue",
    "night": false,
-   "models": 3,
+   "models": 4,
    "temp_c": 24,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -935,14 +1026,16 @@
    "gust_kmh": 35,
    "wind_kmh": 18,
    "wind_dir": "SSE",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-17T18:00",
    "label": "6 pm",
    "day": "Tue",
    "night": false,
-   "models": 3,
+   "models": 4,
    "temp_c": 24,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -955,14 +1048,16 @@
    "gust_kmh": 35,
    "wind_kmh": 18,
    "wind_dir": "SSE",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-17T19:00",
    "label": "7 pm",
    "day": "Tue",
    "night": true,
-   "models": 3,
+   "models": 4,
    "temp_c": 24,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -975,14 +1070,16 @@
    "gust_kmh": 35,
    "wind_kmh": 18,
    "wind_dir": "SSE",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-17T20:00",
    "label": "8 pm",
    "day": "Tue",
    "night": true,
-   "models": 3,
+   "models": 4,
    "temp_c": 24,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -995,14 +1092,16 @@
    "gust_kmh": 35,
    "wind_kmh": 18,
    "wind_dir": "SSE",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-17T21:00",
    "label": "9 pm",
    "day": "Tue",
    "night": true,
-   "models": 3,
+   "models": 4,
    "temp_c": 24,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -1015,14 +1114,16 @@
    "gust_kmh": 35,
    "wind_kmh": 18,
    "wind_dir": "SSE",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-17T22:00",
    "label": "10 pm",
    "day": "Tue",
    "night": true,
-   "models": 3,
+   "models": 4,
    "temp_c": 24,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -1035,14 +1136,16 @@
    "gust_kmh": 35,
    "wind_kmh": 18,
    "wind_dir": "SSE",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-17T23:00",
    "label": "11 pm",
    "day": "Tue",
    "night": true,
-   "models": 3,
+   "models": 4,
    "temp_c": 24,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -1055,14 +1158,16 @@
    "gust_kmh": 35,
    "wind_kmh": 18,
    "wind_dir": "SSE",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-18T00:00",
    "label": "midnight",
    "day": "Wed",
    "night": true,
-   "models": 3,
+   "models": 4,
    "temp_c": 17,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -1075,14 +1180,16 @@
    "gust_kmh": 30,
    "wind_kmh": 12,
    "wind_dir": "WNW",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-18T01:00",
    "label": "1 am",
    "day": "Wed",
    "night": true,
-   "models": 3,
+   "models": 4,
    "temp_c": 17,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -1095,14 +1202,16 @@
    "gust_kmh": 30,
    "wind_kmh": 12,
    "wind_dir": "WNW",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-18T02:00",
    "label": "2 am",
    "day": "Wed",
    "night": true,
-   "models": 3,
+   "models": 4,
    "temp_c": 17,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -1115,14 +1224,16 @@
    "gust_kmh": 30,
    "wind_kmh": 12,
    "wind_dir": "WNW",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-18T03:00",
    "label": "3 am",
    "day": "Wed",
    "night": true,
-   "models": 3,
+   "models": 4,
    "temp_c": 17,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -1135,14 +1246,16 @@
    "gust_kmh": 30,
    "wind_kmh": 12,
    "wind_dir": "WNW",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-18T04:00",
    "label": "4 am",
    "day": "Wed",
    "night": true,
-   "models": 3,
+   "models": 4,
    "temp_c": 17,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -1155,14 +1268,16 @@
    "gust_kmh": 30,
    "wind_kmh": 12,
    "wind_dir": "WNW",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-18T05:00",
    "label": "5 am",
    "day": "Wed",
    "night": true,
-   "models": 3,
+   "models": 4,
    "temp_c": 17,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -1175,14 +1290,16 @@
    "gust_kmh": 30,
    "wind_kmh": 12,
    "wind_dir": "WNW",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-18T06:00",
    "label": "6 am",
    "day": "Wed",
    "night": false,
-   "models": 3,
+   "models": 4,
    "temp_c": 18,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -1195,14 +1312,16 @@
    "gust_kmh": 30,
    "wind_kmh": 12,
    "wind_dir": "WNW",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   },
   {
    "time_aest": "2026-11-18T07:00",
    "label": "7 am",
    "day": "Wed",
    "night": false,
-   "models": 3,
+   "models": 4,
    "temp_c": 19,
    "temp_spread_c": 0,
    "rain_mm": 0,
@@ -1215,7 +1334,9 @@
    "gust_kmh": 30,
    "wind_kmh": 12,
    "wind_dir": "WNW",
-   "storm_models": 0
+   "storm_models": 0,
+   "unstable_models": 0,
+   "cape_models": 4
   }
  ],
  "rain_periods": [
@@ -1224,7 +1345,7 @@
    "to_aest": "2026-11-16T19:00",
    "label": "Mon 1 pm–7 pm",
    "hours": 6,
-   "max_models": 3,
+   "max_models": 4,
    "rain_mm_range": [
     11.4,
     11.4
@@ -1238,7 +1359,7 @@
    "to_aest": "2026-11-16T17:00",
    "label": "Mon 2 pm–5 pm",
    "hours": 3,
-   "max_models": 3,
+   "max_models": 4,
    "rain_mm_range": null,
    "peak_pop_pct": 65
   }
@@ -1250,7 +1371,7 @@
    "span": null,
    "from_aest": "2026-11-16T07:00",
    "to_aest": "2026-11-16T18:00",
-   "models_with_data": 3,
+   "models_with_data": 4,
    "models": [
     {
      "model": "ecmwf_ifs025",
@@ -1281,10 +1402,20 @@
      "temp_min": 19,
      "gust_max": 30,
      "storm_hours": 3
+    },
+    {
+     "model": "ukmo_global_deterministic_10km",
+     "label": "UKMO",
+     "source_kind": "deterministic",
+     "rain_mm": 10.6,
+     "temp_max": 27,
+     "temp_min": 19,
+     "gust_max": 30,
+     "storm_hours": 3
     }
    ],
    "resolved": true,
-   "rain": "All three models show showers or rain, most likely early afternoon.",
+   "rain": "All four models show showers or rain, most likely early afternoon.",
    "rain_peak_aest": "2026-11-16T14:00",
    "rain_model_range_mm": [
     10.6,
@@ -1303,16 +1434,55 @@
    "wind": "West to northwesterly winds around 12 km/h, modelled gusts 30 km/h.",
    "storm_ingredients_aest": "2026-11-16T14:00",
    "storms": "Models agree storm ingredients are present, mainly early afternoon.",
-   "storm_models": 3,
+   "storm_models": 4,
    "storm_check": {
     "status": "ingredients",
     "models_checked": [
      "ECMWF",
      "GFS",
-     "ICON"
+     "ICON",
+     "UKMO"
     ],
     "models_without_cape": [],
-    "rule": "CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point"
+    "instability_models": [
+     "ECMWF",
+     "GFS",
+     "ICON",
+     "UKMO"
+    ],
+    "trigger_models": [
+     "ECMWF",
+     "GFS",
+     "ICON",
+     "UKMO"
+    ],
+    "per_model": {
+     "ECMWF": {
+      "cape_max": 1600,
+      "instability_hours": 3,
+      "trigger_hours": 3,
+      "cape_coverage": true
+     },
+     "GFS": {
+      "cape_max": 1280,
+      "instability_hours": 3,
+      "trigger_hours": 3,
+      "cape_coverage": true
+     },
+     "ICON": {
+      "cape_max": 1920,
+      "instability_hours": 3,
+      "trigger_hours": 3,
+      "cape_coverage": true
+     },
+     "UKMO": {
+      "cape_max": 1760.0000000000002,
+      "instability_hours": 3,
+      "trigger_hours": 3,
+      "cape_coverage": true
+     }
+    },
+    "rule": "Trigger: CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point. Instability: CAPE ≥ 500 J/kg in any hour."
    },
    "sky": "Mostly cloudy",
    "cloud_pct": 71,
@@ -1321,9 +1491,11 @@
    "rh_pct": 70,
    "pop_max": 65,
    "rain_amounts": "10.6 mm in the wetter models",
-   "rain_detail": "All three models show showers or rain, most likely early afternoon. Amounts 10.6 mm. Chance of rain up to 65%.",
+   "pop_basis": "median of 4 models' highest hourly ensemble chance (more than 0.1 mm in an hour)",
+   "pop_models": 4,
+   "rain_detail": "All four models show showers or rain, most likely early afternoon. Amounts 10.6 mm. Highest hourly ensemble chance of rain: 65%.",
    "wind_change": null,
-   "summary": "Mostly cloudy, 19–27°, becoming more humid. All three models show showers or rain, most likely early afternoon. Amounts 10.6 mm. Chance of rain up to 65%. Models agree storm ingredients are present, mainly early afternoon."
+   "summary": "Mostly cloudy, 19–27°, becoming more humid. All four models show showers or rain, most likely early afternoon. Amounts 10.6 mm. Highest hourly ensemble chance of rain: 65%. Models agree storm ingredients are present, mainly early afternoon."
   },
   {
    "id": "tonight",
@@ -1331,7 +1503,7 @@
    "span": null,
    "from_aest": "2026-11-16T18:00",
    "to_aest": "2026-11-17T06:00",
-   "models_with_data": 3,
+   "models_with_data": 4,
    "models": [
     {
      "model": "ecmwf_ifs025",
@@ -1362,10 +1534,20 @@
      "temp_min": 14,
      "gust_max": 35,
      "storm_hours": 0
+    },
+    {
+     "model": "ukmo_global_deterministic_10km",
+     "label": "UKMO",
+     "source_kind": "deterministic",
+     "rain_mm": 0.8,
+     "temp_max": 20,
+     "temp_min": 14,
+     "gust_max": 35,
+     "storm_hours": 0
     }
    ],
    "resolved": true,
-   "rain": "All three models show showers or rain, most likely evening.",
+   "rain": "All four models show showers or rain, most likely evening.",
    "rain_peak_aest": "2026-11-16T18:00",
    "rain_model_range_mm": [
     0.8,
@@ -1382,17 +1564,46 @@
    ],
    "strongest_wind_aest": "2026-11-17T00:00",
    "wind": "South to southwesterly winds around 15 km/h, modelled gusts 35 km/h, turning south to southeasterly.",
-   "storms": "Models (ECMWF, GFS and ICON) show limited storm support at this grid point: no hour with both CAPE ≥ 500 J/kg and rain. That does not rule out storms.",
+   "storms": "Current model guidance shows limited support for thunderstorm development: CAPE stays below 500 J/kg in ECMWF, GFS, ICON and UKMO at this grid point.",
    "storm_models": 0,
    "storm_check": {
     "status": "limited",
     "models_checked": [
      "ECMWF",
      "GFS",
-     "ICON"
+     "ICON",
+     "UKMO"
     ],
     "models_without_cape": [],
-    "rule": "CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point"
+    "instability_models": [],
+    "trigger_models": [],
+    "per_model": {
+     "ECMWF": {
+      "cape_max": 300,
+      "instability_hours": 0,
+      "trigger_hours": 0,
+      "cape_coverage": true
+     },
+     "GFS": {
+      "cape_max": 300,
+      "instability_hours": 0,
+      "trigger_hours": 0,
+      "cape_coverage": true
+     },
+     "ICON": {
+      "cape_max": 300,
+      "instability_hours": 0,
+      "trigger_hours": 0,
+      "cape_coverage": true
+     },
+     "UKMO": {
+      "cape_max": 300,
+      "instability_hours": 0,
+      "trigger_hours": 0,
+      "cape_coverage": true
+     }
+    },
+    "rule": "Trigger: CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point. Instability: CAPE ≥ 500 J/kg in any hour."
    },
    "sky": "Partly cloudy",
    "cloud_pct": 43,
@@ -1401,9 +1612,11 @@
    "rh_pct": 58,
    "pop_max": 65,
    "rain_amounts": "0.8 mm in the wetter models",
-   "rain_detail": "All three models show showers or rain, most likely evening. Amounts 0.8 mm. Chance of rain up to 65%.",
+   "pop_basis": "median of 4 models' highest hourly ensemble chance (more than 0.1 mm in an hour)",
+   "pop_models": 4,
+   "rain_detail": "All four models show showers or rain, most likely evening. Amounts 0.8 mm. Highest hourly ensemble chance of rain: 65%.",
    "wind_change": "turning south to southeasterly",
-   "summary": "Partly cloudy, around 20° early, cooling to around 14°, becoming less humid. All three models show showers or rain, most likely evening. Amounts 0.8 mm. Chance of rain up to 65%."
+   "summary": "Partly cloudy, around 20° early, cooling to around 14°, becoming less humid. All four models show showers or rain, most likely evening. Amounts 0.8 mm. Highest hourly ensemble chance of rain: 65%."
   }
  ],
  "today": {
@@ -1459,8 +1672,8 @@
   "conditions": "Mostly cloudy, becoming more humid",
   "rain": {
    "bom": "BOM: 80% chance of rain, 1 to 15 mm.",
-   "models": "All three models show showers or rain, most likely early afternoon.",
-   "detail": "All three models show showers or rain, most likely early afternoon. Amounts 11.4 mm. Chance of rain up to 65%.",
+   "models": "All four models show showers or rain, most likely early afternoon.",
+   "detail": "All four models show showers or rain, most likely early afternoon. Amounts 11.4 mm. Highest hourly ensemble chance of rain: 65%.",
    "peak_aest": "2026-11-16T14:00",
    "pop_max": 65
   },
@@ -1487,10 +1700,49 @@
     "models_checked": [
      "ECMWF",
      "GFS",
-     "ICON"
+     "ICON",
+     "UKMO"
     ],
     "models_without_cape": [],
-    "rule": "CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point"
+    "instability_models": [
+     "ECMWF",
+     "GFS",
+     "ICON",
+     "UKMO"
+    ],
+    "trigger_models": [
+     "ECMWF",
+     "GFS",
+     "ICON",
+     "UKMO"
+    ],
+    "per_model": {
+     "ECMWF": {
+      "cape_max": 1600,
+      "instability_hours": 3,
+      "trigger_hours": 3,
+      "cape_coverage": true
+     },
+     "GFS": {
+      "cape_max": 1280,
+      "instability_hours": 3,
+      "trigger_hours": 3,
+      "cape_coverage": true
+     },
+     "ICON": {
+      "cape_max": 1920,
+      "instability_hours": 3,
+      "trigger_hours": 3,
+      "cape_coverage": true
+     },
+     "UKMO": {
+      "cape_max": 1760.0000000000002,
+      "instability_hours": 3,
+      "trigger_hours": 3,
+      "cape_coverage": true
+     }
+    },
+    "rule": "Trigger: CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point. Instability: CAPE ≥ 500 J/kg in any hour."
    },
    "period_aest": "2026-11-16T14:00"
   },
@@ -1501,7 +1753,7 @@
     "span": "until midday",
     "from_aest": "2026-11-16T07:00",
     "to_aest": "2026-11-16T12:00",
-    "models_with_data": 3,
+    "models_with_data": 4,
     "models": [
      {
       "model": "ecmwf_ifs025",
@@ -1526,6 +1778,16 @@
      {
       "model": "dwd_icon_global",
       "label": "ICON",
+      "source_kind": "deterministic",
+      "rain_mm": 0,
+      "temp_max": 25,
+      "temp_min": 19,
+      "gust_max": 30,
+      "storm_hours": 0
+     },
+     {
+      "model": "ukmo_global_deterministic_10km",
+      "label": "UKMO",
       "source_kind": "deterministic",
       "rain_mm": 0,
       "temp_max": 25,
@@ -1549,17 +1811,46 @@
     ],
     "strongest_wind_aest": "2026-11-16T07:00",
     "wind": "West to northwesterly winds around 12 km/h, modelled gusts 30 km/h.",
-    "storms": "Models (ECMWF, GFS and ICON) show limited storm support at this grid point: no hour with both CAPE ≥ 500 J/kg and rain. That does not rule out storms.",
+    "storms": "Current model guidance shows limited support for thunderstorm development: CAPE stays below 500 J/kg in ECMWF, GFS, ICON and UKMO at this grid point.",
     "storm_models": 0,
     "storm_check": {
      "status": "limited",
      "models_checked": [
       "ECMWF",
       "GFS",
-      "ICON"
+      "ICON",
+      "UKMO"
      ],
      "models_without_cape": [],
-     "rule": "CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point"
+     "instability_models": [],
+     "trigger_models": [],
+     "per_model": {
+      "ECMWF": {
+       "cape_max": 300,
+       "instability_hours": 0,
+       "trigger_hours": 0,
+       "cape_coverage": true
+      },
+      "GFS": {
+       "cape_max": 300,
+       "instability_hours": 0,
+       "trigger_hours": 0,
+       "cape_coverage": true
+      },
+      "ICON": {
+       "cape_max": 300,
+       "instability_hours": 0,
+       "trigger_hours": 0,
+       "cape_coverage": true
+      },
+      "UKMO": {
+       "cape_max": 300,
+       "instability_hours": 0,
+       "trigger_hours": 0,
+       "cape_coverage": true
+      }
+     },
+     "rule": "Trigger: CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point. Instability: CAPE ≥ 500 J/kg in any hour."
     },
     "sky": "Mostly cloudy",
     "cloud_pct": 55,
@@ -1568,9 +1859,11 @@
     "rh_pct": 70,
     "pop_max": 20,
     "rain_amounts": null,
-    "rain_detail": "Mostly dry in the main model runs. Chance of rain up to 20%.",
+    "pop_basis": "median of 4 models' highest hourly ensemble chance (more than 0.1 mm in an hour)",
+    "pop_models": 4,
+    "rain_detail": "Mostly dry in the main model runs. Highest hourly ensemble chance of rain: 20%.",
     "wind_change": null,
-    "summary": "Mostly cloudy, warming to around 25°. Mostly dry in the main model runs. Chance of rain up to 20%."
+    "summary": "Mostly cloudy, warming to around 25°. Mostly dry in the main model runs. Highest hourly ensemble chance of rain: 20%."
    },
    {
     "id": "afternoon",
@@ -1578,7 +1871,7 @@
     "span": "midday–6 pm",
     "from_aest": "2026-11-16T12:00",
     "to_aest": "2026-11-16T18:00",
-    "models_with_data": 3,
+    "models_with_data": 4,
     "models": [
      {
       "model": "ecmwf_ifs025",
@@ -1609,10 +1902,20 @@
       "temp_min": 20,
       "gust_max": 30,
       "storm_hours": 3
+     },
+     {
+      "model": "ukmo_global_deterministic_10km",
+      "label": "UKMO",
+      "source_kind": "deterministic",
+      "rain_mm": 10.6,
+      "temp_max": 27,
+      "temp_min": 20,
+      "gust_max": 30,
+      "storm_hours": 3
      }
     ],
     "resolved": true,
-    "rain": "All three models show showers or rain, most likely early afternoon.",
+    "rain": "All four models show showers or rain, most likely early afternoon.",
     "rain_peak_aest": "2026-11-16T14:00",
     "rain_model_range_mm": [
      10.6,
@@ -1631,16 +1934,55 @@
     "wind": "West to northwesterly winds around 12 km/h, modelled gusts 30 km/h.",
     "storm_ingredients_aest": "2026-11-16T14:00",
     "storms": "Models agree storm ingredients are present, mainly early afternoon.",
-    "storm_models": 3,
+    "storm_models": 4,
     "storm_check": {
      "status": "ingredients",
      "models_checked": [
       "ECMWF",
       "GFS",
-      "ICON"
+      "ICON",
+      "UKMO"
      ],
      "models_without_cape": [],
-     "rule": "CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point"
+     "instability_models": [
+      "ECMWF",
+      "GFS",
+      "ICON",
+      "UKMO"
+     ],
+     "trigger_models": [
+      "ECMWF",
+      "GFS",
+      "ICON",
+      "UKMO"
+     ],
+     "per_model": {
+      "ECMWF": {
+       "cape_max": 1600,
+       "instability_hours": 3,
+       "trigger_hours": 3,
+       "cape_coverage": true
+      },
+      "GFS": {
+       "cape_max": 1280,
+       "instability_hours": 3,
+       "trigger_hours": 3,
+       "cape_coverage": true
+      },
+      "ICON": {
+       "cape_max": 1920,
+       "instability_hours": 3,
+       "trigger_hours": 3,
+       "cape_coverage": true
+      },
+      "UKMO": {
+       "cape_max": 1760.0000000000002,
+       "instability_hours": 3,
+       "trigger_hours": 3,
+       "cape_coverage": true
+      }
+     },
+     "rule": "Trigger: CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point. Instability: CAPE ≥ 500 J/kg in any hour."
     },
     "sky": "Cloudy",
     "cloud_pct": 84,
@@ -1649,9 +1991,11 @@
     "rh_pct": 70,
     "pop_max": 65,
     "rain_amounts": "10.6 mm in the wetter models",
-    "rain_detail": "All three models show showers or rain, most likely early afternoon. Amounts 10.6 mm. Chance of rain up to 65%.",
+    "pop_basis": "median of 4 models' highest hourly ensemble chance (more than 0.1 mm in an hour)",
+    "pop_models": 4,
+    "rain_detail": "All four models show showers or rain, most likely early afternoon. Amounts 10.6 mm. Highest hourly ensemble chance of rain: 65%.",
     "wind_change": null,
-    "summary": "Cloudy, around 27° early, cooling to around 20°, becoming more humid. All three models show showers or rain, most likely early afternoon. Amounts 10.6 mm. Chance of rain up to 65%. Models agree storm ingredients are present, mainly early afternoon."
+    "summary": "Cloudy, around 27° early, cooling to around 20°, becoming more humid. All four models show showers or rain, most likely early afternoon. Amounts 10.6 mm. Highest hourly ensemble chance of rain: 65%. Models agree storm ingredients are present, mainly early afternoon."
    },
    {
     "id": "evening",
@@ -1659,7 +2003,7 @@
     "span": "6 pm–midnight",
     "from_aest": "2026-11-16T18:00",
     "to_aest": "2026-11-17T00:00",
-    "models_with_data": 3,
+    "models_with_data": 4,
     "models": [
      {
       "model": "ecmwf_ifs025",
@@ -1690,10 +2034,20 @@
       "temp_min": 20,
       "gust_max": 30,
       "storm_hours": 0
+     },
+     {
+      "model": "ukmo_global_deterministic_10km",
+      "label": "UKMO",
+      "source_kind": "deterministic",
+      "rain_mm": 0.8,
+      "temp_max": 20,
+      "temp_min": 20,
+      "gust_max": 30,
+      "storm_hours": 0
      }
     ],
     "resolved": true,
-    "rain": "All three models show showers or rain, most likely evening.",
+    "rain": "All four models show showers or rain, most likely evening.",
     "rain_peak_aest": "2026-11-16T18:00",
     "rain_model_range_mm": [
      0.8,
@@ -1710,17 +2064,46 @@
     ],
     "strongest_wind_aest": "2026-11-16T18:00",
     "wind": "West to northwesterly winds around 12 km/h, modelled gusts 30 km/h.",
-    "storms": "Models (ECMWF, GFS and ICON) show limited storm support at this grid point: no hour with both CAPE ≥ 500 J/kg and rain. That does not rule out storms.",
+    "storms": "Current model guidance shows limited support for thunderstorm development: CAPE stays below 500 J/kg in ECMWF, GFS, ICON and UKMO at this grid point.",
     "storm_models": 0,
     "storm_check": {
      "status": "limited",
      "models_checked": [
       "ECMWF",
       "GFS",
-      "ICON"
+      "ICON",
+      "UKMO"
      ],
      "models_without_cape": [],
-     "rule": "CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point"
+     "instability_models": [],
+     "trigger_models": [],
+     "per_model": {
+      "ECMWF": {
+       "cape_max": 300,
+       "instability_hours": 0,
+       "trigger_hours": 0,
+       "cape_coverage": true
+      },
+      "GFS": {
+       "cape_max": 300,
+       "instability_hours": 0,
+       "trigger_hours": 0,
+       "cape_coverage": true
+      },
+      "ICON": {
+       "cape_max": 300,
+       "instability_hours": 0,
+       "trigger_hours": 0,
+       "cape_coverage": true
+      },
+      "UKMO": {
+       "cape_max": 300,
+       "instability_hours": 0,
+       "trigger_hours": 0,
+       "cape_coverage": true
+      }
+     },
+     "rule": "Trigger: CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point. Instability: CAPE ≥ 500 J/kg in any hour."
     },
     "sky": "Mostly cloudy",
     "cloud_pct": 61,
@@ -1729,9 +2112,11 @@
     "rh_pct": 70,
     "pop_max": 65,
     "rain_amounts": "0.8 mm in the wetter models",
-    "rain_detail": "All three models show showers or rain, most likely evening. Amounts 0.8 mm. Chance of rain up to 65%.",
+    "pop_basis": "median of 4 models' highest hourly ensemble chance (more than 0.1 mm in an hour)",
+    "pop_models": 4,
+    "rain_detail": "All four models show showers or rain, most likely evening. Amounts 0.8 mm. Highest hourly ensemble chance of rain: 65%.",
     "wind_change": null,
-    "summary": "Mostly cloudy and humid, around 20°. All three models show showers or rain, most likely evening. Amounts 0.8 mm. Chance of rain up to 65%."
+    "summary": "Mostly cloudy and humid, around 20°. All four models show showers or rain, most likely evening. Amounts 0.8 mm. Highest hourly ensemble chance of rain: 65%."
    },
    {
     "id": "overnight",
@@ -1739,7 +2124,7 @@
     "span": "midnight–6 am",
     "from_aest": "2026-11-17T00:00",
     "to_aest": "2026-11-17T06:00",
-    "models_with_data": 3,
+    "models_with_data": 4,
     "models": [
      {
       "model": "ecmwf_ifs025",
@@ -1764,6 +2149,16 @@
      {
       "model": "dwd_icon_global",
       "label": "ICON",
+      "source_kind": "deterministic",
+      "rain_mm": 0,
+      "temp_max": 14,
+      "temp_min": 14,
+      "gust_max": 35,
+      "storm_hours": 0
+     },
+     {
+      "model": "ukmo_global_deterministic_10km",
+      "label": "UKMO",
       "source_kind": "deterministic",
       "rain_mm": 0,
       "temp_max": 14,
@@ -1787,17 +2182,46 @@
     ],
     "strongest_wind_aest": "2026-11-17T00:00",
     "wind": "South to southeasterly winds around 18 km/h, modelled gusts 35 km/h.",
-    "storms": "Models (ECMWF, GFS and ICON) show limited storm support at this grid point: no hour with both CAPE ≥ 500 J/kg and rain. That does not rule out storms.",
+    "storms": "Current model guidance shows limited support for thunderstorm development: CAPE stays below 500 J/kg in ECMWF, GFS, ICON and UKMO at this grid point.",
     "storm_models": 0,
     "storm_check": {
      "status": "limited",
      "models_checked": [
       "ECMWF",
       "GFS",
-      "ICON"
+      "ICON",
+      "UKMO"
      ],
      "models_without_cape": [],
-     "rule": "CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point"
+     "instability_models": [],
+     "trigger_models": [],
+     "per_model": {
+      "ECMWF": {
+       "cape_max": 40,
+       "instability_hours": 0,
+       "trigger_hours": 0,
+       "cape_coverage": true
+      },
+      "GFS": {
+       "cape_max": 40,
+       "instability_hours": 0,
+       "trigger_hours": 0,
+       "cape_coverage": true
+      },
+      "ICON": {
+       "cape_max": 40,
+       "instability_hours": 0,
+       "trigger_hours": 0,
+       "cape_coverage": true
+      },
+      "UKMO": {
+       "cape_max": 40,
+       "instability_hours": 0,
+       "trigger_hours": 0,
+       "cape_coverage": true
+      }
+     },
+     "rule": "Trigger: CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point. Instability: CAPE ≥ 500 J/kg in any hour."
     },
     "sky": "Partly cloudy",
     "cloud_pct": 25,
@@ -1806,15 +2230,17 @@
     "rh_pct": 45,
     "pop_max": 8,
     "rain_amounts": null,
-    "rain_detail": "Mostly dry in the main model runs. Chance of rain up to 8%.",
+    "pop_basis": "median of 4 models' highest hourly ensemble chance (more than 0.1 mm in an hour)",
+    "pop_models": 4,
+    "rain_detail": "Mostly dry in the main model runs. Highest hourly ensemble chance of rain: 8%.",
     "wind_change": null,
-    "summary": "Partly cloudy, around 14°. Mostly dry in the main model runs. Chance of rain up to 8%."
+    "summary": "Partly cloudy, around 14°. Mostly dry in the main model runs. Highest hourly ensemble chance of rain: 8%."
    }
   ],
   "agreement": {
    "lines": [
     "Temperatures: the models agree on the maximum within 0°.",
-    "Rain: all three models show showers or rain, most likely early afternoon. Totals 11.4 mm in the wetter models.",
+    "Rain: all four models show showers or rain, most likely early afternoon. Totals 11.4 mm in the wetter models.",
     "Storm ingredients: models agree storm ingredients are present, mainly early afternoon."
    ],
    "missing": [],
@@ -1876,7 +2302,7 @@
   "rain": {
    "bom": "BOM: 10% chance of rain.",
    "models": "Mostly dry in the main model runs.",
-   "detail": "Mostly dry in the main model runs. Chance of rain up to 8%.",
+   "detail": "Mostly dry in the main model runs. Highest hourly ensemble chance of rain: 8%.",
    "peak_aest": null,
    "pop_max": 8
   },
@@ -1898,16 +2324,45 @@
     "The district forecast could not be checked, so BOM's thunderstorm outlook is incomplete."
    ],
    "bom_status": "unknown",
-   "models": "Models (ECMWF, GFS and ICON) show limited storm support at this grid point: no hour with both CAPE ≥ 500 J/kg and rain. That does not rule out storms.",
+   "models": "Current model guidance shows limited support for thunderstorm development: CAPE stays below 500 J/kg in ECMWF, GFS, ICON and UKMO at this grid point.",
    "models_check": {
     "status": "limited",
     "models_checked": [
      "ECMWF",
      "GFS",
-     "ICON"
+     "ICON",
+     "UKMO"
     ],
     "models_without_cape": [],
-    "rule": "CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point"
+    "instability_models": [],
+    "trigger_models": [],
+    "per_model": {
+     "ECMWF": {
+      "cape_max": 40,
+      "instability_hours": 0,
+      "trigger_hours": 0,
+      "cape_coverage": true
+     },
+     "GFS": {
+      "cape_max": 40,
+      "instability_hours": 0,
+      "trigger_hours": 0,
+      "cape_coverage": true
+     },
+     "ICON": {
+      "cape_max": 40,
+      "instability_hours": 0,
+      "trigger_hours": 0,
+      "cape_coverage": true
+     },
+     "UKMO": {
+      "cape_max": 40,
+      "instability_hours": 0,
+      "trigger_hours": 0,
+      "cape_coverage": true
+     }
+    },
+    "rule": "Trigger: CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point. Instability: CAPE ≥ 500 J/kg in any hour."
    },
    "period_aest": null
   },
@@ -1918,7 +2373,7 @@
     "span": "6 am–midday",
     "from_aest": "2026-11-17T06:00",
     "to_aest": "2026-11-17T12:00",
-    "models_with_data": 3,
+    "models_with_data": 4,
     "models": [
      {
       "model": "ecmwf_ifs025",
@@ -1943,6 +2398,16 @@
      {
       "model": "dwd_icon_global",
       "label": "ICON",
+      "source_kind": "deterministic",
+      "rain_mm": 0,
+      "temp_max": 20,
+      "temp_min": 14,
+      "gust_max": 35,
+      "storm_hours": 0
+     },
+     {
+      "model": "ukmo_global_deterministic_10km",
+      "label": "UKMO",
       "source_kind": "deterministic",
       "rain_mm": 0,
       "temp_max": 20,
@@ -1966,17 +2431,46 @@
     ],
     "strongest_wind_aest": "2026-11-17T06:00",
     "wind": "South to southeasterly winds around 18 km/h, modelled gusts 35 km/h.",
-    "storms": "Models (ECMWF, GFS and ICON) show limited storm support at this grid point: no hour with both CAPE ≥ 500 J/kg and rain. That does not rule out storms.",
+    "storms": "Current model guidance shows limited support for thunderstorm development: CAPE stays below 500 J/kg in ECMWF, GFS, ICON and UKMO at this grid point.",
     "storm_models": 0,
     "storm_check": {
      "status": "limited",
      "models_checked": [
       "ECMWF",
       "GFS",
-      "ICON"
+      "ICON",
+      "UKMO"
      ],
      "models_without_cape": [],
-     "rule": "CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point"
+     "instability_models": [],
+     "trigger_models": [],
+     "per_model": {
+      "ECMWF": {
+       "cape_max": 40,
+       "instability_hours": 0,
+       "trigger_hours": 0,
+       "cape_coverage": true
+      },
+      "GFS": {
+       "cape_max": 40,
+       "instability_hours": 0,
+       "trigger_hours": 0,
+       "cape_coverage": true
+      },
+      "ICON": {
+       "cape_max": 40,
+       "instability_hours": 0,
+       "trigger_hours": 0,
+       "cape_coverage": true
+      },
+      "UKMO": {
+       "cape_max": 40,
+       "instability_hours": 0,
+       "trigger_hours": 0,
+       "cape_coverage": true
+      }
+     },
+     "rule": "Trigger: CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point. Instability: CAPE ≥ 500 J/kg in any hour."
     },
     "sky": "Partly cloudy",
     "cloud_pct": 25,
@@ -1985,9 +2479,11 @@
     "rh_pct": 45,
     "pop_max": 8,
     "rain_amounts": null,
-    "rain_detail": "Mostly dry in the main model runs. Chance of rain up to 8%.",
+    "pop_basis": "median of 4 models' highest hourly ensemble chance (more than 0.1 mm in an hour)",
+    "pop_models": 4,
+    "rain_detail": "Mostly dry in the main model runs. Highest hourly ensemble chance of rain: 8%.",
     "wind_change": null,
-    "summary": "Partly cloudy, warming to around 20°. Mostly dry in the main model runs. Chance of rain up to 8%."
+    "summary": "Partly cloudy, warming to around 20°. Mostly dry in the main model runs. Highest hourly ensemble chance of rain: 8%."
    },
    {
     "id": "afternoon",
@@ -1995,7 +2491,7 @@
     "span": "midday–6 pm",
     "from_aest": "2026-11-17T12:00",
     "to_aest": "2026-11-17T18:00",
-    "models_with_data": 3,
+    "models_with_data": 4,
     "models": [
      {
       "model": "ecmwf_ifs025",
@@ -2020,6 +2516,16 @@
      {
       "model": "dwd_icon_global",
       "label": "ICON",
+      "source_kind": "deterministic",
+      "rain_mm": 0,
+      "temp_max": 24,
+      "temp_min": 21,
+      "gust_max": 35,
+      "storm_hours": 0
+     },
+     {
+      "model": "ukmo_global_deterministic_10km",
+      "label": "UKMO",
       "source_kind": "deterministic",
       "rain_mm": 0,
       "temp_max": 24,
@@ -2043,17 +2549,46 @@
     ],
     "strongest_wind_aest": "2026-11-17T12:00",
     "wind": "South to southeasterly winds around 18 km/h, modelled gusts 35 km/h.",
-    "storms": "Models (ECMWF, GFS and ICON) show limited storm support at this grid point: no hour with both CAPE ≥ 500 J/kg and rain. That does not rule out storms.",
+    "storms": "Current model guidance shows limited support for thunderstorm development: CAPE stays below 500 J/kg in ECMWF, GFS, ICON and UKMO at this grid point.",
     "storm_models": 0,
     "storm_check": {
      "status": "limited",
      "models_checked": [
       "ECMWF",
       "GFS",
-      "ICON"
+      "ICON",
+      "UKMO"
      ],
      "models_without_cape": [],
-     "rule": "CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point"
+     "instability_models": [],
+     "trigger_models": [],
+     "per_model": {
+      "ECMWF": {
+       "cape_max": 40,
+       "instability_hours": 0,
+       "trigger_hours": 0,
+       "cape_coverage": true
+      },
+      "GFS": {
+       "cape_max": 40,
+       "instability_hours": 0,
+       "trigger_hours": 0,
+       "cape_coverage": true
+      },
+      "ICON": {
+       "cape_max": 40,
+       "instability_hours": 0,
+       "trigger_hours": 0,
+       "cape_coverage": true
+      },
+      "UKMO": {
+       "cape_max": 40,
+       "instability_hours": 0,
+       "trigger_hours": 0,
+       "cape_coverage": true
+      }
+     },
+     "rule": "Trigger: CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point. Instability: CAPE ≥ 500 J/kg in any hour."
     },
     "sky": "Partly cloudy",
     "cloud_pct": 25,
@@ -2062,9 +2597,11 @@
     "rh_pct": 45,
     "pop_max": 8,
     "rain_amounts": null,
-    "rain_detail": "Mostly dry in the main model runs. Chance of rain up to 8%.",
+    "pop_basis": "median of 4 models' highest hourly ensemble chance (more than 0.1 mm in an hour)",
+    "pop_models": 4,
+    "rain_detail": "Mostly dry in the main model runs. Highest hourly ensemble chance of rain: 8%.",
     "wind_change": null,
-    "summary": "Partly cloudy, warming to around 24°. Mostly dry in the main model runs. Chance of rain up to 8%."
+    "summary": "Partly cloudy, warming to around 24°. Mostly dry in the main model runs. Highest hourly ensemble chance of rain: 8%."
    },
    {
     "id": "evening",
@@ -2072,7 +2609,7 @@
     "span": "6 pm–midnight",
     "from_aest": "2026-11-17T18:00",
     "to_aest": "2026-11-18T00:00",
-    "models_with_data": 3,
+    "models_with_data": 4,
     "models": [
      {
       "model": "ecmwf_ifs025",
@@ -2097,6 +2634,16 @@
      {
       "model": "dwd_icon_global",
       "label": "ICON",
+      "source_kind": "deterministic",
+      "rain_mm": 0,
+      "temp_max": 24,
+      "temp_min": 24,
+      "gust_max": 35,
+      "storm_hours": 0
+     },
+     {
+      "model": "ukmo_global_deterministic_10km",
+      "label": "UKMO",
       "source_kind": "deterministic",
       "rain_mm": 0,
       "temp_max": 24,
@@ -2120,17 +2667,46 @@
     ],
     "strongest_wind_aest": "2026-11-17T18:00",
     "wind": "South to southeasterly winds around 18 km/h, modelled gusts 35 km/h.",
-    "storms": "Models (ECMWF, GFS and ICON) show limited storm support at this grid point: no hour with both CAPE ≥ 500 J/kg and rain. That does not rule out storms.",
+    "storms": "Current model guidance shows limited support for thunderstorm development: CAPE stays below 500 J/kg in ECMWF, GFS, ICON and UKMO at this grid point.",
     "storm_models": 0,
     "storm_check": {
      "status": "limited",
      "models_checked": [
       "ECMWF",
       "GFS",
-      "ICON"
+      "ICON",
+      "UKMO"
      ],
      "models_without_cape": [],
-     "rule": "CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point"
+     "instability_models": [],
+     "trigger_models": [],
+     "per_model": {
+      "ECMWF": {
+       "cape_max": 40,
+       "instability_hours": 0,
+       "trigger_hours": 0,
+       "cape_coverage": true
+      },
+      "GFS": {
+       "cape_max": 40,
+       "instability_hours": 0,
+       "trigger_hours": 0,
+       "cape_coverage": true
+      },
+      "ICON": {
+       "cape_max": 40,
+       "instability_hours": 0,
+       "trigger_hours": 0,
+       "cape_coverage": true
+      },
+      "UKMO": {
+       "cape_max": 40,
+       "instability_hours": 0,
+       "trigger_hours": 0,
+       "cape_coverage": true
+      }
+     },
+     "rule": "Trigger: CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point. Instability: CAPE ≥ 500 J/kg in any hour."
     },
     "sky": "Partly cloudy",
     "cloud_pct": 25,
@@ -2139,9 +2715,11 @@
     "rh_pct": 45,
     "pop_max": 8,
     "rain_amounts": null,
-    "rain_detail": "Mostly dry in the main model runs. Chance of rain up to 8%.",
+    "pop_basis": "median of 4 models' highest hourly ensemble chance (more than 0.1 mm in an hour)",
+    "pop_models": 4,
+    "rain_detail": "Mostly dry in the main model runs. Highest hourly ensemble chance of rain: 8%.",
     "wind_change": null,
-    "summary": "Partly cloudy, around 24°. Mostly dry in the main model runs. Chance of rain up to 8%."
+    "summary": "Partly cloudy, around 24°. Mostly dry in the main model runs. Highest hourly ensemble chance of rain: 8%."
    },
    {
     "id": "overnight",
@@ -2149,7 +2727,7 @@
     "span": "midnight–6 am",
     "from_aest": "2026-11-18T00:00",
     "to_aest": "2026-11-18T06:00",
-    "models_with_data": 3,
+    "models_with_data": 4,
     "models": [
      {
       "model": "ecmwf_ifs025",
@@ -2180,6 +2758,16 @@
       "temp_min": 17,
       "gust_max": 30,
       "storm_hours": 0
+     },
+     {
+      "model": "ukmo_global_deterministic_10km",
+      "label": "UKMO",
+      "source_kind": "deterministic",
+      "rain_mm": 0,
+      "temp_max": 17,
+      "temp_min": 17,
+      "gust_max": 30,
+      "storm_hours": 0
      }
     ],
     "resolved": true,
@@ -2197,17 +2785,46 @@
     ],
     "strongest_wind_aest": "2026-11-18T00:00",
     "wind": "West to northwesterly winds around 12 km/h, modelled gusts 30 km/h.",
-    "storms": "Models (ECMWF, GFS and ICON) show limited storm support at this grid point: no hour with both CAPE ≥ 500 J/kg and rain. That does not rule out storms.",
+    "storms": "Current model guidance shows limited support for thunderstorm development: CAPE stays below 500 J/kg in ECMWF, GFS, ICON and UKMO at this grid point.",
     "storm_models": 0,
     "storm_check": {
      "status": "limited",
      "models_checked": [
       "ECMWF",
       "GFS",
-      "ICON"
+      "ICON",
+      "UKMO"
      ],
      "models_without_cape": [],
-     "rule": "CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point"
+     "instability_models": [],
+     "trigger_models": [],
+     "per_model": {
+      "ECMWF": {
+       "cape_max": 300,
+       "instability_hours": 0,
+       "trigger_hours": 0,
+       "cape_coverage": true
+      },
+      "GFS": {
+       "cape_max": 300,
+       "instability_hours": 0,
+       "trigger_hours": 0,
+       "cape_coverage": true
+      },
+      "ICON": {
+       "cape_max": 300,
+       "instability_hours": 0,
+       "trigger_hours": 0,
+       "cape_coverage": true
+      },
+      "UKMO": {
+       "cape_max": 300,
+       "instability_hours": 0,
+       "trigger_hours": 0,
+       "cape_coverage": true
+      }
+     },
+     "rule": "Trigger: CAPE ≥ 500 J/kg and rain ≥ 0.5 mm in the same hour, at the selected grid point. Instability: CAPE ≥ 500 J/kg in any hour."
     },
     "sky": "Mostly cloudy",
     "cloud_pct": 55,
@@ -2216,16 +2833,18 @@
     "rh_pct": 70,
     "pop_max": 20,
     "rain_amounts": null,
-    "rain_detail": "Mostly dry in the main model runs. Chance of rain up to 20%.",
+    "pop_basis": "median of 4 models' highest hourly ensemble chance (more than 0.1 mm in an hour)",
+    "pop_models": 4,
+    "rain_detail": "Mostly dry in the main model runs. Highest hourly ensemble chance of rain: 20%.",
     "wind_change": null,
-    "summary": "Mostly cloudy, around 17°. Mostly dry in the main model runs. Chance of rain up to 20%."
+    "summary": "Mostly cloudy, around 17°. Mostly dry in the main model runs. Highest hourly ensemble chance of rain: 20%."
    }
   ],
   "agreement": {
    "lines": [
     "Temperatures: the models agree on the maximum within 0°.",
     "Rain: mostly dry in the main model runs.",
-    "Storm ingredients: models (ECMWF, GFS and ICON) show limited storm support at this grid point: no hour with both CAPE ≥ 500 J/kg and rain. That does not rule out storms."
+    "Storm ingredients: current model guidance shows limited support for thunderstorm development: CAPE stays below 500 J/kg in ECMWF, GFS, ICON and UKMO at this grid point."
    ],
    "missing": [],
    "fallbacks": []
@@ -2294,13 +2913,20 @@
    "source_kind": "deterministic",
    "ensemble_model": null,
    "fetched_utc": "2026-11-15T21:50:00.000Z"
+  },
+  {
+   "model": "ukmo_global_deterministic_10km",
+   "label": "UKMO",
+   "source_kind": "deterministic",
+   "ensemble_model": null,
+   "fetched_utc": "2026-11-15T21:50:00.000Z"
   }
  ],
  "errors": [],
  "notes": [
-  "Model wording comes from ECMWF, GFS and ICON hourly values at the same grid point and times; it is guidance, not an official forecast.",
-  "Chance of rain in the day parts and hourly forecast is the hourly probability from each model's own ensemble (at least 0.1 mm in the hour), averaged across the models that supply it. \"2 of 3 models\" describes agreement, not a probability.",
-  "\"Storm ingredients\" means modelled instability (CAPE ≥ 500 J/kg) with modelled rain in the same hour at the selected grid point, in ECMWF, GFS and ICON; it is not a chance of storms. The experimental severe assessment (/api/severe) is a separate, wider check (four models including UKMO, several places across the region, shear and lift) and can find ingredients this check does not.",
+  "Model wording comes from ECMWF, GFS, ICON and UKMO hourly values at the same grid point and times; it is guidance, not an official forecast. \"Agree\" means at least 2 models.",
+  "Chance of rain: each model's hourly ensemble probability (more than 0.1 mm in an hour). A day part shows the median across models of each model's highest hour; the hourly row shows their mean. Neither is a probability of rain over the whole period, and neither is BOM's daily chance of rain. \"2 of 4 models\" describes agreement on measurable rain (at least 0.2 mm in an hour), not a probability.",
+  "Storm wording separates three things: atmospheric instability (CAPE ≥ 500 J/kg in any hour), the routine storm trigger (that CAPE with rain ≥ 0.5 mm in the same hour) and missing data. All are at the selected grid point, in ECMWF, GFS, ICON and UKMO, and none is a chance of storms. The experimental severe assessment (/api/severe) is a separate, wider check (several places across the region, shear and lift) and can find supportive conditions this check does not.",
   "BOM thunderstorm wording is reported from the town forecast and the district forecast separately. \"Not mentioned\" is BOM's wording, not a statement that storms cannot occur.",
   "BOM's chance of rain is a daily chance of rain, not of thunderstorms. Official BOM warnings take precedence."
  ],

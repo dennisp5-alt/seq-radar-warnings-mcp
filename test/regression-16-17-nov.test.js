@@ -18,7 +18,7 @@ test('glance at 7:58 am Monday: Today has Monday storms, Tomorrow has Tuesday on
  assert.deepEqual(g.today.parts.map(p=>p.label),['Rest of morning','Afternoon','Evening','Overnight']);
  assert.match(g.today.parts[1].summary,/Models agree storm ingredients/);
  assert.match(g.today.storms.models,/Models agree storm ingredients/);
- assert.match(g.tomorrow.storms.models,/^Models \(ECMWF, GFS and ICON\) show limited storm support/);
+ assert.match(g.tomorrow.storms.models,/^Current model guidance shows limited support for thunderstorm development/);
  assert.ok(!/storm/i.test(g.tomorrow.explanation||''),'Tuesday explanation carries no Monday storm wording: '+g.tomorrow.explanation);
  assert.ok(g.tomorrow.valid_from_aest>='2026-11-17T00:00');
  assert.ok(g.today.valid_to_aest<='2026-11-17T06:00');

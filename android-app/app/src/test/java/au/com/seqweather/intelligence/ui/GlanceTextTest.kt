@@ -22,7 +22,7 @@ class GlanceTextTest {
         val lines = GlanceText.stormLines("BOM town forecast: “Partly cloudy.” Thunderstorms not mentioned.", "Models (ECMWF, GFS and ICON) show limited storm support at this grid point: no hour with both CAPE ≥ 500 J/kg and rain. That does not rule out storms.", 2, null, 0)
         assertFalse(lines.any { it.second })
         val exp = lines.last().first
-        assertTrue(exp.startsWith("Experimental severe assessment"))
+        assertTrue(exp.startsWith("Experimental regional assessment"))
         assertFalse(exp.contains("%"))
         assertEquals(listOf("BOM forecast unavailable."), GlanceText.stormLines(null, null, null, null, 0).map { it.first })
     }
@@ -88,32 +88,56 @@ class GlanceTextTest {
         assertEquals("Severe Thunderstorm Warning", GlanceText.cleanTitle("16/12:32 EST\n                Severe Thunderstorm Warning\n  "))
     }
 
-    // Repair of 21 Nov 2026: Toowoomba "Possible shower", district "chance of a thunderstorm", routine models
-    // limited, experimental organised class 1. All four sources shown, labelled, and the difference explained.
+    // 21 Nov 2026: Toowoomba "Possible shower", district "chance of a thunderstorm", routine models with instability
+    // but no trigger, experimental organised class 1. Outlook reconciles; sources stay separate; detail is optional.
     @Test fun townAndDistrictLinesAndLegitimateDisagreementAreExplained() {
         val bomLines = listOf(
             "BOM Toowoomba town forecast (issued 11:43 am): “Possible shower.” Thunderstorms not mentioned.",
-            "BOM Darling Downs and Granite Belt district forecast (issued 4:15 am): “The chance of a thunderstorm during this afternoon and evening.”",
+            "BOM Darling Downs and Granite Belt district forecast (issued 11:43 am): “The chance of a thunderstorm in the afternoon and evening.”",
             "The town forecast does not mention thunderstorms but the district forecast does. The district forecast covers the whole district, so it does not say whether storms will reach Toowoomba.")
-        val lines = GlanceText.stormLines(bomLines.joinToString(" "), "Models (ECMWF, GFS and ICON) show limited storm support at this grid point: no hour with both CAPE ≥ 500 J/kg and rain. That does not rule out storms.",
-            1, "Sat afternoon (midday–6 pm)", 0, bomLines = bomLines, modelsStatus = "limited", where = listOf("Toowoomba", "Millmerran"),
-            warningStatus = "Official warnings: none found for Toowoomba in the BOM feeds checked at 2:40 pm. A general chance of thunderstorms is not a warning, and no warning does not mean storms cannot develop.")
-        val text = lines.map { it.first }
-        assertTrue(text[0].startsWith("Official warnings: none found"))
-        assertEquals(bomLines, text.subList(1, 4))
-        assertTrue(text[4].startsWith("Models (ECMWF, GFS and ICON) show limited storm support"))
-        assertTrue(text[5].startsWith("Experimental severe assessment: some ingredients for organised storms"))
-        assertTrue(text[5].contains("Most support near Toowoomba, Millmerran."))
-        assertEquals(GlanceText.WHY_DIFFERENT, text[6])
-        assertFalse("never says there are no storm ingredients", text.any { it.contains("No storm ingredients") })
-        assertFalse(text.any { it.contains("%") })
+        val models = "ECMWF and UKMO show some atmospheric instability (up to 1020 J/kg); GFS and ICON show little. The routine storm trigger (CAPE ≥ 500 J/kg with rain ≥ 0.5 mm in the same hour) is not met in any model, so thunderstorm development remains uncertain."
+        val scales = GlanceText.scalesLine("Toowoomba", "Darling Downs and Granite Belt", listOf("Toowoomba", "Dalby", "Millmerran", "Warwick", "Gatton", "Ipswich"))
+        val s = GlanceText.stormSection(bomLines.joinToString(" "), models, 1, "until 6 pm", 0, bomLines = bomLines, modelsStatus = "instability_only",
+            where = listOf("Toowoomba", "Millmerran"), developmentLevel = 1, bomStatus = "district_only", place = "Toowoomba", scales = scales,
+            warningStatus = "Official warnings: none found for Toowoomba in the BOM feeds checked at 2:40 pm AEST. A general chance of thunderstorms is not a warning, and no warning does not mean storms cannot develop.")
+        assertTrue(s.alert!!.startsWith("Official warnings: none found"))
+        assertFalse(s.alertStrong)
+        assertEquals("Routine forecast models show limited agreement on thunderstorm development. The experimental regional assessment identifies some supportive atmospheric conditions, mainly until 6 pm. Isolated storms remain possible, but confidence in development at Toowoomba is limited.", s.summary)
+        assertEquals(bomLines, s.official)
+        assertTrue("routine and experimental lines move to detail when the outlook sums them up", s.shown.isEmpty())
+        assertEquals(models, s.details[0])
+        assertTrue(s.details[1].startsWith("Experimental regional assessment: some ingredients for organised storms"))
+        assertTrue(s.details[1].contains("Most support near Toowoomba, Millmerran."))
+        assertEquals(GlanceText.WHY_DIFFERENT, s.details[2])
+        assertTrue(s.details[3].startsWith("Scales: BOM town forecast (Toowoomba); BOM district forecast (the whole Darling Downs and Granite Belt district)"))
+        assertTrue(s.details[3].endsWith("None is a forecast for a particular suburb or street."))
+        val all = listOfNotNull(s.alert, s.summary) + s.official + s.details
+        assertFalse("never says there are no storm ingredients", all.any { it.contains("No storm ingredients") })
+        assertFalse(all.any { it.contains("%") })
+        assertFalse("never turned into a warning", s.summary!!.contains("warning", ignoreCase = true))
+    }
+    @Test fun noOutlookSentenceWhenTheChecksDoNotNeedReconciling() {
+        val calm = GlanceText.stormSection(null, "Current model guidance shows limited support for thunderstorm development: CAPE stays below 500 J/kg in ECMWF, GFS, ICON and UKMO at this grid point.",
+            0, null, 0, modelsStatus = "limited", developmentLevel = 0)
+        assertNull(calm.summary)
+        assertEquals(2, calm.shown.size)
+        assertFalse(calm.details.contains(GlanceText.WHY_DIFFERENT))
+        val agree = GlanceText.stormSection(null, "Models agree storm ingredients are present, mainly late afternoon.", 1, null, 0, modelsStatus = "ingredients", developmentLevel = 1)
+        assertNull(agree.summary)
+    }
+    @Test fun experimentalPeriodNeverShowsHoursAlreadyGone() {
+        assertEquals("Sat afternoon (midday–6 pm)", GlanceText.periodNow("Sat afternoon (midday–6 pm)", "2026-11-21T12:00", "2026-11-21T18:00", "2026-11-21T09:00"))
+        assertEquals("until 6 pm", GlanceText.periodNow("Sat afternoon (midday–6 pm)", "2026-11-21T12:00", "2026-11-21T18:00", "2026-11-21T15:45"))
+        assertEquals("until midnight", GlanceText.periodNow("Sat evening", "2026-11-21T18:00", "2026-11-22T00:00", "2026-11-21T20:10"))
+        assertNull(GlanceText.periodNow("Sat afternoon (midday–6 pm)", "2026-11-21T12:00", "2026-11-21T18:00", "2026-11-21T18:30"))
+        assertEquals("Sat afternoon", GlanceText.periodNow("Sat afternoon", null, null, "2026-11-21T15:45"))
     }
     @Test fun missingModelDataIsNeverReadAsNoRisk() {
         val lines = GlanceText.stormLines(null, "Insufficient model data to judge storm ingredients: no model supplied instability (CAPE) for this period.",
             null, null, 0, modelsStatus = "insufficient_data", severeInsufficient = true).map { it.first }
         assertEquals("BOM forecast unavailable.", lines[0])
         assertTrue(lines[1].startsWith("Insufficient model data"))
-        assertTrue(lines[2].startsWith("Experimental severe assessment: insufficient model data"))
+        assertTrue(lines[2].startsWith("Experimental regional assessment: insufficient model data"))
         assertFalse("no 'why these differ' without two assessments", lines.contains(GlanceText.WHY_DIFFERENT))
     }
     @Test fun issueTimeShowsItsAgeAndDay() {

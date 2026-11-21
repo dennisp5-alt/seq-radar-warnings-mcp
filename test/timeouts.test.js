@@ -50,7 +50,7 @@ test('glance: one combined attempt, no per-model retries after a timeout, ensemb
  resetSlowHosts();const calls=install();
  const g=await forecastGlance({area:'toowoomba',nowMs:NOW,useCache:false});
  assert.equal(calls.forecast,1,'only the combined request hit the slow host');
- assert.equal(calls.ensemble,3);
+ assert.equal(calls.ensemble,4,'one ensemble fallback per model, UKMO included');
  assert.ok(g.models.every(m=>m.source_kind==='ensemble_median_fallback'));
  assert.equal(g.status,'partial');
  // Next request within the hold: the slow host is not asked at all.

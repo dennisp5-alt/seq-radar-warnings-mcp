@@ -68,7 +68,7 @@ test('incomplete hourly data: a model with under half the hours is left out, nev
 test('model disagreement: one wet model, different timing, different amounts',()=>{
  const part={id:'a',label:'Afternoon',from:'2026-11-16T12:00',to:'2026-11-16T18:00'};
  const one=describePart(part,[model('A',t=>({precipitation:t==='2026-11-16T15:00'?3:0})),model('B',()=>({})),model('C',()=>({}))]);
- assert.match(one.rain,/1 of 3 models shows showers/);
+ assert.match(one.rain,/One of three models shows showers.*\(A\); the others are mostly dry/);
  const timing=describePart(part,[model('A',t=>({precipitation:t==='2026-11-16T12:00'?2:0})),model('B',t=>({precipitation:t==='2026-11-16T17:00'?2:0}))]);
  assert.match(timing.rain,/differ on timing/);
  const amounts=describePart(part,[model('A',t=>({precipitation:t==='2026-11-16T15:00'?12:0})),model('B',t=>({precipitation:t==='2026-11-16T15:00'?1:0}))]);
@@ -84,8 +84,7 @@ test('storm ingredients at different times are not agreement',()=>{
  assert.match(close.storms,/Models agree storm ingredients/);
  const none=describePart(part,[model('A',()=>({}))]);
  // Repair 21 Nov 2026: a narrow same-hour check is stated as limited support, never as "no storm ingredients".
- assert.match(none.storms,/limited storm support/);
- assert.match(none.storms,/does not rule out storms/);
+ assert.match(none.storms,/^Current model guidance shows limited support for thunderstorm development/);
  assert.ok(!/No storm ingredients/.test(none.storms));
 });
 test('fallback sources are identified',()=>{
@@ -136,7 +135,7 @@ test('selected-location isolation: each area requests its own coordinates and ca
  globalThis.fetch=async(u)=>{const url=new URL(String(u));seen.push(url.searchParams.get('latitude'));
   if(url.hostname==='api.open-meteo.com'){
    const s=series(()=>({}));const h={time:s.time};
-   for(const m of ['ecmwf_ifs025','ncep_gfs_seamless','dwd_icon_global'])for(const k of Object.keys(s))if(k!=='time')h[k+'_'+m]=s[k];
+   for(const m of ['ecmwf_ifs025','ncep_gfs_seamless','dwd_icon_global','ukmo_global_deterministic_10km'])for(const k of Object.keys(s))if(k!=='time')h[k+'_'+m]=s[k];
    return new Response(JSON.stringify({hourly:h}),{status:200});
   }
   return new Response('x',{status:404});};
@@ -145,7 +144,7 @@ test('selected-location isolation: each area requests its own coordinates and ca
  const b=await forecastGlance({area:'brisbane',nowMs:now});
  assert.equal(a.area_name,'Toowoomba / Darling Downs');assert.equal(b.area_name,'Brisbane');
  assert.ok(seen.includes('-27.56056')&&seen.includes('-27.47'));
- assert.equal(a.status,'ok');assert.equal(a.models.length,3);
+ assert.equal(a.status,'ok');assert.equal(a.models.length,4);
  assert.equal(a.bom_status,'unavailable');
 });
 
@@ -176,9 +175,9 @@ test('agreement explains temperature spread, fallbacks and missing fields',()=>{
  const part={id:'tomorrow',label:'Tomorrow',from:'2026-11-16T00:00',to:'2026-11-17T00:00'};
  const w=describePart(part,ms);
  const a=agreement(w,ms,part.from,part.to);
- assert.ok(a.lines.some(l=>/differ by 6° on the maximum \(25° to 31°\)/.test(l)));
+ assert.ok(a.lines.some(l=>/differ by 6° on the maximum \(A 25° to B 31°\)/.test(l)));
  assert.ok(a.lines.some(l=>/Fallback: B/.test(l)));
- assert.ok(a.lines.some(l=>/Only 2 of 3 models/.test(l)));
+ assert.ok(a.lines.some(l=>/Only 2 of 4 models available/.test(l)));
  assert.ok(a.missing.some(m=>/B lacks .*cloud cover/.test(m)));
 });
 test('day parts describe sky, temperature trend, humidity and rain separately from storms',()=>{
@@ -188,8 +187,8 @@ test('day parts describe sky, temperature trend, humidity and rain separately fr
  const morning=describePart({id:'morning',label:'Morning',from:'2026-11-16T06:00',to:'2026-11-16T12:00'},ms);
  assert.match(morning.summary,/^Partly cloudy, warming to around 25°, becoming more humid\./);
  const aft=describePart({id:'afternoon',label:'Afternoon',from:'2026-11-16T12:00',to:'2026-11-16T18:00'},ms);
- assert.match(aft.summary,/All three models show showers or rain, most likely late afternoon\. Amounts 3 mm\. Chance of rain up to 65%\./);
- assert.match(aft.storms,/^Models \(A, B and C\) show limited storm support/);
+ assert.match(aft.summary,/All three models show showers or rain, most likely late afternoon\. Amounts 3 mm\. Highest hourly ensemble chance of rain: 65%\./);
+ assert.match(aft.storms,/^Current model guidance shows limited support for thunderstorm development: CAPE stays below 500 J\/kg in A, B and C/);
  assert.ok(!/storm/i.test(aft.rain_detail),'rain text carries no storm classification');
 });
 
@@ -198,5 +197,5 @@ test('a dry part with a high ensemble chance says so instead of contradicting it
  const p=describePart({id:'morning',label:'Morning',from:'2026-11-16T06:00',to:'2026-11-16T12:00'},ms);
  assert.match(p.summary,/Mostly dry in the main model runs\. Their ensembles still give up to a 51% chance of a shower in some hours\./);
  const low=describePart({id:'morning',label:'Morning',from:'2026-11-16T06:00',to:'2026-11-16T12:00'},['A'].map(n=>model(n,()=>({precipitation_probability:10}))));
- assert.match(low.summary,/Mostly dry in the main model runs\. Chance of rain up to 10%\./);
+ assert.match(low.summary,/Mostly dry in the main model runs\. Highest hourly ensemble chance of rain: 10%\./);
 });

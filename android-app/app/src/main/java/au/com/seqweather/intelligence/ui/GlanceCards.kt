@@ -106,7 +106,8 @@ fun severeDay(severe: FeedData, date: String): GlanceText.SevereDay? {
         val lv = d.optJSONObject("levels")
         GlanceText.SevereDay(d.optString("date_aest"), d.optString("valid_from_utc"), d.optString("valid_to_utc"),
             lv.int("development"), lv.int("organised"), d.optJSONObject("main_period").str("label"),
-            d.optJSONArray("where").strs(), d.optString("status") == "insufficient_hours" || severe.payload?.optString("status") == "insufficient_environmental_data")
+            d.optJSONArray("where").strs(), d.optString("status") == "insufficient_hours" || severe.payload?.optString("status") == "insufficient_environmental_data",
+            d.optJSONObject("main_period").str("from_aest"), d.optJSONObject("main_period").str("to_aest"))
     }
     return GlanceText.severeForDay(list, date)
 }
@@ -145,11 +146,26 @@ fun DayCard(feed: FeedData, key: String, severe: FeedData, startExpanded: Boolea
         val storms = d.optJSONObject("storms")
         val sev = severeDay(severe, date)
         Label("Thunderstorms")
-        GlanceText.stormLines(storms.str("bom"), storms.str("models"), sev?.organised, sev?.periodLabel, 0,
+        val nowAest = au.com.seqweather.intelligence.data.ForecastRules.nowAest().toLocalDateTime().toString().take(16)
+        val sevPeriod = sev?.let { GlanceText.periodNow(it.periodLabel, it.periodFrom, it.periodTo, nowAest) }
+        val points = severe.payload?.optJSONArray("geography").objs().map { it.text("name") }.filter { it.isNotBlank() }
+        val section = GlanceText.stormSection(storms.str("bom"), storms.str("models"), sev?.organised, sevPeriod, 0,
             bomLines = storms?.optJSONArray("bom_lines").strs(), modelsStatus = storms?.optJSONObject("models_check").str("status"),
             where = sev?.where ?: emptyList(), severeInsufficient = sev?.insufficient == true,
-            warningStatus = warningStatus)
-            .forEach { (line, strong) -> if (strong) Notice(line, warning = true) else Body(line) }
+            warningStatus = warningStatus, developmentLevel = sev?.development, bomStatus = storms.str("bom_status"),
+            place = g.str("bom_town"), scales = GlanceText.scalesLine(g.str("bom_town"), g.str("bom_district"), points))
+        section.alert?.let { if (section.alertStrong) Notice(it, warning = true) else Body(it, muted = true) }
+        section.summary?.let { Text(it, fontSize = 15.sp, color = TextMain, fontWeight = FontWeight.SemiBold, lineHeight = 21.sp) }
+        section.official.forEach { Body(it) }
+        section.shown.forEach { Body(it) }
+        if (section.details.isNotEmpty()) {
+            var more by rememberSaveable(key + "-storm-detail") { mutableStateOf(false) }
+            Row(Modifier.fillMaxWidth().clickable { more = !more }, verticalAlignment = Alignment.CenterVertically) {
+                Text(if (more) "Less storm detail" else "Model and experimental detail", fontSize = 13.sp, color = Cyan, modifier = Modifier.weight(1f))
+                Icon(if (more) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null, tint = Cyan)
+            }
+            if (more) section.details.forEach { Body(it, muted = true) }
+        }
 
         val parts = d.optJSONArray("parts").objs()
         if (expanded) {
@@ -172,7 +188,7 @@ fun DayCard(feed: FeedData, key: String, severe: FeedData, startExpanded: Boolea
                 }
             }
             HorizontalDivider(color = Edge)
-            Body("Chance of rain comes from the models' ensembles. Gusts are modelled environmental gusts, not thunderstorm gusts.", muted = true)
+            Body("Model chance of rain: the highest hourly ensemble chance in each part (median across models), not a chance for the whole part and not BOM's daily chance. Gusts are modelled environmental gusts, not thunderstorm gusts.", muted = true)
             SourceLine(g, feed)
         }
         if (parts.isNotEmpty()) {
@@ -194,7 +210,7 @@ fun HourlyCard(feed: FeedData) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             rows.forEachIndexed { i, r -> HourCell(r, i == 0 || r.text("time_aest").substring(11, 13) == "00") }
         }
-        Text("Rain is the model median (wettest model in brackets). % is the ensemble chance of rain in that hour. Wind km/h.",
+        Text("Rain is the model median (wettest model in brackets). % is the models' average ensemble chance of rain in that hour. Wind km/h.",
             fontSize = 11.sp, color = TextMuted, lineHeight = 15.sp)
     }
 }

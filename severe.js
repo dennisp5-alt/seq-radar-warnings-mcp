@@ -231,7 +231,8 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
   [h,{name,level:final[h],label:levelLabel(final[h]),selected_place:levelLabel(centre[h]),by_model:Object.fromEntries(Object.entries(perModel[h]).map(([k,x])=>[k,levelLabel(x)])),
    models_agreeing:final[h]===null?0:ok.filter(m=>pointLevels.some((pl,k)=>pl[h]===final[h]&&(m.perPoint[k]?.levels[h]??-1)>=final[h])).length,
    basis:'Agreement at the same sampled town and hour; by_model shows each model on its own.'}]));
- const bomDays=(bom.days||[]).slice(0,3).map(d=>({date_aest:d.date_aest,precis:d.precis,storm_mentioned:d.storm_mentioned}));
+ // storm_mentioned (town précis) is the archived BOM baseline and is unchanged; storm_sources adds the district wording for display.
+ const bomDays=(bom.days||[]).slice(0,3).map(d=>({date_aest:d.date_aest,precis:d.precis,storm_mentioned:d.storm_mentioned,storm_sources:d.storm_sources||null}));
  const result={
   status:insufficient?'insufficient_environmental_data':ok.length===SEVERE_MODELS.length&&deterministic.length===SEVERE_MODELS.length?'ok':'partial',
   version:SEVERE_VERSION,experimental:true,area,region:cfg.label,coverage:coverageOf(area),

@@ -134,4 +134,17 @@ class SevereTextTest {
         assertEquals(null, SevereText.alsoPossible(emptyList()))
         assertTrue(SevereText.alsoPossible(listOf("Mon (12 pm-6 pm)"))!!.startsWith("Equally supportive: Mon (12 pm-6 pm)."))
     }
+
+    // A possibility of thunderstorms without an official warning, and a warning feed that could not be checked.
+    @Test fun warningStatusIsNeverAnAllClear() {
+        val none = SevereText.warningStatusLine(emptyList(), true, "Toowoomba", "2:40 pm", false)
+        assertTrue(none.startsWith("Official warnings: none found for Toowoomba in the BOM feeds checked at 2:40 pm."))
+        assertTrue(none.contains("no warning does not mean storms cannot develop"))
+        val down = SevereText.warningStatusLine(emptyList(), false, "Toowoomba", null, false)
+        assertTrue(down.contains("could not be checked") && down.contains("not an all-clear"))
+        val saved = SevereText.warningStatusLine(emptyList(), true, "Toowoomba", "1:05 pm", true)
+        assertTrue(saved.contains("(saved data)"))
+        val local = SevereText.warningStatusLine(listOf(SevereText.WarningItem("Severe Thunderstorm Warning", "", false, "current", "2026-11-21T04:00:00Z", "town_named", true)), true, "Toowoomba", "2:40 pm", false)
+        assertTrue(local.contains("includes Toowoomba"))
+    }
 }

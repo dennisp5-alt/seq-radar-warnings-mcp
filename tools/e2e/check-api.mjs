@@ -17,6 +17,13 @@ ok(g.today?.date_aest===todayLocal,'glance today is the Brisbane date '+todayLoc
 ok(g.tomorrow?.date_aest>g.today?.date_aest,'tomorrow follows today');
 ok((g.hourly||[]).length===48,'48 hourly rows');
 ok(g.next_hours?.summary?.length>0,'12-hour summary present');
+// 21 Nov 2026 repair: BOM thunderstorm wording from the town and district forecasts separately, with live BOM data.
+console.log('  live BOM storm lines today:',JSON.stringify(g.today?.storms?.bom_lines),'| status',g.today?.storms?.bom_status,'| district',g.bom_district,g.bom_district_status,g.bom_district_issued_local);
+console.log('  live model storm check today:',g.today?.storms?.models_check?.status,'|',g.today?.storms?.models);
+ok(g.bom_status!=='ok'||(Array.isArray(g.today?.storms?.bom_lines)&&g.today.storms.bom_lines.length>=2),'BOM storm wording comes as town and district lines');
+ok(g.bom_status!=='ok'||['town','district_only','none','unknown'].includes(g.today?.storms?.bom_status),'BOM storm status is one of town, district_only, none, unknown');
+ok(!/No storm ingredients/.test(JSON.stringify(g)),'no "No storm ingredients" overstatement anywhere in the glance');
+ok(g.bom_status!=='ok'||g.bom_district_status!=='ok'||!!g.bom_district_issued_local,'district forecast issue time present when the district forecast was read');
 const s=await timed('severe',()=>get('/api/severe?area=toowoomba'));
 console.log('  severe status',s.status,'daily',(s.daily||[]).length,'models',(s.models||[]).map(m=>m.model+':'+m.status+':'+(m.source_kind||'')+':'+String(m.reason||'').slice(0,120)).join(' | '));
 ok(Array.isArray(s.daily)&&s.daily.length>0&&s.daily.every(d=>d.valid_from_utc&&d.valid_to_utc),'severe daily entries with validity');

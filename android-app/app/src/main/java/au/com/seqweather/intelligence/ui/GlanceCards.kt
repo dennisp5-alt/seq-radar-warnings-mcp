@@ -105,7 +105,8 @@ fun severeDay(severe: FeedData, date: String): GlanceText.SevereDay? {
     val list = severe.payload?.optJSONArray("daily").objs().map { d ->
         val lv = d.optJSONObject("levels")
         GlanceText.SevereDay(d.optString("date_aest"), d.optString("valid_from_utc"), d.optString("valid_to_utc"),
-            lv.int("development"), lv.int("organised"), d.optJSONObject("main_period").str("label"))
+            lv.int("development"), lv.int("organised"), d.optJSONObject("main_period").str("label"),
+            d.optJSONArray("where").strs(), d.optString("status") == "insufficient_hours" || severe.payload?.optString("status") == "insufficient_environmental_data")
     }
     return GlanceText.severeForDay(list, date)
 }
@@ -115,7 +116,7 @@ fun severeDay(severe: FeedData, date: String): GlanceText.SevereDay? {
  * Today is open; Tomorrow shows its essentials and expands for model detail.
  */
 @Composable
-fun DayCard(feed: FeedData, key: String, severe: FeedData, startExpanded: Boolean) {
+fun DayCard(feed: FeedData, key: String, severe: FeedData, startExpanded: Boolean, warningStatus: String? = null) {
     val g = feed.payload ?: return
     val d = g.optJSONObject(key) ?: return
     val bom = d.optJSONObject("bom")
@@ -133,7 +134,10 @@ fun DayCard(feed: FeedData, key: String, severe: FeedData, startExpanded: Boolea
             Text(bom.str("precis") ?: "No BOM summary", fontSize = 19.sp, color = TextMain, fontWeight = FontWeight.SemiBold, lineHeight = 25.sp)
             Text(GlanceText.bomFigures(bom.int("min_c"), bom.int("max_c"), bom.int("chance_of_rain_percent"), bom.str("rain_range")),
                 fontSize = 14.sp, color = TextMain, lineHeight = 20.sp)
-            g.str("bom_issued_local")?.let { Text("Official BOM forecast · issued ${it.substring(11, 16)}", fontSize = 11.sp, color = TextMuted) }
+            // The issue time with its age, so an earlier forecast never looks newly updated.
+            (GlanceText.issuedLine(g.str("bom_town"), g.str("bom_issued_local"), System.currentTimeMillis())
+                ?: g.str("bom_issued_local")?.let { "Official BOM forecast · issued ${it.substring(11, 16)}" })
+                ?.let { Text(it, fontSize = 11.sp, color = TextMuted) }
         } else Notice("BOM's forecast for this day is not in the feed. Model guidance only.", warning = true)
         d.str("explanation")?.let { Body(it) }
 
@@ -141,8 +145,11 @@ fun DayCard(feed: FeedData, key: String, severe: FeedData, startExpanded: Boolea
         val storms = d.optJSONObject("storms")
         val sev = severeDay(severe, date)
         Label("Thunderstorms")
-        GlanceText.stormLines(storms.str("bom"), storms.str("models"), sev?.organised, sev?.periodLabel, 0)
-            .forEach { (line, _) -> Body(line) }
+        GlanceText.stormLines(storms.str("bom"), storms.str("models"), sev?.organised, sev?.periodLabel, 0,
+            bomLines = storms?.optJSONArray("bom_lines").strs(), modelsStatus = storms?.optJSONObject("models_check").str("status"),
+            where = sev?.where ?: emptyList(), severeInsufficient = sev?.insufficient == true,
+            warningStatus = warningStatus)
+            .forEach { (line, strong) -> if (strong) Notice(line, warning = true) else Body(line) }
 
         val parts = d.optJSONArray("parts").objs()
         if (expanded) {

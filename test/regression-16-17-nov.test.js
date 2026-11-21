@@ -18,7 +18,7 @@ test('glance at 7:58 am Monday: Today has Monday storms, Tomorrow has Tuesday on
  assert.deepEqual(g.today.parts.map(p=>p.label),['Rest of morning','Afternoon','Evening','Overnight']);
  assert.match(g.today.parts[1].summary,/Models agree storm ingredients/);
  assert.match(g.today.storms.models,/Models agree storm ingredients/);
- assert.equal(g.tomorrow.storms.models,'No storm ingredients in the models for this period.');
+ assert.match(g.tomorrow.storms.models,/^Models \(ECMWF, GFS and ICON\) show limited storm support/);
  assert.ok(!/storm/i.test(g.tomorrow.explanation||''),'Tuesday explanation carries no Monday storm wording: '+g.tomorrow.explanation);
  assert.ok(g.tomorrow.valid_from_aest>='2026-11-17T00:00');
  assert.ok(g.today.valid_to_aest<='2026-11-17T06:00');
@@ -37,8 +37,11 @@ test('glance with BOM present: BOM values stay on the right day',()=>{
  const g=buildGlance({place:{name:'Toowoomba'},models:[],bom:BOM,nowMs:NOW});
  assert.equal(g.today.bom.precis,'Showers increasing. Storm.');
  assert.equal(g.tomorrow.bom.precis,'Partly cloudy.');
- assert.equal(g.tomorrow.storms.bom,'BOM does not mention thunderstorms.');
- assert.equal(g.today.storms.bom,'BOM forecasts thunderstorms.');
+ // The fixture has no district wording, so BOM's outlook is reported as incomplete, not as "no storms".
+ assert.match(g.tomorrow.storms.bom,/town forecast: “Partly cloudy\.” Thunderstorms not mentioned\./);
+ assert.equal(g.tomorrow.storms.bom_status,'unknown');
+ assert.match(g.today.storms.bom,/town forecast: “Showers increasing\. Storm\.”/);
+ assert.equal(g.today.storms.bom_status,'town');
 });
 
 test('severe daily entries: Monday holds the risk, Tuesday does not, with explicit validity',async()=>{

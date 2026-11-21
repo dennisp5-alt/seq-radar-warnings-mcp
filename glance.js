@@ -6,7 +6,7 @@
 // never presented as a chance of storms.
 import { resilientJson, isTimeout } from './resilience.js';
 import { REGIONS, regionOf } from './places.js';
-import { bomForecast } from './bomforecast.js';
+import { bomForecast, stormSources } from './bomforecast.js';
 
 export const GLANCE_MODELS=Object.freeze({ecmwf_ifs025:'ECMWF',ncep_gfs_seamless:'GFS',dwd_icon_global:'ICON'});
 const ENSEMBLE={ecmwf_ifs025:'ecmwf_ifs025_ensemble',ncep_gfs_seamless:'ncep_gefs_seamless',dwd_icon_global:'icon_global_eps'};
@@ -87,6 +87,8 @@ export function modelSpan(series,from,to){
  for(const i of idx){const s=g('wind_speed_10m',i),d=g('wind_direction_10m',i);if(s===null||d===null)continue;const r=d*Math.PI/180;u+=-s*Math.sin(r);v+=-s*Math.cos(r);nd++;}
  const dir=nd?((Math.atan2(-u,-v)*180/Math.PI)+360)%360:null;
  const storm=idx.filter(i=>(g('cape',i)??-1)>=RULES.storm_cape_jkg&&(g('precipitation',i)??-1)>=RULES.storm_rain_mm).map(i=>series.time[i]);
+ // Instability counts as known for a model only when it covers at least half the hours, as rain must.
+ const capeHours=idx.filter(i=>g('cape',i)!==null).length;
  const maxT=temps.length?Math.max(...temps):null;
  const warmest=maxT===null?null:series.time[idx.find(i=>g('temperature_2m',i)===maxT)];
  const peakGust=gusts.length?gusts.reduce((a,b)=>b.v>a.v?b:a):null;
@@ -95,7 +97,7 @@ export function modelSpan(series,from,to){
   temp_min:temps.length?round(Math.min(...temps)):null,temp_max:maxT===null?null:round(maxT),warmest_time:warmest,
   gust_max:peakGust?round(peakGust.v):null,gust_time:peakGust?.t||null,
   wind_mean:speeds.length?round(speeds.reduce((a,b)=>a+b,0)/speeds.length):null,wind_dir:dir===null?null:compass(dir),
-  storm_hours:storm,has_cape:idx.some(i=>g('cape',i)!==null),
+  storm_hours:storm,cape_hours:capeHours,has_cape:capeHours>=Math.ceil(expected/2),
   cloud:avg(idx.map(i=>g('cloud_cover',i))),
   dew_start:first(idx.map(i=>g('dew_point_2m',i))),dew_end:first(idx.map(i=>g('dew_point_2m',i)).reverse()),
   dew_mean:avg(idx.map(i=>g('dew_point_2m',i))),rh_mean:avg(idx.map(i=>g('relative_humidity_2m',i))),
@@ -156,7 +158,7 @@ export function describePart(part,models){
   (gusts.length?', modelled gusts '+(Math.min(...gusts)===Math.max(...gusts)?Math.min(...gusts):Math.min(...gusts)+'–'+Math.max(...gusts))+' km/h':'')+'.';
  // Storm ingredients: models with same-hour instability and rain. Agreement only if their hours are close.
  const stormy=avail.filter(x=>x.s.storm_hours.length);
- const capeKnown=avail.some(x=>x.s.has_cape);
+ const withCape=avail.filter(x=>x.s.has_cape),withoutCape=avail.filter(x=>!x.s.has_cape);
  let storms=null;
  if(stormy.length){
   const first=stormy.map(x=>Date.parse(x.s.storm_hours[0]+':00Z'));
@@ -166,8 +168,19 @@ export function describePart(part,models){
    stormy.length>=2?'Some models show storm ingredients, but at different times.':
    'One model shows storm ingredients; the others do not.';
   out.storm_ingredients_aest=stormy.length>=2&&close?mid:null;
- }else if(capeKnown)storms='No storm ingredients in the models for this period.';
+ }else if(!withCape.length){
+  // Missing instability is never read as no instability.
+  storms='Insufficient model data to judge storm ingredients: no model supplied instability (CAPE) for this period.';
+ }else{
+  // A narrow test (same-hour CAPE and rain at one grid point, three models), so it is stated as limited
+  // support, never as "no storm ingredients": other assessments sample more places, models and ingredients.
+  storms='Models ('+joinList(withCape.map(x=>x.m.label))+') show limited storm support at this grid point: no hour with both CAPE ≥ '+RULES.storm_cape_jkg+' J/kg and rain. That does not rule out storms.'+
+   (withoutCape.length?' '+joinList(withoutCape.map(x=>x.m.label))+(withoutCape.length===1?' supplied':' supplied')+' no instability data.':'');
+ }
  out.storms=storms;out.storm_models=stormy.length;
+ out.storm_check={status:stormy.length?'ingredients':!withCape.length?'insufficient_data':'limited',
+  models_checked:withCape.map(x=>x.m.label),models_without_cape:withoutCape.map(x=>x.m.label),
+  rule:'CAPE ≥ '+RULES.storm_cape_jkg+' J/kg and rain ≥ '+RULES.storm_rain_mm+' mm in the same hour, at the selected grid point'};
  const fallbacks=avail.filter(x=>x.m.source_kind!=='deterministic').length;
  // Sky, temperature and humidity: one sentence from the medians of the models.
  const night=/tonight|evening|overnight/.test(part.id);
@@ -313,16 +326,47 @@ export function agreement(whole,models,fromAest,toAest){
  return {lines,missing,fallbacks};
 }
 // BOM's day forecast, with a plain explanation that never turns chance of rain into chance of storms.
-export function bomLine(bomDay){
+// Thunderstorm wording comes from the town forecast and the district forecast separately, each with its
+// own issue time, and BOM's sentences are quoted as written.
+const WEEKDAY=d=>new Date(Date.parse(d+'T00:00:00Z')).toLocaleDateString('en-AU',{weekday:'short',timeZone:'UTC'});
+export function issuedText(local,today){
+ if(!local||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(local))return null;
+ const h=Number(local.slice(11,13)),mi=local.slice(14,16);
+ const t=(h%12||12)+':'+mi+(h<12?' am':' pm');
+ return local.slice(0,10)===today?t:WEEKDAY(local.slice(0,10))+' '+t;
+}
+export function bomStormLines(src,today){
+ if(!src)return {status:'unknown',lines:['BOM forecast unavailable.']};
+ const {town,district}=src;
+ const tName='BOM '+(town.place?town.place+' ':'')+'town forecast',dName='BOM '+(district.place?district.place+' ':'')+'district forecast';
+ const when=x=>{const t=issuedText(x,today);return t?' (issued '+t+')':'';};
+ const lines=[];
+ if(town.status==='unavailable')lines.push(tName+': not available.');
+ else lines.push(tName+when(town.issued_local)+': “'+town.text+'”'+(town.status==='mentioned'?'':' Thunderstorms not mentioned.'));
+ if(district.status==='mentioned')lines.push(dName+when(district.issued_local)+': “'+district.storm_sentences.join(' ')+'”');
+ else if(district.status==='not_mentioned')lines.push(dName+when(district.issued_local)+': thunderstorms not mentioned.');
+ else lines.push(dName+': not available to check.');
+ const status=town.status==='mentioned'?'town':district.status==='mentioned'?'district_only':
+  town.status==='not_mentioned'&&district.status==='not_mentioned'?'none':'unknown';
+ if(status==='district_only')lines.push('The town forecast does not mention thunderstorms but the district forecast does. The district forecast covers the whole district, so it does not say whether storms will reach '+(town.place||'this town')+'.');
+ else if(status==='none')lines.push('Neither BOM forecast mentions thunderstorms. That is BOM\'s wording, not a guarantee that none will form.');
+ else if(status==='unknown'&&town.status==='not_mentioned')lines.push('The district forecast could not be checked, so BOM\'s thunderstorm outlook is incomplete.');
+ return {status,lines};
+}
+export function bomLine(bomDay,today=null){
  if(!bomDay)return null;
  const bits=[];
  if(bomDay.chance_of_rain_percent!==null&&bomDay.chance_of_rain_percent!==undefined)bits.push(bomDay.chance_of_rain_percent+'% chance of rain');
  if(bomDay.rain_range)bits.push(bomDay.rain_range);
+ const src=bomDay.storm_sources||stormSources({town:bomDay.town||null,precis:bomDay.precis,townIssued:bomDay.issued_local||null,
+  district:bomDay.district||null,districtText:bomDay.district_text,districtIssued:null,districtChecked:!!bomDay.district_text});
+ const storm=bomStormLines(src,today);
  return {date_aest:bomDay.date_aest,precis:bomDay.precis||null,min_c:bomDay.min_c??null,max_c:bomDay.max_c??null,
   chance_of_rain_percent:bomDay.chance_of_rain_percent??null,rain_range:bomDay.rain_range||null,
   storm_mentioned:!!bomDay.storm_mentioned,district_text:bomDay.district_text||null,
+  storm_sources:src,storm_status:storm.status,storm_mentioned_district:src.district.status==='mentioned',storm_lines:storm.lines,
   rain_text:bits.length?'BOM: '+bits.join(', ')+'.':null,
-  storm_text:bomDay.storm_mentioned?'BOM forecasts thunderstorms.':'BOM does not mention thunderstorms.'};
+  storm_text:storm.lines.join(' ')};
 }
 export function headlineExplanation(bom,parts){
  const wetParts=parts.filter(p=>p.resolved&&p.rain&&!/Mostly dry/.test(p.rain));
@@ -334,8 +378,10 @@ export function headlineExplanation(bom,parts){
  else if(wetParts.length)s.push('The models show showers at times through the day.');
  else if(dryParts.length)s.push('The models keep the day mostly dry.');
  const stormParts=parts.filter(p=>p.storm_models>=2&&p.storm_ingredients_aest);
- if(stormParts.length)s.push((bom?.storm_mentioned?'Atmospheric conditions in the models support storms, ':'Although BOM does not mention storms, the models show storm ingredients, ')+'mainly in the '+names(stormParts)+'; exact timing and location remain uncertain.');
- else if(bom?.storm_mentioned)s.push('BOM forecasts thunderstorms; the models do not agree on a clear period for them.');
+ const st=bom?.storm_status??(bom?.storm_mentioned?'town':bom?'none':'unknown');
+ if(stormParts.length)s.push((st==='town'||st==='district_only'?'Atmospheric conditions in the models support storms, ':st==='none'?'Although BOM does not mention storms, the models show storm ingredients, ':'The models show storm ingredients, ')+'mainly in the '+names(stormParts)+'; exact timing and location remain uncertain.');
+ else if(st==='town')s.push('BOM forecasts thunderstorms; the models do not agree on a clear period for them.');
+ else if(st==='district_only')s.push('BOM\'s district forecast mentions thunderstorms; the models at this grid point do not agree on a clear period for them.');
  if(unresolved.length)s.push('Model guidance does not cover the '+names(unresolved)+'.');
  return s.join(' ')||null;
 }
@@ -400,15 +446,16 @@ export function daySection(title,date,label,partDefs,bomDay,models){
   wind:{text:whole.wind||null,gust_range_kmh:whole.gust_range_kmh??null,strongest_aest:whole.strongest_wind_aest??null,
    strongest_text:whole.strongest_wind_aest?'Strongest around '+clock(whole.strongest_wind_aest)+'.':null,
    gust_note:'Modelled environmental gusts, not thunderstorm gusts.'},
-  storms:{bom:bomDay?bomDay.storm_text:null,models:whole.storms||null,period_aest:whole.storm_ingredients_aest??null},
+  storms:{bom:bomDay?bomDay.storm_text:null,bom_lines:bomDay?bomDay.storm_lines:null,bom_status:bomDay?bomDay.storm_status:'unknown',
+   models:whole.storms||null,models_check:whole.storm_check||null,period_aest:whole.storm_ingredients_aest??null},
   parts,agreement:agreement(whole,models,from,from<dayEnd?dayEnd:to)};
 }
 // Pure assembly, exported for tests.
 export function buildGlance({place,models,bom,nowMs,errors=[]}){
  const dp=dayParts(nowMs);
  const bomDays=bom?.days||[];
- const bomToday=bomLine(bomDays.find(d=>d.date_aest===dp.today));
- const bomTomorrow=bomLine(bomDays.find(d=>d.date_aest===dp.tomorrow));
+ const bomToday=bomLine(bomDays.find(d=>d.date_aest===dp.today),dp.today);
+ const bomTomorrow=bomLine(bomDays.find(d=>d.date_aest===dp.tomorrow),dp.today);
  const hourly48=Array.from({length:48},(_,k)=>hourRow(models,addHours(dp.now_aest,k+1)));
  return {
   status:models.length===3&&models.every(m=>m.source_kind==='deterministic')?'ok':models.length?'partial':'unavailable',
@@ -421,11 +468,14 @@ export function buildGlance({place,models,bom,nowMs,errors=[]}){
   today:daySection('Today',dp.today,dp.today_label,dp.todayParts,bomToday,models),
   tomorrow:daySection('Tomorrow',dp.tomorrow,dp.tomorrow_label,dp.tomorrowParts,bomTomorrow,models),
   bom_today:bomToday,bom_issued_local:bom?.issued_local||null,bom_status:bom?.status||'unavailable',
+  bom_district:bom?.district||null,bom_district_issued_local:bom?.district_issued_local||null,bom_district_status:bom?.district_status||(bom?.status==='ok'?'unknown':'unavailable'),
+  bom_town:bom?.town||null,
   models:models.map(m=>({model:m.model,label:m.label,source_kind:m.source_kind,ensemble_model:m.ensemble_model||null,fetched_utc:m.fetched_utc||null})),
   errors,
   notes:['Model wording comes from ECMWF, GFS and ICON hourly values at the same grid point and times; it is guidance, not an official forecast.',
    'Chance of rain in the day parts and hourly forecast is the hourly probability from each model\'s own ensemble (at least 0.1 mm in the hour), averaged across the models that supply it. "2 of 3 models" describes agreement, not a probability.',
-   '"Storm ingredients" means modelled instability (CAPE ≥ '+RULES.storm_cape_jkg+' J/kg) with modelled rain in the same hour; it is not a chance of storms.',
+   '"Storm ingredients" means modelled instability (CAPE ≥ '+RULES.storm_cape_jkg+' J/kg) with modelled rain in the same hour at the selected grid point, in ECMWF, GFS and ICON; it is not a chance of storms. The experimental severe assessment (/api/severe) is a separate, wider check (four models including UKMO, several places across the region, shear and lift) and can find ingredients this check does not.',
+   'BOM thunderstorm wording is reported from the town forecast and the district forecast separately. "Not mentioned" is BOM\'s wording, not a statement that storms cannot occur.',
    'BOM\'s chance of rain is a daily chance of rain, not of thunderstorms. Official BOM warnings take precedence.'],
   attribution:'Model data © Open-Meteo.com (CC BY 4.0) from ECMWF, NOAA and DWD. Forecast © Bureau of Meteorology.'
  };

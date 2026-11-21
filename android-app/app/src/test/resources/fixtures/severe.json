@@ -1,9 +1,26 @@
 {
- "status": "ok",
+ "status": "partial",
  "version": "1.0.0-experimental",
  "experimental": true,
  "area": "toowoomba",
  "region": "Toowoomba & Darling Downs",
+ "coverage": {
+  "forecast": true,
+  "bom_forecast": true,
+  "warnings": true,
+  "radar": true,
+  "observations": true,
+  "severe": true,
+  "severe_verified": true,
+  "storm_map": true,
+  "accuracy": true,
+  "backtest_context": true,
+  "note": null
+ },
+ "regional_verification": {
+  "verified": true,
+  "text": "Backtested for this area (docs/BACKTEST.md)."
+ },
  "checked_utc": "2026-11-15T21:58:00.000Z",
  "timezone": "Australia/Brisbane",
  "window_aest": {
@@ -14,7 +31,7 @@
  "official_warnings": {
   "status": "unavailable_not_all_clear",
   "feed_ok": false,
-  "checked_utc": "2026-11-15T22:51:41.588Z",
+  "checked_utc": "2026-11-21T05:03:19.999Z",
   "local_warnings": [],
   "possible_regional_warnings": [],
   "possible_local_thunderstorm_warnings": [],
@@ -103,7 +120,9 @@
    "block_start_aest": "2026-11-16T12:00",
    "blocks_spanned": 1,
    "horizon": "0–12 h",
-   "hours_ahead": 4
+   "hours_ahead": 4,
+   "also_possible": [],
+   "tie_break": null
   },
   "blocks": [
    {
@@ -119,6 +138,7 @@
      "wind": 1,
      "rain": 1
     },
+    "support": 30,
     "labels": {
      "development": "Some supportive ingredients",
      "organised": "Some supportive ingredients",
@@ -140,6 +160,7 @@
      "wind": 2,
      "rain": 1
     },
+    "support": 18,
     "labels": {
      "development": "Elevated potential",
      "organised": "Elevated potential",
@@ -161,6 +182,7 @@
      "wind": 1,
      "rain": 1
     },
+    "support": 36,
     "labels": {
      "development": "Some supportive ingredients",
      "organised": "Some supportive ingredients",
@@ -182,6 +204,7 @@
      "wind": 0,
      "rain": 0
     },
+    "support": 0,
     "labels": {
      "development": "Limited evidence",
      "organised": "Limited evidence",
@@ -203,6 +226,7 @@
      "wind": 0,
      "rain": 0
     },
+    "support": 0,
     "labels": {
      "development": "Limited evidence",
      "organised": "Limited evidence",
@@ -224,6 +248,7 @@
      "wind": 0,
      "rain": 0
     },
+    "support": 0,
     "labels": {
      "development": "Limited evidence",
      "organised": "Limited evidence",
@@ -245,6 +270,7 @@
      "wind": 0,
      "rain": 0
     },
+    "support": 0,
     "labels": {
      "development": "Limited evidence",
      "organised": "Limited evidence",
@@ -266,6 +292,7 @@
      "wind": 1,
      "rain": 1
     },
+    "support": 36,
     "labels": {
      "development": "Some supportive ingredients",
      "organised": "Some supportive ingredients",
@@ -287,6 +314,7 @@
      "wind": 0,
      "rain": 0
     },
+    "support": 0,
     "labels": {
      "development": "Limited evidence",
      "organised": "Limited evidence",
@@ -325,7 +353,8 @@
    "main_period": {
     "label": "Mon afternoon (midday–6 pm)",
     "from_aest": "2026-11-16T12:00",
-    "to_aest": "2026-11-16T18:00"
+    "to_aest": "2026-11-16T18:00",
+    "also_possible": []
    },
    "where": [
     "Toowoomba",
@@ -334,7 +363,16 @@
     "Warwick",
     "Gatton",
     "Ipswich"
-   ]
+   ],
+   "backtest": {
+    "status": "ok",
+    "class_group": "Elevated potential or higher",
+    "days": 60,
+    "thunder_days": 51,
+    "text": "On past storm-season days rated “Elevated potential or higher”, thunder was reported near Wellcamp or Amberley airport on about 5 days in 6 (51 of 60).",
+    "caveat": "Backtest using model data close to analysis time, so real forecasts will do somewhat worse. It measures thunder at two airports, not severe hail, wind or flooding. Not a probability forecast.",
+    "source": "Phase 8 backtest: ECMWF, GFS, ICON and UKMO, 1 Oct–31 Mar 2024–25 and 2025–26 (361 days with observations)"
+   }
   },
   {
    "date_aest": "2026-11-17",
@@ -360,7 +398,16 @@
     "rain": "Limited evidence"
    },
    "main_period": null,
-   "where": []
+   "where": [],
+   "backtest": {
+    "status": "ok",
+    "class_group": "Limited evidence",
+    "days": 150,
+    "thunder_days": 1,
+    "text": "On past storm-season days rated “Limited evidence”, thunder was reported near Wellcamp or Amberley airport on fewer than 1 day in 100 (1 of 150).",
+    "caveat": "Backtest using model data close to analysis time, so real forecasts will do somewhat worse. It measures thunder at two airports, not severe hail, wind or flooding. Not a probability forecast.",
+    "source": "Phase 8 backtest: ECMWF, GFS, ICON and UKMO, 1 Oct–31 Mar 2024–25 and 2025–26 (361 days with observations)"
+   }
   },
   {
    "date_aest": "2026-11-18",
@@ -388,7 +435,8 @@
    "main_period": {
     "label": "Wed overnight (midnight–6 am)",
     "from_aest": "2026-11-18T00:00",
-    "to_aest": "2026-11-18T06:00"
+    "to_aest": "2026-11-18T06:00",
+    "also_possible": []
    },
    "where": [
     "Toowoomba",
@@ -397,7 +445,16 @@
     "Warwick",
     "Gatton",
     "Ipswich"
-   ]
+   ],
+   "backtest": {
+    "status": "ok",
+    "class_group": "Some supportive ingredients",
+    "days": 151,
+    "thunder_days": 41,
+    "text": "On past storm-season days rated “Some supportive ingredients”, thunder was reported near Wellcamp or Amberley airport on about 1 day in 4 (41 of 151).",
+    "caveat": "Backtest using model data close to analysis time, so real forecasts will do somewhat worse. It measures thunder at two airports, not severe hail, wind or flooding. Not a probability forecast.",
+    "source": "Phase 8 backtest: ECMWF, GFS, ICON and UKMO, 1 Oct–31 Mar 2024–25 and 2025–26 (361 days with observations)"
+   }
   }
  ],
  "geography": [
@@ -1097,8 +1154,8 @@
     "available_utc": "2026-11-15T18:58:00.000Z",
     "run_source": "ecmwf_ifs025"
    },
-   "fetched_utc": "2026-11-15T22:51:41.591Z",
-   "latency_ms": 63,
+   "fetched_utc": "2026-11-21T05:03:20.002Z",
+   "latency_ms": 21,
    "points": 6,
    "shear_basis": [
     "0-6km"
@@ -1155,8 +1212,8 @@
     "available_utc": "2026-11-15T18:58:00.000Z",
     "run_source": "ncep_gfs025 (GFS 0.25° run time; the seamless blend may include other GFS grids)"
    },
-   "fetched_utc": "2026-11-15T22:51:41.591Z",
-   "latency_ms": 16,
+   "fetched_utc": "2026-11-21T05:03:20.002Z",
+   "latency_ms": 12,
    "points": 6,
    "shear_basis": [
     "0-6km"
@@ -1213,8 +1270,8 @@
     "available_utc": "2026-11-15T18:58:00.000Z",
     "run_source": "dwd_icon"
    },
-   "fetched_utc": "2026-11-15T22:51:41.592Z",
-   "latency_ms": 10,
+   "fetched_utc": "2026-11-21T05:03:20.002Z",
+   "latency_ms": 7,
    "points": 6,
    "shear_basis": [
     "0-6km"
@@ -1256,6 +1313,27 @@
     "vertical_velocity_500hPa": "complete"
    },
    "reason": null,
+   "note": null
+  },
+  {
+   "model": "ukmo_global_deterministic_10km",
+   "label": "UK Met Office Global 10 km",
+   "status": "unavailable",
+   "source_kind": null,
+   "ensemble_model": null,
+   "run": {
+    "run_init_utc": "2026-11-15T15:58:00.000Z",
+    "age_hours": 6,
+    "stale": false,
+    "available_utc": "2026-11-15T18:58:00.000Z",
+    "run_source": "ukmo_global_deterministic_10km"
+   },
+   "fetched_utc": null,
+   "latency_ms": null,
+   "points": 0,
+   "shear_basis": [],
+   "field_coverage": null,
+   "reason": "Deterministic: Weather upstream unavailable after 1 attempts: Upstream HTTP 503; fallback: No ensemble fallback carries the storm fields for this model",
    "note": null
   }
  ],

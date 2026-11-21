@@ -112,6 +112,21 @@ object SevereText {
         }
     }
 
+    /**
+     * One line on official warnings for the Now screen's storm section. No warning found is stated with the
+     * time the feeds were checked and is never an all-clear; feeds that could not be checked say so.
+     */
+    fun warningStatusLine(items: List<WarningItem>, feedOk: Boolean, place: String, checkedAest: String?, cached: Boolean): String {
+        val b = banner(items, feedOk, place)
+        return when (b?.kind) {
+            BannerKind.FEED_DOWN -> "Official warnings: could not be checked. This is not an all-clear; check BOM warnings directly."
+            BannerKind.LOCAL -> "Official warnings: a BOM warning includes $place (see the banner above). It takes precedence."
+            BannerKind.REGIONAL -> "Official warnings: a possible regional BOM warning; check whether it reaches $place."
+            else -> "Official warnings: none found for $place in the BOM feeds" + (checkedAest?.let { " checked at $it" } ?: "") +
+                (if (cached) " (saved data)" else "") + ". A general chance of thunderstorms is not a warning, and no warning does not mean storms cannot develop."
+        }
+    }
+
     /** Warnings that screen to the area and are not marked final, cancelled, test or past expiry. */
     fun activeLocal(items: List<WarningItem>): List<WarningItem> = items.filter { w ->
         w.regionalMatch && !Regex("final|cancel|test|past_stated_expiry", RegexOption.IGNORE_CASE).containsMatchIn(w.validity)

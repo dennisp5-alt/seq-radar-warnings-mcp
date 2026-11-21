@@ -83,7 +83,10 @@ test('storm ingredients at different times are not agreement',()=>{
  const close=describePart(part,[model('A',s('2026-11-16T15:00')),model('B',s('2026-11-16T16:00'))]);
  assert.match(close.storms,/Models agree storm ingredients/);
  const none=describePart(part,[model('A',()=>({}))]);
- assert.match(none.storms,/No storm ingredients/);
+ // Repair 21 Nov 2026: a narrow same-hour check is stated as limited support, never as "no storm ingredients".
+ assert.match(none.storms,/limited storm support/);
+ assert.match(none.storms,/does not rule out storms/);
+ assert.ok(!/No storm ingredients/.test(none.storms));
 });
 test('fallback sources are identified',()=>{
  const p=describePart({id:'a',label:'Afternoon',from:'2026-11-16T12:00',to:'2026-11-16T18:00'},
@@ -108,7 +111,9 @@ test('BOM available, models unavailable: BOM still leads, no invented model text
  assert.equal(g.status,'unavailable');
  assert.equal(g.tomorrow.bom.precis,'Showers increasing. Storm.');
  assert.equal(g.tomorrow.rain.bom,'BOM: 90% chance of rain, 5 to 15 mm.');
- assert.equal(g.tomorrow.storms.bom,'BOM forecasts thunderstorms.');
+ assert.match(g.tomorrow.storms.bom,/town forecast: “Showers increasing\. Storm\.”/);
+ assert.ok(!/not mentioned/.test(g.tomorrow.storms.bom.split('district')[0]),'a town mention is not reported as not mentioned');
+ assert.equal(g.tomorrow.storms.bom_status,'town');
  assert.ok(!/%/.test(g.tomorrow.storms.bom),'chance of rain never presented as a chance of storms');
  assert.ok(g.tomorrow.parts.every(p=>p.resolved===false));
  assert.equal(g.tomorrow.temperature.bom_max,27);
@@ -184,7 +189,7 @@ test('day parts describe sky, temperature trend, humidity and rain separately fr
  assert.match(morning.summary,/^Partly cloudy, warming to around 25°, becoming more humid\./);
  const aft=describePart({id:'afternoon',label:'Afternoon',from:'2026-11-16T12:00',to:'2026-11-16T18:00'},ms);
  assert.match(aft.summary,/All three models show showers or rain, most likely late afternoon\. Amounts 3 mm\. Chance of rain up to 65%\./);
- assert.equal(aft.storms,'No storm ingredients in the models for this period.');
+ assert.match(aft.storms,/^Models \(A, B and C\) show limited storm support/);
  assert.ok(!/storm/i.test(aft.rain_detail),'rain text carries no storm classification');
 });
 

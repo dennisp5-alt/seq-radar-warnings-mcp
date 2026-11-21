@@ -8,6 +8,7 @@ Cloudflare-native read-only prototype. **The GitHub repository is source code: i
 
 - `get_radar_map`: returns a link to the regional map for a selected area (new in 0.3.0).
 
+- `get_app_status`, `get_app_snapshot`, `get_app_section`, `get_app_model_comparison`, `get_app_diagnostics`: read-only view of everything the Android app shows ([docs/CHATGPT_ACCESS.md](docs/CHATGPT_ACCESS.md)).
 - `get_radar_frames`: RainViewer past radar image timestamps and freshness checks.
 - `get_radar_tile`: a coordinate-centred RainViewer radar image URL. Toowoomba example: latitude `-27.56056`, longitude `151.95386`, zoom `6`.
 - `get_queensland_warnings`: Queensland Government CAP-AU warnings and BOM Queensland warnings RSS, with explicit failure/unknown states and issue/expiry/cancellation indicators. These do not prove a warning is currently active.
@@ -52,6 +53,18 @@ Cloudflare-native read-only prototype. **The GitHub repository is source code: i
 - [Cloudflare MCP handler documentation](https://developers.cloudflare.com/agents/model-context-protocol/apis/handler-api/)
 - [Cloudflare Workers Git integration](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/)
 
+
+## v0.19.0 — Read-only app access for ChatGPT (Android 0.9.0)
+
+- Five read-only MCP tools on the existing `/mcp` server: `get_app_status`, `get_app_snapshot`, `get_app_section`, `get_app_model_comparison` and `get_app_diagnostics`. They give ChatGPT the data behind every app screen, using the same functions as the app's routes, with no second forecast. Each model is shown on its own, and freshness and errors are reported for every source.
+- The phone's own wording is reproduced by `presentation.js`, held to the same test vectors as the Android code.
+- Android adds **Share diagnostic report** (Accuracy → Settings): only when tapped, the Now screen's own text and feed ages, with no coordinates or device details.
+- Security:
+  - the tools are marked read-only and carry no write, deploy or admin tool;
+  - they return only the public data the app already reads;
+  - raw engine records stay private, and no new tokens are added.
+- Now screen: a part under way keeps its own name with when it ends. At 5:54 am it reads "Early morning · until 6 am", not "Rest of tonight".
+- Engine, Stage 3, D1 and `ENGINE_MODE=shadow` are unchanged. Details and ChatGPT steps: [docs/CHATGPT_ACCESS.md](docs/CHATGPT_ACCESS.md).
 
 ## v0.18.0 — Four-model At a Glance (Android 0.8.0)
 

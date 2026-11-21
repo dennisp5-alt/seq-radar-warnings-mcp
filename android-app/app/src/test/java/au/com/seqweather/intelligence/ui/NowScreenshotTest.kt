@@ -102,7 +102,10 @@ class NowScreenshotTest {
         render { Column(Modifier.padding(16.dp)) { DayCard(FeedData(fixture("glance"), received), "today", FeedData(fixture("severe"), received), startExpanded = true) } }
         save("today-mon-expanded")
         compose.onNodeWithText("could support organised severe storms, mainly Mon afternoon", substring = true).assertExists()
-        compose.onNodeWithText("Rest of morning").assertExists()
+        // A part under way keeps its own name with when it ends (0.9.0), never "Rest of …".
+        compose.onNodeWithText("Morning").assertExists()
+        compose.onNodeWithText("until midday").assertExists()
+        compose.onAllNodesWithText("Rest of", substring = true).assertCountEquals(0)
     }
 
     @Test @Config(qualifiers = "w360dp-h4600dp-xhdpi") fun nowScreenNarrowLargeFont() {

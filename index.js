@@ -32,8 +32,9 @@ import { forecastGlance } from './glance.js';
 import { atmosphereFields } from './atmosphere.js';
 import { stormMap, refreshStormMap } from './stormmap.js';
 import { stormMapHtml } from './stormmap-page.js';
+import { appStatus, appSnapshot, appSection, modelComparison, appDiagnostics, SECTIONS } from './appview.js';
 
-const VERSION='0.18.0';
+const VERSION='0.19.0';
 // Towns shown on the storm-environment map: every severe sampling point, once.
 const STORM_MAP_CRON='5-55/10 * * * *';
 const MAP_TOWNS=(()=>{const seen=new Map();for(const cfg of Object.values(SAMPLING))for(const p of cfg.points)if(!seen.has(p.id))seen.set(p.id,{id:p.id,name:p.name,latitude:p.latitude,longitude:p.longitude});return [...seen.values()];})();
@@ -134,7 +135,7 @@ function createServer(){
   inputSchema:{area:AREA_ARG.optional(),days:z.number().int().min(2).max(7).optional()}
  },async(args)=>asText(await dailyOutlook(args)));
  mcp.registerTool('get_forecast_at_a_glance',{
-  description:'Plain-English forecast for the next few hours, tonight and tomorrow (morning, afternoon, evening, overnight) from ECMWF, GFS and ICON hourly values with the official BOM town forecast. Says where models agree or differ. Guidance, not an official forecast or a probability.',
+  description:'Plain-English forecast for the next few hours, tonight and tomorrow (morning, afternoon, evening, overnight) from ECMWF, GFS, ICON and UKMO hourly values with the official BOM town forecast. Says where models agree or differ. Guidance, not an official forecast or a probability.',
   inputSchema:{area:AREA_ARG.optional()}
  },async({area})=>asText(await forecastGlance({area:area||'toowoomba'})));
  mcp.registerTool('get_forecast_accuracy',{
@@ -157,6 +158,35 @@ function createServer(){
   description:'Verification of the experimental severe-storm assessment against BOM warnings and station observations, compared with the existing app rule and the BOM forecast on the same days. Reports hits, misses, false alarms, POD/FAR/CSI and sample sufficiency; no success rate is claimed without enough cases.',
   inputSchema:{area:z.enum(['toowoomba']).optional(),days:z.number().int().min(7).max(365).optional()}
  },async(args)=>asText(await severeVerification(workerEnv,{area:args.area||'toowoomba',days:args.days||90})));
+ // Read-only view of the Android app (appview.js): the same functions and data the app's routes use, with the
+ // phone's own wording reproduced by presentation.js. No writes, no credentials, no private engine records.
+ const RO={readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:true};
+ const APP_AREA=AREA_ARG.optional().describe('Place as the app selects it: toowoomba (default), brisbane, mooloolah, kingaroy, warwick, or q:<town id> such as q:roma');
+ mcp.registerTool('get_app_status',{
+  title:'App status',
+  description:'SEQ Weather Intelligence app: backend and Android versions, the selected place as the app sets it up (station, warning area, coverage), source health with timestamps, and the read-only tools available. Start here.',
+  inputSchema:{area:APP_AREA},annotations:RO
+ },async({area})=>asText({...await appStatus({area:area||'toowoomba',health:deepHealth}),service_version:VERSION}));
+ mcp.registerTool('get_app_snapshot',{
+  title:'App snapshot',
+  description:'Everything the app shows for a place in one bounded response: Now screen (station observations with age, official BOM town and district forecast with issue times, At a Glance today/tomorrow/next 12 hours from ECMWF, GFS, ICON and UKMO, 7-day outlook, and the exact thunderstorm wording the phone builds), experimental severe assessment (simple view), official warnings with their classification, radar frame metadata, source health, freshness and errors. Optional sections: hourly, models, accuracy. Long arrays are shortened and marked; use get_app_section for any section in full.',
+  inputSchema:{area:APP_AREA,sections:z.array(z.enum(SECTIONS)).min(1).max(SECTIONS.length).optional().describe('Default: place, now, severe, warnings, radar, health')},annotations:RO
+ },async({area,sections})=>asText(await appSnapshot({area:area||'toowoomba',env:workerEnv,sections:sections||undefined,health:deepHealth,version:VERSION})));
+ mcp.registerTool('get_app_section',{
+  title:'App section',
+  description:'One app section in full. now: Now screen data and wording. hourly: 48 h of model median rows. severe: experimental assessment (detail=technical adds per-model contributions, evidence at each sampled town, ingredients, thresholds, missing fields and the atmosphere fields). models: each model on its own (detail=technical adds the Models screen storm diagnostics). warnings, radar, accuracy (verification, skill history, public engine skill view with the 30-matched-day rule), health, place.',
+  inputSchema:{area:APP_AREA,section:z.enum(SECTIONS),detail:z.enum(['standard','technical']).optional(),hours:z.number().int().min(1).max(48).optional()},annotations:RO
+ },async({area,section,detail,hours})=>asText(await appSection({area:area||'toowoomba',section,env:workerEnv,detail:detail||'standard',hours:hours||48,health:deepHealth})));
+ mcp.registerTool('get_app_model_comparison',{
+  title:'App model comparison',
+  description:'At a Glance models side by side, never blended: each of ECMWF, GFS, ICON and UKMO hour by hour (temperature, rain, ensemble chance of rain, CAPE, humidity, dew point, cloud, wind, gusts) as supplied, per-part values per model, deterministic or ensemble-fallback source, missing models and errors, model agreement lines, and model run times with age and staleness.',
+  inputSchema:{area:APP_AREA,hours:z.number().int().min(1).max(48).optional()},annotations:RO
+ },async({area,hours})=>asText(await modelComparison({area:area||'toowoomba',hours:hours||12})));
+ mcp.registerTool('get_app_diagnostics',{
+  title:'App diagnostics',
+  description:'Consistency and freshness checks for review: missing or fallback models, stale observations, old BOM issues, unreadable district forecast, wording that overstates (for example "No storm ingredients"), BOM status against its own lines, routine versus experimental storm assessments, unlabelled probabilities, warning feed state, and stale model runs. Findings, not forecasts.',
+  inputSchema:{area:APP_AREA},annotations:RO
+ },async({area})=>asText(await appDiagnostics({area:area||'toowoomba',env:workerEnv})));
  mcp.registerTool('get_weather_system_health',{
   description:'Check radar, Queensland warning sources and real Toowoomba BOM station availability with source timestamps and explicit failures; not an all-clear.',
   inputSchema:{}
@@ -317,7 +347,9 @@ export default {
    if(slot===27)jobs.push(['observations',captureObservations(env).then(o=>({status:'stored',stations:o.length}))]); // 13:30 UTC = 23:30 AEST
    ctx.waitUntil(Promise.allSettled(jobs.map(j=>j[1])).then(results=>{
      console.log('seq_weather_scheduled',JSON.stringify(results.map((r,i)=>({job:jobs[i][0],status:r.status,
-       value:r.status==='fulfilled'?(r.value?.status||r.value):String(r.reason?.message||r.reason).slice(0,150)}))));
+       value:r.status==='fulfilled'?(Array.isArray(r.value?.results)&&jobs[i][0]==='engine'
+        ?r.value.status+' '+r.value.results.map(x=>x.area+':'+x.status+(x.reason?' ('+String(x.reason).slice(0,100)+')':'')).join(' ') // per-area outcome, for diagnosis
+        :(r.value?.status||r.value)):String(r.reason?.message||r.reason).slice(0,150)}))));
    }));
  }
 };

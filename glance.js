@@ -59,8 +59,9 @@ export function dayParts(nowMs){
  const tomorrow=at(today,24);
  const todayParts=SPANS.filter(([id,,,s,e])=>(id!=='early_morning'||h<6)&&at(today,e)>cur).map(([id,label,span,s,e])=>{
   const started=at(today,s)<cur;
-  return {id,label:started?(id==='evening'?'Rest of evening':id==='overnight'||id==='early_morning'?'Rest of tonight':'Rest of '+label.toLowerCase()):label,
-   span:started?'until '+span.split('–')[1]:span,from:started?cur:at(today,s),to:at(today,e)};
+  // A part already under way keeps its own name with when it ends ("Early morning", "until 6 am"), so at
+  // 5:54 am it reads as early morning, not "rest of tonight". started=true tells the phone it is under way.
+  return {id,label,span:started?'until '+span.split('–')[1]:span,started,from:started?cur:at(today,s),to:at(today,e)};
  });
  const tomorrowParts=SPANS.slice(1).map(([id,label,span,s,e])=>({id,label,span,from:at(tomorrow,s),to:at(tomorrow,e)}));
  // Kept for older app versions.
@@ -133,7 +134,9 @@ export function describePart(part,models){
  const avail=models.map(m=>({m,s:modelSpan(m.series,part.from,part.to)})).filter(x=>x.s);
  const n=avail.length;
  const out={id:part.id,label:part.label,span:part.span||null,from_aest:part.from,to_aest:part.to,models_with_data:n,
-  models:avail.map(x=>({model:x.m.model,label:x.m.label,source_kind:x.m.source_kind,rain_mm:x.s.rain_mm,temp_max:x.s.temp_max,temp_min:x.s.temp_min,gust_max:x.s.gust_max,storm_hours:x.s.storm_hours.length}))};
+  // Each model on its own (never blended), as supplied; null = not supplied.
+  models:avail.map(x=>({model:x.m.model,label:x.m.label,source_kind:x.m.source_kind,rain_mm:x.s.rain_mm,temp_max:x.s.temp_max,temp_min:x.s.temp_min,gust_max:x.s.gust_max,storm_hours:x.s.storm_hours.length,
+   wind_mean:x.s.wind_mean,wind_dir:x.s.wind_dir,cape_max:x.s.cape_max,instability_hours:x.s.unstable_hours.length,pop_max:x.s.pop_max,rh_mean:x.s.rh_mean,cloud:x.s.cloud,dew_mean:x.s.dew_mean}))};
  if(!n){out.summary='Model guidance does not cover this period.';out.resolved=false;return out;}
  out.resolved=true;
  const wet=avail.filter(x=>x.s.rain_mm>=RULES.wet_part_mm);
@@ -532,6 +535,9 @@ export async function forecastGlance({area='toowoomba',nowMs=Date.now(),useCache
  if(useCache&&memo.has(key))return memo.get(key);
  const [m,bom]=await Promise.all([fetchModels(place),bomForecast({area}).catch(e=>({status:'unavailable',reason:String(e.message||e)}))]);
  const result={...buildGlance({place,models:m.models,bom,nowMs,errors:m.errors}),checked_utc:new Date(nowMs).toISOString()};
- if(useCache){memo.clear();memo.set(key,result);}
+ if(useCache){memo.clear();memo.set(key,result);series.clear();series.set(area,{key,models:m.models});}
  return result;
 }
+// The model series behind the last glance for an area (same fetch), for read-only per-model comparison.
+const series=new Map();
+export function glanceModels(area){const s=series.get(area);return s?{models:s.models}:null;}

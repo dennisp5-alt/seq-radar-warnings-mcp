@@ -1381,7 +1381,15 @@
      "temp_max": 27,
      "temp_min": 19,
      "gust_max": 30,
-     "storm_hours": 3
+     "storm_hours": 3,
+     "wind_mean": 12,
+     "wind_dir": "WNW",
+     "cape_max": 1600,
+     "instability_hours": 3,
+     "pop_max": 65,
+     "rh_mean": 70,
+     "cloud": 70.9090909090909,
+     "dew_mean": 15.727272727272727
     },
     {
      "model": "ncep_gfs_seamless",
@@ -1391,7 +1399,15 @@
      "temp_max": 27,
      "temp_min": 19,
      "gust_max": 30,
-     "storm_hours": 3
+     "storm_hours": 3,
+     "wind_mean": 12,
+     "wind_dir": "WNW",
+     "cape_max": 1280,
+     "instability_hours": 3,
+     "pop_max": 65,
+     "rh_mean": 70,
+     "cloud": 70.9090909090909,
+     "dew_mean": 15.727272727272727
     },
     {
      "model": "dwd_icon_global",
@@ -1401,7 +1417,15 @@
      "temp_max": 27,
      "temp_min": 19,
      "gust_max": 30,
-     "storm_hours": 3
+     "storm_hours": 3,
+     "wind_mean": 12,
+     "wind_dir": "WNW",
+     "cape_max": 1920,
+     "instability_hours": 3,
+     "pop_max": 65,
+     "rh_mean": 70,
+     "cloud": 70.9090909090909,
+     "dew_mean": 15.727272727272727
     },
     {
      "model": "ukmo_global_deterministic_10km",
@@ -1411,7 +1435,15 @@
      "temp_max": 27,
      "temp_min": 19,
      "gust_max": 30,
-     "storm_hours": 3
+     "storm_hours": 3,
+     "wind_mean": 12,
+     "wind_dir": "WNW",
+     "cape_max": 1760.0000000000002,
+     "instability_hours": 3,
+     "pop_max": 65,
+     "rh_mean": 70,
+     "cloud": 70.9090909090909,
+     "dew_mean": 15.727272727272727
     }
    ],
    "resolved": true,
@@ -1513,7 +1545,15 @@
      "temp_max": 20,
      "temp_min": 14,
      "gust_max": 35,
-     "storm_hours": 0
+     "storm_hours": 0,
+     "wind_mean": 15,
+     "wind_dir": "SSW",
+     "cape_max": 300,
+     "instability_hours": 0,
+     "pop_max": 65,
+     "rh_mean": 57.5,
+     "cloud": 42.916666666666664,
+     "dew_mean": 13
     },
     {
      "model": "ncep_gfs_seamless",
@@ -1523,7 +1563,15 @@
      "temp_max": 20,
      "temp_min": 14,
      "gust_max": 35,
-     "storm_hours": 0
+     "storm_hours": 0,
+     "wind_mean": 15,
+     "wind_dir": "SSW",
+     "cape_max": 300,
+     "instability_hours": 0,
+     "pop_max": 65,
+     "rh_mean": 57.5,
+     "cloud": 42.916666666666664,
+     "dew_mean": 13
     },
     {
      "model": "dwd_icon_global",
@@ -1533,7 +1581,15 @@
      "temp_max": 20,
      "temp_min": 14,
      "gust_max": 35,
-     "storm_hours": 0
+     "storm_hours": 0,
+     "wind_mean": 15,
+     "wind_dir": "SSW",
+     "cape_max": 300,
+     "instability_hours": 0,
+     "pop_max": 65,
+     "rh_mean": 57.5,
+     "cloud": 42.916666666666664,
+     "dew_mean": 13
     },
     {
      "model": "ukmo_global_deterministic_10km",
@@ -1543,7 +1599,15 @@
      "temp_max": 20,
      "temp_min": 14,
      "gust_max": 35,
-     "storm_hours": 0
+     "storm_hours": 0,
+     "wind_mean": 15,
+     "wind_dir": "SSW",
+     "cape_max": 300,
+     "instability_hours": 0,
+     "pop_max": 65,
+     "rh_mean": 57.5,
+     "cloud": 42.916666666666664,
+     "dew_mean": 13
     }
    ],
    "resolved": true,
@@ -1661,7 +1725,7 @@
    "rain_text": "BOM: 80% chance of rain, 1 to 15 mm.",
    "storm_text": "BOM town forecast: “Showers increasing. Storm.” BOM district forecast: not available to check."
   },
-  "explanation": "The models show showers in the afternoon and evening, with the rest of morning and overnight mostly dry. Atmospheric conditions in the models support storms, mainly in the afternoon; exact timing and location remain uncertain.",
+  "explanation": "The models show showers in the afternoon and evening, with the morning and overnight mostly dry. Atmospheric conditions in the models support storms, mainly in the afternoon; exact timing and location remain uncertain.",
   "temperature": {
    "bom_min": 17,
    "bom_max": 28,
@@ -1749,7 +1813,7 @@
   "parts": [
    {
     "id": "morning",
-    "label": "Rest of morning",
+    "label": "Morning",
     "span": "until midday",
     "from_aest": "2026-11-16T07:00",
     "to_aest": "2026-11-16T12:00",
@@ -1763,7 +1827,15 @@
       "temp_max": 25,
       "temp_min": 19,
       "gust_max": 30,
-      "storm_hours": 0
+      "storm_hours": 0,
+      "wind_mean": 12,
+      "wind_dir": "WNW",
+      "cape_max": 300,
+      "instability_hours": 0,
+      "pop_max": 20,
+      "rh_mean": 70,
+      "cloud": 55,
+      "dew_mean": 15
      },
      {
       "model": "ncep_gfs_seamless",
@@ -1773,7 +1845,15 @@
       "temp_max": 25,
       "temp_min": 19,
       "gust_max": 30,
-      "storm_hours": 0
+      "storm_hours": 0,
+      "wind_mean": 12,
+      "wind_dir": "WNW",
+      "cape_max": 300,
+      "instability_hours": 0,
+      "pop_max": 20,
+      "rh_mean": 70,
+      "cloud": 55,
+      "dew_mean": 15
      },
      {
       "model": "dwd_icon_global",
@@ -1783,7 +1863,15 @@
       "temp_max": 25,
       "temp_min": 19,
       "gust_max": 30,
-      "storm_hours": 0
+      "storm_hours": 0,
+      "wind_mean": 12,
+      "wind_dir": "WNW",
+      "cape_max": 300,
+      "instability_hours": 0,
+      "pop_max": 20,
+      "rh_mean": 70,
+      "cloud": 55,
+      "dew_mean": 15
      },
      {
       "model": "ukmo_global_deterministic_10km",
@@ -1793,7 +1881,15 @@
       "temp_max": 25,
       "temp_min": 19,
       "gust_max": 30,
-      "storm_hours": 0
+      "storm_hours": 0,
+      "wind_mean": 12,
+      "wind_dir": "WNW",
+      "cape_max": 300,
+      "instability_hours": 0,
+      "pop_max": 20,
+      "rh_mean": 70,
+      "cloud": 55,
+      "dew_mean": 15
      }
     ],
     "resolved": true,
@@ -1881,7 +1977,15 @@
       "temp_max": 27,
       "temp_min": 20,
       "gust_max": 30,
-      "storm_hours": 3
+      "storm_hours": 3,
+      "wind_mean": 12,
+      "wind_dir": "WNW",
+      "cape_max": 1600,
+      "instability_hours": 3,
+      "pop_max": 65,
+      "rh_mean": 70,
+      "cloud": 84.16666666666667,
+      "dew_mean": 16.333333333333332
      },
      {
       "model": "ncep_gfs_seamless",
@@ -1891,7 +1995,15 @@
       "temp_max": 27,
       "temp_min": 20,
       "gust_max": 30,
-      "storm_hours": 3
+      "storm_hours": 3,
+      "wind_mean": 12,
+      "wind_dir": "WNW",
+      "cape_max": 1280,
+      "instability_hours": 3,
+      "pop_max": 65,
+      "rh_mean": 70,
+      "cloud": 84.16666666666667,
+      "dew_mean": 16.333333333333332
      },
      {
       "model": "dwd_icon_global",
@@ -1901,7 +2013,15 @@
       "temp_max": 27,
       "temp_min": 20,
       "gust_max": 30,
-      "storm_hours": 3
+      "storm_hours": 3,
+      "wind_mean": 12,
+      "wind_dir": "WNW",
+      "cape_max": 1920,
+      "instability_hours": 3,
+      "pop_max": 65,
+      "rh_mean": 70,
+      "cloud": 84.16666666666667,
+      "dew_mean": 16.333333333333332
      },
      {
       "model": "ukmo_global_deterministic_10km",
@@ -1911,7 +2031,15 @@
       "temp_max": 27,
       "temp_min": 20,
       "gust_max": 30,
-      "storm_hours": 3
+      "storm_hours": 3,
+      "wind_mean": 12,
+      "wind_dir": "WNW",
+      "cape_max": 1760.0000000000002,
+      "instability_hours": 3,
+      "pop_max": 65,
+      "rh_mean": 70,
+      "cloud": 84.16666666666667,
+      "dew_mean": 16.333333333333332
      }
     ],
     "resolved": true,
@@ -2013,7 +2141,15 @@
       "temp_max": 20,
       "temp_min": 20,
       "gust_max": 30,
-      "storm_hours": 0
+      "storm_hours": 0,
+      "wind_mean": 12,
+      "wind_dir": "WNW",
+      "cape_max": 300,
+      "instability_hours": 0,
+      "pop_max": 65,
+      "rh_mean": 70,
+      "cloud": 60.833333333333336,
+      "dew_mean": 17
      },
      {
       "model": "ncep_gfs_seamless",
@@ -2023,7 +2159,15 @@
       "temp_max": 20,
       "temp_min": 20,
       "gust_max": 30,
-      "storm_hours": 0
+      "storm_hours": 0,
+      "wind_mean": 12,
+      "wind_dir": "WNW",
+      "cape_max": 300,
+      "instability_hours": 0,
+      "pop_max": 65,
+      "rh_mean": 70,
+      "cloud": 60.833333333333336,
+      "dew_mean": 17
      },
      {
       "model": "dwd_icon_global",
@@ -2033,7 +2177,15 @@
       "temp_max": 20,
       "temp_min": 20,
       "gust_max": 30,
-      "storm_hours": 0
+      "storm_hours": 0,
+      "wind_mean": 12,
+      "wind_dir": "WNW",
+      "cape_max": 300,
+      "instability_hours": 0,
+      "pop_max": 65,
+      "rh_mean": 70,
+      "cloud": 60.833333333333336,
+      "dew_mean": 17
      },
      {
       "model": "ukmo_global_deterministic_10km",
@@ -2043,7 +2195,15 @@
       "temp_max": 20,
       "temp_min": 20,
       "gust_max": 30,
-      "storm_hours": 0
+      "storm_hours": 0,
+      "wind_mean": 12,
+      "wind_dir": "WNW",
+      "cape_max": 300,
+      "instability_hours": 0,
+      "pop_max": 65,
+      "rh_mean": 70,
+      "cloud": 60.833333333333336,
+      "dew_mean": 17
      }
     ],
     "resolved": true,
@@ -2134,7 +2294,15 @@
       "temp_max": 14,
       "temp_min": 14,
       "gust_max": 35,
-      "storm_hours": 0
+      "storm_hours": 0,
+      "wind_mean": 18,
+      "wind_dir": "SSE",
+      "cape_max": 40,
+      "instability_hours": 0,
+      "pop_max": 8,
+      "rh_mean": 45,
+      "cloud": 25,
+      "dew_mean": 9
      },
      {
       "model": "ncep_gfs_seamless",
@@ -2144,7 +2312,15 @@
       "temp_max": 14,
       "temp_min": 14,
       "gust_max": 35,
-      "storm_hours": 0
+      "storm_hours": 0,
+      "wind_mean": 18,
+      "wind_dir": "SSE",
+      "cape_max": 40,
+      "instability_hours": 0,
+      "pop_max": 8,
+      "rh_mean": 45,
+      "cloud": 25,
+      "dew_mean": 9
      },
      {
       "model": "dwd_icon_global",
@@ -2154,7 +2330,15 @@
       "temp_max": 14,
       "temp_min": 14,
       "gust_max": 35,
-      "storm_hours": 0
+      "storm_hours": 0,
+      "wind_mean": 18,
+      "wind_dir": "SSE",
+      "cape_max": 40,
+      "instability_hours": 0,
+      "pop_max": 8,
+      "rh_mean": 45,
+      "cloud": 25,
+      "dew_mean": 9
      },
      {
       "model": "ukmo_global_deterministic_10km",
@@ -2164,7 +2348,15 @@
       "temp_max": 14,
       "temp_min": 14,
       "gust_max": 35,
-      "storm_hours": 0
+      "storm_hours": 0,
+      "wind_mean": 18,
+      "wind_dir": "SSE",
+      "cape_max": 40,
+      "instability_hours": 0,
+      "pop_max": 8,
+      "rh_mean": 45,
+      "cloud": 25,
+      "dew_mean": 9
      }
     ],
     "resolved": true,
@@ -2383,7 +2575,15 @@
       "temp_max": 20,
       "temp_min": 14,
       "gust_max": 35,
-      "storm_hours": 0
+      "storm_hours": 0,
+      "wind_mean": 18,
+      "wind_dir": "SSE",
+      "cape_max": 40,
+      "instability_hours": 0,
+      "pop_max": 8,
+      "rh_mean": 45,
+      "cloud": 25,
+      "dew_mean": 9
      },
      {
       "model": "ncep_gfs_seamless",
@@ -2393,7 +2593,15 @@
       "temp_max": 20,
       "temp_min": 14,
       "gust_max": 35,
-      "storm_hours": 0
+      "storm_hours": 0,
+      "wind_mean": 18,
+      "wind_dir": "SSE",
+      "cape_max": 40,
+      "instability_hours": 0,
+      "pop_max": 8,
+      "rh_mean": 45,
+      "cloud": 25,
+      "dew_mean": 9
      },
      {
       "model": "dwd_icon_global",
@@ -2403,7 +2611,15 @@
       "temp_max": 20,
       "temp_min": 14,
       "gust_max": 35,
-      "storm_hours": 0
+      "storm_hours": 0,
+      "wind_mean": 18,
+      "wind_dir": "SSE",
+      "cape_max": 40,
+      "instability_hours": 0,
+      "pop_max": 8,
+      "rh_mean": 45,
+      "cloud": 25,
+      "dew_mean": 9
      },
      {
       "model": "ukmo_global_deterministic_10km",
@@ -2413,7 +2629,15 @@
       "temp_max": 20,
       "temp_min": 14,
       "gust_max": 35,
-      "storm_hours": 0
+      "storm_hours": 0,
+      "wind_mean": 18,
+      "wind_dir": "SSE",
+      "cape_max": 40,
+      "instability_hours": 0,
+      "pop_max": 8,
+      "rh_mean": 45,
+      "cloud": 25,
+      "dew_mean": 9
      }
     ],
     "resolved": true,
@@ -2501,7 +2725,15 @@
       "temp_max": 24,
       "temp_min": 21,
       "gust_max": 35,
-      "storm_hours": 0
+      "storm_hours": 0,
+      "wind_mean": 18,
+      "wind_dir": "SSE",
+      "cape_max": 40,
+      "instability_hours": 0,
+      "pop_max": 8,
+      "rh_mean": 45,
+      "cloud": 25,
+      "dew_mean": 9
      },
      {
       "model": "ncep_gfs_seamless",
@@ -2511,7 +2743,15 @@
       "temp_max": 24,
       "temp_min": 21,
       "gust_max": 35,
-      "storm_hours": 0
+      "storm_hours": 0,
+      "wind_mean": 18,
+      "wind_dir": "SSE",
+      "cape_max": 40,
+      "instability_hours": 0,
+      "pop_max": 8,
+      "rh_mean": 45,
+      "cloud": 25,
+      "dew_mean": 9
      },
      {
       "model": "dwd_icon_global",
@@ -2521,7 +2761,15 @@
       "temp_max": 24,
       "temp_min": 21,
       "gust_max": 35,
-      "storm_hours": 0
+      "storm_hours": 0,
+      "wind_mean": 18,
+      "wind_dir": "SSE",
+      "cape_max": 40,
+      "instability_hours": 0,
+      "pop_max": 8,
+      "rh_mean": 45,
+      "cloud": 25,
+      "dew_mean": 9
      },
      {
       "model": "ukmo_global_deterministic_10km",
@@ -2531,7 +2779,15 @@
       "temp_max": 24,
       "temp_min": 21,
       "gust_max": 35,
-      "storm_hours": 0
+      "storm_hours": 0,
+      "wind_mean": 18,
+      "wind_dir": "SSE",
+      "cape_max": 40,
+      "instability_hours": 0,
+      "pop_max": 8,
+      "rh_mean": 45,
+      "cloud": 25,
+      "dew_mean": 9
      }
     ],
     "resolved": true,
@@ -2619,7 +2875,15 @@
       "temp_max": 24,
       "temp_min": 24,
       "gust_max": 35,
-      "storm_hours": 0
+      "storm_hours": 0,
+      "wind_mean": 18,
+      "wind_dir": "SSE",
+      "cape_max": 40,
+      "instability_hours": 0,
+      "pop_max": 8,
+      "rh_mean": 45,
+      "cloud": 25,
+      "dew_mean": 9
      },
      {
       "model": "ncep_gfs_seamless",
@@ -2629,7 +2893,15 @@
       "temp_max": 24,
       "temp_min": 24,
       "gust_max": 35,
-      "storm_hours": 0
+      "storm_hours": 0,
+      "wind_mean": 18,
+      "wind_dir": "SSE",
+      "cape_max": 40,
+      "instability_hours": 0,
+      "pop_max": 8,
+      "rh_mean": 45,
+      "cloud": 25,
+      "dew_mean": 9
      },
      {
       "model": "dwd_icon_global",
@@ -2639,7 +2911,15 @@
       "temp_max": 24,
       "temp_min": 24,
       "gust_max": 35,
-      "storm_hours": 0
+      "storm_hours": 0,
+      "wind_mean": 18,
+      "wind_dir": "SSE",
+      "cape_max": 40,
+      "instability_hours": 0,
+      "pop_max": 8,
+      "rh_mean": 45,
+      "cloud": 25,
+      "dew_mean": 9
      },
      {
       "model": "ukmo_global_deterministic_10km",
@@ -2649,7 +2929,15 @@
       "temp_max": 24,
       "temp_min": 24,
       "gust_max": 35,
-      "storm_hours": 0
+      "storm_hours": 0,
+      "wind_mean": 18,
+      "wind_dir": "SSE",
+      "cape_max": 40,
+      "instability_hours": 0,
+      "pop_max": 8,
+      "rh_mean": 45,
+      "cloud": 25,
+      "dew_mean": 9
      }
     ],
     "resolved": true,
@@ -2737,7 +3025,15 @@
       "temp_max": 17,
       "temp_min": 17,
       "gust_max": 30,
-      "storm_hours": 0
+      "storm_hours": 0,
+      "wind_mean": 12,
+      "wind_dir": "WNW",
+      "cape_max": 300,
+      "instability_hours": 0,
+      "pop_max": 20,
+      "rh_mean": 70,
+      "cloud": 55,
+      "dew_mean": 15
      },
      {
       "model": "ncep_gfs_seamless",
@@ -2747,7 +3043,15 @@
       "temp_max": 17,
       "temp_min": 17,
       "gust_max": 30,
-      "storm_hours": 0
+      "storm_hours": 0,
+      "wind_mean": 12,
+      "wind_dir": "WNW",
+      "cape_max": 300,
+      "instability_hours": 0,
+      "pop_max": 20,
+      "rh_mean": 70,
+      "cloud": 55,
+      "dew_mean": 15
      },
      {
       "model": "dwd_icon_global",
@@ -2757,7 +3061,15 @@
       "temp_max": 17,
       "temp_min": 17,
       "gust_max": 30,
-      "storm_hours": 0
+      "storm_hours": 0,
+      "wind_mean": 12,
+      "wind_dir": "WNW",
+      "cape_max": 300,
+      "instability_hours": 0,
+      "pop_max": 20,
+      "rh_mean": 70,
+      "cloud": 55,
+      "dew_mean": 15
      },
      {
       "model": "ukmo_global_deterministic_10km",
@@ -2767,7 +3079,15 @@
       "temp_max": 17,
       "temp_min": 17,
       "gust_max": 30,
-      "storm_hours": 0
+      "storm_hours": 0,
+      "wind_mean": 12,
+      "wind_dir": "WNW",
+      "cape_max": 300,
+      "instability_hours": 0,
+      "pop_max": 20,
+      "rh_mean": 70,
+      "cloud": 55,
+      "dew_mean": 15
      }
     ],
     "resolved": true,

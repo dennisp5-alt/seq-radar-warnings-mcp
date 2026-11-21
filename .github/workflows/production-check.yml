@@ -1,5 +1,5 @@
 name: Production check (read-only)
-# GET requests against the live Worker's public API only; no credentials, no writes.
+# GET requests against the live Worker's public API, and read-only MCP tool calls (POST by protocol); no credentials, no writes.
 # Runs manually (Actions → Production check → Run workflow) and once when this check itself changes in a PR.
 on:
   workflow_dispatch:
@@ -36,3 +36,10 @@ jobs:
           if [ "$EXPECT_PRIVATE" = "true" ]; then ARGS="$ARGS --expect-private"; fi
           if [ -n "$EXPECT_VERSION" ]; then ARGS="$ARGS --expect-version=$EXPECT_VERSION"; fi
           node tools/prodcheck/check.mjs https://seq-radar-warnings-mcp.dennisp5.workers.dev $ARGS
+      - name: MCP client check of the read-only app tools (as ChatGPT's connector calls them)
+        env:
+          EXPECT_VERSION: ${{ inputs.expect_version }}
+        run: |
+          ARGS=""
+          if [ -n "$EXPECT_VERSION" ]; then ARGS="--expect-version=$EXPECT_VERSION"; fi
+          node tools/e2e/check-mcp.mjs https://seq-radar-warnings-mcp.dennisp5.workers.dev $ARGS

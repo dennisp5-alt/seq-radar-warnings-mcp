@@ -115,6 +115,17 @@ jobs:
         run: |
           set -o pipefail
           python3 tools/e2e/ui.py verify e2e | tee e2e/ui-report.txt
+      - name: MCP client - read-only app tools (get_app_*) over Streamable HTTP, as ChatGPT calls them (after the engine and app runs, so its burst of requests cannot crowd their live fetches)
+        id: mcp
+        continue-on-error: true
+        run: |
+          for t in 1 2; do
+            echo "== attempt $t" | tee -a e2e/mcp-report.txt
+            node tools/e2e/check-mcp.mjs http://localhost:8787 | tee -a e2e/mcp-report.txt
+            [ "${PIPESTATUS[0]}" = 0 ] && exit 0
+            sleep 30
+          done
+          exit 1
       - name: Request log from the staging Worker
         if: always()
         run: grep -E "GET /api/" worker.log | sed 's/\x1b\[[0-9;]*m//g' | tail -60 | tee e2e/worker-requests.txt
@@ -130,5 +141,5 @@ jobs:
             --notes "Emulator screenshots and reports from the local staging Worker run on ${GITHUB_REF_NAME}."
           for f in e2e/*.png e2e/*.txt e2e/*.json; do [ -s "$f" ] && gh release upload "$TAG" "$f" --clobber; done
       - name: Fail if the API or screen checks failed
-        if: steps.verify.outcome == 'failure' || steps.api.outcome == 'failure' || steps.stormmap.outcome == 'failure' || steps.engine.outcome == 'failure' || steps.stage3.outcome == 'failure'
+        if: steps.verify.outcome == 'failure' || steps.api.outcome == 'failure' || steps.mcp.outcome == 'failure' || steps.stormmap.outcome == 'failure' || steps.engine.outcome == 'failure' || steps.stage3.outcome == 'failure'
         run: exit 1

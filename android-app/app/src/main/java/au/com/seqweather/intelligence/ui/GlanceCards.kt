@@ -113,6 +113,29 @@ fun severeDay(severe: FeedData, date: String): GlanceText.SevereDay? {
 }
 
 /**
+ * The thunderstorm section for one day, built from the glance and severe payloads exactly as the Now screen
+ * shows it. Shared by DayCard and the diagnostic report, so the report is the screen's own text.
+ */
+fun stormSectionFor(g: JSONObject, key: String, severe: FeedData, warningStatus: String?): GlanceText.StormSection {
+    val d = g.optJSONObject(key) ?: JSONObject()
+    val storms = d.optJSONObject("storms")
+    val sev = severeDay(severe, d.text("date_aest", ""))
+    val nowAest = au.com.seqweather.intelligence.data.ForecastRules.nowAest().toLocalDateTime().toString().take(16)
+    val sevPeriod = sev?.let { GlanceText.periodNow(it.periodLabel, it.periodFrom, it.periodTo, nowAest) }
+    val points = severe.payload?.optJSONArray("geography").objs().map { it.text("name") }.filter { it.isNotBlank() }
+    return GlanceText.stormSection(storms.str("bom"), storms.str("models"), sev?.organised, sevPeriod, 0,
+        bomLines = storms?.optJSONArray("bom_lines").strs(), modelsStatus = storms?.optJSONObject("models_check").str("status"),
+        where = sev?.where ?: emptyList(), severeInsufficient = sev?.insufficient == true,
+        warningStatus = warningStatus, developmentLevel = sev?.development, bomStatus = storms.str("bom_status"),
+        place = g.str("bom_town"), scales = GlanceText.scalesLine(g.str("bom_town"), g.str("bom_district"), points))
+}
+
+/** The BOM issue line as the Now screen shows it. */
+fun bomIssuedFor(g: JSONObject): String? =
+    GlanceText.issuedLine(g.str("bom_town"), g.str("bom_issued_local"), au.com.seqweather.intelligence.data.ForecastRules.nowAest().toInstant().toEpochMilli())
+        ?: g.str("bom_issued_local")?.let { "Official BOM forecast · issued ${it.substring(11, 16)}" }
+
+/**
  * A dated day: BOM first, then the plain-English story, day parts and the storm picture for this day only.
  * Today is open; Tomorrow shows its essentials and expands for model detail.
  */
@@ -136,24 +159,13 @@ fun DayCard(feed: FeedData, key: String, severe: FeedData, startExpanded: Boolea
             Text(GlanceText.bomFigures(bom.int("min_c"), bom.int("max_c"), bom.int("chance_of_rain_percent"), bom.str("rain_range")),
                 fontSize = 14.sp, color = TextMain, lineHeight = 20.sp)
             // The issue time with its age, so an earlier forecast never looks newly updated.
-            (GlanceText.issuedLine(g.str("bom_town"), g.str("bom_issued_local"), au.com.seqweather.intelligence.data.ForecastRules.nowAest().toInstant().toEpochMilli())
-                ?: g.str("bom_issued_local")?.let { "Official BOM forecast · issued ${it.substring(11, 16)}" })
-                ?.let { Text(it, fontSize = 11.sp, color = TextMuted) }
+            bomIssuedFor(g)?.let { Text(it, fontSize = 11.sp, color = TextMuted) }
         } else Notice("BOM's forecast for this day is not in the feed. Model guidance only.", warning = true)
         d.str("explanation")?.let { Body(it) }
 
         // Storm picture for this day only: BOM, models, experimental assessment for intersecting hours.
-        val storms = d.optJSONObject("storms")
-        val sev = severeDay(severe, date)
         Label("Thunderstorms")
-        val nowAest = au.com.seqweather.intelligence.data.ForecastRules.nowAest().toLocalDateTime().toString().take(16)
-        val sevPeriod = sev?.let { GlanceText.periodNow(it.periodLabel, it.periodFrom, it.periodTo, nowAest) }
-        val points = severe.payload?.optJSONArray("geography").objs().map { it.text("name") }.filter { it.isNotBlank() }
-        val section = GlanceText.stormSection(storms.str("bom"), storms.str("models"), sev?.organised, sevPeriod, 0,
-            bomLines = storms?.optJSONArray("bom_lines").strs(), modelsStatus = storms?.optJSONObject("models_check").str("status"),
-            where = sev?.where ?: emptyList(), severeInsufficient = sev?.insufficient == true,
-            warningStatus = warningStatus, developmentLevel = sev?.development, bomStatus = storms.str("bom_status"),
-            place = g.str("bom_town"), scales = GlanceText.scalesLine(g.str("bom_town"), g.str("bom_district"), points))
+        val section = stormSectionFor(g, key, severe, warningStatus)
         section.alert?.let { if (section.alertStrong) Notice(it, warning = true) else Body(it, muted = true) }
         section.summary?.let { Text(it, fontSize = 15.sp, color = TextMain, fontWeight = FontWeight.SemiBold, lineHeight = 21.sp) }
         section.official.forEach { Body(it) }

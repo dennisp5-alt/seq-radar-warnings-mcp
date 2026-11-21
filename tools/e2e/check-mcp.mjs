@@ -1,0 +1,90 @@
+// MCP client check of the read-only app tools (get_app_*), over Streamable HTTP like ChatGPT's connector.
+// Usage: node tools/e2e/check-mcp.mjs <base-url> [--expect-version=x.y.z]
+// GET/POST to /mcp only (MCP calls are POSTs by protocol); no credentials, no writes.
+const args=process.argv.slice(2);
+const base=(args.find(a=>!a.startsWith('--'))||'http://127.0.0.1:8787').replace(/\/$/,'');
+const expectVersion=(args.find(a=>a.startsWith('--expect-version='))||'').split('=')[1]||null;
+const fails=[];const ok=(c,m)=>{if(!c)fails.push(m);console.log((c?'PASS ':'FAIL ')+m);};const info=m=>console.log('INFO '+m);
+let id=0;
+async function rpc(method,params={}){
+ const t=Date.now();
+ const r=await fetch(base+'/mcp',{method:'POST',headers:{'content-type':'application/json','accept':'application/json, text/event-stream','mcp-protocol-version':'2025-06-18'},
+  body:JSON.stringify({jsonrpc:'2.0',id:++id,method,params})});
+ const text=await r.text();
+ let msg=null;
+ if((r.headers.get('content-type')||'').includes('text/event-stream')){for(const line of text.split('\n'))if(line.startsWith('data:')){try{const m=JSON.parse(line.slice(5));if(m.id===id)msg=m;}catch{}}}
+ else{try{msg=JSON.parse(text);}catch{}}
+ return {status:r.status,msg,ms:Date.now()-t,bytes:text.length,text};
+}
+const call=async(name,a={})=>{const r=await rpc('tools/call',{name,arguments:a});const c=r.msg?.result?.content?.[0]?.text;let v=null;try{v=JSON.parse(c);}catch{}
+ return {...r,value:v,isError:r.msg?.result?.isError===true||!!r.msg?.error,raw:c};};
+
+const init=await rpc('initialize',{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'seq-weather mcp check',version:'1'}});
+ok(init.status===200&&init.msg?.result?.serverInfo,'initialize ('+init.status+')');
+info('server '+JSON.stringify(init.msg?.result?.serverInfo));
+if(expectVersion)ok(init.msg?.result?.serverInfo?.version===expectVersion,'MCP server version '+expectVersion);
+
+const list=await rpc('tools/list');
+const tools=list.msg?.result?.tools||[];
+info(tools.length+' tools: '+tools.map(t=>t.name).join(', '));
+const APP=['get_app_status','get_app_snapshot','get_app_section','get_app_model_comparison','get_app_diagnostics'];
+for(const n of APP){const t=tools.find(x=>x.name===n);ok(!!t,'tool listed: '+n);if(t)ok(t.annotations?.readOnlyHint===true&&t.annotations?.destructiveHint===false,n+' is marked read-only ('+JSON.stringify(t.annotations||null)+')');}
+ok(!tools.some(t=>/(^|_)(create|delete|update|set|deploy|write|post|put|remove|reset|admin)(_|$)/.test(t.name)),'no write or admin tools are exposed');
+
+const st=await call('get_app_status',{area:'toowoomba'});
+ok(!st.isError&&st.value?.status==='ok','get_app_status ('+st.ms+' ms)');
+info('service '+st.value?.service_version+', android '+st.value?.android_version+', place '+st.value?.place?.label+' station '+st.value?.place?.station);
+if(expectVersion)ok(st.value?.service_version===expectVersion,'get_app_status reports service '+expectVersion);
+
+const snap=await call('get_app_snapshot',{area:'toowoomba'});
+ok(!snap.isError&&snap.value?.status==='ok','get_app_snapshot ('+snap.ms+' ms, '+snap.bytes+' bytes)');
+const s=snap.value?.sections||{};
+for(const k of ['place','now','severe','warnings','radar','health'])ok(k in s,'snapshot has '+k);
+const labels=(s.now?.glance?.models||[]).map(m=>m.label);
+info('snapshot glance models '+labels.join(', ')+' ('+s.now?.glance?.status+')');
+ok(s.now?.glance?.models_expected===4,'snapshot glance expects four models');
+ok(labels.includes('UKMO')||s.now?.glance?.status!=='ok','UKMO in the snapshot glance');
+ok(Array.isArray(s.now?.presentation?.today?.thunderstorms?.official),'snapshot carries the Now screen thunderstorm wording');
+info('Now thunderstorms: '+JSON.stringify(s.now?.presentation?.today?.thunderstorms||null).slice(0,600));
+ok(snap.bytes<300000,'snapshot under 300 kB');
+ok(!/No storm ingredients/.test(snap.raw||''),'no "No storm ingredients" in the snapshot');
+// Same values as the app's own route (the glance is held for 10 minutes, so both reads share it).
+const api=await fetch(base+'/api/glance?area=toowoomba').then(r=>r.json()).catch(()=>null);
+if(api&&api.checked_utc===s.now?.glance?.checked_utc){
+ ok(api.today?.headline===s.now?.glance?.today?.headline,'snapshot headline equals /api/glance');
+ ok(JSON.stringify((api.today?.parts||[]).map(p=>p.summary))===JSON.stringify((s.now?.glance?.today?.parts||[]).map(p=>p.summary)),'snapshot day parts equal /api/glance');
+}else info('glance refreshed between reads; value comparison skipped this time');
+
+const cmp=await call('get_app_model_comparison',{area:'toowoomba',hours:6});
+ok(!cmp.isError&&Array.isArray(cmp.value?.per_model_hours),'get_app_model_comparison ('+cmp.ms+' ms)');
+const per=[...new Set((cmp.value?.per_model_hours||[]).map(r=>r.model))];
+info('per-model hours for '+per.join(', ')+'; run times '+JSON.stringify((cmp.value?.run_times?.models||[]).map(m=>m.label+' '+m.run_init_utc)));
+ok(per.length>=1,'per-model values present');
+const uk=(cmp.value?.per_model_hours||[]).find(r=>r.model==='UKMO');
+if(uk){for(const k of ['temperature_c','rain_mm','cape_jkg','humidity_percent','cloud_percent','wind_kmh','gust_kmh','pop_percent'])ok(k in uk,'UKMO hour has '+k);info('UKMO first hour '+JSON.stringify(uk));}
+
+for(const sec of ['now','severe','models','warnings','radar','accuracy','hourly','health','place']){
+ const r=await call('get_app_section',{area:'toowoomba',section:sec,...(sec==='severe'?{detail:'technical'}:{})});
+ ok(!r.isError&&r.value&&r.value.status!=='invalid_section','get_app_section '+sec+' ('+r.ms+' ms, '+r.bytes+' bytes)');
+}
+const town=await call('get_app_section',{area:'q:roma',section:'now'});
+ok(!town.isError&&town.value?.place?.kind==='town','a town place works (q:roma)');
+
+const diag=await call('get_app_diagnostics',{area:'toowoomba'});
+ok(!diag.isError&&diag.value?.status==='ok','get_app_diagnostics ('+diag.ms+' ms)');
+info('diagnostics: '+JSON.stringify(diag.value?.findings||[]).slice(0,800));
+
+// Bad input is refused by the schema, not acted on.
+const bad=await call('get_app_section',{area:'../../etc',section:'now'});
+ok(bad.isError,'invalid area refused');
+const bad2=await call('get_app_section',{area:'toowoomba',section:'engine'});
+ok(bad2.isError,'unknown section refused');
+// Nothing private leaks through the tools.
+const all=[snap.raw,cmp.raw,diag.raw,st.raw].join(' ');
+ok(!/ENGINE_READ|Bearer |authorization/i.test(all),'no credentials in tool output');
+ok(!/internal_diagnostics/.test(all),'no private engine diagnostics in tool output');
+const priv=await fetch(base+'/api/engine?area=toowoomba');
+info('raw engine route /api/engine → '+priv.status+' (401 = private)');
+
+if(fails.length){console.log(fails.length+' MCP check(s) failed');process.exit(1);}
+console.log('MCP check complete (read-only).');

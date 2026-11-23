@@ -4,23 +4,55 @@ const RETRYABLE=new Set([408,425,429,500,502,503,504]);
 // Some providers, BOM among them, refuse requests that do not say what they are.
 export const USER_AGENT='SEQWeatherIntelligence/0.7 (personal non-commercial weather tool; +https://github.com/dennisp5-alt)';
 const sleep=(ms)=>new Promise(resolve=>setTimeout(resolve,ms));
-// A host that just timed out is skipped for a few minutes (per Worker isolate), so a slow upstream
+// A request that just timed out is skipped for a few minutes (per Worker isolate), so a slow upstream
 // costs one wait, not one per request. Callers opt in; fallbacks (e.g. ensembles) still run.
+// Since 0.19.1 the hold is per request kind (slowKey), not per host: before, one slow multi-point severe
+// request for one model marked all of api.open-meteo.com slow, so At a Glance and the other severe models
+// skipped straight to ensemble fallbacks (or "unavailable" for ICON and UKMO, which have none) for 5 minutes.
 export const SLOW_HOLD_MS=5*60000;
 const slowUntil=new Map();
 const hostOf=u=>{try{return new URL(u).host;}catch{return String(u);}};
+const keyOf=(url,slowKey)=>hostOf(url)+(slowKey?'|'+slowKey:'');
 export const isTimeout=e=>/timeout|timed out|aborted|skipped: recently slow/i.test(String(e?.message||e));
-export function hostSlow(url,now=Date.now()){return (slowUntil.get(hostOf(url))||0)>now;}
-export function markSlow(url,now=Date.now()){slowUntil.set(hostOf(url),now+SLOW_HOLD_MS);}
+export function hostSlow(url,now=Date.now(),slowKey=null){return (slowUntil.get(keyOf(url,slowKey))||0)>now;}
+export function markSlow(url,now=Date.now(),slowKey=null){slowUntil.set(keyOf(url,slowKey),now+SLOW_HOLD_MS);}
 export function resetSlowHosts(){slowUntil.clear();}
+
+// What kind of upstream failure an error message describes, for diagnostics (never changes behaviour).
+export function failureKind(e){
+ const m=String(e?.message||e||'');
+ if(/skipped: recently slow/i.test(m))return 'skipped_after_recent_timeout';
+ if(/HTTP 429/.test(m))return 'rate_limited_429';
+ if(/timeout|timed out|aborted/i.test(m))return 'timeout';
+ if(/HTTP 5\d\d/.test(m))return 'server_error_5xx';
+ if(/HTTP \d{3}/.test(m))return 'http_error';
+ if(/safety limit/i.test(m))return 'response_too_large';
+ if(/JSON|Unexpected token|parse/i.test(m))return 'bad_response';
+ return m?'other':null;
+}
+
+// Short in-isolate reuse of a result, so one request does not fetch the same feed twice (for example the
+// snapshot's sections and its health checks). Failures are not kept. Per-isolate only; edge caching still
+// applies to the upstream fetch itself.
+const shortMemo=new Map();
+export function reuseFor(key,ttlMs,fn,now=Date.now()){
+ const hit=shortMemo.get(key);
+ if(hit&&hit.until>now)return hit.promise;
+ const promise=Promise.resolve().then(fn);
+ shortMemo.set(key,{until:now+ttlMs,promise});
+ promise.then(v=>{if(!v||/unavailable|error|failed/i.test(String(v.status||'')))shortMemo.delete(key);},()=>shortMemo.delete(key));
+ if(shortMemo.size>64)for(const [k,v] of shortMemo)if(v.until<=now)shortMemo.delete(k);
+ return promise;
+}
+export function resetReuse(){shortMemo.clear();}
 function safeError(e){
  return String(e?.message||e||'unknown upstream error').replace(/\s+/g,' ').slice(0,240);
 }
-export async function resilientJson(url,{timeoutMs=9500,retries=1,cacheTtl=180,maxBytes=1800000,skipIfSlow=false,markSlowOnTimeout=false}={}){
+export async function resilientJson(url,{timeoutMs=9500,retries=1,cacheTtl=180,maxBytes=1800000,skipIfSlow=false,markSlowOnTimeout=false,slowKey=null}={}){
  const start=Date.now();let last;
- if(skipIfSlow&&hostSlow(url)){
-  const err=new Error('Weather upstream skipped: recently slow ('+hostOf(url)+' timed out in the last '+SLOW_HOLD_MS/60000+' min)');
-  err.source_url=new URL(url).origin;err.skipped=true;
+ if(skipIfSlow&&hostSlow(url,Date.now(),slowKey)){
+  const err=new Error('Weather upstream skipped: recently slow ('+hostOf(url)+(slowKey?' '+slowKey:'')+' timed out in the last '+SLOW_HOLD_MS/60000+' min)');
+  err.source_url=new URL(url).origin;err.skipped=true;err.kind='skipped_after_recent_timeout';
   throw err;
  }
  for(let attempt=1;attempt<=retries+1;attempt++){
@@ -51,9 +83,9 @@ export async function resilientJson(url,{timeoutMs=9500,retries=1,cacheTtl=180,m
     await sleep(pause);
   }
  }
- if(markSlowOnTimeout&&isTimeout(last))markSlow(url);
+ if(markSlowOnTimeout&&isTimeout(last))markSlow(url,Date.now(),slowKey);
  const err=new Error('Weather upstream unavailable after '+(retries+1)+' attempts: '+safeError(last));
- err.source_url=new URL(url).origin;
+ err.source_url=new URL(url).origin;err.kind=failureKind(last);err.elapsed_ms=Date.now()-start;
  throw err;
 }
 

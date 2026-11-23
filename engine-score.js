@@ -210,10 +210,14 @@ export function scoreDay({area,day,runs,bomRows=[],obsRows=[],hazard=null,statio
    for(const e of p.usable.excluded)exclusions.set(e.source+e.reason,e);
   }
   const matched=pairs.filter(x=>x[2]!==null&&x[3]!==null).length;
-  const status=!pairs.length?'no_forecast':nowMs<dayTo?'pending':matched>=18?'complete':'observation_unavailable';
+  const forecastHours=pairs.filter(x=>x[3]!==null).length;
+  // forecast_incomplete (0.19.1): fewer than 18 hours had an engine forecast from a scheduled run in this band
+  // (for example the first days of the archive), so missing observations were not the reason. The rule for a
+  // complete band (18 matched hours), the stored values and the day counting are unchanged.
+  const status=!pairs.length?'no_forecast':nowMs<dayTo?'pending':matched>=18?'complete':forecastHours<18?'forecast_incomplete':'observation_unavailable';
   out.push({area,day_aest:day,variable:'hourly_temp',lead:band,score_version:SCORE_VERSION,station:station?.id??null,
    issue_run_id:runs.map(s=>area+'|'+s).join(',')||null,issue_utc:null,lead_hours:null,status,final,
-   observed:{status:matched>=18?'ok':'insufficient',matched_hours:matched,expected_hours:24,rule:'a day counts when at least 18 of its 24 hours are paired (±10 min)'},
+   observed:{status:matched>=18?'ok':'insufficient',matched_hours:matched,forecast_hours:forecastHours,expected_hours:24,rule:'a day counts when at least 18 of its 24 hours are paired (±10 min)'},
    sources:{columns:['hour_aest','lead_h','observed',...SOURCES,'run'],runs,pairs},exclusions:[...exclusions.values()]});
  }
  for(const r of out)r.ignored_runs=ignored;

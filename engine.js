@@ -5,6 +5,7 @@
 import { SAMPLING, SEVERE_MODELS, FIELDS, fetchDeterministic, runInfo, coverage } from './severe-models.js';
 import { stationObservations } from './observations.js';
 import { migrate } from './archive.js';
+import { failureKind } from './resilience.js';
 import { buildSnapshot, ENGINE_VERSION, EXTRA_FIELDS, LEAD_HOURS, MS_H, aestOf } from './engine-core.js';
 
 export { ENGINE_VERSION };
@@ -112,9 +113,15 @@ export async function runEngine(env,{scheduledMs=Date.now(),slot=null,nowMs=null
    // the retry can only use runs already published before it (checked in buildSnapshot).
    const failed=Object.keys(inputs).filter(k=>inputs[k].status!=='ok');
    if(failed.length){
+    const t0=Date.now();
     await new Promise(r=>setTimeout(r,retryDelayMs));
     const again=await gatherInputs(area,issueMs,{only:failed});
-    for(const k of failed)inputs[k]=again[k].status==='ok'?{...again[k],retried:true}:{...again[k],reason:inputs[k].reason+' | retry: '+(again[k].reason||'failed')};
+    // Diagnostics only (0.19.1): what the first attempt failed with, how many attempts and how long. These
+    // fields describe retrieval; they never enter the forecast calculation (buildSnapshot copies them as-is).
+    for(const k of failed){
+     const first={first_attempt_reason:String(inputs[k].reason||'failed').slice(0,160),first_attempt_kind:failureKind(inputs[k].reason)||'other',attempts:2,retry_elapsed_ms:Date.now()-t0};
+     inputs[k]=again[k].status==='ok'?{...again[k],retried:true,...first}:{...again[k],...first,reason:inputs[k].reason+' | retry: '+(again[k].reason||'failed')};
+    }
    }
    const snap=buildSnapshot({area,issueMs,issueSlot:issue,inputs,observation});
    const stmts=snapshotStatements(db,snap,m.mode,Date.now());

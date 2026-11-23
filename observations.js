@@ -1,4 +1,4 @@
-import { resilientJson } from './resilience.js';
+import { resilientJson, reuseFor } from './resilience.js';
 import { QLD_STATIONS } from './places-data.js';
 // BOM's publicly documented latest-observation JSON feeds.
 // Read-only; station codes are fixed to verified BOM pages.
@@ -59,7 +59,9 @@ export function stationFor(key){
   const s=m&&QLD_STATIONS.find(x=>x[0]===m[1]);
   return s?{label:s[1],station:s[0],product:s[4],latitude:s[2],longitude:s[3]}:null;
 }
-export async function stationObservations(key='toowoomba',maxHistory=12){
+// Reused for one minute within an isolate (the snapshot's Now section and health check ask for the same station).
+export function stationObservations(key='toowoomba',maxHistory=12){return reuseFor('obs:'+key+':'+maxHistory,60000,()=>stationObservationsFresh(key,maxHistory));}
+async function stationObservationsFresh(key='toowoomba',maxHistory=12){
   const station=stationFor(key);
   if(!station)return {status:'invalid_station',available:Object.keys(STATIONS),note:'Any Queensland BOM station is also accepted as bom:<WMO id>.'};
   const checked_utc=new Date().toISOString(),product=station.product||'IDQ60901',feed=product+'.'+station.station;

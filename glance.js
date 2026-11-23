@@ -4,7 +4,7 @@
 // The only probability shown is the hourly chance of rain each model's ensemble supplies (via Open-Meteo);
 // the share of models showing rain is never presented as a probability, and BOM's chance of rain is
 // never presented as a chance of storms.
-import { resilientJson, isTimeout } from './resilience.js';
+import { resilientJson, isTimeout, failureKind } from './resilience.js';
 import { REGIONS, regionOf } from './places.js';
 import { bomForecast, stormSources } from './bomforecast.js';
 
@@ -442,19 +442,21 @@ function decode(data,model){
 async function fetchModels(place){
  const base={latitude:String(place.latitude),longitude:String(place.longitude),timezone:'Australia/Brisbane',forecast_days:'3',wind_speed_unit:'kmh'};
  const url=q=>{const u=new URL('https://api.open-meteo.com/v1/forecast');for(const [k,v]of Object.entries({...base,...q}))u.searchParams.set(k,v);return u.toString();};
- const out={},errors=[];let combinedTimedOut=false;
+ const out={},errors=[];let combinedTimedOut=false,combinedSkipped=false;
  try{
   // One attempt with a short wait; a timeout marks the host slow so later requests go straight to the
   // ensemble fallback for a few minutes instead of waiting again.
-  const r=await resilientJson(url({models:Object.keys(GLANCE_MODELS).join(','),hourly:FIELDS.join(',')}),{timeoutMs:6000,retries:0,cacheTtl:900,maxBytes:1500000,skipIfSlow:true,markSlowOnTimeout:true});
+  const r=await resilientJson(url({models:Object.keys(GLANCE_MODELS).join(','),hourly:FIELDS.join(',')}),{timeoutMs:6000,retries:0,cacheTtl:900,maxBytes:1500000,skipIfSlow:true,markSlowOnTimeout:true,slowKey:'glance-combined'});
   for(const m of Object.keys(GLANCE_MODELS)){const s=decode(r.data,m);if(s)out[m]={series:s,source_kind:'deterministic',fetched_utc:r.fetched_utc};}
- }catch(e){errors.push('combined: '+String(e.message||e).slice(0,110));combinedTimedOut=isTimeout(e);}
+ }catch(e){errors.push('combined: '+String(e.message||e).slice(0,110));combinedTimedOut=isTimeout(e);combinedSkipped=!!e?.skipped;}
  await Promise.all(Object.keys(GLANCE_MODELS).filter(m=>!out[m]).map(async m=>{
   try{
    // After a timeout the same host is not asked again per model; only a model missing from an
    // otherwise good combined answer is retried on its own.
-   if(combinedTimedOut)throw new Error('deterministic host timed out');
-   const r=await resilientJson(url({models:m,hourly:FIELDS.join(',')}),{timeoutMs:6000,retries:0,cacheTtl:900,maxBytes:600000,skipIfSlow:true,markSlowOnTimeout:true});
+   // The reason is kept for diagnostics: a fresh timeout, or skipped because the combined request timed out
+   // within the last SLOW_HOLD_MS (5 min).
+   if(combinedTimedOut)throw new Error(combinedSkipped?'deterministic skipped: recently slow (combined request timed out earlier)':'deterministic combined request timed out');
+   const r=await resilientJson(url({models:m,hourly:FIELDS.join(',')}),{timeoutMs:6000,retries:0,cacheTtl:900,maxBytes:600000,skipIfSlow:true,markSlowOnTimeout:true,slowKey:'glance:'+m});
    const s=decode(r.data,m);if(!s)throw new Error('no values');out[m]={series:s,source_kind:'deterministic',fetched_utc:r.fetched_utc};
   }catch(e){
    try{
@@ -469,7 +471,8 @@ async function fetchModels(place){
     // Chance of rain from the members themselves: share of members with at least 0.1 mm in the hour.
     const rk=Object.keys(h).filter(k=>k==='precipitation'||/^precipitation_member\d+$/.test(k));
     series.precipitation_probability=h.time.map((_,i)=>{const v=rk.map(k=>num(h[k][i])).filter(x=>x!==null);return v.length>=5?Math.round(100*v.filter(x=>x>=0.1).length/v.length):null;});
-    out[m]={series,source_kind:'ensemble_median_fallback',ensemble_model:ENSEMBLE[m],fetched_utc:r.fetched_utc};
+    out[m]={series,source_kind:'ensemble_median_fallback',ensemble_model:ENSEMBLE[m],fetched_utc:r.fetched_utc,
+     fallback_reason:failureKind(e)||'deterministic_unavailable',fallback_detail:String(e.message||e).slice(0,140)};
    }catch(e2){errors.push(m+': '+String(e.message||e).slice(0,60)+'; ensemble: '+String(e2.message||e2).slice(0,60));}
   }
  }));
@@ -517,7 +520,8 @@ export function buildGlance({place,models,bom,nowMs,errors=[]}){
   bom_today:bomToday,bom_issued_local:bom?.issued_local||null,bom_status:bom?.status||'unavailable',
   bom_district:bom?.district||null,bom_district_issued_local:bom?.district_issued_local||null,bom_district_status:bom?.district_status||(bom?.status==='ok'?'unknown':'unavailable'),
   bom_town:bom?.town||null,
-  models:models.map(m=>({model:m.model,label:m.label,source_kind:m.source_kind,ensemble_model:m.ensemble_model||null,fetched_utc:m.fetched_utc||null})),
+  models:models.map(m=>({model:m.model,label:m.label,source_kind:m.source_kind,ensemble_model:m.ensemble_model||null,fetched_utc:m.fetched_utc||null,
+   ...(m.fallback_reason?{fallback_reason:m.fallback_reason,fallback_detail:m.fallback_detail||null}:{})})),
   errors,
   notes:['Model wording comes from ECMWF, GFS, ICON and UKMO hourly values at the same grid point and times; it is guidance, not an official forecast. "Agree" means at least '+RULES.rain_agree_models+' models.',
    'Chance of rain: each model\'s hourly ensemble probability (more than 0.1 mm in an hour). A day part shows the median across models of each model\'s highest hour; the hourly row shows their mean. Neither is a probability of rain over the whole period, and neither is BOM\'s daily chance of rain. "2 of 4 models" describes agreement on measurable rain (at least '+RULES.wet_hour_mm+' mm in an hour), not a probability.',
@@ -528,14 +532,18 @@ export function buildGlance({place,models,bom,nowMs,errors=[]}){
  };
 }
 const memo=new Map();
+export const DEGRADED_REUSE_MS=2*60000;
 export async function forecastGlance({area='toowoomba',nowMs=Date.now(),useCache=true}={}){
  const place=regionOf(area);
  if(!place)return {status:'invalid_area',valid_areas:Object.keys(REGIONS)};
  const key=area+':'+Math.floor(nowMs/600000);
- if(useCache&&memo.has(key))return memo.get(key);
+ // A complete (all deterministic) result is reused for its 10-minute window. A degraded one only for
+ // DEGRADED_REUSE_MS, so a single upstream timeout does not pin ensemble fallbacks for up to 10 minutes.
+ const hit=useCache?memo.get(key):null;
+ if(hit&&(hit.result.status==='ok'||nowMs-hit.at<DEGRADED_REUSE_MS))return hit.result;
  const [m,bom]=await Promise.all([fetchModels(place),bomForecast({area}).catch(e=>({status:'unavailable',reason:String(e.message||e)}))]);
  const result={...buildGlance({place,models:m.models,bom,nowMs,errors:m.errors}),checked_utc:new Date(nowMs).toISOString()};
- if(useCache){memo.clear();memo.set(key,result);series.clear();series.set(area,{key,models:m.models});}
+ if(useCache){memo.clear();memo.set(key,{result,at:nowMs});series.clear();series.set(area,{key,models:m.models});}
  return result;
 }
 // The model series behind the last glance for an area (same fetch), for read-only per-model comparison.

@@ -176,7 +176,12 @@ test('a model that fails first time is retried once; a run published during the 
  const r=await runEngine(e,{retryDelayMs:0,scheduledMs:ISSUE,slot:40,nowMs:ISSUE});
  assert.equal(r.results[0].status,'ok','GFS recovered on retry');
  const run=(await engineReport(e)).runs[0];
- assert.equal(run.models.find(m=>m.model==='ncep_gfs_seamless').retried,true);
+ const gfs=run.models.find(m=>m.model==='ncep_gfs_seamless');
+ assert.equal(gfs.retried,true);
+ // 0.19.1: the first attempt's failure is kept with the recovered model (diagnostics only).
+ assert.equal(gfs.first_attempt_kind,'server_error_5xx',JSON.stringify(gfs));assert.match(gfs.first_attempt_reason,/503/);
+ assert.equal(gfs.attempts,2);assert.ok(Number.isFinite(gfs.retry_elapsed_ms));
+ assert.equal(run.models.find(m=>m.model==='ecmwf_ifs025').first_attempt_reason,undefined,'nothing added to models that succeeded first time');
  const e2=env();mockFetch({metaAvailAfterIssue:['dwd_icon_global']});
  const r2=await runEngine(e2,{retryDelayMs:0,scheduledMs:ISSUE,slot:40,nowMs:ISSUE});
  assert.equal(r2.results[0].status,'partial');

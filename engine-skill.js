@@ -180,6 +180,7 @@ function coverage(rows,possibleDays,{sources,withBom}){
  const excluded={};
  for(const r of rows.filter(x=>x.status!=='complete')){
   const why=r.status==='no_forecast'?'no engine forecast for this issue slot':r.status==='forecast_not_usable'?'engine forecast '+(r.sources.engine?.status||'missing')
+   :r.status==='forecast_incomplete'?'engine forecast covers fewer than 18 hours of the day'
    :r.status==='observation_unavailable'?'observation '+(r.observed?.status||'missing')+(r.observed?.reason?': '+r.observed.reason:''):r.status;
   excluded[why]=(excluded[why]||0)+1;
  }

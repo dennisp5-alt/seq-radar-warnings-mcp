@@ -54,6 +54,28 @@ Cloudflare-native read-only prototype. **The GitHub repository is source code: i
 - [Cloudflare Workers Git integration](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/)
 
 
+## v0.19.1 — Live reliability and diagnostics (Android unchanged)
+
+- A timeout no longer marks all of Open-Meteo slow. The five-minute skip now applies only to the request type that timed out (glance combined, one glance model or one severe model), so one slow request no longer pushes every other model onto its ensemble fallback.
+- A degraded At a Glance result (any model missing or on its ensemble) is reused for 2 minutes, not the full 10-minute window. A complete result is still reused for 10 minutes.
+- Radar frames, Queensland warnings and station observations are reused for 60 seconds within one isolate, so the snapshot's health checks do not fetch them a second time. A cold default snapshot uses 36 subrequests (39 before).
+  - Only fully successful reads are reused (`ok`, or `feed_retrieved` for warnings).
+  - Partial (`partial_feed_failure`), stale, unavailable and failed reads are dropped as soon as they resolve, so the next request reads again.
+  - Concurrent requests share one in-flight read.
+- Recovery timing, per isolate:
+  - After a request type times out, it is skipped for 5 minutes and is asked again at exactly 5 minutes.
+  - At a Glance uses labelled ensemble fallbacks meanwhile, reused for up to 2 minutes, so deterministic data returns at most 7 minutes after the timeout.
+  - An HTTP 429 starts no hold, and is reported as `rate_limited_429`.
+- Diagnostics:
+  - warnings reported as `feed_retrieved` are no longer listed as an error, while partial feeds stay visible;
+  - radar age is reported;
+  - each failure carries a kind (`timeout`, `rate_limited_429`, `server_error_5xx`, `skipped_after_recent_timeout`, and so on);
+  - a new `upstream` summary counts the failures by kind and source;
+  - ensemble fallbacks say why the deterministic run was not used.
+- Engine runs keep the first attempt's failure (`first_attempt_reason`, `first_attempt_kind`, `attempts`, `retry_elapsed_ms`) when a model recovers on retry. These fields are diagnostics only; the forecast calculation is unchanged.
+- New hourly verification records use `forecast_incomplete` when fewer than 18 hours of the day had an engine forecast in that lead band. The threshold, the values and the day counting are unchanged, and existing records are not rewritten (insert-or-ignore).
+- Unchanged: `ENGINE_MODE=shadow`, model weights, severe thresholds, scoring version 2 and access controls. Tests now document the single-model, unknown-CIN and wind-environment severe behaviours without changing them.
+
 ## v0.19.0 — Read-only app access for ChatGPT (Android 0.9.0)
 
 - Five read-only MCP tools on the existing `/mcp` server: `get_app_status`, `get_app_snapshot`, `get_app_section`, `get_app_model_comparison` and `get_app_diagnostics`. They give ChatGPT the data behind every app screen, using the same functions as the app's routes, with no second forecast. Each model is shown on its own, and freshness and errors are reported for every source.

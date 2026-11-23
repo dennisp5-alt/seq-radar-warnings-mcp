@@ -111,7 +111,8 @@ test('request budget: a cold default snapshot stays within the free plan\'s subr
  installFetch({models:FOUR});
  const real=globalThis.fetch;let n=0;globalThis.fetch=async(...a)=>{n++;return real(...a);};
  try{await appSnapshot({area:'brisbane',env:undefined});}finally{globalThis.fetch=real;}
- assert.ok(n<=40,'subrequests '+n+' (free plan limit 50)');
+ // 39 before 0.19.1; the health checks now reuse the radar, warning and observation reads the sections made.
+ assert.ok(n<=36,'subrequests '+n+' (free plan limit 50)');
  console.log('# cold default snapshot subrequests:',n);
 }));
 

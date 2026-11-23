@@ -1,6 +1,7 @@
 // Regression case: Toowoomba, Monday 16 November 2026, 7:58 am AEST. Monday afternoon has storm
 // ingredients 2–5 pm; Tuesday 17 November is cooler, drier and has none. Synthetic but shaped on the
 // live 15–16 November model output.
+import { resetReuse } from '../resilience.js';
 export const NOW=Date.parse('2026-11-16T07:58:00+10:00');
 export function caseValue(f,t,{cape=1,shear=1,blank=[],stormDay='2026-11-16'}={}){
  if(blank.includes(f))return null;
@@ -34,6 +35,7 @@ export const BOM={status:'ok',issued_local:'2026-11-16T04:40:00+10:00',days:[
  {date_aest:'2026-11-17',precis:'Partly cloudy.',chance_of_rain_percent:10,rain_range:null,min_c:13,max_c:24,storm_mentioned:false}]};
 // Mock fetch for every upstream the services call. Models: names to options; meta run age 6 h.
 export function installFetch({models={},warningsXml=null}={}){
+ resetReuse(); // feed reuse is per isolate: each test starts cold
  globalThis.fetch=async(input)=>{
   const url=new URL(String(input));
   const send=(body,status=200)=>new Response(typeof body==='string'?body:JSON.stringify(body),{status});

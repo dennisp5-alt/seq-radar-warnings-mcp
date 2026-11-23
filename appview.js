@@ -13,6 +13,7 @@ import { severeVerification } from './severe-history.js';
 import { stormDiagnostics } from './diagnostics.js';
 import { warningRelevance } from './localwarnings.js';
 import { radarFrames } from './feeds.js';
+import { failureKind } from './resilience.js';
 import { accuracyReport } from './accuracy.js';
 import { persistentSkillHistory } from './history.js';
 import { skillReport } from './engine-skill.js';
@@ -267,6 +268,7 @@ export async function appSnapshot({area='toowoomba',env,sections=['place','now',
  }
  out.freshness=freshness(d);
  out.errors=collectErrors(d);
+ out.upstream=upstreamSummary(d,out.errors);
  out.bytes=new TextEncoder().encode(JSON.stringify(out)).length;
  return out;
 }
@@ -276,16 +278,34 @@ function freshness(d){
  return {observation_age_minutes:d.obs?.observation_age_minutes??null,bom_town_issued_local:d.bom?.issued_local??d.glance?.bom_issued_local??null,
   bom_district_issued_local:d.bom?.district_issued_local??d.glance?.bom_district_issued_local??null,
   glance_retrieved_minutes_ago:ageMin(d.glance?.checked_utc,n),severe_checked_minutes_ago:ageMin(d.severe?.checked_utc,n),
-  warnings_checked_minutes_ago:ageMin(d.warnings?.checked_utc,n),radar_newest_frame_age_minutes:d.radar?.newest_frame_age_minutes??null};
+  warnings_checked_minutes_ago:ageMin(d.warnings?.checked_utc,n),
+  radar_newest_frame_age_minutes:d.radar?(d.radar.newest_frame_age_minutes??ageMin(d.radar.newest_frame_utc,n)):null,
+  radar_checked:!!d.radar};
 }
-function collectErrors(d){
+// Statuses that mean a source answered. The warning feeds report "feed_retrieved" when both feeds were read
+// (a success, not an error) and "partial_feed_failure" when one failed (kept visible, as partial).
+const SUCCESS=Object.freeze({warnings:['feed_retrieved','ok'],radar:['ok']});
+const PARTIAL=Object.freeze({warnings:['partial_feed_failure']});
+export function collectErrors(d){
  const e=[];
  for(const [k,v] of Object.entries({observations:d.obs,bom:d.bom,glance:d.glance,outlook:d.outlook,severe:d.severe,warnings:d.warnings,radar:d.radar})){
   if(!v)continue;
-  if(v.status&&!['ok','partial'].includes(v.status))e.push({source:k,status:v.status,detail:v.error??v.reason??null});
-  for(const x of (v.errors||[]).slice(0,5))e.push({source:k,detail:String(x).slice(0,200)});
+  const ok=SUCCESS[k]||['ok'],partial=PARTIAL[k]||['partial'];
+  if(v.status&&partial.includes(v.status))e.push({source:k,status:v.status,level:'partial',detail:v.error??v.reason??null});
+  else if(v.status&&!ok.includes(v.status))e.push({source:k,status:v.status,level:'error',detail:v.error??v.reason??null,kind:failureKind(v.error??v.reason??v.status)});
+  for(const x of (v.errors||[]).slice(0,5)){const t=typeof x==='string'?x:(x?.error||JSON.stringify(x));e.push({source:k,detail:String(t).slice(0,200),kind:failureKind(t)});}
  }
  return e;
+}
+// Upstream failures by kind (timeouts, HTTP 429, skipped after a recent timeout, ...), from the errors above
+// and from model fallback reasons. Counts only; never changes what the app shows.
+export function upstreamSummary(d,errors){
+ const byKind={},bySource={};
+ const note=(source,kind)=>{if(!kind)return;byKind[kind]=(byKind[kind]||0)+1;(bySource[source]??=new Set()).add(kind);};
+ for(const x of errors)note(x.source,x.kind);
+ for(const m of d.glance?.models||[])if(m.fallback_reason)note('glance:'+m.label,m.fallback_reason);
+ for(const m of d.severe?.models||[])if(m.source_kind==='ensemble_control_fallback'||m.status==='unavailable')note('severe:'+(m.model||m.label),failureKind(m.reason)||'unavailable');
+ return {by_kind:byKind,by_source:Object.fromEntries(Object.entries(bySource).map(([k,v])=>[k,[...v]]))};
 }
 
 /**
@@ -295,12 +315,13 @@ function collectErrors(d){
 export async function appDiagnostics({area='toowoomba',env}={}){
  const place=appPlace(area);
  if(!place)return {status:'invalid_area'};
- const d=await load(area,env,{need:['now','severe','warnings']});
+ // Radar is included: it is reused from the last minute when available (one cached request otherwise).
+ const d=await load(area,env,{need:['now','severe','warnings','radar']});
  const f=[];const add=(level,id,text,data=null)=>f.push({level,id,text,...(data?{data}:{})});
  const g=d.glance||{};
  // Models
  if(g.models_expected&&(g.models||[]).length<g.models_expected)add('warn','glance_models_missing','At a Glance has '+(g.models||[]).length+' of '+g.models_expected+' models.',{models:(g.models||[]).map(m=>m.label),errors:g.errors});
- for(const m of g.models||[])if(m.source_kind!=='deterministic')add('info','glance_fallback',m.label+' is its ensemble median ('+(m.ensemble_model||'ensemble')+'), not the deterministic run.');
+ for(const m of g.models||[])if(m.source_kind!=='deterministic')add('info','glance_fallback',m.label+' is its ensemble median ('+(m.ensemble_model||'ensemble')+'), not the deterministic run'+(m.fallback_reason?' (deterministic: '+m.fallback_reason.replace(/_/g,' ')+')':'')+'.',m.fallback_detail?{detail:m.fallback_detail}:null);
  // Freshness
  const obsAge=d.obs?.observation_age_minutes;
  if(obsAge!==null&&obsAge!==undefined&&obsAge>90)add('warn','observation_stale','Latest station reading is '+obsAge+' minutes old.');
@@ -333,8 +354,12 @@ export async function appDiagnostics({area='toowoomba',env}={}){
  // Severe
  if(d.severe&&d.severe.status!=='ok')add('warn','severe_status','Experimental assessment status: '+d.severe.status+'.');
  for(const m of d.severe?.models||[])if(m.run?.stale)add('warn','severe_model_stale',m.label+' run is stale ('+m.run.age_hours+' h).');
+ for(const m of d.severe?.models||[]){
+  if(m.status==='unavailable')add('warn','severe_model_unavailable',(m.label||m.model)+' unavailable in the experimental assessment ('+(failureKind(m.reason)||'unknown').replace(/_/g,' ')+').',{reason:m.reason||null});
+  else if(m.source_kind==='ensemble_control_fallback')add('info','severe_model_fallback',(m.label||m.model)+' (deterministic: '+(failureKind(m.reason)||'unavailable').replace(/_/g,' ')+').',{reason:m.reason||null});
+ }
  return {status:'ok',area,place:place.label,checked_utc:new Date(d.nowMs).toISOString(),findings:f,
   counts:{warn:f.filter(x=>x.level==='warn').length,info:f.filter(x=>x.level==='info').length},
-  freshness:freshness(d),errors:collectErrors(d),
+  freshness:freshness(d),errors:collectErrors(d),upstream:upstreamSummary(d,collectErrors(d)),
   note:'Findings compare the data with the app\'s own rules and wording. They are for review, not forecasts or warnings.'};
 }

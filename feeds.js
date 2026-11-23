@@ -1,6 +1,9 @@
 // SEQ Radar & Warnings data providers for Cloudflare Workers.
 // These feeds can be unavailable or delayed; never infer an all-clear.
-import { USER_AGENT } from './resilience.js';
+import { USER_AGENT, reuseFor } from './resilience.js';
+// One request reuses a feed fetched in the last minute (the snapshot's sections and its health checks used
+// to download radar and warnings twice). Official warnings are never reused for longer than this.
+export const FEED_REUSE_MS=60000;
 import { XMLParser } from 'fast-xml-parser';
 
 export const RAINVIEWER = 'https://api.rainviewer.com/public/weather-maps.json';
@@ -53,7 +56,8 @@ async function get(url, type, max = 2_500_000) {
   throw last||new Error('Weather source unavailable');
 }
 
-export async function radarFrames() {
+export function radarFrames(){return reuseFor('radar-frames',FEED_REUSE_MS,radarFramesFresh);}
+async function radarFramesFresh() {
   const checked_utc = now();
   try {
     const json = JSON.parse(await get(RAINVIEWER, 'application/json', 600_000));
@@ -171,7 +175,8 @@ export function parseWarnings(xml, source, nowMs = Date.now()) {
   return items.slice(0,80);
 }
 
-export async function queenslandWarnings() {
+export function queenslandWarnings(){return reuseFor('qld-warnings',FEED_REUSE_MS,queenslandWarningsFresh);}
+async function queenslandWarningsFresh() {
   const checked_utc=now(), sources_retrieved=[], warnings=[], errors=[];
   const feeds = [[QLD_CAP,'application/xml'],[BOM_RSS,'application/rss+xml']];
   for (const [url, accept] of feeds) {

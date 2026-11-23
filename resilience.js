@@ -32,15 +32,21 @@ export function failureKind(e){
 }
 
 // Short in-isolate reuse of a result, so one request does not fetch the same feed twice (for example the
-// snapshot's sections and its health checks). Failures are not kept. Per-isolate only; edge caching still
-// applies to the upstream fetch itself.
+// snapshot's sections and its health checks). Concurrent callers share the in-flight read. Only a fully
+// successful result is kept (status "ok", or "feed_retrieved" for the warning feeds): partial, stale,
+// unavailable or rejected results are dropped as soon as they resolve, so the next call reads again.
+// Per-isolate only; edge caching still applies to the upstream fetch itself.
+export const REUSABLE_STATUSES=Object.freeze(['ok','feed_retrieved']);
 const shortMemo=new Map();
 export function reuseFor(key,ttlMs,fn,now=Date.now()){
  const hit=shortMemo.get(key);
  if(hit&&hit.until>now)return hit.promise;
  const promise=Promise.resolve().then(fn);
- shortMemo.set(key,{until:now+ttlMs,promise});
- promise.then(v=>{if(!v||/unavailable|error|failed/i.test(String(v.status||'')))shortMemo.delete(key);},()=>shortMemo.delete(key));
+ const entry={until:now+ttlMs,promise};
+ shortMemo.set(key,entry);
+ // Remove only this entry (a newer read for the same key may already have replaced it).
+ const drop=()=>{if(shortMemo.get(key)===entry)shortMemo.delete(key);};
+ promise.then(v=>{if(!REUSABLE_STATUSES.includes(v?.status))drop();},drop);
  if(shortMemo.size>64)for(const [k,v] of shortMemo)if(v.until<=now)shortMemo.delete(k);
  return promise;
 }

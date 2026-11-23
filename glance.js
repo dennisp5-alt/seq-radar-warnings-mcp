@@ -442,18 +442,20 @@ function decode(data,model){
 async function fetchModels(place){
  const base={latitude:String(place.latitude),longitude:String(place.longitude),timezone:'Australia/Brisbane',forecast_days:'3',wind_speed_unit:'kmh'};
  const url=q=>{const u=new URL('https://api.open-meteo.com/v1/forecast');for(const [k,v]of Object.entries({...base,...q}))u.searchParams.set(k,v);return u.toString();};
- const out={},errors=[];let combinedTimedOut=false;
+ const out={},errors=[];let combinedTimedOut=false,combinedSkipped=false;
  try{
   // One attempt with a short wait; a timeout marks the host slow so later requests go straight to the
   // ensemble fallback for a few minutes instead of waiting again.
   const r=await resilientJson(url({models:Object.keys(GLANCE_MODELS).join(','),hourly:FIELDS.join(',')}),{timeoutMs:6000,retries:0,cacheTtl:900,maxBytes:1500000,skipIfSlow:true,markSlowOnTimeout:true,slowKey:'glance-combined'});
   for(const m of Object.keys(GLANCE_MODELS)){const s=decode(r.data,m);if(s)out[m]={series:s,source_kind:'deterministic',fetched_utc:r.fetched_utc};}
- }catch(e){errors.push('combined: '+String(e.message||e).slice(0,110));combinedTimedOut=isTimeout(e);}
+ }catch(e){errors.push('combined: '+String(e.message||e).slice(0,110));combinedTimedOut=isTimeout(e);combinedSkipped=!!e?.skipped;}
  await Promise.all(Object.keys(GLANCE_MODELS).filter(m=>!out[m]).map(async m=>{
   try{
    // After a timeout the same host is not asked again per model; only a model missing from an
    // otherwise good combined answer is retried on its own.
-   if(combinedTimedOut)throw new Error('deterministic host timed out');
+   // The reason is kept for diagnostics: a fresh timeout, or skipped because the combined request timed out
+   // within the last SLOW_HOLD_MS (5 min).
+   if(combinedTimedOut)throw new Error(combinedSkipped?'deterministic skipped: recently slow (combined request timed out earlier)':'deterministic combined request timed out');
    const r=await resilientJson(url({models:m,hourly:FIELDS.join(',')}),{timeoutMs:6000,retries:0,cacheTtl:900,maxBytes:600000,skipIfSlow:true,markSlowOnTimeout:true,slowKey:'glance:'+m});
    const s=decode(r.data,m);if(!s)throw new Error('no values');out[m]={series:s,source_kind:'deterministic',fetched_utc:r.fetched_utc};
   }catch(e){

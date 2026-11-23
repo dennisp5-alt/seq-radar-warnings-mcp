@@ -58,7 +58,14 @@ Cloudflare-native read-only prototype. **The GitHub repository is source code: i
 
 - A timeout no longer marks all of Open-Meteo slow. The five-minute skip now applies only to the request type that timed out (glance combined, one glance model or one severe model), so one slow request no longer pushes every other model onto its ensemble fallback.
 - A degraded At a Glance result (any model missing or on its ensemble) is reused for 2 minutes, not the full 10-minute window. A complete result is still reused for 10 minutes.
-- Radar frames, Queensland warnings and station observations are reused for 60 seconds within one isolate, so the snapshot's health checks do not fetch them a second time. A cold default snapshot uses 36 subrequests (39 before). Failed reads are never reused.
+- Radar frames, Queensland warnings and station observations are reused for 60 seconds within one isolate, so the snapshot's health checks do not fetch them a second time. A cold default snapshot uses 36 subrequests (39 before).
+  - Only fully successful reads are reused (`ok`, or `feed_retrieved` for warnings).
+  - Partial (`partial_feed_failure`), stale, unavailable and failed reads are dropped as soon as they resolve, so the next request reads again.
+  - Concurrent requests share one in-flight read.
+- Recovery timing, per isolate:
+  - After a request type times out, it is skipped for 5 minutes and is asked again at exactly 5 minutes.
+  - At a Glance uses labelled ensemble fallbacks meanwhile, reused for up to 2 minutes, so deterministic data returns at most 7 minutes after the timeout.
+  - An HTTP 429 starts no hold, and is reported as `rate_limited_429`.
 - Diagnostics:
   - warnings reported as `feed_retrieved` are no longer listed as an error, while partial feeds stay visible;
   - radar age is reported;

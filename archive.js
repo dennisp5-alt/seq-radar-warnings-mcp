@@ -7,6 +7,7 @@ import { runInfo } from './severe-models.js';
 import { resilientJson } from './resilience.js';
 import { qualityFlags, hazardOutcomes, matchHourly, continuous, commonSample, observedRainfallDay, forecastRainfallDay, aestDate, utcOfAest, MS_H } from './verify-core.js';
 import CASE_16NOV from './cases/2026-11-16-toowoomba.js';
+import CASE_26NOV from './cases/2026-11-25-26-toowoomba.js';
 import { POINT_MIGRATION_SQL, finalisePointVerification } from './point-verify.js';
 
 // Stations archived (16 BOM automatic weather stations; checked against the BOM feeds on 16 Nov 2026).
@@ -68,7 +69,9 @@ export const MIGRATIONS=[
   "CREATE TRIGGER IF NOT EXISTS engine_verification_immutable_d BEFORE DELETE ON engine_verification BEGIN SELECT RAISE(ABORT,'verification records are immutable'); END"]},
  // Stage 3B: point verification scoring version 2 (point-verify.js). New table only; verification_days
  // (version 1) is kept and still written exactly as before.
- {version:7,description:'Point verification v2: scoring window from issue time, per-hour coverage and exclusion reasons (insert-once, immutable)',sql:POINT_MIGRATION_SQL}
+ {version:7,description:'Point verification v2: scoring window from issue time, per-hour coverage and exclusion reasons (insert-once, immutable)',sql:POINT_MIGRATION_SQL},
+ // Owner-approved 5 Dec 2026: eyewitness, third-party (unconfirmed) and measured records for 25–26 Nov, with provenance.
+ {version:8,description:'Local reports for 25–26 Nov 2026 Toowoomba (eyewitness, unconfirmed third-party, measured station rain kept separate)',seed:'case_26nov'}
 ];
 
 export async function migrate(db){
@@ -79,6 +82,7 @@ export async function migrate(db){
   if(done.has(m.version))continue;
   for(const sql of m.sql||[])await db.prepare(sql).run();
   if(m.seed==='case_16nov')for(const r of CASE_16NOV.reports)await insertReport(db,r);
+  if(m.seed==='case_26nov')for(const r of CASE_26NOV.reports)await insertReport(db,r);
   await db.prepare('INSERT OR IGNORE INTO schema_migrations(version,description,applied_utc) VALUES(?,?,?)').bind(m.version,m.description,iso()).run();
   applied.push(m.version);
  }

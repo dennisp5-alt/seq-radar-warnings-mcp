@@ -6,6 +6,12 @@ import { ensureSevereTables } from './severe-history.js';
 import { CRITERIA, HAZARD_KEYS, scoreSevere, timingError, rankModels, diagnostics, contingency, scores, utcOfAest, aestDate, MS_H, num } from './verify-core.js';
 import CASE_16NOV from './cases/2026-11-16-toowoomba.js';
 import PROPOSALS from './cases/proposals.js';
+import { pointComparisonV2, POINT_SCORE_VERSION, LEAD_WINDOWS } from './point-verify.js';
+
+// Stage 3B: what this report covers. The app opens it from every location, so it says so plainly.
+export const REPORT_SCOPE=Object.freeze({verified_area:'toowoomba',station:'BOM Toowoomba (95551)',
+ label:'Toowoomba verification only',
+ note:'Every score here is for Toowoomba (the Toowoomba station and BOM stations within about 80 km). It is not a measure of accuracy for Brisbane, the Sunshine Coast, Mooloolah Valley, Warwick, Kingaroy or any other place, and no Toowoomba result is applied to other places.'});
 
 const iso=ms=>new Date(ms??Date.now()).toISOString();
 const msg=e=>String(e?.message||e).slice(0,160);
@@ -26,6 +32,9 @@ export function buildCases(assessments,outcomes,blocks){
   const peak=a.peak_block_aest;
   const period=peak?{from_ms:Date.parse(peak+':00+10:00'),to_ms:Date.parse(peak+':00+10:00')+6*MS_H}:null;
   const ev=o?.first_measured_severe_utc?{time_ms:Date.parse(o.first_measured_severe_utc),precision:'measured'}:null;
+  // Stage 3B: a same-day forecast cannot be timed against an event that happened before it was issued
+  // (29 Nov: Warwick 32.4 mm in an hour at about 02:00 AEST; the forecast was issued at 05:30).
+  const beforeIssue=!!ev&&ev.time_ms<Date.parse(a.issued_utc);
   const models=J(a.models_json,[]);
   return {day:a.valid_day_aest,lead:a.lead,issued_utc:a.issued_utc,valid_start_utc:a.valid_start_utc,valid_end_utc:a.valid_end_utc,
    issued_before_valid:Date.parse(a.issued_utc)<=Date.parse(a.valid_start_utc),status:a.status,levels,confidence:a.confidence,
@@ -33,7 +42,10 @@ export function buildCases(assessments,outcomes,blocks){
    models_used:models.filter(m=>m.status==='ok'&&m.source_kind==='deterministic').length,models,
    baseline_app:a.baseline_app,baseline_bom:a.baseline_bom,
    outcomes:o?J(o.outcomes_json):null,outcome_computed_utc:o?.computed_utc||null,
-   timing:period&&ev?timingError(period,ev):{status:o?'no_measured_event':'outcome_pending',signed_hours:null}};
+   timing:beforeIssue?{status:'event_before_issue',signed_hours:null,note:'The first measured severe event was before this forecast was issued, so it is not scored for timing.'}
+    :period&&ev?timingError(period,ev):{status:o?'no_measured_event':'outcome_pending',signed_hours:null},
+   // The day outcome may still rest on that earlier event (outcomes are per calendar day); flagged, not rescored.
+   outcome_window_note:beforeIssue?'A measured severe event occurred before this forecast was issued; the calendar-day outcome may credit it.':null};
  });
 }
 // Pure: per lead, per hazard, scores against observed hazards and, separately, against warnings.
@@ -118,8 +130,10 @@ async function buildReport(env,{area,days,nowMs,readOnly=false}){
    q('SELECT id,day_aest,kind,size_mm,time_precision,verification,confidence,description,source FROM local_reports WHERE area=? AND day_aest>=? ORDER BY day_aest DESC',area,since)]);
   const cases=buildCases(assess,outs,blocks);
   const sev=severeScores(cases);
+  // Version 2 point records (Stage 3B); absent before migration 7 has run, which is not an error.
+  const pv2=await q('SELECT * FROM point_verification WHERE station=? AND score_version=? AND day_aest>=?','toowoomba',POINT_SCORE_VERSION,since).catch(()=>[]);
   const dev=sev.d0.hazards.development.observed;
-  return {status:cases.length?'ok':'no_records_yet',area,checked_utc:iso(nowMs),window_days:window,
+  return {status:cases.length?'ok':'no_records_yet',area,scope:REPORT_SCOPE,checked_utc:iso(nowMs),window_days:window,
    at_a_glance:{archived_forecasts:cases.length,verified_forecasts:cases.filter(c=>c.outcomes).length,
     awaiting_outcome:cases.filter(c=>!c.outcomes).length,
     storm_forecasts:{hits:dev.hits,misses:dev.misses,false_alarms:dev.false_alarms,correct_negatives:dev.correct_negatives,status:dev.status,lead:'d0'},
@@ -129,6 +143,10 @@ async function buildReport(env,{area,days,nowMs,readOnly=false}){
      min_cases:CRITERIA.min_cases,min_events:CRITERIA.min_events,min_rank_days:CRITERIA.min_rank_days}},
    severe:sev,
    models:modelComparison(vd),
+   // Kept alongside version 1 (models), never replacing it. Version 1 cannot score same-day temperature or
+   // gust (it asks for 24 hours from a forecast issued at 05:30); version 2 scores the hours after issue.
+   models_v2:{score_version:POINT_SCORE_VERSION,windows:LEAD_WINDOWS,records:pv2.length,comparison:pointComparisonV2(pv2),
+    note:'Hourly errors on identical valid hours, written once a day is final (60 h after it ends). Version 1 results are unchanged.'},
    review:cases.slice(0,40).map(c=>({day:c.day,lead:c.lead,issued_utc:c.issued_utc,levels:c.levels,peak_block_aest:c.peak_block_aest,tied_peak_blocks:c.tied_peak_blocks,
     confidence:c.confidence,models_used:c.models_used,timing:c.timing,
     outcomes:c.outcomes?Object.fromEntries(HAZARD_KEYS.map(h=>[h,{observed:c.outcomes[h]?.observed??null,warned:c.outcomes[h]?.warned??null,basis:c.outcomes[h]?.basis||[]}])):null,

@@ -6,7 +6,7 @@ import { ensureSevereTables } from './severe-history.js';
 import { CRITERIA, HAZARD_KEYS, scoreSevere, timingError, rankModels, diagnostics, contingency, scores, utcOfAest, aestDate, MS_H, num } from './verify-core.js';
 import CASE_16NOV from './cases/2026-11-16-toowoomba.js';
 import PROPOSALS from './cases/proposals.js';
-import { pointComparisonV2, POINT_SCORE_VERSION, LEAD_WINDOWS } from './point-verify.js';
+import { pointComparisonV2, POINT_SCORE_VERSION, LEAD_WINDOWS, issueSlotOf } from './point-verify.js';
 
 // Stage 3B: what this report covers. The app opens it from every location, so it says so plainly.
 export const REPORT_SCOPE=Object.freeze({verified_area:'toowoomba',station:'BOM Toowoomba (95551)',
@@ -36,7 +36,7 @@ export function buildCases(assessments,outcomes,blocks){
   // (29 Nov: Warwick 32.4 mm in an hour at about 02:00 AEST; the forecast was issued at 05:30).
   const beforeIssue=!!ev&&ev.time_ms<Date.parse(a.issued_utc);
   const models=J(a.models_json,[]);
-  return {day:a.valid_day_aest,lead:a.lead,issued_utc:a.issued_utc,valid_start_utc:a.valid_start_utc,valid_end_utc:a.valid_end_utc,
+  return {day:a.valid_day_aest,lead:a.lead,issued_utc:a.issued_utc,issue_slot:issueSlotOf(a.lead,a.issued_utc,a.valid_day_aest),valid_start_utc:a.valid_start_utc,valid_end_utc:a.valid_end_utc,
    issued_before_valid:Date.parse(a.issued_utc)<=Date.parse(a.valid_start_utc),status:a.status,levels,confidence:a.confidence,
    peak_block_aest:peak,tied_peak_blocks:tied.length>1?tied:null,blocks:bl,
    models_used:models.filter(m=>m.status==='ok'&&m.source_kind==='deterministic').length,models,
@@ -52,8 +52,11 @@ export function buildCases(assessments,outcomes,blocks){
 export function severeScores(cases){
  const res={};
  for(const lead of ['d0','d1']){
-  const cs=cases.filter(c=>c.lead===lead&&c.issued_before_valid);
-  res[lead]={label:LEAD_LABELS[lead],records:cs.length,with_outcome:cs.filter(c=>c.outcomes).length,hazards:{}};
+  // Scheduled issue slot only: a recovery record issued at another time has another lead time.
+  const cs=cases.filter(c=>c.lead===lead&&c.issued_before_valid&&c.issue_slot==='scheduled');
+  const off=cases.filter(c=>c.lead===lead&&c.issue_slot!=='scheduled');
+  res[lead]={label:LEAD_LABELS[lead],records:cs.length,with_outcome:cs.filter(c=>c.outcomes).length,
+   off_schedule_records:off.map(c=>({day:c.day,issued_utc:c.issued_utc})),hazards:{}};
   for(const h of HAZARD_KEYS)res[lead].hazards[h]={label:HAZARD_LABELS[h],observed:scoreSevere(cs,h,{source:'observed'}),warned:scoreSevere(cs,h,{source:'warned'})};
   // Baselines against observed thunderstorms, on exactly the same days as the experimental class.
   const common=cs.filter(c=>c.outcomes?.development?.observed!=null&&c.levels?.development!=null&&c.baseline_app!=null&&c.baseline_bom!=null);

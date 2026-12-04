@@ -150,6 +150,7 @@ The 18-case comparison quoted in the brief comes from `/api/severe-verification`
 - It fetches **only if no record exists**. A normal day costs one database read.
 - The real issue time is recorded, and the valid period starts from it. The first record always stands (insert-once).
 - Point-forecast recovery runs only when *nothing* was stored for that lead, so issue times are never mixed.
+- **Never mixed into lead comparisons:** a record issued outside its scheduled slot (05:30 ±15 min for same-day, 11:00 ±15 min the day before for next-day) is labelled `off_schedule`. It is listed separately in the accuracy report and excluded from that lead's scores, because its lead time differs. All records archived so far are on schedule.
 - Every attempt (stored, present or error, plus per-model status) goes to a new `archive_log` table. A missing slot can then be explained instead of just being absent.
 
 ### Freshness diagnostics (Priority 3)
@@ -203,7 +204,7 @@ Request coalescing was tried for the model run-time metadata and **rejected**. A
 
 | | Before | After |
 |---|---|---|
-| Backend `npm test` | 267/267 | **283/283** (16 new) |
+| Backend `npm test` | 267/267 | **284/284** (17 new) |
 | `npm run check` | pass | pass |
 | Android | not run | no Android change; no build needed |
 

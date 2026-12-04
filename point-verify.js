@@ -26,6 +26,17 @@ export const LEAD_WINDOWS=Object.freeze({
 });
 const iso=ms=>new Date(ms).toISOString();
 
+// The scheduled issue slot of each lead (AEST). A record issued anywhere else (a 0.19.2 recovery attempt at
+// 07:00 or 12:00, for instance) keeps its real issue time and is reported separately: it has a different
+// lead time, so it is never mixed into the scheduled lead's comparison.
+export const SCHEDULED_ISSUE=Object.freeze({d0:{at:'05:30',dayOffset:0},d1:{at:'11:00',dayOffset:-1}});
+export const ISSUE_TOLERANCE_MS=15*60000;
+export function issueSlotOf(lead,issuedUtc,validDay){
+ const s=SCHEDULED_ISSUE[lead];if(!s||!issuedUtc||!validDay)return 'unknown';
+ const sched=utcOfAest(validDay,s.at)+s.dayOffset*24*MS_H,t=Date.parse(issuedUtc);
+ return t>=sched-ISSUE_TOLERANCE_MS&&t<=sched+ISSUE_TOLERANCE_MS?'scheduled':'off_schedule';
+}
+
 // Pure: the valid hours a forecast issued at issuedMs can be scored on for the AEST calendar day.
 // Hourly values are valid at the end of their hour (01:00 … 24:00); an hour at or before issue is never used.
 export function scoringWindow(day,issuedMs){
@@ -91,7 +102,10 @@ export function verifyPointsV2(points,obsRows,day){
 export function pointComparisonV2(rows,{minDays=7}={}){
  const out={};
  for(const lead of ['d0','d1'])for(const [variable] of POINT_VARIABLES){
-  const rs=rows.filter(r=>r.lead===lead&&r.variable===variable);
+  const all=rows.filter(r=>r.lead===lead&&r.variable===variable);
+  // Scheduled issue slot only; off-schedule (recovery) records are counted, never averaged in.
+  const rs=all.filter(r=>issueSlotOf(lead,r.issued_utc,r.day_aest)==='scheduled');
+  const offSchedule=[...new Set(all.filter(r=>!rs.includes(r)).map(r=>r.day_aest+' (issued '+r.issued_utc+')'))];
   const days=[...new Set(rs.map(r=>r.day_aest))].sort();
   const models=[...new Set(rs.map(r=>r.model))].sort();
   const scoredDays=days.filter(d=>models.every(m=>rs.some(r=>r.day_aest===d&&r.model===m&&r.status==='ok')));
@@ -112,6 +126,7 @@ export function pointComparisonV2(rows,{minDays=7}={}){
    days_excluded:Object.entries(reasons).map(([k,v])=>({reason:k,days:v})),
    expected_hours_per_day:rs.length?Math.max(...rs.map(r=>Number(r.expected_hours||0))):null,
    models:per,
+   off_schedule_days:offSchedule,
    ranking:ranked?{status:'provisional',days:scoredDays.length,ranking:ranked}:{status:'insufficient_evidence',days:scoredDays.length,needed:minDays,ranking:null},
    note:lead==='d0'?'Same-day errors cover 06:00–24:00 only and are not directly comparable with next-day errors over the whole day.':null};
  }

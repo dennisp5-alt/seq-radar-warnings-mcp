@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { d1 } from './d1-sqlite.js';
 import { migrate, verifyPoints, POINT_MODELS } from '../archive.js';
-import { scoringWindow, verifyPointsV2, pointComparisonV2, finalisePointVerification, isFinal, MIN_WINDOW_HOURS, POINT_SCORE_VERSION } from '../point-verify.js';
+import { scoringWindow, verifyPointsV2, pointComparisonV2, finalisePointVerification, isFinal, MIN_WINDOW_HOURS, POINT_SCORE_VERSION, issueSlotOf } from '../point-verify.js';
 import { retryPause, resilientJson, resetSlowHosts, markSlow, hostSlow } from '../resilience.js';
 import { SCHEDULED_FETCH, RECOVERY_SLOTS, recordSevere, ensureSevereTables } from '../severe-history.js';
 import { freshnessOf } from '../engine-skill.js';
@@ -212,4 +212,16 @@ test('defect: a same-day forecast is not timed against an event before its issue
  const [d0,d1]=buildCases([a('d0'),a('d1')],out,[]);
  assert.equal(d0.timing.status,'event_before_issue');assert.equal(d0.timing.signed_hours,null);assert.match(d0.outcome_window_note,/before this forecast was issued/);
  assert.equal(d1.timing.status,'scored');assert.equal(d1.timing.signed_hours,-10);assert.equal(d1.outcome_window_note,null);
+});
+
+test('recovery records keep their real issue time and are reported apart from the scheduled lead',()=>{
+ const pts=[...points(DAY,'d0')].map(p=>({...p,issued_utc:iso(utcOfAest(DAY,'07:00')+30000)}));
+ const v2=verifyPointsV2(pts,obs(DAY),DAY).map(r=>({...r,day_aest:DAY}));
+ assert.equal(v2[0].expected_hours,17,'window from the real 07:00 issue');
+ const sched=verifyPointsV2(points('2026-11-21','d0'),obs('2026-11-21'),'2026-11-21').map(r=>({...r,day_aest:'2026-11-21'}));
+ const c=pointComparisonV2([...v2,...sched])['d0:temperature'];
+ assert.equal(c.days_scored,1,'only the 05:30 day is in the comparison');
+ assert.deepEqual(c.off_schedule_days.length,1);
+ const cases=buildCases([{area:'toowoomba',valid_day_aest:DAY,lead:'d1',issued_utc:iso(utcOfAest(DAY,'12:00')-24*H),valid_start_utc:iso(utcOfAest(DAY)),valid_end_utc:iso(utcOfAest(DAY)+24*H),status:'ok',levels_json:'{}',models_json:'[]'}],[],[]);
+ assert.equal(cases[0].issue_slot,'off_schedule');
 });

@@ -1,14 +1,13 @@
-// PROPOSED evidence record, NOT seeded into the database. It needs the app owner's approval before it is
-// added (as a reviewed case file and a migration seed, like cases/2026-11-16-toowoomba.js). Nothing imports
-// this file. Prepared in Stage 3B from the owner's account and the archived station and warning records.
+// Reviewed evidence record, approved by the app owner on 5 Dec 2026 and seeded once by migration 8.
+// Prepared in Stage 3B from the owner's account and the archived station and warning records.
 //
 // Provenance is kept separate: eyewitness (the owner, at one location), third-party (unconfirmed reports),
 // instrument (BOM stations, from the archive), and unknown. Nothing here is treated as a measurement unless
 // it came from an instrument.
-const added=null; // set when approved
+const added='2026-12-04T23:30:00.000Z'; // approved 5 Dec 2026, 09:30 AEST
 const R=(id,o)=>({id:'2026-11-26-'+id,area:'toowoomba',day_aest:'2026-11-26',added_utc:added,...o});
 export default {
- id:'2026-11-25-26-toowoomba',status:'proposed_awaiting_owner_approval',
+ id:'2026-11-25-26-toowoomba',status:'approved',
  title:'Toowoomba overnight 25–26 November 2026: light rain, no thunderstorm seen at one location',
  reports:[
   R('no-thunder-seen',{kind:'no_thunder_observed',time_utc:null,time_precision:'overnight 25–26 Nov',source:'app owner (eyewitness)',verification:'eyewitness',confidence:'moderate',
@@ -17,8 +16,13 @@ export default {
    description:'A few spits of rain overnight. Amount not measured.'}),
   R('morning-shower',{kind:'rain_report',time_utc:null,time_precision:'morning of 26 Nov (time not recorded)',source:'app owner (eyewitness)',verification:'eyewitness',confidence:'low',
    description:'Rain the following morning; it looked like a shower. Amount and duration not measured.'}),
+  // Instrument measurement, kept as its own record so it is never merged with the unconfirmed reports.
+  R('toowoomba-station-rain',{kind:'station_reading',size_mm:null,time_utc:'2026-11-25T19:30:00.000Z',time_precision:'window 02:00–05:30 AEST (archived half-hourly readings)',
+   source:'BOM Toowoomba automatic weather station 95551 (verification archive, obs_records)',verification:'measured_bom',confidence:'high',
+   description:'Measured 2.6 mm at the Toowoomba station between about 02:00 and 05:30 AEST on 26 Nov (rain since 9 am 0.2 → 1.6 → 2.4 → 2.6 mm). No rain recorded after 09:00 to at least 15:00 AEST. Wellcamp and Oakey recorded none.',
+   details:{rain_mm:2.6,station:'toowoomba',wmo:'95551',window_aest:['2026-11-26T02:00','2026-11-26T05:30'],nearby_zero:['wellcamp','oakey']}}),
   R('third-party-5mm',{kind:'rain_amount_report',size_mm:null,time_utc:null,time_precision:'unknown',source:'third-party reports relayed by the app owner (unconfirmed)',verification:'third_party_unconfirmed',confidence:'low',
-   description:'Reports of about 5 mm in some places. Not independently confirmed; the places and the gauges are unknown. Not a verified rainfall measurement.',details:{reported_mm_approx:5,confirmed:false}})
+   description:'Reports of about 5 mm in some places. Not independently confirmed; the places and the gauges are unknown. Not a verified rainfall measurement, and separate from the 2.6 mm measured at the Toowoomba station.',details:{reported_mm_approx:5,confirmed:false,not_a_measurement:true}})
  ],
  // From the production archive (read-only, 5 Dec 2026). Instrument evidence, kept apart from the reports above.
  instruments:{

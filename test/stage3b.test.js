@@ -225,3 +225,19 @@ test('recovery records keep their real issue time and are reported apart from th
  const cases=buildCases([{area:'toowoomba',valid_day_aest:DAY,lead:'d1',issued_utc:iso(utcOfAest(DAY,'12:00')-24*H),valid_start_utc:iso(utcOfAest(DAY)),valid_end_utc:iso(utcOfAest(DAY)+24*H),status:'ok',levels_json:'{}',models_json:'[]'}],[],[]);
  assert.equal(cases[0].issue_slot,'off_schedule');
 });
+
+// ---------- Owner-approved evidence import (migration 8) ----------
+import CASE26 from '../cases/2026-11-25-26-toowoomba.js';
+test('25–26 Nov evidence: seeded once with provenance; the about-5 mm report stays unconfirmed and apart from the measured 2.6 mm; it never becomes "no storm"',async()=>{
+ const db=d1();await migrate(db);await migrate(db);
+ const rows=db.raw.prepare("SELECT id,kind,verification,confidence,size_mm,details_json,source FROM local_reports WHERE day_aest='2026-11-26' ORDER BY id").all();
+ assert.equal(rows.length,CASE26.reports.length);
+ const by=Object.fromEntries(rows.map(r=>[r.id.replace('2026-11-26-',''),r]));
+ assert.equal(by['third-party-5mm'].verification,'third_party_unconfirmed');assert.equal(by['third-party-5mm'].size_mm,null,'not stored as a measurement');
+ assert.equal(JSON.parse(by['third-party-5mm'].details_json).confirmed,false);
+ assert.equal(by['toowoomba-station-rain'].verification,'measured_bom');assert.equal(JSON.parse(by['toowoomba-station-rain'].details_json).rain_mm,2.6);
+ assert.equal(by['no-thunder-seen'].verification,'eyewitness');assert.match(by['no-thunder-seen'].source,/eyewitness/);
+ const { hazardOutcomes }=await import('../verify-core.js');
+ const h=hazardOutcomes({day:'2026-11-26',stations:[],warnings:[],warningChecks:48,reports:rows.map(r=>({...r})),nowMs:Date.parse('2026-12-01T00:00:00Z')});
+ assert.equal(h.outcomes.development.observed,null,'one location seeing no thunder is not proof of no storm');
+});

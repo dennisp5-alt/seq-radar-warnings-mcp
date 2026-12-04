@@ -39,7 +39,7 @@ test('migration 5 adds Stage 2 tables only; earlier tables and records are untou
  db.raw.prepare("INSERT INTO obs_records(station,time_utc,temperature_c,source,fetched_utc,flags) VALUES('toowoomba','2026-11-16T00:00:00Z',21.5,'BOM','2026-11-16T00:05:00Z','[]')").run();
  const before=db.raw.prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").all().map(r=>r.name);
  const again=await migrate(db);
- assert.deepEqual(again.applied,[]);assert.equal(again.current,7);
+ assert.deepEqual(again.applied,[]);assert.equal(again.current,8);
  assert.equal(db.raw.prepare('SELECT temperature_c t FROM obs_records').get().t,21.5,'existing observation kept');
  for(const t of ['bom_forecasts','baseline_log','verification_stations','engine_runs','obs_records','forecast_points'])assert.ok(before.includes(t),t);
  const st=db.raw.prepare('SELECT * FROM verification_stations ORDER BY area').all();

@@ -1,5 +1,6 @@
 // Severe Weather Intelligence: experimental thunderstorm-environment assessment.
 // Regional, multi-model, valid-time aligned. Official BOM warnings always take precedence.
+import { modelDiagnostics } from './storm-diagnostics.js';
 import { samplingFor, coverageOf } from './places.js';
 import { backtestContext } from './backtest-context.js';
 import { resilientJson } from './resilience.js';
@@ -99,7 +100,7 @@ async function observationsFor(cfg,models,nowMs){
 }
 // fetchOpts: request policy for the model data. The app's live requests use the defaults (short timeout,
 // skip a host that was just slow). The scheduled archive passes SCHEDULED_FETCH (see severe-history.js).
-export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCache=true,fetchOpts={}}={}){
+export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCache=true,fetchOpts={},withDiagnostics=false}={}){
  const cfg=SAMPLING[area]??samplingFor(area);
  if(!cfg)return {status:'invalid_area',valid_areas:Object.keys(SAMPLING),note:'Any Queensland BOM forecast town is also accepted as q:<town id>.'};
  const key=area+':'+Math.floor(nowMs/600000);
@@ -112,7 +113,11 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
  const ensRunsP=Promise.all(Object.keys(MODELS).map(m=>MODELS[m].ensemble?runInfo(m,nowMs,MODELS[m].ensemble):Promise.resolve({run_init_utc:null,age_hours:null,stale:null})));
  const [modelResults,warn,radar,bom]=await Promise.all([
   Promise.all(Object.keys(MODELS).map(async model=>{
-   try{return analyseModel(model,await fetchDeterministic(model,cfg.points,undefined,fetchOpts),cfg.points,fromAest,toAest,'deterministic');}
+   try{const d=await fetchDeterministic(model,cfg.points,undefined,fetchOpts);
+    const a=analyseModel(model,d,cfg.points,fromAest,toAest,'deterministic');
+    // Shadow diagnostics for the archive only (Stage 3C), from the data already fetched; never shown.
+    if(withDiagnostics){try{a.shadow_diagnostics=modelDiagnostics(d.list,fromAest,toAest);}catch(e){a.shadow_diagnostics={error:msg(e)};}}
+    return a;}
    catch(primary){
     try{const f=await fetchFallback(model,cfg.points[0],fetchOpts);
      const a=analyseModel(model,f,[cfg.points[0]],fromAest,toAest,'ensemble_control_fallback');
@@ -254,7 +259,9 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
   models:modelResults.map(m=>({model:m.model,label:m.label,status:m.status,source_kind:m.source_kind||null,
    ensemble_model:m.ensemble_model||null,run:m.run,fetched_utc:m.fetched_utc||null,latency_ms:m.latency_ms??null,
    points:m.perPoint?m.perPoint.length:0,shear_basis:m.shear_basis||[],field_coverage:m.coverage||null,
-   reason:m.reason||m.fallback_reason||null,note:m.fallback_note||null})),
+   reason:m.reason||m.fallback_reason||null,note:m.fallback_note||null,
+   // Present only when the scheduled archive asked for it (withDiagnostics); the app's requests never carry it.
+   ...(m.shadow_diagnostics?{shadow_diagnostics:m.shadow_diagnostics}:{})})),
   observations:{type:'observed',stations:obs,note:'BOM automatic weather stations. Positive dew point difference = air moister than the model expected.'},
   radar:{status:radar.status,newest_frame_utc:radar.newest_frame_utc||null,frame_age_minutes:radar.newest_frame_age_minutes??null,
    storm_motion:{status:'unavailable',method:'Radar images are not analysed by this service, so no radar-derived storm track is given.',

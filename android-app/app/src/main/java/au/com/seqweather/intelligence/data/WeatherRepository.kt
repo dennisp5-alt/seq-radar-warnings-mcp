@@ -111,6 +111,8 @@ class WeatherRepository(private val context: Context) {
     suspend fun health() = load("health_global", "/api/system-health")
     suspend fun glance(place: WeatherPlace) = load("glance_${place.id}", "/api/glance?area=${place.id}")
     suspend fun severe(place: WeatherPlace) = load("severe_${place.id}", "/api/severe?area=${place.id}")
+    /** One request per press of Generate; editing, copying and sharing never call the service. */
+    suspend fun briefing(place: WeatherPlace, query: String) = load("briefing_${place.id}", "/api/briefing?area=${place.id}&$query")
     // Verification is recorded for Toowoomba; it is the same report whichever place is selected.
     suspend fun accuracy() = load("accuracy_toowoomba", "/api/accuracy?area=toowoomba&days=90")
     suspend fun accuracyCase() = load("accuracycase_2026-11-16", "/api/accuracy/case?id=2026-11-16-toowoomba")

@@ -226,8 +226,31 @@ function dataQuality(all){
   for(const g of r.exclusions?.ignored_runs||[])ignored.add(g.run_id+' ('+g.reason+')');
   if(r.sources?.bom?.status==='no_baseline'&&r.issue_run_id)bomMissing.add(r.issue_run_id);
  }
+// Stage 3C: why records were not scored, by cause. Stored statuses are kept as written (records are
+ // immutable); this only classifies them, so a permanent design limit is not read as a daily data failure.
  return {model_exclusions:excl,engine_issues_without_bom_baseline:[...bomMissing].sort(),runs_ignored:[...ignored].sort(),
+  not_scored:notScored(all),
   note:'Model values are excluded (not estimated) when the engine did not use the model, its run was published after the issue time, or its grid point is too far from the area.'};
+}
+// Pure: classify unscored records. Storm records outside Toowoomba have no storm observation source by design
+// (no multi-station outcome record there); hourly records from before 0.19.1 did not store forecast hours, so
+// their cause is not recorded; rain counter gaps are station outages (BOM sent no rain value), which correctly
+// exclude the day.
+export function notScored(all){
+ const out={no_observation_source_by_design:0,station_measurement_missing:0,pre_0191_forecast_or_station_unrecorded:0,no_forecast:0,other:0,examples:[]};
+ for(const r of all){
+  if(r.status==='complete')continue;
+  const o=r.observed||{};
+  let k;
+  if(r.status==='no_forecast')k='no_forecast';
+  else if(o.status==='no_observation_source')k='no_observation_source_by_design';
+  // Before 0.19.1 hourly records did not store forecast hours, so a short forecast and a station gap look alike.
+  else if(r.variable==='hourly_temp'&&r.status==='observation_unavailable'&&o.forecast_hours===undefined)k='pre_0191_forecast_or_station_unrecorded';
+  else if(r.status==='observation_unavailable')k='station_measurement_missing';
+  else k='other';
+  out[k]++;if(out.examples.length<12&&k!=='no_observation_source_by_design')out.examples.push({day:r.day_aest,variable:r.variable,lead:r.lead,status:r.status,cause:k,reason:o.reason||null});
+ }
+ return out;
 }
 
 // A source's own error figures are published only when that source has MIN_DAYS matched days itself.

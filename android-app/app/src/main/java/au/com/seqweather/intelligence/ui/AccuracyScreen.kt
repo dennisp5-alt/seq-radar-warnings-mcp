@@ -92,6 +92,12 @@ fun LazyListScope.accuracySection(feed: FeedData, case: FeedData, view: Int, onV
     val p = feed.payload
     item { SectionHeading("Forecast accuracy", "VERIFICATION · TOOWOOMBA") }
     item { FeedIndicator(feed) }
+    // The report is Toowoomba's whichever place is selected; say so before any number.
+    item {
+        val scope = feed.payload?.optJSONObject("scope")
+        Notice((scope?.optString("label")?.takeIf { it.isNotBlank() } ?: "Toowoomba verification only") + ". " +
+            (scope?.optString("note")?.takeIf { it.isNotBlank() } ?: "Every score here is for Toowoomba. It is not a measure of accuracy for any other place."))
+    }
     if (p == null || p.optString("status") !in setOf("ok", "no_records_yet")) {
         item { Notice(feed.error ?: "Accuracy report unavailable" + (p?.optString("status")?.let { " ($it)" } ?: "") + ".", warning = true) }
         return
@@ -170,7 +176,7 @@ private fun LazyListScope.severeView(p: JSONObject, lead: String, onLead: (Strin
 
 private fun LazyListScope.modelsView(p: JSONObject, lead: String, onLead: (String) -> Unit) {
     item { Chips(listOf("d0" to "Same day", "d1" to "Next day"), lead, onLead) }
-    item { Notice("ECMWF, GFS and ICON at the Toowoomba station, compared only on hours every model has. Rainfall uses the 9 am rainfall day after it closes.") }
+    item { Notice("ECMWF, GFS, ICON and UKMO at the Toowoomba station, compared only on hours every model has. Rainfall uses the 9 am rainfall day after it closes.") }
     listOf("temperature" to "TEMPERATURE", "gust" to "WIND GUST", "rainfall_day" to "RAINFALL · 9 AM DAY").forEach { (v, title) ->
         val m = p.optJSONObject("models")?.optJSONObject("$lead:$v") ?: return@forEach
         item {

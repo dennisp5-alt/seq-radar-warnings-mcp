@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Analytics
+import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Refresh
@@ -27,11 +28,13 @@ import au.com.seqweather.intelligence.data.WeatherViewModel
 import au.com.seqweather.intelligence.background.BackgroundSettings
 import au.com.seqweather.intelligence.ui.*
 
-enum class Screen(val title: String, val icon: ImageVector) {
+enum class Screen(val title: String, val icon: ImageVector, val inBottomBar: Boolean = true) {
     NOW("Now", Icons.Filled.Cloud), RADAR("Radar", Icons.Filled.Map),
     SEVERE("Severe", Icons.Filled.Thunderstorm),
     MODELS("Models", Icons.Filled.ShowChart), ALERTS("Alerts", Icons.Filled.WarningAmber),
-    INSIGHTS("Accuracy", Icons.Filled.Analytics)
+    INSIGHTS("Accuracy", Icons.Filled.Analytics),
+    /** Reached from the header, not the bottom bar, which stays at six tabs. */
+    BRIEFING("Briefing", Icons.Filled.Campaign, inBottomBar = false);
 }
 
 class MainActivity : ComponentActivity() {
@@ -58,6 +61,7 @@ class MainActivity : ComponentActivity() {
                             isRefreshing = data.refreshing,
                             place = data.place,
                             onRefresh = vm::refresh,
+                            onBriefing = { screen = Screen.BRIEFING },
                             onPlaceChange = vm::selectPlace,
                             onUseLocation = vm::useMyLocation,
                             locating = vm.locating,
@@ -66,7 +70,7 @@ class MainActivity : ComponentActivity() {
                     },
                     bottomBar = {
                         NavigationBar(containerColor = Panel, tonalElevation = 0.dp) {
-                            Screen.entries.forEach { destination ->
+                            Screen.entries.filter { it.inBottomBar }.forEach { destination ->
                                 NavigationBarItem(
                                     selected = screen == destination,
                                     onClick = { screen = destination },
@@ -96,6 +100,7 @@ class MainActivity : ComponentActivity() {
                             Screen.MODELS -> ModelsScreen(data, openExternal = ::openExternal, onRetryAtmosphere = vm::retryAtmosphere, atmosphereRetrying = vm.atmosphereRetrying)
                             Screen.ALERTS -> AlertsScreen(data, openExternal = ::openExternal)
                             Screen.INSIGHTS -> InsightsScreen(data, openExternal = ::openExternal, openAppSettings = ::openAppSettings)
+                            Screen.BRIEFING -> key(data.place.id) { BriefingScreen(data.place, generate = vm::briefing) }
                         }
                     }
                 }

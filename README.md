@@ -54,6 +54,17 @@ Cloudflare-native read-only prototype. **The GitHub repository is source code: i
 - [Cloudflare Workers Git integration](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/)
 
 
+## v0.19.2 — Stage 3B: verification repairs and reliability (Android unchanged)
+
+Full report: [docs/STAGE_3B_REPORT.md](docs/STAGE_3B_REPORT.md). No forecast maths, model weights, severe thresholds or `ENGINE_MODE` changed.
+
+- **Same-day verification pairs.** Version 1 asked the 05:30 same-day forecast for all 24 hours of the day. It correctly never scores hours that had already passed, so it could only ever have 19 (06:00–24:00), and every same-day temperature and gust day was excluded (17 of 17, all four models). Scoring version 2 (`point_verification`, migration 7) scores each forecast on the hours after its issue time. Every one of those hours must still be paired for every model. Each record carries expected, forecast, observed, matched and common hours, plus the reason when a day is excluded. Records are insert-once and immutable, and are written once a day is final (60 h). Version 1 is unchanged and still written. Days already archived are scored from the archive automatically; this is database only, with no new requests.
+- **Scheduled severe archive.** It used the app's live-request policy: 7 s timeout, no retry, and it skipped a host another request had just found slow. That is how the 11:00 records for 25 Nov, 29 Nov and 1 Dec lost models. It now uses 15 s, one retry with backoff, jitter and Retry-After (up to 20 s), never skips a host for someone else, never marks hosts slow for the app, and always builds a fresh assessment.
+- **Missing issue slots.** If an issue slot stores nothing (the 2 Dec next-day record is missing), a recovery attempt runs at 12:00 AEST for the next-day record or 07:00 AEST for the same-day record. It only fetches when no record exists, and records its real issue time. Every attempt is logged in `archive_log`.
+- **Timing.** A same-day forecast is no longer timed against an event that happened before it was issued (29 Nov).
+- **Engine skill report.** A new `freshness` field separates the normal 60-hour finalisation wait from missing forecasts and overdue scoring.
+- **Accuracy report.** It states that it covers Toowoomba only (`scope`) and shows version 2 beside version 1.
+
 ## v0.19.1 — Live reliability and diagnostics (Android unchanged)
 
 - A timeout no longer marks all of Open-Meteo slow. The five-minute skip now applies only to the request type that timed out (glance combined, one glance model or one severe model), so one slow request no longer pushes every other model onto its ensemble fallback.

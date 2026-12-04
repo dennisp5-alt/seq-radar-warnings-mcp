@@ -97,7 +97,9 @@ async function observationsFor(cfg,models,nowMs){
    compared_with:cfg.points[near.k].name,model_comparison:comparisons};
  });
 }
-export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCache=true}={}){
+// fetchOpts: request policy for the model data. The app's live requests use the defaults (short timeout,
+// skip a host that was just slow). The scheduled archive passes SCHEDULED_FETCH (see severe-history.js).
+export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCache=true,fetchOpts={}}={}){
  const cfg=SAMPLING[area]??samplingFor(area);
  if(!cfg)return {status:'invalid_area',valid_areas:Object.keys(SAMPLING),note:'Any Queensland BOM forecast town is also accepted as q:<town id>.'};
  const key=area+':'+Math.floor(nowMs/600000);
@@ -110,9 +112,9 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
  const ensRunsP=Promise.all(Object.keys(MODELS).map(m=>MODELS[m].ensemble?runInfo(m,nowMs,MODELS[m].ensemble):Promise.resolve({run_init_utc:null,age_hours:null,stale:null})));
  const [modelResults,warn,radar,bom]=await Promise.all([
   Promise.all(Object.keys(MODELS).map(async model=>{
-   try{return analyseModel(model,await fetchDeterministic(model,cfg.points),cfg.points,fromAest,toAest,'deterministic');}
+   try{return analyseModel(model,await fetchDeterministic(model,cfg.points,undefined,fetchOpts),cfg.points,fromAest,toAest,'deterministic');}
    catch(primary){
-    try{const f=await fetchFallback(model,cfg.points[0]);
+    try{const f=await fetchFallback(model,cfg.points[0],fetchOpts);
      const a=analyseModel(model,f,[cfg.points[0]],fromAest,toAest,'ensemble_control_fallback');
      return {...a,label:MODELS[model].label+' — ensemble control run (fallback)',ensemble_model:f.ensemble_model,
       fallback_reason:msg(primary),fallback_note:'Control member of '+f.ensemble_model+', centre point only. Not the deterministic run; some steps are 3-hourly.'};

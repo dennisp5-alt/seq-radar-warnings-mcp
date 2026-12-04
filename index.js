@@ -23,7 +23,7 @@ import { warningRelevance } from './localwarnings.js';
 import { dailyOutlook } from './outlook.js';
 import { bomForecast } from './bomforecast.js';
 import { severeAssessment,SAMPLING } from './severe.js';
-import { severeVerification,logWarnings,recordSevere,verifyOutcomes } from './severe-history.js';
+import { severeVerification,logWarnings,recordSevere,verifyOutcomes,RECOVERY_SLOTS } from './severe-history.js';
 import { captureObservations, captureForecastPoints, computeVerification } from './archive.js';
 import { accuracyReport, accuracyDay, accuracyCase } from './accuracy.js';
 import { accuracyHtml } from './accuracy-page.js';
@@ -34,7 +34,7 @@ import { stormMap, refreshStormMap } from './stormmap.js';
 import { stormMapHtml } from './stormmap-page.js';
 import { appStatus, appSnapshot, appSection, modelComparison, appDiagnostics, SECTIONS } from './appview.js';
 
-const VERSION='0.19.1';
+const VERSION='0.19.2';
 // Towns shown on the storm-environment map: every severe sampling point, once.
 const STORM_MAP_CRON='5-55/10 * * * *';
 const MAP_TOWNS=(()=>{const seen=new Map();for(const cfg of Object.values(SAMPLING))for(const p of cfg.points)if(!seen.has(p.id))seen.set(p.id,{id:p.id,name:p.name,latitude:p.latitude,longitude:p.longitude});return [...seen.values()];})();
@@ -320,9 +320,15 @@ export default {
    }
    if(slot===2){jobs.push(['severe_d1',recordSevere(env,'d1')]);jobs.push(['points_d1',captureForecastPoints(env,'d1')]);}  // 01:00 UTC = 11:00 AEST, for tomorrow
    if(slot===39){jobs.push(['severe_d0',recordSevere(env,'d0')]);jobs.push(['points_d0',captureForecastPoints(env,'d0')]);} // 19:30 UTC = 05:30 AEST, for today
+   // Stage 3B: one later chance for an issue slot that stored nothing (own invocation, so its own request
+   // budget). A database read only when the first attempt worked; the real issue time is recorded.
+   for(const [lead,s] of Object.entries(RECOVERY_SLOTS))if(slot===s){
+     jobs.push(['severe_'+lead+'_recovery',recordSevere(env,lead,t.getTime(),{attempt:'recovery',onlyIfMissing:true}).then(r=>({status:r.map(x=>x.status).join(' ')}))]);
+     jobs.push(['points_'+lead+'_recovery',captureForecastPoints(env,lead,{nowMs:t.getTime(),onlyIfMissing:true})]);
+   }
    // Phase 7: station history (BOM keeps about 72 h) twice a day, then yesterday's verification after its
    // 9 am rainfall day has closed.
-   if(slot===3)jobs.push(['verification',captureObservations(env).then(o=>computeVerification(env).then(v=>({status:v.status,day:v.day,obs:o.map(x=>x.station+':'+x.status).join(' ')})))]); // 01:30 UTC = 11:30 AEST
+   if(slot===3)jobs.push(['verification',captureObservations(env).then(o=>computeVerification(env).then(v=>({status:v.status+' (point v2: '+(v.point_v2||'n/a')+')',day:v.day,obs:o.map(x=>x.station+':'+x.status).join(' ')})))]); // 01:30 UTC = 11:30 AEST
    // Stage 1 independent engine, shadow mode only, in its own slots (06:00 and 18:00 AEST). Off unless
    // ENGINE_MODE=shadow; isolated by allSettled, so a failure cannot affect the jobs above.
    if(ENGINE_SLOTS[slot]!==undefined||env.ENGINE_TEST_ANY_SLOT==='1'){

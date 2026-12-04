@@ -19,6 +19,9 @@ const schema=[
  'CREATE TABLE IF NOT EXISTS severe_assessments (area TEXT NOT NULL, valid_day_aest TEXT NOT NULL, lead TEXT NOT NULL, issued_utc TEXT NOT NULL, valid_start_utc TEXT NOT NULL, valid_end_utc TEXT NOT NULL, status TEXT NOT NULL, levels_json TEXT, peak_block_aest TEXT, confidence TEXT, models_json TEXT, evidence_json TEXT, baseline_app INTEGER, baseline_bom INTEGER, missing_json TEXT, PRIMARY KEY(area,valid_day_aest,lead))',
  'CREATE TABLE IF NOT EXISTS severe_events (area TEXT NOT NULL, day_aest TEXT NOT NULL, kind TEXT NOT NULL, ref TEXT NOT NULL, observed_utc TEXT, detail TEXT, logged_utc TEXT NOT NULL, PRIMARY KEY(area,day_aest,kind,ref))',
  'CREATE TABLE IF NOT EXISTS severe_warning_checks (area TEXT NOT NULL, day_aest TEXT NOT NULL, checks INTEGER NOT NULL DEFAULT 0, failures INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(area,day_aest))',
+ // Stage 3B: one row per scheduled archive attempt (stored, already present, failed), so a missing issue
+ // slot can be explained later instead of only being absent. Diagnostics only; never read by scoring.
+ 'CREATE TABLE IF NOT EXISTS archive_log (id INTEGER PRIMARY KEY AUTOINCREMENT, job TEXT NOT NULL, area TEXT NOT NULL, valid_day_aest TEXT NOT NULL, lead TEXT NOT NULL, attempt TEXT NOT NULL, attempt_utc TEXT NOT NULL, status TEXT NOT NULL, models_json TEXT, error TEXT)',
  'CREATE TABLE IF NOT EXISTS severe_outcomes (area TEXT NOT NULL, day_aest TEXT NOT NULL, severe_observed INTEGER, severe_warnings INTEGER, thunderstorm_warnings INTEGER, severe_weather_warnings INTEGER, warning_checks INTEGER, max_gust_kmh REAL, max_gust_station TEXT, max_1h_rain_mm REAL, max_rain_station TEXT, stations_with_data INTEGER, first_event_utc TEXT, notes TEXT, verified_utc TEXT NOT NULL, PRIMARY KEY(area,day_aest))'
 ];
 const iso=()=>new Date().toISOString();
@@ -51,13 +54,33 @@ export function archiveRecord(a,validDay,lead,issuedMs){
   baseline_bom:bomDay?(bomDay.storm_mentioned?1:0):null,
   missing:(a.models||[]).filter(m=>m.status!=='ok'||m.source_kind!=='deterministic').map(m=>m.model+': '+(m.reason||m.source_kind))};
 }
-export async function recordSevere(env,lead,nowMs=Date.now()){
+// Request policy for the scheduled archive. Until 0.19.2 the archive used the app's live-request policy
+// (7 s, no retry, skip a host another request had just found slow, reuse a cached assessment), which is why
+// the 11:00 records for 25 and 29 Nov and 1 Dec lost ICON and UKMO and fell back to ensemble control runs.
+// Nobody waits on the archive, so it now gets a longer timeout, one retry with backoff and jitter (Retry-After
+// honoured up to 20 s), never skips a host for someone else's timeout, never marks hosts slow for the app,
+// and always builds a fresh assessment at its own issue time. Forecast logic and thresholds are unchanged.
+export const SCHEDULED_FETCH=Object.freeze({timeoutMs:15000,retries:1,skipIfSlow:false,markSlowOnTimeout:false,maxPauseMs:20000,jitter:true,cacheTtl:600});
+// A second, later chance for an issue slot that stored nothing at all (the 2 Dec next-day record is missing
+// with no trace). Runs only when no record exists, so a normal day costs one database read and no requests.
+// The record keeps its real issue time; the valid period starts at that time, as for any record.
+export const RECOVERY_SLOTS=Object.freeze({d1:4,d0:42}); // 02:00 UTC = 12:00 AEST; 21:00 UTC = 07:00 AEST
+const modelSummary=a=>(a?.models||[]).map(m=>({model:m.model,status:m.status,source_kind:m.source_kind||null,reason:m.reason?String(m.reason).slice(0,140):null}));
+async function logAttempt(db,row){
+ try{await db.prepare('INSERT INTO archive_log(job,area,valid_day_aest,lead,attempt,attempt_utc,status,models_json,error) VALUES(?,?,?,?,?,?,?,?,?)')
+  .bind(row.job,row.area,row.valid_day_aest,row.lead,row.attempt,new Date(row.nowMs).toISOString(),row.status,row.models?JSON.stringify(row.models):null,row.error||null).run();}catch{}
+}
+export async function recordSevere(env,lead,nowMs=Date.now(),{attempt='scheduled',onlyIfMissing=false}={}){
  const db=env.WEATHER_DB;await ensureSevereTables(db);
  const validDay=lead==='d0'?aestDate(nowMs):aestDate(nowMs+86400000);
  const out=[];
  for(const area of VERIFY_AREAS){
+  if(onlyIfMissing){
+   const have=await db.prepare('SELECT issued_utc FROM severe_assessments WHERE area=? AND valid_day_aest=? AND lead=?').bind(area,validDay,lead).first().catch(()=>null);
+   if(have){out.push({area,lead,valid_day_aest:validDay,status:'present'});continue;}
+  }
   try{
-   const a=await severeAssessment({area,nowMs});
+   const a=await severeAssessment({area,nowMs,useCache:false,fetchOpts:SCHEDULED_FETCH});
    const r=archiveRecord(a,validDay,lead,nowMs);
    // INSERT OR IGNORE: the first pre-event record stands; nothing is rewritten later.
    await db.prepare('INSERT OR IGNORE INTO severe_assessments(area,valid_day_aest,lead,issued_utc,valid_start_utc,valid_end_utc,status,levels_json,peak_block_aest,confidence,models_json,evidence_json,baseline_app,baseline_bom,missing_json) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
@@ -65,8 +88,12 @@ export async function recordSevere(env,lead,nowMs=Date.now()){
      JSON.stringify(r.models),JSON.stringify(r.evidence),r.baseline_app,r.baseline_bom,JSON.stringify(r.missing)).run();
    // Phase 7: every block's classes too (insert-once), so tied peak periods are visible later.
    const blocks=await storeAssessmentBlocks(db,a,validDay,lead,nowMs).catch(()=>0);
-   out.push({area,lead,valid_day_aest:validDay,status:r.status,blocks});
-  }catch(e){out.push({area,lead,status:'error',error:msg(e)});}
+   await logAttempt(db,{job:'severe',area,valid_day_aest:validDay,lead,attempt,nowMs,status:'stored:'+r.status,models:modelSummary(a)});
+   out.push({area,lead,valid_day_aest:validDay,status:r.status,blocks,attempt});
+  }catch(e){
+   await logAttempt(db,{job:'severe',area,valid_day_aest:validDay,lead,attempt,nowMs,status:'error',error:msg(e)});
+   out.push({area,lead,status:'error',error:msg(e),attempt});
+  }
  }
  return out;
 }

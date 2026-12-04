@@ -286,6 +286,32 @@ export function buildSkill(rows,{area,from,to,possibleDays,leads=null,variables=
   label:'Verification of the experimental independent engine (shadow mode). Not shown in the app.'};
 }
 
+// ---------- Freshness (Stage 3B) ----------
+// Why the newest scored day lags: a day is final 60 hours after it ends and is scored at the next 12:30 AEST
+// run (day D on D+3). Pure, so a normal wait is never reported as a fault. dayRows: [{day_aest,status,n}]
+// for recent days; runDays: AEST days that had at least one stored engine run issued on or before them.
+export const SCORING_GRACE_MS=2*MS_H; // the 12:30 run after finalisation, plus slack
+export function freshnessOf({nowMs,dayRows=[],runDays=[],lookback=7}){
+ const days=[];
+ for(let k=1;k<=lookback;k++){
+  const d=aestDate(nowMs-k*DAY);
+  const finalAt=dayStart(d)+DAY+EARLIEST_AFTER_H*MS_H,expectedBy=finalAt+SCORING_GRACE_MS;
+  const rs=dayRows.filter(r=>r.day_aest===d),n=rs.reduce((s,r)=>s+Number(r.n||0),0);
+  const missingObs=rs.filter(r=>r.status==='observation_unavailable').reduce((s,r)=>s+Number(r.n||0),0);
+  let status;
+  if(n>0)status=missingObs===n?'final_observations_unavailable':missingObs?'verified_some_observations_unavailable':'verified';
+  else if(nowMs<finalAt)status='awaiting_normal_finalisation';
+  else if(nowMs<expectedBy)status='awaiting_scheduled_scoring';
+  else if(!runDays.includes(d))status='missing_forecast_archive';
+  else status='overdue_check_scoring_job';
+  days.push({day:d,status,records:n,observation_unavailable_records:missingObs,final_at_utc:new Date(finalAt).toISOString(),
+   fault:status==='overdue_check_scoring_job'});
+ }
+ const latest=days.find(x=>x.records>0)?.day??null;
+ return {latest_scored_day:latest,rule:'Day D is final 60 hours after it ends and is scored at 12:30 AEST on D+3. A newer day still waiting is normal, not a fault.',
+  faults:days.filter(x=>x.fault).length,days};
+}
+
 // ---------- D1 readers ----------
 // Repeat reads are served from the edge cache in index.js (one hour), not from memory here.
 export const parseRecord=r=>({...r,observed:JSON.parse(r.observed_json),sources:JSON.parse(r.sources_json),exclusions:JSON.parse(r.exclusions_json),
@@ -339,6 +365,12 @@ export async function skillReport(env,q={},nowMs=Date.now(),{authorised=false}={
   const possible=startDay&&a<=to?Math.round((dayStart(to)-dayStart(a))/DAY)+1:0;
   const r=buildSkill(rows,{area,from,to,possibleDays:possible,leads:list(q.lead,[...Object.keys(LEADS),...Object.keys(HOURLY_BANDS)]),
    variables:list(q.variable,Object.keys(VARIABLES)),sources:list(q.model,SOURCES)||SOURCES,minCoverage,firstIssue:first?.f??null,runsStored:first?.n??0});
+  const fr=aestDate(nowMs-8*DAY);
+  const dayRows=(await db.prepare('SELECT day_aest,status,COUNT(*) AS n FROM engine_verification WHERE area=? AND score_version=? AND day_aest>=? GROUP BY day_aest,status').bind(area,SCORE_VERSION,fr).all()).results||[];
+  const runSlots=(await db.prepare('SELECT DISTINCT substr(issue_slot_aest,1,10) AS d FROM engine_runs WHERE area=? AND issue_slot_aest>=?').bind(area,aestDate(nowMs-10*DAY)).all()).results||[];
+  // A day can be scored from runs issued on it or up to two days before (leads d0–d2).
+  const runDays=[];for(const x of runSlots)for(let k=0;k<=2;k++)runDays.push(aestDate(dayStart(x.d)+k*DAY+12*MS_H));
+  r.freshness=freshnessOf({nowMs,dayRows,runDays});
   const full={...base,...r,filters:{area,from,to,days,lead:q.lead||'all',variable:q.variable||'all',model:q.model||'all',min_coverage:minCoverage}};
   const res=authorised?{...full,view:'authorised'}:publicView(full);
   return res;

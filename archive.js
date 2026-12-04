@@ -7,6 +7,7 @@ import { runInfo } from './severe-models.js';
 import { resilientJson } from './resilience.js';
 import { qualityFlags, hazardOutcomes, matchHourly, continuous, commonSample, observedRainfallDay, forecastRainfallDay, aestDate, utcOfAest, MS_H } from './verify-core.js';
 import CASE_16NOV from './cases/2026-11-16-toowoomba.js';
+import { POINT_MIGRATION_SQL, finalisePointVerification } from './point-verify.js';
 
 // Stations archived (16 BOM automatic weather stations; checked against the BOM feeds on 16 Nov 2026).
 export const ARCHIVE_STATIONS=['toowoomba','wellcamp','oakey','gatton','anduramba','warwick','amberley','dalby',
@@ -64,7 +65,10 @@ export const MIGRATIONS=[
   'CREATE TABLE IF NOT EXISTS engine_verification (area TEXT NOT NULL, day_aest TEXT NOT NULL, variable TEXT NOT NULL, lead TEXT NOT NULL, score_version INTEGER NOT NULL, status TEXT NOT NULL, issue_run_id TEXT, issue_utc TEXT, lead_hours REAL, station TEXT, observed_json TEXT NOT NULL, sources_json TEXT NOT NULL, exclusions_json TEXT NOT NULL, computed_utc TEXT NOT NULL, PRIMARY KEY(area,day_aest,variable,lead,score_version))',
   'CREATE INDEX IF NOT EXISTS engine_verification_by_day ON engine_verification(area,score_version,day_aest)',
   "CREATE TRIGGER IF NOT EXISTS engine_verification_immutable_u BEFORE UPDATE ON engine_verification BEGIN SELECT RAISE(ABORT,'verification records are immutable'); END",
-  "CREATE TRIGGER IF NOT EXISTS engine_verification_immutable_d BEFORE DELETE ON engine_verification BEGIN SELECT RAISE(ABORT,'verification records are immutable'); END"]}
+  "CREATE TRIGGER IF NOT EXISTS engine_verification_immutable_d BEFORE DELETE ON engine_verification BEGIN SELECT RAISE(ABORT,'verification records are immutable'); END"]},
+ // Stage 3B: point verification scoring version 2 (point-verify.js). New table only; verification_days
+ // (version 1) is kept and still written exactly as before.
+ {version:7,description:'Point verification v2: scoring window from issue time, per-hour coverage and exclusion reasons (insert-once, immutable)',sql:POINT_MIGRATION_SQL}
 ];
 
 export async function migrate(db){
@@ -144,9 +148,15 @@ export function forecastRows(data,{target,lead,issuedMs,runs,station=FORECAST_ST
  return rows;
 }
 // Scheduled with the severe archive (d0 05:30, d1 11:00 AEST): what the models said, as the system saw it.
-export async function captureForecastPoints(env,lead,{nowMs=Date.now()}={}){
+// onlyIfMissing: the later recovery attempt, which fetches only when nothing at all was stored for this
+// target day and lead (rows from two issue times are never mixed in one lead).
+export async function captureForecastPoints(env,lead,{nowMs=Date.now(),onlyIfMissing=false}={}){
  const db=env.WEATHER_DB;await migrate(db);
  const target=lead==='d0'?aestDate(nowMs):aestDate(nowMs+24*MS_H);
+ if(onlyIfMissing){
+  const have=await db.prepare('SELECT COUNT(*) AS n FROM forecast_points WHERE station=? AND target_day_aest=? AND lead=?').bind(FORECAST_STATION,target,lead).first();
+  if(Number(have?.n||0)>0)return {status:'present',target,lead};
+ }
  const st={latitude:-27.54,longitude:151.91}; // BOM Toowoomba station (95551)
  const u=new URL('https://api.open-meteo.com/v1/forecast');
  for(const [k,v] of Object.entries({latitude:String(st.latitude),longitude:String(st.longitude),hourly:'temperature_2m,wind_gusts_10m,precipitation',
@@ -221,5 +231,7 @@ export async function computeVerification(env,{day,nowMs=Date.now(),area='toowoo
  const res=verifyPoints(points,stations.find(s=>s.station===FORECAST_STATION).rows,day,nowMs);
  await batchRun(db,res.map(x=>db.prepare('INSERT INTO verification_days(station,day_aest,lead,model,variable,status,n,common_hours,mae,bias,rmse,forecast_total,observed_total,computed_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(station,day_aest,lead,model,variable) DO UPDATE SET status=excluded.status,n=excluded.n,common_hours=excluded.common_hours,mae=excluded.mae,bias=excluded.bias,rmse=excluded.rmse,forecast_total=excluded.forecast_total,observed_total=excluded.observed_total,computed_utc=excluded.computed_utc')
   .bind(FORECAST_STATION,day,x.lead,x.model,x.variable,x.status,x.n,x.common_hours,x.mae,x.bias,x.rmse,x.forecast_total,x.observed_total,iso(nowMs))));
- return {status:'computed',day,outcomes:h.status,model_rows:res.length};
+ // Version 2 records for days that have become final (database only; isolated so it cannot affect the above).
+ const v2=await finalisePointVerification(db,{station:FORECAST_STATION,nowMs}).catch(e=>({status:'error',error:msg(e)}));
+ return {status:'computed',day,outcomes:h.status,model_rows:res.length,point_v2:v2.status+(v2.days?' '+v2.days+' days':'')};
 }

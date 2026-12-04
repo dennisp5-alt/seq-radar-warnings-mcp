@@ -47,12 +47,14 @@ a{color:var(--cyan)}
 <div class="eyebrow">Forecast accuracy · verification</div>
 <h1>How accurate are our forecasts?</h1>
 <div class="sub" id="head">Loading…</div>
+<div class="sub" id="scope" style="margin-top:6px"></div>
 <div class="seg" id="win"><button data-d="30">30 days</button><button data-d="90" aria-pressed="true">90 days</button><button data-d="365">1 year</button></div>
 
 <section><h2>At a glance</h2><div class="tiles" id="tiles"></div><div class="card" id="storms"></div></section>
 <section><h2>Severe-weather forecasts</h2><div class="sub">Forecast “yes” = Elevated potential or higher. <b>Observed</b> uses measurements and reports only; <b>Warned</b> compares with BOM warnings, which are not proof that severe weather occurred.</div>
  <div class="seg" id="lead"></div><div class="seg" id="src"></div><div class="card scroll" id="severe"></div><div class="card" id="timing"></div></section>
-<section><h2>Model comparison</h2><div class="sub">ECMWF, GFS, ICON and UKMO (from 17 Nov 2026) at the Toowoomba station, compared only on hours every model has. Rankings need enough such days.</div><div class="card scroll" id="models"></div></section>
+<section><h2>Model comparison</h2><div class="sub">ECMWF, GFS, ICON and UKMO (from 17 Nov 2026) at the Toowoomba station, compared only on hours every model has. Rankings need enough such days.</div><div class="card scroll" id="models"></div>
+<div class="sub" style="margin-top:12px"><b>Version 2 (from 0.19.2)</b>: temperature and gust scored over the hours each forecast could predict. The same-day forecast is issued at 05:30, so it is scored on 06:00–24:00; version 1 above asks it for all 24 hours and so can never score it. Both versions are kept.</div><div class="card scroll" id="models2"></div></section>
 <section><h2>Severe-weather review</h2><div class="sub">Each archived forecast beside what was observed. ✓ observed · ✗ not observed · ? unknown.</div><div class="card scroll" id="review"></div></section>
 <section><h2>Forecast history</h2><div class="sub">Pick a day to see the forecast exactly as it was archived before the day, and what happened, side by side.</div>
  <div class="seg"><input type="date" id="date" aria-label="Day"><button id="go">Show</button></div><div id="day"></div></section>
@@ -96,6 +98,14 @@ function render(){
  el('timing').innerHTML='<div class="row"><b>Timing of the peak period</b>'+status(T.status)+'</div><div class="sub">'+T.scored_cases+' case(s) with a measured event time. '+
   (T.cases.length?'Hours after the forecast peak period ends (0 = inside it): '+T.cases.map(x=>(x>0?'+':'')+x).join(', ')+'.':'')+
   (T.mean_signed_hours!==null?' Mean '+T.mean_signed_hours+' h; mean absolute '+T.mean_absolute_hours+' h.':'')+' Eyewitness and approximate times are not scored.</div>';
+ el('scope').innerHTML=r.scope?'<span class="pill warn">'+esc(r.scope.label)+'</span> '+esc(r.scope.note):'';
+ const v2=r.models_v2&&r.models_v2.comparison?Object.values(r.models_v2.comparison):[];
+ el('models2').innerHTML=!v2.length||!r.models_v2.records?'<span class="evidence">No version 2 records yet: they are written once a day is final (60 hours after it ends).</span>':
+  '<table><tr><th>Variable</th><th>Lead and hours</th><th>Days scored</th>'+Object.values(MODELS).map(m=>'<th>'+m+' MAE / bias</th>').join('')+'<th>Ranking</th></tr>'+
+  v2.map(m=>'<tr><td>'+esc(m.variable==='temperature'?'Temperature':'Wind gust')+' ('+esc(m.units)+')</td><td>'+esc(m.window)+'</td><td>'+m.days_scored+' / '+m.days_final+
+   (m.days_excluded.length?'<div class="evidence">'+m.days_excluded.map(x=>esc(x.reason.replace(/_/g,' '))+': '+x.days).join('; ')+'</div>':'')+'</td>'+
+   Object.keys(MODELS).map(k=>{const x=m.models[k];return '<td>'+(x&&x.days?fmt(x.mae,1)+' / '+(x.bias>0?'+':'')+fmt(x.bias,1)+'<div class="evidence">'+x.days+' d, '+x.pairs+' h</div>':'<span class="evidence">no scored days</span>')+'</td>';}).join('')+
+   '<td>'+(m.ranking.status==='provisional'?m.ranking.ranking.map(x=>MODELS[x.model]).join(' < '):status('insufficient_evidence')+'<div class="evidence">'+m.ranking.days+' of '+m.ranking.needed+' days</div>')+'</td></tr>').join('')+'</table>';
  const mk=Object.values(r.models);
  el('models').innerHTML='<table><tr><th>Variable</th><th>Lead</th><th>Days</th>'+Object.values(MODELS).map(m=>'<th>'+m+' MAE / bias</th>').join('')+'<th>Ranking</th></tr>'+
   mk.map(m=>'<tr><td>'+esc({temperature:'Temperature',gust:'Wind gust',rainfall_day:'Rainfall (9 am day)'}[m.variable])+' ('+esc(m.units)+')</td><td>'+(m.lead==='d0'?'Same day':'Next day')+'</td><td>'+m.common_days+' / '+m.days+'</td>'+

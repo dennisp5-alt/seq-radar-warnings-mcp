@@ -38,3 +38,9 @@ test('METAR parsing keeps whole-degree values and drops missing ones',()=>{
  const p=parseMetarTemps('station,valid,tmpc\nYTWB,2024-11-20 00:00,21.00\nYTWB,2024-11-20 00:30,\nYTWB,2024-11-20 01:00,22.00\n');
  assert.deepEqual(p.map(x=>x.v),[21,22]);assert.equal(new Date(p[0].t).toISOString(),'2024-11-20T00:00:00.000Z');
 });
+
+test('only definite answers are cached: network errors and 5xx are transient; the cache key includes the point',async()=>{
+ const { isTransient, runFile }=await import('../tools/backtest-runs/fetch.mjs');
+ assert.equal(isTransient(0),true);assert.equal(isTransient(503),true);assert.equal(isTransient(400),false);assert.equal(isTransient(200),false);
+ assert.match(runFile('ecmwf_ifs',Date.parse('2026-11-18T12:00:00Z')),/ybww_ecmwf_ifs_2026-11-18T1200\.json$/);
+});

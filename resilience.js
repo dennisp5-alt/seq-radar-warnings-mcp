@@ -54,7 +54,17 @@ export function resetReuse(){shortMemo.clear();}
 function safeError(e){
  return String(e?.message||e||'unknown upstream error').replace(/\s+/g,' ').slice(0,240);
 }
-export async function resilientJson(url,{timeoutMs=9500,retries=1,cacheTtl=180,maxBytes=1800000,skipIfSlow=false,markSlowOnTimeout=false,slowKey=null}={}){
+// Scheduled archive jobs pass maxPauseMs (honour a longer Retry-After) and jitter (spread retries so two
+// jobs that failed together do not retry together). Interactive defaults are unchanged.
+export function retryPause(e,attempt,{maxPauseMs=950,jitter=false,random=Math.random}={}){
+ const ra=e?.retryAfter!==undefined&&e.retryAfter!==null&&Number.isFinite(Number(e.retryAfter))?Number(e.retryAfter)*1000:null;
+ const scheduled=maxPauseMs>950;
+ // Interactive (default): exactly the previous pauses. Scheduled: Retry-After when given, else 2 s, 4 s, …
+ const base=ra!==null?Math.max(100,ra):scheduled?2000*Math.pow(2,attempt-1):Math.min(700,180+200*(attempt-1));
+ const capped=Math.min(maxPauseMs,base);
+ return Math.round(jitter?capped*(0.75+0.5*random()):capped);
+}
+export async function resilientJson(url,{timeoutMs=9500,retries=1,cacheTtl=180,maxBytes=1800000,skipIfSlow=false,markSlowOnTimeout=false,slowKey=null,maxPauseMs=950,jitter=false}={}){
  const start=Date.now();let last;
  if(skipIfSlow&&hostSlow(url,Date.now(),slowKey)){
   const err=new Error('Weather upstream skipped: recently slow ('+hostOf(url)+(slowKey?' '+slowKey:'')+' timed out in the last '+SLOW_HOLD_MS/60000+' min)');
@@ -84,9 +94,7 @@ export async function resilientJson(url,{timeoutMs=9500,retries=1,cacheTtl=180,m
     last=e;
     if(e.retryable===false||attempt>retries)break;
     // Brief bounded retry; never an unlimited retry loop or silent failure.
-    const pause=e.retryAfter&&Number.isFinite(Number(e.retryAfter))?
-      Math.min(950,Math.max(100,Number(e.retryAfter)*1000)):Math.min(700,180+200*(attempt-1));
-    await sleep(pause);
+    await sleep(retryPause(e,attempt,{maxPauseMs,jitter}));
   }
  }
  if(markSlowOnTimeout&&isTimeout(last))markSlow(url,Date.now(),slowKey);

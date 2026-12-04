@@ -85,14 +85,14 @@ export async function fetchDeterministic(model,points,fields=FIELDS,opts={}){
  return {list,meta:r};
 }
 // Ensemble control run (the unperturbed member), centre point only. Not a deterministic run.
-export async function fetchFallback(model,point){
+export async function fetchFallback(model,point,opts={}){
  const ens=MODELS[model].ensemble;
  if(!ens)throw new Error('No ensemble fallback carries the storm fields for this model');
  const url=new URL('https://ensemble-api.open-meteo.com/v1/ensemble');
  const q={latitude:String(point.latitude),longitude:String(point.longitude),timezone:'Australia/Brisbane',
   forecast_days:'3',models:ens,hourly:FALLBACK_FIELDS.join(','),wind_speed_unit:'kmh'};
  for(const [k,x]of Object.entries(q))url.searchParams.set(k,x);
- const r=await resilientJson(url.toString(),{timeoutMs:8000,retries:0,cacheTtl:1800,maxBytes:3500000});
+ const r=await resilientJson(url.toString(),{timeoutMs:8000,retries:0,cacheTtl:1800,maxBytes:3500000,...opts});
  if(r.data?.error)throw new Error('Ensemble: '+String(r.data.reason||'error').slice(0,100));
  const d=Array.isArray(r.data)?r.data[0]:r.data;
  const hourly={time:d?.hourly?.time};

@@ -255,3 +255,18 @@ test('unscored engine records are classified by cause: storm without an observat
  assert.equal(n.no_observation_source_by_design,14);assert.equal(n.station_measurement_missing,1);
  assert.equal(n.pre_0191_forecast_or_station_unrecorded,1);assert.equal(n.no_forecast,1);
 });
+
+// ---------- Stage 3C: regional preparation ----------
+import { pointArchiveCost, weightedCalls, REGIONAL_LOCATIONS, regionalPoints } from '../regional.js';
+test('regional cost: extra locations in one request are counted, not assumed free; capture stays off by default',async()=>{
+ const c=pointArchiveCost();
+ assert.equal(c.per_request_now,1.2);assert.equal(c.per_request_with_regional,8.4);
+ assert.equal(c.added_per_day,14.4);assert.equal(c.active,false);
+ assert.equal(weightedCalls({locations:7,fields:3,models:4,days:3}),8.4);
+ assert.equal(REGIONAL_LOCATIONS.length,6);assert.ok(regionalPoints().every(p=>Number.isFinite(p.latitude)));
+ const { captureForecastPoints }=await import('../archive.js');
+ const db=d1();let url=null;
+ globalThis.fetch=async(u)=>{if(String(u).includes('/v1/forecast'))url=new URL(String(u));return new Response(JSON.stringify({hourly:{time:[]}}));};
+ await captureForecastPoints({WEATHER_DB:db},'d1',{nowMs:Date.parse('2026-12-05T01:00:00Z')});
+ assert.equal(url.searchParams.get('latitude'),'-27.54','Toowoomba only while REGIONAL_POINTS is off');
+});

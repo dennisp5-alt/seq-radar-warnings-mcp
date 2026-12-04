@@ -7,6 +7,7 @@ import { CRITERIA, HAZARD_KEYS, scoreSevere, timingError, rankModels, diagnostic
 import CASE_16NOV from './cases/2026-11-16-toowoomba.js';
 import PROPOSALS from './cases/proposals.js';
 import { pointComparisonV2, POINT_SCORE_VERSION, LEAD_WINDOWS, issueSlotOf } from './point-verify.js';
+import { scoresV2, differences, OUTCOME_VERSION } from './outcome-v2.js';
 
 // Stage 3B: what this report covers. The app opens it from every location, so it says so plainly.
 export const REPORT_SCOPE=Object.freeze({verified_area:'toowoomba',station:'BOM Toowoomba (95551)',
@@ -135,6 +136,10 @@ async function buildReport(env,{area,days,nowMs,readOnly=false}){
   const sev=severeScores(cases);
   // Version 2 point records (Stage 3B); absent before migration 7 has run, which is not an error.
   const pv2=await q('SELECT * FROM point_verification WHERE station=? AND score_version=? AND day_aest>=?','toowoomba',POINT_SCORE_VERSION,since).catch(()=>[]);
+  // Storm outcomes version 2 (forecast window); absent before migration 9, which is not an error.
+  const ov2=(await q('SELECT * FROM hazard_outcomes_v2 WHERE area=? AND outcome_version=? AND day_aest>=?',area,OUTCOME_VERSION,since).catch(()=>[]))
+   .map(r=>{const c=cases.find(x=>x.day===r.day_aest&&x.lead===r.lead);return {day:r.day_aest,lead:r.lead,issue_slot:c?.issue_slot,levels:c?.levels,outcomes:J(r.outcomes_json,{}),excluded:J(r.excluded_json,{}),warnings:J(r.warnings_json,{}),window_from_utc:r.window_from_utc};})
+   .filter(r=>r.issue_slot==='scheduled');
   const dev=sev.d0.hazards.development.observed;
   return {status:cases.length?'ok':'no_records_yet',area,scope:REPORT_SCOPE,checked_utc:iso(nowMs),window_days:window,
    at_a_glance:{archived_forecasts:cases.length,verified_forecasts:cases.filter(c=>c.outcomes).length,
@@ -146,6 +151,9 @@ async function buildReport(env,{area,days,nowMs,readOnly=false}){
      min_cases:CRITERIA.min_cases,min_events:CRITERIA.min_events,min_rank_days:CRITERIA.min_rank_days}},
    severe:sev,
    models:modelComparison(vd),
+   // Version 2 storm outcomes beside version 1 (severe), never replacing it.
+   severe_v2:{outcome_version:OUTCOME_VERSION,records:ov2.length,scores:scoresV2(ov2),differences:differences(cases,ov2),
+    definition:'Judged only on each forecast\'s valid period (same day: from the 05:30 issue). Events before the issue are excluded. Confirmed observations, local warnings and district-wide warnings are kept apart; unknown stays unknown; a missing report is never proof of no storm.'},
    // Kept alongside version 1 (models), never replacing it. Version 1 cannot score same-day temperature or
    // gust (it asks for 24 hours from a forecast issued at 05:30); version 2 scores the hours after issue.
    models_v2:{score_version:POINT_SCORE_VERSION,windows:LEAD_WINDOWS,records:pv2.length,comparison:pointComparisonV2(pv2),

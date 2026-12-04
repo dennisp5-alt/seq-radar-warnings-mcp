@@ -9,6 +9,7 @@ import { qualityFlags, hazardOutcomes, matchHourly, continuous, commonSample, ob
 import CASE_16NOV from './cases/2026-11-16-toowoomba.js';
 import CASE_26NOV from './cases/2026-11-25-26-toowoomba.js';
 import { POINT_MIGRATION_SQL, finalisePointVerification } from './point-verify.js';
+import { OUTCOME_MIGRATION_SQL, finaliseOutcomesV2 } from './outcome-v2.js';
 
 // Stations archived (16 BOM automatic weather stations; checked against the BOM feeds on 16 Nov 2026).
 export const ARCHIVE_STATIONS=['toowoomba','wellcamp','oakey','gatton','anduramba','warwick','amberley','dalby',
@@ -71,7 +72,10 @@ export const MIGRATIONS=[
  // (version 1) is kept and still written exactly as before.
  {version:7,description:'Point verification v2: scoring window from issue time, per-hour coverage and exclusion reasons (insert-once, immutable)',sql:POINT_MIGRATION_SQL},
  // Owner-approved 5 Dec 2026: eyewitness, third-party (unconfirmed) and measured records for 25–26 Nov, with provenance.
- {version:8,description:'Local reports for 25–26 Nov 2026 Toowoomba (eyewitness, unconfirmed third-party, measured station rain kept separate)',seed:'case_26nov'}
+ {version:8,description:'Local reports for 25–26 Nov 2026 Toowoomba (eyewitness, unconfirmed third-party, measured station rain kept separate)',seed:'case_26nov'},
+ // Stage 3C: storm outcomes judged on each forecast's own valid period (outcome-v2.js). New table only;
+ // hazard_outcomes (version 1) is unchanged and still written.
+ {version:9,description:'Storm outcomes v2: forecast-window-respecting, local vs district warnings, confirmed vs unknown (insert-once, immutable)',sql:OUTCOME_MIGRATION_SQL}
 ];
 
 export async function migrate(db){
@@ -237,5 +241,6 @@ export async function computeVerification(env,{day,nowMs=Date.now(),area='toowoo
   .bind(FORECAST_STATION,day,x.lead,x.model,x.variable,x.status,x.n,x.common_hours,x.mae,x.bias,x.rmse,x.forecast_total,x.observed_total,iso(nowMs))));
  // Version 2 records for days that have become final (database only; isolated so it cannot affect the above).
  const v2=await finalisePointVerification(db,{station:FORECAST_STATION,nowMs}).catch(e=>({status:'error',error:msg(e)}));
- return {status:'computed',day,outcomes:h.status,model_rows:res.length,point_v2:v2.status+(v2.days?' '+v2.days+' days':'')};
+ const o2=await finaliseOutcomesV2(db,{area,stations:VERIFY_STATIONS,nowMs}).catch(e=>({status:'error',error:msg(e)}));
+ return {status:'computed',day,outcomes:h.status,model_rows:res.length,point_v2:v2.status+(v2.days?' '+v2.days+' days':''),outcomes_v2:o2.status+(o2.records?' '+o2.records+' records':'')};
 }

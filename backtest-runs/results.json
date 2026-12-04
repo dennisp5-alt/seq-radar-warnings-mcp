@@ -1,0 +1,404 @@
+{
+ "generated_utc": "2026-12-04T23:54:11.371Z",
+ "mode": "pilot",
+ "label": "ECMWF only. Not a four-model comparison. Historical backtest, kept separate from live verification and never counted toward the 30-day live threshold.",
+ "station": {
+  "metar": "YTWB",
+  "label": "Toowoomba Airport (same site as BOM 95551)",
+  "latitude": -27.54,
+  "longitude": 151.91
+ },
+ "availability_delay_h": 8,
+ "weighted_calls": {
+  "total": 24,
+  "by_day": {
+   "2026-12-04": 24
+  }
+ },
+ "summary": {
+  "ecmwf_ifs:d0": null,
+  "ecmwf_ifs:d1": null,
+  "ecmwf_ifs025:d0": null,
+  "ecmwf_ifs025:d1": null
+ },
+ "statuses": {
+  "observations_incomplete": 10,
+  "run_unavailable": 14
+ },
+ "unavailable_runs": [
+  {
+   "model": "ecmwf_ifs025",
+   "run": "2024-11-11T06:00",
+   "reason": "400 {\"reason\":\"The requested model run is not available. Model: ecmwf_ifs025, run: 2024-11-11T06:00Z\",\"error\":true}"
+  },
+  {
+   "model": "ecmwf_ifs025",
+   "run": "2024-11-10T12:00",
+   "reason": "400 {\"reason\":\"The requested model run is not available. Model: ecmwf_ifs025, run: 2024-11-10T12:00Z\",\"error\":true}"
+  },
+  {
+   "model": "ecmwf_ifs025",
+   "run": "2024-11-12T06:00",
+   "reason": "0 TypeError: fetch failed"
+  },
+  {
+   "model": "ecmwf_ifs",
+   "run": "2024-11-11T12:00",
+   "reason": "0 TypeError: fetch failed"
+  },
+  {
+   "model": "ecmwf_ifs025",
+   "run": "2024-11-11T12:00",
+   "reason": "400 {\"reason\":\"The requested model run is not available. Model: ecmwf_ifs025, run: 2024-11-11T12:00Z\",\"error\":true}"
+  },
+  {
+   "model": "ecmwf_ifs025",
+   "run": "2025-01-14T06:00",
+   "reason": "400 {\"reason\":\"The requested model run is not available. Model: ecmwf_ifs025, run: 2025-01-14T06:00Z\",\"error\":true}"
+  },
+  {
+   "model": "ecmwf_ifs025",
+   "run": "2025-01-13T12:00",
+   "reason": "400 {\"reason\":\"The requested model run is not available. Model: ecmwf_ifs025, run: 2025-01-13T12:00Z\",\"error\":true}"
+  },
+  {
+   "model": "ecmwf_ifs025",
+   "run": "2025-11-19T06:00",
+   "reason": "400 {\"reason\":\"The requested model run is not available. Model: ecmwf_ifs025, run: 2025-11-19T06:00Z\",\"error\":true}"
+  },
+  {
+   "model": "ecmwf_ifs025",
+   "run": "2025-11-18T12:00",
+   "reason": "0 TypeError: fetch failed"
+  },
+  {
+   "model": "ecmwf_ifs",
+   "run": "2026-11-19T06:00",
+   "reason": "0 TypeError: fetch failed"
+  },
+  {
+   "model": "ecmwf_ifs025",
+   "run": "2026-11-19T06:00",
+   "reason": "0 TypeError: fetch failed"
+  },
+  {
+   "model": "ecmwf_ifs025",
+   "run": "2026-11-27T06:00",
+   "reason": "0 TypeError: fetch failed"
+  },
+  {
+   "model": "ecmwf_ifs",
+   "run": "2026-11-26T12:00",
+   "reason": "0 TypeError: fetch failed"
+  },
+  {
+   "model": "ecmwf_ifs025",
+   "run": "2026-11-26T12:00",
+   "reason": "0 TypeError: fetch failed"
+  }
+ ],
+ "rows": [
+  {
+   "model": "ecmwf_ifs",
+   "run": "2024-11-11T06:00",
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.8813,
+    "elevation_m": 624
+   },
+   "day": "2024-11-12",
+   "lead": "d0",
+   "issue_utc": "2024-11-11T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 0,
+   "matched_hours": 0,
+   "status": "observations_incomplete",
+   "mae": null,
+   "bias": null
+  },
+  {
+   "day": "2024-11-12",
+   "lead": "d0",
+   "model": "ecmwf_ifs025",
+   "run": "2024-11-11T06:00",
+   "status": "run_unavailable",
+   "reason": "400 {\"reason\":\"The requested model run is not available. Model: ecmwf_ifs025, run: 2024-11-11T06:00Z\",\"error\":true}"
+  },
+  {
+   "model": "ecmwf_ifs",
+   "run": "2024-11-10T12:00",
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.8813,
+    "elevation_m": 624
+   },
+   "day": "2024-11-12",
+   "lead": "d1",
+   "issue_utc": "2024-11-11T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 0,
+   "matched_hours": 0,
+   "status": "observations_incomplete",
+   "mae": null,
+   "bias": null
+  },
+  {
+   "day": "2024-11-12",
+   "lead": "d1",
+   "model": "ecmwf_ifs025",
+   "run": "2024-11-10T12:00",
+   "status": "run_unavailable",
+   "reason": "400 {\"reason\":\"The requested model run is not available. Model: ecmwf_ifs025, run: 2024-11-10T12:00Z\",\"error\":true}"
+  },
+  {
+   "model": "ecmwf_ifs",
+   "run": "2024-11-12T06:00",
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.8813,
+    "elevation_m": 624
+   },
+   "day": "2024-11-13",
+   "lead": "d0",
+   "issue_utc": "2024-11-12T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 0,
+   "matched_hours": 0,
+   "status": "observations_incomplete",
+   "mae": null,
+   "bias": null
+  },
+  {
+   "day": "2024-11-13",
+   "lead": "d0",
+   "model": "ecmwf_ifs025",
+   "run": "2024-11-12T06:00",
+   "status": "run_unavailable",
+   "reason": "0 TypeError: fetch failed"
+  },
+  {
+   "day": "2024-11-13",
+   "lead": "d1",
+   "model": "ecmwf_ifs",
+   "run": "2024-11-11T12:00",
+   "status": "run_unavailable",
+   "reason": "0 TypeError: fetch failed"
+  },
+  {
+   "day": "2024-11-13",
+   "lead": "d1",
+   "model": "ecmwf_ifs025",
+   "run": "2024-11-11T12:00",
+   "status": "run_unavailable",
+   "reason": "400 {\"reason\":\"The requested model run is not available. Model: ecmwf_ifs025, run: 2024-11-11T12:00Z\",\"error\":true}"
+  },
+  {
+   "model": "ecmwf_ifs",
+   "run": "2025-01-14T06:00",
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.8813,
+    "elevation_m": 624
+   },
+   "day": "2025-01-15",
+   "lead": "d0",
+   "issue_utc": "2025-01-14T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 0,
+   "matched_hours": 0,
+   "status": "observations_incomplete",
+   "mae": null,
+   "bias": null
+  },
+  {
+   "day": "2025-01-15",
+   "lead": "d0",
+   "model": "ecmwf_ifs025",
+   "run": "2025-01-14T06:00",
+   "status": "run_unavailable",
+   "reason": "400 {\"reason\":\"The requested model run is not available. Model: ecmwf_ifs025, run: 2025-01-14T06:00Z\",\"error\":true}"
+  },
+  {
+   "model": "ecmwf_ifs",
+   "run": "2025-01-13T12:00",
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.8813,
+    "elevation_m": 624
+   },
+   "day": "2025-01-15",
+   "lead": "d1",
+   "issue_utc": "2025-01-14T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 0,
+   "matched_hours": 0,
+   "status": "observations_incomplete",
+   "mae": null,
+   "bias": null
+  },
+  {
+   "day": "2025-01-15",
+   "lead": "d1",
+   "model": "ecmwf_ifs025",
+   "run": "2025-01-13T12:00",
+   "status": "run_unavailable",
+   "reason": "400 {\"reason\":\"The requested model run is not available. Model: ecmwf_ifs025, run: 2025-01-13T12:00Z\",\"error\":true}"
+  },
+  {
+   "model": "ecmwf_ifs",
+   "run": "2025-11-19T06:00",
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.8813,
+    "elevation_m": 624
+   },
+   "day": "2025-11-20",
+   "lead": "d0",
+   "issue_utc": "2025-11-19T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 0,
+   "matched_hours": 0,
+   "status": "observations_incomplete",
+   "mae": null,
+   "bias": null
+  },
+  {
+   "day": "2025-11-20",
+   "lead": "d0",
+   "model": "ecmwf_ifs025",
+   "run": "2025-11-19T06:00",
+   "status": "run_unavailable",
+   "reason": "400 {\"reason\":\"The requested model run is not available. Model: ecmwf_ifs025, run: 2025-11-19T06:00Z\",\"error\":true}"
+  },
+  {
+   "model": "ecmwf_ifs",
+   "run": "2025-11-18T12:00",
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.8813,
+    "elevation_m": 624
+   },
+   "day": "2025-11-20",
+   "lead": "d1",
+   "issue_utc": "2025-11-19T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 0,
+   "matched_hours": 0,
+   "status": "observations_incomplete",
+   "mae": null,
+   "bias": null
+  },
+  {
+   "day": "2025-11-20",
+   "lead": "d1",
+   "model": "ecmwf_ifs025",
+   "run": "2025-11-18T12:00",
+   "status": "run_unavailable",
+   "reason": "0 TypeError: fetch failed"
+  },
+  {
+   "day": "2026-11-20",
+   "lead": "d0",
+   "model": "ecmwf_ifs",
+   "run": "2026-11-19T06:00",
+   "status": "run_unavailable",
+   "reason": "0 TypeError: fetch failed"
+  },
+  {
+   "day": "2026-11-20",
+   "lead": "d0",
+   "model": "ecmwf_ifs025",
+   "run": "2026-11-19T06:00",
+   "status": "run_unavailable",
+   "reason": "0 TypeError: fetch failed"
+  },
+  {
+   "model": "ecmwf_ifs",
+   "run": "2026-11-18T12:00",
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.8813,
+    "elevation_m": 624
+   },
+   "day": "2026-11-20",
+   "lead": "d1",
+   "issue_utc": "2026-11-19T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 0,
+   "matched_hours": 0,
+   "status": "observations_incomplete",
+   "mae": null,
+   "bias": null
+  },
+  {
+   "model": "ecmwf_ifs025",
+   "run": "2026-11-18T12:00",
+   "grid": {
+    "lat": -27.5,
+    "lon": 152,
+    "elevation_m": 624
+   },
+   "day": "2026-11-20",
+   "lead": "d1",
+   "issue_utc": "2026-11-19T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 0,
+   "matched_hours": 0,
+   "status": "observations_incomplete",
+   "mae": null,
+   "bias": null
+  },
+  {
+   "model": "ecmwf_ifs",
+   "run": "2026-11-27T06:00",
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.8813,
+    "elevation_m": 624
+   },
+   "day": "2026-11-28",
+   "lead": "d0",
+   "issue_utc": "2026-11-27T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 0,
+   "matched_hours": 0,
+   "status": "observations_incomplete",
+   "mae": null,
+   "bias": null
+  },
+  {
+   "day": "2026-11-28",
+   "lead": "d0",
+   "model": "ecmwf_ifs025",
+   "run": "2026-11-27T06:00",
+   "status": "run_unavailable",
+   "reason": "0 TypeError: fetch failed"
+  },
+  {
+   "day": "2026-11-28",
+   "lead": "d1",
+   "model": "ecmwf_ifs",
+   "run": "2026-11-26T12:00",
+   "status": "run_unavailable",
+   "reason": "0 TypeError: fetch failed"
+  },
+  {
+   "day": "2026-11-28",
+   "lead": "d1",
+   "model": "ecmwf_ifs025",
+   "run": "2026-11-26T12:00",
+   "status": "run_unavailable",
+   "reason": "0 TypeError: fetch failed"
+  }
+ ]
+}

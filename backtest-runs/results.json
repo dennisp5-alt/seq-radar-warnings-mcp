@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-05T00:13:22.963Z",
+ "generated_utc": "2026-12-05T00:28:09.708Z",
  "mode": "pilot",
  "label": "ECMWF only. Not a four-model comparison. Historical backtest, kept separate from live verification and never counted toward the 30-day live threshold.",
  "station": {
@@ -12,18 +12,18 @@
  },
  "availability_delay_h": 8,
  "weighted_calls": {
-  "total": 58,
+  "total": 60,
   "by_day": {
    "2026-12-04": 24,
-   "2026-12-05": 34
+   "2026-12-05": 36
   }
  },
  "summary": {
   "ecmwf_ifs:d0": {
-   "days": 5,
-   "hours": 95,
-   "mae": 2.17,
-   "bias": -1.51
+   "days": 6,
+   "hours": 114,
+   "mae": 2.02,
+   "bias": -1.46
   },
   "ecmwf_ifs:d1": {
    "days": 6,
@@ -45,9 +45,8 @@
   }
  },
  "statuses": {
-  "ok": 15,
-  "run_unavailable": 7,
-  "not_downloaded_yet": 2
+  "ok": 16,
+  "run_unavailable": 8
  },
  "unavailable_runs": [
   {
@@ -59,6 +58,11 @@
    "model": "ecmwf_ifs025",
    "run": "2024-11-10T12:00",
    "reason": "400 {\"reason\":\"The requested model run is not available. Model: ecmwf_ifs025, run: 2024-11-10T12:00Z\",\"error\":true}"
+  },
+  {
+   "model": "ecmwf_ifs025",
+   "run": "2024-11-12T06:00",
+   "reason": "400 {\"reason\":\"The requested model run is not available. Model: ecmwf_ifs025, run: 2024-11-12T06:00Z\",\"error\":true}"
   },
   {
    "model": "ecmwf_ifs025",
@@ -165,7 +169,8 @@
    "lead": "d0",
    "model": "ecmwf_ifs025",
    "run": "2024-11-12T06:00",
-   "status": "not_downloaded_yet"
+   "status": "run_unavailable",
+   "reason": "400 {\"reason\":\"The requested model run is not available. Model: ecmwf_ifs025, run: 2024-11-12T06:00Z\",\"error\":true}"
   },
   {
    "model": "ecmwf_ifs",
@@ -303,11 +308,23 @@
    "reason": "400 {\"error\":true,\"reason\":\"The requested model run is not available. Model: ecmwf_ifs025, run: 2025-11-18T12:00Z\"}"
   },
   {
-   "day": "2026-11-20",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2026-11-19T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2026-11-20",
+   "lead": "d0",
+   "issue_utc": "2026-11-19T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.28,
+   "bias": -1.23
   },
   {
    "model": "ecmwf_ifs025",

@@ -10,6 +10,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.CloudQueue
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Place
@@ -44,6 +45,7 @@ import java.util.TimeZone
 @Composable
 fun HeaderBar(section: String, isRefreshing: Boolean, place: WeatherPlace,
               onRefresh: () -> Unit, onPlaceChange: (WeatherPlace) -> Unit,
+              onBriefing: () -> Unit = {},
               onUseLocation: () -> Unit = {}, locating: Boolean = false, locationMessage: String? = null) {
     var expanded by remember { mutableStateOf(false) }
     // Approximate location only, asked for when the person taps "Use my location".
@@ -64,6 +66,9 @@ fun HeaderBar(section: String, isRefreshing: Boolean, place: WeatherPlace,
                         color = TextMain, letterSpacing = 1.3.sp)
                     Text("INTELLIGENCE  /  $section", fontSize = 10.sp,
                         color = Cyan, letterSpacing = 1.2.sp)
+                }
+                IconButton(onClick = onBriefing) {
+                    Icon(Icons.Filled.Campaign, contentDescription = "Forecast briefing and sharing", tint = TextMain)
                 }
                 if (isRefreshing) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
                 else IconButton(onClick = onRefresh) {

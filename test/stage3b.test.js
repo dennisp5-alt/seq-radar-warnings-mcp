@@ -241,3 +241,32 @@ test('25–26 Nov evidence: seeded once with provenance; the about-5 mm report s
  const h=hazardOutcomes({day:'2026-11-26',stations:[],warnings:[],warningChecks:48,reports:rows.map(r=>({...r})),nowMs:Date.parse('2026-12-01T00:00:00Z')});
  assert.equal(h.outcomes.development.observed,null,'one location seeing no thunder is not proof of no storm');
 });
+
+// ---------- Stage 3C: Mooloolah / Nambour unscored records ----------
+import { notScored } from '../engine-skill.js';
+test('unscored engine records are classified by cause: storm without an observation source is a design limit, not a data failure',()=>{
+ const rows=[
+  ...Array.from({length:14},(_,k)=>({day_aest:'2026-11-'+(18+k),variable:'storm',lead:'prev_evening',status:'observation_unavailable',observed:{status:'no_observation_source'}})),
+  {day_aest:'2026-11-23',variable:'rain',lead:'prev_morning',status:'observation_unavailable',observed:{status:'insufficient',reason:'no clean counter reading at 24:00 AEST'}},
+  {day_aest:'2026-11-18',variable:'hourly_temp',lead:'h25_36',status:'observation_unavailable',observed:{status:'insufficient',matched_hours:5,expected_hours:24}},
+  {day_aest:'2026-11-18',variable:'hourly_temp',lead:'h37_48',status:'no_forecast',observed:{}},
+  {day_aest:'2026-11-20',variable:'tmax',lead:'prev_evening',status:'complete',observed:{}}];
+ const n=notScored(rows);
+ assert.equal(n.no_observation_source_by_design,14);assert.equal(n.station_measurement_missing,1);
+ assert.equal(n.pre_0191_forecast_or_station_unrecorded,1);assert.equal(n.no_forecast,1);
+});
+
+// ---------- Stage 3C: regional preparation ----------
+import { pointArchiveCost, weightedCalls, REGIONAL_LOCATIONS, regionalPoints } from '../regional.js';
+test('regional cost: extra locations in one request are counted, not assumed free; capture stays off by default',async()=>{
+ const c=pointArchiveCost();
+ assert.equal(c.per_request_now,1.2);assert.equal(c.per_request_with_regional,8.4);
+ assert.equal(c.added_per_day,14.4);assert.equal(c.active,false);
+ assert.equal(weightedCalls({locations:7,fields:3,models:4,days:3}),8.4);
+ assert.equal(REGIONAL_LOCATIONS.length,6);assert.ok(regionalPoints().every(p=>Number.isFinite(p.latitude)));
+ const { captureForecastPoints }=await import('../archive.js');
+ const db=d1();let url=null;
+ globalThis.fetch=async(u)=>{if(String(u).includes('/v1/forecast'))url=new URL(String(u));return new Response(JSON.stringify({hourly:{time:[]}}));};
+ await captureForecastPoints({WEATHER_DB:db},'d1',{nowMs:Date.parse('2026-12-05T01:00:00Z')});
+ assert.equal(url.searchParams.get('latitude'),'-27.54','Toowoomba only while REGIONAL_POINTS is off');
+});

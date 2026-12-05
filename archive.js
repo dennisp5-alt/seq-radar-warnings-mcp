@@ -9,6 +9,9 @@ import { qualityFlags, hazardOutcomes, matchHourly, continuous, commonSample, ob
 import CASE_16NOV from './cases/2026-11-16-toowoomba.js';
 import CASE_26NOV from './cases/2026-11-25-26-toowoomba.js';
 import { POINT_MIGRATION_SQL, finalisePointVerification } from './point-verify.js';
+import { OUTCOME_MIGRATION_SQL, finaliseOutcomesV2 } from './outcome-v2.js';
+import { DIAG_MIGRATION_SQL } from './storm-diagnostics.js';
+import { regionalPoints } from './regional.js';
 
 // Stations archived (16 BOM automatic weather stations; checked against the BOM feeds on 16 Nov 2026).
 export const ARCHIVE_STATIONS=['toowoomba','wellcamp','oakey','gatton','anduramba','warwick','amberley','dalby',
@@ -71,7 +74,13 @@ export const MIGRATIONS=[
  // (version 1) is kept and still written exactly as before.
  {version:7,description:'Point verification v2: scoring window from issue time, per-hour coverage and exclusion reasons (insert-once, immutable)',sql:POINT_MIGRATION_SQL},
  // Owner-approved 5 Dec 2026: eyewitness, third-party (unconfirmed) and measured records for 25–26 Nov, with provenance.
- {version:8,description:'Local reports for 25–26 Nov 2026 Toowoomba (eyewitness, unconfirmed third-party, measured station rain kept separate)',seed:'case_26nov'}
+ {version:8,description:'Local reports for 25–26 Nov 2026 Toowoomba (eyewitness, unconfirmed third-party, measured station rain kept separate)',seed:'case_26nov'},
+ // Stage 3C: storm outcomes judged on each forecast's own valid period (outcome-v2.js). New table only;
+ // hazard_outcomes (version 1) is unchanged and still written.
+ {version:9,description:'Storm outcomes v2: forecast-window-respecting, local vs district warnings, confirmed vs unknown (insert-once, immutable)',sql:OUTCOME_MIGRATION_SQL},
+ // Stage 3C shadow diagnostics (storm-diagnostics.js): wet-bulb zero, lower hail-growth-zone buoyancy and the
+ // hourly evolution of storm ingredients, from data the archive already fetches. Never read by the app.
+ {version:10,description:'Shadow storm diagnostics per archived assessment and model (insert-once, immutable)',sql:DIAG_MIGRATION_SQL}
 ];
 
 export async function migrate(db){
@@ -162,13 +171,17 @@ export async function captureForecastPoints(env,lead,{nowMs=Date.now(),onlyIfMis
   if(Number(have?.n||0)>0)return {status:'present',target,lead};
  }
  const st={latitude:-27.54,longitude:151.91}; // BOM Toowoomba station (95551)
+ // Stage 3C (prepared, off): REGIONAL_POINTS=on adds the regional stations to the same request. Each location
+ // costs one weighted call (regional.js pointArchiveCost); Toowoomba stays first and its rows are unchanged.
+ const extra=env.REGIONAL_POINTS==='on'?regionalPoints():[];
  const u=new URL('https://api.open-meteo.com/v1/forecast');
- for(const [k,v] of Object.entries({latitude:String(st.latitude),longitude:String(st.longitude),hourly:'temperature_2m,wind_gusts_10m,precipitation',
+ for(const [k,v] of Object.entries({latitude:[st.latitude,...extra.map(p=>p.latitude)].join(','),longitude:[st.longitude,...extra.map(p=>p.longitude)].join(','),hourly:'temperature_2m,wind_gusts_10m,precipitation',
   models:Object.keys(POINT_MODELS).join(','),forecast_days:'3',timezone:'GMT',timeformat:'unixtime',wind_speed_unit:'kmh'}))u.searchParams.set(k,v);
  try{
-  const [r,runs]=await Promise.all([resilientJson(u.toString(),{timeoutMs:15000,retries:1,cacheTtl:600,maxBytes:1500000}),
+  const [r,runs]=await Promise.all([resilientJson(u.toString(),{timeoutMs:15000,retries:1,cacheTtl:600,maxBytes:1500000*(1+extra.length)}),
    Promise.all(Object.keys(POINT_MODELS).map(m=>runInfo(m,nowMs).catch(()=>null)))]);
-  const rows=forecastRows(r.data,{target,lead,issuedMs:nowMs,runs});
+  const list=Array.isArray(r.data)?r.data:[r.data];
+  const rows=[forecastRows(list[0],{target,lead,issuedMs:nowMs,runs}),...extra.map((p,i)=>list[i+1]?forecastRows(list[i+1],{target,lead,issuedMs:nowMs,runs,station:p.station}):[])].flat();
   await batchRun(db,rows.map(x=>db.prepare('INSERT OR IGNORE INTO forecast_points(station,model,target_day_aest,lead,valid_utc,issued_utc,run_init_utc,run_available_utc,lead_hours,grid_lat,grid_lon,grid_elev,temp_c,gust_kmh,rain_mm,source_kind) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
    .bind(x.station,x.model,x.target_day_aest,x.lead,x.valid_utc,x.issued_utc,x.run_init_utc,x.run_available_utc,x.lead_hours,x.grid_lat,x.grid_lon,x.grid_elev,x.temp_c,x.gust_kmh,x.rain_mm,x.source_kind)));
   return {status:'stored',target,lead,rows:rows.length,models:[...new Set(rows.map(x=>x.model))]};
@@ -237,5 +250,6 @@ export async function computeVerification(env,{day,nowMs=Date.now(),area='toowoo
   .bind(FORECAST_STATION,day,x.lead,x.model,x.variable,x.status,x.n,x.common_hours,x.mae,x.bias,x.rmse,x.forecast_total,x.observed_total,iso(nowMs))));
  // Version 2 records for days that have become final (database only; isolated so it cannot affect the above).
  const v2=await finalisePointVerification(db,{station:FORECAST_STATION,nowMs}).catch(e=>({status:'error',error:msg(e)}));
- return {status:'computed',day,outcomes:h.status,model_rows:res.length,point_v2:v2.status+(v2.days?' '+v2.days+' days':'')};
+ const o2=await finaliseOutcomesV2(db,{area,stations:VERIFY_STATIONS,nowMs}).catch(e=>({status:'error',error:msg(e)}));
+ return {status:'computed',day,outcomes:h.status,model_rows:res.length,point_v2:v2.status+(v2.days?' '+v2.days+' days':''),outcomes_v2:o2.status+(o2.records?' '+o2.records+' records':'')};
 }

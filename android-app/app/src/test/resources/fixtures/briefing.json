@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "options": {
+  "period": "today",
+  "mode": "independent",
+  "format": "detailed",
+  "emoji": false,
+  "hashtags": true,
+  "brand": "seq"
+ },
+ "place": {
+  "id": "toowoomba",
+  "label": "Toowoomba"
+ },
+ "issued_aest": "Sat, 5 Dec, 9:45 am AEST",
+ "text": "SEQ Weather Intelligence · Toowoomba weather\nIssued Sat, 5 Dec, 9:45 am AEST · Independent model guidance\n\nPartly cloudy, becoming more humid.\nMax around 31°C (model guidance).\nModels: two models (ECMWF and GFS) show showers, though they differ on timing; two remain mostly dry.\nWesterly winds around 5 km/h, modelled gusts 19–38 km/h. Modelled environmental gusts, not thunderstorm gusts.\nThe atmosphere could support thunderstorms, mainly in the morning (6 am–midday). Strongest signal in the sampled area near Dalby and Millmerran.\n\nNo BOM warning matched this area when checked. Warnings can be issued at short notice: check bom.gov.au/qld/warnings.\nStorm wording describes the forecast environment, not a probability. For official forecasts and warnings, see the Bureau of Meteorology.\nIndependent guidance from operational models (ECMWF, GFS, ICON, UKMO via Open-Meteo, CC BY 4.0), not an official forecast. Warnings © Bureau of Meteorology.\n\n#Toowoomba #DarlingDowns #QLDweather",
+ "text_without_hashtags": "SEQ Weather Intelligence · Toowoomba weather\nIssued Sat, 5 Dec, 9:45 am AEST · Independent model guidance\n\nPartly cloudy, becoming more humid.\nMax around 31°C (model guidance).\nModels: two models (ECMWF and GFS) show showers, though they differ on timing; two remain mostly dry.\nWesterly winds around 5 km/h, modelled gusts 19–38 km/h. Modelled environmental gusts, not thunderstorm gusts.\nThe atmosphere could support thunderstorms, mainly in the morning (6 am–midday). Strongest signal in the sampled area near Dalby and Millmerran.\n\nNo BOM warning matched this area when checked. Warnings can be issued at short notice: check bom.gov.au/qld/warnings.\nStorm wording describes the forecast environment, not a probability. For official forecasts and warnings, see the Bureau of Meteorology.\nIndependent guidance from operational models (ECMWF, GFS, ICON, UKMO via Open-Meteo, CC BY 4.0), not an official forecast. Warnings © Bureau of Meteorology.",
+ "hashtags": [
+  "#Toowoomba",
+  "#DarlingDowns",
+  "#QLDweather"
+ ],
+ "characters": 985,
+ "safeguards": [
+  "storm wording = environment class, not a probability",
+  "chance of rain quoted from BOM only",
+  "independent = operational model guidance, labelled; shadow engine not used",
+  "experimental assessment never called a warning",
+  "warnings attributed to BOM; never an all-clear"
+ ],
+ "graphic": {
+  "status": "not_rendered",
+  "sizes": [
+   "1080x1080",
+   "1080x1350",
+   "1080x1920"
+  ],
+  "fields": {
+   "title": "SEQ Weather Intelligence · Toowoomba weather",
+   "place": "Toowoomba",
+   "issued": "Sat, 5 Dec, 9:45 am AEST",
+   "days": [
+    {
+     "label": "Saturday 5 December",
+     "max": 31,
+     "conditions": "Partly cloudy, becoming more humid",
+     "storm_level": 2
+    }
+   ]
+  },
+  "note": "Data prepared for branded graphics in a later, separately approved stage."
+ },
+ "publishing_note": "Review and edit before sharing. Nothing is posted automatically. Check the data terms (Open-Meteo free tier is non-commercial; BOM copyright) before public or commercial use."
+}

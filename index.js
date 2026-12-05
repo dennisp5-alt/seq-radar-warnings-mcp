@@ -32,9 +32,10 @@ import { forecastGlance } from './glance.js';
 import { atmosphereFields } from './atmosphere.js';
 import { stormMap, refreshStormMap } from './stormmap.js';
 import { stormMapHtml } from './stormmap-page.js';
-import { appStatus, appSnapshot, appSection, modelComparison, appDiagnostics, SECTIONS } from './appview.js';
+import { appStatus, appSnapshot, appSection, modelComparison, appDiagnostics, SECTIONS, APP_PLACES } from './appview.js';
+import { briefingFor } from './briefing.js';
 
-const VERSION='0.19.2';
+const VERSION='0.20.0';
 // Towns shown on the storm-environment map: every severe sampling point, once.
 const STORM_MAP_CRON='5-55/10 * * * *';
 const MAP_TOWNS=(()=>{const seen=new Map();for(const cfg of Object.values(SAMPLING))for(const p of cfg.points)if(!seen.has(p.id))seen.set(p.id,{id:p.id,name:p.name,latitude:p.latitude,longitude:p.longitude});return [...seen.values()];})();
@@ -200,7 +201,7 @@ export default {
   if(isGet(request)&&(path==='/'||path==='/health'))return json({
     service:'SEQ Radar and Warnings MCP',status:'online',version:VERSION,mcp_path:'/mcp',
     history_storage:env?.WEATHER_DB?'configured':'not_configured',
-    radar_map:'/map',dashboard:'/dashboard',storm_map:'/storm-map',accuracy:'/accuracy',data_endpoints:['/api/accuracy','/api/accuracy/day','/api/accuracy/case','/api/place','/api/places','/api/engine','/api/engine/matched','/api/engine/skill','/api/engine/day','/api/engine/issue','/api/glance','/api/atmosphere','/api/storm-map','/api/severe','/api/severe-verification','/api/bom-forecast','/api/outlook','/api/radar','/api/warnings','/api/observations','/api/storm','/api/verification-summary','/api/system-health','/api/skill-history','/api/reliability-history'],
+    radar_map:'/map',dashboard:'/dashboard',storm_map:'/storm-map',accuracy:'/accuracy',data_endpoints:['/api/accuracy','/api/accuracy/day','/api/accuracy/case','/api/place','/api/places','/api/engine','/api/engine/matched','/api/engine/skill','/api/engine/day','/api/engine/issue','/api/glance','/api/briefing','/api/atmosphere','/api/storm-map','/api/severe','/api/severe-verification','/api/bom-forecast','/api/outlook','/api/radar','/api/warnings','/api/observations','/api/storm','/api/verification-summary','/api/system-health','/api/skill-history','/api/reliability-history'],
     disclaimer:'Online server health does not guarantee upstream weather feeds.'
   });
   if(isGet(request)&&path==='/dashboard')return new Response(dashboardHtml(),{
@@ -271,6 +272,15 @@ export default {
   if(isGet(request)&&path==='/api/storm'){
     const area=url.searchParams.get('area')||'toowoomba';
     return json(await stormDiagnostics({area,date:url.searchParams.get('date'),model:url.searchParams.get('model')||'all'}));
+  }
+  // Stage 3D (for review): Daily Forecast Briefing and social-media text. Curated places only.
+  if(isGet(request)&&path==='/api/briefing'){
+    const sp=url.searchParams,area=sp.get('area')||'toowoomba',place=APP_PLACES[area];
+    if(!place)return json({status:'invalid_area',areas:Object.keys(APP_PLACES)});
+    const opts={period:sp.get('period')||'today',mode:sp.get('mode')||'independent',format:sp.get('format')||'short',
+     emoji:sp.get('emoji')==='1',hashtags:sp.get('hashtags')!=='0',brand:sp.get('brand')||'seq'};
+    return json(await briefingFor(opts,{place,glance:()=>forecastGlance({area}),severe:()=>severeAssessment({area}),
+     warnings:()=>warningRelevance(place.warning_area),outlook:()=>dailyOutlook({area,days:7})}));
   }
   if(isGet(request)&&path==='/api/glance')
     return json(await forecastGlance({area:url.searchParams.get('area')||'toowoomba'}));

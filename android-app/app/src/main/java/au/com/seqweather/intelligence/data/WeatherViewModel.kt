@@ -144,4 +144,7 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
             }
         }
     }
+
+    /** Daily Forecast Briefing text for the selected place (Stage 3D). */
+    suspend fun briefing(query: String) = repository.briefing(state.place, query)
 }

@@ -54,6 +54,15 @@ Cloudflare-native read-only prototype. **The GitHub repository is source code: i
 - [Cloudflare Workers Git integration](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/)
 
 
+## v0.20.0 — Stage 3C/3D (for review; not deployed until approved)
+- Storm outcomes version 2 judged on each forecast's own window (migration 9); version 1 unchanged.
+- Shadow storm diagnostics: wet-bulb zero, hail-growth-zone buoyancy, hourly ingredients (migration 10); not scored.
+- Regional point archive prepared, off by default (`REGIONAL_POINTS=on`); +14.4 weighted calls a day if enabled.
+- `/api/briefing`: Daily Forecast Briefing and social-media text (deterministic templates; nothing posted).
+- ECMWF Single Runs backtest tooling (GitHub Actions only, separate from live verification).
+- Android 0.9.1: Briefing & sharing screen; Accuracy says Toowoomba verification only and names UKMO.
+- Details: `docs/STAGE_3C_3D_REPORT.md`.
+
 ## v0.19.2 — Stage 3B: verification repairs and reliability (Android unchanged)
 
 Full report: [docs/STAGE_3B_REPORT.md](docs/STAGE_3B_REPORT.md). No forecast maths, model weights, severe thresholds or `ENGINE_MODE` changed.

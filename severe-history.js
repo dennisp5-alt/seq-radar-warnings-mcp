@@ -65,6 +65,20 @@ export const SCHEDULED_FETCH=Object.freeze({timeoutMs:15000,retries:1,skipIfSlow
 // with no trace). Runs only when no record exists, so a normal day costs one database read and no requests.
 // The record keeps its real issue time; the valid period starts at that time, as for any record.
 export const RECOVERY_SLOTS=Object.freeze({d1:4,d0:42}); // 02:00 UTC = 12:00 AEST; 21:00 UTC = 07:00 AEST
+// Only the hours inside the record's valid period are kept (the same window as the archived classes).
+export async function storeDiagnostics(db,a,validDay,lead,issuedMs){
+ const start=Math.max(Date.parse(validDay+'T00:00:00+10:00'),issuedMs);
+ const fromAest=new Date(start+10*3600000).toISOString().slice(0,13)+':00',toAest=validDay+'T24:00';
+ const rows=(a.models||[]).filter(m=>m.status==='ok'&&m.shadow_diagnostics&&!m.shadow_diagnostics.error);
+ let n=0;
+ for(const m of rows){
+  const hours=m.shadow_diagnostics.hours.filter(h=>h.t>=fromAest&&h.t<toAest);
+  await db.prepare('INSERT OR IGNORE INTO severe_diagnostics(area,valid_day_aest,lead,model,diag_version,issued_utc,source_kind,hours_json,fields_json,computed_utc) VALUES(?,?,?,?,?,?,?,?,?,?)')
+   .bind(a.area,validDay,lead,m.model,m.shadow_diagnostics.diag_version,new Date(issuedMs).toISOString(),m.source_kind||'deterministic',JSON.stringify(hours),
+    JSON.stringify({fields:m.shadow_diagnostics.fields,methods:m.shadow_diagnostics.methods}),new Date().toISOString()).run();n++;
+ }
+ return n;
+}
 const modelSummary=a=>(a?.models||[]).map(m=>({model:m.model,status:m.status,source_kind:m.source_kind||null,reason:m.reason?String(m.reason).slice(0,140):null}));
 async function logAttempt(db,row){
  try{await db.prepare('INSERT INTO archive_log(job,area,valid_day_aest,lead,attempt,attempt_utc,status,models_json,error) VALUES(?,?,?,?,?,?,?,?,?)')
@@ -80,7 +94,7 @@ export async function recordSevere(env,lead,nowMs=Date.now(),{attempt='scheduled
    if(have){out.push({area,lead,valid_day_aest:validDay,status:'present'});continue;}
   }
   try{
-   const a=await severeAssessment({area,nowMs,useCache:false,fetchOpts:SCHEDULED_FETCH});
+   const a=await severeAssessment({area,nowMs,useCache:false,fetchOpts:SCHEDULED_FETCH,withDiagnostics:true});
    const r=archiveRecord(a,validDay,lead,nowMs);
    // INSERT OR IGNORE: the first pre-event record stands; nothing is rewritten later.
    await db.prepare('INSERT OR IGNORE INTO severe_assessments(area,valid_day_aest,lead,issued_utc,valid_start_utc,valid_end_utc,status,levels_json,peak_block_aest,confidence,models_json,evidence_json,baseline_app,baseline_bom,missing_json) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
@@ -88,6 +102,8 @@ export async function recordSevere(env,lead,nowMs=Date.now(),{attempt='scheduled
      JSON.stringify(r.models),JSON.stringify(r.evidence),r.baseline_app,r.baseline_bom,JSON.stringify(r.missing)).run();
    // Phase 7: every block's classes too (insert-once), so tied peak periods are visible later.
    const blocks=await storeAssessmentBlocks(db,a,validDay,lead,nowMs).catch(()=>0);
+   // Stage 3C shadow diagnostics: insert-once, never read by any class or text. Isolated from the record.
+   await storeDiagnostics(db,a,validDay,lead,nowMs).catch(()=>0);
    await logAttempt(db,{job:'severe',area,valid_day_aest:validDay,lead,attempt,nowMs,status:'stored:'+r.status,models:modelSummary(a)});
    out.push({area,lead,valid_day_aest:validDay,status:r.status,blocks,attempt});
   }catch(e){

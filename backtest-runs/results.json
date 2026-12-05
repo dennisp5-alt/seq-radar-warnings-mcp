@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-05T01:43:39.080Z",
+ "generated_utc": "2026-12-05T02:26:47.644Z",
  "mode": "season",
  "label": "ECMWF only. Not a four-model comparison. Historical backtest, kept separate from live verification and never counted toward the 30-day live threshold.",
  "station": {
@@ -12,29 +12,29 @@
  },
  "availability_delay_h": 8,
  "weighted_calls": {
-  "total": 150,
+  "total": 300,
   "by_day": {
-   "2026-12-05": 150
+   "2026-12-05": 300
   }
  },
  "summary": {
   "ecmwf_ifs:d0": {
-   "days": 43,
-   "hours": 817,
-   "mae": 1.7,
-   "bias": -1.04
+   "days": 107,
+   "hours": 2033,
+   "mae": 1.54,
+   "bias": -1.05
   },
   "ecmwf_ifs:d1": {
-   "days": 30,
-   "hours": 720,
-   "mae": 1.73,
-   "bias": -0.92
+   "days": 106,
+   "hours": 2544,
+   "mae": 1.56,
+   "bias": -1.02
   }
  },
  "statuses": {
-  "observations_incomplete": 5,
-  "ok": 73,
-  "not_downloaded_yet": 650
+  "observations_incomplete": 10,
+  "ok": 213,
+  "not_downloaded_yet": 505
  },
  "unavailable_runs": [],
  "rows": [
@@ -96,11 +96,23 @@
    "bias": -1.33
   },
   {
-   "day": "2024-10-02",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-09-30T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-10-02",
+   "lead": "d1",
+   "issue_utc": "2024-10-01T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.18,
+   "bias": -1.05
   },
   {
    "model": "ecmwf_ifs",
@@ -198,11 +210,23 @@
    "bias": -0.41
   },
   {
-   "day": "2024-10-05",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-10-03T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-10-05",
+   "lead": "d1",
+   "issue_utc": "2024-10-04T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.57,
+   "bias": -0.46
   },
   {
    "model": "ecmwf_ifs",
@@ -262,11 +286,23 @@
    "bias": -1.25
   },
   {
-   "day": "2024-10-07",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-10-05T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-10-07",
+   "lead": "d1",
+   "issue_utc": "2024-10-06T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 2.79,
+   "bias": -0.62
   },
   {
    "model": "ecmwf_ifs",
@@ -326,11 +362,23 @@
    "bias": -1.11
   },
   {
-   "day": "2024-10-09",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-10-07T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-10-09",
+   "lead": "d1",
+   "issue_utc": "2024-10-08T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.04,
+   "bias": -0.44
   },
   {
    "model": "ecmwf_ifs",
@@ -390,11 +438,23 @@
    "bias": -1.49
   },
   {
-   "day": "2024-10-11",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-10-09T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-10-11",
+   "lead": "d1",
+   "issue_utc": "2024-10-10T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.73,
+   "bias": -1.68
   },
   {
    "model": "ecmwf_ifs",
@@ -454,11 +514,23 @@
    "bias": -1.08
   },
   {
-   "day": "2024-10-13",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-10-11T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-10-13",
+   "lead": "d1",
+   "issue_utc": "2024-10-12T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 0.91,
+   "bias": -0.6
   },
   {
    "model": "ecmwf_ifs",
@@ -518,11 +590,23 @@
    "bias": -0.51
   },
   {
-   "day": "2024-10-15",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-10-13T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-10-15",
+   "lead": "d1",
+   "issue_utc": "2024-10-14T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 0.97,
+   "bias": -0.82
   },
   {
    "model": "ecmwf_ifs",
@@ -582,11 +666,23 @@
    "bias": -1.58
   },
   {
-   "day": "2024-10-17",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-10-15T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-10-17",
+   "lead": "d1",
+   "issue_utc": "2024-10-16T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.35,
+   "bias": -0.71
   },
   {
    "model": "ecmwf_ifs",
@@ -646,11 +742,23 @@
    "bias": -1.5
   },
   {
-   "day": "2024-10-19",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-10-17T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-10-19",
+   "lead": "d1",
+   "issue_utc": "2024-10-18T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.81,
+   "bias": -0.96
   },
   {
    "model": "ecmwf_ifs",
@@ -710,11 +818,23 @@
    "bias": null
   },
   {
-   "day": "2024-10-21",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-10-19T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-10-21",
+   "lead": "d1",
+   "issue_utc": "2024-10-20T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 20,
+   "matched_hours": 20,
+   "status": "observations_incomplete",
+   "mae": null,
+   "bias": null
   },
   {
    "model": "ecmwf_ifs",
@@ -793,11 +913,23 @@
    "bias": -1.26
   },
   {
-   "day": "2024-10-24",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-10-23T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-10-24",
+   "lead": "d0",
+   "issue_utc": "2024-10-23T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.41,
+   "bias": 0.23
   },
   {
    "model": "ecmwf_ifs",
@@ -857,11 +989,23 @@
    "bias": -0.25
   },
   {
-   "day": "2024-10-26",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-10-25T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-10-26",
+   "lead": "d0",
+   "issue_utc": "2024-10-25T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.89,
+   "bias": -1.77
   },
   {
    "model": "ecmwf_ifs",
@@ -1054,11 +1198,23 @@
    "bias": -0.35
   },
   {
-   "day": "2024-10-31",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-10-29T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-10-31",
+   "lead": "d1",
+   "issue_utc": "2024-10-30T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 2.59,
+   "bias": -0.74
   },
   {
    "model": "ecmwf_ifs",
@@ -1118,11 +1274,23 @@
    "bias": -2.29
   },
   {
-   "day": "2024-11-02",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-10-31T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-02",
+   "lead": "d1",
+   "issue_utc": "2024-11-01T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 2.34,
+   "bias": -2.34
   },
   {
    "model": "ecmwf_ifs",
@@ -1182,11 +1350,23 @@
    "bias": -2.08
   },
   {
-   "day": "2024-11-04",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-11-02T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-04",
+   "lead": "d1",
+   "issue_utc": "2024-11-03T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 2,
+   "bias": -1.66
   },
   {
    "model": "ecmwf_ifs",
@@ -1246,11 +1426,23 @@
    "bias": 0.55
   },
   {
-   "day": "2024-11-06",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-11-04T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-06",
+   "lead": "d1",
+   "issue_utc": "2024-11-05T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 0.98,
+   "bias": -0.17
   },
   {
    "model": "ecmwf_ifs",
@@ -1386,11 +1578,23 @@
    "bias": -1.89
   },
   {
-   "day": "2024-11-10",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-11-08T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-10",
+   "lead": "d1",
+   "issue_utc": "2024-11-09T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.57,
+   "bias": -1.25
   },
   {
    "model": "ecmwf_ifs",
@@ -1450,11 +1654,23 @@
    "bias": -1.25
   },
   {
-   "day": "2024-11-12",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-11-10T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-12",
+   "lead": "d1",
+   "issue_utc": "2024-11-11T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.15,
+   "bias": -0.85
   },
   {
    "model": "ecmwf_ifs",
@@ -1571,11 +1787,23 @@
    "bias": -2.37
   },
   {
-   "day": "2024-11-16",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-11-15T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-16",
+   "lead": "d0",
+   "issue_utc": "2024-11-15T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.33,
+   "bias": -1.32
   },
   {
    "model": "ecmwf_ifs",
@@ -1654,886 +1882,2398 @@
    "bias": -0.58
   },
   {
-   "day": "2024-11-18",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-11-16T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-18",
+   "lead": "d1",
+   "issue_utc": "2024-11-17T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.02,
+   "bias": -0.92
   },
   {
-   "day": "2024-11-19",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-11-18T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-19",
+   "lead": "d0",
+   "issue_utc": "2024-11-18T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 0.62,
+   "bias": -0.46
   },
   {
-   "day": "2024-11-19",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-11-17T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-19",
+   "lead": "d1",
+   "issue_utc": "2024-11-18T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.01,
+   "bias": -0.86
   },
   {
-   "day": "2024-11-20",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-11-19T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-20",
+   "lead": "d0",
+   "issue_utc": "2024-11-19T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 0.8,
+   "bias": -0.76
   },
   {
-   "day": "2024-11-20",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-11-18T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-20",
+   "lead": "d1",
+   "issue_utc": "2024-11-19T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 0.78,
+   "bias": -0.48
   },
   {
-   "day": "2024-11-21",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-11-20T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-21",
+   "lead": "d0",
+   "issue_utc": "2024-11-20T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 18,
+   "matched_hours": 18,
+   "status": "observations_incomplete",
+   "mae": null,
+   "bias": null
   },
   {
-   "day": "2024-11-21",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-11-19T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-21",
+   "lead": "d1",
+   "issue_utc": "2024-11-20T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 23,
+   "matched_hours": 23,
+   "status": "observations_incomplete",
+   "mae": null,
+   "bias": null
   },
   {
-   "day": "2024-11-22",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-11-21T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-22",
+   "lead": "d0",
+   "issue_utc": "2024-11-21T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 18,
+   "matched_hours": 18,
+   "status": "observations_incomplete",
+   "mae": null,
+   "bias": null
   },
   {
-   "day": "2024-11-22",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-11-20T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-22",
+   "lead": "d1",
+   "issue_utc": "2024-11-21T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 21,
+   "matched_hours": 21,
+   "status": "observations_incomplete",
+   "mae": null,
+   "bias": null
   },
   {
-   "day": "2024-11-23",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-11-22T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-23",
+   "lead": "d0",
+   "issue_utc": "2024-11-22T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 2.19,
+   "bias": -2.19
   },
   {
-   "day": "2024-11-23",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-11-21T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-23",
+   "lead": "d1",
+   "issue_utc": "2024-11-22T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.68,
+   "bias": -1.68
   },
   {
-   "day": "2024-11-24",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-11-23T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-24",
+   "lead": "d0",
+   "issue_utc": "2024-11-23T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.48,
+   "bias": -1.48
   },
   {
-   "day": "2024-11-24",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-11-22T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-24",
+   "lead": "d1",
+   "issue_utc": "2024-11-23T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.5,
+   "bias": -1.5
   },
   {
-   "day": "2024-11-25",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-11-24T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-25",
+   "lead": "d0",
+   "issue_utc": "2024-11-24T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.48,
+   "bias": -1.47
   },
   {
-   "day": "2024-11-25",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-11-23T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-25",
+   "lead": "d1",
+   "issue_utc": "2024-11-24T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.69,
+   "bias": -1.65
   },
   {
-   "day": "2024-11-26",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-11-25T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-26",
+   "lead": "d0",
+   "issue_utc": "2024-11-25T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.76,
+   "bias": -1.76
   },
   {
-   "day": "2024-11-26",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-11-24T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-26",
+   "lead": "d1",
+   "issue_utc": "2024-11-25T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.73,
+   "bias": -1.71
   },
   {
-   "day": "2024-11-27",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-11-26T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-27",
+   "lead": "d0",
+   "issue_utc": "2024-11-26T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.98,
+   "bias": -1.98
   },
   {
-   "day": "2024-11-27",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-11-25T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-27",
+   "lead": "d1",
+   "issue_utc": "2024-11-26T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.54,
+   "bias": -1.52
   },
   {
-   "day": "2024-11-28",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-11-27T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-28",
+   "lead": "d0",
+   "issue_utc": "2024-11-27T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 2.38,
+   "bias": -2.38
   },
   {
-   "day": "2024-11-28",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-11-26T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-28",
+   "lead": "d1",
+   "issue_utc": "2024-11-27T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 2.05,
+   "bias": -2.05
   },
   {
-   "day": "2024-11-29",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-11-28T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-29",
+   "lead": "d0",
+   "issue_utc": "2024-11-28T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 0.88,
+   "bias": -0.5
   },
   {
-   "day": "2024-11-29",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-11-27T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-29",
+   "lead": "d1",
+   "issue_utc": "2024-11-28T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.33,
+   "bias": -1.26
   },
   {
-   "day": "2024-11-30",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-11-29T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-30",
+   "lead": "d0",
+   "issue_utc": "2024-11-29T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.45,
+   "bias": -1.34
   },
   {
-   "day": "2024-11-30",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-11-28T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-30",
+   "lead": "d1",
+   "issue_utc": "2024-11-29T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.1,
+   "bias": -0.75
   },
   {
-   "day": "2024-12-01",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-11-30T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-01",
+   "lead": "d0",
+   "issue_utc": "2024-11-30T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.49,
+   "bias": -1.36
   },
   {
-   "day": "2024-12-01",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-11-29T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-01",
+   "lead": "d1",
+   "issue_utc": "2024-11-30T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 2.35,
+   "bias": -2.34
   },
   {
-   "day": "2024-12-02",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-12-01T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-02",
+   "lead": "d0",
+   "issue_utc": "2024-12-01T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.39,
+   "bias": -1.27
   },
   {
-   "day": "2024-12-02",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-11-30T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-02",
+   "lead": "d1",
+   "issue_utc": "2024-12-01T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.55,
+   "bias": -1.5
   },
   {
-   "day": "2024-12-03",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-12-02T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-03",
+   "lead": "d0",
+   "issue_utc": "2024-12-02T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 0.84,
+   "bias": -0.43
   },
   {
-   "day": "2024-12-03",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-12-01T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-03",
+   "lead": "d1",
+   "issue_utc": "2024-12-02T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 0.91,
+   "bias": -0.75
   },
   {
-   "day": "2024-12-04",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-12-03T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-04",
+   "lead": "d0",
+   "issue_utc": "2024-12-03T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.2,
+   "bias": -0.89
   },
   {
-   "day": "2024-12-04",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-12-02T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-04",
+   "lead": "d1",
+   "issue_utc": "2024-12-03T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.17,
+   "bias": -0.18
   },
   {
-   "day": "2024-12-05",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-12-04T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-05",
+   "lead": "d0",
+   "issue_utc": "2024-12-04T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.67,
+   "bias": -1.62
   },
   {
-   "day": "2024-12-05",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-12-03T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-05",
+   "lead": "d1",
+   "issue_utc": "2024-12-04T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 2.01,
+   "bias": -2.01
   },
   {
-   "day": "2024-12-06",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-12-05T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-06",
+   "lead": "d0",
+   "issue_utc": "2024-12-05T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.06,
+   "bias": -0.6
   },
   {
-   "day": "2024-12-06",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-12-04T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-06",
+   "lead": "d1",
+   "issue_utc": "2024-12-05T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.36,
+   "bias": -1.12
   },
   {
-   "day": "2024-12-07",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-12-06T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-07",
+   "lead": "d0",
+   "issue_utc": "2024-12-06T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.29,
+   "bias": -1.29
   },
   {
-   "day": "2024-12-07",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-12-05T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-07",
+   "lead": "d1",
+   "issue_utc": "2024-12-06T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.49,
+   "bias": -1.49
   },
   {
-   "day": "2024-12-08",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-12-07T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-08",
+   "lead": "d0",
+   "issue_utc": "2024-12-07T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.73,
+   "bias": -1.02
   },
   {
-   "day": "2024-12-08",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-12-06T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-08",
+   "lead": "d1",
+   "issue_utc": "2024-12-07T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.7,
+   "bias": -0.65
   },
   {
-   "day": "2024-12-09",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-12-08T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-09",
+   "lead": "d0",
+   "issue_utc": "2024-12-08T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.18,
+   "bias": -1.15
   },
   {
-   "day": "2024-12-09",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-12-07T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-09",
+   "lead": "d1",
+   "issue_utc": "2024-12-08T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 2.03,
+   "bias": -1.96
   },
   {
-   "day": "2024-12-10",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-12-09T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-10",
+   "lead": "d0",
+   "issue_utc": "2024-12-09T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.07,
+   "bias": 0.55
   },
   {
-   "day": "2024-12-10",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-12-08T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-10",
+   "lead": "d1",
+   "issue_utc": "2024-12-09T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.22,
+   "bias": -1
   },
   {
-   "day": "2024-12-11",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-12-10T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-11",
+   "lead": "d0",
+   "issue_utc": "2024-12-10T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.29,
+   "bias": 0.47
   },
   {
-   "day": "2024-12-11",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-12-09T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-11",
+   "lead": "d1",
+   "issue_utc": "2024-12-10T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.4,
+   "bias": 0.04
   },
   {
-   "day": "2024-12-12",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-12-11T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-12",
+   "lead": "d0",
+   "issue_utc": "2024-12-11T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.17,
+   "bias": -1.01
   },
   {
-   "day": "2024-12-12",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-12-10T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-12",
+   "lead": "d1",
+   "issue_utc": "2024-12-11T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.22,
+   "bias": -1.2
   },
   {
-   "day": "2024-12-13",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-12-12T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-13",
+   "lead": "d0",
+   "issue_utc": "2024-12-12T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.64,
+   "bias": -1.62
   },
   {
-   "day": "2024-12-13",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-12-11T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-13",
+   "lead": "d1",
+   "issue_utc": "2024-12-12T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.43,
+   "bias": -1.43
   },
   {
-   "day": "2024-12-14",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-12-13T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-14",
+   "lead": "d0",
+   "issue_utc": "2024-12-13T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 0.99,
+   "bias": -0.33
   },
   {
-   "day": "2024-12-14",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-12-12T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-14",
+   "lead": "d1",
+   "issue_utc": "2024-12-13T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.56,
+   "bias": -0.84
   },
   {
-   "day": "2024-12-15",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-12-14T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-15",
+   "lead": "d0",
+   "issue_utc": "2024-12-14T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.45,
+   "bias": -1.45
   },
   {
-   "day": "2024-12-15",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-12-13T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-15",
+   "lead": "d1",
+   "issue_utc": "2024-12-14T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.93,
+   "bias": -1.93
   },
   {
-   "day": "2024-12-16",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-12-15T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-16",
+   "lead": "d0",
+   "issue_utc": "2024-12-15T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.69,
+   "bias": -1.42
   },
   {
-   "day": "2024-12-16",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-12-14T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-16",
+   "lead": "d1",
+   "issue_utc": "2024-12-15T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.47,
+   "bias": -0.73
   },
   {
-   "day": "2024-12-17",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-12-16T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-17",
+   "lead": "d0",
+   "issue_utc": "2024-12-16T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.65,
+   "bias": -1.45
   },
   {
-   "day": "2024-12-17",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-12-15T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-17",
+   "lead": "d1",
+   "issue_utc": "2024-12-16T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.6,
+   "bias": -1.47
   },
   {
-   "day": "2024-12-18",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-12-17T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-18",
+   "lead": "d0",
+   "issue_utc": "2024-12-17T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 0.65,
+   "bias": -0.38
   },
   {
-   "day": "2024-12-18",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-12-16T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-18",
+   "lead": "d1",
+   "issue_utc": "2024-12-17T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.2,
+   "bias": -0.32
   },
   {
-   "day": "2024-12-19",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-12-18T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-19",
+   "lead": "d0",
+   "issue_utc": "2024-12-18T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 0.69,
+   "bias": -0.53
   },
   {
-   "day": "2024-12-19",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-12-17T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-19",
+   "lead": "d1",
+   "issue_utc": "2024-12-18T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 0.71,
+   "bias": -0.49
   },
   {
-   "day": "2024-12-20",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-12-19T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-20",
+   "lead": "d0",
+   "issue_utc": "2024-12-19T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 0.96,
+   "bias": -0.77
   },
   {
-   "day": "2024-12-20",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-12-18T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-20",
+   "lead": "d1",
+   "issue_utc": "2024-12-19T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.17,
+   "bias": -0.46
   },
   {
-   "day": "2024-12-21",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-12-20T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-21",
+   "lead": "d0",
+   "issue_utc": "2024-12-20T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.14,
+   "bias": -1.08
   },
   {
-   "day": "2024-12-21",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-12-19T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-21",
+   "lead": "d1",
+   "issue_utc": "2024-12-20T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.16,
+   "bias": -1.07
   },
   {
-   "day": "2024-12-22",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-12-21T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-22",
+   "lead": "d0",
+   "issue_utc": "2024-12-21T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.68,
+   "bias": -1.61
   },
   {
-   "day": "2024-12-22",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-12-20T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-22",
+   "lead": "d1",
+   "issue_utc": "2024-12-21T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.54,
+   "bias": -1.27
   },
   {
-   "day": "2024-12-23",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-12-22T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-23",
+   "lead": "d0",
+   "issue_utc": "2024-12-22T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.93,
+   "bias": -1.85
   },
   {
-   "day": "2024-12-23",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-12-21T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-23",
+   "lead": "d1",
+   "issue_utc": "2024-12-22T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.8,
+   "bias": -1.74
   },
   {
-   "day": "2024-12-24",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-12-23T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-24",
+   "lead": "d0",
+   "issue_utc": "2024-12-23T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.78,
+   "bias": -1.53
   },
   {
-   "day": "2024-12-24",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-12-22T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-24",
+   "lead": "d1",
+   "issue_utc": "2024-12-23T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.96,
+   "bias": -0.38
   },
   {
-   "day": "2024-12-25",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-12-24T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-25",
+   "lead": "d0",
+   "issue_utc": "2024-12-24T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.1,
+   "bias": -1.1
   },
   {
-   "day": "2024-12-25",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-12-23T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-25",
+   "lead": "d1",
+   "issue_utc": "2024-12-24T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.55,
+   "bias": -1.55
   },
   {
-   "day": "2024-12-26",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-12-25T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-26",
+   "lead": "d0",
+   "issue_utc": "2024-12-25T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 0.63,
+   "bias": -0.57
   },
   {
-   "day": "2024-12-26",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-12-24T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-26",
+   "lead": "d1",
+   "issue_utc": "2024-12-25T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 0.52,
+   "bias": -0.25
   },
   {
-   "day": "2024-12-27",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-12-26T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-27",
+   "lead": "d0",
+   "issue_utc": "2024-12-26T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 0.91,
+   "bias": -0.72
   },
   {
-   "day": "2024-12-27",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-12-25T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-27",
+   "lead": "d1",
+   "issue_utc": "2024-12-26T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 0.65,
+   "bias": -0.37
   },
   {
-   "day": "2024-12-28",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-12-27T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-28",
+   "lead": "d0",
+   "issue_utc": "2024-12-27T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 0.67,
+   "bias": -0.11
   },
   {
-   "day": "2024-12-28",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-12-26T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-28",
+   "lead": "d1",
+   "issue_utc": "2024-12-27T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.66,
+   "bias": -1.05
   },
   {
-   "day": "2024-12-29",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-12-28T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-29",
+   "lead": "d0",
+   "issue_utc": "2024-12-28T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.25,
+   "bias": 0.32
   },
   {
-   "day": "2024-12-29",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-12-27T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-29",
+   "lead": "d1",
+   "issue_utc": "2024-12-28T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 0.93,
+   "bias": 0.23
   },
   {
-   "day": "2024-12-30",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-12-29T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-30",
+   "lead": "d0",
+   "issue_utc": "2024-12-29T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.84,
+   "bias": 0.53
   },
   {
-   "day": "2024-12-30",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-12-28T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-30",
+   "lead": "d1",
+   "issue_utc": "2024-12-29T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.84,
+   "bias": 0.12
   },
   {
-   "day": "2024-12-31",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-12-30T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-31",
+   "lead": "d0",
+   "issue_utc": "2024-12-30T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.85,
+   "bias": -1.79
   },
   {
-   "day": "2024-12-31",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-12-29T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-12-31",
+   "lead": "d1",
+   "issue_utc": "2024-12-30T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.88,
+   "bias": -1.77
   },
   {
-   "day": "2025-01-01",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2024-12-31T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-01",
+   "lead": "d0",
+   "issue_utc": "2024-12-31T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.13,
+   "bias": -0.72
   },
   {
-   "day": "2025-01-01",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-12-30T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-01",
+   "lead": "d1",
+   "issue_utc": "2024-12-31T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.18,
+   "bias": -1.18
   },
   {
-   "day": "2025-01-02",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2025-01-01T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-02",
+   "lead": "d0",
+   "issue_utc": "2025-01-01T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.51,
+   "bias": -1.33
   },
   {
-   "day": "2025-01-02",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-12-31T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-02",
+   "lead": "d1",
+   "issue_utc": "2025-01-01T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 2.64,
+   "bias": -2.54
   },
   {
-   "day": "2025-01-03",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2025-01-02T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-03",
+   "lead": "d0",
+   "issue_utc": "2025-01-02T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.82,
+   "bias": -1.61
   },
   {
-   "day": "2025-01-03",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2025-01-01T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-03",
+   "lead": "d1",
+   "issue_utc": "2025-01-02T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 2.22,
+   "bias": -1.18
   },
   {
-   "day": "2025-01-04",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2025-01-03T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-04",
+   "lead": "d0",
+   "issue_utc": "2025-01-03T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.53,
+   "bias": -1.53
   },
   {
-   "day": "2025-01-04",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2025-01-02T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-04",
+   "lead": "d1",
+   "issue_utc": "2025-01-03T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.38,
+   "bias": -1.37
   },
   {
-   "day": "2025-01-05",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2025-01-04T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-05",
+   "lead": "d0",
+   "issue_utc": "2025-01-04T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.01,
+   "bias": -0.75
   },
   {
-   "day": "2025-01-05",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2025-01-03T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-05",
+   "lead": "d1",
+   "issue_utc": "2025-01-04T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.24,
+   "bias": -0.31
   },
   {
-   "day": "2025-01-06",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2025-01-05T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-06",
+   "lead": "d0",
+   "issue_utc": "2025-01-05T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 0.84,
+   "bias": -0.59
   },
   {
-   "day": "2025-01-06",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2025-01-04T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-06",
+   "lead": "d1",
+   "issue_utc": "2025-01-05T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 0.96,
+   "bias": -0.46
   },
   {
-   "day": "2025-01-07",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2025-01-06T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-07",
+   "lead": "d0",
+   "issue_utc": "2025-01-06T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.18,
+   "bias": -0.3
   },
   {
-   "day": "2025-01-07",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2025-01-05T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-07",
+   "lead": "d1",
+   "issue_utc": "2025-01-06T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 0.87,
+   "bias": 0.43
   },
   {
-   "day": "2025-01-08",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2025-01-07T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-08",
+   "lead": "d0",
+   "issue_utc": "2025-01-07T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.76,
+   "bias": -1.69
   },
   {
-   "day": "2025-01-08",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2025-01-06T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-08",
+   "lead": "d1",
+   "issue_utc": "2025-01-07T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.58,
+   "bias": -1.42
   },
   {
-   "day": "2025-01-09",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2025-01-08T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-09",
+   "lead": "d0",
+   "issue_utc": "2025-01-08T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.91,
+   "bias": 0.63
   },
   {
-   "day": "2025-01-09",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2025-01-07T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-09",
+   "lead": "d1",
+   "issue_utc": "2025-01-08T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.63,
+   "bias": -0.25
   },
   {
-   "day": "2025-01-10",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2025-01-09T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-10",
+   "lead": "d0",
+   "issue_utc": "2025-01-09T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.33,
+   "bias": 0.96
   },
   {
-   "day": "2025-01-10",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2025-01-08T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-10",
+   "lead": "d1",
+   "issue_utc": "2025-01-09T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 0.92,
+   "bias": 0.68
   },
   {
-   "day": "2025-01-11",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2025-01-10T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-11",
+   "lead": "d0",
+   "issue_utc": "2025-01-10T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 2.09,
+   "bias": -2.07
   },
   {
-   "day": "2025-01-11",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2025-01-09T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-11",
+   "lead": "d1",
+   "issue_utc": "2025-01-10T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.82,
+   "bias": -1.72
   },
   {
-   "day": "2025-01-12",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2025-01-11T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-12",
+   "lead": "d0",
+   "issue_utc": "2025-01-11T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 2.01,
+   "bias": -2.01
   },
   {
-   "day": "2025-01-12",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2025-01-10T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-12",
+   "lead": "d1",
+   "issue_utc": "2025-01-11T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.47,
+   "bias": -1.47
   },
   {
-   "day": "2025-01-13",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2025-01-12T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-13",
+   "lead": "d0",
+   "issue_utc": "2025-01-12T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.76,
+   "bias": -1.76
   },
   {
-   "day": "2025-01-13",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2025-01-11T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-13",
+   "lead": "d1",
+   "issue_utc": "2025-01-12T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.63,
+   "bias": -1.63
   },
   {
-   "day": "2025-01-14",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2025-01-13T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-14",
+   "lead": "d0",
+   "issue_utc": "2025-01-13T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.46,
+   "bias": -1.34
   },
   {
-   "day": "2025-01-14",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2025-01-12T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-14",
+   "lead": "d1",
+   "issue_utc": "2025-01-13T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 2,
+   "bias": -1.93
   },
   {
-   "day": "2025-01-15",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2025-01-14T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-15",
+   "lead": "d0",
+   "issue_utc": "2025-01-14T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 3.32,
+   "bias": -2.94
   },
   {
-   "day": "2025-01-15",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2025-01-13T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-15",
+   "lead": "d1",
+   "issue_utc": "2025-01-14T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 3.08,
+   "bias": -2.98
   },
   {
-   "day": "2025-01-16",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2025-01-15T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-16",
+   "lead": "d0",
+   "issue_utc": "2025-01-15T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 0.91,
+   "bias": -0.77
   },
   {
-   "day": "2025-01-16",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2025-01-14T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-16",
+   "lead": "d1",
+   "issue_utc": "2025-01-15T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.03,
+   "bias": -0.73
   },
   {
-   "day": "2025-01-17",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2025-01-16T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-17",
+   "lead": "d0",
+   "issue_utc": "2025-01-16T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 2.09,
+   "bias": -1.95
   },
   {
-   "day": "2025-01-17",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2025-01-15T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-17",
+   "lead": "d1",
+   "issue_utc": "2025-01-16T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.41,
+   "bias": -0.61
   },
   {
-   "day": "2025-01-18",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2025-01-17T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-18",
+   "lead": "d0",
+   "issue_utc": "2025-01-17T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.61,
+   "bias": -1.08
   },
   {
-   "day": "2025-01-18",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2025-01-16T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-18",
+   "lead": "d1",
+   "issue_utc": "2025-01-17T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 0.94,
+   "bias": -0.4
   },
   {
-   "day": "2025-01-19",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2025-01-18T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-19",
+   "lead": "d0",
+   "issue_utc": "2025-01-18T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.31,
+   "bias": -1.31
   },
   {
-   "day": "2025-01-19",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2025-01-17T12:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-19",
+   "lead": "d1",
+   "issue_utc": "2025-01-18T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.41,
+   "bias": -1.41
   },
   {
-   "day": "2025-01-20",
-   "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2025-01-19T06:00",
-   "status": "not_downloaded_yet"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2025-01-20",
+   "lead": "d0",
+   "issue_utc": "2025-01-19T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.52,
+   "bias": -1.52
   },
   {
    "day": "2025-01-20",

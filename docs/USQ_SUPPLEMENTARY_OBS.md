@@ -1,19 +1,34 @@
 # USQ Toowoomba Ag Plot (WeatherMation Live) as a supplementary observation source: investigation
 
-Status: **investigation only; nothing is collected or deployed.** This is a separate development task, kept apart from the approved 0.20.3 work. There is no forecast weighting, threshold or engine change, and no Android build.
+Status: **investigation only; nothing is collected or deployed.** Access permission is pending; see section 1. This is a separate development task, kept apart from the approved 0.20.3 work. There is no forecast weighting, threshold or engine change, and no Android build.
 
-## 1. Data access: what is established and what is not
+## 1. Data access and permission (investigated 6 Dec 2026)
+
+**Approved in principle (owner, 6 Dec 2026):** the architecture below, the 30-minute interval, independent verification, the quality safeguards and an additional forecast point. This is subject to confirmed access permission and site coordinates. **No automated collection until both are satisfied.**
 
 | Question | Finding |
 |---|---|
-| Platform | WeatherMation is Environdata's weather-station platform, offered hosted or self-hosted. Its standard pages include Current Readings, Historical Readings, Download Data, Disclaimer, Terms & Conditions and About/Licencing. |
-| Is the station public? | Yes for current readings. "USQ Toowoomba Ag Plot" appears, with "USQ Waverley" and "USQ Yargullen", in the station list of a WeatherMation Current Readings page viewed while "Not logged in". |
-| Public API | **Not established.** No documented public API was found. Historical readings and Download Data are menu items, but whether they work without a login for this station is unknown. |
-| Terms of automated access and reuse | **Not established.** The platform's Terms & Conditions and About/Licencing pages could not be retrieved from this workspace. Without them there is no permission for automated collection. The data belongs to the University (UniSQ), so republishing it in the app or in public posts needs their permission as well. |
-| Update frequency | **Not established.** The owner's screenshots imply readings timestamped to the second (16:16:24 on 16 Nov; 5:18 on 6 Dec). The logging interval needs the station's own readings to confirm. |
-| Site | Relocated to the Flume Compound on 1 February 2023 (owner information). Exact coordinates and elevation are not yet confirmed; the UniSQ Toowoomba campus is about 7 km south of the BOM Toowoomba station. The old USQ Physics station pages (27.605 S, 151.919 E, 693 m, last updated 2013) are a different, retired station and must not be used for this site. |
+| Platform and station | WeatherMation (Environdata), `https://www.weathermation.net.au/MobileCurrentReadings.aspx`, station "USQ Toowoomba Ag Plot" (listed with USQ Waverley and USQ Yargullen). |
+| Access gate | Since 17 Sep 2024 ("upgraded security policies"), every browser must accept Environdata's Terms and Conditions before using the site. Both the readings page and `TermsConditions.aspx` show only this gate. |
+| Detailed terms | Behind a "View Detailed Terms & Conditions" link. The text was not retrievable here: neither the gate pages nor search show it. **No published clause permits automated access, scraping or redistribution, and none was found allowing it.** |
+| Ownership | Station owners retain ownership of their data (Environdata). The data therefore belongs to UniSQ. Public no-login viewing is an owner setting, and it is not a licence to collect or republish. |
+| Update frequency | Live readings typically every minute on cellular or LAN links (every 2 hours by satellite). Historical data updates within minutes of the station saving its summary. |
+| API | None documented. |
+| Sanctioned export | WeatherMation offers scheduled **Email, SMS, FTP and SFTP data notifications** that the station owner configures, sending the data where they choose on a set schedule. This is the clean integration route: UniSQ would send readings to us by permission, with no scraping and no click-through acceptance by software. |
+| Site | Relocated to the Flume Compound on 1 Feb 2023. Coordinates and elevation are **not confirmed**: they are to come from UniSQ or the station metadata. |
 
-The missing piece is the station's WeatherMation address. With it, the next step is to read the platform's terms and check the readings endpoint and its update interval by hand: a handful of requests, no scraping.
+**Decision.** The Worker will not accept the click-through terms, and it will not request or parse the readings page, unless one of these is in place:
+- (a) written permission from UniSQ, the data owner, and Environdata's terms or written confirmation allowing automated access; or
+- (b) a scheduled export configured by UniSQ to an address or SFTP location we control.
+
+Route (b) is preferred. Until then, USQ readings enter only as owner-supplied screenshots (`third_party_station`).
+
+**Permission request (to UniSQ, copy to Environdata).** It asks for:
+- permission for non-commercial verification use, with attribution;
+- whether readings may be shown in the app or in public posts;
+- a scheduled export (SFTP or email, 30-minute summaries) as the preferred method;
+- the station's coordinates, elevation and sensor list;
+- the logging interval and a maintenance contact.
 
 ## 2. Fields and their handling (proposed)
 
@@ -42,7 +57,9 @@ The missing piece is the station's WeatherMation address. With it, the next step
 
 ## 4. Resource use (proposed)
 
-Collection would use one request to the WeatherMation readings endpoint every 30 minutes, inside the existing half-hourly job: 48 requests a day, no Open-Meteo use, and about 48 database rows a day (about 0.5 MB a year). If the terms ask for less, the interval follows them.
+- **Export route (preferred):** inbound files only, with no requests to WeatherMation.
+- **Permitted polling (if allowed instead):** one request every 30 minutes inside the existing half-hourly job, which is 48 a day.
+- **Either way:** no Open-Meteo use, and about 48 database rows a day (about 0.5 MB a year). The forecast point adds +2.4 weighted Open-Meteo calls a day.
 
 ## 5. Proposed implementation, once access and terms are confirmed
 

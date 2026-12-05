@@ -20,24 +20,28 @@ It also applies these rules:
 - Version 1 outcomes and every archived forecast stay unchanged. Version 2 rows go to a separate `hazard_outcomes_v2` table, insert-once and immutable once the day is final (60 h).
 - Only scheduled records are scored; off-schedule records are listed separately.
 
-**Recalculated differences on the live archive.** These were checked against the live D1 tables with read-only queries: the warnings and their issue times, station measurements inside each window, and the version 1 outcome basis.
+**Recalculated differences on the live archive (computed by the deployed code, 11:30 AEST 5 Dec).** These are the 31 scheduled records final so far (16 same day, 15 next day, 16 Nov to 1 Dec), as `/api/accuracy` → `severe_v2.differences` reports them. Before deployment I predicted these by hand, and got one wrong: 29 Nov organised becomes *unknown*, not a false alarm, because large hail cannot be ruled out on that day.
 
 | Day | Lead | Hazard | Version 1 | Version 2 | Why |
 |---|---|---|---|---|---|
-| 29 Nov | d0 | organised | observed (hit) | **not observed (false alarm)** | Version 1 credited Warwick's 32.4 mm/h, which fell about 01:00–02:00 AEST, before the 05:30 issue. Inside the window the heaviest hour was Oakey's 24.4 mm (about 18:00 AEST), below the 30 mm/h criterion. The highest gust in the window was 80 km/h at Oakey, below 90. |
+| 16 Nov | d0 | hail | observed (miss) | **unknown** (`local_warning_only`) | The 40 mm hail report has no recorded time, so it cannot be placed inside the 06:00–24:00 window. Untimed reports count only for whole-day (next-day) windows. |
+| 25 Nov | d0 | development, organised, hail | unknown | **not observed** | Positive quiet evidence inside the window: at least 2 well-covered stations, no storm signature, no rain of 1 mm or more in an hour, warnings checked with none local. Not based on a missing report. |
+| 26 Nov | d0 | development, organised, hail | unknown | **not observed** | As above. The 2.6 mm at Toowoomba fell at about 02:00–05:30, before the window. |
+| 29 Nov | d0 | organised | observed (hit) | **unknown** | Warwick's 32.4 mm/h (about 01:00–02:00) and all six warnings came before the issue. Inside the window there was no gust of 90 km/h or more (Oakey peaked at 80) and no 30 mm hour (Oakey peaked at 24.4), but hail cannot be ruled out after Oakey's storm, so organised stays unknown. |
 | 29 Nov | d0 | heavy rain | observed (hit) | **not observed (false alarm)** | As above. |
-| 29 Nov | d0 | local warning | 6 warnings (5 naming Toowoomba) | **none in window** | All six were issued between 00:29 and 02:27 AEST, before the issue, so they are now excluded and listed. |
 
-Everything else is unchanged:
+**Contingency, same day (hits/misses/false alarms/correct negatives/skipped):**
 
-- 29 Nov d0, development: still observed. A storm signature at Oakey at 17:54–18:10 AEST (27.2 → 18.6 °C, gust 80 km/h) falls inside the window.
-- 29 Nov d1: unchanged, because its window is the whole of 29 Nov.
-- 16, 24 and 28 Nov and 3 Dec: unchanged, because all their evidence came after the issue.
-- Version 2 adds categories. 24 Nov and 3 Dec become `district_warning_only` (possible regional matches only). 28 Nov becomes `local_warning_only` (Toowoomba named at 23:02 and 23:33).
+| Hazard | Version 1 | Version 2 |
+|---|---|---|
+| Development | 2/0/0/11/7 | 2/0/0/10/4 |
+| Organised | 2/0/0/11/7 | 1/0/0/10/5 |
+| Hail | 0/1/0/11/8 | 0/0/0/10/6 |
+| Rain | 1/0/0/18/1 | 0/0/1/15/0 |
 
-**Effect on scores.** Same-day organised moves from 2 hits to 1 hit and 1 false alarm. Same-day heavy rain moves from 1 hit to 1 false alarm. Every hazard remains *insufficient evidence* (minimum 30 cases and 5 events), so no published status changes.
+The next-day lead has no changed outcome, because its window is the whole day. Every hazard on both leads remains *insufficient evidence*, so no published status changes. Version 1 has 4 more same-day records (2–5 Dec) because its finality rule differs.
 
-After deployment the same comparison is computed by the code (`/api/accuracy` → `severe_v2.differences`), so it can be checked against this table.
+**Owner item.** If you can recall roughly when the 16 Nov hail fell (for example "early afternoon"), it can be added as a new, dated amendment report. The original stays unchanged, and the hail could then be placed in the same-day window.
 
 ## 2. ECMWF Single Runs backtest (`tools/backtest-runs`, GitHub Actions only)
 

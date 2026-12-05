@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import au.com.seqweather.intelligence.data.FeedData
@@ -35,28 +36,31 @@ class BriefingTest {
 
     @Test fun generateOnceThenEditCopyResetAndSaveWithoutFurtherRequests() {
         var requests = 0; var lastQuery = ""
+        compose.mainClock.autoAdvance = false
         compose.setContent {
             WeatherTheme {
                 BriefingScreen(WeatherPlace.TOOWOOMBA) { q -> requests++; lastQuery = q; FeedData(payload = fixture, receivedMs = 1L) }
             }
         }
         tap("Generate")
-        // The request runs in a coroutine started by the click; wait for it and for the preview it fills.
-        compose.waitUntil(10_000) { requests == 1 && compose.onAllNodesWithText("Preview (editable)").fetchSemanticsNodes().isNotEmpty() }
-        assertEquals(1, requests)
+        // The request runs in a coroutine started by the click; let it run and recompose.
+        settle()
+        assertEquals("one request per Generate", 1, requests)
         assertTrue(lastQuery, lastQuery.contains("period=today") && lastQuery.contains("mode=independent") && lastQuery.contains("hashtags=1"))
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Preview (editable)"))
         compose.onNodeWithText("Preview (editable)").assertExists()
         shot("briefing-01")
 
         val field = compose.onNode(hasSetTextAction())
         field.performTextReplacement("Edited post #Toowoomba")
+        settle()
         compose.onNodeWithText("edited", substring = true).assertExists()
         tap("Copy without hashtags")
         val cm = compose.activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         assertEquals("Edited post", cm.primaryClip!!.getItemAt(0).text.toString())
 
         tap("Reset")
-        tap("Save copy"); compose.waitForIdle()
+        tap("Save copy"); settle()
         compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Saved copies"))
         compose.onNodeWithText("Saved copies").assertExists()
         assertEquals("editing, copying, Reset and Save make no request", 1, requests)
@@ -65,8 +69,11 @@ class BriefingTest {
 
     private fun tap(label: String) {
         compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(label))
-        compose.onNodeWithText(label).performClick()
+        compose.onNodeWithText(label).performSemanticsAction(SemanticsActions.OnClick)
+        settle()
     }
+
+    private fun settle() { repeat(10) { compose.mainClock.advanceTimeBy(100); compose.waitForIdle() } }
 
     private fun shot(name: String) {
         File("build/screenshots").mkdirs()

@@ -61,16 +61,16 @@ The backtest is labelled "ECMWF only. Not a four-model comparison." Its results 
 - `ecmwf_ifs` (IFS HRES, about 9 km) is in the archive for 2024–2026.
 - `ecmwf_ifs025` (the 0.25° product the app uses) answered "run not available" for 2024 and 2025, and was available for Nov 2026. So the season backtest describes HRES, not the exact operational feed (see `docs/BACKTEST_SINGLE_RUNS.md`, "Differences from the operational model").
 
-**Pilot 2 (34 weighted calls; 58 in total across both pilots).** 15 of 24 run-days scored and 7 runs were not in the archive (all `ecmwf_ifs025` before 2026). 2 are still to download after repeated network errors; they were not cached and will retry on the next run.
+**Pilot 2 (36 weighted calls over two runs; 60 in total including pilot 1).** 16 of 24 run-days scored and 8 runs were not in the archive (all `ecmwf_ifs025` before 2026). Two runs that hit repeated network errors were not cached; they downloaded on the next run, which showed that resuming works without duplicates.
 
 | Model, lead | Days | Hours | MAE °C | Bias °C |
 |---|---|---|---|---|
-| ECMWF HRES (`ecmwf_ifs`), same day | 5 | 95 | 2.17 | −1.51 |
+| ECMWF HRES (`ecmwf_ifs`), same day | 6 | 114 | 2.02 | −1.46 |
 | ECMWF HRES, next day | 6 | 144 | 1.91 | −1.52 |
 | ECMWF 0.25° (`ecmwf_ifs025`), same day | 2 | 38 | 1.28 | −1.05 |
 | ECMWF 0.25°, next day | 2 | 48 | 1.37 | −1.22 |
 
-These are pilot-sized samples (2 to 6 days) and say nothing yet about skill. Points to note:
+These are pilot-sized samples (2 to 6 days) and say nothing yet about skill. The 0.25° rows cover only the two Nov 2026 days, so they cannot be compared with the HRES rows. Points to note:
 
 - **Cold bias.** The forecast was colder than observed on every scored day. The grid elevation (439 m) matches Wellcamp (438 m), so this is not a terrain mismatch. No correction is applied.
 - **Network errors.** About a third of first attempts to the Single Runs host failed with network errors. Each retry is counted as weighted calls, so the season may cost up to about 1.4 times the base estimate.

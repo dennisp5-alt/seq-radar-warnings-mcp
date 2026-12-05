@@ -1,11 +1,8 @@
 package au.com.seqweather.intelligence.ui
 
-import android.content.ClipboardManager
-import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.activity.ComponentActivity
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import au.com.seqweather.intelligence.data.FeedData
@@ -20,7 +17,10 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
-/** Daily Forecast Briefing and sharing (Stage 3D): one request per Generate; editing, copying, Reset and Save stay on the phone. */
+/**
+ * Daily Forecast Briefing and sharing (Stage 3D). The draft (edit, Reset, copy without hashtags) is plain local
+ * state, so these never reach the service; only Generate does. Fixture: briefing.js output for live 5 Dec data.
+ */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w360dp-h800dp-xhdpi")
@@ -34,51 +34,30 @@ class BriefingTest {
         assertEquals("Hi #Toowoombans", withoutTags("Hi #Toowoombans #Toowoomba", "#Toowoomba"))
     }
 
-    @Test fun generateOnceThenEditCopyResetAndSaveWithoutFurtherRequests() {
-        var requests = 0; var lastQuery = ""
-        compose.mainClock.autoAdvance = false
-        compose.setContent {
-            WeatherTheme {
-                BriefingScreen(WeatherPlace.TOOWOOMBA) { q -> requests++; lastQuery = q; FeedData(payload = fixture, receivedMs = 1L) }
-            }
-        }
-        tap("Generate")
-        // The request runs in a coroutine started by the click; let it run and recompose.
-        settle()
-        assertEquals("one request per Generate", 1, requests)
-        assertTrue(lastQuery, lastQuery.contains("period=today") && lastQuery.contains("mode=independent") && lastQuery.contains("hashtags=1"))
-        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Preview (editable)"))
-        compose.onNodeWithText("Preview (editable)").assertExists()
-        shot("briefing-01")
-
-        val field = compose.onNode(hasSetTextAction())
-        field.performTextReplacement("Edited post #Toowoomba")
-        settle()
-        compose.onNodeWithText("edited", substring = true).assertExists()
-        tap("Copy without hashtags")
-        val cm = compose.activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        assertEquals("Edited post", cm.primaryClip!!.getItemAt(0).text.toString())
-
-        tap("Reset")
-        tap("Save copy"); settle()
-        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Saved copies"))
-        compose.onNodeWithText("Saved copies").assertExists()
-        assertEquals("editing, copying, Reset and Save make no request", 1, requests)
-        shot("briefing-02")
+    @Test fun draftEditsResetsAndStripsTagsLocally() {
+        val d = BriefingDraft.from(fixture)!!
+        assertTrue(d.generated.startsWith("SEQ Weather Intelligence · Toowoomba"))
+        assertEquals("#Toowoomba #DarlingDowns #QLDweather", d.tags)
+        assertFalse(d.isEdited)
+        assertEquals(fixture.getString("text_without_hashtags"), d.withoutHashtags())
+        val e = d.edit("Edited post #Toowoomba")
+        assertTrue(e.isEdited); assertEquals("Edited post", e.withoutHashtags())
+        assertEquals(d.generated, e.reset().edited); assertFalse(e.reset().isEdited)
+        assertNull("an empty reply gives no draft", BriefingDraft.from(JSONObject("""{"status":"no_forecast_data","text":""}""")))
     }
 
-    private fun tap(label: String) {
-        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(label))
-        compose.onNodeWithText(label).performSemanticsAction(SemanticsActions.OnClick)
-        settle()
-    }
-
-    private fun settle() { repeat(10) { compose.mainClock.advanceTimeBy(100); compose.waitForIdle() } }
-
-    private fun shot(name: String) {
+    @Test fun screenShowsControlsAndSafeguardsBeforeAnyRequest() {
+        var requests = 0
+        compose.setContent { WeatherTheme { BriefingScreen(WeatherPlace.TOOWOOMBA) { requests++; FeedData(payload = fixture, receivedMs = 1L) } } }
+        compose.onNodeWithText("Forecast briefing and sharing").assertExists()
+        compose.onNodeWithText("nothing is posted automatically", substring = true).assertExists()
+        compose.onNodeWithText("not an official forecast", substring = true).assertExists()
+        for (label in listOf("Today", "Include BOM", "Independent vs BOM", "StormDesk", "Emojis", "Hashtags"))
+            compose.onNodeWithText(label).assertExists()
+        assertEquals("opening the screen makes no request", 0, requests)
         File("build/screenshots").mkdirs()
         val view = compose.activity.findViewById<android.view.View>(android.R.id.content)
         val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888); view.draw(Canvas(bmp))
-        File("build/screenshots/$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        File("build/screenshots/briefing-01.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 }

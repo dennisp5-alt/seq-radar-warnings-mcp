@@ -1,6 +1,6 @@
 # Post-release audit of backend 0.20.1 / Android 0.9.2: correction stage (backend 0.20.2, for review)
 
-This responds to the ChatGPT audit of 5 Dec 2026. It is backend-only: no Android build was needed. The work is on branch `fix/post-release-audit` and is not merged or deployed. Regression tests for every finding are in `test/audit-020.test.js`, `test/briefing.test.js` and `test/storm-diagnostics.test.js` (329 Worker tests pass).
+This responds to the ChatGPT audit of 5 Dec 2026. It is backend-only: no Android build was needed. The work is on branch `fix/post-release-audit` and is not merged or deployed. Regression tests for every finding are in `test/audit-020.test.js`, `test/briefing.test.js` and `test/storm-diagnostics.test.js` (333 Worker tests pass).
 
 Nothing in this stage changes production weighting, bias correction, severe thresholds or `ENGINE_MODE` (still `shadow`). Archives, verification history, social sharing and image cards are preserved.
 
@@ -53,6 +53,29 @@ Each includes:
 - Observations, warnings and radar use their existing reuse windows.
 
 **Excluded, and stated in the text:** independent-engine predictions (private) and the shadow diagnostics (shadow mode).
+
+### Final review corrections
+
+- **Validity follows the period.**
+  - Today runs from now to midnight; tomorrow is the full day; rolling covers 48 hours.
+  - Seven days runs to day 7. A LIMITATION line states that hourly values and diagnostics cover only the first 48 hours, followed by a daily outlook section (ECMWF, GFS, ICON).
+  - The storm environment says it covers 48 hours.
+- **Comparable windows.**
+  - Temperature, rain and CAPE are compared only on hours where every compared model has a value.
+  - A model with values for less than 80% of the window is left out and named.
+  - Rain totals never treat missing hours as zero, so a model with missing rain is never called dry.
+  - With fewer than two comparable models the briefing says agreement could not be assessed, and never says "no large disagreement".
+- **Full hourly copy (`detail=full`).** It lists every hour: temperature, rain, ensemble rain chance, RH, dew point, cloud, wind speed and direction, gust and CAPE. Ingredients are also every hour: CAPE, CIN, LI, FZL, PW, both shears, lapse rate, and ω at 700 and 500 hPa. Compact remains every 3 hours.
+- **Provenance per source.**
+  - Surface hourly values (At a Glance) show their own source kind, fallback and retrieval time. At a Glance requests no run times, and none are inferred.
+  - Ingredients (severe assessment) show their own source kind, fallback, and run time with its age.
+  - The two can differ, and each is labelled.
+- **Cache reuse audited, not assumed.**
+  - The technical briefing now reads the severe assessment's own data from memory (same computation), which makes no request.
+  - Only if that is absent does it ask the identical URL again. It then reports Cloudflare's `cf-cache-status`: HIT means no upstream request; MISS counts as one.
+  - Every upstream response now records its cache status.
+  - The local run used memory for all four models.
+- **48-hour image card.** The card's label line reads "today and tomorrow only (not the full rolling 48 hours)", so the existing Android renderer shows this with no rebuild. The fields also carry `period_coverage`.
 
 ## 3. ChatGPT read-only connector
 

@@ -83,6 +83,13 @@ for(const [fmt,mode] of [['technical','independent'],['technical','bom'],['techn
  if(mode==='independent'&&b.value?.status==='ok')ok(!/\d+% chance of rain|BOM town forecast/.test(b.value.text),fmt+' independent has no BOM forecast content');
  if(fmt==='short')info('short briefing: '+JSON.stringify(b.value?.text||'').slice(0,500));
 }
+const wk=await call('get_daily_briefing',{area:'toowoomba',format:'technical',period:'week',mode:'independent'});
+if(wk.value?.status==='ok'){ok(/LIMITATION: Hourly model values and atmospheric diagnostics cover only the first 48 hours/.test(wk.value.text),'seven-day technical states the 48-hour limit');
+ ok(/DAILY OUTLOOK, SEVEN DAYS/.test(wk.value.text),'seven-day technical carries the daily outlook');}
+const fh=await call('get_daily_briefing',{area:'toowoomba',format:'technical',period:'tomorrow',detail:'full'});
+if(fh.value?.status==='ok'){ok(/VALIDITY: tomorrow, full day/.test(fh.value.text)&&/HOURLY BY MODEL, EVERY HOUR/.test(fh.value.text)&&/from \d+/.test(fh.value.text),'full hourly technical copy for tomorrow ('+fh.bytes+' bytes)');
+ const via=Object.values(fh.value.technical?.ingredient_source?.models||{}).map(m=>m.model+': '+(m.via||m.status)+(m.upstream_cache_status?' [cf '+m.upstream_cache_status+']':''));
+ info('ingredient reuse: '+via.join(' | '));}
 const town=await call('get_app_section',{area:'q:roma',section:'now'});
 ok(!town.isError&&town.value?.place?.kind==='town','a town place works (q:roma)');
 

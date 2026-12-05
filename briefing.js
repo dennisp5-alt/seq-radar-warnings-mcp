@@ -157,7 +157,7 @@ const addHour=t=>new Date(Date.parse(t+':00Z')+3600e3).toISOString().slice(0,16)
 
 // Pure: compose one post. data: {place, glance, severe, warnings, outlook, bom, technical, nowMs}.
 export function composeBriefing(data,opts={}){
- const o={period:'today',mode:'independent',format:'short',emoji:false,hashtags:true,brand:'seq',...opts};
+ const o={period:'today',mode:'independent',format:'short',emoji:false,hashtags:true,brand:'seq',detail:'compact',...opts};
  if(!FORMATS.includes(o.format))o.format='short';if(!PERIODS.includes(o.period))o.period='today';if(!['independent','bom'].includes(o.mode))o.mode='independent';
  // The comparison formats set independent guidance beside BOM, so they are always labelled as including BOM.
  if(o.format==='comparison'||o.format==='technical_comparison')o.mode='bom';
@@ -228,7 +228,7 @@ export function composeBriefing(data,opts={}){
  }
  if(tech){
   lines.push('');
-  if(data.technical)lines.push(technicalText(data.technical,{mode:o.mode,bomDays:facts,comparison:o.format==='technical_comparison',warningLine:wl}));
+  if(data.technical)lines.push(technicalText(data.technical,{mode:o.mode,bomDays:facts,comparison:o.format==='technical_comparison',warningLine:wl,detail:o.detail==='full'?'full':'compact'}));
   else lines.push('Technical data unavailable right now.');
  }
  lines.push('');
@@ -245,7 +245,9 @@ export function composeBriefing(data,opts={}){
   // Image card (rendered on the phone; nothing is rendered here). A card is seen without the post text, so it
   // carries its own issue time, validity, labels, warning line and attribution.
   graphic:{status:'fields_ready',sizes:GRAPHIC_SIZES.map(([w,h])=>w+'x'+h),fields:{
-   brand,place:place.label,issued,mode_label:o.mode==='independent'?'Independent model guidance':'Includes BOM forecast',
+   // A 48-hour card shows today and tomorrow only; it says so rather than claim the rolling window.
+   brand,place:place.label,issued,mode_label:(o.mode==='independent'?'Independent model guidance':'Includes BOM forecast')+(o.period==='next48'?' · today and tomorrow only (not the full rolling 48 hours)':''),
+   period_coverage:o.period==='next48'?'today_and_tomorrow_only':o.period,
    days:facts.map(f=>({label:validity(f),max:o.mode==='bom'&&f.bom_max!==null?f.bom_max:f.model_max,min:o.mode==='bom'?f.bom_min:f.model_min,
     temp_source:o.mode==='bom'&&f.bom_max!==null?'BOM':(f.remaining?'model guidance, rest of day':'model guidance'),conditions:f.conditions,storm_level:f.storm_level,
     storm_text:stormSentence(f),rain_text:rainLine(f,o.mode,{short:true})})),
@@ -268,6 +270,6 @@ export async function briefingFor(opts,{place,glance,severe,warnings,outlook,bom
  const week=opts.period==='week',tech=opts.format==='technical'||opts.format==='technical_comparison';
  const bomNeeded=week&&(opts.mode==='bom'||opts.format==='comparison'||opts.format==='technical_comparison');
  const [g,s,w,o,b]=await Promise.all([settle(glance),settle(severe),settle(warnings),week&&outlook?settle(outlook):null,bomNeeded&&bom?settle(bom):null]);
- const t=tech&&technical?await settle(()=>technical(w)):null;
+ const t=tech&&technical?await settle(()=>technical({warnings:w,outlook:o,period:opts.period||'today'})):null;
  return composeBriefing({place,glance:g,severe:s,warnings:w,outlook:o,bom:b,technical:t&&t.status!=='unavailable'?t:null,nowMs},opts);
 }

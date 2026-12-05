@@ -13,6 +13,12 @@ const day=(d,o={})=>({date_aest:d,label:o.label||'Saturday 5 December',valid_fro
  rain:{models:'Two models (ECMWF and GFS) show showers; two remain mostly dry.',detail:'Two models (ECMWF and GFS) show showers; two remain mostly dry. Amounts 1.2–6.6 mm. Highest hourly ensemble chance of rain: 37%.'},
  wind:{text:'Westerly winds around 5 km/h, modelled gusts 19–38 km/h.',gust_note:'Modelled environmental gusts, not thunderstorm gusts.'},
  bom:{precis:'Showers. Storm developing.',max_c:32,chance_of_rain_percent:50,storm_mentioned:true},agreement:{lines:['Temperatures: the models agree within 3°.']}});
+// Minimal technical data in the current shape (technical-briefing.technicalData).
+const TECH=()=>({window_aest:{period:'today',label:'rest of today',from:'2026-12-05T09:00',to:'2026-12-06T00:00',hours:15,hourly_from:'2026-12-05T09:00',hourly_to:'2026-12-06T00:00',hourly_hours:15,hourly_limited:false,note:null},
+ observations:null,regional_observations:[],surface_source:{source:'At a Glance request',checked_utc:null,models:[],errors:[]},ingredient_source:{source:'Severe assessment request',checked_utc:null,models:{}},
+ per_model_hours:[],ingredients:{},disagreements:{lines:[],assessed:{temperature:0,rain:0,'instability (CAPE)':0},not_assessed:['temperature (fewer than two models with comparable hours)'],notes:[]},
+ agreement:null,missing_fields:{},daily_outlook:null,storm_environment:{status:'unavailable'},verification:{status:'not_requested'},radar:{status:'ok',newest_frame_age_minutes:5,source:'RainViewer past frames'},
+ warnings:{status:'feed_retrieved',feed_ok:true,checked_utc:'x',local_active:0,regional_active:0,active:[]},freshness:{},excluded:['independent-engine predictions (private)','shadow diagnostics (shadow mode only)']});
 const okWarnings={status:'feed_retrieved',feed_ok:true,checked_utc:'2026-12-04T23:44:00Z',local_active:0,regional_active:0,warnings:[]};
 const data=(dev=2,org=1,w=okWarnings)=>({place:{id:'toowoomba',label:'Toowoomba'},nowMs:NOW,
  glance:{status:'ok',models_expected:4,today_aest:'2026-12-05',models:[{label:'ECMWF'},{label:'GFS'},{label:'ICON'},{label:'UKMO'}],hourly,rain_periods:[],storm_periods:[],
@@ -125,8 +131,7 @@ test('image card carries its own safeguards, validity and the models used',()=>{
  assert.doesNotMatch(composeBriefing(data(),{hashtags:false}).graphic.caption,/#/);
 });
 test('technical formats: technical body included; comparison sets BOM beside the models; private data excluded',()=>{
- const t={window_aest:{from:'2026-12-05T09:00',to:'2026-12-07T09:00',hours:48},observations:null,regional_observations:[],models:{glance:[],run_times:[],errors:[],ingredient_source:{}},
-  per_model_hours:[],ingredients:{},disagreements:[],agreement:null,missing_fields:{},storm_environment:{status:'unavailable'},verification:{status:'not_requested'},
+ const t={...TECH(),
   radar:{status:'ok',newest_frame_age_minutes:8,source:'RainViewer past frames'},warnings:{status:'feed_retrieved',feed_ok:true,checked_utc:'x',active:[]},freshness:{},excluded:['independent-engine predictions (private)','shadow diagnostics (shadow mode only)']};
  const d={...data(),technical:t};
  const ind=composeBriefing(d,{format:'technical',mode:'independent'}).text;
@@ -157,8 +162,7 @@ test('owner case: partial feed, no confirmed local warning, one possible regiona
  assert.doesNotMatch(short.text,/No BOM warning matched|could not be checked just now/);
  assert.ok(short.graphic.fields.warning.includes(BOTH),'share card keeps both facts');
  for(const size of ['detailed','bulletin','comparison'])assert.ok(composeBriefing(d,{format:size}).text.includes(BOTH),size);
- const tech={window_aest:{from:'a',to:'b',hours:48},observations:null,regional_observations:[],models:{glance:[],run_times:[],errors:[],ingredient_source:{}},per_model_hours:[],ingredients:{},disagreements:[],agreement:null,missing_fields:{},
-  storm_environment:{status:'unavailable'},verification:{status:'not_requested'},radar:{status:'ok',newest_frame_age_minutes:5,source:'RainViewer past frames'},
+ const tech={...TECH(),
   warnings:{status:'partial_feed_failure',feed_ok:true,checked_utc:'2026-12-04T23:44:00Z',local_active:0,regional_active:1,errors:['BOM CAP feed: timeout'],active:[{title:PARTIAL_REGIONAL.warnings[0].title,relevance:'possible_regional'}]},freshness:{},excluded:[]};
  for(const [format,mode] of [['technical','independent'],['technical','bom'],['technical_comparison','bom']]){
   const t=composeBriefing({...d,technical:tech},{format,mode}).text;
@@ -190,4 +194,14 @@ test('owner case: rolling 48 hours with data in only one hour shows the real cov
  assert.doesNotMatch(t,/No period where at least two models agree|models disagree|lowest around/);
  const one=data();one.glance.hourly=one.glance.hourly.map((r,k)=>k===5?{...r,models:1}:{...r,models:0});
  assert.match(composeBriefing(one,{period:'next48',format:'detailed'}).text,/1 covered hour has only one model, so agreement cannot be judged there\./);
+});
+
+test('final review 4: a 48-hour image card says it shows today and tomorrow only; the full-hourly option reaches the text',()=>{
+ const r=composeBriefing(data(),{period:'next48'});
+ assert.match(r.graphic.fields.mode_label,/today and tomorrow only \(not the full rolling 48 hours\)/);
+ assert.equal(r.graphic.fields.period_coverage,'today_and_tomorrow_only');
+ assert.doesNotMatch(composeBriefing(data(),{period:'today'}).graphic.fields.mode_label,/48/);
+ const full=composeBriefing({...data(),technical:TECH()},{format:'technical',detail:'full'}).text;
+ assert.match(full,/HOURLY BY MODEL, EVERY HOUR/);
+ assert.match(composeBriefing({...data(),technical:TECH()},{format:'technical'}).text,/HOURLY BY MODEL \(every 3 h/);
 });

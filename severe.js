@@ -100,6 +100,10 @@ async function observationsFor(cfg,models,nowMs){
 }
 // fetchOpts: request policy for the model data. The app's live requests use the defaults (short timeout,
 // skip a host that was just slow). The scheduled archive passes SCHEDULED_FETCH (see severe-history.js).
+const rawLists=new Map();
+function keepRaw(area,model,v){let m=rawLists.get(area);if(!m){m=new Map();rawLists.set(area,m);}m.set(model,v);}
+/** The deterministic lists behind the last severe assessment for an area in this isolate (or null per model). */
+export function severeRawLists(area){const m=rawLists.get(area);return m?Object.fromEntries(m):{};}
 export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCache=true,fetchOpts={},withDiagnostics=false}={}){
  const cfg=SAMPLING[area]??samplingFor(area);
  if(!cfg)return {status:'invalid_area',valid_areas:Object.keys(SAMPLING),note:'Any Queensland BOM forecast town is also accepted as q:<town id>.'};
@@ -107,6 +111,7 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
  if(useCache&&memo.has(key))return memo.get(key);
  const checked_utc=new Date(nowMs).toISOString();
  const fromAest=aestHour(nowMs),toAest=aestHour(nowMs+48*3600000);
+ rawLists.set(area,new Map()); // only this computation's deterministic lists are kept
  // Run-time lookups start now, alongside the model requests, for both the deterministic run and its
  // ensemble fallback, so a fallback adds no extra wait.
  const detRunsP=Promise.all(Object.keys(MODELS).map(m=>runInfo(m,nowMs)));
@@ -114,6 +119,8 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
  const [modelResults,warn,radar,bom]=await Promise.all([
   Promise.all(Object.keys(MODELS).map(async model=>{
    try{const d=await fetchDeterministic(model,cfg.points,undefined,fetchOpts);
+    // The raw lists are kept for this isolate so the technical briefing reads this exact data (no second request).
+    keepRaw(area,model,{list:d.list,fetched_utc:d.meta?.fetched_utc??null,cache_status:d.meta?.cache_status??null,points:cfg.points.map(p=>p.id),at:nowMs});
     const a=analyseModel(model,d,cfg.points,fromAest,toAest,'deterministic');
     // Shadow diagnostics for the archive only (Stage 3C), from the data already fetched; never shown.
     if(withDiagnostics){try{a.shadow_diagnostics=modelDiagnostics(d.list,fromAest,toAest,cfg.points.map(p=>p.id));}catch(e){a.shadow_diagnostics={error:msg(e)};}}

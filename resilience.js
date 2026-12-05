@@ -89,7 +89,8 @@ export async function resilientJson(url,{timeoutMs=9500,retries=1,cacheTtl=180,m
    const text=await response.text();
    if(text.length>maxBytes)throw Object.assign(new Error('Response exceeds safety limit'),{retryable:false});
    const data=JSON.parse(text);
-   return {data,attempts:attempt,latency_ms:Date.now()-start,fetched_utc:new Date().toISOString()};
+   // cf-cache-status: HIT means Cloudflare's edge answered without reaching the upstream (audited, not assumed).
+   return {data,attempts:attempt,latency_ms:Date.now()-start,fetched_utc:new Date().toISOString(),cache_status:response.headers.get('cf-cache-status')||'none'};
   }catch(e){
     last=e;
     if(e.retryable===false||attempt>retries)break;

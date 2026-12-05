@@ -41,7 +41,7 @@ async function dailyBriefing(area,opts,env){
  if(!place)return {status:'invalid_area',areas:Object.keys(APP_PLACES)};
  return briefingFor(opts,{place,glance:()=>forecastGlance({area}),severe:()=>severeAssessment({area}),
   warnings:()=>warningRelevance(place.warning_area),outlook:()=>dailyOutlook({area,days:7}),bom:()=>bomForecast({area}),
-  technical:w=>technicalData({area,place,env,warnings:w})});
+  technical:({warnings,outlook,period})=>technicalData({area,place,env,warnings,outlook,period})});
 }
 
 const VERSION='0.20.2';
@@ -199,10 +199,11 @@ function createServer(){
  },async({area})=>asText(await appDiagnostics({area:area||'toowoomba',env:workerEnv})));
  mcp.registerTool('get_daily_briefing',{
   title:'Daily forecast briefing',
-  description:'The Daily Forecast Briefing exactly as the app generates it (read-only; nothing is posted). Formats: short, detailed, bulletin, comparison, technical (full meteorological briefing: observations and 3-hour trends, regional stations, each of ECMWF, GFS, ICON and UKMO hourly, CAPE, CIN, lifted index, freezing level, precipitable water, shear, lapse rate, vertical velocity, run and retrieval times, fallbacks, disagreements, missing fields, freshness, local verification, radar metadata and warnings) and technical_comparison (the same beside BOM). mode independent uses model guidance only (no BOM input); mode bom adds BOM\'s forecast. Periods: today, tomorrow, next48 (rolling 48 hours), week. Private engine predictions and shadow diagnostics are never included.',
+  description:'The Daily Forecast Briefing exactly as the app generates it (read-only; nothing is posted). Formats: short, detailed, bulletin, comparison, technical (full meteorological briefing: observations and 3-hour trends, regional stations, each of ECMWF, GFS, ICON and UKMO hourly, CAPE, CIN, lifted index, freezing level, precipitable water, shear, lapse rate, vertical velocity, run and retrieval times, fallbacks, disagreements, missing fields, freshness, local verification, radar metadata and warnings) and technical_comparison (the same beside BOM). mode independent uses model guidance only (no BOM input); mode bom adds BOM\'s forecast. Periods: today (rest of today), tomorrow (full day), next48 (rolling 48 hours), week (seven days; hourly data and diagnostics cover the first 48 hours, then the daily outlook). Private engine predictions and shadow diagnostics are never included.',
   inputSchema:{area:z.enum(Object.keys(APP_PLACES)).optional(),format:z.enum(BRIEFING_FORMATS).optional(),period:z.enum(BRIEFING_PERIODS).optional(),
-   mode:z.enum(['independent','bom']).optional(),hashtags:z.boolean().optional()},annotations:RO
- },async({area,format,period,mode,hashtags})=>asText(await dailyBriefing(area||'toowoomba',{format:format||'technical',period:period||'today',mode:mode||'independent',hashtags:hashtags??false,emoji:false,brand:'none'},workerEnv)));
+   mode:z.enum(['independent','bom']).optional(),hashtags:z.boolean().optional(),
+   detail:z.enum(['compact','full']).optional().describe('Technical formats: compact = every 3 hours (default); full = every hour with every field (wind direction, cloud, both shears, vertical velocity, ...)')},annotations:RO
+ },async({area,format,period,mode,hashtags,detail})=>asText(await dailyBriefing(area||'toowoomba',{format:format||'technical',period:period||'today',mode:mode||'independent',hashtags:hashtags??false,emoji:false,brand:'none',detail:detail||'compact'},workerEnv)));
  mcp.registerTool('get_weather_system_health',{
   description:'Check radar, Queensland warning sources and real Toowoomba BOM station availability with source timestamps and explicit failures; not an all-clear.',
   inputSchema:{}
@@ -293,7 +294,7 @@ export default {
     const sp=url.searchParams,area=sp.get('area')||'toowoomba',place=APP_PLACES[area];
     if(!place)return json({status:'invalid_area',areas:Object.keys(APP_PLACES)});
     const opts={period:sp.get('period')||'today',mode:sp.get('mode')||'independent',format:sp.get('format')||'short',
-     emoji:sp.get('emoji')==='1',hashtags:sp.get('hashtags')!=='0',brand:sp.get('brand')||'seq'};
+     emoji:sp.get('emoji')==='1',hashtags:sp.get('hashtags')!=='0',brand:sp.get('brand')||'seq',detail:sp.get('detail')==='full'?'full':'compact'};
     return json(await dailyBriefing(area,opts,env));
   }
   if(isGet(request)&&path==='/api/glance')

@@ -1,20 +1,6 @@
 {
- "at": "2026-12-05T00:28:09.604Z",
+ "at": "2026-12-05T00:37:31.061Z",
  "stopped": null,
- "weighted_this_run": 2,
- "log": [
-  {
-   "label": "ecmwf_ifs025 2024-11-12T06:00",
-   "status": 400,
-   "weight": 1,
-   "attempt": 1,
-   "detail": "{\"reason\":\"The requested model run is not available. Model: ecmwf_ifs025, run: 2024-11-12T06:00Z\",\"error\":true}"
-  },
-  {
-   "label": "ecmwf_ifs 2026-11-19T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  }
- ]
+ "weighted_this_run": 0,
+ "log": []
 }

@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-05T00:28:09.708Z",
+ "generated_utc": "2026-12-05T00:37:31.165Z",
  "mode": "pilot",
  "label": "ECMWF only. Not a four-model comparison. Historical backtest, kept separate from live verification and never counted toward the 30-day live threshold.",
  "station": {

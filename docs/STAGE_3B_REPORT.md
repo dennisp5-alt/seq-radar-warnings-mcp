@@ -172,7 +172,7 @@ Request coalescing was tried for the model run-time metadata and **rejected**. A
 **New:**
 - `point-verify.js`
 - `test/stage3b.test.js` (16 tests)
-- `cases/pending/2026-11-25-26-toowoomba.js` (proposal, not imported)
+- `cases/2026-11-25-26-toowoomba.js` (approved 5 Dec; seeded by migration 8)
 - `docs/STAGE_3B_REPORT.md`
 
 **Changed:**
@@ -252,7 +252,7 @@ Next-day version 2 reproduces version 1 exactly on complete days (test D1-4). Th
 
 ### P4: 25–26 Nov evidence
 
-The report is **absent** from `local_reports`. A qualified record is prepared for approval in `cases/pending/2026-11-25-26-toowoomba.js`, with eyewitness, third-party, instrument and unknown kept separate.
+The report is **absent** from `local_reports`. A qualified record was prepared and, after owner approval on 5 Dec, is seeded by migration 8 from `cases/2026-11-25-26-toowoomba.js`, with eyewitness, third-party, instrument and unknown kept separate.
 
 | Evidence | Finding |
 |---|---|

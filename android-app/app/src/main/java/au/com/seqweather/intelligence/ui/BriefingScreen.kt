@@ -19,6 +19,10 @@ import au.com.seqweather.intelligence.data.BriefingStore
 import au.com.seqweather.intelligence.data.FeedData
 import au.com.seqweather.intelligence.data.WeatherPlace
 import kotlinx.coroutines.launch
+import android.graphics.Bitmap
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -101,6 +105,7 @@ fun BriefingScreen(place: WeatherPlace, generate: suspend (String) -> FeedData) 
                 Text("Check the data terms before public or commercial use (Open-Meteo free tier is non-commercial; BOM material is copyright).", fontSize = 12.sp, color = TextMuted)
             }
         } }
+        draft?.card?.let { fields -> item { ImageCardSection(fields, draft?.caption.orEmpty()) } }
         if (saved.isNotEmpty()) {
             item { SectionHeading("Saved copies", trailing = "${saved.size}") }
             items(saved, key = { it.savedMs }) { c ->
@@ -139,18 +144,23 @@ private fun copyText(context: Context, text: String) {
  * The text being prepared: what the service generated and the person's edits. Every change here is local;
  * only Generate asks the service for text.
  */
-internal data class BriefingDraft(val generated: String, val tags: String, val edited: String = generated) {
+internal data class BriefingDraft(val generated: String, val tags: String, val edited: String = generated,
+                                   val card: JSONObject? = null, val caption: String = "") {
     val isEdited: Boolean get() = edited != generated
     fun edit(text: String) = copy(edited = text)
     fun reset() = copy(edited = generated)
     fun withoutHashtags() = withoutTags(edited, tags)
 
     companion object {
-        fun from(p: org.json.JSONObject): BriefingDraft? {
+        fun from(p: JSONObject): BriefingDraft? {
             val text = p.optString("text").takeIf { it.isNotBlank() } ?: return null
             val arr = p.optJSONArray("hashtags")
             val tags = (0 until (arr?.length() ?: 0)).joinToString(" ") { arr!!.optString(it) }
-            return BriefingDraft(text, tags)
+            val g = p.optJSONObject("graphic")
+            // A card is seen without the post text: offer it only when its own safeguards came with it.
+            val fields = g?.optJSONObject("fields")?.takeIf { f ->
+                f.optString("warning").isNotBlank() && (f.optJSONArray("footer")?.length() ?: 0) > 0 && f.optString("attribution").isNotBlank() }
+            return BriefingDraft(text, tags, card = fields, caption = g?.optString("caption").orEmpty())
         }
     }
 }
@@ -164,3 +174,28 @@ internal fun withoutTags(text: String, tags: String): String {
 
 private fun stamp(ms: Long): String = SimpleDateFormat("EEE d MMM yyyy, h:mm a 'AEST'", Locale("en", "AU"))
     .apply { timeZone = TimeZone.getTimeZone("Australia/Brisbane") }.format(Date(ms))
+
+/** Image for TikTok, Reels, Stories and feeds: drawn on the phone from the generated forecast; no request. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ImageCardSection(fields: JSONObject, caption: String) {
+    val context = LocalContext.current
+    var size by remember { mutableStateOf(BriefingCard.Size.PORTRAIT) }
+    val bmp: Bitmap = remember(fields, size) { BriefingCard.render(fields, size) }
+    WeatherCard {
+        Text("Image for TikTok, Reels and Stories", fontWeight = FontWeight.SemiBold, color = TextMain)
+        Text("TikTok takes photos and videos, not text, so share this image and paste the caption. The image uses the generated forecast; text edits change the post only.",
+            fontSize = 12.sp, color = TextMuted)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            BriefingCard.Size.entries.forEach { s -> FilterChip(selected = size == s, onClick = { size = s }, label = { Text(s.label) }) }
+        }
+        Image(bmp.asImageBitmap(), contentDescription = "Forecast image preview", modifier = Modifier.fillMaxWidth(0.7f))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Button(onClick = { BriefingCard.share(context, bmp, caption) }) { Text("Share image") }
+            OutlinedButton(onClick = {
+                Toast.makeText(context, if (BriefingCard.saveToPhotos(context, bmp)) "Saved to Photos (Pictures/SEQ Weather)" else "Saving needs Android 10 or later; use Share image", Toast.LENGTH_SHORT).show()
+            }) { Text("Save to Photos") }
+            OutlinedButton(onClick = { copyText(context, caption) }) { Text("Copy caption") }
+        }
+    }
+}

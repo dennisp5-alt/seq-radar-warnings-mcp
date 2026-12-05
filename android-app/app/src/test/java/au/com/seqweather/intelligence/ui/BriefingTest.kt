@@ -60,4 +60,21 @@ class BriefingTest {
         val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888); view.draw(Canvas(bmp))
         File("build/screenshots/briefing-01.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
+
+    @Test fun imageCardRendersAtEverySizeWithItsSafeguards() {
+        val fields = fixture.getJSONObject("graphic").getJSONObject("fields")
+        // Two days (the 48-hour card) is the tightest layout, especially square.
+        val two = JSONObject(fields.toString()).apply { getJSONArray("days").put(JSONObject(getJSONArray("days").getJSONObject(0).toString()).put("label", "Sunday 6 December").put("storm_level", 1)) }
+        assertTrue(fields.getString("warning").contains("BOM"))
+        assertTrue(fields.getJSONArray("footer").join(" ").contains("Not a warning"))
+        assertTrue(BriefingDraft.from(fixture)!!.caption.contains("Not a warning"))
+        val old = JSONObject(fixture.toString()).apply { getJSONObject("graphic").put("fields", JSONObject().put("place", "Toowoomba")) }
+        assertNull("no card without its warning line, footer and attribution", BriefingDraft.from(old)!!.card)
+        File("build/screenshots").mkdirs()
+        for (size in BriefingCard.Size.entries) for ((name, f) in listOf("today" to fields, "48h" to two)) {
+            val bmp = BriefingCard.render(f, size)
+            assertEquals(size.w, bmp.width); assertEquals(size.h, bmp.height)
+            File("build/screenshots/card-$name-${size.w}x${size.h}.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+    }
 }

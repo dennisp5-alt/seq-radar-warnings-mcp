@@ -62,10 +62,16 @@ export const SURFACE=['temperature_2m','dew_point_2m','precipitation','cape','co
  'freezing_level_height','wind_speed_10m','wind_direction_10m','wind_gusts_10m','total_column_integrated_water_vapour'];
 export const PRESSURE=[
  ...[850,700,600,500].map(p=>'temperature_'+p+'hPa'),'dew_point_850hPa','dew_point_700hPa',
+ // Owner-approved 5 Dec 2026 (shadow diagnostics only): wet-bulb zero above 700 hPa. Present for ECMWF, GFS and
+ // ICON (probed); a request that rejects them is repeated once without them (fetchDeterministic).
+ 'dew_point_600hPa','dew_point_500hPa',
  ...[850,700,600,500,400].map(p=>'geopotential_height_'+p+'hPa'),
  ...[850,700,500,400,300].flatMap(p=>['wind_speed_'+p+'hPa','wind_direction_'+p+'hPa']),
  'vertical_velocity_700hPa','vertical_velocity_500hPa'];
 export const FIELDS=[...SURFACE,...PRESSURE];
+export const MOISTURE_EXTRA=Object.freeze(['dew_point_600hPa','dew_point_500hPa']);
+// Prepared for a later, evidence-based decision (the −30 °C top of the hail-growth zone); NOT requested.
+export const PREPARED_NOT_REQUESTED=Object.freeze(['temperature_400hPa','temperature_300hPa']);
 // The ensemble API returns every member, so fallbacks ask for the centre point and core fields only.
 export const FALLBACK_FIELDS=['temperature_2m','dew_point_2m','precipitation','cape','convective_inhibition','lifted_index',
  'freezing_level_height','wind_speed_10m','wind_direction_10m','temperature_700hPa','temperature_500hPa',
@@ -74,11 +80,22 @@ export const FALLBACK_FIELDS=['temperature_2m','dew_point_2m','precipitation','c
 export const CORE=['cape','wind_speed_500hPa','temperature_2m','dew_point_2m'];
 
 export async function fetchDeterministic(model,points,fields=FIELDS,opts={}){
+ try{return await fetchDeterministicOnce(model,points,fields,opts);}
+ catch(e){
+  // An unsupported variable must not fail an otherwise working model request: one retry without the extras.
+  const extras=fields.filter(f=>MOISTURE_EXTRA.includes(f));
+  if(!extras.length||!/HTTP 400|Invalid value|variable/i.test(String(e?.message||e)))throw e;
+  const r=await fetchDeterministicOnce(model,points,fields.filter(f=>!extras.includes(f)),opts);
+  r.meta={...r.meta,moisture_fields:'omitted after rejection: '+String(e?.message||e).slice(0,80)};
+  return r;
+ }
+}
+async function fetchDeterministicOnce(model,points,fields,opts){
  const url=new URL('https://api.open-meteo.com/v1/forecast');
  const q={latitude:points.map(p=>p.latitude).join(','),longitude:points.map(p=>p.longitude).join(','),
   timezone:'Australia/Brisbane',forecast_days:'3',models:model,hourly:fields.join(','),wind_speed_unit:'kmh'};
  for(const [k,x]of Object.entries(q))url.searchParams.set(k,x);
- const r=await resilientJson(url.toString(),{timeoutMs:7000,retries:0,cacheTtl:1800,maxBytes:2500000,skipIfSlow:true,markSlowOnTimeout:true,slowKey:'severe:'+model,...opts});
+ const r=await resilientJson(url.toString(),{timeoutMs:7000,retries:0,cacheTtl:1800,maxBytes:2500000,skipIfSlow:true,markSlowOnTimeout:true,slowKey:'severe:'+model,usageTag:'severe',...opts});
  if(r.data?.error)throw new Error('Open-Meteo: '+String(r.data.reason||'error').slice(0,100));
  const list=Array.isArray(r.data)?r.data:[r.data];
  if(list.length!==points.length)throw new Error('Expected '+points.length+' locations, got '+list.length);

@@ -232,6 +232,6 @@ test('existing severe engine interface is unchanged by the refactor',()=>{
  assert.equal(severe.SAMPLING,models.SAMPLING);assert.equal(severe.FIELDS,models.FIELDS);
  assert.equal(severe.SEVERE_MODELS,models.SEVERE_MODELS);assert.equal(severe.runInfo,models.runInfo);
  assert.equal(typeof severe.severeAssessment,'function');
- assert.ok(ENGINE_FIELDS.length===models.FIELDS.length+2,'engine adds humidity and cloud only');
+ assert.ok(ENGINE_FIELDS.length===models.FIELDS.length-models.MOISTURE_EXTRA.length+2,'engine adds humidity and cloud only, and does not take the shadow-diagnostic moisture fields');
 });
 

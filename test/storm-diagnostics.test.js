@@ -1,7 +1,7 @@
 // Stage 3C: shadow hail and storm diagnostics (pure; no requests).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { wetBulb, parcelTemps, pressureAt, hourDiagnostics, modelDiagnostics } from '../storm-diagnostics.js';
+import { wetBulb, parcelTemps, pressureAt, hourDiagnostics, modelDiagnostics, DIAG_VERSION } from '../storm-diagnostics.js';
 
 test('wet bulb matches psychrometric tables',()=>{
  assert.ok(Math.abs(wetBulb(30,20,1000)-22.9)<0.3,'30 °C, dew point 20 °C, 1000 hPa ≈ 22.9 °C');
@@ -51,5 +51,32 @@ test('aggregation keeps per-point provenance and the unresolved wet-bulb lower b
  assert.deepEqual(h.wbz_points,{calculated:1,approximate:0,unresolved:1,unavailable:0});
  assert.equal(h.wbz_unresolved_lower_bound_min_agl_m,3150-450,'the unresolved point keeps its bound, not dropped');
  assert.equal(h.p[1][2],'u');assert.equal(h.p[1][3],3150-450);assert.equal(h.p[1][1],null);
- assert.equal(m.diag_version,2);assert.match(m.shadow,/Shadow mode/);
+ assert.equal(m.diag_version,3);assert.match(m.shadow,/Shadow mode/);
+});
+test('v3: dew points at 600 and 500 hPa resolve the wet-bulb zero up to 500 hPa; above it the bound comes from 500 hPa',()=>{
+ const base={time:['2026-12-05T15:00'],temperature_2m:30,dew_point_2m:18,temperature_850hPa:20,dew_point_850hPa:12,geopotential_height_850hPa:1530,
+  temperature_700hPa:10,dew_point_700hPa:4,geopotential_height_700hPa:3170,temperature_600hPa:2,dew_point_600hPa:-6,geopotential_height_600hPa:4430,
+  temperature_500hPa:-8,dew_point_500hPa:-20,geopotential_height_500hPa:5880};
+ const d=hourDiagnostics(H(base),0,690);
+ assert.equal(d.wbz_agl_m.type,'calculated');assert.ok(d.wbz_agl_m.value>3170-690&&d.wbz_agl_m.value<4430-690,String(d.wbz_agl_m.value));
+ const hot=hourDiagnostics(H({...base,temperature_600hPa:6,dew_point_600hPa:4,temperature_500hPa:2,dew_point_500hPa:0}),0,690);
+ assert.equal(hot.wbz_agl_m.type,'unresolved');assert.equal(hot.wbz_agl_m.top_level_hpa,500);assert.equal(hot.wbz_agl_m.lower_bound_agl_m,5880-690);
+ const without=hourDiagnostics(H({...base,dew_point_600hPa:null,dew_point_500hPa:null}),0,690);
+ assert.equal(without.wbz_agl_m.type,'unresolved');assert.equal(without.wbz_agl_m.top_level_hpa,700,'a model without the new fields falls back to 700 hPa');
+ assert.equal(DIAG_VERSION,3);
+});
+test('v3: an unsupported moisture variable cannot fail a working model request (one retry without it)',async()=>{
+ const { fetchDeterministic, FIELDS, MOISTURE_EXTRA, PREPARED_NOT_REQUESTED }=await import('../severe-models.js');
+ assert.ok(MOISTURE_EXTRA.every(f=>FIELDS.includes(f)));assert.ok(PREPARED_NOT_REQUESTED.every(f=>!FIELDS.includes(f)),'400/300 hPa prepared, not requested');
+ const seen=[];const orig=globalThis.fetch;
+ globalThis.fetch=async u=>{const h=new URL(String(u)).searchParams.get('hourly');seen.push(h);
+  if(/dew_point_600hPa/.test(h))return new Response(JSON.stringify({error:true,reason:'Invalid value dew_point_600hPa'}),{status:400});
+  return new Response(JSON.stringify({latitude:-27.5,longitude:151.9,hourly:{time:['2026-12-05T00:00'],cape:[100]}}),{status:200,headers:{'content-type':'application/json'}});};
+ try{const r=await fetchDeterministic('ukmo_global_deterministic_10km',[{latitude:-27.5,longitude:151.9}],FIELDS,{skipIfSlow:false,markSlowOnTimeout:false});
+  assert.equal(seen.length,2);assert.ok(!/dew_point_600hPa/.test(seen[1]));assert.match(r.meta.moisture_fields,/omitted after rejection/);}
+ finally{globalThis.fetch=orig;}
+});
+test('v3: the shadow engine request is unchanged by the moisture fields',async()=>{
+ const { ENGINE_FIELDS }=await import('../engine.js');
+ assert.ok(!ENGINE_FIELDS.includes('dew_point_600hPa')&&!ENGINE_FIELDS.includes('dew_point_500hPa'));
 });

@@ -64,7 +64,12 @@ export function retryPause(e,attempt,{maxPauseMs=950,jitter=false,random=Math.ra
  const capped=Math.min(maxPauseMs,base);
  return Math.round(jitter?capped*(0.75+0.5*random()):capped);
 }
-export async function resilientJson(url,{timeoutMs=9500,retries=1,cacheTtl=180,maxBytes=1800000,skipIfSlow=false,markSlowOnTimeout=false,slowKey=null,maxPauseMs=950,jitter=false}={}){
+// Usage metering (owner request, 5 Dec 2026): index.js registers a recorder that counts every upstream attempt
+// (tag, status, Cloudflare cache status) so actual weighted Open-Meteo use is measured, not estimated.
+let recorder=null;
+export function setUpstreamRecorder(fn){recorder=typeof fn==='function'?fn:null;}
+const record=x=>{try{recorder?.(x);}catch{}};
+export async function resilientJson(url,{timeoutMs=9500,retries=1,cacheTtl=180,maxBytes=1800000,skipIfSlow=false,markSlowOnTimeout=false,slowKey=null,maxPauseMs=950,jitter=false,usageTag=null}={}){
  const start=Date.now();let last;
  if(skipIfSlow&&hostSlow(url,Date.now(),slowKey)){
   const err=new Error('Weather upstream skipped: recently slow ('+hostOf(url)+(slowKey?' '+slowKey:'')+' timed out in the last '+SLOW_HOLD_MS/60000+' min)');
@@ -78,6 +83,7 @@ export async function resilientJson(url,{timeoutMs=9500,retries=1,cacheTtl=180,m
      signal:AbortSignal.timeout(timeoutMs),
      cf:{cacheEverything:true,cacheTtl}
    });
+   record({url,tag:usageTag,status:response.status,cache_status:response.headers.get('cf-cache-status')||'none'});
    if(!response.ok){
      const err=new Error('Upstream HTTP '+response.status);
      err.retryable=RETRYABLE.has(response.status);
@@ -93,6 +99,7 @@ export async function resilientJson(url,{timeoutMs=9500,retries=1,cacheTtl=180,m
    return {data,attempts:attempt,latency_ms:Date.now()-start,fetched_utc:new Date().toISOString(),cache_status:response.headers.get('cf-cache-status')||'none'};
   }catch(e){
     last=e;
+    if(!/^Upstream HTTP|safety limit/.test(String(e?.message)))record({url,tag:usageTag,status:0,cache_status:'none'}); // network error or timeout
     if(e.retryable===false||attempt>retries)break;
     // Brief bounded retry; never an unlimited retry loop or silent failure.
     await sleep(retryPause(e,attempt,{maxPauseMs,jitter}));

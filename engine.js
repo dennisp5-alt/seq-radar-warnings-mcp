@@ -2,7 +2,7 @@
 // Runs twice a day in its own half-hour cron slots (06:00 and 18:00 AEST), fetches the four existing
 // models at the severe engine's sampling points, builds a snapshot with engine-core.js and stores it once.
 // It never imports the BOM forecast module (tested), never changes an existing table and never feeds the app.
-import { SAMPLING, SEVERE_MODELS, FIELDS, fetchDeterministic, runInfo, coverage } from './severe-models.js';
+import { SAMPLING, SEVERE_MODELS, FIELDS, MOISTURE_EXTRA, fetchDeterministic, runInfo, coverage } from './severe-models.js';
 import { stationObservations } from './observations.js';
 import { migrate } from './archive.js';
 import { failureKind } from './resilience.js';
@@ -19,7 +19,8 @@ export const ENGINE_AREAS=Object.freeze({
 // 20:00 UTC = 06:00 AEST, 20:30 = 06:30, 08:00 = 18:00, 08:30 = 18:30.
 export const ENGINE_SLOTS=Object.freeze({40:{at:'06:00',area:'toowoomba'},41:{at:'06:30',area:'mooloolah'},
  16:{at:'18:00',area:'toowoomba'},17:{at:'18:30',area:'mooloolah'}});
-export const ENGINE_FIELDS=Object.freeze([...new Set([...FIELDS,...EXTRA_FIELDS])]);
+// The shadow engine's inputs are unchanged by the 5 Dec 2026 moisture fields (shadow diagnostics only).
+export const ENGINE_FIELDS=Object.freeze([...new Set([...FIELDS.filter(f=>!MOISTURE_EXTRA.includes(f)),...EXTRA_FIELDS])]);
 const iso=ms=>new Date(ms).toISOString();
 const msg=e=>String(e?.message||e).slice(0,160);
 

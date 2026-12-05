@@ -102,7 +102,8 @@ export async function runEngine(env,{scheduledMs=Date.now(),slot=null,nowMs=null
  try{await migrate(db);}catch(e){return {status:'migration_failed',reason:msg(e)};}
  const results=[];
  // The slot's area; the staging-only ENGINE_TEST_ANY_SLOT switch runs both areas at any time.
- const areas=ENGINE_SLOTS[slot]?[ENGINE_SLOTS[slot].area]:Object.keys(ENGINE_AREAS);
+ // (Production never sets the switch, so its slots are unchanged; staging no longer depends on the clock.)
+ const areas=ENGINE_SLOTS[slot]&&env.ENGINE_TEST_ANY_SLOT!=='1'?[ENGINE_SLOTS[slot].area]:Object.keys(ENGINE_AREAS);
  for(const area of areas){
   const runId=area+'|'+issue;
   try{

@@ -375,7 +375,7 @@ export default {
        const slotAest=issueSlot(t.getTime(),slot,{anySlot:env.ENGINE_TEST_ANY_SLOT==='1'});
        // Only in the four engine slots (or any slot on staging); never on the other half-hours.
        if(slotAest){
-        const areas=ENGINE_SLOTS[slot]?[ENGINE_SLOTS[slot].area]:Object.keys(BASELINE_AREAS);
+        const areas=ENGINE_SLOTS[slot]&&env.ENGINE_TEST_ANY_SLOT!=='1'?[ENGINE_SLOTS[slot].area]:Object.keys(BASELINE_AREAS);
         jobs.push(['baseline',engine.catch(()=>null).then(()=>Promise.all(areas.map(a=>captureBaseline(env,{area:a,slotAest}))))]);
        }
      }

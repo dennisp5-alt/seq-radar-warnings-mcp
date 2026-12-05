@@ -79,3 +79,9 @@ test('usage: weighted cost per URL follows the free-tier rule; a cache HIT costs
  assert.equal(row.requests,2);assert.equal(row.cache_hits,1);assert.equal(row.http_429,1);assert.equal(Math.round(row.weighted*10)/10,43.2);
  const rep=await usageReport(db,{days:30});assert.equal(rep.status,'ok');
 });
+test('staging switch runs every engine area at any time; production keeps one area per slot',async()=>{
+ const src=(await import('node:fs')).readFileSync(new URL('../engine.js',import.meta.url),'utf8');
+ assert.match(src,/const areas=ENGINE_SLOTS\[slot\]&&env\.ENGINE_TEST_ANY_SLOT!=='1'\?\[ENGINE_SLOTS\[slot\]\.area\]:Object\.keys\(ENGINE_AREAS\);/);
+ const { ENGINE_SLOTS }=await import('../engine.js');
+ assert.deepEqual(Object.values(ENGINE_SLOTS).map(s=>s.area),['toowoomba','mooloolah','toowoomba','mooloolah'],'production slots unchanged');
+});

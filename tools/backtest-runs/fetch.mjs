@@ -31,7 +31,7 @@ async function get(url,label,weight){
   const r=await fetch(url,{headers:{'user-agent':'seq-weather-backtest (GitHub Actions; contact via repository)'},signal:AbortSignal.timeout(120000)}).catch(e=>({ok:false,status:0,text:async()=>String(e)}));
   budget.status(r.status);
   const text=await r.text();
-  log.push({label,status:r.status,weight,attempt});
+  log.push({label,status:r.status,weight,attempt,...(r.ok?{}:{detail:text.slice(0,120)})});
   if(r.status===429){const ra=Number(r.headers?.get?.('retry-after'))||60;await sleep(Math.min(300,ra)*1000);return null;}
   if(isTransient(r.status)){if(attempt<3){await sleep(15000*attempt);continue;}return {transient:r.status+' '+text.slice(0,160)};}
   if(!r.ok)return {error:r.status+' '+text.slice(0,160)};

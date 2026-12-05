@@ -1,50 +1,64 @@
 {
- "generated_utc": "2026-12-04T23:54:11.371Z",
+ "generated_utc": "2026-12-05T00:13:22.963Z",
  "mode": "pilot",
  "label": "ECMWF only. Not a four-model comparison. Historical backtest, kept separate from live verification and never counted toward the 30-day live threshold.",
  "station": {
-  "metar": "YTWB",
-  "label": "Toowoomba Airport (same site as BOM 95551)",
-  "latitude": -27.54,
-  "longitude": 151.91
+  "id": "ybww",
+  "metar": "YBWW",
+  "label": "Toowoomba Wellcamp Airport (YBWW)",
+  "latitude": -27.5583,
+  "longitude": 151.7933,
+  "note": "IEM holds no METAR archive for Toowoomba Airport (YTWB, BOM 95551); the pilot of 5 Dec 2026 returned 0 rows. Wellcamp is the nearest archived site (since Nov 2020), about 13 km west and lower. Forecasts are taken at Wellcamp so forecast and observation share a site; results are not the live Toowoomba-station score."
  },
  "availability_delay_h": 8,
  "weighted_calls": {
-  "total": 24,
+  "total": 58,
   "by_day": {
-   "2026-12-04": 24
+   "2026-12-04": 24,
+   "2026-12-05": 34
   }
  },
  "summary": {
-  "ecmwf_ifs:d0": null,
-  "ecmwf_ifs:d1": null,
-  "ecmwf_ifs025:d0": null,
-  "ecmwf_ifs025:d1": null
+  "ecmwf_ifs:d0": {
+   "days": 5,
+   "hours": 95,
+   "mae": 2.17,
+   "bias": -1.51
+  },
+  "ecmwf_ifs:d1": {
+   "days": 6,
+   "hours": 144,
+   "mae": 1.91,
+   "bias": -1.52
+  },
+  "ecmwf_ifs025:d0": {
+   "days": 2,
+   "hours": 38,
+   "mae": 1.28,
+   "bias": -1.05
+  },
+  "ecmwf_ifs025:d1": {
+   "days": 2,
+   "hours": 48,
+   "mae": 1.37,
+   "bias": -1.22
+  }
  },
  "statuses": {
-  "observations_incomplete": 10,
-  "run_unavailable": 14
+  "ok": 15,
+  "run_unavailable": 7,
+  "not_downloaded_yet": 2
  },
  "unavailable_runs": [
   {
    "model": "ecmwf_ifs025",
    "run": "2024-11-11T06:00",
-   "reason": "400 {\"reason\":\"The requested model run is not available. Model: ecmwf_ifs025, run: 2024-11-11T06:00Z\",\"error\":true}"
+   "reason": "400 {\"error\":true,\"reason\":\"The requested model run is not available. Model: ecmwf_ifs025, run: 2024-11-11T06:00Z\"}"
   },
   {
    "model": "ecmwf_ifs025",
    "run": "2024-11-10T12:00",
    "reason": "400 {\"reason\":\"The requested model run is not available. Model: ecmwf_ifs025, run: 2024-11-10T12:00Z\",\"error\":true}"
-  },
-  {
-   "model": "ecmwf_ifs025",
-   "run": "2024-11-12T06:00",
-   "reason": "0 TypeError: fetch failed"
-  },
-  {
-   "model": "ecmwf_ifs",
-   "run": "2024-11-11T12:00",
-   "reason": "0 TypeError: fetch failed"
   },
   {
    "model": "ecmwf_ifs025",
@@ -59,7 +73,7 @@
   {
    "model": "ecmwf_ifs025",
    "run": "2025-01-13T12:00",
-   "reason": "400 {\"reason\":\"The requested model run is not available. Model: ecmwf_ifs025, run: 2025-01-13T12:00Z\",\"error\":true}"
+   "reason": "400 {\"error\":true,\"reason\":\"The requested model run is not available. Model: ecmwf_ifs025, run: 2025-01-13T12:00Z\"}"
   },
   {
    "model": "ecmwf_ifs025",
@@ -69,32 +83,7 @@
   {
    "model": "ecmwf_ifs025",
    "run": "2025-11-18T12:00",
-   "reason": "0 TypeError: fetch failed"
-  },
-  {
-   "model": "ecmwf_ifs",
-   "run": "2026-11-19T06:00",
-   "reason": "0 TypeError: fetch failed"
-  },
-  {
-   "model": "ecmwf_ifs025",
-   "run": "2026-11-19T06:00",
-   "reason": "0 TypeError: fetch failed"
-  },
-  {
-   "model": "ecmwf_ifs025",
-   "run": "2026-11-27T06:00",
-   "reason": "0 TypeError: fetch failed"
-  },
-  {
-   "model": "ecmwf_ifs",
-   "run": "2026-11-26T12:00",
-   "reason": "0 TypeError: fetch failed"
-  },
-  {
-   "model": "ecmwf_ifs025",
-   "run": "2026-11-26T12:00",
-   "reason": "0 TypeError: fetch failed"
+   "reason": "400 {\"error\":true,\"reason\":\"The requested model run is not available. Model: ecmwf_ifs025, run: 2025-11-18T12:00Z\"}"
   }
  ],
  "rows": [
@@ -103,19 +92,19 @@
    "run": "2024-11-11T06:00",
    "grid": {
     "lat": -27.521969,
-    "lon": 151.8813,
-    "elevation_m": 624
+    "lon": 151.78052,
+    "elevation_m": 439
    },
    "day": "2024-11-12",
    "lead": "d0",
    "issue_utc": "2024-11-11T19:30:00.000Z",
    "expected_hours": 19,
    "forecast_hours": 19,
-   "obs_hours": 0,
-   "matched_hours": 0,
-   "status": "observations_incomplete",
-   "mae": null,
-   "bias": null
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.68,
+   "bias": -1.25
   },
   {
    "day": "2024-11-12",
@@ -123,26 +112,26 @@
    "model": "ecmwf_ifs025",
    "run": "2024-11-11T06:00",
    "status": "run_unavailable",
-   "reason": "400 {\"reason\":\"The requested model run is not available. Model: ecmwf_ifs025, run: 2024-11-11T06:00Z\",\"error\":true}"
+   "reason": "400 {\"error\":true,\"reason\":\"The requested model run is not available. Model: ecmwf_ifs025, run: 2024-11-11T06:00Z\"}"
   },
   {
    "model": "ecmwf_ifs",
    "run": "2024-11-10T12:00",
    "grid": {
     "lat": -27.521969,
-    "lon": 151.8813,
-    "elevation_m": 624
+    "lon": 151.78052,
+    "elevation_m": 439
    },
    "day": "2024-11-12",
    "lead": "d1",
    "issue_utc": "2024-11-11T01:00:00.000Z",
    "expected_hours": 24,
    "forecast_hours": 24,
-   "obs_hours": 0,
-   "matched_hours": 0,
-   "status": "observations_incomplete",
-   "mae": null,
-   "bias": null
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.15,
+   "bias": -0.85
   },
   {
    "day": "2024-11-12",
@@ -157,35 +146,45 @@
    "run": "2024-11-12T06:00",
    "grid": {
     "lat": -27.521969,
-    "lon": 151.8813,
-    "elevation_m": 624
+    "lon": 151.78052,
+    "elevation_m": 439
    },
    "day": "2024-11-13",
    "lead": "d0",
    "issue_utc": "2024-11-12T19:30:00.000Z",
    "expected_hours": 19,
    "forecast_hours": 19,
-   "obs_hours": 0,
-   "matched_hours": 0,
-   "status": "observations_incomplete",
-   "mae": null,
-   "bias": null
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 2.72,
+   "bias": -0.44
   },
   {
    "day": "2024-11-13",
    "lead": "d0",
    "model": "ecmwf_ifs025",
    "run": "2024-11-12T06:00",
-   "status": "run_unavailable",
-   "reason": "0 TypeError: fetch failed"
+   "status": "not_downloaded_yet"
   },
   {
-   "day": "2024-11-13",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2024-11-11T12:00",
-   "status": "run_unavailable",
-   "reason": "0 TypeError: fetch failed"
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
+   "day": "2024-11-13",
+   "lead": "d1",
+   "issue_utc": "2024-11-12T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 2.26,
+   "bias": -0.56
   },
   {
    "day": "2024-11-13",
@@ -200,19 +199,19 @@
    "run": "2025-01-14T06:00",
    "grid": {
     "lat": -27.521969,
-    "lon": 151.8813,
-    "elevation_m": 624
+    "lon": 151.78052,
+    "elevation_m": 439
    },
    "day": "2025-01-15",
    "lead": "d0",
    "issue_utc": "2025-01-14T19:30:00.000Z",
    "expected_hours": 19,
    "forecast_hours": 19,
-   "obs_hours": 0,
-   "matched_hours": 0,
-   "status": "observations_incomplete",
-   "mae": null,
-   "bias": null
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 3.32,
+   "bias": -2.94
   },
   {
    "day": "2025-01-15",
@@ -227,19 +226,19 @@
    "run": "2025-01-13T12:00",
    "grid": {
     "lat": -27.521969,
-    "lon": 151.8813,
-    "elevation_m": 624
+    "lon": 151.78052,
+    "elevation_m": 439
    },
    "day": "2025-01-15",
    "lead": "d1",
    "issue_utc": "2025-01-14T01:00:00.000Z",
    "expected_hours": 24,
    "forecast_hours": 24,
-   "obs_hours": 0,
-   "matched_hours": 0,
-   "status": "observations_incomplete",
-   "mae": null,
-   "bias": null
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 3.08,
+   "bias": -2.98
   },
   {
    "day": "2025-01-15",
@@ -247,26 +246,26 @@
    "model": "ecmwf_ifs025",
    "run": "2025-01-13T12:00",
    "status": "run_unavailable",
-   "reason": "400 {\"reason\":\"The requested model run is not available. Model: ecmwf_ifs025, run: 2025-01-13T12:00Z\",\"error\":true}"
+   "reason": "400 {\"error\":true,\"reason\":\"The requested model run is not available. Model: ecmwf_ifs025, run: 2025-01-13T12:00Z\"}"
   },
   {
    "model": "ecmwf_ifs",
    "run": "2025-11-19T06:00",
    "grid": {
     "lat": -27.521969,
-    "lon": 151.8813,
-    "elevation_m": 624
+    "lon": 151.78052,
+    "elevation_m": 439
    },
    "day": "2025-11-20",
    "lead": "d0",
    "issue_utc": "2025-11-19T19:30:00.000Z",
    "expected_hours": 19,
    "forecast_hours": 19,
-   "obs_hours": 0,
-   "matched_hours": 0,
-   "status": "observations_incomplete",
-   "mae": null,
-   "bias": null
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.45,
+   "bias": -1.35
   },
   {
    "day": "2025-11-20",
@@ -281,19 +280,19 @@
    "run": "2025-11-18T12:00",
    "grid": {
     "lat": -27.521969,
-    "lon": 151.8813,
-    "elevation_m": 624
+    "lon": 151.78052,
+    "elevation_m": 439
    },
    "day": "2025-11-20",
    "lead": "d1",
    "issue_utc": "2025-11-19T01:00:00.000Z",
    "expected_hours": 24,
    "forecast_hours": 24,
-   "obs_hours": 0,
-   "matched_hours": 0,
-   "status": "observations_incomplete",
-   "mae": null,
-   "bias": null
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.29,
+   "bias": -1.19
   },
   {
    "day": "2025-11-20",
@@ -301,104 +300,147 @@
    "model": "ecmwf_ifs025",
    "run": "2025-11-18T12:00",
    "status": "run_unavailable",
-   "reason": "0 TypeError: fetch failed"
+   "reason": "400 {\"error\":true,\"reason\":\"The requested model run is not available. Model: ecmwf_ifs025, run: 2025-11-18T12:00Z\"}"
   },
   {
    "day": "2026-11-20",
    "lead": "d0",
    "model": "ecmwf_ifs",
    "run": "2026-11-19T06:00",
-   "status": "run_unavailable",
-   "reason": "0 TypeError: fetch failed"
+   "status": "not_downloaded_yet"
   },
   {
-   "day": "2026-11-20",
-   "lead": "d0",
    "model": "ecmwf_ifs025",
    "run": "2026-11-19T06:00",
-   "status": "run_unavailable",
-   "reason": "0 TypeError: fetch failed"
+   "grid": {
+    "lat": -27.5,
+    "lon": 151.75,
+    "elevation_m": 439
+   },
+   "day": "2026-11-20",
+   "lead": "d0",
+   "issue_utc": "2026-11-19T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 0.98,
+   "bias": -0.79
   },
   {
    "model": "ecmwf_ifs",
    "run": "2026-11-18T12:00",
    "grid": {
     "lat": -27.521969,
-    "lon": 151.8813,
-    "elevation_m": 624
+    "lon": 151.78052,
+    "elevation_m": 439
    },
    "day": "2026-11-20",
    "lead": "d1",
    "issue_utc": "2026-11-19T01:00:00.000Z",
    "expected_hours": 24,
    "forecast_hours": 24,
-   "obs_hours": 0,
-   "matched_hours": 0,
-   "status": "observations_incomplete",
-   "mae": null,
-   "bias": null
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.74,
+   "bias": -1.74
   },
   {
    "model": "ecmwf_ifs025",
    "run": "2026-11-18T12:00",
    "grid": {
     "lat": -27.5,
-    "lon": 152,
-    "elevation_m": 624
+    "lon": 151.75,
+    "elevation_m": 439
    },
    "day": "2026-11-20",
    "lead": "d1",
    "issue_utc": "2026-11-19T01:00:00.000Z",
    "expected_hours": 24,
    "forecast_hours": 24,
-   "obs_hours": 0,
-   "matched_hours": 0,
-   "status": "observations_incomplete",
-   "mae": null,
-   "bias": null
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.27,
+   "bias": -1.23
   },
   {
    "model": "ecmwf_ifs",
    "run": "2026-11-27T06:00",
    "grid": {
     "lat": -27.521969,
-    "lon": 151.8813,
-    "elevation_m": 624
+    "lon": 151.78052,
+    "elevation_m": 439
    },
    "day": "2026-11-28",
    "lead": "d0",
    "issue_utc": "2026-11-27T19:30:00.000Z",
    "expected_hours": 19,
    "forecast_hours": 19,
-   "obs_hours": 0,
-   "matched_hours": 0,
-   "status": "observations_incomplete",
-   "mae": null,
-   "bias": null
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.67,
+   "bias": -1.58
   },
   {
-   "day": "2026-11-28",
-   "lead": "d0",
    "model": "ecmwf_ifs025",
    "run": "2026-11-27T06:00",
-   "status": "run_unavailable",
-   "reason": "0 TypeError: fetch failed"
+   "grid": {
+    "lat": -27.5,
+    "lon": 151.75,
+    "elevation_m": 439
+   },
+   "day": "2026-11-28",
+   "lead": "d0",
+   "issue_utc": "2026-11-27T19:30:00.000Z",
+   "expected_hours": 19,
+   "forecast_hours": 19,
+   "obs_hours": 19,
+   "matched_hours": 19,
+   "status": "ok",
+   "mae": 1.58,
+   "bias": -1.31
   },
   {
-   "day": "2026-11-28",
-   "lead": "d1",
    "model": "ecmwf_ifs",
    "run": "2026-11-26T12:00",
-   "status": "run_unavailable",
-   "reason": "0 TypeError: fetch failed"
-  },
-  {
+   "grid": {
+    "lat": -27.521969,
+    "lon": 151.78052,
+    "elevation_m": 439
+   },
    "day": "2026-11-28",
    "lead": "d1",
+   "issue_utc": "2026-11-27T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.91,
+   "bias": -1.78
+  },
+  {
    "model": "ecmwf_ifs025",
    "run": "2026-11-26T12:00",
-   "status": "run_unavailable",
-   "reason": "0 TypeError: fetch failed"
+   "grid": {
+    "lat": -27.5,
+    "lon": 151.75,
+    "elevation_m": 439
+   },
+   "day": "2026-11-28",
+   "lead": "d1",
+   "issue_utc": "2026-11-27T01:00:00.000Z",
+   "expected_hours": 24,
+   "forecast_hours": 24,
+   "obs_hours": 24,
+   "matched_hours": 24,
+   "status": "ok",
+   "mae": 1.46,
+   "bias": -1.21
   }
  ]
 }

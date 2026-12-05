@@ -1,0 +1,151 @@
+# Stage 3C and 3D: development report (for review, not deployed)
+
+Owner approvals of 5 Dec 2026, items 3–8, plus the Social Media Forecast Publishing addendum. Everything here is on the branch `feature/stage3c` and needs the owner's review before production. `ENGINE_MODE` stays `shadow`. No production weighting, bias correction or threshold change. The 30-matched-day and minimum-event requirements are unchanged.
+
+Already deployed (approved): PR #19 (backend 0.19.2, migration 7) and PR #20 (25–26 Nov evidence, migration 8).
+
+## 1. Storm outcomes, version 2: the forecast window (`outcome-v2.js`, migration 9)
+
+**What it does.** Each archived storm forecast is judged only on its own valid period: same day from the 05:30 issue to 24:00, next day the whole day. It keeps four kinds of evidence apart:
+
+- **confirmed observed:** station measurements, or reports timed inside the window;
+- **local warning:** official polygon, council area or town named;
+- **district warning:** district or possible regional match. This is warning evidence only, never local proof;
+- **unknown:** too few stations, too few warning checks, or a report whose time cannot be placed.
+
+It also applies these rules:
+
+- An event before the issue time is excluded and listed. When a qualifying event follows inside the window, that later event is used.
+- A missing report never counts as proof that no storm occurred.
+- Version 1 outcomes and every archived forecast stay unchanged. Version 2 rows go to a separate `hazard_outcomes_v2` table, insert-once and immutable once the day is final (60 h).
+- Only scheduled records are scored; off-schedule records are listed separately.
+
+**Recalculated differences on the live archive.** These were checked against the live D1 tables with read-only queries: the warnings and their issue times, station measurements inside each window, and the version 1 outcome basis.
+
+| Day | Lead | Hazard | Version 1 | Version 2 | Why |
+|---|---|---|---|---|---|
+| 29 Nov | d0 | organised | observed (hit) | **not observed (false alarm)** | Version 1 credited Warwick's 32.4 mm/h, which fell about 01:00–02:00 AEST, before the 05:30 issue. Inside the window the heaviest hour was Oakey's 24.4 mm (about 18:00 AEST), below the 30 mm/h criterion. The highest gust in the window was 80 km/h at Oakey, below 90. |
+| 29 Nov | d0 | heavy rain | observed (hit) | **not observed (false alarm)** | As above. |
+| 29 Nov | d0 | local warning | 6 warnings (5 naming Toowoomba) | **none in window** | All six were issued between 00:29 and 02:27 AEST, before the issue, so they are now excluded and listed. |
+
+Everything else is unchanged:
+
+- 29 Nov d0, development: still observed. A storm signature at Oakey at 17:54–18:10 AEST (27.2 → 18.6 °C, gust 80 km/h) falls inside the window.
+- 29 Nov d1: unchanged, because its window is the whole of 29 Nov.
+- 16, 24 and 28 Nov and 3 Dec: unchanged, because all their evidence came after the issue.
+- Version 2 adds categories. 24 Nov and 3 Dec become `district_warning_only` (possible regional matches only). 28 Nov becomes `local_warning_only` (Toowoomba named at 23:02 and 23:33).
+
+**Effect on scores.** Same-day organised moves from 2 hits to 1 hit and 1 false alarm. Same-day heavy rain moves from 1 hit to 1 false alarm. Every hazard remains *insufficient evidence* (minimum 30 cases and 5 events), so no published status changes.
+
+After deployment the same comparison is computed by the code (`/api/accuracy` → `severe_v2.differences`), so it can be checked against this table.
+
+## 2. ECMWF Single Runs backtest (`tools/backtest-runs`, GitHub Actions only)
+
+The backtest is labelled "ECMWF only. Not a four-model comparison." Its results stay apart from live verification and never count toward the 30-day threshold. It runs only on GitHub Actions, never in the Worker, so live and scheduled requests are never competed with.
+
+**How it fetches**
+
+- **Runs:** only runs available at the historical issue time (initialised at least 8 h before), and no reanalysis.
+- **Budget:** weighted calls are counted before each request. Limits are 300 a day and 150 a run.
+- **429 handling:** after 2 consecutive 429s the job stops for the day.
+- **Caching:** downloads are cached (actions/cache) and resume without duplicates. Network errors and 5xx are retried twice and never cached.
+- **Missing data:** an hour without an observation is missing, never a pass.
+
+**Pilot 1 (24 weighted calls).** This found two defects before any large run:
+
+1. **No observations.** IEM holds no METAR archive for Toowoomba Airport (YTWB). Pilot days now use **Toowoomba Wellcamp (YBWW)**, archived since Nov 2020, with the forecast taken at the same point. Wellcamp is about 13 km west and lower than the live verification station (BOM 95551), so these are **not** the live Toowoomba-station scores.
+2. **Network errors cached as permanent.** 8 of 24 requests failed with network errors and were cached as "unavailable". They are now retried and never cached.
+
+**Model availability found by the pilot**
+
+- `ecmwf_ifs` (IFS HRES, about 9 km) is in the archive for 2024–2026.
+- `ecmwf_ifs025` (the 0.25° product the app uses) answered "run not available" for 2024 and 2025, and was available for Nov 2026. So the season backtest describes HRES, not the exact operational feed (see `docs/BACKTEST_SINGLE_RUNS.md`, "Differences from the operational model").
+
+**Pilot 2 and the full run.** Pilot 2 results are in `backtest-runs/results.json` and `docs/BACKTEST_SINGLE_RUNS.md`, written by the workflow. The full season (Oct–Mar, 2024–26) is about 1,300 weighted calls. At 300 a day that is at least 5 days, and switching to it needs the owner to set `mode: "season"` after reviewing the pilot.
+
+## 3. Shadow diagnostics (`storm-diagnostics.js`, migration 10)
+
+These fields are computed from data already fetched, with no new requests:
+
+| Field | Status | How |
+|---|---|---|
+| Wet-bulb zero height | **calculated** when the 0 °C wet-bulb crossing lies between pressure levels | Psychrometric wet bulb from T and RH at each level, interpolated in height |
+|  | **approximate** with `lower_bound_agl_m` when it lies below the lowest level | Lower bound only |
+|  | **unavailable** when levels are missing | — |
+| Hail-growth-zone instability | **approximate** | Surface-parcel buoyancy (Bolton LCL, pseudo-adiabatic ascent) at the pressure levels sampled in the lower hail-growth zone; lists the levels used |
+| Hourly ingredient evolution | lapse rate 600–500 hPa **calculated**; CAPE, CIN, freezing level and precipitable water are **model fields** | Per hour of the valid window, per model: CAPE max, CIN min, wet-bulb zero, hail-zone buoyancy, 600–500 hPa lapse rate, freezing level, precipitable water |
+
+**Storage.** About 17.5 KB per assessment for 4 models. That is 2 scheduled records a day, so about 35 KB a day or about 13 MB a year. Recovery records are written only when a record is missing. The live database is 10.9 MB, against the free D1 allowance of 5 GB.
+
+The diagnostics are not used by any score. The freezing-level hail candidate is not activated, and no threshold changes.
+
+## 4. Mooloolah Valley / Nambour: why `observation_unavailable`
+
+| Finding | Cause | Defect? |
+|---|---|---|
+| 28 storm records unscored | There is no storm observation source outside Toowoomba, by design (warnings are collected per area, but outcomes and reports are verified only for Toowoomba) | No. Now labelled `no_observation_source_by_design` in `not_scored` |
+| Rain days 16 and 23 Nov (both leads) | The Nambour gauge sent nulls (16 Nov 04:00–23:00 UTC; 23 Nov 02:30–23:00 UTC). It was a BOM outage, and the rule correctly excludes these days | No. Labelled `station_measurement_missing` |
+| Hourly temperature 18–19 Nov (both areas) | Records from before 0.19.1 did not store forecast hours | No (historical). Labelled `pre_0191_forecast_or_station_unrecorded` |
+| Station mapping and collection | Nambour 95572 at 13.6 km; 48 readings a day | Correct |
+
+There was no confirmed defect to repair. The repair is the new classification, so the accuracy report says why each record was not scored instead of showing a bare `observation_unavailable`.
+
+## 5. Regional preparation (`regional.js`, off by default)
+
+The prepared locations are:
+
+- Brisbane → Brisbane City
+- Ipswich → Amberley
+- Mooloolah → Nambour
+- Sunshine Coast
+- Warwick
+- Kingaroy
+
+Each location is kept independent; no result is shared between places. It is activated only with `REGIONAL_POINTS=on`, and Toowoomba is always fetched first.
+
+**Actual weighted cost.** Open-Meteo counts one call per location in a multi-location request, so extra locations are not cheap:
+
+| | Per archive request | Per day (2 requests) |
+|---|---|---|
+| Now (Toowoomba) | 1.2 | 2.4 |
+| With 6 regional points | 8.4 | 16.8 |
+| Added | 7.2 | **14.4** |
+
+## 6. Daily Forecast Briefing and social-media publishing (Stage 3D)
+
+**Backend: `/api/briefing` (`briefing.js`)**
+
+- **Formats:** short, detailed, professional bulletin, independent vs BOM, technical.
+- **Periods:** today, tomorrow, next 48 h, 7 days.
+- **Other options:** independent or BOM-inclusive mode; emoji, hashtag and branding options (SEQ Weather Intelligence, StormDesk, none).
+- **Templates:** deterministic, with no AI service. They use data the app already fetches (existing reuse windows); the 7-day outlook is read only for the 7-day period.
+
+**Safeguards built into the templates and tested**
+
+- Storm wording follows the environment class: "not favoured", "cannot be ruled out", "could support", "strongly supports". It is never a probability, and never "likely", "expected" or "severe".
+- Chance of rain appears only as BOM's own figure, attributed, in BOM mode.
+- Independent mode is labelled operational model guidance (ECMWF, GFS, ICON, UKMO), never the shadow engine.
+- Experimental assessments are never called warnings.
+- BOM warnings are attributed. "No warning matched" always adds that warnings can be issued at short notice; it is never an all-clear.
+- Attribution lines: Open-Meteo CC BY 4.0, © Bureau of Meteorology. The screen reminds the user that the Open-Meteo free tier is non-commercial.
+- Graphics: the fields and the 1080×1080, 1080×1350 and 1080×1920 sizes are prepared, but nothing is rendered.
+
+**Android 0.9.1 (staging APK for review)**
+
+- A header button opens "Forecast briefing and sharing", combined with the Daily Forecast Briefing in one screen.
+- **Controls:** period, independent/BOM, format, branding, emojis, hashtags.
+- **Requests:** one request per press of Generate. Editing, copying, sharing, Reset and Save make no request (tested).
+- **Preview:** editable, with Copy, Copy without hashtags, Share (Android share sheet), Reset, and Save copy (timestamped, kept on the phone, up to 50, each can be deleted).
+- **Publishing:** nothing is posted automatically.
+
+The same release carries the two owner-requested text corrections:
+
+- The Accuracy screen now says the report is **Toowoomba verification only**, with the backend's scope note.
+- The model comparison names **UKMO** with ECMWF, GFS and ICON. The Outlook note correctly stays at three models, because the 7-day outlook uses only ECMWF, GFS and ICON.
+
+## Manual items for the owner
+
+1. Review this branch (PR) and the staging APK. Decide on deploying items 1, 3, 5 and 6. Regional points stay off until separately approved.
+2. Review pilot 2, then approve switching the backtest to `mode: "season"`, or not.
+3. Accept or reject Wellcamp (YBWW) as the backtest observation site.
+4. Before any public or commercial posting, check the redistribution terms: Open-Meteo's free tier is non-commercial, and BOM material is © Commonwealth of Australia.

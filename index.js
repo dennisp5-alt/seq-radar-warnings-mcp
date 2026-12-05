@@ -35,7 +35,7 @@ import { stormMapHtml } from './stormmap-page.js';
 import { appStatus, appSnapshot, appSection, modelComparison, appDiagnostics, SECTIONS, APP_PLACES } from './appview.js';
 import { briefingFor } from './briefing.js';
 
-const VERSION='0.19.2';
+const VERSION='0.20.0';
 // Towns shown on the storm-environment map: every severe sampling point, once.
 const STORM_MAP_CRON='5-55/10 * * * *';
 const MAP_TOWNS=(()=>{const seen=new Map();for(const cfg of Object.values(SAMPLING))for(const p of cfg.points)if(!seen.has(p.id))seen.set(p.id,{id:p.id,name:p.name,latitude:p.latitude,longitude:p.longitude});return [...seen.values()];})();

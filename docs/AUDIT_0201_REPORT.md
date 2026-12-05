@@ -1,6 +1,6 @@
 # Post-release audit of backend 0.20.1 / Android 0.9.2: correction stage (backend 0.20.2, for review)
 
-This responds to the ChatGPT audit of 5 Dec 2026. It is backend-only: no Android build was needed. The work is on branch `fix/post-release-audit` and is not merged or deployed. Regression tests for every finding are in `test/audit-020.test.js`, `test/briefing.test.js` and `test/storm-diagnostics.test.js` (333 Worker tests pass).
+This responds to the ChatGPT audit of 5 Dec 2026. It is backend-only: no Android build was needed. The work is on branch `fix/post-release-audit` and is not merged or deployed. Regression tests for every finding are in `test/audit-020.test.js`, `test/briefing.test.js` and `test/storm-diagnostics.test.js` (333 Worker tests pass; 340 with the 0.20.3 controlled update).
 
 Nothing in this stage changes production weighting, bias correction, severe thresholds or `ENGINE_MODE` (still `shadow`). Archives, verification history, social sharing and image cards are preserved.
 

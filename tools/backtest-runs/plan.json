@@ -1,5 +1,5 @@
 {
- "mode": "pilot",
+ "mode": "season",
  "note": "Pilot first (owner instruction, 5 Dec 2026). Switch mode to 'season' only after the pilot report is reviewed.",
  "station": {"id": "ybww", "metar": "YBWW", "label": "Toowoomba Wellcamp Airport (YBWW)", "latitude": -27.5583, "longitude": 151.7933,
   "note": "IEM holds no METAR archive for Toowoomba Airport (YTWB, BOM 95551); the pilot of 5 Dec 2026 returned 0 rows. Wellcamp is the nearest archived site (since Nov 2020), about 13 km west and lower. Forecasts are taken at Wellcamp so forecast and observation share a site; results are not the live Toowoomba-station score."},

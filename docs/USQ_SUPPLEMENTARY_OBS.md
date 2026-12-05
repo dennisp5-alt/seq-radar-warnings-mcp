@@ -1,10 +1,18 @@
 # USQ Toowoomba Ag Plot (WeatherMation Live) as a supplementary observation source: investigation
 
-Status: **investigation only; nothing is collected or deployed.** Access permission is pending; see section 1. This is a separate development task, kept apart from the approved 0.20.3 work. There is no forecast weighting, threshold or engine change, and no Android build.
+> **CLOSED, DEFERRED (owner decision, 6 Dec 2026).** The automated WeatherMation/USQ integration is cancelled to keep development simple and to avoid third-party permission requests. There is:
+> - no automated WeatherMation collection;
+> - no USQ forecast point;
+> - no database or Android change for USQ;
+> - no outstanding owner action, and no permission request will be sent.
+>
+> USQ readings may still be used as supplementary evidence from owner-supplied screenshots (`third_party_station`), kept separate from BOM. One example is the 1.0 mm reading at 05:18 AEST on 6 Dec in the 5 Dec event record. The findings below are kept for reference, in case this is revisited.
+
+Status at closure: investigation only. Nothing was collected or deployed. This is a separate development task, kept apart from the approved 0.20.3 work. There is no forecast weighting, threshold or engine change, and no Android build.
 
 ## 1. Data access and permission (investigated 6 Dec 2026)
 
-**Approved in principle (owner, 6 Dec 2026):** the architecture below, the 30-minute interval, independent verification, the quality safeguards and an additional forecast point. This is subject to confirmed access permission and site coordinates. **No automated collection until both are satisfied.**
+*(Superseded by the closure above. The architecture was approved in principle earlier on 6 Dec, then cancelled.)*
 
 | Question | Finding |
 |---|---|
@@ -23,7 +31,7 @@ Status: **investigation only; nothing is collected or deployed.** Access permiss
 
 Route (b) is preferred. Until then, USQ readings enter only as owner-supplied screenshots (`third_party_station`).
 
-**Permission request (to UniSQ, copy to Environdata).** It asks for:
+**Permission request (not sent; cancelled with the integration).** It would have asked for:
 - permission for non-commercial verification use, with attribution;
 - whether readings may be shown in the app or in public posts;
 - a scheduled export (SFTP or email, 30-minute summaries) as the preferred method;

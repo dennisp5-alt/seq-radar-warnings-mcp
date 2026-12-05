@@ -54,6 +54,15 @@ Cloudflare-native read-only prototype. **The GitHub repository is source code: i
 - [Cloudflare Workers Git integration](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/)
 
 
+## v0.20.2 — post-release audit corrections (for review)
+- Independent briefings take nothing from BOM (model-only explanation; tested against changed BOM inputs).
+- Full technical briefings (independent, standard, comparison) from cached data; new read-only connector tool `get_daily_briefing`.
+- Connector: latest Android release kept in sync and separated from the installed version; accuracy exposes scope, models_v2, severe_v2.
+- Short posts: validity, rain, qualified storm timing, place-named warning line; rolling 48 hours; seven days name their models and add BOM only when included; no Infinity/NaN.
+- A failed warnings feed is never "no warning"; no generic text without forecast data.
+- Shadow diagnostics v2: per-point provenance, unresolved wet-bulb zero with its lower bound, honest hail-zone naming.
+- Details: `docs/AUDIT_0201_REPORT.md`.
+
 ## v0.20.0 — Stage 3C/3D (for review; not deployed until approved)
 - Storm outcomes version 2 judged on each forecast's own window (migration 9); version 1 unchanged.
 - Shadow storm diagnostics: wet-bulb zero, hail-growth-zone buoyancy, hourly ingredients (migration 10); not scored.

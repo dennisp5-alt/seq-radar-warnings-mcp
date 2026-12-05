@@ -33,8 +33,10 @@ ok(!tools.some(t=>/(^|_)(create|delete|update|set|deploy|write|post|put|remove|r
 
 const st=await call('get_app_status',{area:'toowoomba'});
 ok(!st.isError&&st.value?.status==='ok','get_app_status ('+st.ms+' ms)');
-info('service '+st.value?.service_version+', android '+st.value?.android_version+', place '+st.value?.place?.label+' station '+st.value?.place?.station);
+info('service '+st.value?.service_version+', android latest '+st.value?.android?.latest_release+' (installed: '+st.value?.android?.installed_version+')'+', place '+st.value?.place?.label+' station '+st.value?.place?.station);
 if(expectVersion)ok(st.value?.service_version===expectVersion,'get_app_status reports service '+expectVersion);
+ok(/^\d+\.\d+\.\d+$/.test(st.value?.android?.latest_release||'')&&st.value?.android?.installed_version===null,'status separates the latest Android release from the installed version');
+ok(!!tools.find(x=>x.name==='get_daily_briefing'&&x.annotations?.readOnlyHint===true),'get_daily_briefing listed, read-only');
 
 const snap=await call('get_app_snapshot',{area:'toowoomba'});
 ok(!snap.isError&&snap.value?.status==='ok','get_app_snapshot ('+snap.ms+' ms, '+snap.bytes+' bytes)');
@@ -67,6 +69,27 @@ for(const sec of ['now','severe','models','warnings','radar','accuracy','hourly'
  const r=await call('get_app_section',{area:'toowoomba',section:sec,...(sec==='severe'?{detail:'technical'}:{})});
  ok(!r.isError&&r.value&&r.value.status!=='invalid_section','get_app_section '+sec+' ('+r.ms+' ms, '+r.bytes+' bytes)');
 }
+const accSec=await call('get_app_section',{area:'toowoomba',section:'accuracy'});
+const accv=accSec.value?.accuracy;
+ok(accv&&'models_v2' in accv&&'severe_v2' in accv&&'scope' in accv,'accuracy section exposes models_v2, severe_v2 and scope');
+// Daily Forecast Briefing through the connector, as ChatGPT would ask for it.
+for(const [fmt,mode] of [['technical','independent'],['technical','bom'],['technical_comparison','bom'],['short','independent']]){
+ const b=await call('get_daily_briefing',{area:'toowoomba',format:fmt,mode,period:'today'});
+ ok(!b.isError&&['ok','no_forecast_data'].includes(b.value?.status),'get_daily_briefing '+fmt+'/'+mode+' ('+b.ms+' ms, '+b.bytes+' bytes, '+b.value?.status+')');
+ if(fmt.startsWith('technical')&&b.value?.status==='ok'){
+  for(const h of ['OBSERVATIONS','HOURLY BY MODEL','INGREDIENTS BY MODEL','LOCAL VERIFICATION','RADAR AND WARNINGS','MISSING FIELDS'])ok(b.value.text.includes(h),fmt+'/'+mode+' has '+h);
+  ok(!/engine forecast|shadow_diagnostics|wbz_/.test(b.raw||''),fmt+'/'+mode+' has no private engine or shadow data');
+ }
+ if(mode==='independent'&&b.value?.status==='ok')ok(!/\d+% chance of rain|BOM town forecast/.test(b.value.text),fmt+' independent has no BOM forecast content');
+ if(fmt==='short')info('short briefing: '+JSON.stringify(b.value?.text||'').slice(0,500));
+}
+const wk=await call('get_daily_briefing',{area:'toowoomba',format:'technical',period:'week',mode:'independent'});
+if(wk.value?.status==='ok'){ok(/LIMITATION: Hourly model values and atmospheric diagnostics cover only the first 48 hours/.test(wk.value.text),'seven-day technical states the 48-hour limit');
+ ok(/DAILY OUTLOOK, SEVEN DAYS/.test(wk.value.text),'seven-day technical carries the daily outlook');}
+const fh=await call('get_daily_briefing',{area:'toowoomba',format:'technical',period:'tomorrow',detail:'full'});
+if(fh.value?.status==='ok'){ok(/VALIDITY: tomorrow, full day/.test(fh.value.text)&&/HOURLY BY MODEL, EVERY HOUR/.test(fh.value.text)&&/from \d+/.test(fh.value.text),'full hourly technical copy for tomorrow ('+fh.bytes+' bytes)');
+ const via=Object.values(fh.value.technical?.ingredient_source?.models||{}).map(m=>m.model+': '+(m.via||m.status)+(m.upstream_cache_status?' [cf '+m.upstream_cache_status+']':''));
+ info('ingredient reuse: '+via.join(' | '));}
 const town=await call('get_app_section',{area:'q:roma',section:'now'});
 ok(!town.isError&&town.value?.place?.kind==='town','a town place works (q:roma)');
 

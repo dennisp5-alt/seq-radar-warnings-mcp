@@ -406,6 +406,24 @@ export function bomLine(bomDay,today=null){
   rain_text:bits.length?'BOM: '+bits.join(', ')+'.':null,
   storm_text:storm.lines.join(' ')};
 }
+// BOM-free explanation for independent output (briefing independent mode, connector). Built only from the
+// four models' hourly values in each part; no BOM wording, storm status or figures can reach it (tested).
+export function independentExplanation(parts){
+ const wetParts=parts.filter(p=>p.resolved&&p.rain&&!/Mostly dry/.test(p.rain));
+ const dryParts=parts.filter(p=>p.resolved&&/Mostly dry/.test(p.rain||''));
+ const unresolved=parts.filter(p=>!p.resolved);
+ const s=[];
+ const names=ps=>joinList(ps.map(p=>p.label.toLowerCase()));
+ if(wetParts.length&&dryParts.length)s.push('The models show showers in the '+names(wetParts)+', with the '+names(dryParts)+' mostly dry.');
+ else if(wetParts.length)s.push('The models show showers at times through the day.');
+ else if(dryParts.length)s.push('The models keep the day mostly dry.');
+ const stormParts=parts.filter(p=>p.storm_models>=2&&p.storm_ingredients_aest);
+ const unstable=parts.filter(p=>p.resolved&&p.storm_check?.status==='instability_only');
+ if(stormParts.length)s.push('The models show storm ingredients, mainly in the '+names(stormParts)+'; exact timing and location remain uncertain.');
+ else if(unstable.length)s.push('Some models show atmospheric instability in the '+names(unstable)+' without a clear trigger; development at this location is uncertain.');
+ if(unresolved.length)s.push('Model guidance does not cover the '+names(unresolved)+'.');
+ return s.join(' ')||null;
+}
 export function headlineExplanation(bom,parts){
  const wetParts=parts.filter(p=>p.resolved&&p.rain&&!/Mostly dry/.test(p.rain));
  const dryParts=parts.filter(p=>p.resolved&&/Mostly dry/.test(p.rain||''));
@@ -488,6 +506,7 @@ export function daySection(title,date,label,partDefs,bomDay,models){
  const whole=describePart({id:title.toLowerCase(),label:title,from,to:from<dayEnd?dayEnd:to},models);
  return {date_aest:date,title,label,valid_from_aest:from,valid_to_aest:to,bom:bomDay,
   explanation:headlineExplanation(bomDay,parts),
+  explanation_independent:independentExplanation(parts),
   temperature:{bom_min:bomDay?.min_c??null,bom_max:bomDay?.max_c??null,model_max:whole.temp_max??null,warmest_aest:whole.warmest_aest??null,
    warmest_text:whole.warmest_aest?'Warmest around '+clock(whole.warmest_aest)+' in the models.':null},
   conditions:[whole.sky,whole.humidity].filter(Boolean).join(', ')||null,

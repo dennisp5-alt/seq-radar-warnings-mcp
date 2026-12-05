@@ -29,5 +29,6 @@ test('withDiagnostics leaves every class, peak and confidence identical; diagnos
  assert.equal(n,ok.length);
  const bytes=db.raw.prepare('SELECT SUM(LENGTH(hours_json)+LENGTH(fields_json)) AS b FROM severe_diagnostics').get().b;
  console.log('diagnostics bytes for one archived assessment:',bytes,'(',n,'models)');
- assert.ok(bytes<20000,'well under 20 kB per assessment');
+ // Version 2 keeps per-point rows for provenance: about 70 kB per assessment, about 50 MB a year at two a day.
+ assert.ok(bytes<80000,'under 80 kB per assessment');
 });

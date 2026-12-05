@@ -65,7 +65,7 @@ test('snapshot values are the app\'s own values, not recomputed',at(NOW,async()=
  assert.deepEqual(now.glance.models.map(m=>m.label),['ECMWF','GFS','ICON','UKMO']);
  assert.deepEqual(now.glance.today.parts.map(p=>p.summary),g.today.parts.map(p=>p.summary));
  assert.deepEqual(now.glance.next_hours.summary,g.next_hours.summary);
- assert.equal(s.android_version,ANDROID_VERSION);
+ assert.equal(s.android.latest_release,ANDROID_VERSION);assert.equal(s.android.installed_version,null);
  assert.ok(s.bytes<200000,'snapshot '+s.bytes+' bytes');
  console.log('# default snapshot bytes:',s.bytes);
  // The Now screen's thunderstorm wording, as the phone builds it from the same payloads.
@@ -132,7 +132,7 @@ test('bounded: long arrays are shortened and marked, never silently dropped',()=
 });
 
 test('read-only: no writes, no credentials, no private engine records in the view or its tools',()=>{
- for(const f of ['../appview.js','../presentation.js']){
+ for(const f of ['../appview.js','../presentation.js','../briefing.js','../technical-briefing.js']){
   const src=read(f);
   assert.ok(!/\b(INSERT|UPDATE|DELETE|DROP|REPLACE INTO)\b/.test(src),f+': no SQL writes');
   assert.ok(!/\.prepare\(|\.batch\(|\.exec\(/.test(src),f+': no direct database statements');
@@ -144,7 +144,8 @@ test('read-only: no writes, no credentials, no private engine records in the vie
  const tools=[...idx.matchAll(/registerTool\('(get_app_[a-z_]+)'/g)].map(m=>m[1]);
  assert.deepEqual(tools,['get_app_status','get_app_snapshot','get_app_section','get_app_model_comparison','get_app_diagnostics']);
  const block=idx.slice(idx.indexOf("registerTool('get_app_status'"),idx.indexOf("registerTool('get_weather_system_health'"));
- assert.equal((block.match(/annotations:RO/g)||[]).length,5,'every app tool is marked read-only');
+ assert.equal((block.match(/annotations:RO/g)||[]).length,6,'every app tool (and get_daily_briefing) is marked read-only');
+ assert.match(block,/registerTool\('get_daily_briefing'/);
  assert.match(idx,/const RO=\{readOnlyHint:true,destructiveHint:false/);
  // The skill view used is the public one (authorised diagnostics need the private token, which these tools never send).
  assert.match(read('../appview.js'),/skillReport\(env,\{area:place\.id\}\)/);

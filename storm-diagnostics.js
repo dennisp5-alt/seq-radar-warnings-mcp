@@ -4,7 +4,10 @@
 //   calculated  - from the model's own levels with a standard formula;
 //   approximate - computed, but with an assumption stated in `method` (e.g. a standard-atmosphere pressure);
 //   unavailable - the inputs needed are not in the request (never estimated from nothing).
-export const DIAG_VERSION=1;
+// Version 2 (post-release audit): per-location provenance kept per hour; wet-bulb zero above the highest level
+// with a dew point is 'unresolved' with its lower bound (never dropped when aggregating); hail-zone buoyancy is
+// named as the maximum sampled parcel excess, not hail-growth-zone CAPE. Version 1 rows stay as archived.
+export const DIAG_VERSION=2;
 const num=x=>x===null||x===undefined||!Number.isFinite(Number(x))?null:Number(x);
 const r1=x=>x===null?null:Math.round(x*10)/10;
 
@@ -63,7 +66,9 @@ export function hourDiagnostics(h,i,elevation){
    for(let k=1;k<pts.length;k++){const a=pts[k-1],b=pts[k];
     if(b.tw<=0){const z=a.z+(b.z-a.z)*a.tw/(a.tw-b.tw);wbz={value:Math.round(z-elev),type:a.approx?'approximate':'calculated',
      method:'linear between the wet-bulb temperatures of the two bracketing levels'+(a.approx?' (2 m wet bulb uses a standard-atmosphere pressure)':'')+'; height above ground'};done=true;break;}}
-   if(!done&&pts.length===3)wbz={value:null,type:'unavailable',lower_bound_agl_m:Math.round(pts[2].z-elev),reason:'wet bulb above 0 °C at 700 hPa; no dew point above 700 hPa in the request'};
+   // Above the highest level with a dew point (700 hPa at best) the crossing cannot be resolved: keep the bound.
+   if(!done){const top=pts[pts.length-1];wbz={value:null,type:'unresolved',lower_bound_agl_m:Math.round(top.z-elev),
+    reason:'wet bulb above 0 °C at the highest level with a dew point ('+(pts.length===3?'700 hPa':pts.length===2?'850 or 700 hPa':'2 m')+'); no dew point above 700 hPa in the request, so the wet-bulb zero is at least this high'};}
   }
  }
  // Hail-growth zone (−10 to −30 °C) buoyancy: parcel minus environment at the requested levels whose
@@ -76,7 +81,7 @@ export function hourDiagnostics(h,i,elevation){
   const inZone=[600,500,700].filter(p=>lv[p].t!==null&&lv[p].t<=-10&&lv[p].t>=-30);
   if(inZone.length){
    const b=inZone.map(p=>({p,b:parcel.temps[p]-lv[p].t}));const best=b.reduce((x,y)=>y.b>x.b?y:x);
-   hgz={value:r1(best.b),type:'approximate',levels_sampled_hpa:inZone.sort((x,y)=>y-x),
+   hgz={value:r1(best.b),type:'approximate',level_hpa:best.p,levels_sampled_hpa:inZone.sort((x,y)=>y-x),
     method:'surface parcel (2 m), Bolton LCL and pseudo-adiabatic ascent; surface pressure from the standard atmosphere; no virtual-temperature correction; −30 °C level not sampled'};
   }else hgz={value:null,type:'unavailable',reason:'no requested level between −10 and −30 °C this hour'};
  }
@@ -84,25 +89,45 @@ export function hourDiagnostics(h,i,elevation){
   lapse_600_500:lv[600].t!==null&&lv[500].t!==null&&lv[600].z!==null&&lv[500].z!==null?{value:r1((lv[600].t-lv[500].t)/((lv[500].z-lv[600].z)/1000)),type:'calculated'}:{value:null,type:'unavailable'}};
 }
 
-// Hourly evolution over the sampled points for one model: area extremes per hour, with the field labels.
-export function modelDiagnostics(list,fromAest,toAest){
+export const P_COLUMNS=Object.freeze(['cape_jkg','wbz_agl_m','wbz_type','wbz_lower_bound_agl_m','hgz_sampled_buoyancy_c','hgz_level_hpa']);
+const WBZ_CODE=Object.freeze({calculated:'c',approximate:'a',unresolved:'u',unavailable:'n'});
+// Hourly evolution over the sampled points for one model. Each hour keeps every point's own values (p) as well as
+// the area extremes, and says which point each extreme came from, so aggregation loses no provenance.
+// names: the sampled point ids in request order.
+export function modelDiagnostics(list,fromAest,toAest,names=[]){
  const time=list[0]?.hourly?.time||[];
  const hours=[];
+ const id=k=>names[k]||'p'+k;
  for(let i=0;i<time.length;i++){
   if(time[i]<fromAest||time[i]>=toAest)continue;
   const per=list.map(l=>hourDiagnostics(l.hourly,i,l.elevation));
-  const vals=k=>per.map(x=>x[k].value).filter(v=>v!==null);
-  const g=k=>list.map(l=>num(l.hourly[k]?.[i])).filter(v=>v!==null);
-  const max=a=>a.length?Math.max(...a):null,min=a=>a.length?Math.min(...a):null;
-  hours.push({t:time[i],cape_max:max(g('cape')),cin_min:min(g('convective_inhibition')),
-   wbz_min_agl_m:min(vals('wbz_agl_m')),hgz_buoyancy_max_c:max(vals('hgz_buoyancy_c')),lapse_600_500_max:max(vals('lapse_600_500')),
-   fzl_min_asl_m:min(g('freezing_level_height')),pw_max_mm:max(g('total_column_integrated_water_vapour'))});
+  const pts=list.map((l,k)=>({p:id(k),cape:num(l.hourly.cape?.[i]),cin:num(l.hourly.convective_inhibition?.[i]),
+   wbz:per[k].wbz_agl_m.value,wbz_t:per[k].wbz_agl_m.type,wbz_lb:per[k].wbz_agl_m.lower_bound_agl_m??null,
+   hgz:per[k].hgz_buoyancy_c.value,hgz_hpa:per[k].hgz_buoyancy_c.level_hpa??null,lapse:per[k].lapse_600_500.value,
+   fzl:num(l.hourly.freezing_level_height?.[i]),pw:num(l.hourly.total_column_integrated_water_vapour?.[i])}));
+  const ext=(k,fn)=>{const c=pts.filter(x=>x[k]!==null);if(!c.length)return {v:null,at:null};const b=c.reduce((x,y)=>fn(y[k],x[k])?y:x);return {v:b[k],at:b.p};};
+  const gt=(a,b)=>a>b,lt=(a,b)=>a<b;
+  const cape=ext('cape',gt),cin=ext('cin',lt),wbz=ext('wbz',lt),hgz=ext('hgz',gt),lapse=ext('lapse',gt),fzl=ext('fzl',lt),pw=ext('pw',gt);
+  const unresolved=pts.filter(x=>x.wbz_t==='unresolved');
+  const count=t=>pts.filter(x=>x.wbz_t===t).length;
+  hours.push({t:time[i],cape_max:cape.v,cape_max_at:cape.at,cin_min:cin.v,cin_min_at:cin.at,
+   wbz_min_agl_m:wbz.v,wbz_min_at:wbz.at,
+   wbz_points:{calculated:count('calculated'),approximate:count('approximate'),unresolved:unresolved.length,unavailable:count('unavailable')},
+   // Where unresolved, the wet-bulb zero is at least this high; the lowest such bound bounds the area minimum.
+   wbz_unresolved_lower_bound_min_agl_m:unresolved.length?Math.min(...unresolved.map(x=>x.wbz_lb).filter(v=>v!==null)):null,
+   hgz_max_sampled_buoyancy_c:hgz.v,hgz_max_at:hgz.at,hgz_max_level_hpa:hgz.at?pts.find(x=>x.p===hgz.at).hgz_hpa:null,
+   lapse_600_500_max:lapse.v,lapse_600_500_max_at:lapse.at,fzl_min_asl_m:fzl.v,fzl_min_at:fzl.at,pw_max_mm:pw.v,pw_max_at:pw.at,
+   // Per point, in the order of `points`, columns as P_COLUMNS (compact to keep the archive small).
+   p:pts.map(x=>[x.cape===null?null:Math.round(x.cape),x.wbz,WBZ_CODE[x.wbz_t]??null,x.wbz_lb,x.hgz,x.hgz_hpa])});
  }
- const sample=list.map(l=>hourDiagnostics(l.hourly,Math.max(0,time.indexOf(hours[0]?.t)),l.elevation))[0];
- return {diag_version:DIAG_VERSION,hours,
-  fields:{wbz_min_agl_m:sample?sample.wbz_agl_m.type+' / see method':'unavailable',hgz_buoyancy_max_c:'approximate (lower hail-growth zone only)',
-   lapse_600_500_max:'calculated',cape_max:'model field',cin_min:'model field',fzl_min_asl_m:'model field',pw_max_mm:'model field'},
-  methods:sample?{wbz:sample.wbz_agl_m.method||sample.wbz_agl_m.reason,hgz:sample.hgz_buoyancy_c.method||sample.hgz_buoyancy_c.reason}:null};
+ const first=hours[0]?list.map(l=>hourDiagnostics(l.hourly,time.indexOf(hours[0].t),l.elevation))[0]:null;
+ return {diag_version:DIAG_VERSION,points:names.length?names:list.map((_,k)=>id(k)),hours,
+  fields:{wbz_min_agl_m:'calculated or approximate where the 0 °C wet-bulb crossing lies between levels with a dew point (2 m, 850, 700 hPa); unresolved above 700 hPa, reported with its lower bound (wbz_unresolved_lower_bound_min_agl_m and per point wbz_lb), never as a value',
+   hgz_max_sampled_buoyancy_c:'approximate: the largest parcel-minus-environment temperature at the sampled pressure levels lying between −10 and −30 °C (700/600/500 hPa); NOT integrated hail-growth-zone CAPE, and the −30 °C level is not sampled',
+   lapse_600_500_max:'calculated',cape_max:'model field',cin_min:'model field',fzl_min_asl_m:'model field',pw_max_mm:'model field',
+   p:'per hour, one row per point in the order of points: '+P_COLUMNS.join(', ')+' (wbz_type c calculated, a approximate, u unresolved above 700 hPa, n unavailable)'},
+  methods:first?{wbz:first.wbz_agl_m.method||first.wbz_agl_m.reason,hgz:first.hgz_buoyancy_c.method||first.hgz_buoyancy_c.reason}:null,
+  shadow:'Shadow mode: archived for evaluation only; not used by any class, threshold, score or text.'};
 }
 
 export const DIAG_MIGRATION_SQL=['CREATE TABLE IF NOT EXISTS severe_diagnostics (area TEXT NOT NULL, valid_day_aest TEXT NOT NULL, lead TEXT NOT NULL, model TEXT NOT NULL, diag_version INTEGER NOT NULL, issued_utc TEXT NOT NULL, source_kind TEXT NOT NULL, hours_json TEXT NOT NULL, fields_json TEXT NOT NULL, computed_utc TEXT NOT NULL, PRIMARY KEY(area,valid_day_aest,lead,model,diag_version))',

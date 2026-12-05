@@ -30,7 +30,13 @@ export const APP_PLACES=Object.freeze({
  warwick:{id:'warwick',label:'Warwick',region:'Southern Downs',station:'warwick',station_label:'Warwick BOM station',warning_area:'warwick',skill_station:'warwick'}
 });
 export const SECTIONS=Object.freeze(['place','now','hourly','severe','models','warnings','radar','accuracy','health']);
-export const ANDROID_VERSION='0.9.0';
+// Latest Android release published from main (a test keeps this equal to versionName in build.gradle.kts).
+// The installed version on a phone is not known here: the app does not send it; its diagnostic report shows it.
+export const ANDROID_LATEST_RELEASE='0.9.2';
+export const ANDROID_VERSION=ANDROID_LATEST_RELEASE; // kept for existing callers; means the latest release
+export const androidInfo=()=>({latest_release:ANDROID_LATEST_RELEASE,
+ latest_release_url:'https://github.com/dennisp5-alt/seq-radar-warnings-mcp/releases/tag/seq-weather-android-v'+ANDROID_LATEST_RELEASE,
+ installed_version:null,installed_note:'The version installed on a phone is not reported to the server; the app\'s Accuracy tab → Share diagnostic report shows it. Older installs may lack features listed here.'});
 
 /** The place as the app sets it up: curated areas from the app's list, towns as /api/place answers them. */
 export function appPlace(area='toowoomba'){
@@ -197,8 +203,9 @@ export async function modelComparison({area='toowoomba',hours=12}={}){
   note:'Medians in At a Glance are labelled as medians; this view shows each model on its own.'};
 }
 
-const accuracySummary=a=>a&&{status:a.status,checked_utc:a.checked_utc??null,window_days:a.window_days??null,at_a_glance:a.at_a_glance??null,severe:a.severe??null,
- models:a.models??null,evidence_quality:a.evidence_quality??null,diagnostics:a.diagnostics??null,proposals:a.proposals??null,cases:a.cases??null,method:a.method??null};
+// Public accuracy fields only (the same JSON /api/accuracy serves): no database rows beyond the report, no keys.
+const accuracySummary=a=>a&&{status:a.status,scope:a.scope??null,checked_utc:a.checked_utc??null,window_days:a.window_days??null,at_a_glance:a.at_a_glance??null,severe:a.severe??null,
+ severe_v2:a.severe_v2??null,models_v2:a.models_v2??null,models:a.models??null,evidence_quality:a.evidence_quality??null,diagnostics:a.diagnostics??null,proposals:a.proposals??null,cases:a.cases??null,method:a.method??null};
 
 async function sectionAccuracy(place,env){
  const curated=place.kind==='curated';
@@ -217,9 +224,9 @@ export async function appStatus({area='toowoomba',health}={}){
  const place=appPlace(area);
  if(!place)return {status:'invalid_area',valid:'curated ids or q:<town id>'};
  const h=health?await settle(health()):null;
- return {status:'ok',service_version:null,android_version:ANDROID_VERSION,place,sections:SECTIONS,
+ return {status:'ok',service_version:null,android:androidInfo(),place,sections:SECTIONS,
   sources:h?.checks??null,checked_utc:new Date().toISOString(),
-  tools:{get_app_snapshot:'every section, bounded',get_app_section:'one section in full',get_app_model_comparison:'each model on its own',get_app_diagnostics:'consistency and freshness checks'},
+  tools:{get_daily_briefing:'Daily Forecast Briefing: short to full technical, independent or with BOM',get_app_snapshot:'every section, bounded',get_app_section:'one section in full',get_app_model_comparison:'each model on its own',get_app_diagnostics:'consistency and freshness checks'},
   access:'Read-only. Same public data the Android app reads; no private engine records, no writes, no credentials.'};
 }
 
@@ -251,7 +258,7 @@ export async function appSnapshot({area='toowoomba',env,sections=['place','now',
  const place=appPlace(area);
  if(!place)return {status:'invalid_area'};
  const d=await load(area,env,{need:sections});
- const out={status:'ok',service_version:version??null,android_version:ANDROID_VERSION,area,place,checked_utc:new Date(d.nowMs).toISOString(),sections:{}};
+ const out={status:'ok',service_version:version??null,android:androidInfo(),area,place,checked_utc:new Date(d.nowMs).toISOString(),sections:{}};
  for(const s of sections){
   let v;
   if(s==='place')v=place;

@@ -116,7 +116,7 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
    try{const d=await fetchDeterministic(model,cfg.points,undefined,fetchOpts);
     const a=analyseModel(model,d,cfg.points,fromAest,toAest,'deterministic');
     // Shadow diagnostics for the archive only (Stage 3C), from the data already fetched; never shown.
-    if(withDiagnostics){try{a.shadow_diagnostics=modelDiagnostics(d.list,fromAest,toAest);}catch(e){a.shadow_diagnostics={error:msg(e)};}}
+    if(withDiagnostics){try{a.shadow_diagnostics=modelDiagnostics(d.list,fromAest,toAest,cfg.points.map(p=>p.id));}catch(e){a.shadow_diagnostics={error:msg(e)};}}
     return a;}
    catch(primary){
     try{const f=await fetchFallback(model,cfg.points[0],fetchOpts);

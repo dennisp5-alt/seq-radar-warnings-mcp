@@ -33,9 +33,18 @@ import { atmosphereFields } from './atmosphere.js';
 import { stormMap, refreshStormMap } from './stormmap.js';
 import { stormMapHtml } from './stormmap-page.js';
 import { appStatus, appSnapshot, appSection, modelComparison, appDiagnostics, SECTIONS, APP_PLACES } from './appview.js';
-import { briefingFor } from './briefing.js';
+import { briefingFor, FORMATS as BRIEFING_FORMATS, PERIODS as BRIEFING_PERIODS } from './briefing.js';
+import { technicalData } from './technical-briefing.js';
+// Daily Forecast Briefing (route and connector): the app's own sources through their reuse windows.
+async function dailyBriefing(area,opts,env){
+ const place=APP_PLACES[area];
+ if(!place)return {status:'invalid_area',areas:Object.keys(APP_PLACES)};
+ return briefingFor(opts,{place,glance:()=>forecastGlance({area}),severe:()=>severeAssessment({area}),
+  warnings:()=>warningRelevance(place.warning_area),outlook:()=>dailyOutlook({area,days:7}),bom:()=>bomForecast({area}),
+  technical:w=>technicalData({area,place,env,warnings:w})});
+}
 
-const VERSION='0.20.1';
+const VERSION='0.20.2';
 // Towns shown on the storm-environment map: every severe sampling point, once.
 const STORM_MAP_CRON='5-55/10 * * * *';
 const MAP_TOWNS=(()=>{const seen=new Map();for(const cfg of Object.values(SAMPLING))for(const p of cfg.points)if(!seen.has(p.id))seen.set(p.id,{id:p.id,name:p.name,latitude:p.latitude,longitude:p.longitude});return [...seen.values()];})();
@@ -188,6 +197,12 @@ function createServer(){
   description:'Consistency and freshness checks for review: missing or fallback models, stale observations, old BOM issues, unreadable district forecast, wording that overstates (for example "No storm ingredients"), BOM status against its own lines, routine versus experimental storm assessments, unlabelled probabilities, warning feed state, and stale model runs. Findings, not forecasts.',
   inputSchema:{area:APP_AREA},annotations:RO
  },async({area})=>asText(await appDiagnostics({area:area||'toowoomba',env:workerEnv})));
+ mcp.registerTool('get_daily_briefing',{
+  title:'Daily forecast briefing',
+  description:'The Daily Forecast Briefing exactly as the app generates it (read-only; nothing is posted). Formats: short, detailed, bulletin, comparison, technical (full meteorological briefing: observations and 3-hour trends, regional stations, each of ECMWF, GFS, ICON and UKMO hourly, CAPE, CIN, lifted index, freezing level, precipitable water, shear, lapse rate, vertical velocity, run and retrieval times, fallbacks, disagreements, missing fields, freshness, local verification, radar metadata and warnings) and technical_comparison (the same beside BOM). mode independent uses model guidance only (no BOM input); mode bom adds BOM\'s forecast. Periods: today, tomorrow, next48 (rolling 48 hours), week. Private engine predictions and shadow diagnostics are never included.',
+  inputSchema:{area:z.enum(Object.keys(APP_PLACES)).optional(),format:z.enum(BRIEFING_FORMATS).optional(),period:z.enum(BRIEFING_PERIODS).optional(),
+   mode:z.enum(['independent','bom']).optional(),hashtags:z.boolean().optional()},annotations:RO
+ },async({area,format,period,mode,hashtags})=>asText(await dailyBriefing(area||'toowoomba',{format:format||'technical',period:period||'today',mode:mode||'independent',hashtags:hashtags??false,emoji:false,brand:'none'},workerEnv)));
  mcp.registerTool('get_weather_system_health',{
   description:'Check radar, Queensland warning sources and real Toowoomba BOM station availability with source timestamps and explicit failures; not an all-clear.',
   inputSchema:{}
@@ -279,8 +294,7 @@ export default {
     if(!place)return json({status:'invalid_area',areas:Object.keys(APP_PLACES)});
     const opts={period:sp.get('period')||'today',mode:sp.get('mode')||'independent',format:sp.get('format')||'short',
      emoji:sp.get('emoji')==='1',hashtags:sp.get('hashtags')!=='0',brand:sp.get('brand')||'seq'};
-    return json(await briefingFor(opts,{place,glance:()=>forecastGlance({area}),severe:()=>severeAssessment({area}),
-     warnings:()=>warningRelevance(place.warning_area),outlook:()=>dailyOutlook({area,days:7})}));
+    return json(await dailyBriefing(area,opts,env));
   }
   if(isGet(request)&&path==='/api/glance')
     return json(await forecastGlance({area:url.searchParams.get('area')||'toowoomba'}));

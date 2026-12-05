@@ -1,6 +1,6 @@
 # ECMWF Single Runs backtest (season)
 
-Generated 2026-12-05T02:26:47.644Z by `tools/backtest-runs` (GitHub Actions). **ECMWF only: not a four-model comparison.** Historical results are kept apart from live verification and never count toward the live 30-day threshold.
+Generated 2026-12-05T21:53:56.599Z by `tools/backtest-runs` (GitHub Actions). **ECMWF only: not a four-model comparison.** Historical results are kept apart from live verification and never count toward the live 30-day threshold.
 
 - **Forecast:** Open-Meteo Single Runs API, one archived run per historical issue: the newest run initialised at least 8 h before the issue time (05:30 AEST same day, 11:00 AEST the day before). No reanalysis and no stitched historical-forecast series.
 - **Observed:** Toowoomba Wellcamp Airport (YBWW) METAR temperatures from the Iowa Environmental Mesonet, with the forecast taken at the same point. IEM has no METAR archive for Toowoomba Airport (YTWB, the BOM 95551 site used by live verification), so this is a different site about 13 km west and lower: these results are not the live Toowoomba-station score. METARs report whole degrees, which adds up to ±0.5 °C rounding that the live BOM verification (0.1 °C) does not have. Gust and rain are not scored: METAR gusts are reported only when gusty, and rain amounts are not reliably included.
@@ -18,6 +18,8 @@ Statuses: observations_incomplete 10, ok 213, not_downloaded_yet 505.
 - The app archives `ecmwf_ifs025` (ECMWF open data at 0.25°, about 25 km). The Single Runs archive holds `ecmwf_ifs` (IFS HRES at about 9 km) from March 2024; Open-Meteo lists other models, which may include the 0.25° product, only from 2 April 2026. Grid cells, terrain height and resolution differ, so historical errors describe HRES, not the exact operational feed.
 - The 8 h availability rule matches Open-Meteo's 0.25° publication times; HRES publication may differ slightly.
 - The live verification uses BOM's 0.1 °C readings at Toowoomba (95551); this uses whole-degree METARs at Wellcamp.
+- The bias found here (forecast colder than observed at Wellcamp) is a property of HRES at Wellcamp. It is **not** applied to the operational Toowoomba forecast, and no bias correction exists in production.
+- Consumption and coverage: see the weighted-call totals and statuses above. A run-day with incomplete observations is excluded, never counted as valid.
 
 ## Rows
 | Day | Lead | Model | Run | Status | Expected h | Obs h | Matched h | MAE | Bias |

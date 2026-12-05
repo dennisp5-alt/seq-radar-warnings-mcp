@@ -4,7 +4,11 @@ import { scoreEngine } from './engine-score.js';
 import { skillReport, verifiedDay, issueAsStored } from './engine-skill.js';
 import { engineAuthorised, restrictedResponse, RESTRICTED_PATHS } from './engine-access.js';
 import { resolveLocation, placeList } from './places.js';
-import { env as workerEnv } from 'cloudflare:workers';
+import { env as workerEnv, waitUntil } from 'cloudflare:workers';
+import { setUpstreamRecorder } from './resilience.js';
+import { recordUsage, usageReport } from './usage.js';
+// Every Open-Meteo attempt is counted (after the response, never delaying it); a failed count is ignored.
+setUpstreamRecorder(a=>{try{if(workerEnv?.WEATHER_DB)waitUntil(recordUsage(workerEnv.WEATHER_DB,a).catch(()=>{}));}catch{}});
 import { modelApiHealth } from './resilience.js';
 // SEQ Weather Intelligence 0.4: read-only forecasts, radar, observations, warnings and verification.
 // Uses openly accessible feeds only. No user secrets, payments or background paid APIs.
@@ -24,7 +28,7 @@ import { dailyOutlook } from './outlook.js';
 import { bomForecast } from './bomforecast.js';
 import { severeAssessment,SAMPLING } from './severe.js';
 import { severeVerification,logWarnings,recordSevere,verifyOutcomes,RECOVERY_SLOTS } from './severe-history.js';
-import { captureObservations, captureForecastPoints, computeVerification } from './archive.js';
+import { captureObservations, captureForecastPoints, computeVerification, migrate } from './archive.js';
 import { accuracyReport, accuracyDay, accuracyCase } from './accuracy.js';
 import { accuracyHtml } from './accuracy-page.js';
 import { aestDate } from './severe-core.js';
@@ -44,7 +48,7 @@ async function dailyBriefing(area,opts,env){
   technical:({warnings,outlook,period})=>technicalData({area,place,env,warnings,outlook,period})});
 }
 
-const VERSION='0.20.2';
+const VERSION='0.20.3';
 // Towns shown on the storm-environment map: every severe sampling point, once.
 const STORM_MAP_CRON='5-55/10 * * * *';
 const MAP_TOWNS=(()=>{const seen=new Map();for(const cfg of Object.values(SAMPLING))for(const p of cfg.points)if(!seen.has(p.id))seen.set(p.id,{id:p.id,name:p.name,latitude:p.latitude,longitude:p.longitude});return [...seen.values()];})();
@@ -217,7 +221,7 @@ export default {
   if(isGet(request)&&(path==='/'||path==='/health'))return json({
     service:'SEQ Radar and Warnings MCP',status:'online',version:VERSION,mcp_path:'/mcp',
     history_storage:env?.WEATHER_DB?'configured':'not_configured',
-    radar_map:'/map',dashboard:'/dashboard',storm_map:'/storm-map',accuracy:'/accuracy',data_endpoints:['/api/accuracy','/api/accuracy/day','/api/accuracy/case','/api/place','/api/places','/api/engine','/api/engine/matched','/api/engine/skill','/api/engine/day','/api/engine/issue','/api/glance','/api/briefing','/api/atmosphere','/api/storm-map','/api/severe','/api/severe-verification','/api/bom-forecast','/api/outlook','/api/radar','/api/warnings','/api/observations','/api/storm','/api/verification-summary','/api/system-health','/api/skill-history','/api/reliability-history'],
+    radar_map:'/map',dashboard:'/dashboard',storm_map:'/storm-map',accuracy:'/accuracy',data_endpoints:['/api/usage','/api/accuracy','/api/accuracy/day','/api/accuracy/case','/api/place','/api/places','/api/engine','/api/engine/matched','/api/engine/skill','/api/engine/day','/api/engine/issue','/api/glance','/api/briefing','/api/atmosphere','/api/storm-map','/api/severe','/api/severe-verification','/api/bom-forecast','/api/outlook','/api/radar','/api/warnings','/api/observations','/api/storm','/api/verification-summary','/api/system-health','/api/skill-history','/api/reliability-history'],
     disclaimer:'Online server health does not guarantee upstream weather feeds.'
   });
   if(isGet(request)&&path==='/dashboard')return new Response(dashboardHtml(),{
@@ -290,6 +294,10 @@ export default {
     return json(await stormDiagnostics({area,date:url.searchParams.get('date'),model:url.searchParams.get('model')||'all'}));
   }
   // Stage 3D (for review): Daily Forecast Briefing and social-media text. Curated places only.
+  if(isGet(request)&&path==='/api/usage'){
+    const days=Math.max(1,Math.min(30,Number(url.searchParams.get('days'))||7));
+    await migrate(env.WEATHER_DB);return json(await usageReport(env.WEATHER_DB,{days}));
+  }
   if(isGet(request)&&path==='/api/briefing'){
     const sp=url.searchParams,area=sp.get('area')||'toowoomba',place=APP_PLACES[area];
     if(!place)return json({status:'invalid_area',areas:Object.keys(APP_PLACES)});
@@ -367,7 +375,7 @@ export default {
        const slotAest=issueSlot(t.getTime(),slot,{anySlot:env.ENGINE_TEST_ANY_SLOT==='1'});
        // Only in the four engine slots (or any slot on staging); never on the other half-hours.
        if(slotAest){
-        const areas=ENGINE_SLOTS[slot]?[ENGINE_SLOTS[slot].area]:Object.keys(BASELINE_AREAS);
+        const areas=ENGINE_SLOTS[slot]&&env.ENGINE_TEST_ANY_SLOT!=='1'?[ENGINE_SLOTS[slot].area]:Object.keys(BASELINE_AREAS);
         jobs.push(['baseline',engine.catch(()=>null).then(()=>Promise.all(areas.map(a=>captureBaseline(env,{area:a,slotAest}))))]);
        }
      }

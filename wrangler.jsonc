@@ -23,7 +23,10 @@
   // Stage 1 independent engine. "shadow" = runs and archives only, never shown in the app.
   // Rollback: set to "off" (stops new runs; stored snapshots stay). "visible" is not permitted in Stage 1.
   "vars": {
-    "ENGINE_MODE": "shadow"
+    "ENGINE_MODE": "shadow",
+    // Owner-approved 5 Dec 2026: archive forecast points for the six regional stations (separate request after
+    // Toowoomba; each station verified independently). Rollback: set to "off".
+    "REGIONAL_POINTS": "on"
   },
   "triggers": {
     "crons": [

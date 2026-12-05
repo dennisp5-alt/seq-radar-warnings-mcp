@@ -227,10 +227,10 @@ test('migrations: versioned, idempotent, additive; existing records untouched; c
  const db=await legacyDb();
  const before=db.raw.prepare('SELECT * FROM severe_assessments').all();
  const m1=await migrate(db);assert.deepEqual(m1.applied,MIGRATIONS.map(m=>m.version));
- const m2=await migrate(db);assert.deepEqual(m2.applied,[]);assert.equal(m2.current,10);
+ const m2=await migrate(db);assert.deepEqual(m2.applied,[]);assert.equal(m2.current,11);
  assert.deepEqual(db.raw.prepare('SELECT * FROM severe_assessments').all(),before,'existing forecast record unchanged');
  assert.equal(db.raw.prepare("SELECT COUNT(*) AS n FROM local_reports WHERE day_aest='2026-11-16'").get().n,CASE.reports.length);
- assert.equal(db.raw.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n,10);
+ assert.equal(db.raw.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n,11);
 });
 test('scheduled observation capture is idempotent; forecast blocks are insert-once',async()=>{
  const db=await legacyDb();const env={WEATHER_DB:db};

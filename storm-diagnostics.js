@@ -7,7 +7,9 @@
 // Version 2 (post-release audit): per-location provenance kept per hour; wet-bulb zero above the highest level
 // with a dew point is 'unresolved' with its lower bound (never dropped when aggregating); hail-zone buoyancy is
 // named as the maximum sampled parcel excess, not hail-growth-zone CAPE. Version 1 rows stay as archived.
-export const DIAG_VERSION=2;
+// Version 3 (owner-approved 5 Dec 2026): dew points at 600 and 500 hPa are requested, so the wet-bulb zero can be
+// resolved up to 500 hPa (unresolved above that, with its bound). Version 1 and 2 rows stay as archived.
+export const DIAG_VERSION=3;
 const num=x=>x===null||x===undefined||!Number.isFinite(Number(x))?null:Number(x);
 const r1=x=>x===null?null:Math.round(x*10)/10;
 
@@ -52,13 +54,15 @@ export function hourDiagnostics(h,i,elevation){
  const t2=g('temperature_2m'),td2=g('dew_point_2m');
  const lv={850:{t:g('temperature_850hPa'),td:g('dew_point_850hPa'),z:g('geopotential_height_850hPa')},
   700:{t:g('temperature_700hPa'),td:g('dew_point_700hPa'),z:g('geopotential_height_700hPa')},
-  600:{t:g('temperature_600hPa'),z:g('geopotential_height_600hPa')},500:{t:g('temperature_500hPa'),z:g('geopotential_height_500hPa')}};
- // Wet-bulb zero: where the wet-bulb profile crosses 0 °C, from 2 m, 850 and 700 hPa (the only levels with a
- // dew point in the request). Above 700 hPa it cannot be resolved and is reported as such.
+  600:{t:g('temperature_600hPa'),td:g('dew_point_600hPa'),z:g('geopotential_height_600hPa')},500:{t:g('temperature_500hPa'),td:g('dew_point_500hPa'),z:g('geopotential_height_500hPa')},
+  // Prepared, not requested (owner decision pending): the upper hail-growth zone. Null unless supplied.
+  400:{t:g('temperature_400hPa'),z:g('geopotential_height_400hPa')},300:{t:g('temperature_300hPa'),z:g('geopotential_height_300hPa')}};
+ // Wet-bulb zero: where the wet-bulb profile crosses 0 °C, from 2 m and every level with a dew point (850, 700,
+ // 600, 500 hPa where the model supplies them). Above the highest such level it is unresolved, with its bound.
  let wbz={value:null,type:'unavailable',reason:'missing temperature, dew point or height'};
  const pts=[];
  if(t2!==null&&td2!==null&&elev!==null)pts.push({z:elev,tw:wetBulb(t2,td2,pressureAt(elev)),approx:true});
- for(const p of [850,700])if(lv[p].t!==null&&lv[p].td!==null&&lv[p].z!==null&&(elev===null||lv[p].z>elev))pts.push({z:lv[p].z,tw:wetBulb(lv[p].t,lv[p].td,p)});
+ for(const p of [850,700,600,500])if(lv[p].t!==null&&lv[p].td!==null&&lv[p].z!==null&&(elev===null||lv[p].z>elev))pts.push({z:lv[p].z,p,tw:wetBulb(lv[p].t,lv[p].td,p)});
  if(pts.length>=1&&elev!==null){
   if(pts[0].tw<=0)wbz={value:0,type:'calculated',method:'wet bulb at or below 0 °C at 2 m'};
   else{
@@ -67,8 +71,8 @@ export function hourDiagnostics(h,i,elevation){
     if(b.tw<=0){const z=a.z+(b.z-a.z)*a.tw/(a.tw-b.tw);wbz={value:Math.round(z-elev),type:a.approx?'approximate':'calculated',
      method:'linear between the wet-bulb temperatures of the two bracketing levels'+(a.approx?' (2 m wet bulb uses a standard-atmosphere pressure)':'')+'; height above ground'};done=true;break;}}
    // Above the highest level with a dew point (700 hPa at best) the crossing cannot be resolved: keep the bound.
-   if(!done){const top=pts[pts.length-1];wbz={value:null,type:'unresolved',lower_bound_agl_m:Math.round(top.z-elev),
-    reason:'wet bulb above 0 °C at the highest level with a dew point ('+(pts.length===3?'700 hPa':pts.length===2?'850 or 700 hPa':'2 m')+'); no dew point above 700 hPa in the request, so the wet-bulb zero is at least this high'};}
+   if(!done){const top=pts[pts.length-1];wbz={value:null,type:'unresolved',lower_bound_agl_m:Math.round(top.z-elev),top_level_hpa:top.p??null,
+    reason:'wet bulb above 0 °C at the highest level with a dew point ('+(top.p?top.p+' hPa':'2 m')+'); no dew point above it, so the wet-bulb zero is at least this high'};}
   }
  }
  // Hail-growth zone (−10 to −30 °C) buoyancy: parcel minus environment at the requested levels whose
@@ -76,9 +80,9 @@ export function hourDiagnostics(h,i,elevation){
  // the request, so this samples the lower part of the zone only.
  let hgz={value:null,type:'unavailable',reason:'missing surface or level temperatures'};
  const pS=elev!==null?pressureAt(elev):null;
- const parcel=parcelTemps(t2,td2,pS,[700,600,500]);
+ const parcel=parcelTemps(t2,td2,pS,[700,600,500,400,300]);
  if(parcel){
-  const inZone=[600,500,700].filter(p=>lv[p].t!==null&&lv[p].t<=-10&&lv[p].t>=-30);
+  const inZone=[700,600,500,400,300].filter(p=>lv[p].t!==null&&lv[p].t<=-10&&lv[p].t>=-30&&parcel.temps[p]!==undefined);
   if(inZone.length){
    const b=inZone.map(p=>({p,b:parcel.temps[p]-lv[p].t}));const best=b.reduce((x,y)=>y.b>x.b?y:x);
    hgz={value:r1(best.b),type:'approximate',level_hpa:best.p,levels_sampled_hpa:inZone.sort((x,y)=>y-x),
@@ -122,8 +126,8 @@ export function modelDiagnostics(list,fromAest,toAest,names=[]){
  }
  const first=hours[0]?list.map(l=>hourDiagnostics(l.hourly,time.indexOf(hours[0].t),l.elevation))[0]:null;
  return {diag_version:DIAG_VERSION,points:names.length?names:list.map((_,k)=>id(k)),hours,
-  fields:{wbz_min_agl_m:'calculated or approximate where the 0 °C wet-bulb crossing lies between levels with a dew point (2 m, 850, 700 hPa); unresolved above 700 hPa, reported with its lower bound (wbz_unresolved_lower_bound_min_agl_m and per point wbz_lb), never as a value',
-   hgz_max_sampled_buoyancy_c:'approximate: the largest parcel-minus-environment temperature at the sampled pressure levels lying between −10 and −30 °C (700/600/500 hPa); NOT integrated hail-growth-zone CAPE, and the −30 °C level is not sampled',
+  fields:{wbz_min_agl_m:'calculated or approximate where the 0 °C wet-bulb crossing lies between levels with a dew point (2 m, 850, 700, 600, 500 hPa as supplied); unresolved above the highest of them, reported with its lower bound (wbz_unresolved_lower_bound_min_agl_m and per point wbz_lb), never as a value',
+   hgz_max_sampled_buoyancy_c:'approximate: the largest parcel-minus-environment temperature at the sampled pressure levels lying between −10 and −30 °C (700/600/500 hPa; 400/300 hPa prepared but not requested); NOT integrated hail-growth-zone CAPE, and the −30 °C level is usually not sampled',
    lapse_600_500_max:'calculated',cape_max:'model field',cin_min:'model field',fzl_min_asl_m:'model field',pw_max_mm:'model field',
    p:'per hour, one row per point in the order of points: '+P_COLUMNS.join(', ')+' (wbz_type c calculated, a approximate, u unresolved above 700 hPa, n unavailable)'},
   methods:first?{wbz:first.wbz_agl_m.method||first.wbz_agl_m.reason,hgz:first.hgz_buoyancy_c.method||first.hgz_buoyancy_c.reason}:null,

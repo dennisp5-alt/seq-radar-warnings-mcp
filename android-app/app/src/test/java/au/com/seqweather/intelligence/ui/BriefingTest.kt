@@ -40,7 +40,9 @@ class BriefingTest {
                 BriefingScreen(WeatherPlace.TOOWOOMBA) { q -> requests++; lastQuery = q; FeedData(payload = fixture, receivedMs = 1L) }
             }
         }
-        compose.onNodeWithText("Generate").performClick(); compose.waitForIdle()
+        compose.onNodeWithText("Generate").performClick()
+        // The request runs in a coroutine started by the click; wait for it and for the preview it fills.
+        compose.waitUntil(10_000) { requests == 1 && compose.onAllNodesWithText("Preview (editable)").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(1, requests)
         assertTrue(lastQuery, lastQuery.contains("period=today") && lastQuery.contains("mode=independent") && lastQuery.contains("hashtags=1"))
         compose.onNodeWithText("Preview (editable)").assertExists()

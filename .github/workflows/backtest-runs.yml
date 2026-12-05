@@ -1,13 +1,14 @@
 name: Backtest - ECMWF Single Runs (Stage 3C)
-# Historical ECMWF runs available at each archived issue time, scored against Toowoomba Airport METARs.
-# Runs on GitHub's runners only (never the Worker). Pilot first; downloads are cached and resumed; a daily
-# weighted-call budget and a stop after repeated HTTP 429 keep usage conservative. Results are committed
-# back to this branch and never touch the production database.
+# Historical ECMWF runs available at each archived issue time, scored against Toowoomba Wellcamp (YBWW) METARs.
+# Runs on GitHub's runners only (never the Worker). Downloads are cached and resumed; a daily weighted-call
+# budget (plan.json) and a stop after repeated HTTP 429 keep usage conservative. Scheduled and manual runs
+# work on the branch backtest/season (owner-approved season run, 5 Dec 2026) and commit results there, so
+# main and production are never touched. Once every run is cached a scheduled run makes no requests.
 on:
   workflow_dispatch:
-  push:
-    branches: [feature/stage3c]
-    paths: ['tools/backtest-runs/**', '.github/workflows/backtest-runs.yml']
+  schedule:
+    - cron: '17 14 * * *'   # 00:17 AEST
+    - cron: '47 16 * * *'   # 02:47 AEST (second half of the daily budget)
 permissions:
   contents: write
 concurrency:
@@ -19,6 +20,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with: { ref: backtest/season }
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - name: Restore cached downloads and budget

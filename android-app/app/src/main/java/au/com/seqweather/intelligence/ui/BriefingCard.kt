@@ -32,14 +32,19 @@ object BriefingCard {
         val c = Canvas(bmp)
         c.drawPaint(Paint().apply { shader = LinearGradient(0f, 0f, 0f, size.h.toFloat(), INK, PANEL, Shader.TileMode.CLAMP) })
         // Largest text scale at which everything fits; the footer is always drawn at the bottom.
-        var scale = 1f
-        while (scale > 0.5f && draw(null, fields, size, scale) > size.h) scale -= 0.05f
-        draw(c, fields, size, scale)
+        // Full layout first; if it only fits very small, drop the secondary model-rain lines (compact) instead.
+        var compact = false; var scale = 1f
+        while (draw(null, fields, size, scale, compact) > size.h) {
+            scale -= 0.05f
+            if (scale < 0.7f && !compact) { compact = true; scale = 1f }
+            if (scale < 0.45f) break
+        }
+        draw(c, fields, size, scale, compact)
         return bmp
     }
 
     /** Lays out (and, with a canvas, draws) the card. Returns the height used, footer included. */
-    private fun draw(c: Canvas?, f: JSONObject, size: Size, s: Float): Int {
+    private fun draw(c: Canvas?, f: JSONObject, size: Size, s: Float, compact: Boolean = false): Int {
         val pad = 84f; val width = (size.w - 2 * pad).toInt()
         var y = pad
         fun text(t: String?, px: Float, colour: Int, bold: Boolean = false, spacing: Float = 0f, gapAfter: Float = 18f, x: Float = pad, w: Int = width): Float {
@@ -60,14 +65,14 @@ object BriefingCard {
             val max = d.opt("max")
             if (max != null && max != JSONObject.NULL) {
                 val top = y
-                val big = text(Math.round(d.optDouble("max")).toString() + "°", 190f, TEXT, bold = true, gapAfter = 0f, w = (width * 0.45).toInt())
+                val big = text(Math.round(d.optDouble("max")).toString() + "°", if (compact) 140f else 190f, TEXT, bold = true, gapAfter = 0f, w = (width * 0.45).toInt())
                 val min = d.opt("min").takeIf { it != null && it != JSONObject.NULL }?.let { " · min " + Math.round(d.optDouble("min")) + "°" } ?: ""
                 y = top + big * 0.38f
                 text("max$min\n" + d.optString("temp_source"), 34f, MUTED, x = pad + width * 0.42f, w = (width * 0.58).toInt(), gapAfter = 0f)
                 y = top + big + 6f * s
             }
             text(d.optString("conditions"), 46f, TEXT, gapAfter = 12f)
-            text(d.optString("rain_text").takeIf { it != "null" }, 34f, MUTED, gapAfter = 22f)
+            if (!compact) text(d.optString("rain_text").takeIf { it != "null" }, 34f, MUTED, gapAfter = 22f) else y += 10f * s
             d.optString("storm_text").takeIf { it.isNotBlank() && it != "null" }?.let { st ->
                 val level = d.optInt("storm_level", 0)
                 val tint = if (level >= 2) AMBER else TEAL
@@ -76,7 +81,10 @@ object BriefingCard {
                 val saved = y; y += inner
                 val measure = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 40f * s }
                 val est = StaticLayout.Builder.obtain(st, 0, st.length, measure, (width - 2 * inner).toInt()).setLineSpacing(0f, 1.12f).build().height + 44f * s
-                c?.drawRoundRect(RectF(pad, top, pad + width, top + est + 2 * inner), 30f * s, 30f * s, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = tint; alpha = 38 })
+                val box = RectF(pad, top, pad + width, top + est + 2 * inner)
+                c?.drawRoundRect(box, 30f * s, 30f * s, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = RAISED })
+                c?.drawRoundRect(box, 30f * s, 30f * s, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = tint; alpha = 30 })
+                c?.drawRoundRect(RectF(pad, top, pad + 10f * s, box.bottom), 5f * s, 5f * s, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = tint })
                 text("STORM ENVIRONMENT · EXPERIMENTAL", 28f, tint, bold = true, spacing = 0.08f, gapAfter = 8f, x = pad + inner, w = (width - 2 * inner).toInt())
                 text(st, 40f, TEXT, gapAfter = 0f, x = pad + inner, w = (width - 2 * inner).toInt())
                 y = saved + est + 2 * inner + 26f * s

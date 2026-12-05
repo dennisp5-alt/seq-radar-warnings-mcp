@@ -44,9 +44,9 @@ test('labels: independent guidance is operational model guidance, not the shadow
  const n=composeBriefing(data(),{brand:'none',emoji:false});assert.match(n.text,/^Toowoomba weather/);assert.doesNotMatch(n.text,/[⛈️🌡️⛅]/u);
  assert.match(n.text,/#Toowoomba #DarlingDowns #QLDweather$/);assert.equal(n.text_without_hashtags+'\n\n'+n.hashtags.join(' '),n.text);
 });
-test('graphics are prepared (sizes and fields) but not rendered',()=>{
+test('graphics: fields prepared for the phone to render, at three sizes',()=>{
  const r=composeBriefing(data(),{period:'next48'});
- assert.deepEqual(r.graphic.sizes,['1080x1080','1080x1350','1080x1920']);assert.equal(r.graphic.status,'not_rendered');assert.equal(r.graphic.fields.days.length,2);
+ assert.deepEqual(r.graphic.sizes,['1080x1080','1080x1350','1080x1920']);assert.equal(r.graphic.status,'fields_ready');assert.equal(r.graphic.fields.days.length,2);
 });
 test('generation uses the injected sources once and the outlook only for the seven-day period',async()=>{
  const calls={g:0,s:0,w:0,o:0};const d=data();
@@ -55,4 +55,14 @@ test('generation uses the injected sources once and the outlook only for the sev
  await briefingFor({period:'week'},src);assert.equal(calls.o,1);
  const broken=await briefingFor({period:'today'},{...src,glance:async()=>{throw new Error('down');}});
  assert.equal(broken.status,'no_forecast_data');
+});
+test('image card carries its own safeguards (seen without the post text) and the caption follows the hashtag setting',()=>{
+ const g=composeBriefing(data(3,3),{period:'today',mode:'independent'}).graphic;const f=g.fields;
+ assert.match(f.warning,/BOM warning|warnings feed/);assert.doesNotMatch(f.warning,/no storms|all clear|safe/i);
+ assert.match(f.footer.join(' '),/not an official forecast\. Not a warning\./);assert.match(f.footer.join(' '),/not a probability/);
+ assert.match(f.attribution,/Open-Meteo \(CC BY 4\.0\).*Bureau of Meteorology/);assert.match(f.issued,/AEST$/);
+ assert.doesNotMatch(JSON.stringify(f),/\d+\s*%/,'no chance of rain on an independent card');
+ assert.doesNotMatch(f.days[0].storm_text,/%|likely|expected|severe/i);
+ assert.match(composeBriefing(data(),{mode:'bom'}).graphic.fields.days[0].rain_text,/BOM: 50% chance of rain/);
+ assert.match(g.caption,/#weather$/);assert.doesNotMatch(composeBriefing(data(),{hashtags:false}).graphic.caption,/#/);
 });

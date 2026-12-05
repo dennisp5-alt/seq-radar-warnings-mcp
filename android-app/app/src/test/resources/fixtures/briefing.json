@@ -29,26 +29,39 @@
   "warnings attributed to BOM; never an all-clear"
  ],
  "graphic": {
-  "status": "not_rendered",
+  "status": "fields_ready",
   "sizes": [
    "1080x1080",
    "1080x1350",
    "1080x1920"
   ],
   "fields": {
-   "title": "SEQ Weather Intelligence · Toowoomba weather",
+   "brand": "SEQ Weather Intelligence",
    "place": "Toowoomba",
    "issued": "Sat, 5 Dec, 9:45 am AEST",
+   "mode_label": "Independent model guidance",
    "days": [
     {
      "label": "Saturday 5 December",
      "max": 31,
+     "min": null,
+     "temp_source": "model guidance",
      "conditions": "Partly cloudy, becoming more humid",
-     "storm_level": 2
+     "storm_level": 2,
+     "storm_text": "The atmosphere could support thunderstorms, mainly in the morning (6 am–midday).",
+     "rain_text": "Models: two models (ECMWF and GFS) show showers, though they differ on timing; two remain mostly dry."
     }
-   ]
+   ],
+   "week_lines": [],
+   "warning": "No BOM warning matched this area when checked. Warnings can be issued at short notice: check bom.gov.au/qld/warnings.",
+   "footer": [
+    "Model guidance, not an official forecast. Not a warning.",
+    "Storm wording describes the environment, not a probability."
+   ],
+   "attribution": "Models via Open-Meteo (CC BY 4.0) · Warnings © Bureau of Meteorology"
   },
-  "note": "Data prepared for branded graphics in a later, separately approved stage."
+  "caption": "SEQ Weather Intelligence · Toowoomba weather · Sat, 5 Dec, 9:45 am AEST\nModel guidance, not an official forecast. Not a warning.\nOfficial warnings: bom.gov.au/qld/warnings\n\n#Toowoomba #DarlingDowns #QLDweather #weather",
+  "note": "Rendered on the phone at the chosen size. Review before sharing; nothing is posted automatically."
  },
  "publishing_note": "Review and edit before sharing. Nothing is posted automatically. Check the data terms (Open-Meteo free tier is non-commercial; BOM copyright) before public or commercial use."
 }

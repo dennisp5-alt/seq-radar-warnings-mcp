@@ -134,8 +134,20 @@ export function composeBriefing(data,opts={}){
  return {status:facts.length||o.period==='week'?'ok':'no_forecast_data',options:o,place:{id:place.id,label:place.label},issued_aest:issued,
   text,text_without_hashtags:body,hashtags:tags,characters:text.length,
   safeguards:['storm wording = environment class, not a probability','chance of rain quoted from BOM only','independent = operational model guidance, labelled; shadow engine not used','experimental assessment never called a warning','warnings attributed to BOM; never an all-clear'],
-  graphic:{status:'not_rendered',sizes:GRAPHIC_SIZES.map(([w,h])=>w+'x'+h),fields:{title:head,place:place.label,issued,days:facts.map(f=>({label:f.label,max:o.mode==='bom'&&f.bom_max!==null?f.bom_max:f.model_max,conditions:f.conditions,storm_level:f.storm_level}))},
-   note:'Data prepared for branded graphics in a later, separately approved stage.'},
+  // Image card (rendered on the phone; nothing is rendered here). A card is seen without the post text, so it
+  // carries its own issue time, labels, warning line and attribution.
+  graphic:{status:'fields_ready',sizes:GRAPHIC_SIZES.map(([w,h])=>w+'x'+h),fields:{
+   brand,place:place.label,issued,mode_label:o.mode==='independent'?'Independent model guidance':'Includes BOM forecast',
+   days:facts.map(f=>({label:f.label,max:o.mode==='bom'&&f.bom_max!==null?f.bom_max:f.model_max,min:o.mode==='bom'?f.bom_min:null,
+    temp_source:o.mode==='bom'&&f.bom_max!==null?'BOM':'model guidance',conditions:f.conditions,storm_level:f.storm_level,
+    storm_text:stormSentence(f),rain_text:rainLine(f,o.mode)})),
+   week_lines:o.period==='week'?lines.filter(l=>/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\w*: /.test(l)):[],
+   warning:warningLine(data.warnings),
+   footer:[o.mode==='bom'?'BOM forecast plus model guidance. Not a warning.':'Model guidance, not an official forecast. Not a warning.',
+    'Storm wording describes the environment, not a probability.'],
+   attribution:o.mode==='bom'?'Forecast and warnings © Bureau of Meteorology · Models via Open-Meteo (CC BY 4.0)':'Models via Open-Meteo (CC BY 4.0) · Warnings © Bureau of Meteorology'},
+   caption:(head+' · '+issued+'\n'+(o.mode==='independent'?'Model guidance, not an official forecast. Not a warning.':'BOM forecast plus model guidance. Not a warning.')+'\nOfficial warnings: bom.gov.au/qld/warnings'+(o.hashtags?'\n\n'+[...tags,'#weather'].join(' '):'')),
+   note:'Rendered on the phone at the chosen size. Review before sharing; nothing is posted automatically.'},
   publishing_note:'Review and edit before sharing. Nothing is posted automatically. Check the data terms (Open-Meteo free tier is non-commercial; BOM copyright) before public or commercial use.'};
 }
 

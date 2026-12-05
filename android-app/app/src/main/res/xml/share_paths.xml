@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Forecast images shared from the Briefing screen (app cache only; cleared on each share). -->
+<paths><cache-path name="shared" path="shared/" /></paths>

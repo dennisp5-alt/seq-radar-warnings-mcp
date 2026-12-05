@@ -55,7 +55,7 @@ test('audit 4: short posts carry validity, temperature, rain, qualified storm ti
  assert.match(t,/Highest remaining around 31°C \(model guidance\)/);
  assert.match(t,/Models: two models show showers; two remain mostly dry \(model amounts 1\.2–6\.6 mm\)/);
  assert.match(t,/mainly in the afternoon \(midday–6 pm; timing uncertain\)/);
- assert.match(t,/No BOM warning matched Toowoomba \(checked 9:44 am\)/);
+ assert.match(t,/No BOM warning matched Toowoomba\. Warnings can be issued at short notice: check bom\.gov\.au\/qld\/warnings\. Checked 9:44 am\./);
  assert.match(t,/Model guidance \(ECMWF, GFS, ICON and UKMO\), not an official forecast\. Not a warning\. Data: Open-Meteo/);
  const tm=composeBriefing(data(),{format:'short',period:'tomorrow'}).text;
  assert.match(tm,/Sunday 6 December, full day:/);assert.match(tm,/Overnight low around 17°C, max around 31°C \(model guidance\)/);
@@ -85,9 +85,9 @@ test('audit 5: seven days name the models that contribute, add BOM only in BOM m
 test('audit 6: a warning feed that failed is never "no warning"; partial feeds and stale checks are said',()=>{
  for(const w of [null,undefined,{status:'unavailable',error:'boom'},{status:'unavailable_not_all_clear',feed_ok:false},{feed_ok:undefined,local_active:0}])
   assert.match(warningLine(w,{place:'Toowoomba',nowMs:NOW}),/could not be checked/,JSON.stringify(w));
- assert.match(warningLine({...okWarnings,status:'partial_feed_failure'},{place:'Toowoomba',nowMs:NOW}),/Some BOM warning sources could not be checked \(checked 9:44 am\); none matched Toowoomba/);
- assert.match(warningLine({...okWarnings,checked_utc:'2026-12-04T23:00:00Z'},{place:'Toowoomba',nowMs:NOW}),/checked 9 am, 45 min ago/);
- assert.match(warningLine({...okWarnings,local_active:1,warnings:[{active:true,relevance:'town_named',title:'05/14:10 EST Severe Thunderstorm Warning for Toowoomba'}]},{place:'Toowoomba',nowMs:NOW}),/^Official BOM warning current for Toowoomba \(checked 9:44 am\): Severe Thunderstorm Warning for Toowoomba/);
+ assert.match(warningLine({...okWarnings,status:'partial_feed_failure'},{place:'Toowoomba',nowMs:NOW}),/^Some BOM warning sources couldn’t be checked; none of those checked matched Toowoomba\. .* Checked 9:44 am\.$/);
+ assert.match(warningLine({...okWarnings,checked_utc:'2026-12-04T23:00:00Z'},{place:'Toowoomba',nowMs:NOW}),/Checked 9 am \(45 min ago\)\./);
+ assert.match(warningLine({...okWarnings,local_active:1,warnings:[{active:true,relevance:'town_named',title:'05/14:10 EST Severe Thunderstorm Warning for Toowoomba'}]},{place:'Toowoomba',nowMs:NOW}),/^Official BOM warning current for Toowoomba: Severe Thunderstorm Warning for Toowoomba\. Follow BOM/);
  const card=composeBriefing(data(2,1,{status:'unavailable',error:'x'}),{}).graphic.fields;
  assert.match(card.warning,/could not be checked/);
 });
@@ -143,4 +143,51 @@ test('generation uses the injected sources once; outlook and BOM seven-day only 
  await briefingFor({period:'week'},src);assert.equal(calls.o,1);assert.equal(calls.b,0,'BOM seven-day only when BOM is included');
  await briefingFor({period:'week',mode:'bom'},src);assert.equal(calls.b,1);
  await briefingFor({period:'today',format:'technical'},src);assert.equal(calls.t,1);
+});
+
+// Owner's regression cases before merging PR #24 (5 Dec 2026).
+const PARTIAL_REGIONAL={status:'partial_feed_failure',feed_ok:true,checked_utc:'2026-12-04T23:44:00Z',local_active:0,regional_active:1,errors:['BOM CAP feed: timeout'],
+ warnings:[{active:true,relevance:'possible_regional',title:'05/09:30 EST Severe Thunderstorm Warning for parts of Darling Downs and Granite Belt'}]};
+const BOTH='Some BOM warning sources couldn’t be checked. A regional warning may apply to Toowoomba; check BOM for the official area.';
+test('owner case: partial feed, no confirmed local warning, one possible regional match: both facts kept in short, technical and card',()=>{
+ assert.equal(warningLine(PARTIAL_REGIONAL,{place:'Toowoomba',nowMs:NOW}),BOTH+' Checked 9:44 am.');
+ const d=data(2,1,PARTIAL_REGIONAL);
+ const short=composeBriefing(d,{format:'short'});
+ assert.ok(short.text.includes(BOTH),short.text);
+ assert.doesNotMatch(short.text,/No BOM warning matched|could not be checked just now/);
+ assert.ok(short.graphic.fields.warning.includes(BOTH),'share card keeps both facts');
+ for(const size of ['detailed','bulletin','comparison'])assert.ok(composeBriefing(d,{format:size}).text.includes(BOTH),size);
+ const tech={window_aest:{from:'a',to:'b',hours:48},observations:null,regional_observations:[],models:{glance:[],run_times:[],errors:[],ingredient_source:{}},per_model_hours:[],ingredients:{},disagreements:[],agreement:null,missing_fields:{},
+  storm_environment:{status:'unavailable'},verification:{status:'not_requested'},radar:{status:'ok',newest_frame_age_minutes:5,source:'RainViewer past frames'},
+  warnings:{status:'partial_feed_failure',feed_ok:true,checked_utc:'2026-12-04T23:44:00Z',local_active:0,regional_active:1,errors:['BOM CAP feed: timeout'],active:[{title:PARTIAL_REGIONAL.warnings[0].title,relevance:'possible_regional'}]},freshness:{},excluded:[]};
+ for(const [format,mode] of [['technical','independent'],['technical','bom'],['technical_comparison','bom']]){
+  const t=composeBriefing({...d,technical:tech},{format,mode}).text;
+  assert.ok(t.includes('• Summary: '+BOTH),format+'/'+mode);
+  assert.match(t,/PARTLY CHECKED \(partial_feed_failure; failed sources: BOM CAP feed: timeout\)/);
+  assert.match(t,/confirmed local: 0, possible regional: 1/);
+ }
+});
+test('owner case: a confirmed local warning stays first and prominent even when another source failed',()=>{
+ const w={...PARTIAL_REGIONAL,local_active:1,warnings:[{active:true,relevance:'inside_official_polygon',title:'05/14:10 EST Severe Thunderstorm Warning for Toowoomba'},...PARTIAL_REGIONAL.warnings]};
+ const line=warningLine(w,{place:'Toowoomba',nowMs:NOW});
+ assert.match(line,/^Official BOM warning current for Toowoomba: Severe Thunderstorm Warning for Toowoomba\. Follow BOM and emergency services advice\. Some BOM warning sources couldn’t be checked\. A regional warning may apply to Toowoomba; check BOM for the official area\. Checked 9:44 am\.$/);
+ const r=composeBriefing(data(2,1,w),{format:'short'});
+ assert.ok(r.graphic.fields.warning.startsWith('Official BOM warning current for Toowoomba'));
+ // Even when the whole feed reports unavailable, a local warning that was retrieved is never hidden.
+ const down={status:'unavailable_not_all_clear',feed_ok:false,local_active:1,regional_active:0,warnings:[{active:true,relevance:'town_named',title:'Severe Thunderstorm Warning for Toowoomba'}]};
+ assert.match(warningLine(down,{place:'Toowoomba',nowMs:NOW}),/^Official BOM warning current for Toowoomba: Severe Thunderstorm Warning for Toowoomba\..*Other BOM warning sources couldn’t be checked\./);
+});
+test('owner case: rolling 48 hours with data in only one hour shows the real coverage and infers nothing about missing hours',()=>{
+ const d=data();
+ d.glance.hourly=d.glance.hourly.map((r,k)=>k===5?{...r,models:2,temp_c:27,gust_kmh:22,wet_models:0}:{...r,models:0,temp_c:null,gust_kmh:null,wet_models:0});
+ d.glance.rain_periods=[];d.glance.storm_periods=[];
+ const w=rolling48(d.glance);
+ assert.equal(w.covered_hours,1);assert.equal(w.complete,false);assert.equal(w.covered_spans.length,1);assert.equal(w.low,null,'one hour: no separate low');
+ const t=composeBriefing(d,{period:'next48',format:'detailed'}).text;
+ assert.match(t,/Model data covers 1 of 48 hours \(Sat 3 pm\)\. Nothing is inferred for the 47 hours without data\./);
+ assert.match(t,/Temperature around 27°C \(Sat 3 pm\), modelled gusts to 22 km\/h in the covered hours\./);
+ assert.match(t,/No rain agreement found in the covered hours; the missing hours are not assessed\./);
+ assert.doesNotMatch(t,/No period where at least two models agree|models disagree|lowest around/);
+ const one=data();one.glance.hourly=one.glance.hourly.map((r,k)=>k===5?{...r,models:1}:{...r,models:0});
+ assert.match(composeBriefing(one,{period:'next48',format:'detailed'}).text,/1 covered hour has only one model, so agreement cannot be judged there\./);
 });

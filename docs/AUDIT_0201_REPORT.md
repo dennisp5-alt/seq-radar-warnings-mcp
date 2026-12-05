@@ -1,6 +1,6 @@
 # Post-release audit of backend 0.20.1 / Android 0.9.2: correction stage (backend 0.20.2, for review)
 
-This responds to the ChatGPT audit of 5 Dec 2026. It is backend-only: no Android build was needed. The work is on branch `fix/post-release-audit` and is not merged or deployed. Regression tests for every finding are in `test/audit-020.test.js`, `test/briefing.test.js` and `test/storm-diagnostics.test.js` (326 Worker tests pass).
+This responds to the ChatGPT audit of 5 Dec 2026. It is backend-only: no Android build was needed. The work is on branch `fix/post-release-audit` and is not merged or deployed. Regression tests for every finding are in `test/audit-020.test.js`, `test/briefing.test.js` and `test/storm-diagnostics.test.js` (329 Worker tests pass).
 
 Nothing in this stage changes production weighting, bias correction, severe thresholds or `ENGINE_MODE` (still `shadow`). Archives, verification history, social sharing and image cards are preserved.
 
@@ -78,6 +78,7 @@ Each includes:
 
 ## 5. Periods
 
+- **`next48`** reports its actual coverage. For example: "Model data covers 1 of 48 hours (Sat 3 pm). Nothing is inferred for the 47 hours without data." Figures are labelled "in the covered hours", hours with only one model are counted ("agreement cannot be judged there"), and missing hours are never described as dry or as disagreement.
 - **`next48`** is now a true rolling 48 hours from the hourly guidance: the window, highest and lowest with times, peak modelled gust, rain periods where models agree, and storm-ingredient periods. Day detail follows. The Android chip label "Next 48 h" is therefore accurate, so no app change was needed.
 - **Seven days.**
   - It names the models that actually contribute: the outlook uses ECMWF, GFS and ICON, not UKMO.
@@ -91,6 +92,9 @@ Each includes:
   - a partial feed says so;
   - every line names the place and the check time;
   - a check older than 15 minutes shows its age.
+- **Several facts at once (owner's case).** Take a partial feed with no confirmed local warning and one possible regional match. The short post, every text format, the technical briefing's warnings summary and the share card all keep both facts: "Some BOM warning sources couldn’t be checked. A regional warning may apply to Toowoomba; check BOM for the official area."
+- **Confirmed local warning.** It always comes first, with any failed-source note and regional match after it. This holds even when the feed as a whole reports unavailable but a local warning was retrieved.
+- **Technical briefing.** The warnings section also shows PARTLY CHECKED with the failed source names, plus the counts of confirmed local and possible regional matches.
 - **Image cards** use the same line.
 - **No forecast data** (glance unavailable) returns `no_forecast_data` with a plain statement and no image card, and no generic weather wording.
 - **Missing storm environment** says "Storm environment assessment unavailable."

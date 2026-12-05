@@ -78,21 +78,25 @@ function rainLine(f,mode,{short=false}={}){
  return parts.length?parts.join('. ')+'.':'Rain guidance unavailable.';
 }
 const at=(iso,nowMs)=>{const t=Date.parse(iso??'');return Number.isFinite(t)?clock(new Date(t+36e6).toISOString().slice(0,16)):null;};
-// Pure: the official-warnings line. Attributed to BOM; never an all-clear; a feed that was not checked, or only
-// partly checked, is said to be so — never read as "no warning". Names the place and the check time.
+// Pure: the official-warnings line. Attributed to BOM; never an all-clear. Every fact is kept together:
+// a confirmed local warning stays first even when another source failed; a feed that was not checked, or only
+// partly checked, is said to be so alongside any possible regional match. Names the place and the check time.
 export function warningLine(w,{place='this area',nowMs=Date.now()}={}){
  const checked=w?.checked_utc?at(w.checked_utc,nowMs):null;
  const age=w?.checked_utc?Math.round((nowMs-Date.parse(w.checked_utc))/60000):null;
- const when=checked?' (checked '+checked+(age!==null&&age>15?', '+age+' min ago':'')+')':'';
+ const when=checked?' Checked '+checked+(age!==null&&age>15?' ('+age+' min ago)':'')+'.':'';
  const local=w?.local_active??0,regional=w?.regional_active??0;
- const titles=(w?.warnings||[]).filter(x=>x.active!==false&&['inside_official_polygon','council_area_includes_place','town_named'].includes(x.relevance)).map(x=>clean(x.title).replace(/^\d+\/\d+:\d+ EST /,'')).slice(0,2);
- if(local>0)return 'Official BOM warning current for '+place+when+': '+(titles.join('; ')||'see bom.gov.au')+'. Follow BOM and emergency services advice.';
  const ok=w?.feed_ok===true&&w?.status!=='unavailable';
+ const partial=ok&&String(w.status).startsWith('partial');
+ const failedNote=!ok?' Other BOM warning sources couldn’t be checked.':partial?' Some BOM warning sources couldn’t be checked.':'';
+ const titles=(w?.warnings||[]).filter(x=>x.active!==false&&['inside_official_polygon','council_area_includes_place','town_named'].includes(x.relevance)).map(x=>clean(x.title).replace(/^\d+\/\d+:\d+ EST /,'')).slice(0,2);
+ const regionalLine='A regional warning may apply to '+place+'; check BOM for the official area.';
+ if(local>0)return 'Official BOM warning current for '+place+': '+(titles.join('; ')||'see bom.gov.au')+'. Follow BOM and emergency services advice.'+failedNote+(regional>0?' '+regionalLine:'')+when;
  if(!ok)return 'BOM warnings could not be checked just now. Always check bom.gov.au/qld/warnings.';
- const partial=String(w.status).startsWith('partial');
- if(regional>0)return 'BOM warnings are current elsewhere in the region'+when+'. Check bom.gov.au/qld/warnings for '+place+'.';
- if(partial)return 'Some BOM warning sources could not be checked'+when+'; none matched '+place+' in those that were. Check bom.gov.au/qld/warnings.';
- return 'No BOM warning matched '+place+when+'. Warnings can be issued at short notice: check bom.gov.au/qld/warnings.';
+ if(partial&&regional>0)return 'Some BOM warning sources couldn’t be checked. '+regionalLine+when;
+ if(regional>0)return regionalLine+when;
+ if(partial)return 'Some BOM warning sources couldn’t be checked; none of those checked matched '+place+'. Check bom.gov.au/qld/warnings.'+when;
+ return 'No BOM warning matched '+place+'. Warnings can be issued at short notice: check bom.gov.au/qld/warnings.'+when;
 }
 const GLANCE_NAMES=['ECMWF','GFS','ICON','UKMO'];
 const modelNames=g=>{const n=(g?.models||[]).map(m=>String(m.label||m.model).split(' ')[0]);return n.length?n:GLANCE_NAMES;};
@@ -126,21 +130,30 @@ export function weekLines(outlook,bomDays,mode){
  }
  return {lines:out,models:[...used]};
 }
-// Pure: the rolling 48 hours from the glance hourly medians, rain and storm periods.
+// Pure: the rolling 48 hours from the glance hourly medians, rain and storm periods. Reports its actual coverage:
+// figures describe only the hours with model data, and nothing is said about the hours without it.
 export function rolling48(g){
- const rows=(g.hourly||[]).filter(r=>r.models>0);
+ const all=g.hourly||[];
+ const rows=all.filter(r=>r.models>0);
  if(!rows.length)return null;
  const temps=rows.filter(r=>Number.isFinite(r.temp_c));
  const hi=temps.length?temps.reduce((a,b)=>b.temp_c>a.temp_c?b:a):null,lo=temps.length?temps.reduce((a,b)=>b.temp_c<a.temp_c?b:a):null;
  const gusts=rows.map(r=>r.gust_kmh).filter(Number.isFinite);
  const when=r=>new Date(Date.parse(r.time_aest.slice(0,10)+'T00:00:00Z')).toLocaleDateString('en-AU',{weekday:'short',timeZone:'UTC'})+' '+clock(r.time_aest);
- const first=g.hourly[0].time_aest,last=g.hourly[g.hourly.length-1].time_aest;
- return {from:first,to:last,hours:g.hourly.length,
-  high:hi?{c:Math.round(hi.temp_c),at:when(hi)}:null,low:lo?{c:Math.round(lo.temp_c),at:when(lo)}:null,gust_max:gusts.length?Math.round(Math.max(...gusts)):null,
+ // Covered spans (consecutive hours with data).
+ const spans=[];let cur=null;
+ for(const r of all){if(r.models>0){if(cur)cur.last=r;else{cur={first:r,last:r};spans.push(cur);}}else cur=null;}
+ const spanLabel=sp=>sp.first===sp.last?when(sp.first):when(sp.first)+'–'+clock(addHour(sp.last.time_aest));
+ const fewModels=rows.filter(r=>r.models<2).length;
+ const first=all[0].time_aest,last=all[all.length-1].time_aest;
+ return {from:first,to:last,hours:all.length,covered_hours:rows.length,complete:rows.length===all.length,covered_spans:spans.map(spanLabel),
+  hours_with_one_model:fewModels,
+  high:hi?{c:Math.round(hi.temp_c),at:when(hi)}:null,low:lo&&lo!==hi?{c:Math.round(lo.temp_c),at:when(lo)}:null,gust_max:gusts.length?Math.round(Math.max(...gusts)):null,
   rain:(g.rain_periods||[]).map(p=>p.label+' ('+p.max_models+' models'+(p.rain_mm_range?', '+p.rain_mm_range[0]+'–'+p.rain_mm_range[1]+' mm':'')+')'),
   storms:(g.storm_periods||[]).map(p=>p.label+' ('+p.max_models+' models with instability and rain)'),
   window_label:when({time_aest:first})+' to '+when({time_aest:last})};
 }
+const addHour=t=>new Date(Date.parse(t+':00Z')+3600e3).toISOString().slice(0,16);
 
 // Pure: compose one post. data: {place, glance, severe, warnings, outlook, bom, technical, nowMs}.
 export function composeBriefing(data,opts={}){
@@ -181,9 +194,14 @@ export function composeBriefing(data,opts={}){
  }
  if(r48){
   lines.push('');lines.push('Next 48 hours ('+r48.window_label+', model guidance):');
-  lines.push([r48.high?'Highest around '+r48.high.c+'°C ('+r48.high.at+')':null,r48.low?'lowest around '+r48.low.c+'°C ('+r48.low.at+')':null,r48.gust_max!==null?'modelled gusts to '+r48.gust_max+' km/h':null].filter(Boolean).join(', ')+'.');
-  lines.push(r48.rain.length?'Rain periods where models agree: '+r48.rain.join('; ')+'.':'No period where at least two models agree on rain.');
-  if(r48.storms.length)lines.push('Storm ingredients (instability with rain) in: '+r48.storms.join('; ')+'; timing uncertain.');
+  const inCov=r48.complete?'':' in the covered hours';
+  if(!r48.complete)lines.push('Model data covers '+r48.covered_hours+' of '+r48.hours+' hours ('+r48.covered_spans.join('; ')+'). Nothing is inferred for the '+(r48.hours-r48.covered_hours)+' hours without data.');
+  if(r48.hours_with_one_model)lines.push(r48.hours_with_one_model+' covered hour'+(r48.hours_with_one_model===1?' has':'s have')+' only one model, so agreement cannot be judged there.');
+  lines.push([r48.high?(r48.low?'Highest':'Temperature')+' around '+r48.high.c+'°C ('+r48.high.at+')':null,r48.low?'lowest around '+r48.low.c+'°C ('+r48.low.at+')':null,r48.gust_max!==null?'modelled gusts to '+r48.gust_max+' km/h':null].filter(Boolean).join(', ')+inCov+'.');
+  if(r48.rain.length)lines.push('Rain periods where models agree'+inCov+': '+r48.rain.join('; ')+'.');
+  else if(r48.complete)lines.push('No period where at least two models agree on rain.');
+  else lines.push('No rain agreement found'+inCov+'; the missing hours are not assessed.');
+  if(r48.storms.length)lines.push('Storm ingredients (instability with rain)'+inCov+': '+r48.storms.join('; ')+'; timing uncertain.');
  }
  for(const f of facts){
   if(facts.length>1||o.format!=='short')lines.push('');
@@ -210,7 +228,7 @@ export function composeBriefing(data,opts={}){
  }
  if(tech){
   lines.push('');
-  if(data.technical)lines.push(technicalText(data.technical,{mode:o.mode,bomDays:facts,comparison:o.format==='technical_comparison'}));
+  if(data.technical)lines.push(technicalText(data.technical,{mode:o.mode,bomDays:facts,comparison:o.format==='technical_comparison',warningLine:wl}));
   else lines.push('Technical data unavailable right now.');
  }
  lines.push('');

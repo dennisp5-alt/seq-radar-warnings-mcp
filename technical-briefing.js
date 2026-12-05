@@ -123,6 +123,7 @@ export async function technicalData({area,place,env,warnings,nowMs=Date.now(),ho
   radar:{status:radar.status??'unavailable',newest_frame_utc:radar.newest_frame_utc??null,newest_frame_age_minutes:radar.newest_frame_age_minutes??ageMin(radar.newest_frame_utc,nowMs),
    source:'RainViewer past frames',note:'Past radar only; not analysed for storm motion.'},
   warnings:{status:warnings?.status??'unavailable',feed_ok:warnings?.feed_ok===true,checked_utc:warnings?.checked_utc??null,
+   local_active:warnings?.local_active??null,regional_active:warnings?.regional_active??null,errors:(warnings?.errors||[]).slice(0,5),
    active:(warnings?.warnings||[]).filter(w=>w.active).slice(0,10).map(w=>({title:w.title,relevance:w.relevance,issued_utc:w.issued_utc??null}))},
   freshness:{observation_age_minutes:obs?.observation_age_minutes??null,glance_checked_utc:cmp.checked_utc??null,severe_checked_utc:sev.checked_utc??null,
    warnings_checked_utc:warnings?.checked_utc??null,radar_frame_age_minutes:radar.newest_frame_age_minutes??null,
@@ -132,7 +133,7 @@ export async function technicalData({area,place,env,warnings,nowMs=Date.now(),ho
 }
 
 // Pure: the technical text from technicalData plus the briefing's day facts.
-export function technicalText(t,{mode='independent',bomDays=[],comparison=false}={}){
+export function technicalText(t,{mode='independent',bomDays=[],comparison=false,warningLine=null}={}){
  const L=[];const fmt=(v,u='')=>v===null||v===undefined?'—':v+u;
  L.push('WINDOW: '+t.window_aest.from+' to '+t.window_aest.to+' AEST ('+t.window_aest.hours+' h)');
  L.push('');L.push('OBSERVATIONS');
@@ -171,7 +172,9 @@ export function technicalText(t,{mode='independent',bomDays=[],comparison=false}
  else L.push('• Not available here.');
  L.push('');L.push('RADAR AND WARNINGS');
  L.push('• Radar: '+t.radar.status+', newest frame '+fmt(t.radar.newest_frame_age_minutes,' min old')+' ('+t.radar.source+'; past frames only).');
- L.push('• Warnings feed: '+(t.warnings.feed_ok?'checked '+(clockAest(t.warnings.checked_utc)||t.warnings.checked_utc):'NOT CHECKED ('+t.warnings.status+')')+'; active: '+(t.warnings.active.length?t.warnings.active.map(w=>w.title.replace(/\s+/g,' ')+' ['+w.relevance+']').join('; '):'none matched'));
+ if(warningLine)L.push('• Summary: '+warningLine);
+ const wstate=!t.warnings.feed_ok?'NOT CHECKED ('+t.warnings.status+')':String(t.warnings.status).startsWith('partial')?'PARTLY CHECKED ('+t.warnings.status+'; failed sources: '+((t.warnings.errors||[]).map(e=>String(e).slice(0,60)).join('; ')||'not named')+'), checked '+(clockAest(t.warnings.checked_utc)||t.warnings.checked_utc):'checked '+(clockAest(t.warnings.checked_utc)||t.warnings.checked_utc);
+ L.push('• Warnings feed: '+wstate+'; confirmed local: '+(t.warnings.local_active??'—')+', possible regional: '+(t.warnings.regional_active??'—')+'; active: '+(t.warnings.active.length?t.warnings.active.map(w=>w.title.replace(/\s+/g,' ')+' ['+w.relevance+']').join('; '):'none matched'));
  L.push('');L.push('MISSING FIELDS');
  const miss=Object.entries(t.missing_fields).filter(([,x])=>(x.surface||[]).length||(x.ingredients||[]).length);
  if(miss.length)for(const [m,x] of miss)L.push('• '+m+': '+[...(x.surface||[]),...(x.ingredients||[])].join(', '));else L.push('• None over the window.');

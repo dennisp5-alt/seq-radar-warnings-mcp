@@ -8,6 +8,7 @@ import { resilientJson } from './resilience.js';
 import { qualityFlags, hazardOutcomes, matchHourly, continuous, commonSample, observedRainfallDay, forecastRainfallDay, aestDate, utcOfAest, MS_H } from './verify-core.js';
 import CASE_16NOV from './cases/2026-11-16-toowoomba.js';
 import CASE_26NOV from './cases/2026-11-25-26-toowoomba.js';
+import CASE_7DEC from './cases/2026-12-07-08-toowoomba.js';
 import { POINT_MIGRATION_SQL, finalisePointVerification } from './point-verify.js';
 import { OUTCOME_MIGRATION_SQL, finaliseOutcomesV2 } from './outcome-v2.js';
 import { DIAG_MIGRATION_SQL } from './storm-diagnostics.js';
@@ -83,7 +84,9 @@ export const MIGRATIONS=[
  // hourly evolution of storm ingredients, from data the archive already fetches. Never read by the app.
  {version:10,description:'Shadow storm diagnostics per archived assessment and model (insert-once, immutable)',sql:DIAG_MIGRATION_SQL},
  // Counters (updated in place), not records: measured Open-Meteo use per day and tag.
- {version:11,description:'Measured upstream API use per AEST day and tag (weighted Open-Meteo calls, cache hits, HTTP 429)',sql:USAGE_MIGRATION_SQL}
+ {version:11,description:'Measured upstream API use per AEST day and tag (weighted Open-Meteo calls, cache hits, HTTP 429)',sql:USAGE_MIGRATION_SQL},
+ // Owner-approved 8 Dec 2026: eyewitness, provisional third-party and BOM-measured records for 7–8 Dec, kept separate.
+ {version:12,description:'Local reports for 7–8 Dec 2026 Toowoomba (eyewitness hail and storms, provisional USQ rain, BOM-measured rain and gust kept separate)',seed:'case_7dec'}
 ];
 
 export async function migrate(db){
@@ -95,6 +98,7 @@ export async function migrate(db){
   for(const sql of m.sql||[])await db.prepare(sql).run();
   if(m.seed==='case_16nov')for(const r of CASE_16NOV.reports)await insertReport(db,r);
   if(m.seed==='case_26nov')for(const r of CASE_26NOV.reports)await insertReport(db,r);
+  if(m.seed==='case_7dec')for(const r of CASE_7DEC.reports)await insertReport(db,r);
   await db.prepare('INSERT OR IGNORE INTO schema_migrations(version,description,applied_utc) VALUES(?,?,?)').bind(m.version,m.description,iso()).run();
   applied.push(m.version);
  }

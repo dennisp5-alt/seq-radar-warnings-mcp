@@ -12,6 +12,7 @@ import CASE_7DEC from './cases/2026-12-07-08-toowoomba.js';
 import { POINT_MIGRATION_SQL, finalisePointVerification } from './point-verify.js';
 import { OUTCOME_MIGRATION_SQL, finaliseOutcomesV2 } from './outcome-v2.js';
 import { DIAG_MIGRATION_SQL } from './storm-diagnostics.js';
+import { CANDIDATE_MIGRATION_SQL } from './candidate/job.js';
 import { regionalPoints, REGIONAL_LOCATIONS } from './regional.js';
 import { USAGE_MIGRATION_SQL } from './usage.js';
 
@@ -86,7 +87,9 @@ export const MIGRATIONS=[
  // Counters (updated in place), not records: measured Open-Meteo use per day and tag.
  {version:11,description:'Measured upstream API use per AEST day and tag (weighted Open-Meteo calls, cache hits, HTTP 429)',sql:USAGE_MIGRATION_SQL},
  // Owner-approved 8 Dec 2026: eyewitness, provisional third-party and BOM-measured records for 7–8 Dec, kept separate.
- {version:12,description:'Local reports for 7–8 Dec 2026 Toowoomba (eyewitness hail and storms, provisional USQ rain, BOM-measured rain and gust kept separate)',seed:'case_7dec'}
+ {version:12,description:'Local reports for 7–8 Dec 2026 Toowoomba (eyewitness hail and storms, provisional USQ rain, BOM-measured rain and gust kept separate)',seed:'case_7dec'},
+ // Stage 2 candidate engine (shadow): new insert-once table only; written only when CANDIDATE_ENGINE=shadow.
+ {version:13,description:'Candidate severe engine records, shadow only (candidate and production rules on identical inputs; insert-once, immutable)',sql:CANDIDATE_MIGRATION_SQL}
 ];
 
 export async function migrate(db){

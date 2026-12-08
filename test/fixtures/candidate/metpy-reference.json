@@ -1,0 +1,512 @@
+{
+ "generated_by": "tools/validate-parcel.py",
+ "metpy": "1.7.1",
+ "cases": [
+  {
+   "name": "wk82_sea_level",
+   "elevation_m": 0.0,
+   "hourly": {
+    "temperature_2m": [
+     26.85
+    ],
+    "dew_point_2m": [
+     19.04
+    ],
+    "geopotential_height_850hPa": [
+     1412.5
+    ],
+    "temperature_850hPa": [
+     16.08
+    ],
+    "dew_point_850hPa": [
+     15.27
+    ],
+    "geopotential_height_700hPa": [
+     3033.0
+    ],
+    "temperature_700hPa": [
+     4.77
+    ],
+    "dew_point_700hPa": [
+     2.75
+    ],
+    "geopotential_height_600hPa": [
+     4271.9
+    ],
+    "temperature_600hPa": [
+     -3.63
+    ],
+    "dew_point_600hPa": [
+     -6.66
+    ],
+    "geopotential_height_500hPa": [
+     5687.3
+    ],
+    "temperature_500hPa": [
+     -13.12
+    ],
+    "dew_point_500hPa": [
+     -17.34
+    ],
+    "geopotential_height_400hPa": [
+     7350.6
+    ],
+    "temperature_400hPa": [
+     -24.25
+    ],
+    "geopotential_height_300hPa": [
+     9389.1
+    ],
+    "temperature_300hPa": [
+     -37.95
+    ]
+   },
+   "p_sfc_hpa_js_method": 999.9,
+   "same_grid": {
+    "sb": [
+     1649,
+     -53
+    ],
+    "e850": [
+     1692,
+     0
+    ],
+    "e700": [
+     104,
+     -9
+    ]
+   },
+   "dense_to_300hpa": {
+    "sb": [
+     1636,
+     -48
+    ],
+    "mucape_complete": [
+     1996,
+     0
+    ]
+   }
+  },
+  {
+   "name": "wk82_toowoomba_690m",
+   "elevation_m": 690.0,
+   "hourly": {
+    "temperature_2m": [
+     21.37
+    ],
+    "dew_point_2m": [
+     17.78
+    ],
+    "geopotential_height_850hPa": [
+     1412.5
+    ],
+    "temperature_850hPa": [
+     16.08
+    ],
+    "dew_point_850hPa": [
+     15.27
+    ],
+    "geopotential_height_700hPa": [
+     3033.0
+    ],
+    "temperature_700hPa": [
+     4.77
+    ],
+    "dew_point_700hPa": [
+     2.75
+    ],
+    "geopotential_height_600hPa": [
+     4271.9
+    ],
+    "temperature_600hPa": [
+     -3.63
+    ],
+    "dew_point_600hPa": [
+     -6.66
+    ],
+    "geopotential_height_500hPa": [
+     5687.3
+    ],
+    "temperature_500hPa": [
+     -13.12
+    ],
+    "dew_point_500hPa": [
+     -17.34
+    ],
+    "geopotential_height_400hPa": [
+     7350.6
+    ],
+    "temperature_400hPa": [
+     -24.25
+    ],
+    "geopotential_height_300hPa": [
+     9389.1
+    ],
+    "temperature_300hPa": [
+     -37.95
+    ]
+   },
+   "p_sfc_hpa_js_method": 924.4,
+   "same_grid": {
+    "sb": [
+     1832,
+     -13
+    ],
+    "e850": [
+     1692,
+     0
+    ],
+    "e700": [
+     104,
+     -9
+    ]
+   },
+   "dense_to_300hpa": {
+    "sb": [
+     1820,
+     -14
+    ],
+    "mucape_complete": [
+     1996,
+     0
+    ]
+   }
+  },
+  {
+   "name": "wk82_1600m_850_below_ground",
+   "elevation_m": 1600.0,
+   "hourly": {
+    "temperature_2m": [
+     14.74
+    ],
+    "dew_point_2m": [
+     13.8
+    ],
+    "geopotential_height_850hPa": [
+     1412.5
+    ],
+    "temperature_850hPa": [
+     16.08
+    ],
+    "dew_point_850hPa": [
+     15.27
+    ],
+    "geopotential_height_700hPa": [
+     3033.0
+    ],
+    "temperature_700hPa": [
+     4.77
+    ],
+    "dew_point_700hPa": [
+     2.75
+    ],
+    "geopotential_height_600hPa": [
+     4271.9
+    ],
+    "temperature_600hPa": [
+     -3.63
+    ],
+    "dew_point_600hPa": [
+     -6.66
+    ],
+    "geopotential_height_500hPa": [
+     5687.3
+    ],
+    "temperature_500hPa": [
+     -13.12
+    ],
+    "dew_point_500hPa": [
+     -17.34
+    ],
+    "geopotential_height_400hPa": [
+     7350.6
+    ],
+    "temperature_400hPa": [
+     -24.25
+    ],
+    "geopotential_height_300hPa": [
+     9389.1
+    ],
+    "temperature_300hPa": [
+     -37.95
+    ]
+   },
+   "p_sfc_hpa_js_method": 831.5,
+   "same_grid": {
+    "sb": [
+     1407,
+     0
+    ],
+    "e700": [
+     104,
+     -9
+    ]
+   },
+   "dense_to_300hpa": {
+    "sb": [
+     1399,
+     0
+    ],
+    "mucape_complete": [
+     1399,
+     0
+    ]
+   }
+  },
+  {
+   "name": "wk82_moist_690m",
+   "elevation_m": 690.0,
+   "hourly": {
+    "temperature_2m": [
+     21.38
+    ],
+    "dew_point_2m": [
+     19.87
+    ],
+    "geopotential_height_850hPa": [
+     1413.7
+    ],
+    "temperature_850hPa": [
+     16.09
+    ],
+    "dew_point_850hPa": [
+     15.27
+    ],
+    "geopotential_height_700hPa": [
+     3034.2
+    ],
+    "temperature_700hPa": [
+     4.78
+    ],
+    "dew_point_700hPa": [
+     2.75
+    ],
+    "geopotential_height_600hPa": [
+     4273.2
+    ],
+    "temperature_600hPa": [
+     -3.63
+    ],
+    "dew_point_600hPa": [
+     -6.66
+    ],
+    "geopotential_height_500hPa": [
+     5688.6
+    ],
+    "temperature_500hPa": [
+     -13.12
+    ],
+    "dew_point_500hPa": [
+     -17.34
+    ],
+    "geopotential_height_400hPa": [
+     7351.9
+    ],
+    "temperature_400hPa": [
+     -24.24
+    ],
+    "geopotential_height_300hPa": [
+     9390.5
+    ],
+    "temperature_300hPa": [
+     -37.95
+    ]
+   },
+   "p_sfc_hpa_js_method": 924.5,
+   "same_grid": {
+    "sb": [
+     2595,
+     0
+    ],
+    "e850": [
+     1692,
+     0
+    ],
+    "e700": [
+     105,
+     -9
+    ]
+   },
+   "dense_to_300hpa": {
+    "sb": [
+     2566,
+     0
+    ],
+    "mucape_complete": [
+     2623,
+     0
+    ]
+   }
+  },
+  {
+   "name": "wk82_dry_690m",
+   "elevation_m": 690.0,
+   "hourly": {
+    "temperature_2m": [
+     21.36
+    ],
+    "dew_point_2m": [
+     14.08
+    ],
+    "geopotential_height_850hPa": [
+     1410.0
+    ],
+    "temperature_850hPa": [
+     16.08
+    ],
+    "dew_point_850hPa": [
+     12.8
+    ],
+    "geopotential_height_700hPa": [
+     3030.3
+    ],
+    "temperature_700hPa": [
+     4.77
+    ],
+    "dew_point_700hPa": [
+     2.74
+    ],
+    "geopotential_height_600hPa": [
+     4269.1
+    ],
+    "temperature_600hPa": [
+     -3.64
+    ],
+    "dew_point_600hPa": [
+     -6.66
+    ],
+    "geopotential_height_500hPa": [
+     5684.5
+    ],
+    "temperature_500hPa": [
+     -13.13
+    ],
+    "dew_point_500hPa": [
+     -17.34
+    ],
+    "geopotential_height_400hPa": [
+     7347.7
+    ],
+    "temperature_400hPa": [
+     -24.26
+    ],
+    "geopotential_height_300hPa": [
+     9386.2
+    ],
+    "temperature_300hPa": [
+     -37.96
+    ]
+   },
+   "p_sfc_hpa_js_method": 924.2,
+   "same_grid": {
+    "sb": [
+     675,
+     -68
+    ],
+    "e850": [
+     939,
+     -14
+    ],
+    "e700": [
+     105,
+     -9
+    ]
+   },
+   "dense_to_300hpa": {
+    "sb": [
+     680,
+     -67
+    ],
+    "mucape_complete": [
+     1097,
+     0
+    ]
+   }
+  },
+  {
+   "name": "wk82_nocturnal_inversion_690m",
+   "elevation_m": 690.0,
+   "hourly": {
+    "temperature_2m": [
+     12.37
+    ],
+    "dew_point_2m": [
+     11.92
+    ],
+    "geopotential_height_850hPa": [
+     1412.5
+    ],
+    "temperature_850hPa": [
+     12.5
+    ],
+    "dew_point_850hPa": [
+     12.05
+    ],
+    "geopotential_height_700hPa": [
+     3033.0
+    ],
+    "temperature_700hPa": [
+     4.77
+    ],
+    "dew_point_700hPa": [
+     2.75
+    ],
+    "geopotential_height_600hPa": [
+     4271.9
+    ],
+    "temperature_600hPa": [
+     -3.63
+    ],
+    "dew_point_600hPa": [
+     -6.66
+    ],
+    "geopotential_height_500hPa": [
+     5687.3
+    ],
+    "temperature_500hPa": [
+     -13.12
+    ],
+    "dew_point_500hPa": [
+     -17.34
+    ],
+    "geopotential_height_400hPa": [
+     7350.6
+    ],
+    "temperature_400hPa": [
+     -24.25
+    ],
+    "geopotential_height_300hPa": [
+     9389.1
+    ],
+    "temperature_300hPa": [
+     -37.95
+    ]
+   },
+   "p_sfc_hpa_js_method": 926.3,
+   "same_grid": {
+    "sb": [
+     0,
+     0
+    ],
+    "e850": [
+     252,
+     -15
+    ],
+    "e700": [
+     104,
+     -9
+    ]
+   },
+   "dense_to_300hpa": {
+    "sb": [
+     0,
+     0
+    ],
+    "mucape_complete": [
+     1021,
+     -3
+    ]
+   }
+  }
+ ]
+}

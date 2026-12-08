@@ -28,6 +28,8 @@ jobs:
           path: data/backtest-candidate
           key: backtest-candidate-v2-${{ github.run_id }}
           restore-keys: backtest-candidate-v2-
+      - name: Install undici (longer connect timeout for slow Single Runs responses)
+        run: npm install --no-save --no-audit --no-fund undici@6
       - name: Download (cached files skipped; weighted budget enforced)
         run: node tools/backtest-candidate/fetch.mjs
         env: { FETCH_MINUTES: '300' }

@@ -11,6 +11,11 @@ const plan=JSON.parse(readFileSync(new URL('./plan.json',import.meta.url)));
 export const HOURLY=[...FIELDS,...CANDIDATE_EXTRA_FIELDS];
 export const runFile=(model,run)=>`${DIR}/${model}_${run.replace(/[:]/g,'')}.json`;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// The Single Runs server can take minutes to open a run it has not served recently (first point up to 200 s,
+// later points under 1 s), longer than Node's built-in 10 s connect timeout ("fetch failed", 8 Dec 2026).
+// undici's own fetch with a 120 s connect timeout is used when installed (the workflow installs it).
+let httpFetch=globalThis.fetch,dispatcher;
+try{const u=await import('undici');httpFetch=u.fetch;dispatcher=new u.Agent({connect:{timeout:120000},headersTimeout:300000,bodyTimeout:300000});}catch{}
 export function distinctRuns(){
  const m=new Map();
  for(const c of plan.cases)for(const [model,run] of Object.entries(c.runs))if(run)m.set(model+'|'+run,{model,run});
@@ -36,17 +41,17 @@ async function main(){
  // One location per request, one request at a time: multi-location requests for 39 variables timed out and the
  // abandoned requests then counted as concurrent (HTTP 429 "Too many concurrent requests"), 8 Dec 2026.
  const get=async(model,id,run,pt)=>{
-  for(let attempt=1;attempt<=4;attempt++){
+  for(let attempt=1;attempt<=6;attempt++){
    if(!budget.canSpend(w))return {deferred:true};
    budget.spend(w);
    const q=new URLSearchParams({latitude:String(pt.latitude),longitude:String(pt.longitude),hourly:HOURLY.join(','),models:id,run:run.slice(0,16),forecast_hours:'72',timezone:'Australia/Brisbane',wind_speed_unit:'kmh'});
    const t0=Date.now();
-   const r=await fetch('https://single-runs-api.open-meteo.com/v1/forecast?'+q,{headers:{'user-agent':'seq-weather-backtest (GitHub Actions; contact via repository)'},signal:AbortSignal.timeout(240000)}).catch(e=>({ok:false,status:0,text:async()=>String(e)}));
+   const r=await httpFetch('https://single-runs-api.open-meteo.com/v1/forecast?'+q,{headers:{'user-agent':'seq-weather-backtest (GitHub Actions; contact via repository)'},signal:AbortSignal.timeout(300000),...(dispatcher?{dispatcher}:{})}).catch(e=>({ok:false,status:0,text:async()=>String(e)}));
    const text=await r.text();
    log.push({model,id,run,point:pt.id,status:r.status,ms:Date.now()-t0,attempt,...(r.ok?{}:{detail:text.slice(0,160)})});
    if(r.ok)return {json:JSON.parse(text)};
    if(r.status===400)return {refused:text.slice(0,200)};
-   await sleep((r.status===429?90:30)*1000*attempt); // 429 / timeout / network: back off, then retry
+   await sleep((r.status===429?90:20)*1000*attempt); // 429 / timeout / network: back off, then retry
   }
   return {failed:true};
  };
@@ -61,7 +66,8 @@ async function main(){
     const pf=pointFile(model,run,k);
     if(existsSync(pf)){list.push(JSON.parse(readFileSync(pf)));continue;}
     const res=await get(model,id,run,plan.points[k]);
-    if(res.deferred||res.failed)break outer;
+    if(res.deferred)break outer;
+    if(res.failed){log.push({model,run,note:'skipped after repeated failures; retried on the next run'});continue outer;}
     if(res.refused){refused=true;reason=res.refused;break;}
     const j=res.json,loc={latitude:j.latitude,longitude:j.longitude,elevation:j.elevation,hourly:j.hourly};
     writeFileSync(pf,JSON.stringify(loc));list.push(loc);

@@ -1,37 +1,53 @@
-// Afternoon refresh: off by default; only with a genuinely newer run; own lead key; earlier records untouched.
+// Afternoon refresh test (Stage 3): off by default; same-day and next-day pm leads in the candidate table only;
+// newer runs only; one download per model; budget guard; operational records untouched.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { d1 } from './d1-sqlite.js';
+import { migrate } from '../archive.js';
 import { ensureSevereTables } from '../severe-history.js';
-import { afternoonRefresh, newerRuns, AFTERNOON_LEAD } from '../afternoon.js';
-const NOW=Date.parse('2026-12-07T03:00:00Z'); // 13:00 AEST 7 Dec → next day 8 Dec
+import { afternoonRefresh, memoFetcher, logAvailability } from '../afternoon.js';
+import { hourly } from './candidate-world.js';
+const NOW=Date.parse('2026-12-07T04:30:00Z'); // 14:30 AEST 7 Dec
+const RUNS={ecmwf_ifs025:'2026-12-06T12:00:00.000Z',ncep_gfs_seamless:'2026-12-06T18:00:00.000Z',dwd_icon_global:'2026-12-06T18:00:00.000Z',ukmo_global_deterministic_10km:'2026-12-06T12:00:00.000Z'};
 async function seed(){
- const db=d1();await ensureSevereTables(db);
- const models=JSON.stringify([{model:'ecmwf_ifs025',run_init_utc:'2026-12-06T12:00:00.000Z'},{model:'ncep_gfs_seamless',run_init_utc:'2026-12-06T18:00:00.000Z'},
-  {model:'dwd_icon_global',run_init_utc:'2026-12-06T18:00:00.000Z'},{model:'ukmo_global_deterministic_10km',run_init_utc:'2026-12-06T12:00:00.000Z'}]);
- db.raw.prepare("INSERT INTO severe_assessments(area,valid_day_aest,lead,issued_utc,valid_start_utc,valid_end_utc,status,levels_json,models_json,evidence_json,missing_json) VALUES('toowoomba','2026-12-08','d1','2026-12-07T01:00:38Z','2026-12-07T14:00:00Z','2026-12-08T14:00:00Z','ok','{}',?,'[]','[]')").run(models);
+ const db=d1();await migrate(db);await ensureSevereTables(db);
+ db.raw.exec("CREATE TABLE IF NOT EXISTS api_usage (day_aest TEXT, host TEXT, tag TEXT, requests INTEGER, cache_hits INTEGER, weighted REAL, errors INTEGER, http_429 INTEGER, updated_utc TEXT)");
+ const models=JSON.stringify(Object.entries(RUNS).map(([model,run_init_utc])=>({model,run_init_utc})));
+ for(const [day,lead] of [['2026-12-07','d0'],['2026-12-08','d1']])
+  db.raw.prepare("INSERT INTO severe_assessments(area,valid_day_aest,lead,issued_utc,valid_start_utc,valid_end_utc,status,levels_json,models_json,evidence_json,missing_json) VALUES('toowoomba',?,?,'x','x','x','ok','{}',?,'[]','[]')").run(day,lead,models);
  return db;
 }
-const same=async m=>({run_init_utc:{ecmwf_ifs025:'2026-12-06T12:00:00Z',ncep_gfs_seamless:'2026-12-06T18:00:00Z',dwd_icon_global:'2026-12-06T18:00:00Z',ukmo_global_deterministic_10km:'2026-12-06T12:00:00Z'}[m]});
-const newerEc=async m=>m==='ecmwf_ifs025'?{run_init_utc:'2026-12-06T18:00:00Z'}:same(m);
+const same=async m=>({run_init_utc:RUNS[m]});
+const newerEc=async m=>m==='ecmwf_ifs025'?{run_init_utc:'2026-12-06T18:00:00.000Z',available_utc:'2026-12-07T01:40:00.000Z'}:same(m);
+const fake=log=>async(model,points,fields)=>{log.push(model);return {list:points.map(()=>({elevation:690,hourly:hourly({n:72,start:'2026-12-07T00:00'})})),meta:{}};};
 
-test('off unless AFTERNOON_REFRESH=on (not set in wrangler.jsonc)',async()=>{
- const db=await seed();let called=0;
- const r=await afternoonRefresh({WEATHER_DB:db},NOW,{record:async()=>{called++;},runs:newerEc});
- assert.equal(r.status,'off');assert.equal(called,0);
- assert.ok(!/AFTERNOON_REFRESH/.test(readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8')));
+test('off unless AFTERNOON_REFRESH=on',async()=>{
+ const db=await seed();assert.equal((await afternoonRefresh({WEATHER_DB:db},NOW,{runs:newerEc})).status,'off');
 });
-test('no newer run: no model request at all',async()=>{
- const db=await seed();let called=0;
- const r=await afternoonRefresh({WEATHER_DB:db,AFTERNOON_REFRESH:'on'},NOW,{record:async()=>{called++;},runs:same});
- assert.equal(r.status,'skipped_no_newer_run');assert.equal(called,0);
+test('no newer run: nothing downloaded',async()=>{
+ const db=await seed();const log=[];
+ const r=await afternoonRefresh({WEATHER_DB:db,AFTERNOON_REFRESH:'on'},NOW,{runs:same,fetcher:memoFetcher(fake(log))});
+ assert.match(r.status,/d0_pm:skipped_no_newer_run \| d1_pm:skipped_no_newer_run/);assert.equal(log.length,0);
 });
-test('a newer run: one extra record under its own lead key; the 11:00 record is not touched',async()=>{
- const db=await seed();const calls=[];
- const n=await newerRuns(db,'toowoomba','2026-12-08',NOW,newerEc);
- assert.deepEqual(n.newer.map(x=>x.model),['ecmwf_ifs025']);
- const r=await afternoonRefresh({WEATHER_DB:db,AFTERNOON_REFRESH:'on'},NOW,{record:async(env,lead,ms,o)=>{calls.push({lead,o});return [];},runs:newerEc});
- assert.equal(r.status,'stored');assert.equal(calls[0].lead,AFTERNOON_LEAD);assert.equal(calls[0].o.attempt,'afternoon');
- assert.equal(db.raw.prepare("SELECT COUNT(*) n FROM severe_assessments WHERE lead='d1'").get().n,1);
+test('newer run: d0_pm and d1_pm stored with both engines, one download per model, operational records untouched',async()=>{
+ const db=await seed();const log=[];
+ const r=await afternoonRefresh({WEATHER_DB:db,AFTERNOON_REFRESH:'on'},NOW,{runs:newerEc,fetcher:memoFetcher(fake(log))});
+ assert.match(r.status,/d0_pm:.*stored/);assert.match(r.status,/d1_pm:.*stored/);
+ assert.equal(log.length,4,'four model downloads serve both leads');
+ const rows=db.raw.prepare('SELECT valid_day_aest,lead,production_same_inputs_json FROM severe_candidate_assessments ORDER BY lead').all();
+ assert.deepEqual(rows.map(x=>x.valid_day_aest+' '+x.lead),['2026-12-07 d0_pm','2026-12-08 d1_pm']);
+ assert.ok(JSON.parse(rows[0].production_same_inputs_json).levels);
+ assert.equal(db.raw.prepare('SELECT COUNT(*) n FROM severe_assessments').get().n,2,'no operational record added or changed');
+});
+test('budget guard and kill switch',async()=>{
+ const db=await seed();const log=[];
+ db.raw.prepare("INSERT INTO api_usage VALUES('2026-12-07','api.open-meteo.com','severe',150,0,6200,31,31,'x')").run();
+ const r=await afternoonRefresh({WEATHER_DB:db,AFTERNOON_REFRESH:'on'},NOW,{runs:newerEc,fetcher:memoFetcher(fake(log))});
+ assert.equal(r.status,'skipped_budget');assert.equal(log.length,0);
+ const db2=await seed();db2.raw.exec("CREATE TABLE IF NOT EXISTS engine_switches (name TEXT PRIMARY KEY, value TEXT NOT NULL, updated_utc TEXT NOT NULL); INSERT INTO engine_switches VALUES('afternoon','off','x')");
+ assert.equal((await afternoonRefresh({WEATHER_DB:db2,AFTERNOON_REFRESH:'on'},NOW,{runs:newerEc})).status,'kill_switch');
+});
+test('run availability logged from metadata, insert-once',async()=>{
+ const db=await seed();await logAvailability({WEATHER_DB:db},NOW,newerEc);await logAvailability({WEATHER_DB:db},NOW+3600000,newerEc);
+ assert.equal(db.raw.prepare('SELECT COUNT(*) n FROM run_availability').get().n,4);
 });

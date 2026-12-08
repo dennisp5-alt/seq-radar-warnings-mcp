@@ -53,3 +53,21 @@ test('a model that rejects the upper-level fields is fetched once more without t
  const d=await fetchCandidate('ukmo_global_deterministic_10km',[{latitude:0,longitude:0}],{},f);
  assert.equal(n,2);assert.ok(!d.fields.includes('temperature_300hPa'));assert.match(d.extras_omitted,/400/);
 });
+
+test('Stage 3: database kill switch stops runs without a deploy; every run is logged start and finish',async()=>{
+ const { runCandidate } = await import('../candidate/job.js');
+ const db=d1();await migrate(db);
+ const env={WEATHER_DB:db,CANDIDATE_ENGINE:'shadow'};
+ const r=await runCandidate(env,'d0',NOW,{fetcher:fake(),runs});
+ assert.match(r.status,/stored/);
+ const log=db.raw.prepare("SELECT status FROM archive_log WHERE job='candidate' ORDER BY id").all().map(x=>x.status);
+ assert.equal(log[0],'started');assert.match(log[1],/^done:/);
+ db.raw.prepare("INSERT OR REPLACE INTO engine_switches(name,value,updated_utc) VALUES('candidate','off','x')").run();
+ const k=await runCandidate(env,'d1',NOW,{fetcher:fake(),runs});
+ assert.equal(k.status,'kill_switch');
+ assert.equal(db.raw.prepare("SELECT status FROM archive_log WHERE job='candidate' ORDER BY id DESC").get().status,'skipped:kill_switch');
+ // A failing fetch is recorded, never silent.
+ const db2=d1();await migrate(db2);
+ const bad=await runCandidate({WEATHER_DB:db2,CANDIDATE_ENGINE:'shadow'},'d0',NOW,{fetcher:async()=>{throw new Error('Upstream HTTP 503');},runs});
+ assert.match(db2.raw.prepare("SELECT status FROM archive_log WHERE job='candidate' ORDER BY id DESC").get().status,/^failed:no_model_data/);
+});

@@ -93,3 +93,34 @@ export async function recordCandidate(env,lead,nowMs=Date.now(),{fetcher=fetchDe
  }
  return {status:out.map(o=>o.area+':'+o.status).join(' '),results:out};
 }
+
+// ---- Stage 3: kill switch and explicit run log ------------------------------------------------------------
+// Two independent ways to stop the candidate: the CANDIDATE_ENGINE variable (needs a deploy) and a row in
+// engine_switches (takes effect at the next run, no deploy):
+//   INSERT OR REPLACE INTO engine_switches(name,value,updated_utc) VALUES('candidate','off',datetime('now'))
+// Every run writes a 'started' row to archive_log before any work and a final row after it, so a run that
+// Cloudflare stops part-way (CPU or time limit) is visible as a 'started' row with no final row.
+export const ARCHIVE_LOG_SQL='CREATE TABLE IF NOT EXISTS archive_log (id INTEGER PRIMARY KEY AUTOINCREMENT, job TEXT NOT NULL, area TEXT NOT NULL, valid_day_aest TEXT NOT NULL, lead TEXT NOT NULL, attempt TEXT NOT NULL, attempt_utc TEXT NOT NULL, status TEXT NOT NULL, models_json TEXT, error TEXT)';
+export const SWITCH_SQL='CREATE TABLE IF NOT EXISTS engine_switches (name TEXT PRIMARY KEY, value TEXT NOT NULL, updated_utc TEXT NOT NULL)';
+export async function killSwitch(db,name='candidate'){
+ try{await db.prepare(SWITCH_SQL).run();const r=await db.prepare('SELECT value FROM engine_switches WHERE name=?').bind(name).first();return r?.value==='off';}
+ catch{return false;}
+}
+async function logRun(db,lead,validDay,nowMs,status,error=null,detail=null){
+ try{await db.prepare('INSERT INTO archive_log(job,area,valid_day_aest,lead,attempt,attempt_utc,status,models_json,error) VALUES(?,?,?,?,?,?,?,?,?)')
+  .bind('candidate','toowoomba',validDay,lead,'shadow',new Date(nowMs).toISOString(),status,detail?JSON.stringify(detail).slice(0,4000):null,error?String(error).slice(0,300):null).run();}catch{}
+}
+export async function runCandidate(env,lead,nowMs=Date.now(),deps={}){
+ if(candidateMode(env)!=='shadow')return {status:'off'};
+ const db=env.WEATHER_DB;await db.prepare(ARCHIVE_LOG_SQL).run().catch(()=>{}); // same definition as severe-history.js
+ const validDay=lead==='d0'?aestDate(nowMs):aestDate(nowMs+86400000);
+ if(await killSwitch(db)){await logRun(db,lead,validDay,nowMs,'skipped:kill_switch');return {status:'kill_switch'};}
+ await logRun(db,lead,validDay,nowMs,'started');
+ const t0=Date.now();
+ try{
+  const r=await recordCandidate(env,lead,nowMs,deps);
+  const failed=(r.results||[]).filter(x=>!['stored','present'].includes(x.status));
+  await logRun(db,lead,validDay,nowMs,failed.length?'failed:'+failed.map(x=>x.status).join(','):'done:'+r.status,failed[0]?.reason||failed[0]?.errors?.join('; ')||null,{ms:Date.now()-t0,results:(r.results||[]).map(x=>({area:x.area,status:x.status}))});
+  return r;
+ }catch(e){await logRun(db,lead,validDay,nowMs,'failed:exception',e?.stack||e);return {status:'error',reason:String(e?.message||e)};}
+}

@@ -1,4 +1,4 @@
-import { CANDIDATE_SLOTS, candidateMode, recordCandidate } from './candidate/job.js';
+import { CANDIDATE_SLOTS, candidateMode, runCandidate } from './candidate/job.js';
 import { AFTERNOON_SLOT, afternoonMode, afternoonRefresh } from './afternoon.js';
 import { runEngine, engineReport, engineMode, ENGINE_SLOTS, issueSlot } from './engine.js';
 import { captureBaseline, matchedRecords, BASELINE_AREAS } from './baseline.js';
@@ -387,7 +387,7 @@ export default {
    if(slot===AFTERNOON_SLOT&&afternoonMode(env)==='on')jobs.push(['severe_d1_pm',warnings.catch(()=>null).then(()=>afternoonRefresh(env,t.getTime(),{record:recordSevere}))]);
    // Stage 2 candidate engine (owner-approved 8 Dec 2026): shadow only, own slots before the production records,
    // off unless CANDIDATE_ENGINE=shadow (not set in wrangler.jsonc). Never read by the app.
-   if(CANDIDATE_SLOTS[slot]&&candidateMode(env)==='shadow')jobs.push(['candidate_'+CANDIDATE_SLOTS[slot],warnings.catch(()=>null).then(()=>recordCandidate(env,CANDIDATE_SLOTS[slot],t.getTime()))]);
+   if(CANDIDATE_SLOTS[slot]&&candidateMode(env)==='shadow')jobs.push(['candidate_'+CANDIDATE_SLOTS[slot],warnings.catch(()=>null).then(()=>runCandidate(env,CANDIDATE_SLOTS[slot],t.getTime()))]);
    // Stage 3: verification records for closed days, after the 11:30 observation capture (02:30 UTC = 12:30 AEST).
    // Database work only (no external requests); on staging it also runs on any half hour.
    if(engineMode(env).mode==='shadow'&&(slot===5||env.ENGINE_TEST_ANY_SLOT==='1'))jobs.push(['engine_scoring',scoreEngine(env,{nowMs:t.getTime()})]);

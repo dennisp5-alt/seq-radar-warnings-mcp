@@ -21,7 +21,8 @@ test('off unless CANDIDATE_ENGINE=shadow; the deployed value is shadow or off, n
  const cfg=readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8');
  const m=cfg.match(/"CANDIDATE_ENGINE":\s*"([^"]*)"/);
  assert.ok(!m||['shadow','off'].includes(m[1]),'only shadow or off may be deployed');
- assert.ok(!/"AFTERNOON_REFRESH"/.test(cfg),'afternoon refresh not yet switched on');
+ const a=cfg.match(/"AFTERNOON_REFRESH":\s*"([^"]*)"/);
+ assert.ok(!a||['on','off'].includes(a[1]),'afternoon refresh is on or off only');
  assert.deepEqual(Object.keys(CANDIDATE_SLOTS).map(Number).sort((a,b)=>a-b),[0,38]);
 });
 

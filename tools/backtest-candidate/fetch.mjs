@@ -16,38 +16,63 @@ export function distinctRuns(){
  for(const c of plan.cases)for(const [model,run] of Object.entries(c.runs))if(run)m.set(model+'|'+run,{model,run});
  return [...m.values()];
 }
+// Priority: storm and event days first, so an interrupted run still covers the cases that matter most.
+const PRIORITY=['2026-12-07','2026-11-16','2026-11-29','2026-12-08','2026-12-05','2026-11-28','2026-11-24','2026-12-03'];
+export function orderedRuns(){
+ const rank=d=>{const i=PRIORITY.indexOf(d);return i<0?99:i;};
+ const m=new Map();
+ for(const c of [...plan.cases].sort((x,y)=>rank(x.day)-rank(y.day)||x.day.localeCompare(y.day)))
+  for(const [model,run] of Object.entries(c.runs))if(run&&!m.has(model+'|'+run))m.set(model+'|'+run,{model,run});
+ return [...m.values()];
+}
+const pointFile=(model,run,k)=>`${DIR}/pt/${model}_${run.replace(/[:]/g,'')}_${k}.json`;
 async function main(){
- mkdirSync(DIR,{recursive:true});
+ mkdirSync(DIR+'/pt',{recursive:true});
  const statePath=`${DIR}/budget.json`;
  const budget=new Budget(existsSync(statePath)?JSON.parse(readFileSync(statePath)):{},{perDay:plan.budget.weighted_calls_per_day,perRun:plan.budget.weighted_calls_per_run,max429:plan.budget.pause_after_consecutive_429});
- const log=[];const w=weightOf({locations:plan.points.length,variables:HOURLY.length,days:3});
+ const log=[];const w=weightOf({locations:1,variables:HOURLY.length,days:3});
+ const deadline=Date.now()+(Number(process.env.FETCH_MINUTES)||300)*60000;
  const idCache={};
- for(const {model,run} of distinctRuns()){
-  const f=runFile(model,run);if(existsSync(f))continue;if(budget.stopped)break;
-  let done=false;
-  for(const id of (idCache[model]?[idCache[model]]:plan.model_ids_single_runs[model])){
-   if(!budget.canSpend(w)){log.push({model,run,status:'deferred'});done=true;break;}
+ // One location per request, one request at a time: multi-location requests for 39 variables timed out and the
+ // abandoned requests then counted as concurrent (HTTP 429 "Too many concurrent requests"), 8 Dec 2026.
+ const get=async(model,id,run,pt)=>{
+  for(let attempt=1;attempt<=4;attempt++){
+   if(!budget.canSpend(w))return {deferred:true};
    budget.spend(w);
-   const q=new URLSearchParams({latitude:plan.points.map(p=>p.latitude).join(','),longitude:plan.points.map(p=>p.longitude).join(','),
-    hourly:HOURLY.join(','),models:id,run:run.slice(0,16),forecast_hours:'72',timezone:'Australia/Brisbane',wind_speed_unit:'kmh'});
-   const r=await fetch('https://single-runs-api.open-meteo.com/v1/forecast?'+q,{headers:{'user-agent':'seq-weather-backtest (GitHub Actions; contact via repository)'},signal:AbortSignal.timeout(120000)}).catch(e=>({ok:false,status:0,text:async()=>String(e)}));
-   budget.status(r.status);const text=await r.text();
-   log.push({model,id,run,status:r.status,weight:w,...(r.ok?{}:{detail:text.slice(0,160)})});
-   if(r.status===429){await sleep(60000);done=true;break;}
-   if(r.status===0||r.status>=500){done=true;break;} // transient: not cached, retried next run
-   if(r.ok){
-    const j=JSON.parse(text);const list=Array.isArray(j)?j:[j];
-    writeFileSync(f,JSON.stringify({model,id,run,list:list.map(l=>({latitude:l.latitude,longitude:l.longitude,elevation:l.elevation,hourly:l.hourly}))}));
-    idCache[model]=id;done=true;break;
-   }
-   // 400: try the next identifier for this model; if none left, cache the refusal so it is reported, not retried.
-   if(id===plan.model_ids_single_runs[model].at(-1)||idCache[model]){writeFileSync(f,JSON.stringify({model,run,unavailable:true,reason:text.slice(0,200)}));done=true;break;}
-   await sleep(plan.budget.seconds_between_requests*1000);
+   const q=new URLSearchParams({latitude:String(pt.latitude),longitude:String(pt.longitude),hourly:HOURLY.join(','),models:id,run:run.slice(0,16),forecast_hours:'72',timezone:'Australia/Brisbane',wind_speed_unit:'kmh'});
+   const t0=Date.now();
+   const r=await fetch('https://single-runs-api.open-meteo.com/v1/forecast?'+q,{headers:{'user-agent':'seq-weather-backtest (GitHub Actions; contact via repository)'},signal:AbortSignal.timeout(240000)}).catch(e=>({ok:false,status:0,text:async()=>String(e)}));
+   const text=await r.text();
+   log.push({model,id,run,point:pt.id,status:r.status,ms:Date.now()-t0,attempt,...(r.ok?{}:{detail:text.slice(0,160)})});
+   if(r.ok)return {json:JSON.parse(text)};
+   if(r.status===400)return {refused:text.slice(0,200)};
+   await sleep((r.status===429?90:30)*1000*attempt); // 429 / timeout / network: back off, then retry
   }
-  await sleep(plan.budget.seconds_between_requests*1000);
+  return {failed:true};
+ };
+ outer: for(const {model,run} of orderedRuns()){
+  const f=runFile(model,run);if(existsSync(f))continue;
+  const ids=idCache[model]?[idCache[model]]:plan.model_ids_single_runs[model];
+  let list=[],refusedAll=true,reason='';
+  for(const id of ids){
+   list=[];let refused=false;
+   for(let k=0;k<plan.points.length;k++){
+    if(Date.now()>deadline){log.push({note:'time limit reached'});break outer;}
+    const pf=pointFile(model,run,k);
+    if(existsSync(pf)){list.push(JSON.parse(readFileSync(pf)));continue;}
+    const res=await get(model,id,run,plan.points[k]);
+    if(res.deferred||res.failed)break outer;
+    if(res.refused){refused=true;reason=res.refused;break;}
+    const j=res.json,loc={latitude:j.latitude,longitude:j.longitude,elevation:j.elevation,hourly:j.hourly};
+    writeFileSync(pf,JSON.stringify(loc));list.push(loc);
+    await sleep(plan.budget.seconds_between_requests*1000);
+   }
+   if(!refused){refusedAll=false;idCache[model]=id;writeFileSync(f,JSON.stringify({model,id,run,list}));break;}
+  }
+  if(refusedAll)writeFileSync(f,JSON.stringify({model,run,unavailable:true,reason}));
  }
  writeFileSync(statePath,JSON.stringify(budget.state,null,1));
  writeFileSync(`${DIR}/last_fetch_log.json`,JSON.stringify({at:new Date().toISOString(),stopped:budget.stopped,weighted_this_run:budget.run,log},null,1));
- console.log('weighted calls this run',budget.run,'total',budget.state.total,budget.stopped||'');
+ console.log('weighted calls this run',budget.run,'total',budget.state.total,'requests',log.length);
 }
 if(import.meta.url===`file://${process.argv[1]}`)await main();

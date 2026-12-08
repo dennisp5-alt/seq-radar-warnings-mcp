@@ -50,10 +50,10 @@
   ]
  },
  "budget": {
-  "weighted_calls_per_day": 4000,
-  "weighted_calls_per_run": 4000,
-  "pause_after_consecutive_429": 2,
-  "seconds_between_requests": 3
+  "weighted_calls_per_day": 5000,
+  "weighted_calls_per_run": 5000,
+  "pause_after_consecutive_429": 50,
+  "seconds_between_requests": 4
  },
  "cases": [
   {

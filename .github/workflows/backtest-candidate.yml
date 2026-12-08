@@ -17,7 +17,7 @@ jobs:
   backtest:
     if: github.ref == 'refs/heads/candidate/shadow-engine-stage2'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 340
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,10 +26,11 @@ jobs:
         uses: actions/cache@v4
         with:
           path: data/backtest-candidate
-          key: backtest-candidate-v1-${{ github.run_id }}
-          restore-keys: backtest-candidate-v1-
+          key: backtest-candidate-v2-${{ github.run_id }}
+          restore-keys: backtest-candidate-v2-
       - name: Download (cached files skipped; weighted budget enforced)
         run: node tools/backtest-candidate/fetch.mjs
+        env: { FETCH_MINUTES: '300' }
       - name: Score
         run: node tools/backtest-candidate/score.mjs
       - name: Keep the downloaded runs for review

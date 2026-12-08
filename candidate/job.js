@@ -55,9 +55,10 @@ export async function recordCandidate(env,lead,nowMs=Date.now(),{fetcher=fetchDe
  if(candidateMode(env)!=='shadow')return {status:'off'};
  const db=env.WEATHER_DB;
  for(const sql of CANDIDATE_MIGRATION_SQL)await db.prepare(sql).run();
- const validDay=lead==='d0'?aestDate(nowMs):aestDate(nowMs+86400000);
+ const sameDay=lead.startsWith('d0');
+ const validDay=sameDay?aestDate(nowMs):aestDate(nowMs+86400000);
  const dayStart=Date.parse(validDay+'T00:00:00+10:00'),start=Math.max(dayStart,nowMs);
- const fromAest=lead==='d0'?aestHour(nowMs):validDay+'T00:00',toAest=validDay+'T24:00';
+ const fromAest=sameDay?aestHour(nowMs):validDay+'T00:00',toAest=validDay+'T24:00';
  const out=[];
  for(const area of areas){
   const cfg=SAMPLING[area];
@@ -113,8 +114,10 @@ async function logRun(db,lead,validDay,nowMs,status,error=null,detail=null){
 export async function runCandidate(env,lead,nowMs=Date.now(),deps={}){
  if(candidateMode(env)!=='shadow')return {status:'off'};
  const db=env.WEATHER_DB;await db.prepare(ARCHIVE_LOG_SQL).run().catch(()=>{}); // same definition as severe-history.js
- const validDay=lead==='d0'?aestDate(nowMs):aestDate(nowMs+86400000);
+ const validDay=lead.startsWith('d0')?aestDate(nowMs):aestDate(nowMs+86400000);
  if(await killSwitch(db)){await logRun(db,lead,validDay,nowMs,'skipped:kill_switch');return {status:'kill_switch'};}
+ const u=await db.prepare("SELECT COALESCE(SUM(weighted),0) w, COALESCE(SUM(http_429),0) e FROM api_usage WHERE day_aest=? AND host LIKE '%open-meteo.com'").bind(aestDate(nowMs)).first().catch(()=>null);
+ if(u&&(u.w>=6000||u.e>=10)){await logRun(db,lead,validDay,nowMs,'skipped:budget','Open-Meteo use today '+Math.round(u.w)+' weighted, '+u.e+' HTTP 429');return {status:'skipped_budget'};}
  await logRun(db,lead,validDay,nowMs,'started');
  const t0=Date.now();
  try{

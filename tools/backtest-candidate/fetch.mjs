@@ -2,7 +2,7 @@
 // One file per (model, run): the exact runs each archived production record used, at the six sampling points,
 // with the production fields plus the candidate upper-level fields. Cached and resumable; weighted calls
 // counted before each request (Open-Meteo weighting); stops after repeated HTTP 429.
-import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync, readFileSync, unlinkSync } from 'node:fs';
 import { Budget, weightOf } from '../backtest-runs/core.mjs';
 import { FIELDS } from '../../severe-models.js';
 import { CANDIDATE_EXTRA_FIELDS } from '../../candidate/engine.js';
@@ -30,6 +30,10 @@ export function orderedRuns(){
   for(const [model,run] of Object.entries(c.runs))if(run&&!m.has(model+'|'+run))m.set(model+'|'+run,{model,run});
  return [...m.values()];
 }
+// A response counts as complete only if it carries the core surface and upper-air fields (the GFS 0.25° product
+// alone has no 2 m fields: 8 Dec 2026). Incomplete cached files are removed and fetched again.
+export const CORE_FIELDS=['temperature_2m','dew_point_2m','cape','temperature_500hPa','wind_speed_500hPa'];
+export const complete=loc=>CORE_FIELDS.every(f=>(loc?.hourly?.[f]||[]).some(v=>v!==null&&v!==undefined));
 const pointFile=(model,run,k)=>`${DIR}/pt/${model}_${run.replace(/[:]/g,'')}_${k}.json`;
 async function main(){
  mkdirSync(DIR+'/pt',{recursive:true});
@@ -55,6 +59,10 @@ async function main(){
   }
   return {failed:true};
  };
+ for(const {model,run} of orderedRuns()){ // drop incomplete cached results so they are fetched again
+  const f=runFile(model,run);if(!existsSync(f))continue;const j=JSON.parse(readFileSync(f));
+  if(!j.unavailable&&!(j.list||[]).every(complete)){unlinkSync(f);for(let k=0;k<plan.points.length;k++){const pf=pointFile(model,run,k);if(existsSync(pf))unlinkSync(pf);}log.push({model,run,note:'incomplete cached result removed'});}
+ }
  outer: for(const {model,run} of orderedRuns()){
   const f=runFile(model,run);if(existsSync(f))continue;
   const ids=idCache[model]?[idCache[model]]:plan.model_ids_single_runs[model];
@@ -70,6 +78,7 @@ async function main(){
     if(res.failed){log.push({model,run,note:'skipped after repeated failures; retried on the next run'});continue outer;}
     if(res.refused){refused=true;reason=res.refused;break;}
     const j=res.json,loc={latitude:j.latitude,longitude:j.longitude,elevation:j.elevation,hourly:j.hourly};
+    if(!complete(loc)){refused=true;reason='identifier '+id+' returned no '+CORE_FIELDS.filter(f=>!(loc.hourly?.[f]||[]).some(v=>v!==null)).join(', ');log.push({model,id,run,note:reason});break;}
     writeFileSync(pf,JSON.stringify(loc));list.push(loc);
     await sleep(plan.budget.seconds_between_requests*1000);
    }

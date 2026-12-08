@@ -26,7 +26,14 @@
     "ENGINE_MODE": "shadow",
     // Owner-approved 5 Dec 2026: archive forecast points for the six regional stations (separate request after
     // Toowoomba; each station verified independently). Rollback: set to "off".
-    "REGIONAL_POINTS": "on"
+    "REGIONAL_POINTS": "on",
+    // Owner-approved 8 Dec 2026 (Stage 3): candidate severe engine in SHADOW mode only (own table, own slots
+    // 05:00 and 10:00 AEST; never shown in the app). Kill switches: set to "off" here (deploy), or without a
+    // deploy: INSERT OR REPLACE INTO engine_switches(name,value,updated_utc) VALUES('candidate','off',datetime('now')).
+    "CANDIDATE_ENGINE": "shadow",
+    // Owner-approved 8 Dec 2026 (Stage 3): afternoon refresh TEST (d0_pm/d1_pm at 14:30 AEST in the candidate table
+    // only, budget-guarded). Kill switches: "off" here, or engine_switches row 'afternoon' = 'off' (no deploy).
+    "AFTERNOON_REFRESH": "on"
   },
   "triggers": {
     "crons": [

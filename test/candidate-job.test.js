@@ -12,14 +12,17 @@ const fake=(log=[])=>async(model,points,fields)=>{log.push({model,fields});
  return {list:points.map(()=>({elevation:690,latitude:0,longitude:0,hourly:hourly({n:48,start:'2026-12-07T00:00'})})),meta:{cache_status:'MISS'}};};
 const runs=async m=>({run_init_utc:'2026-12-06T12:00:00Z'});
 
-test('off unless CANDIDATE_ENGINE=shadow (not set in wrangler.jsonc)',async()=>{
+test('off unless CANDIDATE_ENGINE=shadow; the deployed value is shadow or off, never anything else',async()=>{
  const db=d1();await migrate(db);
  assert.equal(candidateMode({}),'off');
  const r=await recordCandidate({WEATHER_DB:db},'d0',NOW,{fetcher:fake(),runs});
  assert.equal(r.status,'off');
  assert.equal(db.raw.prepare('SELECT COUNT(*) n FROM severe_candidate_assessments').get().n,0);
  const cfg=readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8');
- assert.ok(!/CANDIDATE_ENGINE/.test(cfg),'the switch is not set in the deployed configuration');
+ const m=cfg.match(/"CANDIDATE_ENGINE":\s*"([^"]*)"/);
+ assert.ok(!m||['shadow','off'].includes(m[1]),'only shadow or off may be deployed');
+ const a=cfg.match(/"AFTERNOON_REFRESH":\s*"([^"]*)"/);
+ assert.ok(!a||['on','off'].includes(a[1]),'afternoon refresh is on or off only');
  assert.deepEqual(Object.keys(CANDIDATE_SLOTS).map(Number).sort((a,b)=>a-b),[0,38]);
 });
 

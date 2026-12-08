@@ -1103,5 +1103,6 @@
    "source": "PROVISIONAL: second storm period 23:26\u201302:30 (11.4 mm) crosses midnight; scored only qualitatively (elevated nocturnal case)",
    "category": "elevated nocturnal (after midnight)"
   }
- }
+ },
+ "progress_note": "Run 1 (8 Dec, 01:23\u201306:25 UTC): 17 of 44 issues downloaded, storm days first; the Single Runs server needed up to 200 s to open each run. Later runs resume from the cache and fill the quiet days."
 }

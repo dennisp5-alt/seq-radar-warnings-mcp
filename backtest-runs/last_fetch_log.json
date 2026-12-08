@@ -1,752 +1,908 @@
 {
- "at": "2026-12-05T22:52:21.709Z",
+ "at": "2026-12-08T03:50:32.621Z",
  "stopped": null,
- "weighted_this_run": 0,
+ "weighted_this_run": 150,
  "log": [
   {
    "label": "ecmwf_ifs 2025-01-18T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-01-20T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-01-19T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-01-21T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-01-20T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-01-22T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-01-21T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-01-23T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-01-22T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-01-24T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-01-23T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-01-25T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-01-24T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-01-26T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-01-25T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-01-27T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-01-26T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-01-28T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-01-27T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-01-29T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-01-28T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-01-30T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-01-29T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-01-31T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-01-30T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-01T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-01-31T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-02T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-01T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-03T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-02T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-04T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-03T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-05T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-04T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-06T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-05T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-07T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-06T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-08T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-07T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-09T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-08T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-10T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-09T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-11T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-10T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-12T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-11T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-13T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-12T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-14T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-13T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-15T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-14T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 0,
+   "weight": 1,
+   "attempt": 1,
+   "detail": "network ETIMEDOUT timeout"
+  },
+  {
+   "label": "ecmwf_ifs 2025-02-14T12:00",
+   "status": 200,
+   "weight": 1,
+   "attempt": 2
   },
   {
    "label": "ecmwf_ifs 2025-02-16T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-15T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-17T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-16T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-18T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-17T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-19T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-18T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-20T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-19T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-21T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-20T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-22T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-21T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-23T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-22T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-24T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-23T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-25T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-24T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-26T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-25T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-27T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-26T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-28T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-27T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-01T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-02-28T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-02T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-01T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-03T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-02T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-04T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-03T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-05T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-04T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-06T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-05T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-07T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-06T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-08T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-07T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-09T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-08T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-10T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-09T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-11T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-10T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-12T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-11T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-13T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-12T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-14T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-13T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-15T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-14T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-16T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-15T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-17T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-16T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-18T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-17T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-19T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-18T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-20T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-19T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-21T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-20T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-22T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-21T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-23T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-22T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-24T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-23T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-25T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-24T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-26T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-25T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-27T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-26T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-28T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-27T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-29T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-28T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-30T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-03-29T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-09-30T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-09-29T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-10-01T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-09-30T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-10-02T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-10-01T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-10-03T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-10-02T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2025-10-04T06:00",

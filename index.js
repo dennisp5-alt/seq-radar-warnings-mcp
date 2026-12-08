@@ -1,4 +1,5 @@
 import { CANDIDATE_SLOTS, candidateMode, recordCandidate } from './candidate/job.js';
+import { AFTERNOON_SLOT, afternoonMode, afternoonRefresh } from './afternoon.js';
 import { runEngine, engineReport, engineMode, ENGINE_SLOTS, issueSlot } from './engine.js';
 import { captureBaseline, matchedRecords, BASELINE_AREAS } from './baseline.js';
 import { scoreEngine } from './engine-score.js';
@@ -381,6 +382,9 @@ export default {
        }
      }
    }
+   // Stage 2 afternoon refresh (investigation): off unless AFTERNOON_REFRESH=on; adds a 'd1_pm' record only when a
+   // newer model run exists; never touches the 05:30 or 11:00 records.
+   if(slot===AFTERNOON_SLOT&&afternoonMode(env)==='on')jobs.push(['severe_d1_pm',warnings.catch(()=>null).then(()=>afternoonRefresh(env,t.getTime(),{record:recordSevere}))]);
    // Stage 2 candidate engine (owner-approved 8 Dec 2026): shadow only, own slots before the production records,
    // off unless CANDIDATE_ENGINE=shadow (not set in wrangler.jsonc). Never read by the app.
    if(CANDIDATE_SLOTS[slot]&&candidateMode(env)==='shadow')jobs.push(['candidate_'+CANDIDATE_SLOTS[slot],warnings.catch(()=>null).then(()=>recordCandidate(env,CANDIDATE_SLOTS[slot],t.getTime()))]);

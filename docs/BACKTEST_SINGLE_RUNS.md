@@ -1,18 +1,18 @@
 # ECMWF Single Runs backtest (season)
 
-Generated 2026-12-08T03:50:34.557Z by `tools/backtest-runs` (GitHub Actions). **ECMWF only: not a four-model comparison.** Historical results are kept apart from live verification and never count toward the live 30-day threshold.
+Generated 2026-12-09T01:03:25.849Z by `tools/backtest-runs` (GitHub Actions). **ECMWF only: not a four-model comparison.** Historical results are kept apart from live verification and never count toward the live 30-day threshold.
 
 - **Forecast:** Open-Meteo Single Runs API, one archived run per historical issue: the newest run initialised at least 8 h before the issue time (05:30 AEST same day, 11:00 AEST the day before). No reanalysis and no stitched historical-forecast series.
 - **Observed:** Toowoomba Wellcamp Airport (YBWW) METAR temperatures from the Iowa Environmental Mesonet, with the forecast taken at the same point. IEM has no METAR archive for Toowoomba Airport (YTWB, the BOM 95551 site used by live verification), so this is a different site about 13 km west and lower: these results are not the live Toowoomba-station score. METARs report whole degrees, which adds up to ±0.5 °C rounding that the live BOM verification (0.1 °C) does not have. Gust and rain are not scored: METAR gusts are reported only when gusty, and rain amounts are not reliably included.
 - **Rule:** the live version 2 rule (hours after issue, every hour must pair within ±10 min). An hour with no METAR is missing, not a pass.
-- **Weighted Open-Meteo calls used so far:** 450 (Open-Meteo weighting, not HTTP requests).
+- **Weighted Open-Meteo calls used so far:** 600 (Open-Meteo weighting, not HTTP requests).
 
 | Model and lead | Days | Hours | MAE °C | Bias °C |
 |---|---|---|---|---|
-| ecmwf_ifs:d0 | 179 | 3401 | 1.48 | -1.02 |
-| ecmwf_ifs:d1 | 179 | 4296 | 1.52 | -0.99 |
+| ecmwf_ifs:d0 | 252 | 4788 | 1.51 | -0.99 |
+| ecmwf_ifs:d1 | 251 | 6024 | 1.55 | -0.9 |
 
-Statuses: observations_incomplete 14, ok 358, not_downloaded_yet 356.
+Statuses: observations_incomplete 19, ok 503, not_downloaded_yet 206.
 
 ## Differences from the operational model in the app
 - The app archives `ecmwf_ifs025` (ECMWF open data at 0.25°, about 25 km). The Single Runs archive holds `ecmwf_ifs` (IFS HRES at about 9 km) from March 2024; Open-Meteo lists other models, which may include the 0.25° product, only from 2 April 2026. Grid cells, terrain height and resolution differ, so historical errors describe HRES, not the exact operational feed.
@@ -396,156 +396,156 @@ Statuses: observations_incomplete 14, ok 358, not_downloaded_yet 356.
 | 2025-10-03 | d1 | ecmwf_ifs | 2025-10-01T12:00 | ok | 24 | 24 | 24 | 1.48 | -0.34 |
 | 2025-10-04 | d0 | ecmwf_ifs | 2025-10-03T06:00 | ok | 19 | 19 | 19 | 1.76 | -0.65 |
 | 2025-10-04 | d1 | ecmwf_ifs | 2025-10-02T12:00 | ok | 24 | 24 | 24 | 2.65 | 0.32 |
-| 2025-10-05 | d0 | ecmwf_ifs | 2025-10-04T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-05 | d1 | ecmwf_ifs | 2025-10-03T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-06 | d0 | ecmwf_ifs | 2025-10-05T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-06 | d1 | ecmwf_ifs | 2025-10-04T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-07 | d0 | ecmwf_ifs | 2025-10-06T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-07 | d1 | ecmwf_ifs | 2025-10-05T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-08 | d0 | ecmwf_ifs | 2025-10-07T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-08 | d1 | ecmwf_ifs | 2025-10-06T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-09 | d0 | ecmwf_ifs | 2025-10-08T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-09 | d1 | ecmwf_ifs | 2025-10-07T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-10 | d0 | ecmwf_ifs | 2025-10-09T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-10 | d1 | ecmwf_ifs | 2025-10-08T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-11 | d0 | ecmwf_ifs | 2025-10-10T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-11 | d1 | ecmwf_ifs | 2025-10-09T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-12 | d0 | ecmwf_ifs | 2025-10-11T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-12 | d1 | ecmwf_ifs | 2025-10-10T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-13 | d0 | ecmwf_ifs | 2025-10-12T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-13 | d1 | ecmwf_ifs | 2025-10-11T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-14 | d0 | ecmwf_ifs | 2025-10-13T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-14 | d1 | ecmwf_ifs | 2025-10-12T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-15 | d0 | ecmwf_ifs | 2025-10-14T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-15 | d1 | ecmwf_ifs | 2025-10-13T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-16 | d0 | ecmwf_ifs | 2025-10-15T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-16 | d1 | ecmwf_ifs | 2025-10-14T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-17 | d0 | ecmwf_ifs | 2025-10-16T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-17 | d1 | ecmwf_ifs | 2025-10-15T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-18 | d0 | ecmwf_ifs | 2025-10-17T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-18 | d1 | ecmwf_ifs | 2025-10-16T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-19 | d0 | ecmwf_ifs | 2025-10-18T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-19 | d1 | ecmwf_ifs | 2025-10-17T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-20 | d0 | ecmwf_ifs | 2025-10-19T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-20 | d1 | ecmwf_ifs | 2025-10-18T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-21 | d0 | ecmwf_ifs | 2025-10-20T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-21 | d1 | ecmwf_ifs | 2025-10-19T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-22 | d0 | ecmwf_ifs | 2025-10-21T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-22 | d1 | ecmwf_ifs | 2025-10-20T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-23 | d0 | ecmwf_ifs | 2025-10-22T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-23 | d1 | ecmwf_ifs | 2025-10-21T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-24 | d0 | ecmwf_ifs | 2025-10-23T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-24 | d1 | ecmwf_ifs | 2025-10-22T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-25 | d0 | ecmwf_ifs | 2025-10-24T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-25 | d1 | ecmwf_ifs | 2025-10-23T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-26 | d0 | ecmwf_ifs | 2025-10-25T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-26 | d1 | ecmwf_ifs | 2025-10-24T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-27 | d0 | ecmwf_ifs | 2025-10-26T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-27 | d1 | ecmwf_ifs | 2025-10-25T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-28 | d0 | ecmwf_ifs | 2025-10-27T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-28 | d1 | ecmwf_ifs | 2025-10-26T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-29 | d0 | ecmwf_ifs | 2025-10-28T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-29 | d1 | ecmwf_ifs | 2025-10-27T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-30 | d0 | ecmwf_ifs | 2025-10-29T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-30 | d1 | ecmwf_ifs | 2025-10-28T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-31 | d0 | ecmwf_ifs | 2025-10-30T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-10-31 | d1 | ecmwf_ifs | 2025-10-29T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-01 | d0 | ecmwf_ifs | 2025-10-31T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-01 | d1 | ecmwf_ifs | 2025-10-30T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-02 | d0 | ecmwf_ifs | 2025-11-01T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-02 | d1 | ecmwf_ifs | 2025-10-31T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-03 | d0 | ecmwf_ifs | 2025-11-02T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-03 | d1 | ecmwf_ifs | 2025-11-01T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-04 | d0 | ecmwf_ifs | 2025-11-03T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-04 | d1 | ecmwf_ifs | 2025-11-02T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-05 | d0 | ecmwf_ifs | 2025-11-04T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-05 | d1 | ecmwf_ifs | 2025-11-03T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-06 | d0 | ecmwf_ifs | 2025-11-05T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-06 | d1 | ecmwf_ifs | 2025-11-04T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-07 | d0 | ecmwf_ifs | 2025-11-06T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-07 | d1 | ecmwf_ifs | 2025-11-05T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-08 | d0 | ecmwf_ifs | 2025-11-07T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-08 | d1 | ecmwf_ifs | 2025-11-06T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-09 | d0 | ecmwf_ifs | 2025-11-08T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-09 | d1 | ecmwf_ifs | 2025-11-07T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-10 | d0 | ecmwf_ifs | 2025-11-09T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-10 | d1 | ecmwf_ifs | 2025-11-08T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-11 | d0 | ecmwf_ifs | 2025-11-10T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-11 | d1 | ecmwf_ifs | 2025-11-09T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-12 | d0 | ecmwf_ifs | 2025-11-11T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-12 | d1 | ecmwf_ifs | 2025-11-10T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-13 | d0 | ecmwf_ifs | 2025-11-12T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-13 | d1 | ecmwf_ifs | 2025-11-11T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-14 | d0 | ecmwf_ifs | 2025-11-13T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-14 | d1 | ecmwf_ifs | 2025-11-12T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-15 | d0 | ecmwf_ifs | 2025-11-14T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-15 | d1 | ecmwf_ifs | 2025-11-13T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-16 | d0 | ecmwf_ifs | 2025-11-15T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-16 | d1 | ecmwf_ifs | 2025-11-14T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-17 | d0 | ecmwf_ifs | 2025-11-16T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-17 | d1 | ecmwf_ifs | 2025-11-15T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-18 | d0 | ecmwf_ifs | 2025-11-17T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-18 | d1 | ecmwf_ifs | 2025-11-16T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-19 | d0 | ecmwf_ifs | 2025-11-18T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-19 | d1 | ecmwf_ifs | 2025-11-17T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-20 | d0 | ecmwf_ifs | 2025-11-19T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-20 | d1 | ecmwf_ifs | 2025-11-18T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-21 | d0 | ecmwf_ifs | 2025-11-20T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-21 | d1 | ecmwf_ifs | 2025-11-19T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-22 | d0 | ecmwf_ifs | 2025-11-21T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-22 | d1 | ecmwf_ifs | 2025-11-20T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-23 | d0 | ecmwf_ifs | 2025-11-22T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-23 | d1 | ecmwf_ifs | 2025-11-21T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-24 | d0 | ecmwf_ifs | 2025-11-23T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-24 | d1 | ecmwf_ifs | 2025-11-22T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-25 | d0 | ecmwf_ifs | 2025-11-24T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-25 | d1 | ecmwf_ifs | 2025-11-23T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-26 | d0 | ecmwf_ifs | 2025-11-25T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-26 | d1 | ecmwf_ifs | 2025-11-24T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-27 | d0 | ecmwf_ifs | 2025-11-26T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-27 | d1 | ecmwf_ifs | 2025-11-25T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-28 | d0 | ecmwf_ifs | 2025-11-27T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-28 | d1 | ecmwf_ifs | 2025-11-26T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-29 | d0 | ecmwf_ifs | 2025-11-28T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-29 | d1 | ecmwf_ifs | 2025-11-27T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-30 | d0 | ecmwf_ifs | 2025-11-29T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-11-30 | d1 | ecmwf_ifs | 2025-11-28T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-01 | d0 | ecmwf_ifs | 2025-11-30T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-01 | d1 | ecmwf_ifs | 2025-11-29T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-02 | d0 | ecmwf_ifs | 2025-12-01T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-02 | d1 | ecmwf_ifs | 2025-11-30T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-03 | d0 | ecmwf_ifs | 2025-12-02T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-03 | d1 | ecmwf_ifs | 2025-12-01T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-04 | d0 | ecmwf_ifs | 2025-12-03T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-04 | d1 | ecmwf_ifs | 2025-12-02T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-05 | d0 | ecmwf_ifs | 2025-12-04T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-05 | d1 | ecmwf_ifs | 2025-12-03T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-06 | d0 | ecmwf_ifs | 2025-12-05T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-06 | d1 | ecmwf_ifs | 2025-12-04T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-07 | d0 | ecmwf_ifs | 2025-12-06T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-07 | d1 | ecmwf_ifs | 2025-12-05T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-08 | d0 | ecmwf_ifs | 2025-12-07T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-08 | d1 | ecmwf_ifs | 2025-12-06T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-09 | d0 | ecmwf_ifs | 2025-12-08T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-09 | d1 | ecmwf_ifs | 2025-12-07T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-10 | d0 | ecmwf_ifs | 2025-12-09T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-10 | d1 | ecmwf_ifs | 2025-12-08T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-11 | d0 | ecmwf_ifs | 2025-12-10T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-11 | d1 | ecmwf_ifs | 2025-12-09T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-12 | d0 | ecmwf_ifs | 2025-12-11T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-12 | d1 | ecmwf_ifs | 2025-12-10T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-13 | d0 | ecmwf_ifs | 2025-12-12T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-13 | d1 | ecmwf_ifs | 2025-12-11T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-14 | d0 | ecmwf_ifs | 2025-12-13T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-14 | d1 | ecmwf_ifs | 2025-12-12T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-15 | d0 | ecmwf_ifs | 2025-12-14T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-15 | d1 | ecmwf_ifs | 2025-12-13T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-16 | d0 | ecmwf_ifs | 2025-12-15T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-16 | d1 | ecmwf_ifs | 2025-12-14T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-17 | d0 | ecmwf_ifs | 2025-12-16T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-17 | d1 | ecmwf_ifs | 2025-12-15T12:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-18 | d0 | ecmwf_ifs | 2025-12-17T06:00 | not_downloaded_yet |  |  |  |  |  |
-| 2025-12-18 | d1 | ecmwf_ifs | 2025-12-16T12:00 | not_downloaded_yet |  |  |  |  |  |
+| 2025-10-05 | d0 | ecmwf_ifs | 2025-10-04T06:00 | ok | 19 | 19 | 19 | 1.48 | -0.12 |
+| 2025-10-05 | d1 | ecmwf_ifs | 2025-10-03T12:00 | ok | 24 | 24 | 24 | 1.39 | 0.07 |
+| 2025-10-06 | d0 | ecmwf_ifs | 2025-10-05T06:00 | ok | 19 | 19 | 19 | 2.34 | 0.67 |
+| 2025-10-06 | d1 | ecmwf_ifs | 2025-10-04T12:00 | ok | 24 | 24 | 24 | 2.55 | 1.15 |
+| 2025-10-07 | d0 | ecmwf_ifs | 2025-10-06T06:00 | ok | 19 | 19 | 19 | 1.88 | -0.86 |
+| 2025-10-07 | d1 | ecmwf_ifs | 2025-10-05T12:00 | ok | 24 | 24 | 24 | 2.53 | 0.02 |
+| 2025-10-08 | d0 | ecmwf_ifs | 2025-10-07T06:00 | ok | 19 | 19 | 19 | 1.59 | -0.73 |
+| 2025-10-08 | d1 | ecmwf_ifs | 2025-10-06T12:00 | ok | 24 | 24 | 24 | 2.21 | -0.23 |
+| 2025-10-09 | d0 | ecmwf_ifs | 2025-10-08T06:00 | ok | 19 | 19 | 19 | 1.53 | -1.09 |
+| 2025-10-09 | d1 | ecmwf_ifs | 2025-10-07T12:00 | ok | 24 | 24 | 24 | 1.41 | -0.92 |
+| 2025-10-10 | d0 | ecmwf_ifs | 2025-10-09T06:00 | ok | 19 | 19 | 19 | 1.13 | -0.96 |
+| 2025-10-10 | d1 | ecmwf_ifs | 2025-10-08T12:00 | ok | 24 | 24 | 24 | 0.85 | -0.07 |
+| 2025-10-11 | d0 | ecmwf_ifs | 2025-10-10T06:00 | ok | 19 | 19 | 19 | 0.71 | -0.45 |
+| 2025-10-11 | d1 | ecmwf_ifs | 2025-10-09T12:00 | ok | 24 | 24 | 24 | 0.83 | 0.19 |
+| 2025-10-12 | d0 | ecmwf_ifs | 2025-10-11T06:00 | ok | 19 | 19 | 19 | 2.37 | -0.55 |
+| 2025-10-12 | d1 | ecmwf_ifs | 2025-10-10T12:00 | ok | 24 | 24 | 24 | 2.76 | -1.13 |
+| 2025-10-13 | d0 | ecmwf_ifs | 2025-10-12T06:00 | ok | 19 | 19 | 19 | 1.48 | -0.98 |
+| 2025-10-13 | d1 | ecmwf_ifs | 2025-10-11T12:00 | ok | 24 | 24 | 24 | 2.12 | 1.88 |
+| 2025-10-14 | d0 | ecmwf_ifs | 2025-10-13T06:00 | ok | 19 | 19 | 19 | 1.45 | -1.45 |
+| 2025-10-14 | d1 | ecmwf_ifs | 2025-10-12T12:00 | ok | 24 | 24 | 24 | 1.6 | -1.49 |
+| 2025-10-15 | d0 | ecmwf_ifs | 2025-10-14T06:00 | ok | 19 | 19 | 19 | 1.61 | -1.61 |
+| 2025-10-15 | d1 | ecmwf_ifs | 2025-10-13T12:00 | ok | 24 | 24 | 24 | 1.37 | -1.37 |
+| 2025-10-16 | d0 | ecmwf_ifs | 2025-10-15T06:00 | ok | 19 | 19 | 19 | 0.97 | -0.97 |
+| 2025-10-16 | d1 | ecmwf_ifs | 2025-10-14T12:00 | ok | 24 | 24 | 24 | 0.95 | -0.86 |
+| 2025-10-17 | d0 | ecmwf_ifs | 2025-10-16T06:00 | ok | 19 | 19 | 19 | 1.68 | -1.63 |
+| 2025-10-17 | d1 | ecmwf_ifs | 2025-10-15T12:00 | ok | 24 | 24 | 24 | 1.39 | -1.34 |
+| 2025-10-18 | d0 | ecmwf_ifs | 2025-10-17T06:00 | ok | 19 | 19 | 19 | 1.52 | -1.21 |
+| 2025-10-18 | d1 | ecmwf_ifs | 2025-10-16T12:00 | ok | 24 | 24 | 24 | 2.17 | -1.6 |
+| 2025-10-19 | d0 | ecmwf_ifs | 2025-10-18T06:00 | ok | 19 | 19 | 19 | 1.54 | -1.54 |
+| 2025-10-19 | d1 | ecmwf_ifs | 2025-10-17T12:00 | ok | 24 | 24 | 24 | 1.56 | -1.41 |
+| 2025-10-20 | d0 | ecmwf_ifs | 2025-10-19T06:00 | ok | 19 | 19 | 19 | 1.51 | -1.48 |
+| 2025-10-20 | d1 | ecmwf_ifs | 2025-10-18T12:00 | ok | 24 | 24 | 24 | 1.79 | -1.79 |
+| 2025-10-21 | d0 | ecmwf_ifs | 2025-10-20T06:00 | ok | 19 | 19 | 19 | 0.66 | -0.41 |
+| 2025-10-21 | d1 | ecmwf_ifs | 2025-10-19T12:00 | ok | 24 | 24 | 24 | 1.09 | -1 |
+| 2025-10-22 | d0 | ecmwf_ifs | 2025-10-21T06:00 | ok | 19 | 19 | 19 | 1.24 | 0 |
+| 2025-10-22 | d1 | ecmwf_ifs | 2025-10-20T12:00 | ok | 24 | 24 | 24 | 1.2 | 0.21 |
+| 2025-10-23 | d0 | ecmwf_ifs | 2025-10-22T06:00 | ok | 19 | 19 | 19 | 1.77 | -1.11 |
+| 2025-10-23 | d1 | ecmwf_ifs | 2025-10-21T12:00 | ok | 24 | 24 | 24 | 1.54 | 0.14 |
+| 2025-10-24 | d0 | ecmwf_ifs | 2025-10-23T06:00 | ok | 19 | 19 | 19 | 1.14 | -0.24 |
+| 2025-10-24 | d1 | ecmwf_ifs | 2025-10-22T12:00 | ok | 24 | 24 | 24 | 1.1 | -0.13 |
+| 2025-10-25 | d0 | ecmwf_ifs | 2025-10-24T06:00 | ok | 19 | 19 | 19 | 1.09 | -0.75 |
+| 2025-10-25 | d1 | ecmwf_ifs | 2025-10-23T12:00 | ok | 24 | 24 | 24 | 1.5 | 0.3 |
+| 2025-10-26 | d0 | ecmwf_ifs | 2025-10-25T06:00 | ok | 19 | 19 | 19 | 2.24 | 1.5 |
+| 2025-10-26 | d1 | ecmwf_ifs | 2025-10-24T12:00 | ok | 24 | 24 | 24 | 2.38 | 1.64 |
+| 2025-10-27 | d0 | ecmwf_ifs | 2025-10-26T06:00 | ok | 19 | 19 | 19 | 1.22 | -0.46 |
+| 2025-10-27 | d1 | ecmwf_ifs | 2025-10-25T12:00 | ok | 24 | 24 | 24 | 1.86 | -0.32 |
+| 2025-10-28 | d0 | ecmwf_ifs | 2025-10-27T06:00 | ok | 19 | 19 | 19 | 0.75 | -0.11 |
+| 2025-10-28 | d1 | ecmwf_ifs | 2025-10-26T12:00 | ok | 24 | 24 | 24 | 0.98 | 0.47 |
+| 2025-10-29 | d0 | ecmwf_ifs | 2025-10-28T06:00 | ok | 19 | 19 | 19 | 0.96 | -0.56 |
+| 2025-10-29 | d1 | ecmwf_ifs | 2025-10-27T12:00 | ok | 24 | 24 | 24 | 1.55 | -0.2 |
+| 2025-10-30 | d0 | ecmwf_ifs | 2025-10-29T06:00 | ok | 19 | 19 | 19 | 3.21 | -3.21 |
+| 2025-10-30 | d1 | ecmwf_ifs | 2025-10-28T12:00 | ok | 24 | 24 | 24 | 2.72 | -2.72 |
+| 2025-10-31 | d0 | ecmwf_ifs | 2025-10-30T06:00 | ok | 19 | 19 | 19 | 1.82 | -1.73 |
+| 2025-10-31 | d1 | ecmwf_ifs | 2025-10-29T12:00 | ok | 24 | 24 | 24 | 1.92 | -1.12 |
+| 2025-11-01 | d0 | ecmwf_ifs | 2025-10-31T06:00 | ok | 19 | 19 | 19 | 1.81 | -1.28 |
+| 2025-11-01 | d1 | ecmwf_ifs | 2025-10-30T12:00 | ok | 24 | 24 | 24 | 2.08 | -1.86 |
+| 2025-11-02 | d0 | ecmwf_ifs | 2025-11-01T06:00 | ok | 19 | 19 | 19 | 1.8 | -1.68 |
+| 2025-11-02 | d1 | ecmwf_ifs | 2025-10-31T12:00 | ok | 24 | 24 | 24 | 1.54 | -0.96 |
+| 2025-11-03 | d0 | ecmwf_ifs | 2025-11-02T06:00 | ok | 19 | 19 | 19 | 1.69 | -0.54 |
+| 2025-11-03 | d1 | ecmwf_ifs | 2025-11-01T12:00 | ok | 24 | 24 | 24 | 1.94 | -0.8 |
+| 2025-11-04 | d0 | ecmwf_ifs | 2025-11-03T06:00 | ok | 19 | 19 | 19 | 1.7 | 0.86 |
+| 2025-11-04 | d1 | ecmwf_ifs | 2025-11-02T12:00 | ok | 24 | 24 | 24 | 1.38 | 0.89 |
+| 2025-11-05 | d0 | ecmwf_ifs | 2025-11-04T06:00 | observations_incomplete | 19 | 18 | 18 |  |  |
+| 2025-11-05 | d1 | ecmwf_ifs | 2025-11-03T12:00 | observations_incomplete | 24 | 23 | 23 |  |  |
+| 2025-11-06 | d0 | ecmwf_ifs | 2025-11-05T06:00 | ok | 19 | 19 | 19 | 1.63 | -1.54 |
+| 2025-11-06 | d1 | ecmwf_ifs | 2025-11-04T12:00 | ok | 24 | 24 | 24 | 1.88 | -1.45 |
+| 2025-11-07 | d0 | ecmwf_ifs | 2025-11-06T06:00 | ok | 19 | 19 | 19 | 1.55 | -1.55 |
+| 2025-11-07 | d1 | ecmwf_ifs | 2025-11-05T12:00 | ok | 24 | 24 | 24 | 1.45 | -1.45 |
+| 2025-11-08 | d0 | ecmwf_ifs | 2025-11-07T06:00 | ok | 19 | 19 | 19 | 1.36 | -0.49 |
+| 2025-11-08 | d1 | ecmwf_ifs | 2025-11-06T12:00 | ok | 24 | 24 | 24 | 1.43 | -0.45 |
+| 2025-11-09 | d0 | ecmwf_ifs | 2025-11-08T06:00 | ok | 19 | 19 | 19 | 0.63 | -0.24 |
+| 2025-11-09 | d1 | ecmwf_ifs | 2025-11-07T12:00 | ok | 24 | 24 | 24 | 0.94 | 0.28 |
+| 2025-11-10 | d0 | ecmwf_ifs | 2025-11-09T06:00 | ok | 19 | 19 | 19 | 2.99 | -2.53 |
+| 2025-11-10 | d1 | ecmwf_ifs | 2025-11-08T12:00 | ok | 24 | 24 | 24 | 1.43 | 0.02 |
+| 2025-11-11 | d0 | ecmwf_ifs | 2025-11-10T06:00 | ok | 19 | 19 | 19 | 1.64 | 0.01 |
+| 2025-11-11 | d1 | ecmwf_ifs | 2025-11-09T12:00 | ok | 24 | 24 | 24 | 1.58 | -0.17 |
+| 2025-11-12 | d0 | ecmwf_ifs | 2025-11-11T06:00 | ok | 19 | 19 | 19 | 2.11 | -1.77 |
+| 2025-11-12 | d1 | ecmwf_ifs | 2025-11-10T12:00 | ok | 24 | 24 | 24 | 2.44 | -0.03 |
+| 2025-11-13 | d0 | ecmwf_ifs | 2025-11-12T06:00 | ok | 19 | 19 | 19 | 1.43 | -1.43 |
+| 2025-11-13 | d1 | ecmwf_ifs | 2025-11-11T12:00 | ok | 24 | 24 | 24 | 1.66 | -1.37 |
+| 2025-11-14 | d0 | ecmwf_ifs | 2025-11-13T06:00 | ok | 19 | 19 | 19 | 2.09 | -1.75 |
+| 2025-11-14 | d1 | ecmwf_ifs | 2025-11-12T12:00 | ok | 24 | 24 | 24 | 1.49 | -0.71 |
+| 2025-11-15 | d0 | ecmwf_ifs | 2025-11-14T06:00 | ok | 19 | 19 | 19 | 1.94 | -1.61 |
+| 2025-11-15 | d1 | ecmwf_ifs | 2025-11-13T12:00 | ok | 24 | 24 | 24 | 1.2 | -0.93 |
+| 2025-11-16 | d0 | ecmwf_ifs | 2025-11-15T06:00 | ok | 19 | 19 | 19 | 1.67 | 0.83 |
+| 2025-11-16 | d1 | ecmwf_ifs | 2025-11-14T12:00 | ok | 24 | 24 | 24 | 0.74 | 0.06 |
+| 2025-11-17 | d0 | ecmwf_ifs | 2025-11-16T06:00 | ok | 19 | 19 | 19 | 1.65 | -0.67 |
+| 2025-11-17 | d1 | ecmwf_ifs | 2025-11-15T12:00 | ok | 24 | 24 | 24 | 1.85 | -1.17 |
+| 2025-11-18 | d0 | ecmwf_ifs | 2025-11-17T06:00 | ok | 19 | 19 | 19 | 1.5 | -1.15 |
+| 2025-11-18 | d1 | ecmwf_ifs | 2025-11-16T12:00 | ok | 24 | 24 | 24 | 2.2 | -0.62 |
+| 2025-11-19 | d0 | ecmwf_ifs | 2025-11-18T06:00 | ok | 19 | 19 | 19 | 1.64 | -1.64 |
+| 2025-11-19 | d1 | ecmwf_ifs | 2025-11-17T12:00 | observations_incomplete | 24 | 23 | 23 |  |  |
+| 2025-11-20 | d0 | ecmwf_ifs | 2025-11-19T06:00 | ok | 19 | 19 | 19 | 1.45 | -1.35 |
+| 2025-11-20 | d1 | ecmwf_ifs | 2025-11-18T12:00 | ok | 24 | 24 | 24 | 1.29 | -1.19 |
+| 2025-11-21 | d0 | ecmwf_ifs | 2025-11-20T06:00 | ok | 19 | 19 | 19 | 1.83 | -1.82 |
+| 2025-11-21 | d1 | ecmwf_ifs | 2025-11-19T12:00 | ok | 24 | 24 | 24 | 1.49 | -1.49 |
+| 2025-11-22 | d0 | ecmwf_ifs | 2025-11-21T06:00 | ok | 19 | 19 | 19 | 1.61 | -1.61 |
+| 2025-11-22 | d1 | ecmwf_ifs | 2025-11-20T12:00 | ok | 24 | 24 | 24 | 1.57 | -1.49 |
+| 2025-11-23 | d0 | ecmwf_ifs | 2025-11-22T06:00 | ok | 19 | 19 | 19 | 1.11 | 0.12 |
+| 2025-11-23 | d1 | ecmwf_ifs | 2025-11-21T12:00 | ok | 24 | 24 | 24 | 1.35 | 0.19 |
+| 2025-11-24 | d0 | ecmwf_ifs | 2025-11-23T06:00 | ok | 19 | 19 | 19 | 2.16 | -2.13 |
+| 2025-11-24 | d1 | ecmwf_ifs | 2025-11-22T12:00 | ok | 24 | 24 | 24 | 1.38 | -1.32 |
+| 2025-11-25 | d0 | ecmwf_ifs | 2025-11-24T06:00 | ok | 19 | 19 | 19 | 1.51 | -0.96 |
+| 2025-11-25 | d1 | ecmwf_ifs | 2025-11-23T12:00 | ok | 24 | 24 | 24 | 1.79 | -1.68 |
+| 2025-11-26 | d0 | ecmwf_ifs | 2025-11-25T06:00 | ok | 19 | 19 | 19 | 1.98 | -1.25 |
+| 2025-11-26 | d1 | ecmwf_ifs | 2025-11-24T12:00 | ok | 24 | 24 | 24 | 2.4 | -0.88 |
+| 2025-11-27 | d0 | ecmwf_ifs | 2025-11-26T06:00 | ok | 19 | 19 | 19 | 1.9 | 1.72 |
+| 2025-11-27 | d1 | ecmwf_ifs | 2025-11-25T12:00 | ok | 24 | 24 | 24 | 1.63 | 1.22 |
+| 2025-11-28 | d0 | ecmwf_ifs | 2025-11-27T06:00 | ok | 19 | 19 | 19 | 1.68 | -0.39 |
+| 2025-11-28 | d1 | ecmwf_ifs | 2025-11-26T12:00 | ok | 24 | 24 | 24 | 1.59 | 0.62 |
+| 2025-11-29 | d0 | ecmwf_ifs | 2025-11-28T06:00 | ok | 19 | 19 | 19 | 1.94 | 1.54 |
+| 2025-11-29 | d1 | ecmwf_ifs | 2025-11-27T12:00 | ok | 24 | 24 | 24 | 1.51 | -0.23 |
+| 2025-11-30 | d0 | ecmwf_ifs | 2025-11-29T06:00 | ok | 19 | 19 | 19 | 1.86 | -1.64 |
+| 2025-11-30 | d1 | ecmwf_ifs | 2025-11-28T12:00 | ok | 24 | 24 | 24 | 2.15 | -1.23 |
+| 2025-12-01 | d0 | ecmwf_ifs | 2025-11-30T06:00 | ok | 19 | 19 | 19 | 2.34 | -0.07 |
+| 2025-12-01 | d1 | ecmwf_ifs | 2025-11-29T12:00 | ok | 24 | 24 | 24 | 2.45 | 0.38 |
+| 2025-12-02 | d0 | ecmwf_ifs | 2025-12-01T06:00 | observations_incomplete | 19 | 18 | 18 |  |  |
+| 2025-12-02 | d1 | ecmwf_ifs | 2025-11-30T12:00 | observations_incomplete | 24 | 23 | 23 |  |  |
+| 2025-12-03 | d0 | ecmwf_ifs | 2025-12-02T06:00 | ok | 19 | 19 | 19 | 1.07 | -1.07 |
+| 2025-12-03 | d1 | ecmwf_ifs | 2025-12-01T12:00 | ok | 24 | 24 | 24 | 1.67 | -1.07 |
+| 2025-12-04 | d0 | ecmwf_ifs | 2025-12-03T06:00 | ok | 19 | 19 | 19 | 1.07 | -1.02 |
+| 2025-12-04 | d1 | ecmwf_ifs | 2025-12-02T12:00 | ok | 24 | 24 | 24 | 0.93 | -0.81 |
+| 2025-12-05 | d0 | ecmwf_ifs | 2025-12-04T06:00 | ok | 19 | 19 | 19 | 1.58 | -1.57 |
+| 2025-12-05 | d1 | ecmwf_ifs | 2025-12-03T12:00 | ok | 24 | 24 | 24 | 1.27 | -1.19 |
+| 2025-12-06 | d0 | ecmwf_ifs | 2025-12-05T06:00 | ok | 19 | 19 | 19 | 1.48 | -1.48 |
+| 2025-12-06 | d1 | ecmwf_ifs | 2025-12-04T12:00 | ok | 24 | 24 | 24 | 1.48 | -1.24 |
+| 2025-12-07 | d0 | ecmwf_ifs | 2025-12-06T06:00 | ok | 19 | 19 | 19 | 1.76 | -1.67 |
+| 2025-12-07 | d1 | ecmwf_ifs | 2025-12-05T12:00 | ok | 24 | 24 | 24 | 1.62 | -1.28 |
+| 2025-12-08 | d0 | ecmwf_ifs | 2025-12-07T06:00 | ok | 19 | 19 | 19 | 1.14 | 0.13 |
+| 2025-12-08 | d1 | ecmwf_ifs | 2025-12-06T12:00 | ok | 24 | 24 | 24 | 0.87 | 0.05 |
+| 2025-12-09 | d0 | ecmwf_ifs | 2025-12-08T06:00 | ok | 19 | 19 | 19 | 1.41 | -1.41 |
+| 2025-12-09 | d1 | ecmwf_ifs | 2025-12-07T12:00 | ok | 24 | 24 | 24 | 1.4 | -1.4 |
+| 2025-12-10 | d0 | ecmwf_ifs | 2025-12-09T06:00 | ok | 19 | 19 | 19 | 1.22 | -1.22 |
+| 2025-12-10 | d1 | ecmwf_ifs | 2025-12-08T12:00 | ok | 24 | 24 | 24 | 1.6 | -1.6 |
+| 2025-12-11 | d0 | ecmwf_ifs | 2025-12-10T06:00 | ok | 19 | 19 | 19 | 0.88 | -0.73 |
+| 2025-12-11 | d1 | ecmwf_ifs | 2025-12-09T12:00 | ok | 24 | 24 | 24 | 1.5 | -1.5 |
+| 2025-12-12 | d0 | ecmwf_ifs | 2025-12-11T06:00 | ok | 19 | 19 | 19 | 1.82 | -1.68 |
+| 2025-12-12 | d1 | ecmwf_ifs | 2025-12-10T12:00 | ok | 24 | 24 | 24 | 1.35 | -1.35 |
+| 2025-12-13 | d0 | ecmwf_ifs | 2025-12-12T06:00 | ok | 19 | 19 | 19 | 1.73 | -1.73 |
+| 2025-12-13 | d1 | ecmwf_ifs | 2025-12-11T12:00 | ok | 24 | 24 | 24 | 2.13 | -2.13 |
+| 2025-12-14 | d0 | ecmwf_ifs | 2025-12-13T06:00 | ok | 19 | 19 | 19 | 2.12 | -1.88 |
+| 2025-12-14 | d1 | ecmwf_ifs | 2025-12-12T12:00 | ok | 24 | 24 | 24 | 2.49 | -2.45 |
+| 2025-12-15 | d0 | ecmwf_ifs | 2025-12-14T06:00 | ok | 19 | 19 | 19 | 1.71 | -1.34 |
+| 2025-12-15 | d1 | ecmwf_ifs | 2025-12-13T12:00 | ok | 24 | 24 | 24 | 1.77 | -1.59 |
+| 2025-12-16 | d0 | ecmwf_ifs | 2025-12-15T06:00 | ok | 19 | 19 | 19 | 1.36 | 1.19 |
+| 2025-12-16 | d1 | ecmwf_ifs | 2025-12-14T12:00 | ok | 24 | 24 | 24 | 1.03 | 0.52 |
+| 2025-12-17 | d0 | ecmwf_ifs | 2025-12-16T06:00 | ok | 19 | 19 | 19 | 1.57 | -1.57 |
+| 2025-12-17 | d1 | ecmwf_ifs | 2025-12-15T12:00 | ok | 24 | 24 | 24 | 1.43 | -1.43 |
+| 2025-12-18 | d0 | ecmwf_ifs | 2025-12-17T06:00 | ok | 19 | 19 | 19 | 1.52 | -1.42 |
+| 2025-12-18 | d1 | ecmwf_ifs | 2025-12-16T12:00 | ok | 24 | 24 | 24 | 1.6 | -1.15 |
 | 2025-12-19 | d0 | ecmwf_ifs | 2025-12-18T06:00 | not_downloaded_yet |  |  |  |  |  |
 | 2025-12-19 | d1 | ecmwf_ifs | 2025-12-17T12:00 | not_downloaded_yet |  |  |  |  |  |
 | 2025-12-20 | d0 | ecmwf_ifs | 2025-12-19T06:00 | not_downloaded_yet |  |  |  |  |  |

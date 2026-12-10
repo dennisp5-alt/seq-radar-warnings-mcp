@@ -311,7 +311,9 @@ test('independence: the engine cannot reach the scoring modules, and scoring wri
  const seen=new Set(),stack=['engine.js'];
  while(stack.length){const f=stack.pop();if(seen.has(f))continue;seen.add(f);
   const src=readFileSync(new URL('../'+f,import.meta.url),'utf8');
-  for(const m of src.matchAll(/^import[^'"]*['"]\.\/([^'"]+)['"]/gm))stack.push(m[1]);}
+  const dir=f.includes('/')?f.slice(0,f.lastIndexOf('/')+1):'';
+  for(const m of src.matchAll(/^import[^'"]*['"](\.{1,2}\/[^'"]+)['"]/gm)){ // resolve relative to the importing file
+   const outp=[];for(const x of (dir+m[1]).split('/')){if(x==='.'||x==='')continue;if(x==='..')outp.pop();else outp.push(x);}stack.push(outp.join('/'));}}
  for(const b of ['engine-score.js','engine-skill.js','baseline.js','bomforecast.js','verify-pairs.js'])assert.ok(!seen.has(b),b+' reachable from engine.js');
  for(const f of ['engine-score.js','engine-skill.js']){
   const src=readFileSync(new URL('../'+f,import.meta.url),'utf8');

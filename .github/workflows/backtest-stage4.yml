@@ -1,0 +1,60 @@
+name: Backtest - Stage 4 candidate vs Stage 3 vs production (shadow)
+# Identical inputs for every engine: the exact model runs each archived production record used (Open-Meteo Single
+# Runs API) at the six Toowoomba points. The Stage 3 downloads are restored from the Stage 3 workflow's artifact;
+# only the Stage 4 extra fields are added. GitHub's runners only, never the Worker, so the app's own Open-Meteo
+# use is untouched. Results are committed to the Stage 4 branch only; inert after a merge.
+on:
+  workflow_dispatch:
+  push:
+    branches: [candidate/stage4]
+    paths: ['tools/backtest-candidate/**','candidate/**','.github/workflows/backtest-stage4.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: backtest-stage4
+  cancel-in-progress: false
+jobs:
+  backtest:
+    if: github.ref == 'refs/heads/candidate/stage4'
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Restore Stage 4 downloads and budget
+        uses: actions/cache@v4
+        with:
+          path: data/backtest-candidate
+          key: backtest-stage4-v1-${{ github.run_id }}
+          restore-keys: backtest-stage4-v1-
+      - name: Restore the Stage 3 downloads (identical runs and points)
+        uses: actions/download-artifact@v4
+        with:
+          name: backtest-candidate-data
+          path: data/backtest-candidate
+          run-id: 48074228222
+          github-token: ${{ github.token }}
+      - name: Install undici (longer connect timeout for slow Single Runs responses)
+        run: npm install --no-save --no-audit --no-fund undici@6
+      - name: Download the Stage 4 extra fields (cached files skipped; weighted budget enforced)
+        run: node tools/backtest-candidate/fetch-v2.mjs
+        env: { FETCH_MINUTES: '290' }
+      - name: Score
+        run: node tools/backtest-candidate/score-v2.mjs
+      - name: Keep the downloaded runs for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: backtest-stage4-data
+          path: data/backtest-candidate
+          retention-days: 30
+      - name: Commit results
+        run: |
+          git config user.name "backtest-bot"; git config user.email "backtest-bot@users.noreply.github.com"
+          mkdir -p /tmp/out && cp backtest-candidate/results-v2.json docs/BACKTEST_STAGE4.md /tmp/out/ && cp data/backtest-candidate/last_fetch_v2_log.json /tmp/out/ 2>/dev/null || true
+          git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard "origin/$GITHUB_REF_NAME"
+          mkdir -p backtest-candidate docs && cp /tmp/out/results-v2.json backtest-candidate/ && cp /tmp/out/BACKTEST_STAGE4.md docs/ && cp /tmp/out/last_fetch_v2_log.json backtest-candidate/ 2>/dev/null || true
+          git add backtest-candidate docs/BACKTEST_STAGE4.md
+          git commit -m "Stage 4 backtest results [skip ci]" || exit 0
+          git push

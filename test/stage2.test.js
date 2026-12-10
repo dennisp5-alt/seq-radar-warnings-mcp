@@ -39,7 +39,7 @@ test('migration 5 adds Stage 2 tables only; earlier tables and records are untou
  db.raw.prepare("INSERT INTO obs_records(station,time_utc,temperature_c,source,fetched_utc,flags) VALUES('toowoomba','2026-11-16T00:00:00Z',21.5,'BOM','2026-11-16T00:05:00Z','[]')").run();
  const before=db.raw.prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").all().map(r=>r.name);
  const again=await migrate(db);
- assert.deepEqual(again.applied,[]);assert.equal(again.current,13);
+ assert.deepEqual(again.applied,[]);assert.equal(again.current,14);
  assert.equal(db.raw.prepare('SELECT temperature_c t FROM obs_records').get().t,21.5,'existing observation kept');
  for(const t of ['bom_forecasts','baseline_log','verification_stations','engine_runs','obs_records','forecast_points'])assert.ok(before.includes(t),t);
  const st=db.raw.prepare('SELECT * FROM verification_stations ORDER BY area').all();
@@ -98,7 +98,9 @@ test('independence: the engine cannot reach the baseline or BOM forecast modules
  const seen=new Set(),stack=['engine.js'];
  while(stack.length){const f=stack.pop();if(seen.has(f))continue;seen.add(f);
   const src=readFileSync(new URL('../'+f,import.meta.url),'utf8');
-  for(const m of src.matchAll(/^import[^'"]*['"]\.\/([^'"]+)['"]/gm))stack.push(m[1]);}
+  const dir=f.includes('/')?f.slice(0,f.lastIndexOf('/')+1):'';
+  for(const m of src.matchAll(/^import[^'"]*['"](\.{1,2}\/[^'"]+)['"]/gm)){ // resolve relative to the importing file
+   const parts=(dir+m[1]).split('/'),outp=[];for(const x of parts){if(x==='.'||x==='')continue;if(x==='..')outp.pop();else outp.push(x);}stack.push(outp.join('/'));}}
  for(const banned of ['baseline.js','bomforecast.js','verify-pairs.js'])assert.ok(!seen.has(banned),banned+' reachable from engine.js');
  const idx=readFileSync(new URL('../index.js',import.meta.url),'utf8');
  const base=readFileSync(new URL('../baseline.js',import.meta.url),'utf8');

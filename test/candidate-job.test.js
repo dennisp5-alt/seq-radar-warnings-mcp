@@ -50,11 +50,11 @@ test('shadow: one row per day and lead with candidate and production rules on id
  assert.deepEqual(counts(),before,'no other table changed');
 });
 
-test('a model that rejects the upper-level fields is fetched once more without them (recorded, never fatal)',async()=>{
+test('a model that rejects the upper-level fields is fetched again with smaller field sets (recorded, never fatal)',async()=>{
  let n=0;
  const f=async(model,points,fields)=>{n++;if(fields.includes('temperature_300hPa'))throw new Error('Upstream HTTP 400: Invalid value for hourly temperature_300hPa');return fake()(model,points,fields);};
  const d=await fetchCandidate('ukmo_global_deterministic_10km',[{latitude:0,longitude:0}],{},f);
- assert.equal(n,2);assert.ok(!d.fields.includes('temperature_300hPa'));assert.match(d.extras_omitted,/400/);
+ assert.equal(n,3,'Stage 4 set, then Stage 3 set, then production set');assert.ok(!d.fields.includes('temperature_300hPa'));assert.match(d.extras_omitted,/400/);assert.equal(d.field_set,'production');
 });
 
 test('Stage 3: database kill switch stops runs without a deploy; every run is logged start and finish',async()=>{

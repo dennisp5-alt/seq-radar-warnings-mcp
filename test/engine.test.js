@@ -119,7 +119,9 @@ test('engine module never imports the BOM forecast module (static import graph)'
  const seen=new Set(),stack=['engine.js'];
  while(stack.length){const f=stack.pop();if(seen.has(f))continue;seen.add(f);
   const src=readFileSync(new URL('../'+f,import.meta.url),'utf8');
-  for(const m of src.matchAll(/^import[^'"]*['"]\.\/([^'"]+)['"]/gm))stack.push(m[1].replace(/^\.\//,''));}
+  const dir=f.includes('/')?f.slice(0,f.lastIndexOf('/')+1):'';
+  for(const m of src.matchAll(/^import[^'"]*['"](\.{1,2}\/[^'"]+)['"]/gm)){ // resolve relative to the importing file
+   const outp=[];for(const x of (dir+m[1]).split('/')){if(x==='.'||x==='')continue;if(x==='..')outp.pop();else outp.push(x);}stack.push(outp.join('/'));}}
  for(const banned of ['bomforecast.js','baseline.js','verify-pairs.js','glance.js','severe.js','outlook.js','localwarnings.js'])assert.ok(!seen.has(banned),banned+' reachable from engine.js');
  assert.ok(seen.has('severe-core.js')&&seen.has('severe-models.js'),'reuses the severe engine rules and inputs');
 });

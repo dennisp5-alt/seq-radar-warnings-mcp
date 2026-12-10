@@ -59,20 +59,28 @@ async function main(){
   const tryIds=base?.id?[base.id]:ids[model];
   let saved=false;
   for(const id of tryIds){
-   const list=[],dropAll=new Set();let bad=false;
-   for(let k=0;k<plan.points.length;k++){
-    if(Date.now()>deadline){log.push({note:'time limit reached'});break outer;}
+   const list=Array(plan.points.length),dropAll=new Set();let bad=false,stop=null;
+   // Points in small parallel batches: the Single Runs server is slow to answer (~40 s), not rate-limited at this pace.
+   const CONC=Number(process.env.FETCH_CONCURRENCY)||3;
+   const one=async k=>{
     const pf=`${DIR}/x2/pt/${model}_${run.replace(/[:]/g,'')}_${k}.json`;
-    if(existsSync(pf)){const j=JSON.parse(readFileSync(pf));list.push(j);(j.dropped||[]).forEach(d=>dropAll.add(d));continue;}
+    if(existsSync(pf)){const j=JSON.parse(readFileSync(pf));list[k]=j;(j.dropped||[]).forEach(d=>dropAll.add(d));return;}
+    if(Date.now()>deadline){stop='time';return;}
     const res=await getPoint(model,id,run,plan.points[k],vars,hours);
-    if(res.deferred)break outer;
-    if(res.failed){log.push({model,run,note:'skipped after repeated failures; retried next run'});continue outer;}
-    if(res.refused){bad=true;log.push({model,id,run,note:'refused: '+res.refused});break;}
+    if(res.deferred){stop='budget';return;}
+    if(res.failed){stop='failed';return;}
+    if(res.refused){bad=true;log.push({model,id,run,note:'refused: '+res.refused});return;}
     const j=res.json,loc={latitude:j.latitude,longitude:j.longitude,elevation:j.elevation,hourly:j.hourly,dropped:res.dropped};
-    if(whole&&!complete(loc)){bad=true;log.push({model,id,run,note:'identifier returned incomplete core fields'});break;}
-    res.dropped.forEach(d=>dropAll.add(d));writeFileSync(pf,JSON.stringify(loc));list.push(loc);
+    if(whole&&!complete(loc)){bad=true;log.push({model,id,run,note:'identifier returned incomplete core fields'});return;}
+    res.dropped.forEach(d=>dropAll.add(d));writeFileSync(pf,JSON.stringify(loc));list[k]=loc;
+   };
+   for(let k=0;k<plan.points.length&&!bad&&!stop;k+=CONC){
+    await Promise.all(Array.from({length:Math.min(CONC,plan.points.length-k)},(_,j)=>one(k+j)));
     await sleep(plan.budget.seconds_between_requests*1000);
    }
+   if(stop==='time'){log.push({note:'time limit reached'});break outer;}
+   if(stop==='budget')break outer;
+   if(stop==='failed'){log.push({model,run,note:'skipped after repeated failures; retried next run'});continue outer;}
    if(!bad){
     writeFileSync(out,JSON.stringify({model,id,run,whole,dropped:[...dropAll],list}));
     if(whole)writeFileSync(runFile(model,run),JSON.stringify({model,id,run,list:list.map(({dropped,...l})=>l)}));

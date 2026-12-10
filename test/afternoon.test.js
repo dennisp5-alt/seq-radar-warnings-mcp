@@ -34,8 +34,8 @@ test('newer run: d0_pm and d1_pm stored with both engines, one download per mode
  const r=await afternoonRefresh({WEATHER_DB:db,AFTERNOON_REFRESH:'on'},NOW,{runs:newerEc,fetcher:memoFetcher(fake(log))});
  assert.match(r.status,/d0_pm:.*stored/);assert.match(r.status,/d1_pm:.*stored/);
  assert.equal(log.length,4,'four model downloads serve both leads');
- const rows=db.raw.prepare('SELECT valid_day_aest,lead,production_same_inputs_json FROM severe_candidate_assessments ORDER BY lead').all();
- assert.deepEqual(rows.map(x=>x.valid_day_aest+' '+x.lead),['2026-12-07 d0_pm','2026-12-08 d1_pm']);
+ const rows=db.raw.prepare('SELECT valid_day_aest,lead,engine_version,production_same_inputs_json FROM severe_candidate_assessments ORDER BY lead,engine_version').all();
+ assert.deepEqual(rows.map(x=>x.valid_day_aest+' '+x.lead+' v'+x.engine_version),['2026-12-07 d0_pm v1','2026-12-07 d0_pm v2','2026-12-08 d1_pm v1','2026-12-08 d1_pm v2'],'Stage 3 and Stage 4 rows from the same download');
  assert.ok(JSON.parse(rows[0].production_same_inputs_json).levels);
  assert.equal(db.raw.prepare('SELECT COUNT(*) n FROM severe_assessments').get().n,2,'no operational record added or changed');
 });
@@ -50,4 +50,25 @@ test('budget guard and kill switch',async()=>{
 test('run availability logged from metadata, insert-once',async()=>{
  const db=await seed();await logAvailability({WEATHER_DB:db},NOW,newerEc);await logAvailability({WEATHER_DB:db},NOW+3600000,newerEc);
  assert.equal(db.raw.prepare('SELECT COUNT(*) n FROM run_availability').get().n,4);
+});
+test('Stage 4: an early attempt runs only when every model has the run expected by 15:00; once stored, later attempts skip',async()=>{
+ const { equallyFresh } = await import('../afternoon.js');
+ const db=await seed();const log=[];
+ // No availability history: cannot know what 15:00 will bring, so the 13:00 attempt waits.
+ let r=await afternoonRefresh({WEATHER_DB:db,AFTERNOON_REFRESH:'on'},NOW,{runs:newerEc,fetcher:memoFetcher(fake(log)),slot:6});
+ assert.match(r.status,/d0_pm:waiting/);assert.equal(log.length,0);
+ // History: every cycle available 12 h after its start, so the runs expected by 15:00 are the 12 UTC runs, which
+ // every model already has (ECMWF even has 18 UTC).
+ db.raw.exec('CREATE TABLE IF NOT EXISTS run_availability (model TEXT NOT NULL, run_init_utc TEXT NOT NULL, available_utc TEXT, first_seen_utc TEXT NOT NULL, PRIMARY KEY(model,run_init_utc))');
+ const cur={};for(const m of ['ecmwf_ifs025','ncep_gfs_seamless','dwd_icon_global','ukmo_global_deterministic_10km'])cur[m]=(await newerEc(m,NOW)).run_init_utc;
+ for(const [m,run] of Object.entries(cur))for(let k=0;k<12;k++){const init=Date.parse(run)-k*21600000;
+  db.raw.prepare('INSERT OR IGNORE INTO run_availability VALUES(?,?,?,?)').run(m,new Date(init).toISOString(),new Date(init+12*3600000).toISOString(),new Date(init+12*3600000).toISOString());}
+ const f=await equallyFresh(db,NOW,newerEc);assert.equal(f.fresh,true,JSON.stringify(f.models));
+ {
+  r=await afternoonRefresh({WEATHER_DB:db,AFTERNOON_REFRESH:'on'},NOW,{runs:newerEc,fetcher:memoFetcher(fake(log)),slot:6});
+  assert.match(r.status,/d0_pm:.*stored/);
+  const again=await afternoonRefresh({WEATHER_DB:db,AFTERNOON_REFRESH:'on'},NOW+5400000,{runs:newerEc,fetcher:memoFetcher(fake(log))});
+  assert.match(again.status,/d0_pm:present/);
+  assert.equal(log.length,4,'one download per model');
+ }
 });

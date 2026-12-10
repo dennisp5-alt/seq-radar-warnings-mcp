@@ -893,6 +893,44 @@
     "rain": 0
    },
    "production_inputs": "all four deterministic"
+  },
+  {
+   "day": "2026-12-09",
+   "lead": "d0",
+   "issued_utc": "2026-12-08T19:30:38Z",
+   "runs": {
+    "ecmwf_ifs025": "2026-12-08T06:00",
+    "ncep_gfs_seamless": "2026-12-08T06:00",
+    "dwd_icon_global": "2026-12-08T06:00",
+    "ukmo_global_deterministic_10km": "2026-12-08T06:00"
+   },
+   "production_archived_levels": {
+    "development": 2,
+    "organised": 1,
+    "hail": 0,
+    "wind": 1,
+    "rain": 1
+   },
+   "production_inputs": "4 models deterministic"
+  },
+  {
+   "day": "2026-12-09",
+   "lead": "d1",
+   "issued_utc": "2026-12-08T01:00:38Z",
+   "runs": {
+    "ecmwf_ifs025": "2026-12-07T12:00",
+    "ncep_gfs_seamless": "2026-12-07T12:00",
+    "dwd_icon_global": "2026-12-07T18:00",
+    "ukmo_global_deterministic_10km": "2026-12-07T12:00"
+   },
+   "production_archived_levels": {
+    "development": 3,
+    "organised": 1,
+    "hail": 0,
+    "wind": 1,
+    "rain": 2
+   },
+   "production_inputs": "4 models deterministic"
   }
  ],
  "truth": {
@@ -902,7 +940,7 @@
    "hail": 1,
    "wind": 1,
    "rain": 0,
-   "source": "hazard_outcomes_v2 (finalised, measured stations and reports; warnings excluded); hail from the eyewitness 40\u201345 mm report (untimed, so excluded from the same-day window in v2)",
+   "source": "hazard_outcomes_v2 (finalised, measured stations and reports; warnings excluded); hail from the eyewitness 40–45 mm report (untimed, so excluded from the same-day window in v2)",
    "category": "severe hail and damaging wind"
   },
   "2026-11-17": {
@@ -983,7 +1021,7 @@
    "hail": 0,
    "wind": 0,
    "rain": 0,
-   "source": "hazard_outcomes_v2 (finalised, measured stations and reports; warnings excluded) (d0 window); overnight 25\u201326 Nov no thunder at the owner's location",
+   "source": "hazard_outcomes_v2 (finalised, measured stations and reports; warnings excluded) (d0 window); overnight 25–26 Nov no thunder at the owner's location",
    "category": "quiet (overnight showers)"
   },
   "2026-11-26": {
@@ -1091,7 +1129,7 @@
    "hail": 1,
    "wind": 0,
    "rain": 1,
-   "source": "PROVISIONAL (v2 due 10 Dec): BOM 62.2 mm 21:55\u201322:55 and 82 km/h (below 90: wind not severe); eyewitness hail 24\u201332 mm; station signature 21:22",
+   "source": "PROVISIONAL (v2 due 10 Dec): BOM 62.2 mm 21:55–22:55 and 82 km/h (below 90: wind not severe); eyewitness hail 24–32 mm; station signature 21:22",
    "category": "severe hail and heavy rain (regression case)"
   },
   "2026-12-08": {
@@ -1100,9 +1138,467 @@
    "hail": null,
    "wind": 0,
    "rain": 0,
-   "source": "PROVISIONAL: second storm period 23:26\u201302:30 (11.4 mm) crosses midnight; scored only qualitatively (elevated nocturnal case)",
+   "source": "PROVISIONAL: second storm period 23:26–02:30 (11.4 mm) crosses midnight; scored only qualitatively (elevated nocturnal case)",
    "category": "elevated nocturnal (after midnight)"
+  },
+  "2026-12-09": {
+   "development": 1,
+   "organised": null,
+   "hail": null,
+   "wind": 0,
+   "rain": 0,
+   "source": "PROVISIONAL (outcome v2 not yet final; from the reviewed evidence record)",
+   "category": "ordinary thunderstorm, pea hail (second December benchmark)"
   }
  },
- "progress_note": "Run 1 (8 Dec, 01:23\u201306:25 UTC): 17 of 44 issues downloaded, storm days first; the Single Runs server needed up to 200 s to open each run. Later runs resume from the cache and fill the quiet days."
+ "progress_note": "Run 1 (8 Dec, 01:23–06:25 UTC): 17 of 44 issues downloaded, storm days first; the Single Runs server needed up to 200 s to open each run. Later runs resume from the cache and fill the quiet days.",
+ "truth_by_lead": {
+  "2026-11-16|d0": {
+   "development": 1,
+   "organised": 1,
+   "hail": null,
+   "wind": 1,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-11-17|d0": {
+   "development": 0,
+   "organised": 0,
+   "hail": 0,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-11-17|d1": {
+   "development": 0,
+   "organised": 0,
+   "hail": 0,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-11-18|d0": {
+   "development": 0,
+   "organised": 0,
+   "hail": 0,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-11-18|d1": {
+   "development": 0,
+   "organised": 0,
+   "hail": 0,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-11-19|d0": {
+   "development": 0,
+   "organised": 0,
+   "hail": 0,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-11-19|d1": {
+   "development": 0,
+   "organised": 0,
+   "hail": 0,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-11-20|d0": {
+   "development": 0,
+   "organised": 0,
+   "hail": 0,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-11-20|d1": {
+   "development": 0,
+   "organised": 0,
+   "hail": 0,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-11-21|d0": {
+   "development": null,
+   "organised": null,
+   "hail": null,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-11-21|d1": {
+   "development": null,
+   "organised": null,
+   "hail": null,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-11-22|d0": {
+   "development": 0,
+   "organised": 0,
+   "hail": 0,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-11-22|d1": {
+   "development": 0,
+   "organised": 0,
+   "hail": 0,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-11-23|d0": {
+   "development": 0,
+   "organised": 0,
+   "hail": 0,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-11-23|d1": {
+   "development": 0,
+   "organised": 0,
+   "hail": 0,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-11-24|d0": {
+   "development": null,
+   "organised": null,
+   "hail": null,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-11-24|d1": {
+   "development": null,
+   "organised": null,
+   "hail": null,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-11-25|d0": {
+   "development": 0,
+   "organised": 0,
+   "hail": 0,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-11-25|d1": {
+   "development": null,
+   "organised": null,
+   "hail": null,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-11-26|d0": {
+   "development": 0,
+   "organised": 0,
+   "hail": 0,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-11-26|d1": {
+   "development": null,
+   "organised": null,
+   "hail": null,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-11-27|d0": {
+   "development": null,
+   "organised": null,
+   "hail": null,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-11-27|d1": {
+   "development": null,
+   "organised": null,
+   "hail": null,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-11-28|d0": {
+   "development": null,
+   "organised": null,
+   "hail": null,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-11-28|d1": {
+   "development": null,
+   "organised": null,
+   "hail": null,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-11-29|d0": {
+   "development": 1,
+   "organised": null,
+   "hail": null,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-11-29|d1": {
+   "development": 1,
+   "organised": 1,
+   "hail": null,
+   "wind": 0,
+   "rain": 1,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-11-30|d0": {
+   "development": 0,
+   "organised": 0,
+   "hail": 0,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-11-30|d1": {
+   "development": 0,
+   "organised": 0,
+   "hail": 0,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-12-01|d0": {
+   "development": 0,
+   "organised": 0,
+   "hail": 0,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-12-01|d1": {
+   "development": 0,
+   "organised": 0,
+   "hail": 0,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-12-02|d0": {
+   "development": 0,
+   "organised": 0,
+   "hail": 0,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-12-03|d0": {
+   "development": 0,
+   "organised": 0,
+   "hail": 0,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-12-03|d1": {
+   "development": 0,
+   "organised": 0,
+   "hail": 0,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-12-04|d0": {
+   "development": 0,
+   "organised": 0,
+   "hail": 0,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-12-04|d1": {
+   "development": 0,
+   "organised": 0,
+   "hail": 0,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-12-05|d0": {
+   "development": 1,
+   "organised": null,
+   "hail": null,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-12-05|d1": {
+   "development": 1,
+   "organised": null,
+   "hail": null,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-12-06|d0": {
+   "development": 0,
+   "organised": 0,
+   "hail": 0,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-12-06|d1": {
+   "development": 0,
+   "organised": 0,
+   "hail": 0,
+   "wind": 0,
+   "rain": 0,
+   "source": "hazard_outcomes_v2 (finalised), this lead's window"
+  },
+  "2026-11-16|d1": {
+   "development": 1,
+   "organised": 1,
+   "hail": 1,
+   "wind": 1,
+   "rain": 0,
+   "source": "no v2 record for this lead; whole-day window: outcome v2 d0 values plus the untimed eyewitness 40-45 mm hail"
+  },
+  "2026-12-02|d1": {
+   "development": 0,
+   "organised": 0,
+   "hail": 0,
+   "wind": 0,
+   "rain": 0,
+   "source": "no v2 record for this lead; d0 values (quiet all day)"
+  },
+  "2026-12-07|d0": {
+   "development": 1,
+   "organised": 1,
+   "hail": null,
+   "wind": 0,
+   "rain": 1,
+   "source": "PROVISIONAL (outcome v2 not yet final; from the reviewed evidence record): 62.2 mm in an hour, 82 km/h (not damaging), signature 21:22; untimed eyewitness hail not placed in the same-day window"
+  },
+  "2026-12-07|d1": {
+   "development": 1,
+   "organised": 1,
+   "hail": 1,
+   "wind": 0,
+   "rain": 1,
+   "source": "PROVISIONAL (outcome v2 not yet final; from the reviewed evidence record): as d0, plus untimed eyewitness hail 24-32 mm in the whole-day window"
+  },
+  "2026-12-08|d0": {
+   "development": null,
+   "organised": null,
+   "hail": null,
+   "wind": 0,
+   "rain": 0,
+   "source": "PROVISIONAL (outcome v2 not yet final; from the reviewed evidence record): second storm period crosses midnight; excluded from scoring"
+  },
+  "2026-12-08|d1": {
+   "development": null,
+   "organised": null,
+   "hail": null,
+   "wind": 0,
+   "rain": 0,
+   "source": "PROVISIONAL (outcome v2 not yet final; from the reviewed evidence record): second storm period crosses midnight; excluded from scoring"
+  },
+  "2026-12-09|d0": {
+   "development": 1,
+   "organised": null,
+   "hail": null,
+   "wind": 0,
+   "rain": 0,
+   "source": "PROVISIONAL (outcome v2 not yet final; from the reviewed evidence record): thunder, BOM signature ~17:00 (wind NNE to SSE, 24.4 to 20.3 C), 13.8 mm in the 9 am day; pea hail 5-10 mm is not large hail; max 83 km/h (Oakey), not damaging"
+  },
+  "2026-12-09|d1": {
+   "development": 1,
+   "organised": null,
+   "hail": null,
+   "wind": 0,
+   "rain": 0,
+   "source": "PROVISIONAL (outcome v2 not yet final; from the reviewed evidence record): thunder, BOM signature ~17:00 (wind NNE to SSE, 24.4 to 20.3 C), 13.8 mm in the 9 am day; pea hail 5-10 mm is not large hail; max 83 km/h (Oakey), not damaging"
+  }
+ },
+ "gusts": {
+  "2026-11-16": {
+   "max_kmh": 91,
+   "station": "wellcamp",
+   "time_aest": "15:52",
+   "thunderstorm": true
+  },
+  "2026-11-17": {
+   "max_kmh": 56,
+   "station": "wellcamp",
+   "time_aest": "23:30",
+   "thunderstorm": false
+  },
+  "2026-11-29": {
+   "max_kmh": 80,
+   "station": "oakey",
+   "time_aest": "18:04",
+   "thunderstorm": true
+  },
+  "2026-12-05": {
+   "max_kmh": 74,
+   "station": "oakey",
+   "time_aest": "18:15",
+   "thunderstorm": true
+  },
+  "2026-12-07": {
+   "max_kmh": 82,
+   "station": "toowoomba, oakey",
+   "time_aest": "22:14",
+   "thunderstorm": true
+  },
+  "2026-12-08": {
+   "max_kmh": 63,
+   "station": "oakey",
+   "time_aest": "01:20",
+   "thunderstorm": null
+  },
+  "2026-12-09": {
+   "max_kmh": 83,
+   "station": "oakey",
+   "time_aest": "16:56",
+   "thunderstorm": true
+  },
+  "_note": "BOM obs_records; days not listed had no gust >= 55 km/h at these stations. Thunderstorm attribution needs a >= 3 C fall within 45 min before the gust; 8 Dec gusts had none (unknown)."
+ },
+ "event_blocks": {
+  "2026-11-16": "12",
+  "2026-11-29": "12",
+  "2026-12-05": "12",
+  "2026-12-07": "18",
+  "2026-12-09": "12",
+  "_note": "from first station signature times (outcome v2) or the evidence record; 29 Nov heavy rain fell at 02:00 (block 00), before the same-day issue"
+ },
+ "ordinary_hail": {
+  "2026-11-16": true,
+  "2026-12-07": true,
+  "2026-12-09": true,
+  "_note": "any hail reported (eyewitness); quiet days count as no hail; other days unknown"
+ },
+ "stage4": {
+  "development_period": "2026-11-16 to 2026-12-08 (Stage 3 diagnosis used these issues: in-sample)",
+  "independent_period": "2026-12-09 onward (not used to design Stage 4)"
+ }
 }

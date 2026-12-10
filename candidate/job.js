@@ -9,6 +9,10 @@
 import { SAMPLING, MODELS, FIELDS, MOISTURE_EXTRA, fetchDeterministic, runInfo, analyseModel } from '../severe-models.js';
 import { alignedConsensus, persistentLevel, blockOf, maxLevel, HAZARDS, aestDate, aestHour } from '../severe-core.js';
 import { candidateAssessment, CANDIDATE_EXTRA_FIELDS, CANDIDATE_VERSION } from './engine.js';
+import { candidateAssessmentV2, dayLevelsV2, V2_EXTRA_FIELDS, ENGINE_VERSION as V2 } from './v2/engine.js';
+// Engine versions stored for every shadow issue, all on the same download: 1 = Stage 3 baseline (frozen),
+// 2 = Stage 4. Production rules are re-run on the same data inside each row.
+export const ENGINE_VERSIONS=Object.freeze([CANDIDATE_VERSION,V2]);
 
 export const CANDIDATE_SLOTS=Object.freeze({38:'d0',0:'d1'});
 export const CANDIDATE_AREAS=Object.freeze(['toowoomba']);
@@ -35,23 +39,28 @@ export function productionOnSameInputs(fetched,points,fromAest,toAest){
  const blocks=keys.map(b=>({block_start_aest:b,levels:Object.fromEntries(HAZARDS.map(h=>[h,maxLevel(cons.map(hs=>persistentLevel(hs.filter(x=>blockOf(x.time_aest)===b).map(x=>x.levels[h]))))]))}));
  return {blocks,per_model:Object.fromEntries(ok.map(m=>[m.model,Object.fromEntries(HAZARDS.map(h=>[h,maxLevel(m.perPoint.map(p=>p.levels[h]))]))]))};
 }
-// The production list without the candidate-only fields, so production rules see exactly their usual inputs.
-export function stripExtras(list){
- return list.map(loc=>{const hourly={};for(const [k,v] of Object.entries(loc.hourly||{}))if(!CANDIDATE_EXTRA_FIELDS.includes(k))hourly[k]=v;return {...loc,hourly};});
+// The list restricted to the given fields (plus time). Production sees exactly its usual fields; the Stage 3
+// baseline sees exactly the fields it was built on, so the larger Stage 4 download changes neither.
+export function keepFields(list,fields){
+ const keep=new Set(['time',...fields]);
+ return list.map(loc=>{const hourly={};for(const [k,v] of Object.entries(loc.hourly||{}))if(keep.has(k))hourly[k]=v;return {...loc,hourly};});
 }
+export const stripExtras=list=>keepFields(list,FIELDS);
+export const V1_FIELDS=Object.freeze([...FIELDS,...CANDIDATE_EXTRA_FIELDS]);
 // Fetch with the candidate fields; if a model rejects them, once more without (recorded as missing fields).
+// One download per model serves production, Stage 3 and Stage 4: the Stage 4 superset first; if a model rejects
+// it, the Stage 3 set; then the production set (each step recorded as omitted fields, never silently).
 export async function fetchCandidate(model,points,opts=CANDIDATE_FETCH,fetcher=fetchDeterministic){
- const fields=[...FIELDS,...CANDIDATE_EXTRA_FIELDS];
  const less=(d,fs)=>/omitted/.test(d.meta?.moisture_fields||'')?fs.filter(f=>!MOISTURE_EXTRA.includes(f)):fs;
- try{const d=await fetcher(model,points,fields,opts);return {...d,fields:less(d,fields)};}
- catch(e){
-  if(!/HTTP 400|Invalid value|variable/i.test(msg(e)))throw e;
-  const d=await fetcher(model,points,FIELDS,opts);
-  return {...d,fields:less(d,FIELDS),extras_omitted:msg(e)};
+ const sets=[[...new Set([...V1_FIELDS,...V2_EXTRA_FIELDS])],[...V1_FIELDS],[...FIELDS]];
+ const omitted=[];
+ for(let k=0;k<sets.length;k++){
+  try{const d=await fetcher(model,points,sets[k],opts);return {...d,fields:less(d,sets[k]),extras_omitted:omitted.length?omitted.join(' | '):null,field_set:['stage4','stage3','production'][k]};}
+  catch(e){if(k===sets.length-1||!/HTTP 400|Invalid value|variable/i.test(msg(e)))throw e;omitted.push(msg(e));}
  }
 }
 
-export async function recordCandidate(env,lead,nowMs=Date.now(),{fetcher=fetchDeterministic,runs=runInfo,areas=CANDIDATE_AREAS}={}){
+export async function recordCandidate(env,lead,nowMs=Date.now(),{fetcher=fetchDeterministic,runs=runInfo,areas=CANDIDATE_AREAS,versions=ENGINE_VERSIONS,context=null}={}){
  if(candidateMode(env)!=='shadow')return {status:'off'};
  const db=env.WEATHER_DB;
  for(const sql of CANDIDATE_MIGRATION_SQL)await db.prepare(sql).run();
@@ -62,35 +71,51 @@ export async function recordCandidate(env,lead,nowMs=Date.now(),{fetcher=fetchDe
  const out=[];
  for(const area of areas){
   const cfg=SAMPLING[area];
-  const have=await db.prepare('SELECT issued_utc FROM severe_candidate_assessments WHERE area=? AND valid_day_aest=? AND lead=? AND engine_version=?').bind(area,validDay,lead,CANDIDATE_VERSION).first().catch(()=>null);
-  if(have){out.push({area,status:'present'});continue;}
+  const present=new Set(((await db.prepare('SELECT engine_version FROM severe_candidate_assessments WHERE area=? AND valid_day_aest=? AND lead=?').bind(area,validDay,lead).all().catch(()=>({results:[]}))).results||[]).map(r=>Number(r.engine_version)));
+  const want=versions.filter(v=>!present.has(v));
+  if(!want.length){out.push({area,status:'present'});continue;}
   const t0=Date.now();
   const models=Object.keys(MODELS);
   const [res,runList]=await Promise.all([
-   Promise.all(models.map(m=>fetchCandidate(m,cfg.points,CANDIDATE_FETCH,fetcher).then(d=>({model:m,list:d.list,fields:d.fields,extras_omitted:d.extras_omitted||null,cache:d.meta?.cache_status||null,source_kind:'deterministic'}),e=>({model:m,error:msg(e)})))),
+   Promise.all(models.map(m=>fetchCandidate(m,cfg.points,CANDIDATE_FETCH,fetcher).then(d=>({model:m,list:d.list,fields:d.fields,extras_omitted:d.extras_omitted||null,field_set:d.field_set||null,cache:d.meta?.cache_status||null,source_kind:'deterministic'}),e=>({model:m,error:msg(e)})))),
    Promise.all(models.map(m=>runs(m,nowMs).catch(()=>({run_init_utc:null}))))]);
   const fetched=res.filter(r=>!r.error);
   const tFetch=Date.now();
   if(!fetched.length){out.push({area,status:'no_model_data',errors:res.map(r=>r.error)});continue;}
-  let cand,prod;
-  try{
-   cand=candidateAssessment({fetched,points:cfg.points,fromAest,toAest});
-   prod=productionOnSameInputs(fetched.map(f=>({...f,list:stripExtras(f.list)})),cfg.points,fromAest,toAest);
-  }catch(e){out.push({area,status:'error',reason:msg(e)});continue;}
-  const tAnalyse=Date.now();
-  const row={candidate:dayLevels(cand.blocks,validDay,start),
-   candidate_without_qc:dayLevels(cand.blocks_without_qc||cand.blocks,validDay,start),
-   production:dayLevels(prod.blocks,validDay,start)};
-  await db.prepare('INSERT OR IGNORE INTO severe_candidate_assessments(area,valid_day_aest,lead,engine_version,issued_utc,valid_start_utc,valid_end_utc,status,candidate_levels_json,candidate_levels_without_qc_json,production_same_inputs_json,blocks_json,per_model_json,coverage_json,qc_json,centre_json,runs_json,cost_json,computed_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
-   .bind(area,validDay,lead,CANDIDATE_VERSION,new Date(nowMs).toISOString(),new Date(start).toISOString(),new Date(dayStart+86400000).toISOString(),
-    fetched.length===models.length?'ok':'partial',JSON.stringify(row.candidate),JSON.stringify(row.candidate_without_qc),
-    JSON.stringify({levels:row.production,per_model:prod.per_model,note:'production rules (severe-core.js, unchanged) on the identical data'}),
-    JSON.stringify({candidate:cand.blocks,production:prod.blocks}),JSON.stringify(cand.per_model),JSON.stringify(cand.coverage),JSON.stringify(cand.qc),
-    JSON.stringify(cand.centre),JSON.stringify(models.map((m,i)=>({model:m,run_init_utc:runList[i]?.run_init_utc??null,status:res[i].error?'unavailable':'ok',
-     error:res[i].error||null,extras_omitted:res[i].extras_omitted||null,cache:res[i].cache||null}))),
-    JSON.stringify({fetch_ms:tFetch-t0,analysis_ms:tAnalyse-tFetch,requests:models.length,fields_per_request:FIELDS.length+CANDIDATE_EXTRA_FIELDS.length,points:cfg.points.length}),
-    new Date().toISOString()).run();
-  out.push({area,status:'stored',candidate:row.candidate,production:row.production});
+  let prod;
+  try{prod=productionOnSameInputs(fetched.map(f=>({...f,list:stripExtras(f.list)})),cfg.points,fromAest,toAest);}
+  catch(e){out.push({area,status:'error',reason:'production rules: '+msg(e)});continue;}
+  const production=dayLevels(prod.blocks,validDay,start);
+  const runsJson=JSON.stringify(models.map((m,i)=>({model:m,run_init_utc:runList[i]?.run_init_utc??null,status:res[i].error?'unavailable':'ok',
+   error:res[i].error||null,extras_omitted:res[i].extras_omitted||null,field_set:res[i].field_set||null,cache:res[i].cache||null})));
+  const stored={},failed={};
+  for(const v of want){
+   const ta=Date.now();let cand,levels,withoutQc,blocks;
+   try{
+    if(v===CANDIDATE_VERSION){ // Stage 3 baseline: exactly its own fields
+     const f1=fetched.map(f=>({...f,list:keepFields(f.list,V1_FIELDS),fields:f.fields.filter(x=>V1_FIELDS.includes(x))}));
+     cand=candidateAssessment({fetched:f1,points:cfg.points,fromAest,toAest});
+     levels=dayLevels(cand.blocks,validDay,start);withoutQc=dayLevels(cand.blocks_without_qc||cand.blocks,validDay,start);
+     blocks={candidate:cand.blocks,production:prod.blocks};
+    }else{
+     cand=candidateAssessmentV2({fetched,points:cfg.points,fromAest,toAest});
+     levels={...dayLevelsV2(cand.blocks,validDay,start),top_model:dayLevelsV2(cand.blocks_top,validDay,start)};
+     withoutQc=dayLevelsV2(cand.blocks_without_qc,validDay,start);
+     blocks={candidate:cand.blocks,candidate_top_model:cand.blocks_top,production:prod.blocks};
+    }
+   }catch(e){failed[v]=msg(e);continue;}
+   await db.prepare('INSERT OR IGNORE INTO severe_candidate_assessments(area,valid_day_aest,lead,engine_version,issued_utc,valid_start_utc,valid_end_utc,status,candidate_levels_json,candidate_levels_without_qc_json,production_same_inputs_json,blocks_json,per_model_json,coverage_json,qc_json,centre_json,runs_json,cost_json,computed_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+    .bind(area,validDay,lead,v,new Date(nowMs).toISOString(),new Date(start).toISOString(),new Date(dayStart+86400000).toISOString(),
+     fetched.length===models.length?'ok':'partial',JSON.stringify(levels),JSON.stringify(withoutQc),
+     JSON.stringify({levels:production,per_model:prod.per_model,note:'production rules (severe-core.js, unchanged) on the identical data'}),
+     JSON.stringify(blocks),JSON.stringify(cand.per_model),JSON.stringify(cand.coverage),JSON.stringify(cand.qc),JSON.stringify(cand.centre),runsJson,
+     JSON.stringify({fetch_ms:tFetch-t0,analysis_ms:Date.now()-ta,requests:models.length,fields_per_request:Math.max(...fetched.map(f=>f.fields.length)),points:cfg.points.length,shared_download:want.length>1||present.size>0,...(context||{})}),
+     new Date().toISOString()).run();
+   stored[v]=levels;
+  }
+  const nFail=Object.keys(failed).length;
+  out.push({area,status:nFail?(Object.keys(stored).length?'partial_error':'error'):'stored',reason:nFail?Object.entries(failed).map(([v,e])=>'v'+v+': '+e).join('; '):undefined,
+   versions:Object.keys(stored).map(Number),candidate:stored[CANDIDATE_VERSION],candidate_v2:stored[V2],production});
  }
  return {status:out.map(o=>o.area+':'+o.status).join(' '),results:out};
 }

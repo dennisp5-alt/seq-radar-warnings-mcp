@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T12:55:22.003Z",
+ "generated": "2026-12-10T13:19:27.941Z",
  "issues": 46,
  "ok": 45,
  "scored": 43,
@@ -79,21 +79,21 @@
   ],
   "2026-11-22 d1": [
    "ecmwf_ifs025: stage4 fields complete",
-   "ncep_gfs_seamless: stage4 fields not downloaded",
-   "dwd_icon_global: stage4 fields not downloaded",
-   "ukmo_global_deterministic_10km: stage4 fields not downloaded"
+   "ncep_gfs_seamless: stage4 fields complete",
+   "dwd_icon_global: stage4 fields complete",
+   "ukmo_global_deterministic_10km: stage4 fields complete"
   ],
   "2026-11-23 d0": [
-   "ecmwf_ifs025: stage4 fields not downloaded",
+   "ecmwf_ifs025: stage4 fields complete",
    "ncep_gfs_seamless: stage4 fields complete",
-   "dwd_icon_global: stage4 fields not downloaded",
-   "ukmo_global_deterministic_10km: stage4 fields not downloaded"
+   "dwd_icon_global: stage4 fields complete",
+   "ukmo_global_deterministic_10km: stage4 fields complete"
   ],
   "2026-11-23 d1": [
-   "ecmwf_ifs025: stage4 fields not downloaded",
-   "ncep_gfs_seamless: stage4 fields not downloaded",
-   "dwd_icon_global: stage4 fields not downloaded",
-   "ukmo_global_deterministic_10km: stage4 fields not downloaded"
+   "ecmwf_ifs025: stage4 fields complete",
+   "ncep_gfs_seamless: stage4 fields complete",
+   "dwd_icon_global: stage4 fields complete",
+   "ukmo_global_deterministic_10km: stage4 fields complete"
   ],
   "2026-11-24 d0": [
    "ecmwf_ifs025: stage4 fields complete",
@@ -108,40 +108,40 @@
    "ukmo_global_deterministic_10km: stage4 fields complete"
   ],
   "2026-11-25 d0": [
-   "ecmwf_ifs025: stage4 fields not downloaded",
-   "ncep_gfs_seamless: stage4 fields not downloaded",
-   "dwd_icon_global: stage4 fields not downloaded",
-   "ukmo_global_deterministic_10km: stage4 fields not downloaded"
+   "ecmwf_ifs025: stage4 fields complete",
+   "ncep_gfs_seamless: stage4 fields complete",
+   "dwd_icon_global: stage4 fields complete",
+   "ukmo_global_deterministic_10km: stage4 fields complete"
   ],
   "2026-11-25 d1": [
-   "ecmwf_ifs025: stage4 fields not downloaded",
+   "ecmwf_ifs025: stage4 fields complete",
    "ncep_gfs_seamless: stage4 fields complete",
-   "dwd_icon_global: stage4 fields not downloaded",
+   "dwd_icon_global: stage4 fields complete",
    "ukmo_global_deterministic_10km: stage4 fields complete"
   ],
   "2026-11-26 d0": [
-   "ecmwf_ifs025: stage4 fields not downloaded",
-   "ncep_gfs_seamless: stage4 fields not downloaded",
-   "dwd_icon_global: stage4 fields not downloaded",
-   "ukmo_global_deterministic_10km: stage4 fields not downloaded"
+   "ecmwf_ifs025: stage4 fields complete",
+   "ncep_gfs_seamless: stage4 fields complete",
+   "dwd_icon_global: stage4 fields complete",
+   "ukmo_global_deterministic_10km: stage4 fields complete"
   ],
   "2026-11-26 d1": [
-   "ecmwf_ifs025: stage4 fields not downloaded",
-   "ncep_gfs_seamless: stage4 fields not downloaded",
-   "dwd_icon_global: stage4 fields not downloaded",
-   "ukmo_global_deterministic_10km: stage4 fields not downloaded"
+   "ecmwf_ifs025: stage4 fields complete",
+   "ncep_gfs_seamless: stage4 fields complete",
+   "dwd_icon_global: stage4 fields complete",
+   "ukmo_global_deterministic_10km: stage4 fields complete"
   ],
   "2026-11-27 d0": [
-   "ecmwf_ifs025: stage4 fields not downloaded",
-   "ncep_gfs_seamless: stage4 fields not downloaded",
-   "dwd_icon_global: stage4 fields not downloaded",
-   "ukmo_global_deterministic_10km: stage4 fields not downloaded"
+   "ecmwf_ifs025: stage4 fields complete",
+   "ncep_gfs_seamless: stage4 fields complete",
+   "dwd_icon_global: stage4 fields complete",
+   "ukmo_global_deterministic_10km: stage4 fields complete"
   ],
   "2026-11-27 d1": [
-   "ecmwf_ifs025: stage4 fields not downloaded",
-   "ncep_gfs_seamless: stage4 fields not downloaded",
-   "dwd_icon_global: stage4 fields not downloaded",
-   "ukmo_global_deterministic_10km: stage4 fields not downloaded"
+   "ecmwf_ifs025: stage4 fields complete",
+   "ncep_gfs_seamless: stage4 fields complete",
+   "dwd_icon_global: stage4 fields complete",
+   "ukmo_global_deterministic_10km: stage4 fields complete"
   ],
   "2026-11-28 d0": [
    "ecmwf_ifs025: stage4 fields complete",
@@ -168,26 +168,26 @@
    "ukmo_global_deterministic_10km: stage4 fields complete"
   ],
   "2026-11-30 d0": [
-   "ecmwf_ifs025: stage4 fields not downloaded",
-   "dwd_icon_global: stage4 fields not downloaded",
-   "ukmo_global_deterministic_10km: stage4 fields not downloaded"
+   "ecmwf_ifs025: stage4 fields complete",
+   "dwd_icon_global: stage4 fields complete",
+   "ukmo_global_deterministic_10km: stage4 fields complete"
   ],
   "2026-11-30 d1": [
-   "ecmwf_ifs025: stage4 fields not downloaded",
-   "ncep_gfs_seamless: stage4 fields not downloaded",
-   "dwd_icon_global: stage4 fields not downloaded",
-   "ukmo_global_deterministic_10km: stage4 fields not downloaded"
+   "ecmwf_ifs025: stage4 fields complete",
+   "ncep_gfs_seamless: stage4 fields complete",
+   "dwd_icon_global: stage4 fields complete",
+   "ukmo_global_deterministic_10km: stage4 fields complete"
   ],
   "2026-12-01 d0": [
-   "ecmwf_ifs025: stage4 fields not downloaded",
+   "ecmwf_ifs025: stage4 fields complete",
    "dwd_icon_global: stage4 fields complete",
-   "ukmo_global_deterministic_10km: stage4 fields not downloaded"
+   "ukmo_global_deterministic_10km: stage4 fields complete"
   ],
   "2026-12-01 d1": [
-   "ecmwf_ifs025: stage4 fields not downloaded",
-   "ncep_gfs_seamless: stage4 fields not downloaded",
-   "dwd_icon_global: stage4 fields not downloaded",
-   "ukmo_global_deterministic_10km: stage4 fields not downloaded"
+   "ecmwf_ifs025: stage4 fields complete",
+   "ncep_gfs_seamless: stage4 fields complete",
+   "dwd_icon_global: stage4 fields complete",
+   "ukmo_global_deterministic_10km: stage4 fields complete"
   ],
   "2026-12-02 d0": [
    "ecmwf_ifs025: stage4 fields not downloaded",
@@ -1136,12 +1136,12 @@
    "v2_top": {
     "hits": 1,
     "misses": 0,
-    "false_alarms": 32,
-    "correct_negatives": 10,
+    "false_alarms": 31,
+    "correct_negatives": 11,
     "pod": 1,
     "far": 0.97,
     "csi": 0.03,
-    "bias": 33
+    "bias": 32
    },
    "v2_weighted": {
     "hits": 1,
@@ -1234,12 +1234,12 @@
    "v2_top": {
     "hits": 9,
     "misses": 0,
-    "false_alarms": 24,
-    "correct_negatives": 10,
+    "false_alarms": 23,
+    "correct_negatives": 11,
     "pod": 1,
-    "far": 0.73,
-    "csi": 0.27,
-    "bias": 3.67
+    "far": 0.72,
+    "csi": 0.28,
+    "bias": 3.56
    },
    "v2_weighted": {
     "hits": 9,
@@ -3096,8 +3096,8 @@
    "v2_top": {
     "hits": 0,
     "misses": 0,
-    "false_alarms": 16,
-    "correct_negatives": 4,
+    "false_alarms": 15,
+    "correct_negatives": 5,
     "pod": null,
     "far": 1,
     "csi": 0,
@@ -3194,12 +3194,12 @@
    "v2_top": {
     "hits": 4,
     "misses": 0,
-    "false_alarms": 12,
-    "correct_negatives": 4,
+    "false_alarms": 11,
+    "correct_negatives": 5,
     "pod": 1,
-    "far": 0.75,
-    "csi": 0.25,
-    "bias": 4
+    "far": 0.73,
+    "csi": 0.27,
+    "bias": 3.75
    },
    "v2_weighted": {
     "hits": 4,
@@ -4076,12 +4076,12 @@
    "v2_top": {
     "hits": 1,
     "misses": 0,
-    "false_alarms": 21,
-    "correct_negatives": 7,
+    "false_alarms": 20,
+    "correct_negatives": 8,
     "pod": 1,
     "far": 0.95,
     "csi": 0.05,
-    "bias": 22
+    "bias": 21
    },
    "v2_weighted": {
     "hits": 1,
@@ -4174,12 +4174,12 @@
    "v2_top": {
     "hits": 3,
     "misses": 0,
-    "false_alarms": 19,
-    "correct_negatives": 7,
+    "false_alarms": 18,
+    "correct_negatives": 8,
     "pod": 1,
     "far": 0.86,
     "csi": 0.14,
-    "bias": 7.33
+    "bias": 7
    },
    "v2_weighted": {
     "hits": 3,
@@ -7016,8 +7016,8 @@
    "v2_top": {
     "hits": 0,
     "misses": 0,
-    "false_alarms": 30,
-    "correct_negatives": 9,
+    "false_alarms": 29,
+    "correct_negatives": 10,
     "pod": null,
     "far": 1,
     "csi": 0,
@@ -7114,12 +7114,12 @@
    "v2_top": {
     "hits": 8,
     "misses": 0,
-    "false_alarms": 22,
-    "correct_negatives": 9,
+    "false_alarms": 21,
+    "correct_negatives": 10,
     "pod": 1,
-    "far": 0.73,
-    "csi": 0.27,
-    "bias": 3.75
+    "far": 0.72,
+    "csi": 0.28,
+    "bias": 3.63
    },
    "v2_weighted": {
     "hits": 8,
@@ -8786,7 +8786,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 74
+   "v2_ms_per_variant": 55
   },
   {
    "day": "2026-11-17",
@@ -9044,7 +9044,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 79
+   "v2_ms_per_variant": 55
   },
   {
    "day": "2026-11-17",
@@ -9274,7 +9274,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 59
+   "v2_ms_per_variant": 47
   },
   {
    "day": "2026-11-18",
@@ -9532,7 +9532,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 60
+   "v2_ms_per_variant": 46
   },
   {
    "day": "2026-11-18",
@@ -9790,7 +9790,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 74
+   "v2_ms_per_variant": 59
   },
   {
    "day": "2026-11-19",
@@ -10048,7 +10048,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 58
+   "v2_ms_per_variant": 45
   },
   {
    "day": "2026-11-19",
@@ -10306,7 +10306,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 76
+   "v2_ms_per_variant": 60
   },
   {
    "day": "2026-11-20",
@@ -10564,7 +10564,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 69
+   "v2_ms_per_variant": 48
   },
   {
    "day": "2026-11-20",
@@ -10822,7 +10822,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 70
+   "v2_ms_per_variant": 55
   },
   {
    "day": "2026-11-21",
@@ -11080,7 +11080,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 57
+   "v2_ms_per_variant": 44
   },
   {
    "day": "2026-11-21",
@@ -11338,7 +11338,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 69
+   "v2_ms_per_variant": 55
   },
   {
    "day": "2026-11-22",
@@ -11596,7 +11596,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 56
+   "v2_ms_per_variant": 44
   },
   {
    "day": "2026-11-22",
@@ -11610,9 +11610,9 @@
    ],
    "stage4_fields": [
     "ecmwf_ifs025: stage4 fields complete",
-    "ncep_gfs_seamless: stage4 fields not downloaded",
-    "dwd_icon_global: stage4 fields not downloaded",
-    "ukmo_global_deterministic_10km: stage4 fields not downloaded"
+    "ncep_gfs_seamless: stage4 fields complete",
+    "dwd_icon_global: stage4 fields complete",
+    "ukmo_global_deterministic_10km: stage4 fields complete"
    ],
    "production_archived": {
     "development": 0,
@@ -11780,17 +11780,17 @@
      "profile": {
       "hours": 144,
       "usable": 144,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
+      "surface_pressure_from_model": 144,
+      "levels_median": 11,
+      "top_hpa_min": 100,
       "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "provider"
       ],
-      "provider_minus_profile_mm": 0.6,
-      "complete_column_share": 0,
+      "provider_minus_profile_mm": -0.1,
+      "complete_column_share": 1,
       "hours_both": 144
      },
      "deep": 3,
@@ -11806,9 +11806,9 @@
      "profile": {
       "hours": 144,
       "usable": 144,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
+      "surface_pressure_from_model": 144,
+      "levels_median": 11,
+      "top_hpa_min": 100,
       "truncated_cape_hours": 0
      },
      "pw": {
@@ -11816,11 +11816,11 @@
        "profile"
       ],
       "provider_minus_profile_mm": null,
-      "complete_column_share": 0,
+      "complete_column_share": 1,
       "hours_both": 0
      },
-     "deep": 14,
-     "eff": 18,
+     "deep": 12,
+     "eff": 19,
      "rain_amount": {
       "note": "model rain, reported separately; never sets the hazard class",
       "max_point_total_mm": 0,
@@ -11832,9 +11832,9 @@
      "profile": {
       "hours": 144,
       "usable": 144,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
+      "surface_pressure_from_model": 144,
+      "levels_median": 11,
+      "top_hpa_min": 100,
       "truncated_cape_hours": 0
      },
      "pw": {
@@ -11842,7 +11842,7 @@
        "profile"
       ],
       "provider_minus_profile_mm": null,
-      "complete_column_share": 0,
+      "complete_column_share": 1,
       "hours_both": 0
      },
      "deep": 0,
@@ -11854,7 +11854,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 63
+   "v2_ms_per_variant": 55
   },
   {
    "day": "2026-11-23",
@@ -11867,10 +11867,10 @@
     "ukmo_global_deterministic_10km"
    ],
    "stage4_fields": [
-    "ecmwf_ifs025: stage4 fields not downloaded",
+    "ecmwf_ifs025: stage4 fields complete",
     "ncep_gfs_seamless: stage4 fields complete",
-    "dwd_icon_global: stage4 fields not downloaded",
-    "ukmo_global_deterministic_10km: stage4 fields not downloaded"
+    "dwd_icon_global: stage4 fields complete",
+    "ukmo_global_deterministic_10km: stage4 fields complete"
    ],
    "production_archived": {
     "development": 0,
@@ -12012,17 +12012,17 @@
      "profile": {
       "hours": 114,
       "usable": 114,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
+      "surface_pressure_from_model": 114,
+      "levels_median": 11,
+      "top_hpa_min": 100,
       "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "provider"
       ],
-      "provider_minus_profile_mm": 1.8,
-      "complete_column_share": 0,
+      "provider_minus_profile_mm": -1.9,
+      "complete_column_share": 1,
       "hours_both": 114
      },
      "deep": 0,
@@ -12064,9 +12064,9 @@
      "profile": {
       "hours": 114,
       "usable": 114,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
+      "surface_pressure_from_model": 114,
+      "levels_median": 11,
+      "top_hpa_min": 100,
       "truncated_cape_hours": 0
      },
      "pw": {
@@ -12074,7 +12074,7 @@
        "profile"
       ],
       "provider_minus_profile_mm": null,
-      "complete_column_share": 0,
+      "complete_column_share": 1,
       "hours_both": 0
      },
      "deep": 0,
@@ -12090,9 +12090,9 @@
      "profile": {
       "hours": 114,
       "usable": 114,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
+      "surface_pressure_from_model": 114,
+      "levels_median": 11,
+      "top_hpa_min": 100,
       "truncated_cape_hours": 0
      },
      "pw": {
@@ -12100,7 +12100,7 @@
        "profile"
       ],
       "provider_minus_profile_mm": null,
-      "complete_column_share": 0,
+      "complete_column_share": 1,
       "hours_both": 0
      },
      "deep": 0,
@@ -12112,7 +12112,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 50
+   "v2_ms_per_variant": 42
   },
   {
    "day": "2026-11-23",
@@ -12125,10 +12125,10 @@
     "ukmo_global_deterministic_10km"
    ],
    "stage4_fields": [
-    "ecmwf_ifs025: stage4 fields not downloaded",
-    "ncep_gfs_seamless: stage4 fields not downloaded",
-    "dwd_icon_global: stage4 fields not downloaded",
-    "ukmo_global_deterministic_10km: stage4 fields not downloaded"
+    "ecmwf_ifs025: stage4 fields complete",
+    "ncep_gfs_seamless: stage4 fields complete",
+    "dwd_icon_global: stage4 fields complete",
+    "ukmo_global_deterministic_10km: stage4 fields complete"
    ],
    "production_archived": {
     "development": 0,
@@ -12270,17 +12270,17 @@
      "profile": {
       "hours": 144,
       "usable": 144,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
+      "surface_pressure_from_model": 144,
+      "levels_median": 11,
+      "top_hpa_min": 100,
       "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "provider"
       ],
-      "provider_minus_profile_mm": 1.6,
-      "complete_column_share": 0,
+      "provider_minus_profile_mm": -1.9,
+      "complete_column_share": 1,
       "hours_both": 144
      },
      "deep": 0,
@@ -12296,17 +12296,17 @@
      "profile": {
       "hours": 144,
       "usable": 144,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
+      "surface_pressure_from_model": 144,
+      "levels_median": 11,
+      "top_hpa_min": 100,
       "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "provider"
       ],
-      "provider_minus_profile_mm": 3,
-      "complete_column_share": 0,
+      "provider_minus_profile_mm": 0.1,
+      "complete_column_share": 1,
       "hours_both": 144
      },
      "deep": 0,
@@ -12322,9 +12322,9 @@
      "profile": {
       "hours": 144,
       "usable": 144,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
+      "surface_pressure_from_model": 144,
+      "levels_median": 11,
+      "top_hpa_min": 100,
       "truncated_cape_hours": 0
      },
      "pw": {
@@ -12332,10 +12332,10 @@
        "profile"
       ],
       "provider_minus_profile_mm": null,
-      "complete_column_share": 0,
+      "complete_column_share": 1,
       "hours_both": 0
      },
-     "deep": 2,
+     "deep": 0,
      "eff": 2,
      "rain_amount": {
       "note": "model rain, reported separately; never sets the hazard class",
@@ -12348,9 +12348,9 @@
      "profile": {
       "hours": 144,
       "usable": 144,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
+      "surface_pressure_from_model": 144,
+      "levels_median": 11,
+      "top_hpa_min": 100,
       "truncated_cape_hours": 0
      },
      "pw": {
@@ -12358,7 +12358,7 @@
        "profile"
       ],
       "provider_minus_profile_mm": null,
-      "complete_column_share": 0,
+      "complete_column_share": 1,
       "hours_both": 0
      },
      "deep": 0,
@@ -12370,7 +12370,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 61
+   "v2_ms_per_variant": 58
   },
   {
    "day": "2026-11-24",
@@ -12628,7 +12628,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 60
+   "v2_ms_per_variant": 46
   },
   {
    "day": "2026-11-24",
@@ -12886,7 +12886,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 74
+   "v2_ms_per_variant": 56
   },
   {
    "day": "2026-11-25",
@@ -12899,10 +12899,10 @@
     "ukmo_global_deterministic_10km"
    ],
    "stage4_fields": [
-    "ecmwf_ifs025: stage4 fields not downloaded",
-    "ncep_gfs_seamless: stage4 fields not downloaded",
-    "dwd_icon_global: stage4 fields not downloaded",
-    "ukmo_global_deterministic_10km: stage4 fields not downloaded"
+    "ecmwf_ifs025: stage4 fields complete",
+    "ncep_gfs_seamless: stage4 fields complete",
+    "dwd_icon_global: stage4 fields complete",
+    "ukmo_global_deterministic_10km: stage4 fields complete"
    ],
    "production_archived": {
     "development": 1,
@@ -13044,21 +13044,21 @@
      "profile": {
       "hours": 114,
       "usable": 114,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
-      "truncated_cape_hours": 51
+      "surface_pressure_from_model": 114,
+      "levels_median": 11,
+      "top_hpa_min": 100,
+      "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "provider"
       ],
-      "provider_minus_profile_mm": 0.2,
-      "complete_column_share": 0,
+      "provider_minus_profile_mm": -0.7,
+      "complete_column_share": 1,
       "hours_both": 114
      },
-     "deep": 89,
-     "eff": 89,
+     "deep": 90,
+     "eff": 91,
      "rain_amount": {
       "note": "model rain, reported separately; never sets the hazard class",
       "max_point_total_mm": 7.1,
@@ -13070,21 +13070,21 @@
      "profile": {
       "hours": 114,
       "usable": 114,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
-      "truncated_cape_hours": 19
+      "surface_pressure_from_model": 114,
+      "levels_median": 11,
+      "top_hpa_min": 100,
+      "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "provider"
       ],
-      "provider_minus_profile_mm": 1.4,
-      "complete_column_share": 0,
+      "provider_minus_profile_mm": -0.2,
+      "complete_column_share": 1,
       "hours_both": 114
      },
-     "deep": 70,
-     "eff": 59,
+     "deep": 66,
+     "eff": 58,
      "rain_amount": {
       "note": "model rain, reported separately; never sets the hazard class",
       "max_point_total_mm": 4,
@@ -13096,21 +13096,21 @@
      "profile": {
       "hours": 114,
       "usable": 114,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
-      "truncated_cape_hours": 20
+      "surface_pressure_from_model": 114,
+      "levels_median": 11,
+      "top_hpa_min": 100,
+      "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "profile"
       ],
       "provider_minus_profile_mm": null,
-      "complete_column_share": 0,
+      "complete_column_share": 1,
       "hours_both": 0
      },
-     "deep": 70,
-     "eff": 65,
+     "deep": 67,
+     "eff": 64,
      "rain_amount": {
       "note": "model rain, reported separately; never sets the hazard class",
       "max_point_total_mm": 0.5,
@@ -13122,17 +13122,17 @@
      "profile": {
       "hours": 114,
       "usable": 114,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
-      "truncated_cape_hours": 34
+      "surface_pressure_from_model": 114,
+      "levels_median": 11,
+      "top_hpa_min": 100,
+      "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "profile"
       ],
       "provider_minus_profile_mm": null,
-      "complete_column_share": 0,
+      "complete_column_share": 1,
       "hours_both": 0
      },
      "deep": 80,
@@ -13144,7 +13144,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 51
+   "v2_ms_per_variant": 46
   },
   {
    "day": "2026-11-25",
@@ -13157,9 +13157,9 @@
     "ukmo_global_deterministic_10km"
    ],
    "stage4_fields": [
-    "ecmwf_ifs025: stage4 fields not downloaded",
+    "ecmwf_ifs025: stage4 fields complete",
     "ncep_gfs_seamless: stage4 fields complete",
-    "dwd_icon_global: stage4 fields not downloaded",
+    "dwd_icon_global: stage4 fields complete",
     "ukmo_global_deterministic_10km: stage4 fields complete"
    ],
    "production_archived": {
@@ -13302,21 +13302,21 @@
      "profile": {
       "hours": 144,
       "usable": 144,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
-      "truncated_cape_hours": 39
+      "surface_pressure_from_model": 144,
+      "levels_median": 11,
+      "top_hpa_min": 100,
+      "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "provider"
       ],
-      "provider_minus_profile_mm": 1,
-      "complete_column_share": 0,
+      "provider_minus_profile_mm": -0.6,
+      "complete_column_share": 1,
       "hours_both": 144
      },
-     "deep": 84,
-     "eff": 91,
+     "deep": 79,
+     "eff": 94,
      "rain_amount": {
       "note": "model rain, reported separately; never sets the hazard class",
       "max_point_total_mm": 12.7,
@@ -13354,21 +13354,21 @@
      "profile": {
       "hours": 144,
       "usable": 144,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
-      "truncated_cape_hours": 15
+      "surface_pressure_from_model": 144,
+      "levels_median": 11,
+      "top_hpa_min": 100,
+      "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "profile"
       ],
       "provider_minus_profile_mm": null,
-      "complete_column_share": 0,
+      "complete_column_share": 1,
       "hours_both": 0
      },
-     "deep": 64,
-     "eff": 78,
+     "deep": 62,
+     "eff": 80,
      "rain_amount": {
       "note": "model rain, reported separately; never sets the hazard class",
       "max_point_total_mm": 2.6,
@@ -13402,7 +13402,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 76
+   "v2_ms_per_variant": 56
   },
   {
    "day": "2026-11-26",
@@ -13415,10 +13415,10 @@
     "ukmo_global_deterministic_10km"
    ],
    "stage4_fields": [
-    "ecmwf_ifs025: stage4 fields not downloaded",
-    "ncep_gfs_seamless: stage4 fields not downloaded",
-    "dwd_icon_global: stage4 fields not downloaded",
-    "ukmo_global_deterministic_10km: stage4 fields not downloaded"
+    "ecmwf_ifs025: stage4 fields complete",
+    "ncep_gfs_seamless: stage4 fields complete",
+    "dwd_icon_global: stage4 fields complete",
+    "ukmo_global_deterministic_10km: stage4 fields complete"
    ],
    "production_archived": {
     "development": 1,
@@ -13542,7 +13542,7 @@
      },
      {
       "h": "06",
-      "dev": 1
+      "dev": 0
      },
      {
       "h": "12",
@@ -13560,21 +13560,21 @@
      "profile": {
       "hours": 114,
       "usable": 114,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
-      "truncated_cape_hours": 6
+      "surface_pressure_from_model": 114,
+      "levels_median": 11,
+      "top_hpa_min": 100,
+      "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "provider"
       ],
-      "provider_minus_profile_mm": 0.5,
-      "complete_column_share": 0,
+      "provider_minus_profile_mm": -1.2,
+      "complete_column_share": 1,
       "hours_both": 114
      },
-     "deep": 21,
-     "eff": 28,
+     "deep": 17,
+     "eff": 25,
      "rain_amount": {
       "note": "model rain, reported separately; never sets the hazard class",
       "max_point_total_mm": 1.4,
@@ -13586,21 +13586,21 @@
      "profile": {
       "hours": 114,
       "usable": 114,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
+      "surface_pressure_from_model": 114,
+      "levels_median": 11,
+      "top_hpa_min": 100,
       "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "provider"
       ],
-      "provider_minus_profile_mm": 0.4,
-      "complete_column_share": 0,
+      "provider_minus_profile_mm": -1.4,
+      "complete_column_share": 1,
       "hours_both": 114
      },
-     "deep": 10,
-     "eff": 8,
+     "deep": 7,
+     "eff": 7,
      "rain_amount": {
       "note": "model rain, reported separately; never sets the hazard class",
       "max_point_total_mm": 0.2,
@@ -13612,17 +13612,17 @@
      "profile": {
       "hours": 114,
       "usable": 114,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
-      "truncated_cape_hours": 4
+      "surface_pressure_from_model": 114,
+      "levels_median": 11,
+      "top_hpa_min": 100,
+      "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "profile"
       ],
       "provider_minus_profile_mm": null,
-      "complete_column_share": 0,
+      "complete_column_share": 1,
       "hours_both": 0
      },
      "deep": 18,
@@ -13638,9 +13638,9 @@
      "profile": {
       "hours": 114,
       "usable": 114,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
+      "surface_pressure_from_model": 114,
+      "levels_median": 11,
+      "top_hpa_min": 100,
       "truncated_cape_hours": 0
      },
      "pw": {
@@ -13648,11 +13648,11 @@
        "profile"
       ],
       "provider_minus_profile_mm": null,
-      "complete_column_share": 0,
+      "complete_column_share": 1,
       "hours_both": 0
      },
-     "deep": 13,
-     "eff": 7,
+     "deep": 11,
+     "eff": 6,
      "rain_amount": {
       "note": "model rain, reported separately; never sets the hazard class",
       "max_point_total_mm": 0.3,
@@ -13660,7 +13660,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 48
+   "v2_ms_per_variant": 44
   },
   {
    "day": "2026-11-26",
@@ -13673,10 +13673,10 @@
     "ukmo_global_deterministic_10km"
    ],
    "stage4_fields": [
-    "ecmwf_ifs025: stage4 fields not downloaded",
-    "ncep_gfs_seamless: stage4 fields not downloaded",
-    "dwd_icon_global: stage4 fields not downloaded",
-    "ukmo_global_deterministic_10km: stage4 fields not downloaded"
+    "ecmwf_ifs025: stage4 fields complete",
+    "ncep_gfs_seamless: stage4 fields complete",
+    "dwd_icon_global: stage4 fields complete",
+    "ukmo_global_deterministic_10km: stage4 fields complete"
    ],
    "production_archived": {
     "development": 0,
@@ -13735,8 +13735,8 @@
    "v2_top": {
     "development": 1,
     "organised": 0,
-    "hail": 1,
-    "wind": 1,
+    "hail": 0,
+    "wind": 0,
     "rain": 1,
     "severe_hail": 0
    },
@@ -13751,8 +13751,8 @@
    "confidence": {
     "development": "high",
     "organised": "high",
-    "hail": "low (one-model signal at the top class)",
-    "wind": "low (one-model signal at the top class)",
+    "hail": "high",
+    "wind": "high",
     "rain": "high",
     "severe_hail": "high"
    },
@@ -13818,21 +13818,21 @@
      "profile": {
       "hours": 144,
       "usable": 144,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
-      "truncated_cape_hours": 7
+      "surface_pressure_from_model": 144,
+      "levels_median": 11,
+      "top_hpa_min": 100,
+      "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "provider"
       ],
-      "provider_minus_profile_mm": 1.6,
-      "complete_column_share": 0,
+      "provider_minus_profile_mm": -0.8,
+      "complete_column_share": 1,
       "hours_both": 144
      },
-     "deep": 22,
-     "eff": 14,
+     "deep": 18,
+     "eff": 12,
      "rain_amount": {
       "note": "model rain, reported separately; never sets the hazard class",
       "max_point_total_mm": 2.5,
@@ -13844,17 +13844,17 @@
      "profile": {
       "hours": 144,
       "usable": 144,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
-      "truncated_cape_hours": 1
+      "surface_pressure_from_model": 144,
+      "levels_median": 11,
+      "top_hpa_min": 100,
+      "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "provider"
       ],
-      "provider_minus_profile_mm": 0.7,
-      "complete_column_share": 0,
+      "provider_minus_profile_mm": -1.5,
+      "complete_column_share": 1,
       "hours_both": 144
      },
      "deep": 6,
@@ -13870,21 +13870,21 @@
      "profile": {
       "hours": 144,
       "usable": 144,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
-      "truncated_cape_hours": 10
+      "surface_pressure_from_model": 144,
+      "levels_median": 11,
+      "top_hpa_min": 100,
+      "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "profile"
       ],
       "provider_minus_profile_mm": null,
-      "complete_column_share": 0,
+      "complete_column_share": 1,
       "hours_both": 0
      },
-     "deep": 30,
-     "eff": 23,
+     "deep": 27,
+     "eff": 20,
      "rain_amount": {
       "note": "model rain, reported separately; never sets the hazard class",
       "max_point_total_mm": 0.1,
@@ -13896,9 +13896,9 @@
      "profile": {
       "hours": 144,
       "usable": 144,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
+      "surface_pressure_from_model": 144,
+      "levels_median": 11,
+      "top_hpa_min": 100,
       "truncated_cape_hours": 0
      },
      "pw": {
@@ -13906,10 +13906,10 @@
        "profile"
       ],
       "provider_minus_profile_mm": null,
-      "complete_column_share": 0,
+      "complete_column_share": 1,
       "hours_both": 0
      },
-     "deep": 3,
+     "deep": 0,
      "eff": 0,
      "rain_amount": {
       "note": "model rain, reported separately; never sets the hazard class",
@@ -13918,7 +13918,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 57
+   "v2_ms_per_variant": 59
   },
   {
    "day": "2026-11-27",
@@ -13931,10 +13931,10 @@
     "ukmo_global_deterministic_10km"
    ],
    "stage4_fields": [
-    "ecmwf_ifs025: stage4 fields not downloaded",
-    "ncep_gfs_seamless: stage4 fields not downloaded",
-    "dwd_icon_global: stage4 fields not downloaded",
-    "ukmo_global_deterministic_10km: stage4 fields not downloaded"
+    "ecmwf_ifs025: stage4 fields complete",
+    "ncep_gfs_seamless: stage4 fields complete",
+    "dwd_icon_global: stage4 fields complete",
+    "ukmo_global_deterministic_10km: stage4 fields complete"
    ],
    "production_archived": {
     "development": 2,
@@ -14058,7 +14058,7 @@
      },
      {
       "h": "06",
-      "dev": 1
+      "dev": 2
      },
      {
       "h": "12",
@@ -14076,20 +14076,20 @@
      "profile": {
       "hours": 114,
       "usable": 114,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
-      "truncated_cape_hours": 60
+      "surface_pressure_from_model": 114,
+      "levels_median": 11,
+      "top_hpa_min": 100,
+      "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "provider"
       ],
-      "provider_minus_profile_mm": 1.8,
-      "complete_column_share": 0,
+      "provider_minus_profile_mm": -0.9,
+      "complete_column_share": 1,
       "hours_both": 114
      },
-     "deep": 79,
+     "deep": 81,
      "eff": 97,
      "rain_amount": {
       "note": "model rain, reported separately; never sets the hazard class",
@@ -14102,21 +14102,21 @@
      "profile": {
       "hours": 114,
       "usable": 114,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
-      "truncated_cape_hours": 23
+      "surface_pressure_from_model": 114,
+      "levels_median": 11,
+      "top_hpa_min": 100,
+      "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "provider"
       ],
-      "provider_minus_profile_mm": 2.1,
-      "complete_column_share": 0,
+      "provider_minus_profile_mm": -0.7,
+      "complete_column_share": 1,
       "hours_both": 114
      },
-     "deep": 65,
-     "eff": 93,
+     "deep": 58,
+     "eff": 91,
      "rain_amount": {
       "note": "model rain, reported separately; never sets the hazard class",
       "max_point_total_mm": 10.4,
@@ -14128,21 +14128,21 @@
      "profile": {
       "hours": 114,
       "usable": 114,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
-      "truncated_cape_hours": 63
+      "surface_pressure_from_model": 114,
+      "levels_median": 11,
+      "top_hpa_min": 100,
+      "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "profile"
       ],
       "provider_minus_profile_mm": null,
-      "complete_column_share": 0,
+      "complete_column_share": 1,
       "hours_both": 0
      },
      "deep": 89,
-     "eff": 95,
+     "eff": 97,
      "rain_amount": {
       "note": "model rain, reported separately; never sets the hazard class",
       "max_point_total_mm": 9.8,
@@ -14154,21 +14154,21 @@
      "profile": {
       "hours": 114,
       "usable": 114,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
-      "truncated_cape_hours": 41
+      "surface_pressure_from_model": 114,
+      "levels_median": 11,
+      "top_hpa_min": 100,
+      "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "profile"
       ],
       "provider_minus_profile_mm": null,
-      "complete_column_share": 0,
+      "complete_column_share": 1,
       "hours_both": 0
      },
-     "deep": 78,
-     "eff": 96,
+     "deep": 77,
+     "eff": 98,
      "rain_amount": {
       "note": "model rain, reported separately; never sets the hazard class",
       "max_point_total_mm": 5.9,
@@ -14176,7 +14176,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 52
+   "v2_ms_per_variant": 46
   },
   {
    "day": "2026-11-27",
@@ -14189,10 +14189,10 @@
     "ukmo_global_deterministic_10km"
    ],
    "stage4_fields": [
-    "ecmwf_ifs025: stage4 fields not downloaded",
-    "ncep_gfs_seamless: stage4 fields not downloaded",
-    "dwd_icon_global: stage4 fields not downloaded",
-    "ukmo_global_deterministic_10km: stage4 fields not downloaded"
+    "ecmwf_ifs025: stage4 fields complete",
+    "ncep_gfs_seamless: stage4 fields complete",
+    "dwd_icon_global: stage4 fields complete",
+    "ukmo_global_deterministic_10km: stage4 fields complete"
    ],
    "production_archived": {
     "development": 1,
@@ -14334,20 +14334,20 @@
      "profile": {
       "hours": 144,
       "usable": 144,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
-      "truncated_cape_hours": 35
+      "surface_pressure_from_model": 144,
+      "levels_median": 11,
+      "top_hpa_min": 100,
+      "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "provider"
       ],
-      "provider_minus_profile_mm": 0.4,
-      "complete_column_share": 0,
+      "provider_minus_profile_mm": -1,
+      "complete_column_share": 1,
       "hours_both": 144
      },
-     "deep": 53,
+     "deep": 57,
      "eff": 73,
      "rain_amount": {
       "note": "model rain, reported separately; never sets the hazard class",
@@ -14360,21 +14360,21 @@
      "profile": {
       "hours": 144,
       "usable": 144,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
-      "truncated_cape_hours": 14
+      "surface_pressure_from_model": 144,
+      "levels_median": 11,
+      "top_hpa_min": 100,
+      "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "provider"
       ],
-      "provider_minus_profile_mm": 1.3,
-      "complete_column_share": 0,
+      "provider_minus_profile_mm": -0.7,
+      "complete_column_share": 1,
       "hours_both": 144
      },
-     "deep": 45,
-     "eff": 76,
+     "deep": 43,
+     "eff": 79,
      "rain_amount": {
       "note": "model rain, reported separately; never sets the hazard class",
       "max_point_total_mm": 1.7,
@@ -14386,20 +14386,20 @@
      "profile": {
       "hours": 144,
       "usable": 144,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
-      "truncated_cape_hours": 50
+      "surface_pressure_from_model": 144,
+      "levels_median": 11,
+      "top_hpa_min": 100,
+      "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "profile"
       ],
       "provider_minus_profile_mm": null,
-      "complete_column_share": 0,
+      "complete_column_share": 1,
       "hours_both": 0
      },
-     "deep": 69,
+     "deep": 67,
      "eff": 90,
      "rain_amount": {
       "note": "model rain, reported separately; never sets the hazard class",
@@ -14412,21 +14412,21 @@
      "profile": {
       "hours": 144,
       "usable": 144,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
-      "truncated_cape_hours": 44
+      "surface_pressure_from_model": 144,
+      "levels_median": 11,
+      "top_hpa_min": 100,
+      "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "profile"
       ],
       "provider_minus_profile_mm": null,
-      "complete_column_share": 0,
+      "complete_column_share": 1,
       "hours_both": 0
      },
-     "deep": 78,
-     "eff": 91,
+     "deep": 72,
+     "eff": 99,
      "rain_amount": {
       "note": "model rain, reported separately; never sets the hazard class",
       "max_point_total_mm": 2.5,
@@ -14434,7 +14434,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 67
+   "v2_ms_per_variant": 62
   },
   {
    "day": "2026-11-28",
@@ -14692,7 +14692,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 62
+   "v2_ms_per_variant": 49
   },
   {
    "day": "2026-11-28",
@@ -14950,7 +14950,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 74
+   "v2_ms_per_variant": 59
   },
   {
    "day": "2026-11-29",
@@ -15208,7 +15208,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 60
+   "v2_ms_per_variant": 47
   },
   {
    "day": "2026-11-29",
@@ -15466,7 +15466,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 74
+   "v2_ms_per_variant": 58
   },
   {
    "day": "2026-11-30",
@@ -15478,9 +15478,9 @@
     "ukmo_global_deterministic_10km"
    ],
    "stage4_fields": [
-    "ecmwf_ifs025: stage4 fields not downloaded",
-    "dwd_icon_global: stage4 fields not downloaded",
-    "ukmo_global_deterministic_10km: stage4 fields not downloaded"
+    "ecmwf_ifs025: stage4 fields complete",
+    "dwd_icon_global: stage4 fields complete",
+    "ukmo_global_deterministic_10km: stage4 fields complete"
    ],
    "production_archived": {
     "development": 1,
@@ -15622,21 +15622,21 @@
      "profile": {
       "hours": 114,
       "usable": 114,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
-      "truncated_cape_hours": 18
+      "surface_pressure_from_model": 114,
+      "levels_median": 11,
+      "top_hpa_min": 100,
+      "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "provider"
       ],
-      "provider_minus_profile_mm": 0.1,
-      "complete_column_share": 0,
+      "provider_minus_profile_mm": -0.2,
+      "complete_column_share": 1,
       "hours_both": 114
      },
-     "deep": 68,
-     "eff": 45,
+     "deep": 66,
+     "eff": 42,
      "rain_amount": {
       "note": "model rain, reported separately; never sets the hazard class",
       "max_point_total_mm": 1.3,
@@ -15648,20 +15648,20 @@
      "profile": {
       "hours": 114,
       "usable": 114,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
-      "truncated_cape_hours": 22
+      "surface_pressure_from_model": 114,
+      "levels_median": 11,
+      "top_hpa_min": 100,
+      "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "profile"
       ],
       "provider_minus_profile_mm": null,
-      "complete_column_share": 0,
+      "complete_column_share": 1,
       "hours_both": 0
      },
-     "deep": 76,
+     "deep": 73,
      "eff": 48,
      "rain_amount": {
       "note": "model rain, reported separately; never sets the hazard class",
@@ -15674,20 +15674,20 @@
      "profile": {
       "hours": 114,
       "usable": 114,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
-      "truncated_cape_hours": 10
+      "surface_pressure_from_model": 114,
+      "levels_median": 11,
+      "top_hpa_min": 100,
+      "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "profile"
       ],
       "provider_minus_profile_mm": null,
-      "complete_column_share": 0,
+      "complete_column_share": 1,
       "hours_both": 0
      },
-     "deep": 35,
+     "deep": 33,
      "eff": 20,
      "rain_amount": {
       "note": "model rain, reported separately; never sets the hazard class",
@@ -15696,7 +15696,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 36
+   "v2_ms_per_variant": 37
   },
   {
    "day": "2026-11-30",
@@ -15709,10 +15709,10 @@
     "ukmo_global_deterministic_10km"
    ],
    "stage4_fields": [
-    "ecmwf_ifs025: stage4 fields not downloaded",
-    "ncep_gfs_seamless: stage4 fields not downloaded",
-    "dwd_icon_global: stage4 fields not downloaded",
-    "ukmo_global_deterministic_10km: stage4 fields not downloaded"
+    "ecmwf_ifs025: stage4 fields complete",
+    "ncep_gfs_seamless: stage4 fields complete",
+    "dwd_icon_global: stage4 fields complete",
+    "ukmo_global_deterministic_10km: stage4 fields complete"
    ],
    "production_archived": {
     "development": 1,
@@ -15854,20 +15854,20 @@
      "profile": {
       "hours": 144,
       "usable": 144,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
-      "truncated_cape_hours": 13
+      "surface_pressure_from_model": 144,
+      "levels_median": 11,
+      "top_hpa_min": 100,
+      "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "provider"
       ],
       "provider_minus_profile_mm": 0.1,
-      "complete_column_share": 0,
+      "complete_column_share": 1,
       "hours_both": 144
      },
-     "deep": 42,
+     "deep": 41,
      "eff": 16,
      "rain_amount": {
       "note": "model rain, reported separately; never sets the hazard class",
@@ -15880,21 +15880,21 @@
      "profile": {
       "hours": 144,
       "usable": 144,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
-      "truncated_cape_hours": 13
+      "surface_pressure_from_model": 144,
+      "levels_median": 11,
+      "top_hpa_min": 100,
+      "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "provider"
       ],
-      "provider_minus_profile_mm": 0.9,
-      "complete_column_share": 0,
+      "provider_minus_profile_mm": 0.7,
+      "complete_column_share": 1,
       "hours_both": 144
      },
      "deep": 40,
-     "eff": 22,
+     "eff": 21,
      "rain_amount": {
       "note": "model rain, reported separately; never sets the hazard class",
       "max_point_total_mm": 0,
@@ -15906,17 +15906,17 @@
      "profile": {
       "hours": 144,
       "usable": 144,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
-      "truncated_cape_hours": 19
+      "surface_pressure_from_model": 144,
+      "levels_median": 11,
+      "top_hpa_min": 100,
+      "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "profile"
       ],
       "provider_minus_profile_mm": null,
-      "complete_column_share": 0,
+      "complete_column_share": 1,
       "hours_both": 0
      },
      "deep": 42,
@@ -15932,21 +15932,21 @@
      "profile": {
       "hours": 144,
       "usable": 144,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
-      "truncated_cape_hours": 9
+      "surface_pressure_from_model": 144,
+      "levels_median": 11,
+      "top_hpa_min": 100,
+      "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "profile"
       ],
       "provider_minus_profile_mm": null,
-      "complete_column_share": 0,
+      "complete_column_share": 1,
       "hours_both": 0
      },
-     "deep": 22,
-     "eff": 7,
+     "deep": 23,
+     "eff": 6,
      "rain_amount": {
       "note": "model rain, reported separately; never sets the hazard class",
       "max_point_total_mm": 0,
@@ -15954,7 +15954,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 64
+   "v2_ms_per_variant": 57
   },
   {
    "day": "2026-12-01",
@@ -15966,9 +15966,9 @@
     "ukmo_global_deterministic_10km"
    ],
    "stage4_fields": [
-    "ecmwf_ifs025: stage4 fields not downloaded",
+    "ecmwf_ifs025: stage4 fields complete",
     "dwd_icon_global: stage4 fields complete",
-    "ukmo_global_deterministic_10km: stage4 fields not downloaded"
+    "ukmo_global_deterministic_10km: stage4 fields complete"
    ],
    "production_archived": {
     "development": 0,
@@ -16110,21 +16110,21 @@
      "profile": {
       "hours": 114,
       "usable": 114,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
+      "surface_pressure_from_model": 114,
+      "levels_median": 11,
+      "top_hpa_min": 100,
       "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "provider"
       ],
-      "provider_minus_profile_mm": 0,
-      "complete_column_share": 0,
+      "provider_minus_profile_mm": -0.3,
+      "complete_column_share": 1,
       "hours_both": 114
      },
-     "deep": 4,
-     "eff": 1,
+     "deep": 3,
+     "eff": 0,
      "rain_amount": {
       "note": "model rain, reported separately; never sets the hazard class",
       "max_point_total_mm": 0,
@@ -16162,9 +16162,9 @@
      "profile": {
       "hours": 114,
       "usable": 114,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
+      "surface_pressure_from_model": 114,
+      "levels_median": 11,
+      "top_hpa_min": 100,
       "truncated_cape_hours": 0
      },
      "pw": {
@@ -16172,7 +16172,7 @@
        "profile"
       ],
       "provider_minus_profile_mm": null,
-      "complete_column_share": 0,
+      "complete_column_share": 1,
       "hours_both": 0
      },
      "deep": 0,
@@ -16184,7 +16184,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 39
+   "v2_ms_per_variant": 38
   },
   {
    "day": "2026-12-01",
@@ -16197,10 +16197,10 @@
     "ukmo_global_deterministic_10km"
    ],
    "stage4_fields": [
-    "ecmwf_ifs025: stage4 fields not downloaded",
-    "ncep_gfs_seamless: stage4 fields not downloaded",
-    "dwd_icon_global: stage4 fields not downloaded",
-    "ukmo_global_deterministic_10km: stage4 fields not downloaded"
+    "ecmwf_ifs025: stage4 fields complete",
+    "ncep_gfs_seamless: stage4 fields complete",
+    "dwd_icon_global: stage4 fields complete",
+    "ukmo_global_deterministic_10km: stage4 fields complete"
    ],
    "production_archived": {
     "development": 0,
@@ -16342,17 +16342,17 @@
      "profile": {
       "hours": 144,
       "usable": 144,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
+      "surface_pressure_from_model": 144,
+      "levels_median": 11,
+      "top_hpa_min": 100,
       "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "provider"
       ],
-      "provider_minus_profile_mm": 1.1,
-      "complete_column_share": 0,
+      "provider_minus_profile_mm": 0.6,
+      "complete_column_share": 1,
       "hours_both": 144
      },
      "deep": 8,
@@ -16368,20 +16368,20 @@
      "profile": {
       "hours": 144,
       "usable": 144,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
+      "surface_pressure_from_model": 144,
+      "levels_median": 11,
+      "top_hpa_min": 100,
       "truncated_cape_hours": 0
      },
      "pw": {
       "sources": [
        "provider"
       ],
-      "provider_minus_profile_mm": 0.7,
-      "complete_column_share": 0,
+      "provider_minus_profile_mm": 0.2,
+      "complete_column_share": 1,
       "hours_both": 144
      },
-     "deep": 2,
+     "deep": 1,
      "eff": 0,
      "rain_amount": {
       "note": "model rain, reported separately; never sets the hazard class",
@@ -16394,9 +16394,9 @@
      "profile": {
       "hours": 144,
       "usable": 144,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
+      "surface_pressure_from_model": 144,
+      "levels_median": 11,
+      "top_hpa_min": 100,
       "truncated_cape_hours": 0
      },
      "pw": {
@@ -16404,10 +16404,10 @@
        "profile"
       ],
       "provider_minus_profile_mm": null,
-      "complete_column_share": 0,
+      "complete_column_share": 1,
       "hours_both": 0
      },
-     "deep": 4,
+     "deep": 3,
      "eff": 0,
      "rain_amount": {
       "note": "model rain, reported separately; never sets the hazard class",
@@ -16420,9 +16420,9 @@
      "profile": {
       "hours": 144,
       "usable": 144,
-      "surface_pressure_from_model": 0,
-      "levels_median": 6,
-      "top_hpa_min": 300,
+      "surface_pressure_from_model": 144,
+      "levels_median": 11,
+      "top_hpa_min": 100,
       "truncated_cape_hours": 0
      },
      "pw": {
@@ -16430,7 +16430,7 @@
        "profile"
       ],
       "provider_minus_profile_mm": null,
-      "complete_column_share": 0,
+      "complete_column_share": 1,
       "hours_both": 0
      },
      "deep": 0,
@@ -16442,7 +16442,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 58
+   "v2_ms_per_variant": 56
   },
   {
    "day": "2026-12-02",
@@ -16700,7 +16700,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 47
+   "v2_ms_per_variant": 40
   },
   {
    "day": "2026-12-03",
@@ -16958,7 +16958,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 56
+   "v2_ms_per_variant": 46
   },
   {
    "day": "2026-12-03",
@@ -17216,7 +17216,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 79
+   "v2_ms_per_variant": 55
   },
   {
    "day": "2026-12-04",
@@ -17474,7 +17474,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 51
+   "v2_ms_per_variant": 44
   },
   {
    "day": "2026-12-04",
@@ -17732,7 +17732,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 65
+   "v2_ms_per_variant": 48
   },
   {
    "day": "2026-12-05",
@@ -17990,7 +17990,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 60
+   "v2_ms_per_variant": 47
   },
   {
    "day": "2026-12-05",
@@ -18248,7 +18248,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 74
+   "v2_ms_per_variant": 58
   },
   {
    "day": "2026-12-06",
@@ -18506,7 +18506,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 51
+   "v2_ms_per_variant": 40
   },
   {
    "day": "2026-12-07",
@@ -18764,7 +18764,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 59
+   "v2_ms_per_variant": 47
   },
   {
    "day": "2026-12-07",
@@ -19022,7 +19022,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 74
+   "v2_ms_per_variant": 62
   },
   {
    "day": "2026-12-08",
@@ -19280,7 +19280,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 60
+   "v2_ms_per_variant": 44
   },
   {
    "day": "2026-12-08",
@@ -19538,7 +19538,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 71
+   "v2_ms_per_variant": 56
   },
   {
    "day": "2026-12-09",
@@ -19796,7 +19796,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 59
+   "v2_ms_per_variant": 46
   },
   {
    "day": "2026-12-09",
@@ -20054,11 +20054,11 @@
      }
     }
    ],
-   "v2_ms_per_variant": 72
+   "v2_ms_per_variant": 57
   }
  ],
  "cpu": {
-  "v2_ms_per_variant_mean": 62,
-  "max": 79
+  "v2_ms_per_variant_mean": 51,
+  "max": 62
  }
 }

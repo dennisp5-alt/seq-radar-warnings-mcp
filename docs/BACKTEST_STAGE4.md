@@ -1,6 +1,6 @@
 # Stage 4 backtest: production, Stage 3 (v1) and Stage 4 (v2) on identical inputs
 
-Generated 2026-12-10T08:04:37.461Z. 45 of 46 issues with data; 43 scored (8 Dec excluded: second storm period crosses midnight). Truth: outcome v2 per forecast window (per lead); 7–9 Dec provisional from the evidence records. Each table uses only issues where every engine shown has a forecast and the truth is known, so all engines are scored on the same cases.
+Generated 2026-12-10T12:55:22.003Z. 45 of 46 issues with data; 43 scored (8 Dec excluded: second storm period crosses midnight). Truth: outcome v2 per forecast window (per lead); 7–9 Dec provisional from the evidence records. Each table uses only issues where every engine shown has a forecast and the truth is known, so all engines are scored on the same cases.
 
 Cells: hits/misses/false alarms/correct negatives, CSI, bias (forecasts ÷ events). **No hazard reaches 5 event issues and 30 cases unless marked; nothing here is an accuracy claim.**
 
@@ -110,22 +110,22 @@ Cells: hits/misses/false alarms/correct negatives, CSI, bias (forecasts ÷ event
 | Day | Lead | Prod. archived | Prod. re-run | v1 | v2 (dev/org/hail/wind/rain/severe hail) | v2 top model | Stage 4 fields |
 |---|---|---|---|---|---|---|---|
 | 2026-11-16 | d0 | 2/2/0/2/1 | 2/2/0/2/1 | 2/2/2/2/2 | 3/3/2/3/1/1 | 3/3/2/3/1/2 | complete |
-| 2026-11-17 | d0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0/0 | 1/1/1/1/0/0 | ecmwf_ifs025: stage4 fields not downloaded; ncep_gfs_seamless: stage4 fields not downloaded; dwd_icon_global: stage4 fields not downloaded; ukmo_global_deterministic_10km: stage4 fields not downloaded |
-| 2026-11-17 | d1 | 1/1/0/1/0 | 0/0/0/0/0 | 1/1/1/1/0 | 1/1/1/1/0/0 | 1/1/1/1/1/1 | ecmwf_ifs025: stage4 fields not downloaded; ncep_gfs_seamless: stage4 fields not downloaded; dwd_icon_global: stage4 fields not downloaded |
-| 2026-11-18 | d0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0/0 | 0/0/0/0/0/0 | ecmwf_ifs025: stage4 fields not downloaded; ncep_gfs_seamless: stage4 fields not downloaded; dwd_icon_global: stage4 fields not downloaded; ukmo_global_deterministic_10km: stage4 fields not downloaded |
-| 2026-11-18 | d1 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0/0 | 1/1/0/1/0/0 | ecmwf_ifs025: stage4 fields not downloaded; ncep_gfs_seamless: stage4 fields not downloaded; dwd_icon_global: stage4 fields not downloaded; ukmo_global_deterministic_10km: stage4 fields not downloaded |
-| 2026-11-19 | d0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0/0 | 0/0/0/0/0/0 | ecmwf_ifs025: stage4 fields not downloaded; ncep_gfs_seamless: stage4 fields not downloaded; dwd_icon_global: stage4 fields not downloaded; ukmo_global_deterministic_10km: stage4 fields not downloaded |
-| 2026-11-19 | d1 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0/0 | 0/0/0/0/0/0 | ecmwf_ifs025: stage4 fields not downloaded; ncep_gfs_seamless: stage4 fields not downloaded; dwd_icon_global: stage4 fields not downloaded; ukmo_global_deterministic_10km: stage4 fields not downloaded |
-| 2026-11-20 | d0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0/0 | 0/0/0/0/0/0 | ecmwf_ifs025: stage4 fields not downloaded; ncep_gfs_seamless: stage4 fields not downloaded; dwd_icon_global: stage4 fields not downloaded; ukmo_global_deterministic_10km: stage4 fields not downloaded |
-| 2026-11-20 | d1 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0/0 | 0/0/0/0/0/0 | ecmwf_ifs025: stage4 fields not downloaded; ncep_gfs_seamless: stage4 fields not downloaded; dwd_icon_global: stage4 fields not downloaded; ukmo_global_deterministic_10km: stage4 fields not downloaded |
-| 2026-11-21 | d0 | 1/1/0/1/1 | 1/1/0/1/1 | 1/1/1/1/1 | 1/1/1/1/1/0 | 2/1/2/1/1/1 | ecmwf_ifs025: stage4 fields not downloaded; ncep_gfs_seamless: stage4 fields not downloaded; dwd_icon_global: stage4 fields not downloaded; ukmo_global_deterministic_10km: stage4 fields not downloaded |
-| 2026-11-21 | d1 | 1/1/0/1/1 | 1/1/0/1/1 | 1/1/1/1/1 | 1/1/1/1/1/0 | 1/1/1/1/1/0 | ecmwf_ifs025: stage4 fields not downloaded; ncep_gfs_seamless: stage4 fields not downloaded; dwd_icon_global: stage4 fields not downloaded; ukmo_global_deterministic_10km: stage4 fields not downloaded |
-| 2026-11-22 | d0 | 0/0/0/0/0 | 0/0/0/0/0 | 1/1/0/1/0 | 1/1/0/1/0/0 | 1/1/0/1/0/0 | ecmwf_ifs025: stage4 fields not downloaded; ncep_gfs_seamless: stage4 fields not downloaded; dwd_icon_global: stage4 fields not downloaded; ukmo_global_deterministic_10km: stage4 fields not downloaded |
-| 2026-11-22 | d1 | 0/0/0/0/0 | 0/0/0/0/0 | 1/1/0/1/0 | 1/1/0/1/0/0 | 1/1/1/1/0/0 | ecmwf_ifs025: stage4 fields not downloaded; ncep_gfs_seamless: stage4 fields not downloaded; dwd_icon_global: stage4 fields not downloaded; ukmo_global_deterministic_10km: stage4 fields not downloaded |
+| 2026-11-17 | d0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0/0 | 1/1/1/1/0/0 | complete |
+| 2026-11-17 | d1 | 1/1/0/1/0 | 0/0/0/0/0 | 1/1/1/1/0 | 1/1/1/1/0/0 | 1/1/1/1/1/1 | complete |
+| 2026-11-18 | d0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0/0 | 0/0/0/0/0/0 | complete |
+| 2026-11-18 | d1 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0/0 | 1/1/0/1/0/0 | complete |
+| 2026-11-19 | d0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0/0 | 0/0/0/0/0/0 | complete |
+| 2026-11-19 | d1 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0/0 | 0/0/0/0/0/0 | complete |
+| 2026-11-20 | d0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0/0 | 0/0/0/0/0/0 | complete |
+| 2026-11-20 | d1 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0/0 | 0/0/0/0/0/0 | complete |
+| 2026-11-21 | d0 | 1/1/0/1/1 | 1/1/0/1/1 | 1/1/1/1/1 | 1/1/1/1/1/0 | 2/1/2/1/1/1 | complete |
+| 2026-11-21 | d1 | 1/1/0/1/1 | 1/1/0/1/1 | 1/1/1/1/1 | 1/1/1/1/1/0 | 1/1/1/1/1/0 | complete |
+| 2026-11-22 | d0 | 0/0/0/0/0 | 0/0/0/0/0 | 1/1/0/1/0 | 1/1/0/1/0/0 | 1/1/0/1/0/0 | complete |
+| 2026-11-22 | d1 | 0/0/0/0/0 | 0/0/0/0/0 | 1/1/0/1/0 | 1/1/0/1/0/0 | 1/1/1/1/0/0 | ncep_gfs_seamless: stage4 fields not downloaded; dwd_icon_global: stage4 fields not downloaded; ukmo_global_deterministic_10km: stage4 fields not downloaded |
 | 2026-11-23 | d0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0/0 | 0/0/0/0/0/0 | ecmwf_ifs025: stage4 fields not downloaded; dwd_icon_global: stage4 fields not downloaded; ukmo_global_deterministic_10km: stage4 fields not downloaded |
 | 2026-11-23 | d1 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0/0 | 0/0/0/0/0/0 | ecmwf_ifs025: stage4 fields not downloaded; ncep_gfs_seamless: stage4 fields not downloaded; dwd_icon_global: stage4 fields not downloaded; ukmo_global_deterministic_10km: stage4 fields not downloaded |
 | 2026-11-24 | d0 | 1/1/0/1/1 | 1/1/0/1/1 | 1/1/1/1/1 | 1/1/1/1/1/0 | 3/2/2/2/1/1 | complete |
-| 2026-11-24 | d1 | 1/1/0/1/1 | 1/1/0/1/1 | 1/1/0/1/1 | 1/1/1/1/1/0 | 2/1/1/1/1/0 | ukmo_global_deterministic_10km: stage4 fields not downloaded |
+| 2026-11-24 | d1 | 1/1/0/1/1 | 1/1/0/1/1 | 1/1/0/1/1 | 1/1/1/1/1/0 | 2/1/1/1/1/1 | complete |
 | 2026-11-25 | d0 | 1/0/0/0/1 | 1/0/0/0/1 | 2/1/1/1/2 | 2/1/2/1/1/0 | 3/1/2/1/2/0 | ecmwf_ifs025: stage4 fields not downloaded; ncep_gfs_seamless: stage4 fields not downloaded; dwd_icon_global: stage4 fields not downloaded; ukmo_global_deterministic_10km: stage4 fields not downloaded |
 | 2026-11-25 | d1 | 0/0/0/0/– | 1/0/0/0/0 | 2/1/1/1/2 | 2/1/1/1/2/0 | 2/1/2/1/2/0 | ecmwf_ifs025: stage4 fields not downloaded; dwd_icon_global: stage4 fields not downloaded |
 | 2026-11-26 | d0 | 1/0/0/0/0 | 1/0/0/0/0 | 1/0/0/1/1 | 1/0/0/1/1/0 | 1/1/1/1/1/0 | ecmwf_ifs025: stage4 fields not downloaded; ncep_gfs_seamless: stage4 fields not downloaded; dwd_icon_global: stage4 fields not downloaded; ukmo_global_deterministic_10km: stage4 fields not downloaded |
@@ -138,11 +138,11 @@ Cells: hits/misses/false alarms/correct negatives, CSI, bias (forecasts ÷ event
 | 2026-11-29 | d1 | 2/2/0/2/– | 2/2/0/2/2 | 3/2/2/2/2 | 3/2/2/2/2/1 | 3/3/3/3/3/1 | complete |
 | 2026-11-30 | d0 | 1/1/0/1/0 | 1/1/0/1/1 | 1/1/1/1/1 | 1/1/1/1/1/0 | 1/1/1/1/1/0 | ecmwf_ifs025: stage4 fields not downloaded; dwd_icon_global: stage4 fields not downloaded; ukmo_global_deterministic_10km: stage4 fields not downloaded |
 | 2026-11-30 | d1 | 1/0/0/0/0 | 1/0/0/0/0 | 1/1/1/1/1 | 1/1/1/1/1/0 | 1/1/1/1/1/0 | ecmwf_ifs025: stage4 fields not downloaded; ncep_gfs_seamless: stage4 fields not downloaded; dwd_icon_global: stage4 fields not downloaded; ukmo_global_deterministic_10km: stage4 fields not downloaded |
-| 2026-12-01 | d0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0/0 | 0/0/0/0/0/0 | ecmwf_ifs025: stage4 fields not downloaded; dwd_icon_global: stage4 fields not downloaded; ukmo_global_deterministic_10km: stage4 fields not downloaded |
+| 2026-12-01 | d0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0/0 | 0/0/0/0/0/0 | ecmwf_ifs025: stage4 fields not downloaded; ukmo_global_deterministic_10km: stage4 fields not downloaded |
 | 2026-12-01 | d1 | 0/0/0/0/– | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0/0 | 0/0/0/0/0/0 | ecmwf_ifs025: stage4 fields not downloaded; ncep_gfs_seamless: stage4 fields not downloaded; dwd_icon_global: stage4 fields not downloaded; ukmo_global_deterministic_10km: stage4 fields not downloaded |
-| 2026-12-02 | d0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0/0 | 0/0/0/0/0/0 | ecmwf_ifs025: stage4 fields not downloaded; ncep_gfs_seamless: stage4 fields not downloaded; dwd_icon_global: stage4 fields not downloaded; ukmo_global_deterministic_10km: stage4 fields not downloaded |
-| 2026-12-03 | d0 | 0/0/0/0/0 | 0/0/0/0/0 | 1/0/1/0/1 | 1/0/1/0/0/0 | 1/0/1/1/0/0 | ecmwf_ifs025: stage4 fields not downloaded; ncep_gfs_seamless: stage4 fields not downloaded; dwd_icon_global: stage4 fields not downloaded; ukmo_global_deterministic_10km: stage4 fields not downloaded |
-| 2026-12-03 | d1 | 1/0/0/0/0 | 1/0/0/0/0 | 1/0/1/0/1 | 1/0/1/0/0/0 | 1/0/1/1/0/0 | ecmwf_ifs025: stage4 fields not downloaded; ncep_gfs_seamless: stage4 fields not downloaded; dwd_icon_global: stage4 fields not downloaded; ukmo_global_deterministic_10km: stage4 fields not downloaded |
+| 2026-12-02 | d0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0 | 0/0/0/0/0/0 | 0/0/0/0/0/0 | ecmwf_ifs025: stage4 fields not downloaded; ncep_gfs_seamless: stage4 fields not downloaded; ukmo_global_deterministic_10km: stage4 fields not downloaded |
+| 2026-12-03 | d0 | 0/0/0/0/0 | 0/0/0/0/0 | 1/0/1/0/1 | 1/0/1/0/0/0 | 1/0/1/1/0/0 | complete |
+| 2026-12-03 | d1 | 1/0/0/0/0 | 1/0/0/0/0 | 1/0/1/0/1 | 1/0/1/0/0/0 | 1/0/1/1/0/0 | complete |
 | 2026-12-04 | d0 | 1/0/0/1/1 | 1/0/0/1/1 | 1/0/1/1/1 | 1/0/1/1/0/0 | 1/0/1/1/1/0 | ecmwf_ifs025: stage4 fields not downloaded; ncep_gfs_seamless: stage4 fields not downloaded; dwd_icon_global: stage4 fields not downloaded; ukmo_global_deterministic_10km: stage4 fields not downloaded |
 | 2026-12-04 | d1 | 1/0/0/1/1 | 1/0/0/1/1 | 1/0/1/1/1 | 1/0/1/1/1/0 | 2/0/2/1/1/0 | ecmwf_ifs025: stage4 fields not downloaded; ncep_gfs_seamless: stage4 fields not downloaded; dwd_icon_global: stage4 fields not downloaded; ukmo_global_deterministic_10km: stage4 fields not downloaded |
 | 2026-12-05 | d0 | 3/0/0/1/1 | 3/0/0/1/1 | 3/0/1/1/2 | 3/1/2/1/1/0 | 3/1/2/2/2/1 | complete |

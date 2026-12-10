@@ -13,7 +13,13 @@
 import { MODELS, runInfo, fetchDeterministic } from './severe-models.js';
 import { aestDate } from './severe-core.js';
 import { recordCandidate, killSwitch } from './candidate/job.js';
-export const AFTERNOON_SLOT=9;                // 04:30 UTC = 14:30 AEST
+export const AFTERNOON_SLOT=9;                // 04:30 UTC = 14:30 AEST: the final attempt (runs with whatever is newer)
+// Stage 4 (owner-approved 10 Dec 2026): prefer an EARLIER refresh when it would be equally fresh. At 13:00 and 14:00
+// (slots 6 and 8) a lead runs only if every model already has the newest run that its own logged availability
+// says will be out by 15:00; otherwise it waits for the next attempt. Each lead is stored once (insert-once rows), so
+// the earliest equally fresh attempt wins and later attempts find it present (no second download).
+export const EARLY_SLOTS=Object.freeze([6,8]);
+export const AFTERNOON_SLOTS=Object.freeze([...EARLY_SLOTS,AFTERNOON_SLOT]);
 export const AVAILABILITY_SLOTS=Object.freeze([6,8,10]);
 export const PM_LEADS=Object.freeze({d0_pm:'d0',d1_pm:'d1'});
 export const BUDGET=Object.freeze({max_weighted_today:6000,max_429_today:10});
@@ -49,7 +55,33 @@ export function memoFetcher(base=fetchDeterministic){
  return (model,points,fields,opts)=>{const k=model+'|'+fields.join(',')+'|'+points.map(p=>p.latitude+','+p.longitude).join(';');
   if(!memo.has(k))memo.set(k,base(model,points,fields,opts).catch(e=>{memo.delete(k);throw e;}));return memo.get(k);};
 }
-export async function afternoonRefresh(env,nowMs=Date.now(),{runs=runInfo,fetcher=memoFetcher(),area='toowoomba'}={}){
+// Median delay (hours) from run start to availability, per model and cycle hour, from the logged history.
+export async function availabilityDelays(db,model,nowMs,days=21){
+ const since=new Date(nowMs-days*86400000).toISOString();
+ const rows=((await db.prepare('SELECT run_init_utc,available_utc,first_seen_utc FROM run_availability WHERE model=? AND run_init_utc>=?').bind(model,since).all().catch(()=>({results:[]}))).results)||[];
+ const by={};
+ for(const r of rows){const seen=Date.parse(r.available_utc||r.first_seen_utc),init=Date.parse(r.run_init_utc);if(!(seen>init))continue;
+  const c=new Date(init).getUTCHours();(by[c]??=[]).push((seen-init)/3600000);}
+ return Object.fromEntries(Object.entries(by).map(([c,a])=>{a.sort((x,y)=>x-y);return [c,{median_h:a[a.length>>1],n:a.length}];}));
+}
+// The newest run expected by 15:00 AEST today for one model, or null without history for the needed cycles.
+export async function expectedBy15(db,model,nowMs){
+ const t15=Date.parse(aestDate(nowMs)+'T15:00:00+10:00'),d=await availabilityDelays(db,model,nowMs);
+ // Availability is logged only at 13:00-15:00, so a cycle never seen there (e.g. 00 UTC) is not out by 15:00.
+ if(Object.values(d).reduce((a,x)=>a+x.n,0)<3)return null; // too little history to judge
+ for(let k=0;k<8;k++){const init=Math.floor(t15/21600000)*21600000-k*21600000;const c=new Date(init).getUTCHours();
+  if(d[c]&&init+d[c].median_h*3600000<=t15)return new Date(init).toISOString();}
+ return null;
+}
+export async function equallyFresh(db,nowMs,runs=runInfo){
+ const out=[];
+ for(const m of Object.keys(MODELS)){
+  const cur=(await runs(m,nowMs).catch(()=>null))?.run_init_utc??null,exp=await expectedBy15(db,m,nowMs);
+  out.push({model:m,current:cur,expected_by_15:exp,ready:!!(cur&&exp&&Date.parse(cur)>=Date.parse(exp))});
+ }
+ return {fresh:out.every(x=>x.ready),models:out};
+}
+export async function afternoonRefresh(env,nowMs=Date.now(),{runs=runInfo,fetcher=memoFetcher(),area='toowoomba',slot=AFTERNOON_SLOT}={}){
  if(afternoonMode(env)!=='on')return {status:'off'};
  const db=env.WEATHER_DB;
  if(await killSwitch(db,'afternoon'))return {status:'kill_switch'};
@@ -61,7 +93,13 @@ export async function afternoonRefresh(env,nowMs=Date.now(),{runs=runInfo,fetche
   const n=await newerRuns(db,area,validDay,base,nowMs,runs);
   if(n.status!=='checked'){out[lead]=n.status;continue;}
   if(!n.newer.length){out[lead]='skipped_no_newer_run';continue;}
-  const r=await recordCandidate({...env,CANDIDATE_ENGINE:'shadow'},lead,nowMs,{fetcher,runs});
+  const have=await db.prepare('SELECT COUNT(*) n FROM severe_candidate_assessments WHERE area=? AND valid_day_aest=? AND lead=?').bind(area,validDay,lead).first().catch(()=>null);
+  if(have?.n){out[lead]='present (stored at an earlier attempt)';continue;}
+  if(EARLY_SLOTS.includes(slot)){
+   const f=await equallyFresh(db,nowMs,runs);
+   if(!f.fresh){out[lead]='waiting: not yet equally fresh ('+f.models.filter(x=>!x.ready).map(x=>x.model+(x.expected_by_15?' expects '+x.expected_by_15.slice(5,13):' no history')).join(', ')+')';continue;}
+  }
+  const r=await recordCandidate({...env,CANDIDATE_ENGINE:'shadow'},lead,nowMs,{fetcher,runs,context:{afternoon_slot:slot,attempt:EARLY_SLOTS.includes(slot)?'early (equally fresh)':'final'}});
   out[lead]=r.status+' (newer: '+n.newer.map(x=>x.model+' '+x.now.slice(5,13)).join(', ')+')';
  }
  return {status:Object.entries(out).map(([k,v])=>k+':'+v).join(' | '),budget:b};

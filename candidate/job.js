@@ -60,7 +60,7 @@ export async function fetchCandidate(model,points,opts=CANDIDATE_FETCH,fetcher=f
  }
 }
 
-export async function recordCandidate(env,lead,nowMs=Date.now(),{fetcher=fetchDeterministic,runs=runInfo,areas=CANDIDATE_AREAS,versions=ENGINE_VERSIONS}={}){
+export async function recordCandidate(env,lead,nowMs=Date.now(),{fetcher=fetchDeterministic,runs=runInfo,areas=CANDIDATE_AREAS,versions=ENGINE_VERSIONS,context=null}={}){
  if(candidateMode(env)!=='shadow')return {status:'off'};
  const db=env.WEATHER_DB;
  for(const sql of CANDIDATE_MIGRATION_SQL)await db.prepare(sql).run();
@@ -109,7 +109,7 @@ export async function recordCandidate(env,lead,nowMs=Date.now(),{fetcher=fetchDe
      fetched.length===models.length?'ok':'partial',JSON.stringify(levels),JSON.stringify(withoutQc),
      JSON.stringify({levels:production,per_model:prod.per_model,note:'production rules (severe-core.js, unchanged) on the identical data'}),
      JSON.stringify(blocks),JSON.stringify(cand.per_model),JSON.stringify(cand.coverage),JSON.stringify(cand.qc),JSON.stringify(cand.centre),runsJson,
-     JSON.stringify({fetch_ms:tFetch-t0,analysis_ms:Date.now()-ta,requests:models.length,fields_per_request:Math.max(...fetched.map(f=>f.fields.length)),points:cfg.points.length,shared_download:want.length>1||present.size>0}),
+     JSON.stringify({fetch_ms:tFetch-t0,analysis_ms:Date.now()-ta,requests:models.length,fields_per_request:Math.max(...fetched.map(f=>f.fields.length)),points:cfg.points.length,shared_download:want.length>1||present.size>0,...(context||{})}),
      new Date().toISOString()).run();
    stored[v]=levels;
   }

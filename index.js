@@ -1,5 +1,5 @@
 import { CANDIDATE_SLOTS, candidateMode, runCandidate } from './candidate/job.js';
-import { AFTERNOON_SLOT, AVAILABILITY_SLOTS, afternoonMode, afternoonRefresh, logAvailability } from './afternoon.js';
+import { AFTERNOON_SLOTS, AVAILABILITY_SLOTS, afternoonMode, afternoonRefresh, logAvailability } from './afternoon.js';
 import { runEngine, engineReport, engineMode, ENGINE_SLOTS, issueSlot } from './engine.js';
 import { captureBaseline, matchedRecords, BASELINE_AREAS } from './baseline.js';
 import { scoreEngine } from './engine-score.js';
@@ -385,8 +385,10 @@ export default {
    // Stage 3 afternoon refresh test (owner-approved 8 Dec 2026): experimental d0_pm/d1_pm in the candidate table
    // only, after warnings, budget-guarded; run availability logged from free metadata. Off unless AFTERNOON_REFRESH=on.
    if(afternoonMode(env)==='on'){
-    if(AVAILABILITY_SLOTS.includes(slot))jobs.push(['run_availability',logAvailability(env,t.getTime())]);
-    if(slot===AFTERNOON_SLOT)jobs.push(['afternoon_pm',warnings.catch(()=>null).then(()=>afternoonRefresh(env,t.getTime()))]);
+    // Availability is logged first so an early attempt (13:00, 14:00) sees this slot's runs; 14:30 is the final attempt.
+    const avail=AVAILABILITY_SLOTS.includes(slot)?logAvailability(env,t.getTime()):Promise.resolve();
+    if(AVAILABILITY_SLOTS.includes(slot))jobs.push(['run_availability',avail]);
+    if(AFTERNOON_SLOTS.includes(slot))jobs.push(['afternoon_pm',Promise.all([warnings.catch(()=>null),avail.catch(()=>null)]).then(()=>afternoonRefresh(env,t.getTime(),{slot}))]);
    }
    // Stage 2 candidate engine (owner-approved 8 Dec 2026): shadow only, own slots before the production records,
    // off unless CANDIDATE_ENGINE=shadow (not set in wrangler.jsonc). Never read by the app.

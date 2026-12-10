@@ -1,1193 +1,405 @@
 {
- "at": "2026-12-09T02:28:36.485Z",
+ "at": "2026-12-10T05:41:09.556Z",
  "stopped": null,
- "weighted_this_run": 150,
+ "weighted_this_run": 65,
  "log": [
   {
-   "label": "ecmwf_ifs 2025-12-18T06:00",
+   "label": "ecmwf_ifs 2026-03-01T12:00",
    "status": 200,
    "weight": 1,
    "attempt": 1
   },
   {
-   "label": "ecmwf_ifs 2025-12-17T12:00",
+   "label": "ecmwf_ifs 2026-03-03T06:00",
    "status": 200,
    "weight": 1,
    "attempt": 1
   },
   {
-   "label": "ecmwf_ifs 2025-12-19T06:00",
+   "label": "ecmwf_ifs 2026-03-02T12:00",
    "status": 200,
    "weight": 1,
    "attempt": 1
   },
   {
-   "label": "ecmwf_ifs 2025-12-18T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2025-12-20T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2025-12-19T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2025-12-21T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2025-12-20T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2025-12-22T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2025-12-21T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2025-12-23T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2025-12-22T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2025-12-24T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2025-12-23T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2025-12-25T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2025-12-24T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2025-12-26T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2025-12-25T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2025-12-27T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2025-12-26T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2025-12-28T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2025-12-27T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2025-12-29T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2025-12-28T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2025-12-30T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2025-12-29T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2025-12-31T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2025-12-30T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-01T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2025-12-31T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-02T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-01T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-03T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-02T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-04T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-03T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-05T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-04T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-06T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-05T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-07T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-06T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-08T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-07T12:00",
+   "label": "ecmwf_ifs 2026-03-04T06:00",
    "status": 0,
    "weight": 1,
    "attempt": 1,
    "detail": "network ETIMEDOUT timeout"
   },
   {
-   "label": "ecmwf_ifs 2026-01-07T12:00",
+   "label": "ecmwf_ifs 2026-03-04T06:00",
    "status": 200,
    "weight": 1,
    "attempt": 2
   },
   {
-   "label": "ecmwf_ifs 2026-01-09T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-08T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-10T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-09T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-11T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-10T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-12T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-11T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-13T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-12T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-14T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-13T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-15T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-14T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-16T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-15T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-17T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-16T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-18T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-17T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-19T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-18T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-20T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-19T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-21T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-20T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-22T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-21T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-23T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-22T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-24T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-23T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-25T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-24T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-26T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-25T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-27T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-26T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-28T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-27T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-29T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-28T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-30T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-29T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-31T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-30T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-01T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-01-31T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-02T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-01T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-03T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-02T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-04T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-03T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-05T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-04T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-06T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-05T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-07T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-06T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-08T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-07T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-09T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-08T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-10T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-09T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-11T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-10T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-12T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-11T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-13T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-12T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-14T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-13T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-15T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-14T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-16T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-15T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-17T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-16T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-18T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-17T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-19T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-18T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-20T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-19T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-21T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-20T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-22T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-21T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-23T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-22T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-24T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-23T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-25T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-24T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-26T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-25T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-27T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-26T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-28T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-27T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-03-01T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-02-28T12:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-03-02T06:00",
-   "status": 200,
-   "weight": 1,
-   "attempt": 1
-  },
-  {
-   "label": "ecmwf_ifs 2026-03-01T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
-  },
-  {
-   "label": "ecmwf_ifs 2026-03-03T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
-  },
-  {
-   "label": "ecmwf_ifs 2026-03-02T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
-  },
-  {
-   "label": "ecmwf_ifs 2026-03-04T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
-  },
-  {
    "label": "ecmwf_ifs 2026-03-03T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-05T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-04T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 0,
+   "weight": 1,
+   "attempt": 1,
+   "detail": "network ETIMEDOUT timeout"
+  },
+  {
+   "label": "ecmwf_ifs 2026-03-04T12:00",
+   "status": 200,
+   "weight": 1,
+   "attempt": 2
   },
   {
    "label": "ecmwf_ifs 2026-03-06T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-05T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-07T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-06T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-08T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-07T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 0,
+   "weight": 1,
+   "attempt": 1,
+   "detail": "network ETIMEDOUT timeout"
+  },
+  {
+   "label": "ecmwf_ifs 2026-03-07T12:00",
+   "status": 200,
+   "weight": 1,
+   "attempt": 2
   },
   {
    "label": "ecmwf_ifs 2026-03-09T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-08T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-10T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-09T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 0,
+   "weight": 1,
+   "attempt": 1,
+   "detail": "network ETIMEDOUT timeout"
+  },
+  {
+   "label": "ecmwf_ifs 2026-03-09T12:00",
+   "status": 200,
+   "weight": 1,
+   "attempt": 2
   },
   {
    "label": "ecmwf_ifs 2026-03-11T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-10T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 0,
+   "weight": 1,
+   "attempt": 1,
+   "detail": "network ETIMEDOUT timeout"
+  },
+  {
+   "label": "ecmwf_ifs 2026-03-10T12:00",
+   "status": 200,
+   "weight": 1,
+   "attempt": 2
   },
   {
    "label": "ecmwf_ifs 2026-03-12T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-11T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-13T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-12T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 0,
+   "weight": 1,
+   "attempt": 1,
+   "detail": "network ETIMEDOUT timeout"
+  },
+  {
+   "label": "ecmwf_ifs 2026-03-12T12:00",
+   "status": 200,
+   "weight": 1,
+   "attempt": 2
   },
   {
    "label": "ecmwf_ifs 2026-03-14T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-13T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-15T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-14T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-16T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-15T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-17T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-16T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-18T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-17T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-19T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-18T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-20T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-19T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-21T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 0,
+   "weight": 1,
+   "attempt": 1,
+   "detail": "network ETIMEDOUT timeout"
+  },
+  {
+   "label": "ecmwf_ifs 2026-03-21T06:00",
+   "status": 200,
+   "weight": 1,
+   "attempt": 2
   },
   {
    "label": "ecmwf_ifs 2026-03-20T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-22T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-21T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-23T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-22T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-24T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-23T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-25T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-24T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-26T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-25T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 0,
+   "weight": 1,
+   "attempt": 1,
+   "detail": "network ETIMEDOUT timeout"
+  },
+  {
+   "label": "ecmwf_ifs 2026-03-25T12:00",
+   "status": 200,
+   "weight": 1,
+   "attempt": 2
   },
   {
    "label": "ecmwf_ifs 2026-03-27T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-26T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-28T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-27T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-29T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-28T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-30T06:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   },
   {
    "label": "ecmwf_ifs 2026-03-29T12:00",
-   "status": "deferred",
-   "reason": "budget reached"
+   "status": 200,
+   "weight": 1,
+   "attempt": 1
   }
  ]
 }

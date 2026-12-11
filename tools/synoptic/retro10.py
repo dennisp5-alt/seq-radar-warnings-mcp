@@ -27,7 +27,8 @@ EPS = 0.622
 OBS = {
     '2026-12-10T03': [dict(src='USQ 13:54', t=28.8, td=20.3, offset_min=54), dict(src='BOM 13:00', t=28.3, td=19.0, offset_min=0)],
     '2026-12-10T06': [dict(src='USQ 15:55', t=29.6, td=19.0, offset_min=-5), dict(src='BOM 16:00', t=28.9, td=17.7, offset_min=0)],
-    '2026-12-10T09': [dict(src='USQ 17:56', t=28.1, td=19.0, offset_min=-64), dict(src='BOM 19:00', t=28.1, td=17.6, offset_min=0)],
+    # 7 pm: only the archived BOM 95551 19:00 observation. The USQ 5:56 pm reading is not used for 7 pm (owner, 11 Dec).
+    '2026-12-10T09': [dict(src='BOM 19:00', t=28.1, td=17.6, offset_min=0)],
 }
 BOM_HOURLY = json.load(open('tools/retro/obs-2026-12-10.json'))
 

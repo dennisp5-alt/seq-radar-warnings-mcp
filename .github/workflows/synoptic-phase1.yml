@@ -41,6 +41,7 @@ jobs:
           SYN_VERBOSE: "1"
         run: |
           [ "${{ steps.job.outputs.mode }}" = probe ] && exit 0
+          if [ "${{ steps.job.outputs.mode }}" = availability ]; then python -u tools/synoptic/availability.py; cp data/synoptic/availability.json data/synoptic/preserve-report.json; touch data/synoptic/time.txt; exit 0; fi
           [ "${{ steps.job.outputs.mode }}" = checksums ] && mkdir -p data/synoptic && echo '{}' > data/synoptic/preserve-report.json && touch data/synoptic/time.txt && exit 0
           /usr/bin/time -v -o /tmp/time.txt python -u tools/synoptic/preserve.py
           grep -E "Maximum resident|Elapsed|User time|System time" /tmp/time.txt | tee data/synoptic/time.txt

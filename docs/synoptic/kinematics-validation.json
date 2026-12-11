@@ -1,0 +1,18 @@
+{
+ "solid_body": {
+  "vort_max_rel_err": 1.5865476267506164e-06,
+  "div_max_abs": 7.89150668647219e-20
+ },
+ "wave_vs_metpy": {
+  "vort_max_rel_diff": 5.946197622070493e-06,
+  "div_max_rel_diff": 4.1280583087419105e-06,
+  "vort_vs_exact": 1.0101123209693674e-05,
+  "note": "MetPy with a latitude_longitude CRS (same sphere). Without the CRS MetPy omits the metric terms."
+ },
+ "soundings_vs_metpy": {
+  "cases": 40,
+  "worst_bunkers_ms": 0.253,
+  "worst_shear_ms": 0.193
+ },
+ "passed": true
+}

@@ -1,0 +1,47 @@
+name: Synoptic Phase 1 - charts, soundings and validation
+# Phase 1 only (owner-approved 11 Dec 2026). Manual (tools/synoptic/analyse.json), never scheduled.
+# Reads the preserved original runs from the synoptic-archive-dec2026 release; writes charts and reports as an
+# artifact and to docs/synoptic/phase1 on this branch. Open model data only: no observations, no BOM products.
+on:
+  push:
+    branches: [synoptic/phase1]
+    paths: ['tools/synoptic/analyse.json', '.github/workflows/synoptic-analyse.yml']
+permissions:
+  contents: write
+concurrency: { group: synoptic-analyse, cancel-in-progress: false }
+jobs:
+  analyse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q metpy cartopy xarray netCDF4 matplotlib numpy && sudo apt-get install -y -qq time >/dev/null
+      - name: Kinematics validation (analytic fields and MetPy)
+        run: python tools/synoptic/validate_kinematics.py
+      - name: Fetch preserved runs
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir -p /tmp/rel data/synoptic/ecmwf data/synoptic/gfs
+          gh release download synoptic-archive-dec2026 -D /tmp/rel -p '*.nc'
+          for f in /tmp/rel/*.nc; do b=$(basename $f); m=${b%%_*}; mv "$f" "data/synoptic/$m/${b#*_}"; done
+          du -sh data/synoptic/*
+      - name: Charts, soundings, validation
+        run: |
+          /usr/bin/time -v -o /tmp/time.txt python -u tools/synoptic/analyse.py
+          grep -E "Maximum resident|Elapsed|User time" /tmp/time.txt | tee out/phase1/time.txt
+          du -sh out/phase1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'synoptic-phase1-${{ github.run_id }}', path: out/phase1, retention-days: 90 }
+      - name: Commit charts and report
+        if: success()
+        run: |
+          git config user.name "backtest-bot"; git config user.email "backtest-bot@users.noreply.github.com"
+          rm -rf /tmp/p1 && cp -r out/phase1 /tmp/p1
+          git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard "origin/$GITHUB_REF_NAME"
+          mkdir -p docs/synoptic && rm -rf docs/synoptic/phase1 && cp -r /tmp/p1 docs/synoptic/phase1
+          git add docs/synoptic && (git commit -qm "Synoptic Phase 1 charts and report [skip ci]" && git push) || true

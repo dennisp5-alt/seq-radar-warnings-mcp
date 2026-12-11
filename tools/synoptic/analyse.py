@@ -8,7 +8,7 @@ Derivatives are taken on the outer box (boundary margin) and only then cropped t
 Parcels use the existing validated JavaScript code (candidate/v2, candidate/v3) through parcels.mjs.
 Forecast guidance only: no observations and no BOM products are used here.
 """
-import glob, json, os, subprocess, sys, time, datetime as dt
+import glob, json, os, subprocess, sys, textwrap, time, datetime as dt
 import numpy as np
 import xarray as xr
 import matplotlib
@@ -175,16 +175,18 @@ def run_parcels(rows, samples=False):
 
 def base_map(ax, box, title, foot):
     ax.set_extent([box['lon_w'], box['lon_e'], box['lat_s'], box['lat_n']], ccrs.PlateCarree())
-    ax.add_feature(cfeature.COASTLINE.with_scale('10m'), lw=0.7)
-    ax.add_feature(cfeature.STATES.with_scale('10m'), lw=0.5, ls=':')
+    if not os.environ.get('SYN_NO_COAST'):   # local tests without Natural Earth access
+        ax.add_feature(cfeature.COASTLINE.with_scale('10m'), lw=0.7)
+        ax.add_feature(cfeature.STATES.with_scale('10m'), lw=0.5, ls=':')
     for n, (la, lo) in LABELS.items():
         if box['lat_s'] <= la <= box['lat_n'] and box['lon_w'] <= lo <= box['lon_e']:
             ax.plot(lo, la, 'k.', ms=3, transform=ccrs.PlateCarree())
             ax.text(lo + 0.06, la + 0.05, n, fontsize=6.5, transform=ccrs.PlateCarree())
     gl = ax.gridlines(draw_labels=True, lw=0.2, color='grey'); gl.top_labels = gl.right_labels = False
     gl.xlabel_style = gl.ylabel_style = {'size': 7}
-    ax.set_title(title, fontsize=9, loc='left')
-    ax.text(0, -0.09, foot, fontsize=6.2, transform=ax.transAxes, va='top', wrap=True)
+    narrow = ax.get_figure().get_figwidth() / max(1, len(ax.get_figure().axes)) < 6
+    ax.set_title(textwrap.fill(title, 55 if narrow else 80), fontsize=8.5, loc='left')
+    ax.text(0, -0.08, '\n'.join(textwrap.fill(x, 85 if narrow else 120) for x in foot.split('\n')), fontsize=6, transform=ax.transAxes, va='top')
 
 
 def footer(run, lead, valid, units_txt, extra=''):
@@ -445,8 +447,8 @@ def validate_fields(run, k, d):
         m = np.isfinite(a) & np.isfinite(b)
         if m.sum() < 10:
             return
-        out[name] = dict(r=round(float(np.corrcoef(a[m], b[m])[0, 1]), 3), rmse_1e5=round(float(np.sqrt(np.mean((a[m] - b[m]) ** 2)) * 1e5, 2),
-                         provider_std_1e5=round(float(np.std(b[m]) * 1e5, 2)), n=int(m.sum()))
+        out[name] = dict(r=round(float(np.corrcoef(a[m], b[m])[0, 1]), 3), rmse_1e5=round(float(np.sqrt(np.mean((a[m] - b[m]) ** 2))) * 1e5, 2),
+                         provider_std_1e5=round(float(np.std(b[m])) * 1e5, 2), n=int(m.sum()))
     for p in (850, 500, 250):
         L = d['lv'].get(p)
         if not L:
@@ -485,7 +487,10 @@ def main():
     for f in files:
         r = Run(f); runs.setdefault(r.model, {})[r.init] = r
     report = dict(charts={}, soundings={}, validation={}, missing={}, runs_used={})
+    only = os.environ.get('SYN_EVENTS')
     for day, label in EVENTS.items():
+        if only and day not in only.split(','):
+            continue
         D = dt.datetime.strptime(day, '%Y-%m-%d').replace(tzinfo=dt.timezone.utc)
         for model, rr in runs.items():
             # primary run: the latest run available before the morning of the event day (initialised by 18 UTC the day before)

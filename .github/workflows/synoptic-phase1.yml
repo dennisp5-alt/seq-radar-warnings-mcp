@@ -21,8 +21,6 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq libeccodes-dev time >/dev/null
           pip install -q eccodes xarray netCDF4 numpy
           python -c "import eccodes; print('eccodes', eccodes.codes_get_api_version())"
-      - name: Mirror probe
-        run: bash tools/synoptic/probe.sh
       - name: Read job settings
         id: job
         run: |
@@ -30,12 +28,16 @@ jobs:
           echo "models=$(jq -r .models tools/synoptic/job.json)" >> $GITHUB_OUTPUT
           echo "from=$(jq -r .runs_from tools/synoptic/job.json)" >> $GITHUB_OUTPUT
           echo "maxgb=$(jq -r .max_gb tools/synoptic/job.json)" >> $GITHUB_OUTPUT
+      - name: Mirror probe
+        if: steps.job.outputs.mode == 'probe'
+        run: bash tools/synoptic/probe.sh
       - name: Preserve
         env:
           SYN_INVENTORY_ONLY: ${{ steps.job.outputs.mode == 'inventory' && '1' || '' }}
           SYN_MODELS: ${{ steps.job.outputs.models }}
           SYN_RUNS_FROM: ${{ steps.job.outputs.from }}
           SYN_MAX_GB: ${{ steps.job.outputs.maxgb }}
+          SYN_VERBOSE: "1"
         run: |
           [ "${{ steps.job.outputs.mode }}" = probe ] && exit 0
           /usr/bin/time -v -o /tmp/time.txt python -u tools/synoptic/preserve.py

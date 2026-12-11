@@ -24,9 +24,26 @@ MODELS = [m for m in os.environ.get('SYN_MODELS', 'ecmwf,gfs').split(',') if m]
 INVENTORY_ONLY = os.environ.get('SYN_INVENTORY_ONLY') == '1'
 
 # Same layout on all three official ECMWF open-data mirrors; tried in order (GitHub's runners sit on Azure).
-ECMWF_MIRRORS = ['https://ai4edataeuwest.blob.core.windows.net/ecmwf',
-                 'https://storage.googleapis.com/ecmwf-open-data',
-                 'https://ecmwf-forecasts.s3.amazonaws.com']
+# Probe 11 Dec: Google serves every December run; Azure needs Planetary Computer's free anonymous read token;
+# AWS throttles GitHub's runners (503 SlowDown) and is the last resort.
+ECMWF_MIRRORS = ['https://storage.googleapis.com/ecmwf-open-data',
+                 'https://ai4edataeuwest.blob.core.windows.net/ecmwf',
+                 'https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com']
+_AZ = {}
+
+
+def azure_token():
+    if 'tok' not in _AZ:
+        try:
+            with urllib.request.urlopen('https://planetarycomputer.microsoft.com/api/sas/v1/token/ai4edataeuwest/ecmwf', timeout=30) as r:
+                _AZ['tok'] = json.loads(r.read())['token']
+        except Exception:
+            _AZ['tok'] = ''
+    return _AZ['tok']
+
+
+def signed(url):
+    return url + '?' + azure_token() if 'blob.core.windows.net' in url else url
 ECMWF_BASE = ECMWF_MIRRORS[0]
 GFS_BASE = 'https://noaa-gfs-bdp-pds.s3.amazonaws.com'
 
@@ -77,7 +94,7 @@ def plan():
 def get(url, rng=None, tries=5):
     for k in range(tries):
         try:
-            req = urllib.request.Request(url, headers={'Range': f'bytes={rng[0]}-{rng[1]}'} if rng else {})
+            req = urllib.request.Request(signed(url), headers={'Range': f'bytes={rng[0]}-{rng[1]}'} if rng else {})
             t = time.time()
             with urllib.request.urlopen(req, timeout=120) as r:
                 b = r.read()
@@ -87,7 +104,8 @@ def get(url, rng=None, tries=5):
                 raise SystemExit(f'download limit reached ({MAX_BYTES} bytes); stopping')
             return b
         except urllib.error.HTTPError as e:
-            if e.code in (403, 404):
+            if e.code in (403, 404, 409):
+                if os.environ.get('SYN_VERBOSE'): print('HTTP', e.code, url, flush=True)
                 return None
             print('HTTP', e.code, url, e.read()[:120], flush=True)
             STATS['retries'] += 1; time.sleep(min(60, 2 ** (k + 1)) + np.random.rand())
@@ -118,6 +136,7 @@ def ecmwf_index(run, step):
             break
     if raw is None:
         return url, None
+    url = url  # the mirror that answered; data are byte-identical across mirrors
     items = []
     for line in raw.decode().splitlines():
         if not line.strip():

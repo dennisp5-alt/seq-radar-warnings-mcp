@@ -119,7 +119,7 @@ def get(url, rng=None, tries=5):
 
 def ecmwf_url(run, step, base=None):
     base = base or ECMWF_BASE
-    stream = 'oper' if run.hour in (0, 12) else 'scda'
+    stream = 'oper'   # probe 11 Dec: all four daily runs are published as 'oper' (no 'scda' directory)
     return (f"{base}/{run:%Y%m%d}/{run:%H}z/ifs/0p25/{stream}/"
             f"{run:%Y%m%d%H}0000-{step}h-{stream}-fc.grib2")
 

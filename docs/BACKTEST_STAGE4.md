@@ -1,6 +1,6 @@
 # Stage 4 backtest: production, Stage 3 (v1) and Stage 4 (v2) on identical inputs
 
-Generated 2026-12-11T02:18:00.744Z. 48 of 48 issues with data; 46 scored (8 Dec excluded: second storm period crosses midnight). Truth: outcome v2 per forecast window (per lead); 7–9 Dec provisional from the evidence records. Each table uses only issues where every engine shown has a forecast and the truth is known, so all engines are scored on the same cases.
+Generated 2026-12-11T02:18:59.024Z. 48 of 48 issues with data; 46 scored (8 Dec excluded: second storm period crosses midnight). Truth: outcome v2 per forecast window (per lead); 7–9 Dec provisional from the evidence records. Each table uses only issues where every engine shown has a forecast and the truth is known, so all engines are scored on the same cases.
 
 Cells: hits/misses/false alarms/correct negatives, CSI, bias (forecasts ÷ events). **No hazard reaches 5 event issues and 30 cases unless marked; nothing here is an accuracy claim.**
 

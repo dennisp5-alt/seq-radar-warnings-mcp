@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T02:18:00.744Z",
+ "generated": "2026-12-11T02:18:59.024Z",
  "issues": 48,
  "ok": 48,
  "scored": 46,
@@ -10663,9 +10663,9 @@
     ]
    },
    "v3_states": {
-    "potential cap erosion": 9,
-    "convection possible but inhibited": 47,
-    "initiation increasingly favourable": 180,
+    "potential cap erosion": 11,
+    "convection possible but inhibited": 46,
+    "initiation increasingly favourable": 179,
     "convection suppressed": 72,
     "no instability": 33,
     "elevated convection possible despite surface inhibition": 1
@@ -10694,10 +10694,10 @@
      "states": {
       "initiation increasingly favourable": 9
      },
-     "min_cin": -4
+     "min_cin": -8
     }
    ],
-   "v3_ms": 188,
+   "v3_ms": 180,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -10778,7 +10778,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 111
+   "v2_ms_per_variant": 104
   },
   {
    "day": "2026-11-17",
@@ -11003,7 +11003,7 @@
      "min_cin": 0
     }
    ],
-   "v3_ms": 208,
+   "v3_ms": 194,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -11110,7 +11110,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 106
+   "v2_ms_per_variant": 103
   },
   {
    "day": "2026-11-17",
@@ -11298,8 +11298,8 @@
    },
    "v3_states": {
     "no instability": 330,
-    "convection suppressed": 65,
-    "convection possible but inhibited": 15,
+    "convection suppressed": 63,
+    "convection possible but inhibited": 17,
     "initiation increasingly favourable": 22
    },
    "v3_afternoon": [
@@ -11332,7 +11332,7 @@
      "min_cin": -2
     }
    ],
-   "v3_ms": 163,
+   "v3_ms": 168,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -11413,7 +11413,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 98
+   "v2_ms_per_variant": 80
   },
   {
    "day": "2026-11-18",
@@ -11635,7 +11635,7 @@
      "min_cin": 0
     }
    ],
-   "v3_ms": 149,
+   "v3_ms": 168,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -11742,7 +11742,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 97
+   "v2_ms_per_variant": 82
   },
   {
    "day": "2026-11-18",
@@ -11965,7 +11965,7 @@
      "min_cin": 0
     }
    ],
-   "v3_ms": 226,
+   "v3_ms": 270,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -12072,7 +12072,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 124
+   "v2_ms_per_variant": 127
   },
   {
    "day": "2026-11-19",
@@ -12293,7 +12293,7 @@
      "min_cin": 0
     }
    ],
-   "v3_ms": 202,
+   "v3_ms": 188,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -12400,7 +12400,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 111
+   "v2_ms_per_variant": 89
   },
   {
    "day": "2026-11-19",
@@ -12621,7 +12621,7 @@
      "min_cin": 0
     }
    ],
-   "v3_ms": 198,
+   "v3_ms": 221,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -12728,7 +12728,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 117
+   "v2_ms_per_variant": 128
   },
   {
    "day": "2026-11-20",
@@ -12949,7 +12949,7 @@
      "min_cin": 0
     }
    ],
-   "v3_ms": 180,
+   "v3_ms": 165,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -13056,7 +13056,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 100
+   "v2_ms_per_variant": 105
   },
   {
    "day": "2026-11-20",
@@ -13277,7 +13277,7 @@
      "min_cin": 0
     }
    ],
-   "v3_ms": 237,
+   "v3_ms": 215,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -13384,7 +13384,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 121
+   "v2_ms_per_variant": 112
   },
   {
    "day": "2026-11-21",
@@ -13617,7 +13617,7 @@
      "min_cin": 0
     }
    ],
-   "v3_ms": 178,
+   "v3_ms": 164,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -13724,7 +13724,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 93
+   "v2_ms_per_variant": 84
   },
   {
    "day": "2026-11-21",
@@ -13952,7 +13952,7 @@
      "min_cin": 0
     }
    ],
-   "v3_ms": 244,
+   "v3_ms": 218,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -14059,7 +14059,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 120
+   "v2_ms_per_variant": 106
   },
   {
    "day": "2026-11-22",
@@ -14283,7 +14283,7 @@
      "min_cin": 0
     }
    ],
-   "v3_ms": 201,
+   "v3_ms": 147,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -14390,7 +14390,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 96
+   "v2_ms_per_variant": 83
   },
   {
    "day": "2026-11-22",
@@ -14614,7 +14614,7 @@
      "min_cin": 0
     }
    ],
-   "v3_ms": 210,
+   "v3_ms": 191,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -14721,7 +14721,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 119
+   "v2_ms_per_variant": 104
   },
   {
    "day": "2026-11-23",
@@ -15049,7 +15049,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 96
+   "v2_ms_per_variant": 89
   },
   {
    "day": "2026-11-23",
@@ -15271,7 +15271,7 @@
      "min_cin": 0
     }
    ],
-   "v3_ms": 200,
+   "v3_ms": 189,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -15378,7 +15378,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 124
+   "v2_ms_per_variant": 114
   },
   {
    "day": "2026-11-24",
@@ -15569,8 +15569,8 @@
    "v3_states": {
     "no instability": 201,
     "convection suppressed": 128,
-    "initiation increasingly favourable": 81,
-    "convection possible but inhibited": 39,
+    "initiation increasingly favourable": 78,
+    "convection possible but inhibited": 42,
     "potential cap erosion": 6,
     "elevated convection possible despite surface inhibition": 1
    },
@@ -15600,7 +15600,7 @@
       "convection possible but inhibited": 3,
       "initiation increasingly favourable": 5
      },
-     "min_cin": -9
+     "min_cin": -24
     },
     {
      "model": "ukmo_global_deterministic_10km",
@@ -15612,7 +15612,7 @@
      "min_cin": -63
     }
    ],
-   "v3_ms": 170,
+   "v3_ms": 166,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -15719,7 +15719,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 98
+   "v2_ms_per_variant": 87
   },
   {
    "day": "2026-11-24",
@@ -15951,7 +15951,7 @@
      "min_cin": -55
     }
    ],
-   "v3_ms": 218,
+   "v3_ms": 228,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -16058,7 +16058,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 126
+   "v2_ms_per_variant": 106
   },
   {
    "day": "2026-11-25",
@@ -16290,7 +16290,7 @@
      "min_cin": 0
     }
    ],
-   "v3_ms": 200,
+   "v3_ms": 189,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -16397,7 +16397,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 106
+   "v2_ms_per_variant": 84
   },
   {
    "day": "2026-11-25",
@@ -16588,8 +16588,8 @@
    "v3_states": {
     "no instability": 269,
     "convection suppressed": 116,
-    "initiation increasingly favourable": 187,
-    "convection possible but inhibited": 4
+    "initiation increasingly favourable": 186,
+    "convection possible but inhibited": 5
    },
    "v3_afternoon": [
     {
@@ -16627,7 +16627,7 @@
      "min_cin": 0
     }
    ],
-   "v3_ms": 233,
+   "v3_ms": 237,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -16734,7 +16734,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 134
+   "v2_ms_per_variant": 111
   },
   {
    "day": "2026-11-26",
@@ -16957,7 +16957,7 @@
      "min_cin": 0
     }
    ],
-   "v3_ms": 166,
+   "v3_ms": 158,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -17064,7 +17064,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 94
+   "v2_ms_per_variant": 81
   },
   {
    "day": "2026-11-26",
@@ -17287,7 +17287,7 @@
      "min_cin": 0
     }
    ],
-   "v3_ms": 191,
+   "v3_ms": 204,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -17394,7 +17394,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 121
+   "v2_ms_per_variant": 108
   },
   {
    "day": "2026-11-27",
@@ -17623,7 +17623,7 @@
      "min_cin": -5
     }
    ],
-   "v3_ms": 227,
+   "v3_ms": 199,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -17730,7 +17730,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 97
+   "v2_ms_per_variant": 88
   },
   {
    "day": "2026-11-27",
@@ -17921,8 +17921,8 @@
    "v3_states": {
     "no instability": 235,
     "convection suppressed": 100,
-    "initiation increasingly favourable": 225,
-    "convection possible but inhibited": 16
+    "initiation increasingly favourable": 223,
+    "convection possible but inhibited": 18
    },
    "v3_afternoon": [
     {
@@ -17958,7 +17958,7 @@
      "min_cin": -1
     }
    ],
-   "v3_ms": 243,
+   "v3_ms": 228,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -18065,7 +18065,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 129
+   "v2_ms_per_variant": 115
   },
   {
    "day": "2026-11-28",
@@ -18266,7 +18266,7 @@
      "states": {
       "initiation increasingly favourable": 9
      },
-     "min_cin": -6
+     "min_cin": -8
     },
     {
      "model": "ncep_gfs_seamless",
@@ -18281,7 +18281,7 @@
      "states": {
       "initiation increasingly favourable": 9
      },
-     "min_cin": 0
+     "min_cin": -2
     },
     {
      "model": "ukmo_global_deterministic_10km",
@@ -18292,7 +18292,7 @@
      "min_cin": -18
     }
    ],
-   "v3_ms": 210,
+   "v3_ms": 187,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -18399,7 +18399,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 105
+   "v2_ms_per_variant": 91
   },
   {
    "day": "2026-11-28",
@@ -18589,8 +18589,8 @@
    },
    "v3_states": {
     "convection suppressed": 154,
-    "convection possible but inhibited": 59,
-    "initiation increasingly favourable": 301,
+    "convection possible but inhibited": 62,
+    "initiation increasingly favourable": 298,
     "no instability": 62
    },
    "v3_afternoon": [
@@ -18615,7 +18615,7 @@
      "states": {
       "initiation increasingly favourable": 9
      },
-     "min_cin": -1
+     "min_cin": -4
     },
     {
      "model": "ukmo_global_deterministic_10km",
@@ -18627,7 +18627,7 @@
      "min_cin": -10
     }
    ],
-   "v3_ms": 266,
+   "v3_ms": 229,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -18734,7 +18734,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 124
+   "v2_ms_per_variant": 120
   },
   {
    "day": "2026-11-29",
@@ -18923,30 +18923,32 @@
     ]
    },
    "v3_states": {
-    "initiation increasingly favourable": 252,
-    "convection possible but inhibited": 95,
-    "convection suppressed": 87,
+    "initiation increasingly favourable": 247,
+    "convection possible but inhibited": 93,
+    "potential cap erosion": 18,
+    "convection suppressed": 84,
     "no instability": 12,
-    "elevated convection possible despite surface inhibition": 2,
-    "potential cap erosion": 8
+    "elevated convection possible despite surface inhibition": 2
    },
    "v3_afternoon": [
     {
      "model": "ecmwf_ifs025",
      "states": {
       "initiation increasingly favourable": 5,
-      "convection possible but inhibited": 4
+      "convection possible but inhibited": 3,
+      "potential cap erosion": 1
      },
-     "min_cin": -67
+     "min_cin": -107
     },
     {
      "model": "ncep_gfs_seamless",
      "states": {
       "initiation increasingly favourable": 3,
-      "convection possible but inhibited": 4,
-      "convection suppressed": 2
+      "convection possible but inhibited": 3,
+      "convection suppressed": 2,
+      "potential cap erosion": 1
      },
-     "min_cin": -58
+     "min_cin": -100
     },
     {
      "model": "dwd_icon_global",
@@ -18955,18 +18957,19 @@
       "initiation increasingly favourable": 4,
       "convection suppressed": 1
      },
-     "min_cin": -34
+     "min_cin": -84
     },
     {
      "model": "ukmo_global_deterministic_10km",
      "states": {
       "initiation increasingly favourable": 4,
-      "convection possible but inhibited": 5
+      "convection possible but inhibited": 4,
+      "potential cap erosion": 1
      },
      "min_cin": -202
     }
    ],
-   "v3_ms": 205,
+   "v3_ms": 198,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -19073,7 +19076,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 101
+   "v2_ms_per_variant": 92
   },
   {
    "day": "2026-11-29",
@@ -19262,10 +19265,10 @@
     ]
    },
    "v3_states": {
-    "initiation increasingly favourable": 350,
-    "convection suppressed": 109,
-    "convection possible but inhibited": 75,
-    "potential cap erosion": 11,
+    "initiation increasingly favourable": 345,
+    "convection suppressed": 108,
+    "convection possible but inhibited": 79,
+    "potential cap erosion": 13,
     "no instability": 31
    },
    "v3_afternoon": [
@@ -19276,7 +19279,7 @@
       "convection possible but inhibited": 3,
       "convection suppressed": 1
      },
-     "min_cin": -63
+     "min_cin": -94
     },
     {
      "model": "ncep_gfs_seamless",
@@ -19296,7 +19299,7 @@
       "convection possible but inhibited": 2,
       "convection suppressed": 3
      },
-     "min_cin": -26
+     "min_cin": -63
     },
     {
      "model": "ukmo_global_deterministic_10km",
@@ -19308,7 +19311,7 @@
      "min_cin": -110
     }
    ],
-   "v3_ms": 278,
+   "v3_ms": 250,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -19415,7 +19418,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 119
+   "v2_ms_per_variant": 110
   },
   {
    "day": "2026-11-30",
@@ -19604,8 +19607,8 @@
    "v3_states": {
     "no instability": 232,
     "convection suppressed": 71,
-    "convection possible but inhibited": 20,
-    "initiation increasingly favourable": 19
+    "convection possible but inhibited": 19,
+    "initiation increasingly favourable": 20
    },
    "v3_afternoon": [
     {
@@ -19633,7 +19636,7 @@
      "min_cin": 0
     }
    ],
-   "v3_ms": 133,
+   "v3_ms": 121,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -19714,7 +19717,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 73
+   "v2_ms_per_variant": 65
   },
   {
    "day": "2026-11-30",
@@ -19940,7 +19943,7 @@
      "min_cin": 0
     }
    ],
-   "v3_ms": 232,
+   "v3_ms": 187,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -20047,7 +20050,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 121
+   "v2_ms_per_variant": 113
   },
   {
    "day": "2026-12-01",
@@ -20260,7 +20263,7 @@
      "min_cin": 0
     }
    ],
-   "v3_ms": 110,
+   "v3_ms": 113,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -20341,7 +20344,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 69
+   "v2_ms_per_variant": 68
   },
   {
    "day": "2026-12-01",
@@ -20563,7 +20566,7 @@
      "min_cin": 0
     }
    ],
-   "v3_ms": 208,
+   "v3_ms": 180,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -20670,7 +20673,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 128
+   "v2_ms_per_variant": 111
   },
   {
    "day": "2026-12-02",
@@ -20891,7 +20894,7 @@
      "min_cin": 0
     }
    ],
-   "v3_ms": 150,
+   "v3_ms": 160,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -20998,7 +21001,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 90
+   "v2_ms_per_variant": 86
   },
   {
    "day": "2026-12-03",
@@ -21226,7 +21229,7 @@
      "min_cin": 0
     }
    ],
-   "v3_ms": 182,
+   "v3_ms": 153,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -21333,7 +21336,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 92
+   "v2_ms_per_variant": 90
   },
   {
    "day": "2026-12-03",
@@ -21564,7 +21567,7 @@
      "min_cin": -67
     }
    ],
-   "v3_ms": 203,
+   "v3_ms": 210,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -21671,7 +21674,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 116
+   "v2_ms_per_variant": 106
   },
   {
    "day": "2026-12-04",
@@ -21862,8 +21865,8 @@
    "v3_states": {
     "no instability": 63,
     "potential cap erosion": 14,
-    "convection possible but inhibited": 137,
-    "convection suppressed": 181,
+    "convection possible but inhibited": 138,
+    "convection suppressed": 180,
     "initiation increasingly favourable": 61
    },
    "v3_afternoon": [
@@ -21874,7 +21877,7 @@
       "convection possible but inhibited": 3,
       "initiation increasingly favourable": 2
      },
-     "min_cin": -92
+     "min_cin": -152
     },
     {
      "model": "ncep_gfs_seamless",
@@ -21893,7 +21896,7 @@
       "convection possible but inhibited": 5,
       "convection suppressed": 3
      },
-     "min_cin": -51
+     "min_cin": -61
     },
     {
      "model": "ukmo_global_deterministic_10km",
@@ -21906,7 +21909,7 @@
      "min_cin": -123
     }
    ],
-   "v3_ms": 218,
+   "v3_ms": 173,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -22013,7 +22016,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 99
+   "v2_ms_per_variant": 91
   },
   {
    "day": "2026-12-04",
@@ -22203,10 +22206,10 @@
    },
    "v3_states": {
     "no instability": 194,
-    "convection suppressed": 189,
-    "convection possible but inhibited": 122,
+    "convection suppressed": 188,
+    "convection possible but inhibited": 124,
     "initiation increasingly favourable": 55,
-    "potential cap erosion": 13,
+    "potential cap erosion": 12,
     "elevated convection possible despite surface inhibition": 3
    },
    "v3_afternoon": [
@@ -22234,7 +22237,7 @@
       "convection possible but inhibited": 6,
       "convection suppressed": 1
      },
-     "min_cin": -72
+     "min_cin": -85
     },
     {
      "model": "ukmo_global_deterministic_10km",
@@ -22247,7 +22250,7 @@
      "min_cin": -96
     }
    ],
-   "v3_ms": 242,
+   "v3_ms": 217,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -22354,7 +22357,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 120
+   "v2_ms_per_variant": 110
   },
   {
    "day": "2026-12-05",
@@ -22544,10 +22547,10 @@
    },
    "v3_states": {
     "no instability": 54,
-    "convection suppressed": 129,
-    "convection possible but inhibited": 106,
-    "initiation increasingly favourable": 139,
-    "potential cap erosion": 21,
+    "convection suppressed": 127,
+    "convection possible but inhibited": 105,
+    "initiation increasingly favourable": 138,
+    "potential cap erosion": 25,
     "elevated convection possible despite surface inhibition": 7
    },
    "v3_afternoon": [
@@ -22557,7 +22560,7 @@
       "initiation increasingly favourable": 6,
       "convection suppressed": 3
      },
-     "min_cin": -86
+     "min_cin": -116
     },
     {
      "model": "ncep_gfs_seamless",
@@ -22573,10 +22576,11 @@
     {
      "model": "dwd_icon_global",
      "states": {
-      "initiation increasingly favourable": 7,
-      "convection possible but inhibited": 2
+      "initiation increasingly favourable": 6,
+      "potential cap erosion": 2,
+      "convection possible but inhibited": 1
      },
-     "min_cin": -70
+     "min_cin": -98
     },
     {
      "model": "ukmo_global_deterministic_10km",
@@ -22584,10 +22588,10 @@
       "initiation increasingly favourable": 7,
       "convection suppressed": 2
      },
-     "min_cin": -72
+     "min_cin": -104
     }
    ],
-   "v3_ms": 201,
+   "v3_ms": 204,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -22694,7 +22698,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 95
+   "v2_ms_per_variant": 99
   },
   {
    "day": "2026-12-05",
@@ -22883,11 +22887,11 @@
     ]
    },
    "v3_states": {
-    "convection suppressed": 178,
+    "convection suppressed": 175,
     "no instability": 113,
-    "convection possible but inhibited": 119,
-    "initiation increasingly favourable": 133,
-    "potential cap erosion": 21,
+    "convection possible but inhibited": 118,
+    "initiation increasingly favourable": 129,
+    "potential cap erosion": 29,
     "elevated convection possible despite surface inhibition": 12
    },
    "v3_afternoon": [
@@ -22898,7 +22902,7 @@
       "convection possible but inhibited": 4,
       "convection suppressed": 2
      },
-     "min_cin": -65
+     "min_cin": -93
     },
     {
      "model": "ncep_gfs_seamless",
@@ -22912,11 +22916,11 @@
     {
      "model": "dwd_icon_global",
      "states": {
-      "initiation increasingly favourable": 6,
-      "convection possible but inhibited": 2,
-      "convection suppressed": 1
+      "initiation increasingly favourable": 5,
+      "potential cap erosion": 1,
+      "convection possible but inhibited": 3
      },
-     "min_cin": -57
+     "min_cin": -82
     },
     {
      "model": "ukmo_global_deterministic_10km",
@@ -22927,7 +22931,7 @@
      "min_cin": -58
     }
    ],
-   "v3_ms": 278,
+   "v3_ms": 254,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -23034,7 +23038,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 118
+   "v2_ms_per_variant": 112
   },
   {
    "day": "2026-12-06",
@@ -23223,12 +23227,12 @@
     ]
    },
    "v3_states": {
-    "convection suppressed": 144,
-    "convection possible but inhibited": 130,
+    "convection suppressed": 142,
+    "convection possible but inhibited": 129,
     "initiation increasingly favourable": 112,
     "no instability": 55,
     "elevated convection possible despite surface inhibition": 6,
-    "potential cap erosion": 9
+    "potential cap erosion": 12
    },
    "v3_afternoon": [
     {
@@ -23238,7 +23242,7 @@
       "convection possible but inhibited": 2,
       "convection suppressed": 3
      },
-     "min_cin": -79
+     "min_cin": -88
     },
     {
      "model": "ncep_gfs_seamless",
@@ -23256,19 +23260,20 @@
       "convection possible but inhibited": 3,
       "convection suppressed": 1
      },
-     "min_cin": -71
+     "min_cin": -95
     },
     {
      "model": "ukmo_global_deterministic_10km",
      "states": {
       "initiation increasingly favourable": 2,
-      "convection possible but inhibited": 5,
-      "convection suppressed": 2
+      "convection possible but inhibited": 3,
+      "convection suppressed": 2,
+      "potential cap erosion": 2
      },
-     "min_cin": -62
+     "min_cin": -106
     }
    ],
-   "v3_ms": 204,
+   "v3_ms": 208,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -23375,7 +23380,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 98
+   "v2_ms_per_variant": 85
   },
   {
    "day": "2026-12-06",
@@ -23565,11 +23570,11 @@
    },
    "v3_states": {
     "convection suppressed": 190,
-    "convection possible but inhibited": 173,
+    "convection possible but inhibited": 171,
     "initiation increasingly favourable": 87,
     "no instability": 84,
     "elevated convection possible despite surface inhibition": 34,
-    "potential cap erosion": 8
+    "potential cap erosion": 10
    },
    "v3_afternoon": [
     {
@@ -23597,18 +23602,19 @@
       "convection possible but inhibited": 3,
       "convection suppressed": 2
      },
-     "min_cin": -50
+     "min_cin": -72
     },
     {
      "model": "ukmo_global_deterministic_10km",
      "states": {
       "initiation increasingly favourable": 2,
-      "convection possible but inhibited": 7
+      "convection possible but inhibited": 5,
+      "potential cap erosion": 2
      },
-     "min_cin": -86
+     "min_cin": -119
     }
    ],
-   "v3_ms": 289,
+   "v3_ms": 237,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -23715,7 +23721,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 125
+   "v2_ms_per_variant": 115
   },
   {
    "day": "2026-12-07",
@@ -23905,20 +23911,21 @@
    },
    "v3_states": {
     "no instability": 21,
-    "convection suppressed": 110,
-    "convection possible but inhibited": 132,
-    "initiation increasingly favourable": 135,
-    "elevated convection possible despite surface inhibition": 12,
-    "potential cap erosion": 46
+    "convection suppressed": 109,
+    "convection possible but inhibited": 134,
+    "initiation increasingly favourable": 131,
+    "potential cap erosion": 49,
+    "elevated convection possible despite surface inhibition": 12
    },
    "v3_afternoon": [
     {
      "model": "ecmwf_ifs025",
      "states": {
       "convection possible but inhibited": 3,
-      "initiation increasingly favourable": 6
+      "initiation increasingly favourable": 4,
+      "potential cap erosion": 2
      },
-     "min_cin": -63
+     "min_cin": -116
     },
     {
      "model": "ncep_gfs_seamless",
@@ -23926,7 +23933,7 @@
       "initiation increasingly favourable": 6,
       "potential cap erosion": 3
      },
-     "min_cin": -147
+     "min_cin": -156
     },
     {
      "model": "dwd_icon_global",
@@ -23935,19 +23942,19 @@
       "convection possible but inhibited": 4,
       "convection suppressed": 1
      },
-     "min_cin": -80
+     "min_cin": -103
     },
     {
      "model": "ukmo_global_deterministic_10km",
      "states": {
       "initiation increasingly favourable": 2,
-      "convection possible but inhibited": 6,
-      "potential cap erosion": 1
+      "convection possible but inhibited": 5,
+      "potential cap erosion": 2
      },
-     "min_cin": -87
+     "min_cin": -104
     }
    ],
-   "v3_ms": 224,
+   "v3_ms": 197,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -24054,7 +24061,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 90
+   "v2_ms_per_variant": 91
   },
   {
    "day": "2026-12-07",
@@ -24245,20 +24252,21 @@
    "v3_states": {
     "no instability": 98,
     "convection suppressed": 162,
-    "convection possible but inhibited": 114,
-    "initiation increasingly favourable": 137,
-    "elevated convection possible despite surface inhibition": 15,
-    "potential cap erosion": 50
+    "convection possible but inhibited": 113,
+    "initiation increasingly favourable": 129,
+    "potential cap erosion": 59,
+    "elevated convection possible despite surface inhibition": 15
    },
    "v3_afternoon": [
     {
      "model": "ecmwf_ifs025",
      "states": {
-      "initiation increasingly favourable": 5,
+      "initiation increasingly favourable": 3,
       "convection suppressed": 2,
-      "convection possible but inhibited": 2
+      "convection possible but inhibited": 2,
+      "potential cap erosion": 2
      },
-     "min_cin": -61
+     "min_cin": -106
     },
     {
      "model": "ncep_gfs_seamless",
@@ -24275,7 +24283,7 @@
       "convection possible but inhibited": 4,
       "convection suppressed": 1
      },
-     "min_cin": -78
+     "min_cin": -103
     },
     {
      "model": "ukmo_global_deterministic_10km",
@@ -24284,10 +24292,10 @@
       "convection possible but inhibited": 5,
       "potential cap erosion": 2
      },
-     "min_cin": -87
+     "min_cin": -91
     }
    ],
-   "v3_ms": 252,
+   "v3_ms": 280,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -24394,7 +24402,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 128
+   "v2_ms_per_variant": 112
   },
   {
    "day": "2026-12-08",
@@ -24620,7 +24628,7 @@
      "min_cin": 0
     }
    ],
-   "v3_ms": 155,
+   "v3_ms": 166,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -24727,7 +24735,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 92
+   "v2_ms_per_variant": 89
   },
   {
    "day": "2026-12-08",
@@ -24954,7 +24962,7 @@
      "min_cin": 0
     }
    ],
-   "v3_ms": 202,
+   "v3_ms": 191,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -25061,7 +25069,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 116
+   "v2_ms_per_variant": 105
   },
   {
    "day": "2026-12-09",
@@ -25250,30 +25258,32 @@
     ]
    },
    "v3_states": {
-    "convection suppressed": 85,
-    "convection possible but inhibited": 79,
-    "initiation increasingly favourable": 191,
+    "convection suppressed": 84,
+    "convection possible but inhibited": 82,
+    "initiation increasingly favourable": 180,
+    "potential cap erosion": 18,
     "elevated convection possible despite surface inhibition": 26,
-    "potential cap erosion": 9,
     "no instability": 66
    },
    "v3_afternoon": [
     {
      "model": "ecmwf_ifs025",
      "states": {
-      "initiation increasingly favourable": 7,
+      "initiation increasingly favourable": 6,
+      "potential cap erosion": 1,
       "elevated convection possible despite surface inhibition": 2
      },
-     "min_cin": -51
+     "min_cin": -110
     },
     {
      "model": "ncep_gfs_seamless",
      "states": {
-      "initiation increasingly favourable": 3,
+      "initiation increasingly favourable": 2,
       "convection possible but inhibited": 3,
+      "potential cap erosion": 1,
       "no instability": 3
      },
-     "min_cin": -38
+     "min_cin": -75
     },
     {
      "model": "dwd_icon_global",
@@ -25282,18 +25292,18 @@
       "convection possible but inhibited": 1,
       "convection suppressed": 2
      },
-     "min_cin": -30
+     "min_cin": -39
     },
     {
      "model": "ukmo_global_deterministic_10km",
      "states": {
-      "initiation increasingly favourable": 7,
-      "convection possible but inhibited": 2
+      "initiation increasingly favourable": 6,
+      "convection possible but inhibited": 3
      },
-     "min_cin": -35
+     "min_cin": -72
     }
    ],
-   "v3_ms": 231,
+   "v3_ms": 209,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -25400,7 +25410,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 99
+   "v2_ms_per_variant": 95
   },
   {
    "day": "2026-12-09",
@@ -25591,10 +25601,10 @@
    "v3_states": {
     "no instability": 190,
     "convection suppressed": 88,
-    "initiation increasingly favourable": 217,
+    "initiation increasingly favourable": 211,
     "convection possible but inhibited": 51,
-    "elevated convection possible despite surface inhibition": 26,
-    "potential cap erosion": 4
+    "potential cap erosion": 10,
+    "elevated convection possible despite surface inhibition": 26
    },
    "v3_afternoon": [
     {
@@ -25603,7 +25613,7 @@
       "initiation increasingly favourable": 6,
       "convection possible but inhibited": 3
      },
-     "min_cin": -78
+     "min_cin": -111
     },
     {
      "model": "ncep_gfs_seamless",
@@ -25621,18 +25631,19 @@
       "convection possible but inhibited": 2,
       "convection suppressed": 1
      },
-     "min_cin": -36
+     "min_cin": -37
     },
     {
      "model": "ukmo_global_deterministic_10km",
      "states": {
       "initiation increasingly favourable": 5,
-      "convection possible but inhibited": 4
+      "convection possible but inhibited": 3,
+      "potential cap erosion": 1
      },
-     "min_cin": -57
+     "min_cin": -85
     }
    ],
-   "v3_ms": 255,
+   "v3_ms": 245,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -25739,7 +25750,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 121
+   "v2_ms_per_variant": 119
   },
   {
    "day": "2026-12-10",
@@ -25928,10 +25939,10 @@
     ]
    },
    "v3_states": {
-    "convection suppressed": 98,
-    "initiation increasingly favourable": 121,
-    "convection possible but inhibited": 153,
-    "potential cap erosion": 24,
+    "convection suppressed": 99,
+    "initiation increasingly favourable": 113,
+    "convection possible but inhibited": 147,
+    "potential cap erosion": 37,
     "no instability": 53,
     "elevated convection possible despite surface inhibition": 7
    },
@@ -25939,8 +25950,8 @@
     {
      "model": "ecmwf_ifs025",
      "states": {
-      "initiation increasingly favourable": 5,
-      "potential cap erosion": 1,
+      "initiation increasingly favourable": 4,
+      "potential cap erosion": 2,
       "convection suppressed": 3
      },
      "min_cin": -304
@@ -25949,9 +25960,10 @@
      "model": "ncep_gfs_seamless",
      "states": {
       "initiation increasingly favourable": 6,
-      "convection possible but inhibited": 3
+      "convection possible but inhibited": 2,
+      "potential cap erosion": 1
      },
-     "min_cin": -78
+     "min_cin": -93
     },
     {
      "model": "dwd_icon_global",
@@ -25959,7 +25971,7 @@
       "convection possible but inhibited": 8,
       "convection suppressed": 1
      },
-     "min_cin": -34
+     "min_cin": -54
     },
     {
      "model": "ukmo_global_deterministic_10km",
@@ -25971,7 +25983,7 @@
      "min_cin": -156
     }
    ],
-   "v3_ms": 220,
+   "v3_ms": 215,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -26078,7 +26090,7 @@
      }
     }
    ],
-   "v2_ms_per_variant": 128
+   "v2_ms_per_variant": 86
   },
   {
    "day": "2026-12-10",
@@ -26265,10 +26277,10 @@
     ]
    },
    "v3_states": {
-    "convection suppressed": 140,
-    "potential cap erosion": 23,
-    "initiation increasingly favourable": 93,
-    "convection possible but inhibited": 148,
+    "convection suppressed": 136,
+    "potential cap erosion": 29,
+    "initiation increasingly favourable": 92,
+    "convection possible but inhibited": 147,
     "no instability": 22,
     "elevated convection possible despite surface inhibition": 6
    },
@@ -26288,7 +26300,7 @@
       "initiation increasingly favourable": 3,
       "convection possible but inhibited": 6
      },
-     "min_cin": -38
+     "min_cin": -59
     },
     {
      "model": "ukmo_global_deterministic_10km",
@@ -26297,10 +26309,10 @@
       "convection possible but inhibited": 1,
       "convection suppressed": 3
      },
-     "min_cin": -65
+     "min_cin": -85
     }
    ],
-   "v3_ms": 214,
+   "v3_ms": 201,
    "diag": [
     {
      "model": "ecmwf_ifs025",
@@ -26381,11 +26393,11 @@
      }
     }
    ],
-   "v2_ms_per_variant": 91
+   "v2_ms_per_variant": 85
   }
  ],
  "cpu": {
-  "v2_ms_per_variant_mean": 108,
-  "max": 134
+  "v2_ms_per_variant_mean": 99,
+  "max": 128
  }
 }

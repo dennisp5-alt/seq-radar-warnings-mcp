@@ -222,14 +222,18 @@ def crop(buf, box):
     return fields
 
 
+GAP = int(os.environ.get('SYN_GAP_BYTES', str(4_000_000)))
+
+
 def coalesce(items):
-    """Merge adjacent byte ranges so a step needs few requests."""
+    """Merge byte ranges closer than GAP so a step needs few requests (the extra bytes are read and discarded:
+    the decoder only keeps the wanted messages because unwanted ones are filtered after decoding)."""
     rs = []
     for it in items:
         a, b = it['off'], (it['off'] + it['len'] - 1) if 'len' in it else it['end']
         if b is None:
             b = a + 50_000_000
-        if rs and a <= rs[-1][1] + 1:
+        if rs and a <= rs[-1][1] + 1 + GAP:
             rs[-1][1] = max(rs[-1][1], b)
         else:
             rs.append([a, b])
@@ -246,8 +250,26 @@ def fetch_step(model, run, step):
         sel = sum((i['len'] if 'len' in i else (i['end'] or i['off']) - i['off'] + 1) for i in want)
         return dict(step=step, url=url, inventory=inventory, selected=len(want), selected_bytes=sel)
     buf = b''.join(get(url, (a, b)) or b'' for a, b in coalesce(want))
-    return dict(step=step, url=url, inventory=inventory, selected=len(want), fields=crop(buf, OUTER),
+    fields = crop(buf, OUTER)
+    if GAP:
+        keys = {i['key'] for i in want}
+        fields = [f for f in fields if wanted(model, f[0], keys)]
+    return dict(step=step, url=url, inventory=inventory, selected=len(want), fields=fields,
                 retrieved=dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'))
+
+
+GFS_SHORT = {'gh': 'HGT', 't': 'TMP', 'r': 'RH', 'u': 'UGRD', 'v': 'VGRD', 'w': 'VVEL', 'absv': 'ABSV'}
+
+
+def wanted(model, meta, keys):
+    """Is a decoded message one of the selected index entries? (Only needed when byte ranges were merged.)"""
+    if model == 'ecmwf':
+        if meta['typeOfLevel'] == 'isobaricInhPa':
+            return meta['shortName'] in ECMWF_PL and str(meta['level']) in ECMWF_PL_LEVELS
+        return meta['shortName'] in ECMWF_SFC
+    if meta['typeOfLevel'] == 'isobaricInhPa':
+        return f"{GFS_SHORT.get(meta['shortName'], '?')}:{meta['level']} mb" in keys
+    return True   # GFS non-pressure-level messages in a merged gap are few and small; kept
 
 
 def write_run(model, run, steps):

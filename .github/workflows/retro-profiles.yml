@@ -14,15 +14,22 @@ concurrency: { group: retro-profiles, cancel-in-progress: false }
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
+      - name: Restore downloads from earlier attempts
+        uses: actions/cache@v4
+        with:
+          path: data/retro
+          key: retro-profiles-v1-${{ github.run_id }}
+          restore-keys: retro-profiles-v1-
       - run: npm install --no-save --no-audit --no-fund undici@6
-      - run: node tools/retro/fetch-retro.mjs
+      - run: timeout 300m node tools/retro/fetch-retro.mjs || true
         env: { RETRO_DAY: '${{ github.event.inputs.day || ''2026-12-10'' }}' }
-      - name: Commit the profiles
+      - name: Commit the profiles (also after a partial download)
+        if: always()
         run: |
           git config user.name "backtest-bot"; git config user.email "backtest-bot@users.noreply.github.com"
           mkdir -p /tmp/out && cp -r data/retro /tmp/out/

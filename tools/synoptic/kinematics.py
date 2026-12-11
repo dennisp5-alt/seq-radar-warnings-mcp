@@ -98,3 +98,40 @@ def bunkers(p, z_agl, u, v, deviation=7.5):
     # definition; the left mover is the favoured supercell in the southern hemisphere.
     du, dv = deviation * sv / mag, -deviation * su / mag
     return dict(right=(mean[0] + du, mean[1] + dv), left=(mean[0] - du, mean[1] - dv), mean=mean)
+
+
+def corfidi(p, z_agl, u, v):
+    """Corfidi (2003) MCS propagation vectors with MetPy's definitions (corfidi_storm_motion): the cloud-layer wind is
+    the pressure-weighted mean (integral of u p dp over integral of p dp) from 850 to 300 hPa, with the profile
+    interpolated linearly in ln p to those bounds; the low-level jet is the strongest wind at or below 850 hPa.
+    Upwind = cloud-layer wind - LLJ; downwind = cloud-layer wind + upwind. Returns dict in m/s, or None."""
+    if p.max() < 850 or p.min() > 300:
+        return None
+    lnp = np.log(p)
+    grid = np.unique(np.concatenate([[850.0, 300.0], p[(p < 850) & (p > 300)]]))[::-1]
+    ug = np.interp(-np.log(grid), -lnp, u); vg = np.interp(-np.log(grid), -lnp, v)
+    den = np.trapezoid(grid, grid)
+    mu, mv = np.trapezoid(ug * grid, grid) / den, np.trapezoid(vg * grid, grid) / den
+    low = p >= 850
+    k = np.argmax(np.hypot(u[low], v[low]))
+    lu, lv = u[low][k], v[low][k]
+    up = (mu - lu, mv - lv)
+    return dict(upwind=up, downwind=(mu + up[0], mv + up[1]), mean_cloud_layer=(mu, mv))
+
+
+def storm_motion(p, z_agl, u, v, lat):
+    """Separate storm-motion estimates; none is called 'the' storm motion.
+    - mean_0_6km: environmental steering (ordinary and pulse storms move roughly with it)
+    - bunkers_right / bunkers_left: deviant supercell motions (Bunkers 2000)
+    - favoured_supercell: the cyclonic mover for the hemisphere (left in the southern hemisphere)
+    - corfidi_upwind / corfidi_downwind: propagation of organised convective systems
+    Radar-observed cell motion is a separate, observed quantity and is never mixed in here."""
+    b = bunkers(p, z_agl, u, v)
+    c = corfidi(p, z_agl, u, v)
+    out = {}
+    if b:
+        out.update(mean_0_6km=b['mean'], bunkers_right=b['right'], bunkers_left=b['left'],
+                   favoured_supercell='bunkers_left' if lat < 0 else 'bunkers_right')
+    if c:
+        out.update(corfidi_upwind=c['upwind'], corfidi_downwind=c['downwind'], mean_850_300=c['mean_cloud_layer'])
+    return out

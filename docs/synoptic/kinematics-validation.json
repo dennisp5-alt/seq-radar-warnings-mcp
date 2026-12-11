@@ -14,5 +14,13 @@
   "worst_bunkers_ms": 0.253,
   "worst_shear_ms": 0.193
  },
+ "hemisphere_mirror": {
+  "worst_ms": 0.0,
+  "favoured_south": "bunkers_left"
+ },
+ "corfidi_vs_metpy": {
+  "worst_ms": 0.0,
+  "note": "same definitions as MetPy (pressure-weighted 850-300 hPa mean, jet = strongest wind at or below 850 hPa)"
+ },
  "passed": true
 }

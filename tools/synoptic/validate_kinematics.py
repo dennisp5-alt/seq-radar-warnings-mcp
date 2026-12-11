@@ -64,6 +64,27 @@ for name, pp, zz, uu, vv in cases:
     worst['shear'] = max(worst['shear'], float(np.hypot(su - msu.m, sv - msv.m)))
 res['soundings_vs_metpy'] = dict(cases=len(cases), worst_bunkers_ms=round(worst['bunkers'], 3), worst_shear_ms=round(worst['shear'], 3))
 ok &= worst['bunkers'] < 0.5 and worst['shear'] < 0.3
+# 4. Hemisphere: mirroring a hodograph (v -> -v) must swap the right and left movers (with v negated), so the
+#    southern-hemisphere cyclonic (left) mover is the mirror image of the northern-hemisphere right mover.
+worst_m = 0
+for name, pp, zz, uu, vv in cases:
+    a = K.bunkers(pp, zz, uu, vv); b = K.bunkers(pp, zz, uu, -vv)
+    worst_m = max(worst_m, np.hypot(a['right'][0] - b['left'][0], a['right'][1] + b['left'][1]),
+                  np.hypot(a['left'][0] - b['right'][0], a['left'][1] + b['right'][1]))
+res['hemisphere_mirror'] = dict(worst_ms=round(float(worst_m), 6), favoured_south=K.storm_motion(cases[0][1], cases[0][2], cases[0][3], cases[0][4], -27)['favoured_supercell'])
+ok &= worst_m < 1e-6
+ok_corf = True
+# 5. Corfidi vectors vs MetPy
+worst_c = 0
+for name, pp, zz, uu, vv in cases:
+    c = K.corfidi(pp, zz, uu, vv)
+    try:
+        up, down = mpcalc.corfidi_storm_motion(pp * units.hPa, uu * units('m/s'), vv * units('m/s'))
+    except Exception as e:
+        res['corfidi_metpy_error'] = str(e)[:100]; break
+    worst_c = max(worst_c, np.hypot(c['upwind'][0] - up[0].m, c['upwind'][1] - up[1].m), np.hypot(c['downwind'][0] - down[0].m, c['downwind'][1] - down[1].m))
+res['corfidi_vs_metpy'] = dict(worst_ms=round(float(worst_c), 3), note='same definitions as MetPy (pressure-weighted 850-300 hPa mean, jet = strongest wind at or below 850 hPa)')
+ok &= worst_c < 0.05
 res['passed'] = bool(ok)
 os.makedirs('docs/synoptic', exist_ok=True)
 json.dump(res, open('docs/synoptic/kinematics-validation.json', 'w'), indent=1)

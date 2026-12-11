@@ -4,7 +4,7 @@
 // Usage: node tools/synoptic/parcels.mjs in.json out.json [--samples]
 import fs from 'node:fs';
 import { buildProfileV2, parcelsV2 } from '../../candidate/v2/profile.js';
-import { mixedLayerMetpy, stableLayers, convectiveTemperature } from '../../candidate/v3/initiation.js';
+import { mixedLayerMetpy, stableLayers, convectiveTemperature, entrainingCape, aboveLfc } from '../../candidate/v3/initiation.js';
 
 const [,, inp, outp, flag] = process.argv;
 const rows = JSON.parse(fs.readFileSync(inp, 'utf8'));
@@ -20,13 +20,16 @@ const out = rows.map(({ id, h, elevation, levels }) => {
   let st = null, tc = null;
   try { st = stableLayers(prof); } catch { st = null; }
   try { tc = convectiveTemperature(prof); } catch { tc = null; }
+  let ent = null, above = null;
+  try { ent = entrainingCape(prof, 0); } catch { ent = null; }
+  try { above = aboveLfc(pc.samples.sb, pc.parcels.sb.lfc_hpa, pc.parcels.sb.el_hpa); } catch { above = null; }
   const P = pc.parcels, pick = k => P[k] ? {
     cape: r1(P[k].cape_jkg), cin: r1(P[k].cin_jkg), lcl: r1(P[k].lcl_hpa), lfc: r1(P[k].lfc_hpa), el: r1(P[k].el_hpa),
     start: P[k].start_hpa, truncated: P[k].truncated } : null;
   const res = { id, ok: true, p_sfc: pc.p_sfc_hpa, levels_used: pc.levels_used, below_ground: pc.below_ground,
     sb: pick('sb'), mu: pick('mu'), ml_stage4: pick('ml'),
     ml: ml ? { cape: r1(ml.cape_jkg), cin: r1(ml.cin_jkg), lcl: r1(ml.lcl_hpa), lfc: r1(ml.lfc_hpa), el: r1(ml.el_hpa), truncated: ml.truncated } : null,
-    stable_layers: st, convective_temperature: tc,
+    stable_layers: st, convective_temperature: tc, entraining_sb: ent, above_lfc_sb: above,
     profile: prof.levels.map(l => ({ p: r1(l.p), t: r1(l.t), td: r1(l.td), z: Math.round(l.z), ws: r1(l.ws), wd: r1(l.wd), src: l.src })) };
   if (keepSamples) res.samples = Object.fromEntries(Object.entries(pc.samples).map(([k, s]) => [k, s.map(x => [r1(x.p), r1(x.Tp)])]));
   return res;

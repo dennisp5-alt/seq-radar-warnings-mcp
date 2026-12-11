@@ -23,7 +23,11 @@ MAX_BYTES = int(float(os.environ.get('SYN_MAX_GB', '40')) * 1e9)   # hard downlo
 MODELS = [m for m in os.environ.get('SYN_MODELS', 'ecmwf,gfs').split(',') if m]
 INVENTORY_ONLY = os.environ.get('SYN_INVENTORY_ONLY') == '1'
 
-ECMWF_BASE = os.environ.get('SYN_ECMWF_BASE', 'https://ecmwf-forecasts.s3.amazonaws.com')
+# Same layout on all three official ECMWF open-data mirrors; tried in order (GitHub's runners sit on Azure).
+ECMWF_MIRRORS = ['https://ai4edataeuwest.blob.core.windows.net/ecmwf',
+                 'https://storage.googleapis.com/ecmwf-open-data',
+                 'https://ecmwf-forecasts.s3.amazonaws.com']
+ECMWF_BASE = ECMWF_MIRRORS[0]
 GFS_BASE = 'https://noaa-gfs-bdp-pds.s3.amazonaws.com'
 
 # GFS: pgrb2.0p25 holds ~700 messages per step; take only what the diagnostics need.
@@ -70,7 +74,7 @@ def plan():
     return dict(sorted(runs.items()))
 
 
-def get(url, rng=None, tries=3):
+def get(url, rng=None, tries=5):
     for k in range(tries):
         try:
             req = urllib.request.Request(url, headers={'Range': f'bytes={rng[0]}-{rng[1]}'} if rng else {})
@@ -85,25 +89,33 @@ def get(url, rng=None, tries=3):
         except urllib.error.HTTPError as e:
             if e.code in (403, 404):
                 return None
-            print('HTTP', e.code, url, e.read()[:300], flush=True)
-            STATS['retries'] += 1; time.sleep(2 * (k + 1))
+            print('HTTP', e.code, url, e.read()[:120], flush=True)
+            STATS['retries'] += 1; time.sleep(min(60, 2 ** (k + 1)) + np.random.rand())
         except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
             print('net error', repr(e), url, flush=True)
-            STATS['retries'] += 1; time.sleep(2 * (k + 1))
+            STATS['retries'] += 1; time.sleep(min(60, 2 ** (k + 1)) + np.random.rand())
     raise RuntimeError(f'failed after {tries} tries: {url}')
 
 
 # ---------- per-model index handling ----------
 
-def ecmwf_url(run, step):
+def ecmwf_url(run, step, base=None):
+    base = base or ECMWF_BASE
     stream = 'oper' if run.hour in (0, 12) else 'scda'
-    return (f"{ECMWF_BASE}/{run:%Y%m%d}/{run:%H}z/ifs/0p25/{stream}/"
+    return (f"{base}/{run:%Y%m%d}/{run:%H}z/ifs/0p25/{stream}/"
             f"{run:%Y%m%d%H}0000-{step}h-{stream}-fc.grib2")
 
 
 def ecmwf_index(run, step):
-    url = ecmwf_url(run, step)
-    raw = get(url.replace('.grib2', '.index'))
+    raw = None
+    for base in ECMWF_MIRRORS:
+        url = ecmwf_url(run, step, base)
+        try:
+            raw = get(url.replace('.grib2', '.index'), tries=3)
+        except RuntimeError:
+            raw = None
+        if raw is not None:
+            break
     if raw is None:
         return url, None
     items = []
@@ -256,8 +268,13 @@ def main():
         rep = report['models'][model] = dict(runs={}, missing=[], inventory={})
         for run, steps in runs.items():
             leads = sorted(steps)
-            with cf.ThreadPoolExecutor(6) as pool:
-                res = list(pool.map(lambda s: fetch_step(model, run, s), leads))
+            def safe(s):
+                try:
+                    return fetch_step(model, run, s)
+                except RuntimeError as e:
+                    return dict(step=s, url=str(e), missing=True)
+            with cf.ThreadPoolExecutor(3) as pool:
+                res = list(pool.map(safe, leads))
             miss = [r['step'] for r in res if r.get('missing')]
             if miss:
                 rep['missing'].append(dict(run=f'{run:%Y-%m-%dT%HZ}', leads=miss))

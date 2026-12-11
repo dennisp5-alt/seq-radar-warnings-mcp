@@ -19,7 +19,7 @@ jobs:
         with: { node-version: '22' }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install -q metpy cartopy xarray netCDF4 matplotlib numpy && sudo apt-get install -y -qq time >/dev/null
+      - run: pip install -q metpy cartopy xarray netCDF4 matplotlib numpy scipy && sudo apt-get install -y -qq time >/dev/null
       - name: Kinematics validation (analytic fields and MetPy)
         run: python tools/synoptic/validate_kinematics.py
       - name: Fetch preserved runs
@@ -27,21 +27,24 @@ jobs:
         run: |
           mkdir -p /tmp/rel data/synoptic/ecmwf data/synoptic/gfs
           gh release download synoptic-archive-dec2026 -D /tmp/rel -p '*.nc'
-          for f in /tmp/rel/*.nc; do b=$(basename $f); m=${b%%_*}; mv "$f" "data/synoptic/$m/${b#*_}"; done
+          mkdir -p data/synoptic/all
+          for f in /tmp/rel/*.nc; do b=$(basename $f); m=${b%%_*}; cp "$f" "data/synoptic/all/$b"; mv "$f" "data/synoptic/$m/${b#*_}"; done
           du -sh data/synoptic/*
       - name: Charts, soundings, validation
         run: |
           /usr/bin/time -v -o /tmp/time.txt python -u tools/synoptic/analyse.py
           grep -E "Maximum resident|Elapsed|User time" /tmp/time.txt | tee out/phase1/time.txt
+          SYN_OUT=out/phase2 /usr/bin/time -v -o /tmp/time2.txt python -u tools/synoptic/features.py data/synoptic/all
+          grep -E "Maximum resident|Elapsed|User time" /tmp/time2.txt | tee out/phase2/time.txt
           du -sh out/phase1
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'synoptic-phase1-${{ github.run_id }}', path: out/phase1, retention-days: 90 }
+        with: { name: 'synoptic-phase1-${{ github.run_id }}', path: out, retention-days: 90 }
       - name: Commit charts and report
         if: success()
         run: |
           git config user.name "backtest-bot"; git config user.email "backtest-bot@users.noreply.github.com"
-          rm -rf /tmp/p1 && cp -r out/phase1 /tmp/p1
+          rm -rf /tmp/p1 /tmp/p2 && cp -r out/phase1 /tmp/p1 && cp -r out/phase2 /tmp/p2
           git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard "origin/$GITHUB_REF_NAME"
-          mkdir -p docs/synoptic && rm -rf docs/synoptic/phase1 && cp -r /tmp/p1 docs/synoptic/phase1
+          mkdir -p docs/synoptic && rm -rf docs/synoptic/phase1 docs/synoptic/phase2 && cp -r /tmp/p1 docs/synoptic/phase1 && cp -r /tmp/p2 docs/synoptic/phase2
           git add docs/synoptic && (git commit -qm "Synoptic Phase 1 charts and report [skip ci]" && git push) || true

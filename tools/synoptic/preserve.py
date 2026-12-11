@@ -1,0 +1,284 @@
+#!/usr/bin/env python3
+"""Preserve the original ECMWF IFS and NOAA GFS forecast runs for the December benchmark events.
+
+Runs on GitHub's runners only. For every run it:
+  1. reads the run's own GRIB2 index and records the full parameter inventory (the audit: nothing is assumed);
+  2. downloads the selected messages by byte range (no whole files);
+  3. crops each message to an outer box on the model's native grid (no interpolation, values unchanged);
+  4. writes one compressed NetCDF per model run with init time, valid time, lead, source URL and retrieval time.
+
+Original forecasts only. A run that is not found is recorded as missing; nothing is substituted for it.
+Resource use (bytes, seconds, peak memory) is measured and written to resources.json.
+"""
+import json, os, re, sys, time, resource, datetime as dt, concurrent.futures as cf, urllib.request, urllib.error
+import numpy as np
+
+OUT = os.environ.get('SYN_OUT', 'data/synoptic')
+OUTER = dict(lat_n=-10.0, lat_s=-40.0, lon_w=135.0, lon_e=165.0)   # outer box kept for the wider-domain study
+MAIN = dict(lat_n=-25.0, lat_s=-32.5, lon_w=148.5, lon_e=154.0)    # approved regional domain
+EVENTS = ['2026-12-07', '2026-12-09', '2026-12-10', '2026-12-11']   # AEST event days
+MAX_LEAD_H = 90            # ECMWF 06/18 UTC runs stop at 90 h; same cap for every run and model
+LOOKBACK_H = 72            # runs from three days before the event day
+MAX_BYTES = int(float(os.environ.get('SYN_MAX_GB', '40')) * 1e9)   # hard download limit for the whole job
+MODELS = [m for m in os.environ.get('SYN_MODELS', 'ecmwf,gfs').split(',') if m]
+INVENTORY_ONLY = os.environ.get('SYN_INVENTORY_ONLY') == '1'
+
+ECMWF_BASE = 'https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com'
+GFS_BASE = 'https://noaa-gfs-bdp-pds.s3.amazonaws.com'
+
+# GFS: pgrb2.0p25 holds ~700 messages per step; take only what the diagnostics need.
+GFS_PL = r'(1000|975|950|925|900|850|800|750|700|650|600|550|500|450|400|350|300|250|200|150|100) mb'
+GFS_KEEP = [re.compile(p) for p in [
+    rf':(HGT|TMP|RH|SPFH|UGRD|VGRD|VVEL|DZDT|ABSV):{GFS_PL}:',
+    r':(PRMSL|MSLET):mean sea level:',
+    r':(PRES|HGT|CAPE|CIN|LAND|HPBL|APCP|ACPCP|PWAT|LFTX|4LFTX):surface:',
+    r':(TMP|DPT|RH|SPFH):2 m above ground:', r':(UGRD|VGRD|GUST):10 m above ground:', r':GUST:surface:',
+    r':(CAPE|CIN):(180-0|90-0|255-0) mb above ground:', r':HLCY:(3000-0|1000-0) m above ground:',
+    r':(USTM|VSTM):6000-0 m above ground:', r':PWAT:entire atmosphere',
+    r':(TMP|UGRD|VGRD|HGT|PRES):(tropopause|max wind):',
+]]
+
+STATS = dict(bytes=0, requests=0, retries=0, t_fetch=0.0, t_crop=0.0)
+
+
+def utc(s):
+    return dt.datetime.strptime(s, '%Y-%m-%dT%H').replace(tzinfo=dt.timezone.utc)
+
+
+def valid_times():
+    """Valid times that matter for each event: 04 AEST to 22 AEST (D-1 18 UTC .. D 12 UTC), every 3 h."""
+    out = {}
+    for d in EVENTS:
+        day = dt.datetime.strptime(d, '%Y-%m-%d').replace(tzinfo=dt.timezone.utc)
+        out[d] = [day - dt.timedelta(hours=6) + dt.timedelta(hours=3 * k) for k in range(7)]
+    return out
+
+
+def plan():
+    """Every 6-hourly run from LOOKBACK_H before the first valid time of each event, with its needed steps."""
+    vts = valid_times()
+    runs = {}
+    for d, vs in vts.items():
+        first = vs[0] - dt.timedelta(hours=LOOKBACK_H)
+        r = first.replace(hour=(first.hour // 6) * 6)
+        while r <= vs[-1]:
+            for v in vs:
+                lead = int((v - r).total_seconds() // 3600)
+                if 0 <= lead <= MAX_LEAD_H:
+                    runs.setdefault(r, {}).setdefault(lead, set()).add(d)
+            r += dt.timedelta(hours=6)
+    return dict(sorted(runs.items()))
+
+
+def get(url, rng=None, tries=3):
+    for k in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={'Range': f'bytes={rng[0]}-{rng[1]}'} if rng else {})
+            t = time.time()
+            with urllib.request.urlopen(req, timeout=120) as r:
+                b = r.read()
+            STATS['t_fetch'] += time.time() - t
+            STATS['bytes'] += len(b); STATS['requests'] += 1
+            if STATS['bytes'] > MAX_BYTES:
+                raise SystemExit(f'download limit reached ({MAX_BYTES} bytes); stopping')
+            return b
+        except urllib.error.HTTPError as e:
+            if e.code in (403, 404):
+                return None
+            STATS['retries'] += 1; time.sleep(2 * (k + 1))
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            STATS['retries'] += 1; time.sleep(2 * (k + 1))
+    raise RuntimeError(f'failed after {tries} tries: {url}')
+
+
+# ---------- per-model index handling ----------
+
+def ecmwf_url(run, step):
+    stream = 'oper' if run.hour in (0, 12) else 'scda'
+    return (f"{ECMWF_BASE}/{run:%Y%m%d}/{run:%H}z/ifs/0p25/{stream}/"
+            f"{run:%Y%m%d%H}0000-{step}h-{stream}-fc.grib2")
+
+
+def ecmwf_index(run, step):
+    url = ecmwf_url(run, step)
+    raw = get(url.replace('.grib2', '.index'))
+    if raw is None:
+        return url, None
+    items = []
+    for line in raw.decode().splitlines():
+        if not line.strip():
+            continue
+        j = json.loads(line)
+        if j.get('levtype') not in ('sfc', 'pl'):
+            continue
+        items.append(dict(key=f"{j['param']}:{j.get('levtype')}:{j.get('levelist', '')}",
+                          off=int(j['_offset']), len=int(j['_length'])))
+    return url, items
+
+
+def gfs_url(run, step):
+    return f"{GFS_BASE}/gfs.{run:%Y%m%d}/{run:%H}/atmos/gfs.t{run:%H}z.pgrb2.0p25.f{step:03d}"
+
+
+def gfs_index(run, step, keep=True):
+    url = gfs_url(run, step)
+    raw = get(url + '.idx')
+    if raw is None:
+        return url, None
+    lines = [l for l in raw.decode().splitlines() if l.strip()]
+    offs = [int(l.split(':')[1]) for l in lines]
+    items = []
+    for i, l in enumerate(lines):
+        end = offs[i + 1] - 1 if i + 1 < len(lines) else None
+        parts = l.split(':')
+        key = f"{parts[3]}:{parts[4]}"
+        if keep and not any(p.search(':' + ':'.join(parts[3:5]) + ':') for p in GFS_KEEP):
+            items.append(dict(key=key, off=offs[i], end=end, skip=True))
+            continue
+        items.append(dict(key=key, off=offs[i], end=end))
+    return url, items
+
+
+# ---------- GRIB decoding and native-grid crop ----------
+
+def crop(buf, box):
+    import eccodes as ec
+    t = time.time()
+    fields = []
+    pos = 0
+    while pos < len(buf):
+        gid = ec.codes_new_from_message(buf[pos:])
+        if gid is None:
+            break
+        try:
+            n = ec.codes_get(gid, 'totalLength')
+            ni, nj = ec.codes_get(gid, 'Ni'), ec.codes_get(gid, 'Nj')
+            la1 = ec.codes_get(gid, 'latitudeOfFirstGridPointInDegrees')
+            lo1 = ec.codes_get(gid, 'longitudeOfFirstGridPointInDegrees')
+            dj = ec.codes_get(gid, 'jDirectionIncrementInDegrees')
+            di = ec.codes_get(gid, 'iDirectionIncrementInDegrees')
+            jpos = ec.codes_get(gid, 'jScansPositively')
+            vals = ec.codes_get_values(gid).reshape(nj, ni)
+            miss = ec.codes_get(gid, 'missingValue')
+            lats = la1 + (dj if jpos else -dj) * np.arange(nj)
+            lons = (lo1 + di * np.arange(ni)) % 360.0
+            jj = np.where((lats <= box['lat_n'] + 1e-6) & (lats >= box['lat_s'] - 1e-6))[0]
+            ii = np.where((lons >= box['lon_w'] - 1e-6) & (lons <= box['lon_e'] + 1e-6))[0]
+            sub = vals[np.ix_(jj, ii)].astype(np.float32)
+            if ec.codes_get(gid, 'bitmapPresent'):
+                sub[sub == miss] = np.nan
+            lvl_type = ec.codes_get(gid, 'typeOfLevel')
+            meta = dict(shortName=ec.codes_get(gid, 'shortName'), name=ec.codes_get(gid, 'name'),
+                        units=ec.codes_get(gid, 'units'), typeOfLevel=lvl_type, level=ec.codes_get(gid, 'level'),
+                        stepRange=str(ec.codes_get(gid, 'stepRange')), paramId=ec.codes_get(gid, 'paramId'),
+                        dataDate=ec.codes_get(gid, 'dataDate'), dataTime=ec.codes_get(gid, 'dataTime'))
+            fields.append((meta, lats[jj], lons[ii], sub))
+            pos += n
+        finally:
+            ec.codes_release(gid)
+    STATS['t_crop'] += time.time() - t
+    return fields
+
+
+def coalesce(items):
+    """Merge adjacent byte ranges so a step needs few requests."""
+    rs = []
+    for it in items:
+        a, b = it['off'], (it['off'] + it['len'] - 1) if 'len' in it else it['end']
+        if b is None:
+            b = a + 50_000_000
+        if rs and a <= rs[-1][1] + 1:
+            rs[-1][1] = max(rs[-1][1], b)
+        else:
+            rs.append([a, b])
+    return rs
+
+
+def fetch_step(model, run, step):
+    url, items = (ecmwf_index if model == 'ecmwf' else gfs_index)(run, step)
+    if items is None:
+        return dict(step=step, url=url, missing=True)
+    inventory = sorted({i['key'] for i in items})
+    want = [i for i in items if not i.get('skip')]
+    if INVENTORY_ONLY:
+        sel = sum((i['len'] if 'len' in i else (i['end'] or i['off']) - i['off'] + 1) for i in want)
+        return dict(step=step, url=url, inventory=inventory, selected=len(want), selected_bytes=sel)
+    buf = b''.join(get(url, (a, b)) or b'' for a, b in coalesce(want))
+    return dict(step=step, url=url, inventory=inventory, selected=len(want), fields=crop(buf, OUTER),
+                retrieved=dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'))
+
+
+def write_run(model, run, steps):
+    import xarray as xr
+    ok = [s for s in steps if not s.get('missing')]
+    if not ok:
+        return None
+    lat, lon = ok[0]['fields'][0][1], ok[0]['fields'][0][2]
+    names = {}
+    for s in ok:
+        for meta, *_ in s['fields']:
+            nm = f"{meta['shortName']}_{meta['typeOfLevel']}_{meta['level']}"
+            names.setdefault(nm, meta)
+    leads = [s['step'] for s in ok]
+    data = {}
+    for nm, meta in names.items():
+        arr = np.full((len(ok), len(lat), len(lon)), np.nan, np.float32)
+        for k, s in enumerate(ok):
+            for m, la, lo, v in s['fields']:
+                if f"{m['shortName']}_{m['typeOfLevel']}_{m['level']}" == nm and v.shape == arr.shape[1:]:
+                    arr[k] = v
+        data[nm] = (('lead', 'lat', 'lon'), arr, {k: str(v) for k, v in meta.items()})
+    ds = xr.Dataset(data, coords=dict(lead=('lead', np.array(leads, np.int32), {'units': 'hours'}),
+                                      valid_time=('lead', np.array([(run + dt.timedelta(hours=h)).strftime('%Y-%m-%dT%H:%MZ') for h in leads])),
+                                      lat=lat, lon=lon))
+    ds.attrs = dict(model=model, init_time=run.strftime('%Y-%m-%dT%H:%MZ'), grid='native 0.25 deg, cropped, not interpolated',
+                    box=json.dumps(OUTER), sources=json.dumps({str(s['step']): s['url'] for s in ok}),
+                    retrieved=json.dumps({str(s['step']): s['retrieved'] for s in ok}),
+                    licence='ECMWF open data, CC BY 4.0' if model == 'ecmwf' else 'NOAA GFS, US Government public domain',
+                    kind='original forecast (not analysis or reanalysis)')
+    path = f"{OUT}/{model}/{run:%Y%m%d%H}.nc"
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    ds.to_netcdf(path, encoding={v: dict(zlib=True, complevel=4) for v in data})
+    return path, os.path.getsize(path), len(names)
+
+
+def main():
+    t0 = time.time()
+    now = dt.datetime.now(dt.timezone.utc)
+    since = utc(os.environ['SYN_RUNS_FROM']) if os.environ.get('SYN_RUNS_FROM') else None
+    runs = {r: v for r, v in plan().items() if r <= now - dt.timedelta(hours=7) and (since is None or r >= since)}
+    if INVENTORY_ONLY:   # audit: one old and one recent run per model (retention check)
+        ks = list(runs); runs = {k: runs[k] for k in (ks[0], ks[-1])}
+    report = dict(events=EVENTS, outer_box=OUTER, main_box=MAIN, max_lead_h=MAX_LEAD_H, models={})
+    for model in MODELS:
+        rep = report['models'][model] = dict(runs={}, missing=[], inventory={})
+        for run, steps in runs.items():
+            leads = sorted(steps)
+            with cf.ThreadPoolExecutor(6) as pool:
+                res = list(pool.map(lambda s: fetch_step(model, run, s), leads))
+            miss = [r['step'] for r in res if r.get('missing')]
+            if miss:
+                rep['missing'].append(dict(run=f'{run:%Y-%m-%dT%HZ}', leads=miss))
+            for r in res:
+                if r.get('inventory') and not rep['inventory']:
+                    rep['inventory'] = dict(sample=f"{run:%Y-%m-%dT%HZ}+{r['step']}h", keys=r['inventory'],
+                                            selected=r.get('selected'), selected_bytes=r.get('selected_bytes'))
+            info = dict(leads=leads, events=sorted({e for s in steps.values() for e in s}), found=len(leads) - len(miss))
+            if not INVENTORY_ONLY:
+                w = write_run(model, run, res)
+                if w:
+                    info.update(file=w[0], bytes=w[1], variables=w[2])
+            rep['runs'][f'{run:%Y-%m-%dT%HZ}'] = info
+            print(model, f'{run:%Y-%m-%dT%HZ}', info.get('found'), '/', len(leads), 'steps', f"{STATS['bytes']/1e9:.2f} GB", flush=True)
+    report['resources'] = dict(downloaded_bytes=STATS['bytes'], requests=STATS['requests'], retries=STATS['retries'],
+                               fetch_seconds=round(STATS['t_fetch'], 1), decode_crop_seconds=round(STATS['t_crop'], 1),
+                               wall_seconds=round(time.time() - t0, 1),
+                               peak_rss_mb=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1))
+    os.makedirs(OUT, exist_ok=True)
+    with open(f'{OUT}/preserve-report.json', 'w') as f:
+        json.dump(report, f, indent=1)
+    print(json.dumps(report['resources']))
+
+
+if __name__ == '__main__':
+    main()

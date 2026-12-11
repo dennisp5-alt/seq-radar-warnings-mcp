@@ -1,0 +1,65 @@
+name: Synoptic Phase 1 - preserve original forecast runs
+# Phase 1 only (owner-approved 11 Dec 2026). Run by hand through tools/synoptic/job.json; never scheduled.
+# Downloads selected messages of the original ECMWF open-data and NOAA GFS runs from their public AWS buckets,
+# crops them to the outer box on the native grid, and keeps them as a workflow artifact and release assets.
+# No Cloudflare credentials, no production data, no observations.
+on:
+  push:
+    branches: [synoptic/phase1]
+    paths: ['tools/synoptic/job.json', '.github/workflows/synoptic-phase1.yml']
+permissions:
+  contents: write
+concurrency: { group: synoptic-phase1, cancel-in-progress: false }
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GRIB tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libeccodes-dev time >/dev/null
+          pip install -q eccodes xarray netCDF4 numpy
+          python -c "import eccodes; print('eccodes', eccodes.codes_get_api_version())"
+      - name: Read job settings
+        id: job
+        run: |
+          echo "mode=$(jq -r .mode tools/synoptic/job.json)" >> $GITHUB_OUTPUT
+          echo "models=$(jq -r .models tools/synoptic/job.json)" >> $GITHUB_OUTPUT
+          echo "from=$(jq -r .runs_from tools/synoptic/job.json)" >> $GITHUB_OUTPUT
+          echo "maxgb=$(jq -r .max_gb tools/synoptic/job.json)" >> $GITHUB_OUTPUT
+      - name: Preserve
+        env:
+          SYN_INVENTORY_ONLY: ${{ steps.job.outputs.mode == 'inventory' && '1' || '' }}
+          SYN_MODELS: ${{ steps.job.outputs.models }}
+          SYN_RUNS_FROM: ${{ steps.job.outputs.from }}
+          SYN_MAX_GB: ${{ steps.job.outputs.maxgb }}
+        run: |
+          /usr/bin/time -v -o /tmp/time.txt python -u tools/synoptic/preserve.py
+          grep -E "Maximum resident|Elapsed|User time|System time" /tmp/time.txt | tee data/synoptic/time.txt
+          du -sh data/synoptic/* | tee -a data/synoptic/time.txt
+          df -h / | tail -1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synoptic-${{ steps.job.outputs.mode }}-${{ github.run_id }}
+          path: data/synoptic
+          retention-days: 90
+      - name: Release assets (full mode)
+        if: steps.job.outputs.mode == 'full'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          tag=synoptic-archive-dec2026
+          gh release view $tag >/dev/null 2>&1 || gh release create $tag --prerelease --target synoptic/phase1 \
+            --title "Synoptic archive: December 2026 benchmark runs" \
+            --notes "Original ECMWF open-data (CC BY 4.0) and NOAA GFS (public domain) forecast runs for 7, 9, 10 and 11 Dec 2026, cropped to 10-40 S, 135-165 E on the native 0.25 degree grid. Not interpolated. Not analyses or reanalyses."
+          for m in $(ls data/synoptic | grep -v '\.'); do
+            for f in data/synoptic/$m/*.nc; do cp "$f" "/tmp/${m}_$(basename $f)"; gh release upload $tag "/tmp/${m}_$(basename $f)" --clobber; done
+          done
+      - name: Commit the report
+        if: always()
+        run: |
+          git config user.name "backtest-bot"; git config user.email "backtest-bot@users.noreply.github.com"
+          mkdir -p docs/synoptic && cp data/synoptic/preserve-report.json "docs/synoptic/preserve-${{ steps.job.outputs.mode }}.json" && cp data/synoptic/time.txt "docs/synoptic/time-${{ steps.job.outputs.mode }}.txt" || true
+          git fetch -q origin "$GITHUB_REF_NAME" && git stash -q -u && git reset -q --hard "origin/$GITHUB_REF_NAME" && git stash pop -q || true
+          git add docs/synoptic && (git commit -m "Synoptic Phase 1 ${{ steps.job.outputs.mode }} report [skip ci]" && git push) || true

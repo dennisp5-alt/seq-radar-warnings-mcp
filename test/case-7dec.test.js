@@ -9,7 +9,7 @@ import { windowedOutcomes } from '../outcome-v2.js';
 
 test('migration 12 seeds the 7 Dec reports once, with separate provenance classes', async()=>{
  const db=d1();
- const m=await migrate(db);assert.ok(m.applied.includes(12));assert.equal(m.current,14);
+ const m=await migrate(db);assert.ok(m.applied.includes(12));assert.equal(m.current,15);
  const rows=(await db.prepare("SELECT * FROM local_reports WHERE area='toowoomba' AND day_aest='2026-12-07' ORDER BY id").all()).results;
  assert.equal(rows.length,6);
  const by=Object.fromEntries(rows.map(r=>[r.id.replace('2026-12-07-',''),r]));

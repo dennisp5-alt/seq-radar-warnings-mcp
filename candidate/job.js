@@ -10,9 +10,10 @@ import { SAMPLING, MODELS, FIELDS, MOISTURE_EXTRA, fetchDeterministic, runInfo, 
 import { alignedConsensus, persistentLevel, blockOf, maxLevel, HAZARDS, aestDate, aestHour } from '../severe-core.js';
 import { candidateAssessment, CANDIDATE_EXTRA_FIELDS, CANDIDATE_VERSION } from './engine.js';
 import { candidateAssessmentV2, dayLevelsV2, V2_EXTRA_FIELDS, ENGINE_VERSION as V2 } from './v2/engine.js';
+import { candidateAssessmentV3, dayLevelsV3, ENGINE_VERSION as V3 } from './v3/engine.js';
 // Engine versions stored for every shadow issue, all on the same download: 1 = Stage 3 baseline (frozen),
 // 2 = Stage 4. Production rules are re-run on the same data inside each row.
-export const ENGINE_VERSIONS=Object.freeze([CANDIDATE_VERSION,V2]);
+export const ENGINE_VERSIONS=Object.freeze([CANDIDATE_VERSION,V2,V3]); // 3 = Stage 4 addendum (initiation), experimental
 
 export const CANDIDATE_SLOTS=Object.freeze({38:'d0',0:'d1'});
 export const CANDIDATE_AREAS=Object.freeze(['toowoomba']);
@@ -97,6 +98,12 @@ export async function recordCandidate(env,lead,nowMs=Date.now(),{fetcher=fetchDe
      cand=candidateAssessment({fetched:f1,points:cfg.points,fromAest,toAest});
      levels=dayLevels(cand.blocks,validDay,start);withoutQc=dayLevels(cand.blocks_without_qc||cand.blocks,validDay,start);
      blocks={candidate:cand.blocks,production:prod.blocks};
+    }else if(v===V3){ // Stage 4 addendum: instability, initiation, conditional severity and confidence kept apart
+     const c3=candidateAssessmentV3({fetched,points:cfg.points,fromAest,toAest});
+     cand={per_model:c3.v2.per_model,coverage:{...c3.v2.coverage,initiation_states:c3.state_counts},qc:c3.v2.qc,centre:c3.centre};
+     levels={...dayLevelsV3(c3.blocks,validDay,start),conditional:dayLevelsV2(c3.blocks_conditional,validDay,start),experimental:true};
+     withoutQc=dayLevelsV3(c3.blocks,validDay,start);
+     blocks={candidate:c3.blocks,candidate_conditional:c3.blocks_conditional,production:prod.blocks};
     }else{
      cand=candidateAssessmentV2({fetched,points:cfg.points,fromAest,toAest});
      levels={...dayLevelsV2(cand.blocks,validDay,start),top_model:dayLevelsV2(cand.blocks_top,validDay,start)};
@@ -115,7 +122,7 @@ export async function recordCandidate(env,lead,nowMs=Date.now(),{fetcher=fetchDe
   }
   const nFail=Object.keys(failed).length;
   out.push({area,status:nFail?(Object.keys(stored).length?'partial_error':'error'):'stored',reason:nFail?Object.entries(failed).map(([v,e])=>'v'+v+': '+e).join('; '):undefined,
-   versions:Object.keys(stored).map(Number),candidate:stored[CANDIDATE_VERSION],candidate_v2:stored[V2],production});
+   versions:Object.keys(stored).map(Number),candidate:stored[CANDIDATE_VERSION],candidate_v2:stored[V2],candidate_v3:stored[V3],production});
  }
  return {status:out.map(o=>o.area+':'+o.status).join(' '),results:out};
 }

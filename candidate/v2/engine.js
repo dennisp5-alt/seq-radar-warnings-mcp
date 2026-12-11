@@ -68,8 +68,11 @@ export function hourPhysicsV2(h,i,elevation){
   pw:pwProvider!==null?{mm:pwProvider,source:'provider'}:pwProf?{mm:pwProf.mm,source:'profile to '+pwProf.top_hpa+' hPa'}:{mm:null,source:'unavailable'},
   pw_both:{provider:pwProvider,profile:pwProf?.mm??null,profile_to_300:pwProf?.to_300_mm??null,profile_top_hpa:pwProf?.top_hpa??null,complete_column:pwProf?.complete_column??null},
   provider_cape:g('cape'),provider_cin:g('convective_inhibition'),eff_shear:eff,
+  t500:g('temperature_500hPa'),u850:toVector(g('wind_speed_850hPa'),g('wind_direction_850hPa')),wd850:g('wind_direction_850hPa'),ws850:g('wind_speed_850hPa'),
   q2:t2===null||td2===null?null:1000*(mixingRatio(1000,Math.min(td2,t2))??NaN),u10v10:toVector(g('wind_speed_10m'),g('wind_direction_10m')),
   profile:prof.ok?{p_sfc:Math.round(prof.p_sfc_hpa*10)/10,method:prof.p_sfc_method,levels:prof.levels_used.length,top:Math.round(prof.top_hpa)}:{reason:prof.reason}};
+ // Kept (not stored) for the Stage 4 addendum's inhibition diagnostics; nothing in version 2 reads them.
+ Object.defineProperty(phys,'profile_obj',{value:prof,enumerable:false});Object.defineProperty(phys,'parcels_full',{value:pc,enumerable:false});
  // v1-compatible view for the shared QC and definition checks.
  phys.parcels=pc.ok?{ok:true,parcels:pc.parcels,mu_approx:{...pc.mu,parcel:pc.parcels.mu?'mu':'sb'},truncated:pc.truncated}:{ok:false,reason:pc.reason};
  return phys;
@@ -207,7 +210,7 @@ function consensus(per){
 const blocksOf=(cons,field)=>[...new Set(cons.flatMap(hs=>hs.map(x=>blockOf(x.time_aest))))].sort()
  .map(b=>({block_start_aest:b,levels:Object.fromEntries(KEYS.map(h=>[h,maxLevel(cons.map(hs=>persistentLevel(hs.filter(x=>blockOf(x.time_aest)===b).map(x=>x[field][h]))))]))}));
 
-export function candidateAssessmentV2({fetched,points,fromAest,toAest,opts=OPTIONS_V2}){
+export function candidateAssessmentV2({fetched,points,fromAest,toAest,opts=OPTIONS_V2,onRows=null}){
  const ok=fetched.filter(f=>f&&Array.isArray(f.list)&&f.list.length);
  const analysed=ok.map(f=>({...analyseModelV2(f.model,f.list,points,fromAest,toAest),source_kind:f.source_kind,fields:f.fields||[],list:f.list}));
  const qc=opts.qc?capeQc(analysed):{flags:new Map(),decisions:[]};
@@ -221,6 +224,7 @@ export function candidateAssessmentV2({fetched,points,fromAest,toAest,opts=OPTIO
   return {per,blocks:blocksOf(cons,'levels'),blocks_top:blocksOf(cons,'top')};
  };
  const withQc=run(true),raw=opts.qc?run(false):withQc;
+ if(onRows)onRows(withQc.per,analysed); // the addendum engine (version 3) builds on these rows; version 2 output is unchanged
  const perModel=withQc.per.map(m=>{
   const all=m.rows.flat(),src=analysed.find(a=>a.model===m.model);
   const lv=Object.fromEntries(KEYS.map(hz=>[hz,maxLevel(m.rows.map(rows=>persistentLevel(rows.map(r=>r.hazards[hz]))))]));

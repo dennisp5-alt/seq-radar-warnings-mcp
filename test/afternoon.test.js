@@ -35,7 +35,7 @@ test('newer run: d0_pm and d1_pm stored with both engines, one download per mode
  assert.match(r.status,/d0_pm:.*stored/);assert.match(r.status,/d1_pm:.*stored/);
  assert.equal(log.length,4,'four model downloads serve both leads');
  const rows=db.raw.prepare('SELECT valid_day_aest,lead,engine_version,production_same_inputs_json FROM severe_candidate_assessments ORDER BY lead,engine_version').all();
- assert.deepEqual(rows.map(x=>x.valid_day_aest+' '+x.lead+' v'+x.engine_version),['2026-12-07 d0_pm v1','2026-12-07 d0_pm v2','2026-12-08 d1_pm v1','2026-12-08 d1_pm v2'],'Stage 3 and Stage 4 rows from the same download');
+ assert.deepEqual(rows.map(x=>x.valid_day_aest+' '+x.lead+' v'+x.engine_version),['2026-12-07 d0_pm v1','2026-12-07 d0_pm v2','2026-12-07 d0_pm v3','2026-12-08 d1_pm v1','2026-12-08 d1_pm v2','2026-12-08 d1_pm v3'],'Stage 3, Stage 4 and addendum rows from the same download');
  assert.ok(JSON.parse(rows[0].production_same_inputs_json).levels);
  assert.equal(db.raw.prepare('SELECT COUNT(*) n FROM severe_assessments').get().n,2,'no operational record added or changed');
 });

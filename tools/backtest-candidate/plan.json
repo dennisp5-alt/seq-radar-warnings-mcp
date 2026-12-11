@@ -931,6 +931,44 @@
     "rain": 2
    },
    "production_inputs": "4 models deterministic"
+  },
+  {
+   "day": "2026-12-10",
+   "lead": "d0",
+   "issued_utc": "2026-12-09T19:30:38Z",
+   "runs": {
+    "ecmwf_ifs025": "2026-12-09T06:00",
+    "ncep_gfs_seamless": "2026-12-09T06:00",
+    "dwd_icon_global": "2026-12-09T06:00",
+    "ukmo_global_deterministic_10km": "2026-12-09T06:00"
+   },
+   "production_archived_levels": {
+    "development": 2,
+    "organised": 0,
+    "hail": 0,
+    "wind": 1,
+    "rain": 1
+   },
+   "production_inputs": "4 models deterministic"
+  },
+  {
+   "day": "2026-12-10",
+   "lead": "d1",
+   "issued_utc": "2026-12-09T01:00:38Z",
+   "runs": {
+    "ecmwf_ifs025": "2026-12-08T12:00",
+    "ncep_gfs_seamless": "2026-12-08T12:00",
+    "dwd_icon_global": "2026-12-08T18:00",
+    "ukmo_global_deterministic_10km": "2026-12-08T12:00"
+   },
+   "production_archived_levels": {
+    "development": 3,
+    "organised": 0,
+    "hail": 0,
+    "wind": 1,
+    "rain": 1
+   },
+   "production_inputs": "4 models deterministic"
   }
  ],
  "truth": {
@@ -1149,6 +1187,15 @@
    "rain": 0,
    "source": "PROVISIONAL (outcome v2 not yet final; from the reviewed evidence record)",
    "category": "ordinary thunderstorm, pea hail (second December benchmark)"
+  },
+  "2026-12-10": {
+   "development": 0,
+   "organised": 0,
+   "hail": 0,
+   "wind": 0,
+   "rain": 0,
+   "source": "PROVISIONAL (outcome v2 not yet final): no storm signature, thunder report or rain above 0.4 mm at any area station; towering cumulus seen; a possible cumulonimbus to the east unconfirmed",
+   "category": "towering cumulus without a local thunderstorm (third December benchmark)"
   }
  },
  "progress_note": "Run 1 (8 Dec, 01:23–06:25 UTC): 17 of 44 issues downloaded, storm days first; the Single Runs server needed up to 200 s to open each run. Later runs resume from the cache and fill the quiet days.",
@@ -1536,6 +1583,22 @@
    "wind": 0,
    "rain": 0,
    "source": "PROVISIONAL (outcome v2 not yet final; from the reviewed evidence record): thunder, BOM signature ~17:00 (wind NNE to SSE, 24.4 to 20.3 C), 13.8 mm in the 9 am day; pea hail 5-10 mm is not large hail; max 83 km/h (Oakey), not damaging"
+  },
+  "2026-12-10|d0": {
+   "development": 0,
+   "organised": 0,
+   "hail": 0,
+   "wind": 0,
+   "rain": 0,
+   "source": "PROVISIONAL (outcome v2 not yet final): no storm signature, thunder report or rain above 0.4 mm at any area station; towering cumulus seen; a possible cumulonimbus to the east unconfirmed"
+  },
+  "2026-12-10|d1": {
+   "development": 0,
+   "organised": 0,
+   "hail": 0,
+   "wind": 0,
+   "rain": 0,
+   "source": "PROVISIONAL (outcome v2 not yet final): no storm signature, thunder report or rain above 0.4 mm at any area station; towering cumulus seen; a possible cumulonimbus to the east unconfirmed"
   }
  },
  "gusts": {
@@ -1599,6 +1662,7 @@
  },
  "stage4": {
   "development_period": "2026-11-16 to 2026-12-08 (Stage 3 diagnosis used these issues: in-sample)",
-  "independent_period": "2026-12-09 onward (not used to design Stage 4)"
+  "independent_period": "2026-12-09 onward (not used to design Stage 4)",
+  "addendum": "10 Dec was added on 11 Dec, after the addendum module was designed around it: in-sample for version 3"
  }
 }

@@ -22,7 +22,7 @@ export function distinctRuns(){
  return [...m.values()];
 }
 // Priority: storm and event days first, so an interrupted run still covers the cases that matter most.
-const PRIORITY=['2026-12-09','2026-12-07','2026-11-16','2026-11-29','2026-12-08','2026-12-05','2026-11-28','2026-11-24','2026-12-03'];
+const PRIORITY=['2026-12-10','2026-12-09','2026-12-07','2026-11-16','2026-11-29','2026-12-08','2026-12-05','2026-11-28','2026-11-24','2026-12-03'];
 export function orderedRuns(){
  const rank=d=>{const i=PRIORITY.indexOf(d);return i<0?99:i;};
  const m=new Map();

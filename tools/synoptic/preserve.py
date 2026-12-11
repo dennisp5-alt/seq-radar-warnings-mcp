@@ -246,7 +246,7 @@ def crop(buf, box):
     return fields
 
 
-GAP = int(os.environ.get('SYN_GAP_BYTES', str(4_000_000)))
+GAP = int(os.environ.get('SYN_GAP_BYTES', str(1_000_000)))
 
 
 def coalesce(items):
@@ -273,11 +273,16 @@ def fetch_step(model, run, step):
     if INVENTORY_ONLY:
         sel = sum((i['len'] if 'len' in i else (i['end'] or i['off']) - i['off'] + 1) for i in want)
         return dict(step=step, url=url, inventory=inventory, selected=len(want), selected_bytes=sel)
-    buf = b''.join(get(url, (a, b)) or b'' for a, b in coalesce(want))
-    fields = crop(buf, OUTER)
-    if GAP:
-        keys = {i['key'] for i in want}
-        fields = [f for f in fields if wanted(model, f[0], keys)]
+    # Fetch merged ranges, then cut out only the wanted messages: bytes inside a merge gap are never decoded.
+    chunks = [(a, b, get(url, (a, b)) or b'') for a, b in coalesce(want)]
+    parts = []
+    for it in want:
+        for a, b, data in chunks:
+            if a <= it['off'] <= b:
+                start = it['off'] - a
+                stop = start + it['len'] if 'len' in it else (it['end'] - a + 1 if it.get('end') is not None else len(data))
+                parts.append(data[start:stop]); break
+    fields = crop(b''.join(parts), OUTER)
     return dict(step=step, url=url, inventory=inventory, selected=len(want), fields=fields,
                 retrieved=dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'))
 

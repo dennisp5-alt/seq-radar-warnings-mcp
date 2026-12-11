@@ -1,1 +1,27 @@
-{ "budget_bytes": 40000000000, "used_bytes": 0, "batches": [], "note": "One-off extended-validation allowance (owner-approved 11 Dec 2026), including retries. Each batch stops before the remaining allowance is exceeded." }
+{
+ "budget_bytes": 40000000000,
+ "used_bytes": 4536611489,
+ "batches": [
+  {
+   "batch": "sample-1",
+   "downloaded_bytes": 4536611489,
+   "requests": 2449,
+   "failed": 0,
+   "per_model": {
+    "ecmwf": {
+     "bytes": 1276668562,
+     "requests": 614,
+     "failed": 0,
+     "retries": 0
+    },
+    "gfs": {
+     "bytes": 3259942927,
+     "requests": 1835,
+     "failed": 0,
+     "retries": 0
+    }
+   }
+  }
+ ],
+ "note": "One-off extended-validation allowance (owner-approved 11 Dec 2026), including retries. Each batch stops before the remaining allowance is exceeded."
+}

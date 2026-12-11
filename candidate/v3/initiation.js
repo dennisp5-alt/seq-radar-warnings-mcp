@@ -8,7 +8,7 @@
 // Deliberately NOT a universal CIN threshold: inhibition is weighed against the lift available (model convection,
 // boundaries, ascent, heating towards the convective temperature, upslope flow, moistening, cooling aloft), so strong
 // lift can overcome strong inhibition. Every state below is experimental until validated.
-import { mixingRatio, virtualK } from '../parcel.js';
+import { mixingRatio, virtualK, liftParcel } from '../parcel.js';
 
 const Rd=287.04,cp=1005.7,g0=9.80665,Lv=2.501e6,eps=0.622,KAPPA=Rd/cp;
 const es=t=>6.112*Math.exp(17.67*t/(t+243.5));
@@ -113,6 +113,24 @@ export function aboveLfc(samples,lfcHpa,elHpa){
   restricted:!!(dip&&dip.b_k<=0.5)||(elTe!==null&&elTe>-10)};
 }
 
+/**
+ * 100 hPa mixed-layer parcel with MetPy's convention for CIN: the environment inside the mixed layer is replaced by the
+ * parcel's own starting state (MetPy mixed_layer_cape_cin), so CIN is counted from the top of the layer. Version 2's
+ * mixed-layer values (environment kept) are preserved for comparison.
+ */
+export function mixedLayerMetpy(prof){
+ const G=prof._grid,top=prof.p_sfc_hpa-100;if(!G||G.p.at(-1)>=top)return null;
+ let th=0,r=0,w=0;
+ for(let j=0;j<G.p.length-1;j++){const a=G.p[j],b=G.p[j+1];if(a<=top)break;const lo=Math.max(b,top),dp=a-lo;
+  const ta=(G.t[j]+273.15)*Math.pow(1000/a,KAPPA),tb=(G.t[j+1]+273.15)*Math.pow(1000/b,KAPPA);th+=(ta+tb)/2*dp;r+=(G.r[j]+G.r[j+1])/2*dp;w+=dp;}
+ th/=w;r/=w;const T=th*Math.pow(prof.p_sfc_hpa/1000,KAPPA)-273.15,td=tdFromR(prof.p_sfc_hpa,r);if(td===null)return null;
+ const sfc=prof.levels[0];
+ const prof2={...prof,levels:[{...sfc,t:T,td:Math.min(td,T)},...prof.levels.slice(1).filter(l=>l.p<top)],_grid:undefined};
+ const x=liftParcel(prof2,prof.p_sfc_hpa,T,Math.min(td,T));
+ return {cape_jkg:x.cape_jkg,cin_jkg:x.cin_jkg,lcl_hpa:x.lcl_hpa,lfc_hpa:x.lfc_hpa,el_hpa:x.el_hpa,start_hpa:Math.round(prof.p_sfc_hpa),t_c:Math.round(T*10)/10,td_c:Math.round(td*10)/10,
+  truncated:!!x.buoyant_at_top,no_lfc:x.no_lfc,samples:x.samples,method:'MetPy convention (mixed-layer environment replaced)'};
+}
+
 const cinClass=cin=>{const c=Math.abs(cin??0),t=S.cin_classes_jkg;return c<t[0]?0:c<t[1]?1:c<t[2]?2:3;};
 
 /**
@@ -122,7 +140,9 @@ const cinClass=cin=>{const c=Math.abs(cin??0),t=S.cin_classes_jkg;return c<t[0]?
 export function initiationHour(phys,ctx){
  const pc=phys.parcels_full,prof=phys.profile_obj;
  if(!pc?.ok||!prof?.ok)return {state:'unknown',cls:null,reason:'profile unavailable'};
- const P=pc.parcels,list=['sb','ml','mu'].filter(k=>P[k]).map(k=>({k,...P[k]}));
+ const mlm=mixedLayerMetpy(prof);
+ const P={...pc.parcels,...(mlm?{ml:mlm}:{})},samples={...pc.samples,...(mlm?{ml:mlm.samples}:{})};
+ const list=['sb','ml','mu'].filter(k=>P[k]).map(k=>({k,...P[k]}));
  const anyCape=Math.max(0,...list.map(x=>x.cape_jkg));
  // The easiest parcel to release: enough CAPE, least inhibition.
  const rel=list.filter(x=>x.cape_jkg>=S.releasable_cape_jkg).sort((a,b)=>Math.abs(a.cin_jkg)-Math.abs(b.cin_jkg))[0]||null;
@@ -132,7 +152,7 @@ export function initiationHour(phys,ctx){
  const layers=stableLayers(prof),tc=convectiveTemperature(prof),moist=moistureProfile(prof,rel?.lcl_hpa??sb.lcl_hpa);
  const relKey=rel?.k??'sb',j0=prof._grid.p.findIndex(p=>Math.abs(p-(P[relKey].start_hpa))<=2.5);
  const ent=entrainingCape(prof,Math.max(0,j0));
- const above=rel?aboveLfc(pc.samples[rel.k],rel.lfc_hpa,rel.el_hpa):{restricted:null};
+ const above=rel?aboveLfc(samples[rel.k],rel.lfc_hpa,rel.el_hpa):{restricted:null};
  const inhibition=rel?cinClass(rel.cin_jkg):3;
  const t2=prof.levels[0].t,heatGap=tc?tc.tc_c-t2:null;
  // Lift available (each ingredient named, none decisive alone).
@@ -168,6 +188,7 @@ export function initiationHour(phys,ctx){
  return {state,cls,inhibition,forcing:Math.round(F*10)/10,lift:f,limits,elevated,
   releasable:rel?{parcel:rel.k,cape_jkg:rel.cape_jkg,cin_jkg:rel.cin_jkg,lcl_hpa:rel.lcl_hpa,lfc_hpa:rel.lfc_hpa,el_hpa:rel.el_hpa,truncated:rel.truncated}:null,
   parcels:Object.fromEntries(list.map(x=>[x.k,{cape:x.cape_jkg,cin:x.cin_jkg,lcl:x.lcl_hpa,lfc:x.lfc_hpa,el:x.el_hpa,start:x.start_hpa}])),
+  ml_stage4:pc.parcels.ml?{cape:pc.parcels.ml.cape_jkg,cin:pc.parcels.ml.cin_jkg}:null,
   convective_temperature:tc,heat_gap_c:heatGap===null?null:Math.round(heatGap*10)/10,stable_layers:layers,moisture:moist,entrainment:ent,above_lfc:above,
   levels_used:prof.levels.length-1,profile_note:prof.levels.length-1<8?'coarse profile: fewer than 8 levels above the ground':null};
 }

@@ -33,3 +33,11 @@ test('engine v3: separate instability, initiation and conditional classes; expec
  assert.ok(d.development<=Math.max(d.initiation??0,0)||d.development===0);
  assert.match(a.inputs,/no BOM/);assert.equal(a.experimental,true);
 });
+test('MetPy: CIN on real soundings: surface parcel within 10 J/kg or 10 %; mixed layer (MetPy convention) within 25 J/kg or 15 %',async()=>{
+ const { readFileSync } = await import('node:fs');
+ const { mixedLayerMetpy } = await import('../candidate/v3/initiation.js');
+ const ref=JSON.parse(readFileSync(new URL('./fixtures/candidate/metpy-v2-reference.json',import.meta.url)));
+ for(const c of ref.cases){const prof=buildProfileV2(c.sampled_v2.hourly,0,c.elevation_m),pc=parcelsV2(prof),g=c.sampled_v2.metpy_on_grid;
+  assert.ok(Math.abs(pc.parcels.sb.cin_jkg-g.sb[1])<=Math.max(10,0.1*Math.abs(g.sb[1])),`${c.name} SB CIN ${pc.parcels.sb.cin_jkg} vs ${g.sb[1]}`);
+  const m=mixedLayerMetpy(prof);assert.ok(Math.abs(m.cin_jkg-g.ml[1])<=Math.max(25,0.15*Math.abs(g.ml[1])),`${c.name} ML CIN ${m.cin_jkg} vs ${g.ml[1]}`);}
+});

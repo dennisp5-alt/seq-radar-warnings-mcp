@@ -1,0 +1,31 @@
+name: Retrospective model profiles (benchmark day)
+# Downloads the archived single runs for one benchmark day at the six Toowoomba points (GitHub's runners only, never
+# the Worker) and commits them under data/retro/<day>/ for the retrospective investigation. Never a forecast input.
+on:
+  workflow_dispatch:
+    inputs:
+      day: { description: 'AEST day', default: '2026-12-10' }
+  push:
+    branches: [candidate/stage4]
+    paths: ['tools/retro/**','.github/workflows/retro-profiles.yml']
+permissions:
+  contents: write
+concurrency: { group: retro-profiles, cancel-in-progress: false }
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm install --no-save --no-audit --no-fund undici@6
+      - run: node tools/retro/fetch-retro.mjs
+        env: { RETRO_DAY: '${{ github.event.inputs.day || ''2026-12-10'' }}' }
+      - name: Commit the profiles
+        run: |
+          git config user.name "backtest-bot"; git config user.email "backtest-bot@users.noreply.github.com"
+          mkdir -p /tmp/out && cp -r data/retro /tmp/out/
+          git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard "origin/$GITHUB_REF_NAME"
+          mkdir -p data && cp -r /tmp/out/retro data/
+          git add data/retro && (git commit -m "Retrospective profiles [skip ci]" && git push) || true

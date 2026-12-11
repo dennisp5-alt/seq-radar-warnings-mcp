@@ -50,7 +50,7 @@ GFS_BASE = 'https://noaa-gfs-bdp-pds.s3.amazonaws.com'
 # GFS: pgrb2.0p25 holds ~700 messages per step; take only what the diagnostics need.
 GFS_PL = r'(1000|975|950|925|900|850|800|750|700|650|600|550|500|450|400|350|300|250|200|150|100) mb'
 GFS_KEEP = [re.compile(p) for p in [
-    rf':(HGT|TMP|RH|SPFH|UGRD|VGRD|VVEL|DZDT|ABSV):{GFS_PL}:',
+    rf':(HGT|TMP|RH|UGRD|VGRD|VVEL|ABSV):{GFS_PL}:',
     r':(PRMSL|MSLET):mean sea level:',
     r':(PRES|HGT|CAPE|CIN|LAND|HPBL|APCP|ACPCP|PWAT|LFTX|4LFTX):surface:',
     r':(TMP|DPT|RH|SPFH):2 m above ground:', r':(UGRD|VGRD|GUST):10 m above ground:', r':GUST:surface:',
@@ -58,6 +58,13 @@ GFS_KEEP = [re.compile(p) for p in [
     r':(USTM|VSTM):6000-0 m above ground:', r':PWAT:entire atmosphere',
     r':(TMP|UGRD|VGRD|HGT|PRES):(tropopause|max wind):',
 ]]
+
+# ECMWF (inventory 11 Dec: 183 messages, ~97 MB per step). Keep 1000-100 hPa and the surface fields the
+# diagnostics use; drop 50/10 hPa, z (duplicates gh), wave/snow/sea-ice/radiation accumulations.
+ECMWF_PL = {'gh', 't', 'q', 'r', 'u', 'v', 'w', 'vo', 'd'}
+ECMWF_PL_LEVELS = {'1000', '925', '850', '700', '600', '500', '400', '300', '250', '200', '150', '100'}
+ECMWF_SFC = {'msl', 'sp', '2t', '2d', '10u', '10v', '100u', '100v', '10fg', 'skt', 'mucape', 'tcwv', 'tcw', 'tp', 'cp',
+             'lsm', 'tcc', 'lcc', 'mcc', 'hcc', 'mx2t3', 'mn2t3', 'ttr', 'tclw', 'tciw', 'ptype'}
 
 STATS = dict(bytes=0, requests=0, retries=0, t_fetch=0.0, t_crop=0.0)
 
@@ -71,7 +78,7 @@ def valid_times():
     out = {}
     for d in EVENTS:
         day = dt.datetime.strptime(d, '%Y-%m-%d').replace(tzinfo=dt.timezone.utc)
-        out[d] = [day - dt.timedelta(hours=6) + dt.timedelta(hours=3 * k) for k in range(7)]
+        out[d] = [day - dt.timedelta(hours=3) + dt.timedelta(hours=3 * k) for k in range(6)]   # 07-22 AEST
     return out
 
 
@@ -85,7 +92,8 @@ def plan():
         while r <= vs[-1]:
             for v in vs:
                 lead = int((v - r).total_seconds() // 3600)
-                if 0 <= lead <= MAX_LEAD_H:
+                # every 6-hourly run within 36 h of the valid time; only 00/12 UTC runs beyond that
+                if 0 <= lead <= MAX_LEAD_H and (lead <= 36 or r.hour in (0, 12)):
                     runs.setdefault(r, {}).setdefault(lead, set()).add(d)
             r += dt.timedelta(hours=6)
     return dict(sorted(runs.items()))
@@ -144,8 +152,9 @@ def ecmwf_index(run, step):
         j = json.loads(line)
         if j.get('levtype') not in ('sfc', 'pl'):
             continue
+        keep = (j['param'] in ECMWF_SFC) if j['levtype'] == 'sfc' else (j['param'] in ECMWF_PL and j.get('levelist') in ECMWF_PL_LEVELS)
         items.append(dict(key=f"{j['param']}:{j.get('levtype')}:{j.get('levelist', '')}",
-                          off=int(j['_offset']), len=int(j['_length'])))
+                          off=int(j['_offset']), len=int(j['_length']), skip=not keep))
     return url, items
 
 

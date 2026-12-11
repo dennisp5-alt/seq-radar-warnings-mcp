@@ -74,6 +74,8 @@ VAL_ECMWF_LEVELS = {'1000', '925', '850', '700', '600', '500', '400', '300', '25
 VAL_ECMWF_W = {'850', '700', '500'}
 VAL_ECMWF_SFC = {'msl', 'sp', '2t', '2d', '10u', '10v', 'mucape', 'tcwv', 'tp', 'lsm'}
 VAL_GFS_PL = r'(1000|975|950|925|900|850|800|750|700|650|600|550|500|450|400|350|300|250|200) mb'
+if os.environ.get('SYN_GFS_LEVELS') == '14':   # lighter option: 14 levels, still finer than ECMWF below 850 hPa
+    VAL_GFS_PL = r'(1000|975|950|925|900|850|800|700|600|500|400|300|250|200) mb'
 VAL_GFS_KEEP = [re.compile(p) for p in [
     rf':(HGT|TMP|RH|UGRD|VGRD):{VAL_GFS_PL}:', r':VVEL:(850|700|500) mb:',
     r':PRMSL:mean sea level:', r':(PRES|HGT|CAPE|CIN|LAND|HPBL|APCP|GUST):surface:',

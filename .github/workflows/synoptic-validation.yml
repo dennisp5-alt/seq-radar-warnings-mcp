@@ -35,6 +35,11 @@ jobs:
           echo "maxgb=$(python3 -c "print($left/1e9)")" >> $GITHUB_OUTPUT
           echo "days=$(jq -r .days tools/synoptic/validation.json)" >> $GITHUB_OUTPUT
           echo "batch=$(jq -r .batch tools/synoptic/validation.json)" >> $GITHUB_OUTPUT
+          echo "models=$(jq -r '.models // "ecmwf,gfs"' tools/synoptic/validation.json)" >> $GITHUB_OUTPUT
+          echo "sample=$(jq -r '.sample_steps // ""' tools/synoptic/validation.json)" >> $GITHUB_OUTPUT
+          echo "gap=$(jq -r '.gap_bytes // "1000000"' tools/synoptic/validation.json)" >> $GITHUB_OUTPUT
+          echo "gfslev=$(jq -r '.gfs_levels // ""' tools/synoptic/validation.json)" >> $GITHUB_OUTPUT
+          echo "prefixnote=$(jq -r '.marker_prefix // "val_"' tools/synoptic/validation.json)" >> $GITHUB_OUTPUT
       - name: Download batch
         env:
           SYN_DAYS: ${{ steps.b.outputs.days }}
@@ -42,7 +47,10 @@ jobs:
           SYN_PREFIX: val_
           SYN_DONE: ${{ steps.b.outputs.done }}
           SYN_MAX_GB: ${{ steps.b.outputs.maxgb }}
-          SYN_GAP_BYTES: '1000000'
+          SYN_GAP_BYTES: ${{ steps.b.outputs.gap }}
+          SYN_MODELS: ${{ steps.b.outputs.models }}
+          SYN_SAMPLE_STEPS: ${{ steps.b.outputs.sample }}
+          SYN_GFS_LEVELS: ${{ steps.b.outputs.gfslev }}
         run: |
           mkdir -p data/synoptic
           /usr/bin/time -v -o /tmp/time.txt python -u tools/synoptic/preserve.py || echo "preserve exited $?"
@@ -51,7 +59,7 @@ jobs:
         if: always()
         run: |
           for m in ecmwf gfs; do for f in data/synoptic/$m/*.nc; do [ -f "$f" ] || continue
-            n="val_${m}_$(basename $f)"; cp "$f" "/tmp/$n"; gh release upload $TAG "/tmp/$n" --clobber; done; done
+            n="${{ steps.b.outputs.prefixnote }}${m}_$(basename $f)"; cp "$f" "/tmp/$n"; gh release upload $TAG "/tmp/$n" --clobber; done; done
           mkdir -p /tmp/all && gh release download $TAG -D /tmp/all -p '*.nc' --clobber || true
           (cd /tmp/all && ls *.nc >/dev/null 2>&1 && sha256sum *.nc > /tmp/SHA256SUMS && gh release upload $TAG /tmp/SHA256SUMS --clobber) || true
       - name: Ledger and report

@@ -1,1 +1,1 @@
-{ "batch": "sample-1", "days": "2026-11-16,2026-11-17", "try": 1 }
+{ "batch": "gfs14-test", "days": "2026-11-20", "models": "gfs", "sample_steps": "2", "gap_bytes": "0", "gfs_levels": "14", "marker_prefix": "test_gfs14_", "try": 2 }

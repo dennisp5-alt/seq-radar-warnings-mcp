@@ -66,7 +66,11 @@ ECMWF_PL_LEVELS = {'1000', '925', '850', '700', '600', '500', '400', '300', '250
 ECMWF_SFC = {'msl', 'sp', '2t', '2d', '10u', '10v', '100u', '100v', '10fg', 'skt', 'mucape', 'tcwv', 'tcw', 'tp', 'cp',
              'lsm', 'tcc', 'lcc', 'mcc', 'hcc', 'mx2t3', 'mn2t3', 'ttr', 'tclw', 'tciw', 'ptype'}
 
-STATS = dict(bytes=0, requests=0, retries=0, t_fetch=0.0, t_crop=0.0)
+STATS = dict(bytes=0, requests=0, retries=0, failed=0, t_fetch=0.0, t_crop=0.0)
+MODEL_STATS = {}
+# Typical delay from initialisation to the last needed step being public (hours). Used only to label a run that is
+# absent as 'not yet published' rather than 'missing'; the measured publication time is recorded when present.
+PUBLISH_DELAY_H = {'ecmwf': 9, 'gfs': 6}
 
 
 def utc(s):
@@ -99,6 +103,20 @@ def plan():
     return dict(sorted(runs.items()))
 
 
+CUR_MODEL = [None]
+
+
+def published(url):
+    """Publication time of an object (its Last-Modified header), or None."""
+    try:
+        req = urllib.request.Request(signed(url), method='HEAD')
+        with urllib.request.urlopen(req, timeout=60) as r:
+            lm = r.headers.get('Last-Modified')
+        return dt.datetime.strptime(lm, '%a, %d %b %Y %H:%M:%S GMT').replace(tzinfo=dt.timezone.utc) if lm else None
+    except Exception:
+        return None
+
+
 def get(url, rng=None, tries=5):
     for k in range(tries):
         try:
@@ -108,10 +126,16 @@ def get(url, rng=None, tries=5):
                 b = r.read()
             STATS['t_fetch'] += time.time() - t
             STATS['bytes'] += len(b); STATS['requests'] += 1
+            if CUR_MODEL[0]:
+                ms = MODEL_STATS.setdefault(CUR_MODEL[0], dict(bytes=0, requests=0, failed=0, retries=0))
+                ms['bytes'] += len(b); ms['requests'] += 1
             if STATS['bytes'] > MAX_BYTES:
                 raise SystemExit(f'download limit reached ({MAX_BYTES} bytes); stopping')
             return b
         except urllib.error.HTTPError as e:
+            STATS['failed'] += 1
+            if CUR_MODEL[0]:
+                MODEL_STATS.setdefault(CUR_MODEL[0], dict(bytes=0, requests=0, failed=0, retries=0))['failed'] += 1
             if e.code in (403, 404, 409):
                 if os.environ.get('SYN_VERBOSE'): print('HTTP', e.code, url, flush=True)
                 return None
@@ -309,13 +333,16 @@ def write_run(model, run, steps):
 def main():
     t0 = time.time()
     now = dt.datetime.now(dt.timezone.utc)
+    report_now = now
     since = utc(os.environ['SYN_RUNS_FROM']) if os.environ.get('SYN_RUNS_FROM') else None
-    runs = {r: v for r, v in plan().items() if r <= now - dt.timedelta(hours=7) and (since is None or r >= since)}
+    # Runs not yet initialised are never attempted; initialised but unpublished runs are attempted and labelled.
+    runs = {r: v for r, v in plan().items() if r <= now and (since is None or r >= since)}
     if INVENTORY_ONLY:   # audit: one old and one recent run per model (retention check)
         ks = list(runs); runs = {k: runs[k] for k in (ks[0], ks[-1])}
     report = dict(events=EVENTS, outer_box=OUTER, main_box=MAIN, max_lead_h=MAX_LEAD_H, models={})
     for model in MODELS:
-        rep = report['models'][model] = dict(runs={}, missing=[], inventory={})
+        CUR_MODEL[0] = model
+        rep = report['models'][model] = dict(runs={}, missing=[], not_yet_published=[], inventory={})
         for run, steps in runs.items():
             leads = sorted(steps)
             def safe(s):
@@ -327,19 +354,27 @@ def main():
                 res = list(pool.map(safe, leads))
             miss = [r['step'] for r in res if r.get('missing')]
             if miss:
-                rep['missing'].append(dict(run=f'{run:%Y-%m-%dT%HZ}', leads=miss))
+                age_h = (now - run).total_seconds() / 3600
+                (rep['not_yet_published'] if age_h < PUBLISH_DELAY_H[model] + 3 else rep['missing']).append(
+                    dict(run=f'{run:%Y-%m-%dT%HZ}', leads=miss, age_h=round(age_h, 1)))
+            last_ok = [r for r in res if not r.get('missing')]
+            pub = published(last_ok[-1]['url'].replace('.grib2', '.index') if model == 'ecmwf' else last_ok[-1]['url'] + '.idx') if last_ok else None
             for r in res:
                 if r.get('inventory') and not rep['inventory']:
                     rep['inventory'] = dict(sample=f"{run:%Y-%m-%dT%HZ}+{r['step']}h", keys=r['inventory'],
                                             selected=r.get('selected'), selected_bytes=r.get('selected_bytes'))
-            info = dict(leads=leads, events=sorted({e for s in steps.values() for e in s}), found=len(leads) - len(miss))
+            info = dict(leads=leads, events=sorted({e for s in steps.values() for e in s}), found=len(leads) - len(miss),
+                        last_step_published=pub.isoformat() if pub else None,
+                        publication_delay_h=round((pub - run).total_seconds() / 3600, 2) if pub else None)
             if not INVENTORY_ONLY:
                 w = write_run(model, run, res)
                 if w:
-                    info.update(file=w[0], bytes=w[1], variables=w[2])
+                    import hashlib
+                    info.update(file=w[0], bytes=w[1], variables=w[2], sha256=hashlib.sha256(open(w[0], 'rb').read()).hexdigest())
             rep['runs'][f'{run:%Y-%m-%dT%HZ}'] = info
             print(model, f'{run:%Y-%m-%dT%HZ}', info.get('found'), '/', len(leads), 'steps', f"{STATS['bytes']/1e9:.2f} GB", flush=True)
-    report['resources'] = dict(downloaded_bytes=STATS['bytes'], requests=STATS['requests'], retries=STATS['retries'],
+    report['per_model'] = MODEL_STATS
+    report['resources'] = dict(downloaded_bytes=STATS['bytes'], requests=STATS['requests'], retries=STATS['retries'], failed_requests=STATS['failed'],
                                fetch_seconds=round(STATS['t_fetch'], 1), decode_crop_seconds=round(STATS['t_crop'], 1),
                                wall_seconds=round(time.time() - t0, 1),
                                peak_rss_mb=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1))

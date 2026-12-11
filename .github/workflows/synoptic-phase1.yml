@@ -28,6 +28,7 @@ jobs:
           echo "models=$(jq -r .models tools/synoptic/job.json)" >> $GITHUB_OUTPUT
           echo "from=$(jq -r .runs_from tools/synoptic/job.json)" >> $GITHUB_OUTPUT
           echo "maxgb=$(jq -r .max_gb tools/synoptic/job.json)" >> $GITHUB_OUTPUT
+          echo "label=$(jq -r '.label // .mode' tools/synoptic/job.json)" >> $GITHUB_OUTPUT
       - name: Mirror probe
         if: steps.job.outputs.mode == 'probe'
         run: bash tools/synoptic/probe.sh
@@ -40,6 +41,7 @@ jobs:
           SYN_VERBOSE: "1"
         run: |
           [ "${{ steps.job.outputs.mode }}" = probe ] && exit 0
+          [ "${{ steps.job.outputs.mode }}" = checksums ] && mkdir -p data/synoptic && echo '{}' > data/synoptic/preserve-report.json && touch data/synoptic/time.txt && exit 0
           /usr/bin/time -v -o /tmp/time.txt python -u tools/synoptic/preserve.py
           grep -E "Maximum resident|Elapsed|User time|System time" /tmp/time.txt | tee data/synoptic/time.txt
           du -sh data/synoptic/* | tee -a data/synoptic/time.txt
@@ -61,10 +63,19 @@ jobs:
           for m in $(ls data/synoptic | grep -v '\.'); do
             for f in data/synoptic/$m/*.nc; do cp "$f" "/tmp/${m}_$(basename $f)"; gh release upload $tag "/tmp/${m}_$(basename $f)" --clobber; done
           done
+      - name: Archive manifest (checksums of every release asset)
+        if: steps.job.outputs.mode == 'full' || steps.job.outputs.mode == 'checksums'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir -p /tmp/all data/synoptic && gh release download synoptic-archive-dec2026 -D /tmp/all -p '*.nc' --clobber
+          (cd /tmp/all && sha256sum *.nc > /tmp/SHA256SUMS && ls -l *.nc | awk '{print $5, $9}' > /tmp/SIZES)
+          cp /tmp/SHA256SUMS data/synoptic/archive-SHA256SUMS.txt && cp /tmp/SIZES data/synoptic/archive-sizes.txt
+          gh release upload synoptic-archive-dec2026 /tmp/SHA256SUMS --clobber
+          wc -l /tmp/SHA256SUMS
       - name: Commit the report
         if: always()
         run: |
           git config user.name "backtest-bot"; git config user.email "backtest-bot@users.noreply.github.com"
-          mkdir -p docs/synoptic && cp data/synoptic/preserve-report.json "docs/synoptic/preserve-${{ steps.job.outputs.mode }}.json" && cp data/synoptic/time.txt "docs/synoptic/time-${{ steps.job.outputs.mode }}.txt" || true
+          mkdir -p docs/synoptic && cp data/synoptic/preserve-report.json "docs/synoptic/preserve-${{ steps.job.outputs.label }}.json" ; cp data/synoptic/time.txt "docs/synoptic/time-${{ steps.job.outputs.label }}.txt" ; cp data/synoptic/archive-*.txt docs/synoptic/ 2>/dev/null || true
           git fetch -q origin "$GITHUB_REF_NAME" && git stash -q -u && git reset -q --hard "origin/$GITHUB_REF_NAME" && git stash pop -q || true
           git add docs/synoptic && (git commit -m "Synoptic Phase 1 ${{ steps.job.outputs.mode }} report [skip ci]" && git push) || true

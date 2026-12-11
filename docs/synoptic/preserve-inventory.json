@@ -857,10 +857,10 @@
  "resources": {
   "downloaded_bytes": 565712,
   "requests": 14,
-  "retries": 60,
-  "fetch_seconds": 4.3,
+  "retries": 10,
+  "fetch_seconds": 1.0,
   "decode_crop_seconds": 0.0,
-  "wall_seconds": 128.5,
-  "peak_rss_mb": 52.3
+  "wall_seconds": 26.1,
+  "peak_rss_mb": 51.9
  }
 }

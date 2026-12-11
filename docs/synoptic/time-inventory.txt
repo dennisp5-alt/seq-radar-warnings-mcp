@@ -1,6 +1,6 @@
-	User time (seconds): 0.65
-	System time (seconds): 0.08
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:08.68
-	Maximum resident set size (kbytes): 53540
+	User time (seconds): 0.60
+	System time (seconds): 0.07
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:26.27
+	Maximum resident set size (kbytes): 53188
 20K	data/synoptic/preserve-report.json
 4.0K	data/synoptic/time.txt

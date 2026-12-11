@@ -1,1 +1,1 @@
-{ "mode": "inventory", "models": "ecmwf,gfs", "runs_from": "", "max_gb": "40" }
+{ "mode": "inventory", "models": "ecmwf,gfs", "runs_from": "", "max_gb": "40", "try": 2 }

@@ -23,7 +23,7 @@ MAX_BYTES = int(float(os.environ.get('SYN_MAX_GB', '40')) * 1e9)   # hard downlo
 MODELS = [m for m in os.environ.get('SYN_MODELS', 'ecmwf,gfs').split(',') if m]
 INVENTORY_ONLY = os.environ.get('SYN_INVENTORY_ONLY') == '1'
 
-ECMWF_BASE = 'https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com'
+ECMWF_BASE = os.environ.get('SYN_ECMWF_BASE', 'https://ecmwf-forecasts.s3.amazonaws.com')
 GFS_BASE = 'https://noaa-gfs-bdp-pds.s3.amazonaws.com'
 
 # GFS: pgrb2.0p25 holds ~700 messages per step; take only what the diagnostics need.
@@ -85,8 +85,10 @@ def get(url, rng=None, tries=3):
         except urllib.error.HTTPError as e:
             if e.code in (403, 404):
                 return None
+            print('HTTP', e.code, url, e.read()[:300], flush=True)
             STATS['retries'] += 1; time.sleep(2 * (k + 1))
-        except (urllib.error.URLError, TimeoutError, ConnectionError):
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            print('net error', repr(e), url, flush=True)
             STATS['retries'] += 1; time.sleep(2 * (k + 1))
     raise RuntimeError(f'failed after {tries} tries: {url}')
 

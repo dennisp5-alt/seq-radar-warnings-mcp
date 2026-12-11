@@ -28,4 +28,4 @@ jobs:
           mkdir -p /tmp/out && cp -r data/retro /tmp/out/
           git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard "origin/$GITHUB_REF_NAME"
           mkdir -p data && cp -r /tmp/out/retro data/
-          git add data/retro && (git commit -m "Retrospective profiles [skip ci]" && git push) || true
+          git add -f data/retro && (git commit -m "Retrospective profiles [skip ci]" && git push) || true

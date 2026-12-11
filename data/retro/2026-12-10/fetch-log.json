@@ -1,0 +1,1327 @@
+{
+ "at": "2026-12-11T02:30:12.893Z",
+ "weighted": 1674,
+ "vars": 84,
+ "log": [
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-08T12:00",
+   "point": "toowoomba",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-08T12:00",
+   "point": "dalby",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-08T12:00",
+   "point": "millmerran",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-08T12:00",
+   "point": "warwick",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-08T12:00",
+   "point": "gatton",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-08T12:00",
+   "point": "ipswich",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-08T18:00",
+   "point": "toowoomba",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-08T18:00",
+   "point": "dalby",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-08T18:00",
+   "point": "millmerran",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-08T18:00",
+   "point": "gatton",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-08T18:00",
+   "point": "warwick",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-08T18:00",
+   "point": "ipswich",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-09T06:00",
+   "point": "toowoomba",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-09T06:00",
+   "point": "dalby",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-09T06:00",
+   "point": "millmerran",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-09T06:00",
+   "point": "warwick",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-09T06:00",
+   "point": "gatton",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-09T06:00",
+   "point": "ipswich",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-09T12:00",
+   "point": "toowoomba",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-09T12:00",
+   "point": "dalby",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-09T12:00",
+   "point": "millmerran",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-09T12:00",
+   "point": "warwick",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-09T12:00",
+   "point": "gatton",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-09T12:00",
+   "point": "ipswich",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-09T18:00",
+   "point": "toowoomba",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-09T18:00",
+   "point": "dalby",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-09T18:00",
+   "point": "millmerran",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-09T18:00",
+   "point": "warwick",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-09T18:00",
+   "point": "gatton",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-09T18:00",
+   "point": "ipswich",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-10T00:00",
+   "point": "toowoomba",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-10T00:00",
+   "point": "dalby",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-10T00:00",
+   "point": "millmerran",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-10T00:00",
+   "point": "warwick",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-10T00:00",
+   "point": "gatton",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-10T00:00",
+   "point": "ipswich",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-10T06:00",
+   "point": "toowoomba",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-10T06:00",
+   "point": "dalby",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-10T06:00",
+   "point": "millmerran",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-10T06:00",
+   "point": "warwick",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-10T06:00",
+   "point": "gatton",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ecmwf_ifs025",
+   "run": "2026-12-10T06:00",
+   "point": "ipswich",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-08T12:00",
+   "point": "toowoomba",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-08T12:00",
+   "point": "dalby",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-08T12:00",
+   "point": "millmerran",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-08T12:00",
+   "point": "warwick",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-08T12:00",
+   "point": "gatton",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-08T12:00",
+   "point": "ipswich",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-08T18:00",
+   "point": "toowoomba",
+   "status": 400,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-08T18:00",
+   "point": "dalby",
+   "status": 400,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-08T18:00",
+   "point": "millmerran",
+   "status": 400,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-08T18:00",
+   "point": "warwick",
+   "status": 400,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-08T18:00",
+   "point": "gatton",
+   "status": 400,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-08T18:00",
+   "point": "ipswich",
+   "status": 400,
+   "attempt": 1
+  },
+  {
+   "model": "ncep_gfs_seamless",
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-08T18:00",
+   "note": "{\"reason\":\"No data is available for this location\",\"error\":true} | {\"error\":true,\"reason\":\"No data is available for this location\"} | {\"error\":true,\"reason\":\"No data is available for this location\"} | {\"error\":true,\"reason\":\"No data is available for this location\"} | {\"error\":true,\"reason\":\"No data "
+  },
+  {
+   "id": "gfs_seamless",
+   "run": "2026-12-08T18:00",
+   "point": "toowoomba",
+   "status": 400,
+   "attempt": 1
+  },
+  {
+   "id": "gfs_seamless",
+   "run": "2026-12-08T18:00",
+   "point": "dalby",
+   "status": 400,
+   "attempt": 1
+  },
+  {
+   "id": "gfs_seamless",
+   "run": "2026-12-08T18:00",
+   "point": "millmerran",
+   "status": 400,
+   "attempt": 1
+  },
+  {
+   "id": "gfs_seamless",
+   "run": "2026-12-08T18:00",
+   "point": "warwick",
+   "status": 400,
+   "attempt": 1
+  },
+  {
+   "id": "gfs_seamless",
+   "run": "2026-12-08T18:00",
+   "point": "gatton",
+   "status": 400,
+   "attempt": 1
+  },
+  {
+   "id": "gfs_seamless",
+   "run": "2026-12-08T18:00",
+   "point": "ipswich",
+   "status": 400,
+   "attempt": 1
+  },
+  {
+   "model": "ncep_gfs_seamless",
+   "id": "gfs_seamless",
+   "run": "2026-12-08T18:00",
+   "note": "{\"error\":true,\"reason\":\"No data is available for this location\"} | {\"reason\":\"No data is available for this location\",\"error\":true} | {\"error\":true,\"reason\":\"No data is available for this location\"} | {\"reason\":\"No data is available for this location\",\"error\":true} | {\"reason\":\"No data is available "
+  },
+  {
+   "id": "ncep_gfs013",
+   "run": "2026-12-08T18:00",
+   "point": "toowoomba",
+   "status": 400,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs013",
+   "run": "2026-12-08T18:00",
+   "point": "dalby",
+   "status": 400,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs013",
+   "run": "2026-12-08T18:00",
+   "point": "millmerran",
+   "status": 400,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs013",
+   "run": "2026-12-08T18:00",
+   "point": "warwick",
+   "status": 400,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs013",
+   "run": "2026-12-08T18:00",
+   "point": "gatton",
+   "status": 400,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs013",
+   "run": "2026-12-08T18:00",
+   "point": "ipswich",
+   "status": 400,
+   "attempt": 1
+  },
+  {
+   "model": "ncep_gfs_seamless",
+   "id": "ncep_gfs013",
+   "run": "2026-12-08T18:00",
+   "note": "{\"error\":true,\"reason\":\"The requested model run is not available. Model: ncep_gfs013, run: 2026-12-08T18:00Z\"} | {\"error\":true,\"reason\":\"The requested model run is not available. Model: ncep_gfs013, run: 2026-12-08T18:00Z\"} | {\"reason\":\"The requested model run is not available. Model: ncep_gfs013, r"
+  },
+  {
+   "id": "ncep_gfs025",
+   "run": "2026-12-08T18:00",
+   "point": "toowoomba",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs025",
+   "run": "2026-12-08T18:00",
+   "point": "dalby",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs025",
+   "run": "2026-12-08T18:00",
+   "point": "millmerran",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs025",
+   "run": "2026-12-08T18:00",
+   "point": "warwick",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs025",
+   "run": "2026-12-08T18:00",
+   "point": "gatton",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs025",
+   "run": "2026-12-08T18:00",
+   "point": "ipswich",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-09T06:00",
+   "point": "toowoomba",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-09T06:00",
+   "point": "dalby",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-09T06:00",
+   "point": "millmerran",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-09T06:00",
+   "point": "warwick",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-09T06:00",
+   "point": "gatton",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-09T06:00",
+   "point": "ipswich",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-09T12:00",
+   "point": "toowoomba",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-09T12:00",
+   "point": "dalby",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-09T12:00",
+   "point": "millmerran",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-09T12:00",
+   "point": "warwick",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-09T12:00",
+   "point": "gatton",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-09T12:00",
+   "point": "ipswich",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-09T18:00",
+   "point": "toowoomba",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-09T18:00",
+   "point": "dalby",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-09T18:00",
+   "point": "millmerran",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-09T18:00",
+   "point": "warwick",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-09T18:00",
+   "point": "gatton",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-09T18:00",
+   "point": "ipswich",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-10T00:00",
+   "point": "toowoomba",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-10T00:00",
+   "point": "dalby",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-10T00:00",
+   "point": "millmerran",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-10T00:00",
+   "point": "warwick",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-10T00:00",
+   "point": "gatton",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-10T00:00",
+   "point": "ipswich",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-10T06:00",
+   "point": "toowoomba",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-10T06:00",
+   "point": "dalby",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-10T06:00",
+   "point": "millmerran",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-10T06:00",
+   "point": "warwick",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-10T06:00",
+   "point": "gatton",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ncep_gfs_seamless",
+   "run": "2026-12-10T06:00",
+   "point": "ipswich",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-08T12:00",
+   "point": "toowoomba",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-08T12:00",
+   "point": "dalby",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-08T12:00",
+   "point": "millmerran",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-08T12:00",
+   "point": "warwick",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-08T12:00",
+   "point": "gatton",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-08T12:00",
+   "point": "ipswich",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-08T18:00",
+   "point": "toowoomba",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-08T18:00",
+   "point": "dalby",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-08T18:00",
+   "point": "millmerran",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-08T18:00",
+   "point": "warwick",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-08T18:00",
+   "point": "gatton",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-08T18:00",
+   "point": "ipswich",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-09T06:00",
+   "point": "toowoomba",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-09T06:00",
+   "point": "dalby",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-09T06:00",
+   "point": "millmerran",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-09T06:00",
+   "point": "warwick",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-09T06:00",
+   "point": "gatton",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-09T06:00",
+   "point": "ipswich",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-09T12:00",
+   "point": "toowoomba",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-09T12:00",
+   "point": "dalby",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-09T12:00",
+   "point": "millmerran",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-09T12:00",
+   "point": "warwick",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-09T12:00",
+   "point": "gatton",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-09T12:00",
+   "point": "ipswich",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-09T18:00",
+   "point": "toowoomba",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-09T18:00",
+   "point": "dalby",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-09T18:00",
+   "point": "millmerran",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-09T18:00",
+   "point": "warwick",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-09T18:00",
+   "point": "gatton",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-09T18:00",
+   "point": "ipswich",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-10T00:00",
+   "point": "toowoomba",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-10T00:00",
+   "point": "dalby",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-10T00:00",
+   "point": "millmerran",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-10T00:00",
+   "point": "warwick",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-10T00:00",
+   "point": "gatton",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-10T00:00",
+   "point": "ipswich",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-10T06:00",
+   "point": "toowoomba",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-10T06:00",
+   "point": "dalby",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-10T06:00",
+   "point": "millmerran",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-10T06:00",
+   "point": "warwick",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-10T06:00",
+   "point": "gatton",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "dwd_icon_global",
+   "run": "2026-12-10T06:00",
+   "point": "ipswich",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-08T12:00",
+   "point": "toowoomba",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-08T12:00",
+   "point": "dalby",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-08T12:00",
+   "point": "millmerran",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-08T12:00",
+   "point": "warwick",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-08T12:00",
+   "point": "gatton",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-08T12:00",
+   "point": "ipswich",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-08T18:00",
+   "point": "toowoomba",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-08T18:00",
+   "point": "dalby",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-08T18:00",
+   "point": "millmerran",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-08T18:00",
+   "point": "warwick",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-08T18:00",
+   "point": "gatton",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-08T18:00",
+   "point": "ipswich",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-09T06:00",
+   "point": "toowoomba",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-09T06:00",
+   "point": "dalby",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-09T06:00",
+   "point": "millmerran",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-09T06:00",
+   "point": "warwick",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-09T06:00",
+   "point": "gatton",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-09T06:00",
+   "point": "ipswich",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-09T12:00",
+   "point": "toowoomba",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-09T12:00",
+   "point": "dalby",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-09T12:00",
+   "point": "millmerran",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-09T12:00",
+   "point": "warwick",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-09T12:00",
+   "point": "gatton",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-09T12:00",
+   "point": "ipswich",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-09T18:00",
+   "point": "toowoomba",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-09T18:00",
+   "point": "dalby",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-09T18:00",
+   "point": "millmerran",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-09T18:00",
+   "point": "warwick",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-09T18:00",
+   "point": "gatton",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-09T18:00",
+   "point": "ipswich",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-10T00:00",
+   "point": "toowoomba",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-10T00:00",
+   "point": "dalby",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-10T00:00",
+   "point": "millmerran",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-10T00:00",
+   "point": "warwick",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-10T00:00",
+   "point": "gatton",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-10T00:00",
+   "point": "ipswich",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-10T06:00",
+   "point": "toowoomba",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-10T06:00",
+   "point": "dalby",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-10T06:00",
+   "point": "millmerran",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-10T06:00",
+   "point": "warwick",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-10T06:00",
+   "point": "gatton",
+   "status": 200,
+   "attempt": 1
+  },
+  {
+   "id": "ukmo_global_deterministic_10km",
+   "run": "2026-12-10T06:00",
+   "point": "ipswich",
+   "status": 200,
+   "attempt": 1
+  }
+ ]
+}

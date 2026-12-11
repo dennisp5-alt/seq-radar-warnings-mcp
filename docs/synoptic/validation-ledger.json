@@ -1,6 +1,6 @@
 {
  "budget_bytes": 40000000000,
- "used_bytes": 4536611489,
+ "used_bytes": 4981668320,
  "batches": [
   {
    "batch": "sample-1",
@@ -17,6 +17,20 @@
     "gfs": {
      "bytes": 3259942927,
      "requests": 1835,
+     "failed": 0,
+     "retries": 0
+    }
+   }
+  },
+  {
+   "batch": "gfs14-test",
+   "downloaded_bytes": 445056831,
+   "requests": 270,
+   "failed": 0,
+   "per_model": {
+    "gfs": {
+     "bytes": 445056831,
+     "requests": 270,
      "failed": 0,
      "retries": 0
     }

@@ -20,6 +20,7 @@ EVENTS = ['2026-12-07', '2026-12-09', '2026-12-10', '2026-12-11']   # AEST event
 MAX_LEAD_H = 90            # ECMWF 06/18 UTC runs stop at 90 h; same cap for every run and model
 LOOKBACK_H = 72            # runs from three days before the event day
 MAX_BYTES = int(float(os.environ.get('SYN_MAX_GB', '40')) * 1e9)   # hard download limit for the whole job
+PREFIX = os.environ.get('SYN_PREFIX', '')      # 'val_' for the extended-validation archive
 MODELS = [m for m in os.environ.get('SYN_MODELS', 'ecmwf,gfs').split(',') if m]
 INVENTORY_ONLY = os.environ.get('SYN_INVENTORY_ONLY') == '1'
 
@@ -65,6 +66,19 @@ ECMWF_PL = {'gh', 't', 'q', 'r', 'u', 'v', 'w', 'vo', 'd'}
 ECMWF_PL_LEVELS = {'1000', '925', '850', '700', '600', '500', '400', '300', '250', '200', '150', '100'}
 ECMWF_SFC = {'msl', 'sp', '2t', '2d', '10u', '10v', '100u', '100v', '10fg', 'skt', 'mucape', 'tcwv', 'tcw', 'tp', 'cp',
              'lsm', 'tcc', 'lcc', 'mcc', 'hcc', 'mx2t3', 'mn2t3', 'ttr', 'tclw', 'tciw', 'ptype'}
+
+# Extended-validation field set (smaller): only what the soundings, features and diagnostics use.
+FIELDSET = os.environ.get('SYN_FIELDSET', 'full')
+VAL_ECMWF_PL = {'gh', 't', 'q', 'u', 'v'}
+VAL_ECMWF_LEVELS = {'1000', '925', '850', '700', '600', '500', '400', '300', '250', '200'}
+VAL_ECMWF_W = {'850', '700', '500'}
+VAL_ECMWF_SFC = {'msl', 'sp', '2t', '2d', '10u', '10v', 'mucape', 'tcwv', 'tp', 'lsm'}
+VAL_GFS_PL = r'(1000|975|950|925|900|850|800|750|700|650|600|550|500|450|400|350|300|250|200) mb'
+VAL_GFS_KEEP = [re.compile(p) for p in [
+    rf':(HGT|TMP|RH|UGRD|VGRD):{VAL_GFS_PL}:', r':VVEL:(850|700|500) mb:',
+    r':PRMSL:mean sea level:', r':(PRES|HGT|CAPE|CIN|LAND|HPBL|APCP|GUST):surface:',
+    r':(TMP|DPT):2 m above ground:', r':(UGRD|VGRD):10 m above ground:',
+    r':(CAPE|CIN):255-0 mb above ground:', r':(USTM|VSTM):6000-0 m above ground:', r':PWAT:entire atmosphere']]
 
 STATS = dict(bytes=0, requests=0, retries=0, failed=0, t_fetch=0.0, t_crop=0.0)
 MODEL_STATS = {}
@@ -176,7 +190,12 @@ def ecmwf_index(run, step):
         j = json.loads(line)
         if j.get('levtype') not in ('sfc', 'pl'):
             continue
-        keep = (j['param'] in ECMWF_SFC) if j['levtype'] == 'sfc' else (j['param'] in ECMWF_PL and j.get('levelist') in ECMWF_PL_LEVELS)
+        if FIELDSET == 'validation':
+            lvl = j.get('levelist')
+            keep = (j['param'] in VAL_ECMWF_SFC) if j['levtype'] == 'sfc' else \
+                ((j['param'] in VAL_ECMWF_PL and lvl in VAL_ECMWF_LEVELS) or (j['param'] == 'w' and lvl in VAL_ECMWF_W))
+        else:
+            keep = (j['param'] in ECMWF_SFC) if j['levtype'] == 'sfc' else (j['param'] in ECMWF_PL and j.get('levelist') in ECMWF_PL_LEVELS)
         items.append(dict(key=f"{j['param']}:{j.get('levtype')}:{j.get('levelist', '')}",
                           off=int(j['_offset']), len=int(j['_length']), skip=not keep))
     return url, items
@@ -198,7 +217,8 @@ def gfs_index(run, step, keep=True):
         end = offs[i + 1] - 1 if i + 1 < len(lines) else None
         parts = l.split(':')
         key = f"{parts[3]}:{parts[4]}"
-        if keep and not any(p.search(':' + ':'.join(parts[3:5]) + ':') for p in GFS_KEEP):
+        pats = VAL_GFS_KEEP if FIELDSET == 'validation' else GFS_KEEP
+        if keep and not any(p.search(':' + ':'.join(parts[3:5]) + ':') for p in pats):
             items.append(dict(key=key, off=offs[i], end=end, skip=True))
             continue
         items.append(dict(key=key, off=offs[i], end=end))
@@ -290,6 +310,33 @@ def fetch_step(model, run, step):
 GFS_SHORT = {'gh': 'HGT', 't': 'TMP', 'r': 'RH', 'u': 'UGRD', 'v': 'VGRD', 'w': 'VVEL', 'absv': 'ABSV'}
 
 
+# Issuance times (AEST) and the runs genuinely published before them. Measured publication (Google mirror
+# Last-Modified, an upper bound; availability probe 11 Dec): ECMWF 00/12 UTC +7.6 h, 06/18 UTC +6.5 h; GFS +3.8 h.
+ISSUANCES = (  # label, issue time relative to 00 AEST of day D (h), run relative to 00 UTC of D (h)
+    ('previous_day', -6, -24),     # 6 pm the day before: ECMWF 00 UTC D-1 (5:35 pm), GFS 00 UTC D-1 (1:45 pm)
+    ('morning', 7, -12),           # 7 am: ECMWF 12 UTC D-1 (5:35 am), GFS 12 UTC D-1 (1:50 am)
+    ('afternoon_update', 12, -6),  # noon: ECMWF 18 UTC D-1 (10:30 am), GFS 18 UTC D-1 (7:45 am)
+)
+
+
+def validation_plan(days):
+    """Runs per verification day D (AEST date) by issuance. Valid times every 3 h from 01 to 22 AEST on day D
+    (D-1 15 UTC .. D 12 UTC), keeping only those after the issuance time, so no forecast is scored on a time it was
+    issued after. After-midnight convection on D is therefore covered by the previous-day forecast only."""
+    runs = {}
+    for d in days:
+        D = dt.datetime.strptime(d, '%Y-%m-%d').replace(tzinfo=dt.timezone.utc)      # 00 UTC of D = 10 AEST
+        midnight_aest = D - dt.timedelta(hours=10)
+        valids = [D - dt.timedelta(hours=9) + dt.timedelta(hours=3 * k) for k in range(8)]
+        for label, issue_h, run_h in ISSUANCES:
+            init, issued = D + dt.timedelta(hours=run_h), midnight_aest + dt.timedelta(hours=issue_h)
+            for v in valids:
+                lead = int((v - init).total_seconds() // 3600)
+                if lead >= 0 and v > issued:
+                    runs.setdefault(init, {}).setdefault(lead, set()).add(f'{d}|{label}')
+    return dict(sorted(runs.items()))
+
+
 def wanted(model, meta, keys):
     """Is a decoded message one of the selected index entries? (Only needed when byte ranges were merged.)"""
     if model == 'ecmwf':
@@ -341,7 +388,15 @@ def main():
     report_now = now
     since = utc(os.environ['SYN_RUNS_FROM']) if os.environ.get('SYN_RUNS_FROM') else None
     # Runs not yet initialised are never attempted; initialised but unpublished runs are attempted and labelled.
-    runs = {r: v for r, v in plan().items() if r <= now and (since is None or r >= since)}
+    if os.environ.get('SYN_DAYS'):
+        runs = validation_plan(os.environ['SYN_DAYS'].split(','))
+        if os.environ.get('SYN_SAMPLE_STEPS'):       # small representative test: first N steps of each run
+            nsteps = int(os.environ['SYN_SAMPLE_STEPS'])
+            runs = {r: dict(list(v.items())[:nsteps]) for r, v in runs.items()}
+        done = set(filter(None, os.environ.get('SYN_DONE', '').split(',')))   # completion markers (release assets)
+    else:
+        runs = plan(); done = set()
+    runs = {r: v for r, v in runs.items() if r <= now and (since is None or r >= since)}
     if INVENTORY_ONLY:   # audit: one old and one recent run per model (retention check)
         ks = list(runs); runs = {k: runs[k] for k in (ks[0], ks[-1])}
     report = dict(events=EVENTS, outer_box=OUTER, main_box=MAIN, max_lead_h=MAX_LEAD_H, models={})
@@ -350,6 +405,9 @@ def main():
         rep = report['models'][model] = dict(runs={}, missing=[], not_yet_published=[], inventory={})
         for run, steps in runs.items():
             leads = sorted(steps)
+            if f'{PREFIX}{model}_{run:%Y%m%d%H}.nc' in done:
+                rep['runs'][f'{run:%Y-%m-%dT%HZ}'] = dict(skipped='already preserved (completion marker)')
+                continue
             def safe(s):
                 try:
                     return fetch_step(model, run, s)

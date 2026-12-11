@@ -1,0 +1,76 @@
+name: Synoptic extended validation - historical runs (one-off, capped)
+# Owner-approved 11 Dec 2026: one-off historical validation, 40 GB maximum including retries. Never scheduled.
+# Batches are set in tools/synoptic/validation.json; completed runs (release assets) are skipped on reruns.
+on:
+  push:
+    branches: [synoptic/phase1]
+    paths: ['tools/synoptic/validation.json', '.github/workflows/synoptic-validation.yml']
+permissions:
+  contents: write
+concurrency: { group: synoptic-validation, cancel-in-progress: false }
+jobs:
+  batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      TAG: synoptic-validation-archive
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GRIB tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libeccodes-dev time >/dev/null
+          pip install -q eccodes xarray netCDF4 numpy
+      - name: Budget and completion markers
+        id: b
+        run: |
+          gh release view $TAG >/dev/null 2>&1 || gh release create $TAG --prerelease --target synoptic/phase1 \
+            --title "Synoptic extended-validation archive (original forecasts)" \
+            --notes "Original ECMWF open-data (CC BY 4.0) and NOAA GFS (public domain) runs for the extended validation, validation field set, cropped to 10-40 S 135-165 E on the native 0.25 degree grid. Not analyses or reanalyses."
+          done=$(gh release view $TAG --json assets -q '[.assets[].name]|join(",")')
+          used=$(jq .used_bytes docs/synoptic/validation-ledger.json); budget=$(jq .budget_bytes docs/synoptic/validation-ledger.json)
+          left=$(( budget - used )); echo "remaining bytes $left"
+          [ $left -le 0 ] && { echo "allowance used up"; exit 1; }
+          echo "done=$done" >> $GITHUB_OUTPUT
+          echo "maxgb=$(python3 -c "print($left/1e9)")" >> $GITHUB_OUTPUT
+          echo "days=$(jq -r .days tools/synoptic/validation.json)" >> $GITHUB_OUTPUT
+          echo "batch=$(jq -r .batch tools/synoptic/validation.json)" >> $GITHUB_OUTPUT
+      - name: Download batch
+        env:
+          SYN_DAYS: ${{ steps.b.outputs.days }}
+          SYN_FIELDSET: validation
+          SYN_PREFIX: val_
+          SYN_DONE: ${{ steps.b.outputs.done }}
+          SYN_MAX_GB: ${{ steps.b.outputs.maxgb }}
+          SYN_GAP_BYTES: '1000000'
+        run: |
+          mkdir -p data/synoptic
+          /usr/bin/time -v -o /tmp/time.txt python -u tools/synoptic/preserve.py || echo "preserve exited $?"
+          grep -E "Maximum resident|Elapsed|User time|System time" /tmp/time.txt | tee data/synoptic/time.txt
+      - name: Upload completed runs (completion markers)
+        if: always()
+        run: |
+          for m in ecmwf gfs; do for f in data/synoptic/$m/*.nc; do [ -f "$f" ] || continue
+            n="val_${m}_$(basename $f)"; cp "$f" "/tmp/$n"; gh release upload $TAG "/tmp/$n" --clobber; done; done
+          mkdir -p /tmp/all && gh release download $TAG -D /tmp/all -p '*.nc' --clobber || true
+          (cd /tmp/all && ls *.nc >/dev/null 2>&1 && sha256sum *.nc > /tmp/SHA256SUMS && gh release upload $TAG /tmp/SHA256SUMS --clobber) || true
+      - name: Ledger and report
+        if: always()
+        run: |
+          git config user.name "backtest-bot"; git config user.email "backtest-bot@users.noreply.github.com"
+          b=${{ steps.b.outputs.batch }}
+          cp data/synoptic/preserve-report.json /tmp/rep.json 2>/dev/null || echo '{"resources":{"downloaded_bytes":0}}' > /tmp/rep.json
+          cp data/synoptic/time.txt /tmp/time.txt 2>/dev/null || true
+          cp /tmp/SHA256SUMS /tmp/sums 2>/dev/null || true
+          git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard "origin/$GITHUB_REF_NAME"
+          mkdir -p docs/synoptic/validation && cp /tmp/rep.json docs/synoptic/validation/batch-$b.json && cp /tmp/time.txt docs/synoptic/validation/time-$b.txt 2>/dev/null || true
+          cp /tmp/sums docs/synoptic/validation/SHA256SUMS.txt 2>/dev/null || true
+          python3 - <<PY
+          import json
+          L=json.load(open('docs/synoptic/validation-ledger.json')); r=json.load(open('/tmp/rep.json'))
+          used=r.get('resources',{}).get('downloaded_bytes',0)
+          L['used_bytes']+=used; L['batches'].append(dict(batch='$b', downloaded_bytes=used, requests=r.get('resources',{}).get('requests'), failed=r.get('resources',{}).get('failed_requests'), per_model=r.get('per_model')))
+          json.dump(L,open('docs/synoptic/validation-ledger.json','w'),indent=1)
+          print('ledger used', L['used_bytes'])
+          PY
+          git add docs/synoptic && (git commit -qm "Extended validation batch $b [skip ci]" && git push) || true

@@ -1,6 +1,6 @@
 {
  "budget_bytes": 40000000000,
- "used_bytes": 13257825934,
+ "used_bytes": 31752463472,
  "batches": [
   {
    "batch": "sample-1",
@@ -51,6 +51,26 @@
     "gfs": {
      "bytes": 4710963705,
      "requests": 2835,
+     "failed": 0,
+     "retries": 0
+    }
+   }
+  },
+  {
+   "batch": "plan-a-2",
+   "downloaded_bytes": 18494637538,
+   "requests": 15214,
+   "failed": 0,
+   "per_model": {
+    "ecmwf": {
+     "bytes": 8040925945,
+     "requests": 8734,
+     "failed": 0,
+     "retries": 0
+    },
+    "gfs": {
+     "bytes": 10453711593,
+     "requests": 6480,
      "failed": 0,
      "retries": 0
     }

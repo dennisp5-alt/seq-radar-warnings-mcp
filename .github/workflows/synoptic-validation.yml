@@ -32,13 +32,16 @@ jobs:
           left=$(( budget - used )); echo "remaining bytes $left"
           [ $left -le 0 ] && { echo "allowance used up"; exit 1; }
           echo "done=$done" >> $GITHUB_OUTPUT
-          echo "maxgb=$(python3 -c "print($left/1e9)")" >> $GITHUB_OUTPUT
+          mb=$(jq -r '.max_batch_gb // 1000' tools/synoptic/validation.json)
+          echo "maxgb=$(python3 -c "print(min($left/1e9, $mb))")" >> $GITHUB_OUTPUT
           echo "days=$(jq -r .days tools/synoptic/validation.json)" >> $GITHUB_OUTPUT
           echo "batch=$(jq -r .batch tools/synoptic/validation.json)" >> $GITHUB_OUTPUT
           echo "models=$(jq -r '.models // "ecmwf,gfs"' tools/synoptic/validation.json)" >> $GITHUB_OUTPUT
           echo "sample=$(jq -r '.sample_steps // ""' tools/synoptic/validation.json)" >> $GITHUB_OUTPUT
           echo "gap=$(jq -r '.gap_bytes // "1000000"' tools/synoptic/validation.json)" >> $GITHUB_OUTPUT
           echo "gfslev=$(jq -r '.gfs_levels // ""' tools/synoptic/validation.json)" >> $GITHUB_OUTPUT
+          echo "gfsiss=$(jq -r '.gfs_issuances // ""' tools/synoptic/validation.json)" >> $GITHUB_OUTPUT
+          echo "maxbatch=$(jq -r '.max_batch_gb // ""' tools/synoptic/validation.json)" >> $GITHUB_OUTPUT
           echo "prefixnote=$(jq -r '.marker_prefix // "val_"' tools/synoptic/validation.json)" >> $GITHUB_OUTPUT
       - name: Download batch
         env:
@@ -51,6 +54,7 @@ jobs:
           SYN_MODELS: ${{ steps.b.outputs.models }}
           SYN_SAMPLE_STEPS: ${{ steps.b.outputs.sample }}
           SYN_GFS_LEVELS: ${{ steps.b.outputs.gfslev }}
+          SYN_GFS_ISSUANCES: ${{ steps.b.outputs.gfsiss }}
         run: |
           mkdir -p data/synoptic
           /usr/bin/time -v -o /tmp/time.txt python -u tools/synoptic/preserve.py || echo "preserve exited $?"

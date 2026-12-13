@@ -405,7 +405,18 @@ def main():
     for model in MODELS:
         CUR_MODEL[0] = model
         rep = report['models'][model] = dict(runs={}, missing=[], not_yet_published=[], inventory={})
-        for run, steps in runs.items():
+        # Per-model issuance selection (owner-approved plan, 13 Dec: ECMWF all three issuances, GFS morning and
+        # afternoon update only). Leads used only by excluded issuances are not fetched.
+        allowed = os.environ.get(f'SYN_{model.upper()}_ISSUANCES')
+        model_runs = runs
+        if allowed and os.environ.get('SYN_DAYS'):
+            keep = set(allowed.split(','))
+            model_runs = {}
+            for r, v in runs.items():
+                kept = {lead: lbl for lead, lbl in v.items() if any(x.split('|')[1] in keep for x in lbl)}
+                if kept:
+                    model_runs[r] = kept
+        for run, steps in model_runs.items():
             leads = sorted(steps)
             if f'{PREFIX}{model}_{run:%Y%m%d%H}.nc' in done:
                 rep['runs'][f'{run:%Y-%m-%dT%HZ}'] = dict(skipped='already preserved (completion marker)')

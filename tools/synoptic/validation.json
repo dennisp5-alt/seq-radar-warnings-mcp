@@ -1,1 +1,1 @@
-{ "batch": "gfs14-test", "days": "2026-11-20", "models": "gfs", "sample_steps": "2", "gap_bytes": "0", "gfs_levels": "14", "marker_prefix": "test_gfs14_", "try": 2 }
+{"batch": "plan-a-1", "days": "2026-11-17,2026-11-18,2026-11-19,2026-11-20,2026-11-21,2026-11-22,2026-11-23,2026-11-24", "models": "ecmwf,gfs", "gap_bytes": "0", "gfs_levels": "14", "gfs_issuances": "morning,afternoon_update", "marker_prefix": "val_", "max_batch_gb": 11.5}

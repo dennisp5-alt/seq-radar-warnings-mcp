@@ -8,7 +8,7 @@
  "api": {
   "days": {
    "2026-12-14": {
-    "used_weighted": 727.1,
+    "used_weighted": 751.1,
     "runs": [
      "actions:49201706223",
      "actions:49219083973",
@@ -17,7 +17,8 @@
      "actions:49236426586",
      "actions:49236486523",
      "actions:49237255651",
-     "actions:49245675355"
+     "actions:49245675355",
+     "actions:49261673491:christmas:1"
     ],
     "observations": [
      {
@@ -67,6 +68,78 @@
       "http_429": 3,
       "errors": 13,
       "note": "check"
+     },
+     {
+      "utc": "2026-12-14T10:08:31.396Z",
+      "env": "actions:49261673491",
+      "weighted": 3640.8,
+      "http_429": 3,
+      "errors": 13,
+      "note": "start"
+     },
+     {
+      "utc": "2026-12-14T10:08:32.145Z",
+      "env": "actions:49261673491",
+      "weighted": 3640.8,
+      "http_429": 3,
+      "errors": 13,
+      "note": "check"
+     },
+     {
+      "utc": "2026-12-14T10:08:33.062Z",
+      "env": "actions:49261673491",
+      "weighted": 3640.8,
+      "http_429": 3,
+      "errors": 13,
+      "note": "check"
+     },
+     {
+      "utc": "2026-12-14T10:08:33.790Z",
+      "env": "actions:49261673491",
+      "weighted": 3640.8,
+      "http_429": 3,
+      "errors": 13,
+      "note": "check"
+     },
+     {
+      "utc": "2026-12-14T10:08:34.647Z",
+      "env": "actions:49261673491",
+      "weighted": 3640.8,
+      "http_429": 3,
+      "errors": 13,
+      "note": "check"
+     },
+     {
+      "utc": "2026-12-14T10:08:35.386Z",
+      "env": "actions:49261673491",
+      "weighted": 3640.8,
+      "http_429": 3,
+      "errors": 13,
+      "note": "check"
+     },
+     {
+      "utc": "2026-12-14T10:08:36.285Z",
+      "env": "actions:49261673491",
+      "weighted": 3640.8,
+      "http_429": 3,
+      "errors": 13,
+      "note": "check"
+     },
+     {
+      "utc": "2026-12-14T10:08:37.017Z",
+      "env": "actions:49261673491",
+      "weighted": 3640.8,
+      "http_429": 3,
+      "errors": 13,
+      "note": "check"
+     },
+     {
+      "utc": "2026-12-14T10:08:38.162Z",
+      "env": "actions:49261673491",
+      "weighted": 3640.8,
+      "http_429": 3,
+      "errors": 13,
+      "note": "check"
      }
     ],
     "cooldown_until": null
@@ -104,7 +177,59 @@
    "purpose": "live check christmas",
    "day_aest": "2026-12-14",
    "created_utc": "2026-12-14T10:08:27.571Z",
-   "status": "open"
+   "status": "settled",
+   "actual": 24,
+   "settled_utc": "2026-12-14T10:08:38.828Z",
+   "requests": [
+    {
+     "id": "actions:49261673491:christmas:1:1",
+     "url_sha256": "40d4f087f33bbd3f",
+     "weighted": 3,
+     "status": 200
+    },
+    {
+     "id": "actions:49261673491:christmas:1:2",
+     "url_sha256": "93a8ffd6e2459666",
+     "weighted": 3,
+     "status": 200
+    },
+    {
+     "id": "actions:49261673491:christmas:1:3",
+     "url_sha256": "a25dbe569e1b197c",
+     "weighted": 3,
+     "status": 200
+    },
+    {
+     "id": "actions:49261673491:christmas:1:4",
+     "url_sha256": "8a6f0ca782047b73",
+     "weighted": 3,
+     "status": 200
+    },
+    {
+     "id": "actions:49261673491:christmas:1:5",
+     "url_sha256": "895b89ddcc3d338e",
+     "weighted": 3,
+     "status": 200
+    },
+    {
+     "id": "actions:49261673491:christmas:1:6",
+     "url_sha256": "1f2197a07f757f2f",
+     "weighted": 3,
+     "status": 200
+    },
+    {
+     "id": "actions:49261673491:christmas:1:7",
+     "url_sha256": "0495c487b4f598f9",
+     "weighted": 3,
+     "status": 200
+    },
+    {
+     "id": "actions:49261673491:christmas:1:8",
+     "url_sha256": "c286e2e8d457a52b",
+     "weighted": 3,
+     "status": 200
+    }
+   ]
   }
  }
 }

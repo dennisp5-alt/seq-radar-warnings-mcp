@@ -1,0 +1,28 @@
+name: DWIE live checks (manual dispatch only)
+# Owner-approved 14 Dec 2026 (Phase 2): controlled live checks - model adapters, ensembles, AI-model profiles,
+# current BOM station observations. Runs ONLY when dispatched by hand. Every Open-Meteo request is reserved against
+# the aggregate experimental ledger (docs/dwie/budget/<day>.json) before it is sent; the ledger is committed after.
+# Observations are summarised (freshness, coverage, QC counts); raw observation values are not published.
+on:
+  workflow_dispatch:
+    inputs:
+      task: { description: 'adapters | ensembles | profiles | observations | weathernext', required: true }
+      note: { description: 'Why this run', required: true }
+permissions:
+  contents: write
+concurrency: { group: dwie-network, cancel-in-progress: false }
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: node tools/dwie/live.mjs "${{ inputs.task }}"
+        env: { DWIE_ENV: 'actions:${{ github.run_id }}', DWIE_NOTE: '${{ inputs.note }}' }
+      - name: Commit ledger and results (model data and summaries only)
+        if: always()
+        run: |
+          git config user.name "backtest-bot"; git config user.email "backtest-bot@users.noreply.github.com"
+          git add docs/dwie/budget docs/dwie/live 2>/dev/null; git commit -qm "DWIE live check ${{ inputs.task }} [skip ci]" && git pull -q --rebase origin "$GITHUB_REF_NAME" && git push || true

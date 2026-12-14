@@ -100,13 +100,15 @@ export async function fetchSource(id, { places, guard, fetchImpl = fetch, now = 
   if (!ENABLED_FOR_FETCH.includes(id) && !(allowResearch && s.status === 'research' && s.api)) return { status: 'not_enabled', source: id };
   const url = buildUrl(s, places, { forecastDays, variables });
   const weighted = budgetWeight(url, s);
-  const ok = await guard.check(weighted, 'points');
+  const ok = await guard.reserve(weighted, 'points');          // atomic: reserved before anything is sent
   if (!ok.ok) return { status: 'suspended', source: id, reason: ok.reason };
+  let settled = false;
+  const settle = (status) => { if (!settled) { settled = true; return guard.settle(ok.token, { status }); } return { ok: true }; };
   const getJson = async (u) => { const r = await fetchImpl(u); return { status: r.status, json: r.status === 200 ? await r.json() : null, bytes: Number(r.headers?.get?.('content-length')) || null }; };
   try {
     const mb = await getJson(metaUrl(s));
     const res = await getJson(url);
-    const rec = guard.record({ weighted, status: res.status, allowance: 'points' });
+    const rec = settle(res.status);
     const ma = await getJson(metaUrl(s));
     if (res.status !== 200) return { status: 'http_' + res.status, source: id, weighted, guard: rec };
     const retrievedUtc = new Date(now()).toISOString().slice(0, 19) + 'Z';
@@ -117,7 +119,7 @@ export async function fetchSource(id, { places, guard, fetchImpl = fetch, now = 
       init_utc: parsed.init, available_utc: iso(mb.json?.last_run_availability_time), rows: parsed.rows,
       empty_variables: emptyVariables(res.json, req), guard: rec };
   } catch (e) {
-    guard.record({ weighted: 0, status: 0, allowance: 'points' });
+    settle(0);
     return { status: 'error', source: id, error: String(e?.message || e) };
   }
 }

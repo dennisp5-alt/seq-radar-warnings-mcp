@@ -1,0 +1,13 @@
+{
+ "day_aest": "2026-12-14",
+ "used": { "points": 93.5, "trigger": 0, "triggerChecks": 0, "gridded": 0 },
+ "runs": [
+  { "env": "actions:49201706223", "started_utc": "2026-12-14T02:55:29Z", "ended_utc": "2026-12-14T02:55:40Z", "weighted": 93.5, "requests": 5, "http_429": 0, "suspended": null,
+    "note": "Phase 1 adapter check, entered retroactively: GitHub Actions use counts against the experimental budget" }
+ ],
+ "observations": [
+  { "utc": "2026-12-14T02:55:29Z", "env": "actions:49201706223", "weighted": 2484.5, "http_429": 3, "errors": 13, "note": "start (Phase 1 guard: baseline; reacted only to increases)" },
+  { "utc": "2026-12-14T02:55:40Z", "env": "actions:49201706223", "weighted": 2484.5, "http_429": 3, "errors": 13, "note": "end: no increase" }
+ ],
+ "cooldown_until": null
+}

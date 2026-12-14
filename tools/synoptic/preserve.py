@@ -133,33 +133,99 @@ def published(url):
         return None
 
 
+class BudgetStop(SystemExit):
+    pass
+
+
+class ByteBudget:
+    """Phase 2 (owner requirement 14 Dec 2026): stop BEFORE the limit, not after it.
+
+    Every request reserves its expected size before it is sent (the byte range, or a fixed ceiling for index files
+    whose size is unknown). Reservations are atomic across the download threads. A request is never sent if
+    used + reserved + its reservation would pass the limit. A response is read only up to its reservation: a server
+    that ignores the Range header (or sends more than asked) is cut off at the reservation, the bytes actually read are
+    counted, and the job stops. Retries reserve again. The ledger records bytes actually transferred, including those
+    of failed and partial attempts."""
+    UNKNOWN_CAP = 4_000_000      # ceiling reserved for a whole-object read (index files are ~10-60 kB)
+
+    def __init__(self, limit):
+        import threading
+        self.limit, self.used, self.reserved, self.lock = int(limit), 0, 0, threading.Lock()
+        self.refused = 0
+
+    def reserve(self, n):
+        with self.lock:
+            if self.used + self.reserved + n > self.limit:
+                self.refused += 1
+                raise BudgetStop(f'download allowance would be exceeded: used {self.used} + reserved {self.reserved} + {n} > {self.limit}; stopping before the request')
+            self.reserved += n
+
+    def settle(self, reserved, actual):
+        with self.lock:
+            self.reserved -= reserved
+            self.used += actual
+
+
+BUDGET = ByteBudget(MAX_BYTES)
+
+
+def _count(n):
+    STATS['bytes'] += n
+    if CUR_MODEL[0]:
+        MODEL_STATS.setdefault(CUR_MODEL[0], dict(bytes=0, requests=0, failed=0, retries=0))['bytes'] += n
+
+
 def get(url, rng=None, tries=5):
+    expect = (rng[1] - rng[0] + 1) if rng else ByteBudget.UNKNOWN_CAP
     for k in range(tries):
+        BUDGET.reserve(expect)                       # before dispatch; raises BudgetStop if it would not fit
+        got = 0
         try:
             req = urllib.request.Request(signed(url), headers={'Range': f'bytes={rng[0]}-{rng[1]}'} if rng else {})
             t = time.time()
             with urllib.request.urlopen(req, timeout=120) as r:
-                b = r.read()
+                if rng and r.status != 206:
+                    # Range not honoured: read nothing more than the reservation allows, then stop the job.
+                    chunk = r.read(min(expect, 65536)); got = len(chunk)
+                    raise BudgetStop(f'server ignored the byte range (HTTP {r.status}) for {url}; stopping')
+                parts = []
+                while got < expect:
+                    chunk = r.read(min(1 << 20, expect - got))
+                    if not chunk:
+                        break
+                    parts.append(chunk); got += len(chunk)
+                if got >= expect and r.read(1):        # more data than reserved: never read past the reservation
+                    got += 1
+                    raise BudgetStop(f'response longer than its reservation for {url}; stopping')
+                b = b''.join(parts)
             STATS['t_fetch'] += time.time() - t
-            STATS['bytes'] += len(b); STATS['requests'] += 1
+            STATS['requests'] += 1
             if CUR_MODEL[0]:
-                ms = MODEL_STATS.setdefault(CUR_MODEL[0], dict(bytes=0, requests=0, failed=0, retries=0))
-                ms['bytes'] += len(b); ms['requests'] += 1
-            if STATS['bytes'] > MAX_BYTES:
-                raise SystemExit(f'download limit reached ({MAX_BYTES} bytes); stopping')
+                MODEL_STATS.setdefault(CUR_MODEL[0], dict(bytes=0, requests=0, failed=0, retries=0))['requests'] += 1
+            if rng and got < expect:                   # partial response: counted, then retried with a new reservation
+                print('partial response', got, 'of', expect, url, flush=True)
+                STATS['retries'] += 1
+                continue
             return b
         except urllib.error.HTTPError as e:
+            try:
+                got += len(e.read(1024))
+            except Exception:
+                pass
             STATS['failed'] += 1
             if CUR_MODEL[0]:
                 MODEL_STATS.setdefault(CUR_MODEL[0], dict(bytes=0, requests=0, failed=0, retries=0))['failed'] += 1
             if e.code in (403, 404, 409):
                 if os.environ.get('SYN_VERBOSE'): print('HTTP', e.code, url, flush=True)
                 return None
-            print('HTTP', e.code, url, e.read()[:120], flush=True)
+            print('HTTP', e.code, url, flush=True)
             STATS['retries'] += 1; time.sleep(min(60, 2 ** (k + 1)) + np.random.rand())
         except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
             print('net error', repr(e), url, flush=True)
             STATS['retries'] += 1; time.sleep(min(60, 2 ** (k + 1)) + np.random.rand())
+        finally:
+            BUDGET.settle(expect, got)
+            _count(got)
     raise RuntimeError(f'failed after {tries} tries: {url}')
 
 
@@ -484,7 +550,7 @@ def main():
             rep['runs'][f'{run:%Y-%m-%dT%HZ}'] = info
             print(model, f'{run:%Y-%m-%dT%HZ}', info.get('found'), '/', len(leads), 'steps', f"{STATS['bytes']/1e9:.2f} GB", flush=True)
     report['per_model'] = MODEL_STATS
-    report['resources'] = dict(downloaded_bytes=STATS['bytes'], requests=STATS['requests'], retries=STATS['retries'], failed_requests=STATS['failed'],
+    report['resources'] = dict(budget_limit_bytes=BUDGET.limit, refused_reservations=BUDGET.refused, downloaded_bytes=STATS['bytes'], requests=STATS['requests'], retries=STATS['retries'], failed_requests=STATS['failed'],
                                fetch_seconds=round(STATS['t_fetch'], 1), decode_crop_seconds=round(STATS['t_crop'], 1),
                                wall_seconds=round(time.time() - t0, 1),
                                peak_rss_mb=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1))
@@ -494,5 +560,20 @@ def main():
     print(json.dumps(report['resources']))
 
 
+def write_stop_report(reason):
+    """A stopped job still records every byte it transferred, so the ledger never under-counts."""
+    os.makedirs(OUT, exist_ok=True)
+    rep = dict(stopped=str(reason), per_model=MODEL_STATS,
+               resources=dict(budget_limit_bytes=BUDGET.limit, refused_reservations=BUDGET.refused, downloaded_bytes=STATS['bytes'],
+                              requests=STATS['requests'], retries=STATS['retries'], failed_requests=STATS['failed']))
+    with open(f'{OUT}/preserve-report.json', 'w') as f:
+        json.dump(rep, f, indent=1)
+    print(json.dumps(rep['resources']), flush=True)
+
+
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except BaseException as e:      # BudgetStop, any crash: record actual bytes before exiting
+        write_stop_report(e)
+        raise

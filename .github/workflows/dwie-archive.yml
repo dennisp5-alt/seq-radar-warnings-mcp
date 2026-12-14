@@ -1,14 +1,18 @@
-name: DWIE archive extension (manual, capped at 20 GB)
-# Owner-approved 14 Dec 2026: historical package A+B+C (+14 Nov recovery where affordable) within an absolute additional
-# 20 GB. Runs only when tools/synoptic/dwie-archive.json changes on dwie/phase1. Never scheduled. Fetches exactly the
-# steps in docs/dwie/archive/manifest.json. Existing archive assets are never overwritten.
+name: DWIE archive extension (manual dispatch only, 20 GB absolute)
+# Owner-approved 14 Dec 2026. Runs ONLY when dispatched by hand (no push or schedule trigger): no ordinary repository
+# change can start a download. Fetches exactly the manifest steps for the chosen parts. The byte allowance is reserved
+# before every request (tools/synoptic/preserve.py ByteBudget); the ledger records bytes actually transferred.
 on:
-  push:
-    branches: [dwie/phase1]
-    paths: ['tools/synoptic/dwie-archive.json']
+  workflow_dispatch:
+    inputs:
+      batch: { description: 'Batch name (unique)', required: true }
+      parts: { description: 'Manifest parts, e.g. B or C or A,R:ecmwf,B', required: true }
+      c_days: { description: 'Approved GFS days for part C (comma-separated)', required: false, default: '' }
+      max_batch_gb: { description: 'Cap for this batch (GB)', required: true, default: '8' }
+      dry_run: { description: 'Projection only, download nothing', type: boolean, default: true }
 permissions:
   contents: write
-concurrency: { group: dwie-archive, cancel-in-progress: false }
+concurrency: { group: dwie-network, cancel-in-progress: false }
 jobs:
   batch:
     runs-on: ubuntu-latest
@@ -17,69 +21,71 @@ jobs:
       TAG: synoptic-validation-archive
       GH_TOKEN: ${{ github.token }}
       SYN_MANIFEST: docs/dwie/archive/manifest.json
+      SYN_PARTS: ${{ inputs.parts }}
+      SYN_C_DAYS: ${{ inputs.c_days }}
     steps:
       - uses: actions/checkout@v4
+      - name: Refuse unapproved GFS days
+        run: |
+          approved=$(jq -r '.approved_c_days|join(",")' docs/dwie/archive/manifest-amendment-1.json)
+          for d in $(echo "$SYN_C_DAYS" | tr ',' ' '); do case ",$approved," in *",$d,"*) ;; *) echo "GFS day $d is not approved"; exit 1;; esac; done
       - name: Install GRIB tools
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq libeccodes-dev time >/dev/null
           pip install -q eccodes xarray netCDF4 numpy
-      - name: Allowance, completion markers and projected use (stops before any download if over)
+      - name: Allowance and projection (measured sizes; stops before any download if over)
         id: b
         run: |
-          done=$(gh release view $TAG --json assets -q '[.assets[].name]|join(",")')
-          echo "done=$done" >> $GITHUB_OUTPUT
-          echo "parts=$(jq -r .parts tools/synoptic/dwie-archive.json)" >> $GITHUB_OUTPUT
-          echo "cdays=$(jq -r '.c_days // ""' tools/synoptic/dwie-archive.json)" >> $GITHUB_OUTPUT
-          echo "batch=$(jq -r .batch tools/synoptic/dwie-archive.json)" >> $GITHUB_OUTPUT
-          SYN_DONE="$done" SYN_PARTS="$(jq -r .parts tools/synoptic/dwie-archive.json)" SYN_C_DAYS="$(jq -r '.c_days // ""' tools/synoptic/dwie-archive.json)" python3 - <<'PY' | tee /tmp/proj.txt
+          done=$(gh api repos/${{ github.repository }}/releases/tags/$TAG --jq '[.assets[].name]|join(",")')
+          echo "$done" > /tmp/done.txt
+          SYN_DONE="$done" python3 - <<'PY' | tee /tmp/proj.txt
           import json, os, sys, datetime as dt
           sys.path.insert(0, 'tools/synoptic'); import preserve as p
-          L = json.load(open('docs/dwie/archive/ledger.json')); cfg = json.load(open('tools/synoptic/dwie-archive.json'))
-          m = json.load(open(os.environ['SYN_MANIFEST'])); per = m['measured_bytes_per_step']
+          L = json.load(open('docs/dwie/archive/ledger.json'))
+          amend = json.load(open('docs/dwie/archive/manifest-amendment-1.json')); per = amend['measured_bytes_per_step']
           runs = p.manifest_runs(dt.datetime.now(dt.timezone.utc)); done = set(os.environ['SYN_DONE'].split(','))
           todo = {k: v for k, v in runs.items() if p.MANIFEST_FILE[k] not in done}
           proj = sum(len(v) * per[k[0]] for k, v in todo.items())
           left = L['budget_bytes'] - L['used_bytes']
-          cap = min(left, cfg['max_batch_gb'] * 1e9)
-          print(f"runs {len(todo)} steps {sum(len(v) for v in todo.values())} projected {proj/1e9:.2f} GB, allowance left {left/1e9:.2f} GB, job cap {cap/1e9:.2f} GB")
+          cap = min(left, float(os.environ['CAP']) * 1e9)
+          print(f"runs {len(todo)} steps {sum(len(v) for v in todo.values())} projected {proj/1e9:.3f} GB, allowance left {left/1e9:.3f} GB, job cap {cap/1e9:.3f} GB")
+          for k in sorted(todo, key=lambda k: (k[0], k[1])): print(' ', p.MANIFEST_FILE[k], len(todo[k]), 'steps')
           if proj * 1.05 > cap: print('PROJECTED USE EXCEEDS THE CAP: nothing downloaded'); sys.exit(1)
-          open(os.environ['GITHUB_OUTPUT'], 'a').write(f"maxgb={cap/1e9:.3f}\n")
+          open(os.environ['GITHUB_OUTPUT'], 'a').write(f"maxgb={cap/1e9:.6f}\n")
           PY
+        env: { CAP: '${{ inputs.max_batch_gb }}' }
       - name: Download batch
+        if: ${{ !inputs.dry_run }}
         env:
           SYN_FIELDSET: validation
           SYN_GFS_LEVELS: '14'
           SYN_GAP_BYTES: '0'
-          SYN_DONE: ${{ steps.b.outputs.done }}
-          SYN_PARTS: ${{ steps.b.outputs.parts }}
-          SYN_C_DAYS: ${{ steps.b.outputs.cdays }}
           SYN_MAX_GB: ${{ steps.b.outputs.maxgb }}
         run: |
           mkdir -p data/synoptic/out
-          /usr/bin/time -v -o /tmp/time.txt python -u tools/synoptic/preserve.py || echo "preserve exited $?"
-          grep -E "Maximum resident|Elapsed" /tmp/time.txt | tee data/synoptic/time.txt
+          SYN_DONE="$(cat /tmp/done.txt)" /usr/bin/time -v -o /tmp/time.txt python -u tools/synoptic/preserve.py || echo "preserve exited $?"
       - name: Upload new files (never overwrites an existing asset)
-        if: always()
+        if: ${{ always() && !inputs.dry_run }}
         run: |
-          have=",$(gh release view $TAG --json assets -q '[.assets[].name]|join(",")'),"
+          have=",$(gh api repos/${{ github.repository }}/releases/tags/$TAG --jq '[.assets[].name]|join(",")'),"
           : > /tmp/sums
           for f in data/synoptic/out/*.nc; do [ -f "$f" ] || continue; n=$(basename $f)
             case "$have" in *",$n,"*) echo "exists, not uploaded: $n"; continue;; esac
             gh release upload $TAG "$f" && (cd data/synoptic/out && sha256sum "$n") >> /tmp/sums; done
-      - name: Ledger and report
-        if: always()
+      - name: Ledger (actual bytes) and report
+        if: ${{ always() }}
         run: |
           git config user.name "backtest-bot"; git config user.email "backtest-bot@users.noreply.github.com"
-          b=${{ steps.b.outputs.batch }}
-          cp data/synoptic/preserve-report.json /tmp/rep.json 2>/dev/null || echo '{"resources":{"downloaded_bytes":0}}' > /tmp/rep.json
+          b='${{ inputs.batch }}'
+          cp data/synoptic/out/preserve-report.json /tmp/rep.json 2>/dev/null || cp data/synoptic/preserve-report.json /tmp/rep.json 2>/dev/null || echo '{"resources":{"downloaded_bytes":0}}' > /tmp/rep.json
           git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard "origin/$GITHUB_REF_NAME"
           mkdir -p docs/dwie/archive/batches && cp /tmp/rep.json docs/dwie/archive/batches/$b.json && cp /tmp/proj.txt docs/dwie/archive/batches/$b-projection.txt
-          cat /tmp/sums >> docs/dwie/archive/SHA256SUMS.txt
+          [ -s /tmp/sums ] && cat /tmp/sums >> docs/dwie/archive/SHA256SUMS.txt
           python3 - <<PY
           import json
           L=json.load(open('docs/dwie/archive/ledger.json')); r=json.load(open('/tmp/rep.json'))
           used=r.get('resources',{}).get('downloaded_bytes',0)
-          L['used_bytes']+=used; L['batches'].append(dict(batch='$b', downloaded_bytes=used, requests=r.get('resources',{}).get('requests'), failed=r.get('resources',{}).get('failed_requests'), per_model=r.get('per_model')))
+          L['used_bytes']+=used; L['batches'].append(dict(batch='$b', dry_run=${{ inputs.dry_run && 'True' || 'False' }}, downloaded_bytes=used, requests=r.get('resources',{}).get('requests'), failed=r.get('resources',{}).get('failed_requests'), refused_reservations=r.get('resources',{}).get('refused_reservations'), stopped=r.get('stopped')))
           json.dump(L,open('docs/dwie/archive/ledger.json','w'),indent=1); print('ledger used', L['used_bytes'])
           PY
           git add docs/dwie && (git commit -qm "DWIE archive batch $b [skip ci]" && git push) || true

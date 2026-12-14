@@ -181,36 +181,36 @@ test('evidence interface: DWIE source code reads production only through the int
 const usage = (o = {}) => { const s = { weighted: 4000, http_429: 3, errors: 1, ...o }; const f = async () => ({ ...s }); f.set = (k, v) => { s[k] = v; }; return f; };
 
 test('budget: 1,500 a day is a ceiling, the combined stop is 8,000, and limits cannot be raised', async () => {
-  const g = new BudgetGuard({ productionUsage: usage(), now: () => Date.parse('2026-12-14T02:00Z') });
+  const g = new BudgetGuard({ sleep: async () => {}, productionUsage: usage(), now: () => Date.parse('2026-12-14T02:00Z') });
   assert.ok((await g.start()).ok);
-  assert.throws(() => new BudgetGuard({ productionUsage: usage(), limits: { DWIE_DAILY_WEIGHTED: 5000 } }), /cannot be raised/);
-  const big = new BudgetGuard({ productionUsage: usage(), used: { points: 1495 }, now: () => Date.parse('2026-12-14T02:00Z') });
+  assert.throws(() => new BudgetGuard({ sleep: async () => {}, productionUsage: usage(), limits: { DWIE_DAILY_WEIGHTED: 5000 } }), /cannot be raised/);
+  const big = new BudgetGuard({ sleep: async () => {}, productionUsage: usage(), used: { points: 1495 }, now: () => Date.parse('2026-12-14T02:00Z') });
   await big.start();
   assert.match((await big.check(10)).reason, /1,500/);
-  const busy = new BudgetGuard({ productionUsage: usage({ weighted: 6400 }), used: { points: 1500 - 1 }, limits: { DWIE_DAILY_WEIGHTED: 1500 }, now: () => Date.parse('2026-12-14T02:00Z') });
+  const busy = new BudgetGuard({ sleep: async () => {}, productionUsage: usage({ weighted: 6400 }), used: { points: 1500 - 1 }, limits: { DWIE_DAILY_WEIGHTED: 1500 }, now: () => Date.parse('2026-12-14T02:00Z') });
   await busy.start();
   assert.match((await busy.check(200)).reason, /8,000|1,500/);
-  const hot = new BudgetGuard({ productionUsage: usage({ weighted: 6600 }), now: () => Date.parse('2026-12-14T02:00Z') });
+  const hot = new BudgetGuard({ sleep: async () => {}, productionUsage: usage({ weighted: 6600 }), now: () => Date.parse('2026-12-14T02:00Z') });
   assert.match((await hot.start()).reason, /production use is high/);
 });
 
 test('budget: DWIE suspends when production 429s or failures rise, or on its own 429', async () => {
   const u = usage();
-  const g = new BudgetGuard({ productionUsage: u, now: () => Date.parse('2026-12-14T02:00Z') });
+  const g = new BudgetGuard({ sleep: async () => {}, productionUsage: u, now: () => Date.parse('2026-12-14T02:00Z') });
   await g.start();
   assert.ok((await g.check(5)).ok);
   u.set('http_429', 4);
   assert.match((await g.check(5)).reason, /429 responses rose/);
   assert.match((await g.check(0)).reason, /429/, 'stays suspended');
-  const g2 = new BudgetGuard({ productionUsage: usage(), now: () => Date.parse('2026-12-14T02:00Z') });
+  const g2 = new BudgetGuard({ sleep: async () => {}, productionUsage: usage(), now: () => Date.parse('2026-12-14T02:00Z') });
   await g2.start();
   assert.equal(g2.record({ weighted: 2, status: 429 }).ok, false);
-  const g3 = new BudgetGuard({ productionUsage: usage(), now: () => Date.parse('2026-12-14T02:00Z') });
+  const g3 = new BudgetGuard({ sleep: async () => {}, productionUsage: usage(), now: () => Date.parse('2026-12-14T02:00Z') });
   await g3.start(); g3.record({ weighted: 1, status: 503 }); assert.equal(g3.record({ weighted: 1, status: 502 }).ok, false);
 });
 
 test('budget: trigger checks are separate and small, and gridded processing has no allowance', async () => {
-  const g = new BudgetGuard({ productionUsage: usage(), now: () => Date.parse('2026-12-14T02:00Z') });
+  const g = new BudgetGuard({ sleep: async () => {}, productionUsage: usage(), now: () => Date.parse('2026-12-14T02:00Z') });
   await g.start();
   for (let i = 0; i < LIMITS.TRIGGER_CHECKS_PER_DAY; i++) { assert.ok((await g.check(5, 'trigger')).ok); g.record({ weighted: 5, allowance: 'trigger', triggerCheck: true }); }
   assert.match((await g.check(5, 'trigger')).reason, /used up/);
@@ -248,7 +248,7 @@ test('adapters: provenance on every value, run change during the fetch detected,
 
 test('adapters: nothing is fetched for disabled sources or when the guard says no', async () => {
   let calls = 0; const fetchImpl = async () => { calls++; return { status: 200, json: async () => ({}) }; };
-  const guard = new BudgetGuard({ productionUsage: usage({ weighted: 7000 }), now: () => Date.now() });
+  const guard = new BudgetGuard({ sleep: async () => {}, productionUsage: usage({ weighted: 7000 }), now: () => Date.now() });
   await guard.start();
   assert.equal((await fetchSource('cmc_gem_gdps', { places: ['toowoomba'], guard, fetchImpl })).status, 'suspended');
   for (const id of ['ecmwf_ifs025', 'jma_gsm', 'cma_grapes_global', 'bom_access_global', 'google_weathernext2_ensemble'])

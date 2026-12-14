@@ -1,0 +1,11 @@
+{
+ "baseline": "DWIE Phase 2 (owner-reviewed 14 Dec 2026), before Phase 3",
+ "branch": "baseline/dwie-phase2-2026-12-14",
+ "commit": "35a94d4668380ab8965dd9a8597586f0ae63dd20",
+ "tests": "416 of 416 pass (node --test via npm test), run 14 Dec 2026 ~8 pm AEST",
+ "production_bundle_sha256": "e5125eb7b88c9d57d4a83e8c0eeb67937dc3dbb7cbba0d8e92e33d6f613d7752",
+ "dependency_versions": {"node": "v22.23.5", "wrangler": "4.171.0", "@modelcontextprotocol/server": "2.4.0", "agents": "0.33.0", "fast-xml-parser": "5.12.1", "zod": "4.6.7",
+   "python_analysis": {"numpy": "2.5.3", "xarray": "2026.12.0", "netCDF4": "1.7.5.1.post1", "scipy": "1.18.1"}, "github_actions_python": "eccodes, xarray, netCDF4, numpy (latest at run time; recorded in each batch log)"},
+ "datasets": {"exploratory_extract": "docs/dwie/phase2 (dwie-p2-v1, 221 runs)", "archive_ledger_used_bytes": 9520000000},
+ "reproduce": ["git checkout baseline/dwie-phase2-2026-12-14", "npm ci", "npm test", "npx wrangler deploy --dry-run --outdir out && sha256sum out/index.js"]
+}

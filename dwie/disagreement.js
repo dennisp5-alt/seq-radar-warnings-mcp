@@ -14,8 +14,9 @@ const fam = (id) => { try { return source(id).ic; } catch { return id; } };
  */
 export function classifyDisagreement(a, b, { variable, tolerance, surface = false }) {
   const why = [];
-  if (!a.available || !b.available) return { variable, comparable: false, categories: ['missing_fields'], explanation: `${!a.available ? a.source : b.source} does not provide it` };
-  if (Boolean(a.levels_only) !== Boolean(b.levels_only)) return { variable, comparable: false, categories: ['missing_fields'], explanation: 'one value is from pressure levels only (no surface data): not the same quantity' };
+  const ab = { a: { source: a.source, value: a.available ? a.value : null }, b: { source: b.source, value: b.available ? b.value : null } };
+  if (!a.available || !b.available) return { variable, comparable: false, ...ab, categories: ['missing_fields'], explanation: `${!a.available ? a.source : b.source} does not provide it` };
+  if (Boolean(a.levels_only) !== Boolean(b.levels_only)) return { variable, comparable: false, ...ab, categories: ['missing_fields'], explanation: `${a.levels_only ? a.source : b.source} offers it from pressure levels only (no surface data): not the same quantity` };
   const diff = Math.round((b.value - a.value) * 10) / 10;
   if (a.init_utc && b.init_utc && a.init_utc !== b.init_utc) why.push({ category: 'different_cycles', detail: `runs ${Math.round(Math.abs(Date.parse(a.init_utc) - Date.parse(b.init_utc)) / 3600e3)} h apart` });
   if (a.step_h && b.step_h && a.step_h !== b.step_h) why.push({ category: 'different_resolution', detail: `native steps ${a.step_h} h and ${b.step_h} h` });

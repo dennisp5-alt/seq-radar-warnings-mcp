@@ -79,19 +79,29 @@ if (which !== 'archive') {
   const prof = Object.entries(ph).filter(([id]) => ['ecmwf_ifs025', 'gfs_seamless'].includes(id)).map(([id, x]) => ({ model: id === 'ecmwf_ifs025' ? 'ecmwf' : 'gfs', init_utc: x.init, valid_utc: v, station: 'toowoomba',
     ml: x.d.ml?.available ? { cape: x.d.ml.cape, cin: x.d.ml.cin } : null, entraining_sb: x.d.entraining_cape?.available ? { entraining_jkg: x.d.entraining_cape.value } : null, rh500: x.rh500, rh700: x.rh700,
     shear06: x.d.shear_0_6km?.available ? x.d.shear_0_6km.kmh / 3.6 : null, hail_growth_zone: x.d.hail_growth_zone }));
-  const inv = investigate({ target_day_aest: target, area: 'downs', place: 'toowoomba', cutoff_utc: res.started_utc.slice(0, 16) + 'Z', window_valid_utc: [v],
+  const ensStarts = readdirSync(dir).filter(f => /^ensembles2?-\d+\.json$/.test(f)).map(f => JSON.parse(readFileSync(dir + f, 'utf8')).started_utc);
+  const cutoff = [res.started_utc, ...ensStarts].sort().at(-1).slice(0, 16) + 'Z';   // the latest data used
+  const inv = investigate({ target_day_aest: target, area: 'downs', place: 'toowoomba', cutoff_utc: cutoff, window_valid_utc: [v],
     runs: prof.map(p => ({ model: p.model, init_utc: p.init_utc, issuance: 'live' })), profiles: prof, areas: [], points: [], climatology: {},
     expected_sources: ['cmc_gem_gdps', 'meteofrance_arpege_world'], missing_kinds: ['regional lift fields (point data only in live checks)', 'station observations at the cut-off (live check kept separate)', 'radar and satellite'] });
   const ensFiles = readdirSync(dir).filter(f => /^ensembles2?-\d+\.json$/.test(f)).sort();
   const items = {}; for (const f of ensFiles) Object.assign(items, JSON.parse(readFileSync(dir + f, 'utf8')).items);
   const day = new Date(Date.parse(target) + 86400e3).toISOString().slice(0, 10);
   const rd = Object.fromEntries(Object.entries(items).filter(([, e]) => e.status === 'ok').map(([id, e]) => [id, e.rain_days.find(d => d.window_end_utc.startsWith(day)) || null]));
-  const famInput = {}; for (const [id, d] of Object.entries(rd)) if (d) famInput[id] = { totals: [] };   // pooled totals not stored: report per-ensemble only
+  // Family view: members pooled within each initial-condition family (a member-weighted raw fraction); research
+  // ensembles (WeatherNext) are shown but kept out of the family count.
+  const fams = {};
+  for (const [id, d] of Object.entries(rd)) {
+    if (!d || items[id].research_only) continue;
+    const f = ({ ecmwf_ifs025_ensemble: 'ecmwf', ecmwf_aifs025_ensemble: 'ecmwf', ncep_gefs025: 'noaa', ncep_aigefs025: 'noaa', dwd_icon_global_eps: 'dwd', ukmo_global_ensemble_20km: 'ukmo', cmc_gem_global_ensemble: 'cmc' })[id];
+    const x = (fams[f] ??= { family: f, ensembles: [], members: 0, hits: 0 }); x.ensembles.push(id); x.members += d.members; x.hits += d.raw_exceedance_percent.ge_5mm * d.members / 100;
+  }
+  const family = { families: Object.values(fams).map(x => ({ family: x.family, ensembles: x.ensembles, members: x.members, raw_percent_ge: Math.round(1000 * x.hits / x.members) / 10 })) };
   const sd = ph.ecmwf_ifs025?.d || {};
   const sev = [{ factor: 'precipitable water (heavy-rain potential)', value: sd.precipitable_water?.mm ?? null, unit: 'mm', stance: (sd.precipitable_water?.mm ?? 0) >= 40 ? 'supports' : 'context' },
     { factor: 'hail-growth-zone buoyancy (approximate)', value: sd.hail_growth_zone?.value ?? null, unit: 'K', stance: (sd.hail_growth_zone?.value ?? 0) >= 10 ? 'supports' : 'context' }];
   const md = renderExpanded({ title: `Live investigation example: Downs (Toowoomba), ${target} 4 pm`, inv, assessment: assess(inv, { severity: sev }), disagreements: dis, profiles: profiles.map(({ h, i, ...p }) => p),
-    ensembles: { day, items: Object.fromEntries(Object.entries(items).filter(([, e]) => e.status === 'ok')) },
+    ensembles: { day, family, items: Object.fromEntries(Object.entries(items).filter(([, e]) => e.status === 'ok')) },
     limitations: ['Live point data: regional convergence and ascent are not available, so lift is reported as missing, not as absent.', 'AI models are 6-hourly; 4 pm AEST is a native step for all four models used here.',
       'AIGFS has no 2 m dew point or humidity: its surface-based parcels are unavailable and its MU parcel uses pressure levels only.', 'Ensemble percentages are raw member fractions, not calibrated probabilities.',
       `Model runs differ: ${Object.entries(ph).map(([id, x]) => `${id} ${x.init}`).join('; ')}.`] });

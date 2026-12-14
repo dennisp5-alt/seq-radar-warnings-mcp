@@ -14,7 +14,7 @@ const GROUPS = [
   { test: /inhibition/, ingredient: 'inhibition', group: 'inhibition' },
   { test: /mid-level dry air|moisture at 700/, ingredient: 'moisture', group: 'mid_level_moisture' },
   { test: /surface dew point/, ingredient: 'moisture', group: 'surface_moisture' },
-  { test: /regional convergence|moisture-flux convergence|ascent at 700/, ingredient: 'lift', group: 'regional_lift' },
+  { test: /regional convergence|moisture-flux convergence|ascent at 700|lift fields/, ingredient: 'lift', group: 'regional_lift' },
   { test: /shear/, ingredient: 'organisation', group: 'shear' },
   { test: /focus elsewhere/, ingredient: 'displacement', group: 'displacement' },
   { test: /model disagreement|source not available|profile|station observations|radiosonde|radar|supplementary/, ingredient: 'uncertainty', group: 'uncertainty' },
@@ -50,7 +50,7 @@ export function assess(inv, extra = {}) {
     models: [...new Set(v.items.flatMap(e => e.source_ids))].length }]));
   const ing = (name) => Object.values(groupJudgement).filter(g => g.ingredient === name);
   const ingredientState = (name) => {
-    const gs = ing(name); if (!gs.length) return 'unknown';
+    const gs = ing(name); if (!gs.length || gs.every(g => g.judgement === 'unknown')) return 'unknown';
     if (gs.some(g => g.judgement === 'contradicts')) return 'limiting';
     if (gs.some(g => g.judgement === 'mixed')) return 'mixed';
     if (gs.every(g => g.judgement === 'supports')) return 'favourable';

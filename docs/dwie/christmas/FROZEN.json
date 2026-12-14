@@ -16,6 +16,25 @@
     "cmc_gem_global_ensemble": "2026-12-14T00:00Z"
    },
    "bom_retrieved_before_freeze": false
+  },
+  {
+   "version": "v2",
+   "frozen_utc": "2026-12-14T11:10:57Z",
+   "json_sha256": "b866d65a5104d1304cfb80e0617a1ba9e1ff887070074802205b52ac2e5e09a7",
+   "md_sha256": "f9b0e4658612874af1df8d6e702261da7cb8bf460af05eca57917cc7ecddd162",
+   "model_cycles": {
+    "ecmwf_ifs025": "2026-12-14T00:00Z",
+    "gfs_seamless": "2026-12-14T00:00Z",
+    "ecmwf_aifs025_single": "2026-12-14T00:00Z",
+    "ncep_aigfs025": "2026-12-14T00:00Z",
+    "ecmwf_ifs025_ensemble": "2026-12-13T18:00Z",
+    "ncep_gefs05": "2026-12-14T00:00Z",
+    "cmc_gem_global_ensemble": "2026-12-14T00:00Z",
+    "ecmwf_aifs025_ensemble": "2026-12-14T00:00Z",
+    "ncep_aigefs025": "2026-12-14T00:00Z",
+    "google_weathernext2_ensemble": "2026-12-14T00:00Z"
+   },
+   "bom_retrieved_before_freeze": false
   }
  ]
 }

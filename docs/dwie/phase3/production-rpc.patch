@@ -5,4 +5,4 @@
 +++ b/index.js
 @@
  import { env as workerEnv, waitUntil } from 'cloudflare:workers';
-+export { DwieEvidence } from './dwie/evidence-entrypoint.js';
++export { DwieEvidence } from './dwie-worker/production-side/evidence-entrypoint.js';

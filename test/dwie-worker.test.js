@@ -12,7 +12,7 @@ const ROOT = new URL('..', import.meta.url).pathname;
 const bundle = async (entry) => (await build({ entryPoints: [join(ROOT, entry)], bundle: true, format: 'esm', write: false, platform: 'neutral', external: ['cloudflare:workers'], logLevel: 'silent' })).outputFiles[0].text;
 
 test('isolated DWIE Worker: own database only, production evidence only through the private entrypoint', { timeout: 120000 }, async () => {
-  const prodScript = (await bundle('dwie/evidence-entrypoint.js')) + '\nexport default { fetch() { return new Response("production stand-in") } };';
+  const prodScript = (await bundle('dwie-worker/production-side/evidence-entrypoint.js')) + '\nexport default { fetch() { return new Response("production stand-in") } };';
   const dwieScript = await bundle('dwie-worker/src/index.js');
   const mf = new Miniflare(convertV4MiniflareOptions({ workers: [
     { name: 'seq-radar-warnings-mcp', modules: true, script: prodScript, compatibilityDate: '2026-12-01', d1Databases: { WEATHER_DB: 'prod-fixture' } },

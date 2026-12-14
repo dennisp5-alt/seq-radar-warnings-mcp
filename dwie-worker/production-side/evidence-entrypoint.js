@@ -3,7 +3,7 @@
 // It exposes ONLY the predefined, parameterised queries of dwie/evidence.js, so the allowlist lives on production's
 // side where DWIE cannot widen it. Still software-enforced: production code holds the database binding.
 import { WorkerEntrypoint } from 'cloudflare:workers';
-import { evidenceReader } from './evidence.js';
+import { evidenceReader } from '../../dwie/evidence.js';
 
 export class DwieEvidence extends WorkerEntrypoint {
   async query(name, params, { mode, cutoffUtc } = {}) {

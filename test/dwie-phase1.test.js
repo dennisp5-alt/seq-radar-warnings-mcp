@@ -316,13 +316,21 @@ function jsFiles(dir, skip) {
 }
 
 test('isolation: production never imports DWIE, and DWIE imports nothing from production', () => {
-  const prod = jsFiles(ROOT, new Set(['node_modules', '.git', 'tools', 'docs', 'test', 'stormdesk', 'android-app', 'backtest', 'backtest-candidate', 'backtest-runs', '.github', 'dwie']));
+  const prod = jsFiles(ROOT, new Set(['node_modules', '.git', 'tools', 'docs', 'test', 'stormdesk', 'android-app', 'backtest', 'backtest-candidate', 'backtest-runs', '.github', 'dwie', 'dwie-worker']));
   for (const f of prod) assert.ok(!/from\s+['"][^'"]*\/?dwie\//.test(readFileSync(f, 'utf8')), `${f} imports DWIE`);
   // Phase 2: DWIE may use the MetPy-validated parcel library (pure physics, no I/O, no production state) unchanged.
   const PURE = ['../candidate/parcel.js', '../candidate/v2/profile.js', '../candidate/v3/initiation.js'];
   for (const f of jsFiles(join(ROOT, 'dwie'), new Set())) {
     for (const m of readFileSync(f, 'utf8').matchAll(/from\s+['"]([^'"]+)['"]/g)) assert.ok(m[1].startsWith('./') || PURE.includes(m[1]), `${f} imports ${m[1]}`);
   }
+  // Phase 3: the isolated DWIE Worker imports only DWIE modules; the production-side entrypoint (an unapplied
+  // design) imports only the evidence interface and the runtime.
+  for (const f of jsFiles(join(ROOT, 'dwie-worker/src'), new Set())) {
+    for (const m of readFileSync(f, 'utf8').matchAll(/from\s+['"]([^'"]+)['"]/g)) assert.ok(/^\.\.\/\.\.\/dwie\/[a-z0-9-]+\.js$/.test(m[1]), `${f} imports ${m[1]}`);
+    assert.ok(!/WEATHER_DB['"]?\s*[\].]|env\.WEATHER_DB/.test(readFileSync(f, 'utf8')), `${f} uses the production database`);
+  }
+  for (const f of jsFiles(join(ROOT, 'dwie-worker/production-side'), new Set()))
+    for (const m of readFileSync(f, 'utf8').matchAll(/from\s+['"]([^'"]+)['"]/g)) assert.ok(['cloudflare:workers', '../../dwie/evidence.js'].includes(m[1]), `${f} imports ${m[1]}`);
   for (const lib of ['candidate/parcel.js', 'candidate/v2/profile.js', 'candidate/v3/initiation.js']) {
     const src = readFileSync(join(ROOT, lib), 'utf8');
     for (const m of src.matchAll(/^import[^;]*?from\s+['"]([^'"]+)['"]/gm)) assert.ok(['../parcel.js', './parcel.js'].includes(m[1]), `${lib} imports ${m[1]}: no longer a pure library`);

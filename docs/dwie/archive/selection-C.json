@@ -1,0 +1,70 @@
+{
+ "rule": "GFS 7 am run (12 UTC D-1) for day D if the ECMWF 7 am run (12 UTC D-1) has MUCAPE max over the Downs box (26.8-28.3 S, 151.0-152.3 E) >= 1000 J/kg at any of 10, 13, 16, 19 or 22 AEST on D. Forecast-only; outcomes not examined.",
+ "decided_utc": "2026-12-14T03:10Z",
+ "source_files": "release synoptic-validation-archive val_ecmwf_2026121012..13 12.nc",
+ "days": {
+  "2026-12-11": {
+   "run": "2026-12-10T12:00Z",
+   "field": "mucape_mostUnstableParcel_0",
+   "grid_points": 36,
+   "mucape_max_by_valid": {
+    "2026-12-11T00:00Z": 3128.0,
+    "2026-12-11T03:00Z": 3496.0,
+    "2026-12-11T06:00Z": 2344.0,
+    "2026-12-11T09:00Z": 2568.0,
+    "2026-12-11T12:00Z": 1848.0
+   },
+   "mucape_max": 3496.0,
+   "selected": true
+  },
+  "2026-12-12": {
+   "run": "2026-12-11T12:00Z",
+   "field": "mucape_mostUnstableParcel_0",
+   "grid_points": 36,
+   "mucape_max_by_valid": {
+    "2026-12-12T00:00Z": 3344.0,
+    "2026-12-12T03:00Z": 3432.0,
+    "2026-12-12T06:00Z": 1872.0,
+    "2026-12-12T09:00Z": 3216.0,
+    "2026-12-12T12:00Z": 2920.0
+   },
+   "mucape_max": 3432.0,
+   "selected": true
+  },
+  "2026-12-13": {
+   "run": "2026-12-12T12:00Z",
+   "field": "mucape_mostUnstableParcel_0",
+   "grid_points": 36,
+   "mucape_max_by_valid": {
+    "2026-12-13T00:00Z": 3120.0,
+    "2026-12-13T03:00Z": 2968.0,
+    "2026-12-13T06:00Z": 1832.0,
+    "2026-12-13T09:00Z": 3072.0,
+    "2026-12-13T12:00Z": 2472.0
+   },
+   "mucape_max": 3120.0,
+   "selected": true
+  },
+  "2026-12-14": {
+   "run": "2026-12-13T12:00Z",
+   "field": "mucape_mostUnstableParcel_0",
+   "grid_points": 36,
+   "mucape_max_by_valid": {
+    "2026-12-14T00:00Z": 2136.0,
+    "2026-12-14T03:00Z": 1240.0,
+    "2026-12-14T06:00Z": 720.0,
+    "2026-12-14T09:00Z": 1680.0,
+    "2026-12-14T12:00Z": 1064.0
+   },
+   "mucape_max": 2136.0,
+   "selected": true
+  }
+ },
+ "selected": [
+  "2026-12-11",
+  "2026-12-12",
+  "2026-12-13",
+  "2026-12-14"
+ ],
+ "note": "All four days qualify: in mid-December the Downs MUCAPE maximum is rarely below 1,000 J/kg, so this rule is not selective. Days 15-24 Dec are decided when their ECMWF runs are archived; the remaining allowance, not the rule, will limit how many GFS days fit (see the Phase 1 report)."
+}

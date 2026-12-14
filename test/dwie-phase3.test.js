@@ -1,0 +1,93 @@
+// DWIE Phase 3 (owner-approved 14 Dec 2026): durable accounting, isolated Worker, ensembles windows, intake, etc.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { Ledger, MemoryStore, emptyDoc, AccountingError, RESERVATION_TTL_MS } from '../dwie/ledger.js';
+import { GitHubStore } from '../tools/dwie/gh-store.mjs';
+
+const ROOT = new URL('..', import.meta.url).pathname;
+const T0 = Date.parse('2026-12-14T10:00Z');
+
+test('ledger: reservations are atomic under overlapping runs (compare-and-swap retries)', async () => {
+  const store = new MemoryStore();
+  // Interleave: A reads, B reads and writes, A's write must conflict and retry against B's state.
+  const realWrite = store.write.bind(store); let first = true;
+  const A = new Ledger(store, { now: () => T0 }), B = new Ledger(store, { now: () => T0 });
+  store.write = async (doc, rev, l) => { if (first && l.includes('run-A')) { first = false; await B.reserve({ run_id: 'run-B-0001', kind: 'api', amount: 900, env: 'b' }); } return realWrite(doc, rev, l); };
+  await assert.rejects(A.reserve({ run_id: 'run-A-0001', kind: 'api', amount: 700, env: 'a' }), /experimental API ceiling: 900/);
+  const doc = await A.snapshot();
+  assert.deepEqual(Object.keys(doc.reservations), ['run-B-0001']);
+});
+
+test('ledger: idempotent reserve and settle; unique request ids; actual recorded even above the reservation', async () => {
+  const L = new Ledger(new MemoryStore(), { now: () => T0 });
+  const r1 = await L.reserve({ run_id: 'actions:1:profiles:1', kind: 'api', amount: 90, env: 'x' });
+  const r2 = await L.reserve({ run_id: 'actions:1:profiles:1', kind: 'api', amount: 90, env: 'x' });
+  assert.equal(r2.reused, true); assert.equal(r1.created_utc, r2.created_utc);
+  await assert.rejects(L.settle({ run_id: 'actions:1:profiles:1', actual: 5, requests: [{ id: 'q1' }, { id: 'q1' }] }), /duplicate request id/);
+  await L.settle({ run_id: 'actions:1:profiles:1', actual: 95.5, requests: [{ id: 'q1' }, { id: 'q2' }] });
+  const again = await L.settle({ run_id: 'actions:1:profiles:1', actual: 95.5 });
+  assert.equal(again.reused, true);
+  const d = await L.snapshot();
+  assert.equal(d.api.days['2026-12-14'].used_weighted, 95.5, 'settled once, never double-counted');
+  await assert.rejects(L.reserve({ run_id: 'actions:1:profiles:1', kind: 'api', amount: 10, env: 'x' }), /already settled/);
+});
+
+test('ledger: open reservations count in full; abandoned ones stay counted until reconciled', async () => {
+  let t = T0; const store = new MemoryStore();
+  const L = new Ledger(store, { now: () => t });
+  await L.reserve({ run_id: 'crashed-run-1', kind: 'api', amount: 1000, env: 'x' });
+  await assert.rejects(L.reserve({ run_id: 'second-run-1', kind: 'api', amount: 600, env: 'x' }), /1000 used or reserved/);
+  t += RESERVATION_TTL_MS + 60e3;
+  const d = await L.snapshot();
+  assert.equal(d.reservations['crashed-run-1'].status, 'abandoned');
+  assert.equal(Ledger.apiUse(d, '2026-12-14'), 1000, 'unknown usage is assumed spent');
+  await L.reconcile({ run_id: 'crashed-run-1', actual: 120, evidence: 'run log shows 3 requests' });
+  assert.equal(Ledger.apiUse(await L.snapshot(), '2026-12-14'), 120);
+});
+
+test('ledger: fails closed when the ledger cannot be read or written', async () => {
+  const store = new MemoryStore(); const L = new Ledger(store, { now: () => T0 });
+  store.fail = 'read';
+  await assert.rejects(L.reserve({ run_id: 'run-x-0001', kind: 'api', amount: 10, env: 'x' }), (e) => e instanceof AccountingError && /failing closed/.test(e.message));
+  store.fail = null; await L.reserve({ run_id: 'run-y-0001', kind: 'api', amount: 10, env: 'x' });
+  store.fail = 'write';
+  await assert.rejects(L.settle({ run_id: 'run-y-0001', actual: 10 }), /failing closed/);
+  store.fail = null;
+  assert.equal((await L.snapshot()).reservations['run-y-0001'].status, 'open', 'an unwritten settle leaves the reservation open and counted');
+  assert.throws(() => new GitHubStore({ token: '' }), /no GitHub token/);
+});
+
+test('ledger: archive bytes use the same reservation rules', async () => {
+  const doc = emptyDoc(); doc.archive.used_bytes = 18.74e9;
+  const L = new Ledger(new MemoryStore(doc), { now: () => T0 });
+  await assert.rejects(L.reserve({ run_id: 'archive:9:final', kind: 'archive', amount: 1.3e9, env: 'x' }), /archive allowance/);
+  await L.reserve({ run_id: 'archive:9:final', kind: 'archive', amount: 1.2e9, env: 'x' });
+  await L.settle({ run_id: 'archive:9:final', actual: 1.1e9 });
+  assert.equal((await L.snapshot()).archive.used_bytes, 18.74e9 + 1.1e9);
+});
+
+test('ledger: the GitHub store updates the ref fast-forward only, so a concurrent writer causes a conflict', async () => {
+  const calls = [];
+  const fake = async (url, o) => {
+    calls.push([o.method, url.replace(/^.*\/repos\/[^/]+\/[^/]+/, '')]);
+    const ok = (code, j) => ({ status: code, text: async () => JSON.stringify(j) });
+    if (o.method === 'PATCH') { const b = JSON.parse(o.body); assert.equal(b.force, false); return ok(422, { message: 'Update is not a fast forward' }); }
+    if (url.includes('/git/commits/')) return ok(200, { tree: { sha: 't' } });
+    return ok(201, { sha: 's' });
+  };
+  const s = new GitHubStore({ token: 't', fetchImpl: fake });
+  assert.deepEqual(await s.write({}, 'parent'), { ok: false, conflict: true });
+  assert.ok(calls.some(([m, u]) => m === 'PATCH' && u === '/git/refs/heads/dwie-ledger'));
+});
+
+test('workflows: archive batches reserve in the ledger before downloading and settle after; live checks carry a token', () => {
+  const y = readFileSync(join(ROOT, '.github/workflows/dwie-archive.yml'), 'utf8');
+  assert.ok(y.indexOf('reserve-archive') < y.indexOf('python -u tools/synoptic/preserve.py') && y.indexOf('python -u tools/synoptic/preserve.py') < y.indexOf('settle-archive'));
+  assert.ok(!/docs\/dwie\/archive\/ledger\.json/.test(y.split('Batch report')[0]), 'the working-branch ledger file no longer decides the allowance');
+  const p = readFileSync(join(ROOT, '.github/workflows/dwie-probe.yml'), 'utf8');
+  assert.match(p, /GH_TOKEN/); assert.ok(!/docs\/dwie\/budget/.test(p));
+  const live = readFileSync(join(ROOT, 'tools/dwie/live.mjs'), 'utf8');
+  assert.ok(live.indexOf('ledger.reserve(') < live.indexOf('await guard.start()'));
+});

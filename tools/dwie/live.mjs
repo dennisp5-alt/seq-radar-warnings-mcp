@@ -9,7 +9,9 @@ import { source } from '../../dwie/registry.js';
 import { profileDiagnostics, nativeFlags } from '../../dwie/diagnostics.js';
 import { readStation, STATIONS, ObservationCache } from '../../dwie/observations.js';
 import { ENSEMBLES, RESEARCH_ENSEMBLES, parseMembers, stepStats, rainDays, temperatureRanges, clusterMembers, timingSpread, familyAgreement, cycleChange } from '../../dwie/ensembles.js';
-import { loadLedger, saveLedger } from './ledger.mjs';
+import { createHash } from 'node:crypto';
+import { Ledger, AccountingError } from '../../dwie/ledger.js';
+import { GitHubStore } from './gh-store.mjs';
 
 const task = process.argv[2];
 const ENV = process.env.DWIE_ENV || 'local';
@@ -24,8 +26,28 @@ async function productionUsage() {
   return { weighted: d.weighted, http_429: d.http_429, errors: Object.values(d.tags || {}).reduce((n, t) => n + (t.errors || 0), 0) };
 }
 
-const guard = new BudgetGuard({ productionUsage, ledger: loadLedger(), env: ENV });
-const started = await guard.start();
+// Phase 3 accounting: reserve this run's maximum Open-Meteo spend in the durable ledger BEFORE any request (fail
+// closed); the guard then enforces production priority, the 429 policy and the hourly limit within that reservation.
+const ESTIMATE = { profiles: 90, ensembles: 170, ensembles2: 155, christmas: 150, christmas_ens1: 260, christmas_ens2: 250, 'profiles+ensembles': 260 };
+const RUN_ID = `${ENV}:${task}:${process.env.GITHUB_RUN_ATTEMPT || '1'}`;
+const needsApi = (ESTIMATE[task] || 0) > 0;
+let ledger = null, reservation = null, guardLedger;
+const today = dayAest(Date.now());
+if (needsApi) {
+  try {
+    ledger = new Ledger(new GitHubStore());
+    reservation = await ledger.reserve({ run_id: RUN_ID, kind: 'api', amount: ESTIMATE[task], env: ENV, purpose: `live check ${task}` });
+    const doc = await ledger.snapshot();
+    const day = doc.api.days[today] || {};
+    const others = Ledger.apiUse(doc, today) - reservation.amount;
+    guardLedger = { day_aest: today, used: { points: others, trigger: 0, triggerChecks: 0, gridded: 0 }, runs: [], observations: day.observations || [], cooldown_until: day.cooldown_until || null };
+  } catch (e) { console.error(`ACCOUNTING FAILURE (fail closed, no request sent): ${e.message}`); process.exit(1); }
+}
+const guard = new BudgetGuard({ productionUsage, ledger: guardLedger, env: ENV,
+  limits: needsApi ? { DWIE_DAILY_WEIGHTED: Math.min(1500, guardLedger.used.points + reservation.amount) } : {} });
+const firstObs = guard.ledger.observations.length;
+const started = needsApi ? await guard.start() : { ok: true, note: 'no Open-Meteo requests in this task' };
+const REQS = [];
 const result = { task, env: ENV, note: process.env.DWIE_NOTE || '', started_utc: new Date().toISOString(), guard_start: started, items: {} };
 
 async function om(url, weighted) {
@@ -35,6 +57,7 @@ async function om(url, weighted) {
   try { const res = await fetch(url); status = res.status; json = status === 200 ? await res.json() : null; }
   catch (e) { status = 0; }
   const s = guard.settle(r.token, { status });
+  REQS.push({ id: `${RUN_ID}:${REQS.length + 1}`, url_sha256: createHash('sha256').update(url).digest('hex').slice(0, 16), weighted, status });
   return { status, json, guard: s };
 }
 const meta = async (s) => { try { const r = await fetch(`https://${s.api === 'ensemble' ? 'ensemble-' : ''}api.open-meteo.com/data/${s.meta}/static/meta.json`); return r.status === 200 ? await r.json() : null; } catch { return null; } };
@@ -160,6 +183,16 @@ else if (started.ok) {
 }
 result.ended_utc = new Date().toISOString();
 result.guard = { suspended: guard.suspended, run: guard.run };
-saveLedger(guard.finish());
+const fin = guard.finish();
+if (needsApi) {
+  try {
+    await ledger.settle({ run_id: RUN_ID, actual: guard.run.weighted, requests: REQS, observations: fin.observations.slice(firstObs), cooldown_until: fin.cooldown_until });
+    result.accounting = { run_id: RUN_ID, reserved: reservation.amount, actual: guard.run.weighted, requests: REQS.length };
+  } catch (e) {
+    result.accounting = { run_id: RUN_ID, error: e.message, note: 'reservation left open and counted in full' };
+    writeFileSync(`${OUT}/${task.replace('+', '-')}-${tag}.json`, JSON.stringify(result, null, 1));
+    console.error(`ACCOUNTING FAILURE: ${e.message}`); process.exit(1);
+  }
+}
 writeFileSync(`${OUT}/${task.replace('+', '-')}-${tag}.json`, JSON.stringify(result, null, 1));
 console.log(JSON.stringify({ task, guard_start: started, suspended: guard.suspended, run: guard.run, items: Object.fromEntries(Object.entries(result.items).map(([k, v]) => [k, v.status])) }, null, 1));

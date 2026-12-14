@@ -35,34 +35,46 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq libeccodes-dev time >/dev/null
           pip install -q eccodes xarray netCDF4 numpy
-      - name: Allowance and projection (measured sizes; stops before any download if over)
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Allowance and projection (durable ledger; measured sizes; stops before any download if over)
         id: b
+        env: { GH_TOKEN: '${{ github.token }}' }
         run: |
+          node tools/dwie/ledger-cli.mjs status > /tmp/ledger-status.json   # fails closed if the ledger is unreachable
+          export LEFT=$(python3 -c "import json;d=json.load(open('/tmp/ledger-status.json'));print(d['archive_budget']-d['archive_used_or_reserved'])")
           done=$(gh api repos/${{ github.repository }}/releases/tags/$TAG --jq '[.assets[].name]|join(",")')
           echo "$done" > /tmp/done.txt
           SYN_DONE="$done" python3 - <<'PY' | tee /tmp/proj.txt
           import json, os, sys, datetime as dt
           sys.path.insert(0, 'tools/synoptic'); import preserve as p
-          L = json.load(open('docs/dwie/archive/ledger.json'))
           amend = json.load(open('docs/dwie/archive/manifest-amendment-1.json')); per = amend['measured_bytes_per_step']
           runs = p.manifest_runs(dt.datetime.now(dt.timezone.utc)); done = set(os.environ['SYN_DONE'].split(','))
           todo = {k: v for k, v in runs.items() if p.MANIFEST_FILE[k] not in done}
           proj = sum(len(v) * per[k[0]] for k, v in todo.items())
-          left = L['budget_bytes'] - L['used_bytes']
+          left = float(os.environ['LEFT'])
           cap = min(left, float(os.environ['CAP']) * 1e9)
           print(f"runs {len(todo)} steps {sum(len(v) for v in todo.values())} projected {proj/1e9:.3f} GB, allowance left {left/1e9:.3f} GB, job cap {cap/1e9:.3f} GB")
           for k in sorted(todo, key=lambda k: (k[0], k[1])): print(' ', p.MANIFEST_FILE[k], len(todo[k]), 'steps')
           if proj * 1.05 > cap: print('PROJECTED USE EXCEEDS THE CAP: nothing downloaded'); sys.exit(1)
-          open(os.environ['GITHUB_OUTPUT'], 'a').write(f"maxgb={cap/1e9:.6f}\n")
+          open(os.environ['GITHUB_OUTPUT'], 'a').write(f"capbytes={int(cap)}\nprojbytes={int(proj)}\n")
           PY
         env: { CAP: '${{ inputs.max_batch_gb }}' }
+      - name: Reserve the batch cap in the durable ledger (fail closed)
+        id: r
+        if: ${{ !inputs.dry_run }}
+        env: { GH_TOKEN: '${{ github.token }}', DWIE_ENV: 'actions:${{ github.run_id }}' }
+        run: |
+          got=$(node tools/dwie/ledger-cli.mjs reserve-archive "archive:${{ github.run_id }}:${{ inputs.batch }}" "${{ steps.b.outputs.capbytes }}" "batch ${{ inputs.batch }} parts ${{ inputs.parts }}")
+          python3 -c "import sys; g=int(float('$got')); p=int('${{ steps.b.outputs.projbytes }}'); sys.exit(0 if g >= p*1.05 else 1)" || { echo "reserved $got bytes is less than the projection + 5%"; exit 1; }
+          echo "maxgb=$(python3 -c "print(int(float('$got'))/1e9)")" >> $GITHUB_OUTPUT
       - name: Download batch
         if: ${{ !inputs.dry_run }}
         env:
           SYN_FIELDSET: validation
           SYN_GFS_LEVELS: '14'
           SYN_GAP_BYTES: '0'
-          SYN_MAX_GB: ${{ steps.b.outputs.maxgb }}
+          SYN_MAX_GB: ${{ steps.r.outputs.maxgb }}
         run: |
           mkdir -p data/synoptic/out
           SYN_DONE="$(cat /tmp/done.txt)" /usr/bin/time -v -o /tmp/time.txt python -u tools/synoptic/preserve.py || echo "preserve exited $?"
@@ -74,7 +86,13 @@ jobs:
           for f in data/synoptic/out/*.nc; do [ -f "$f" ] || continue; n=$(basename $f)
             case "$have" in *",$n,"*) echo "exists, not uploaded: $n"; continue;; esac
             gh release upload $TAG "$f" && (cd data/synoptic/out && sha256sum "$n") >> /tmp/sums; done
-      - name: Ledger (actual bytes) and report
+      - name: Settle actual bytes in the durable ledger (no silent failure)
+        if: ${{ always() && !inputs.dry_run && steps.r.outcome == 'success' }}
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          rep=data/synoptic/preserve-report.json; [ -f data/synoptic/out/preserve-report.json ] && rep=data/synoptic/out/preserve-report.json
+          node tools/dwie/ledger-cli.mjs settle-archive "archive:${{ github.run_id }}:${{ inputs.batch }}" "$rep"
+      - name: Batch report (results only; accounting lives in the ledger branch)
         if: ${{ always() }}
         run: |
           git config user.name "backtest-bot"; git config user.email "backtest-bot@users.noreply.github.com"
@@ -83,11 +101,4 @@ jobs:
           git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard "origin/$GITHUB_REF_NAME"
           mkdir -p docs/dwie/archive/batches && cp /tmp/rep.json docs/dwie/archive/batches/$b.json && cp /tmp/proj.txt docs/dwie/archive/batches/$b-projection.txt
           [ -s /tmp/sums ] && cat /tmp/sums >> docs/dwie/archive/SHA256SUMS.txt
-          python3 - <<PY
-          import json
-          L=json.load(open('docs/dwie/archive/ledger.json')); r=json.load(open('/tmp/rep.json'))
-          used=r.get('resources',{}).get('downloaded_bytes',0)
-          L['used_bytes']+=used; L['batches'].append(dict(batch='$b', dry_run=${{ inputs.dry_run && 'True' || 'False' }}, downloaded_bytes=used, requests=r.get('resources',{}).get('requests'), failed=r.get('resources',{}).get('failed_requests'), refused_reservations=r.get('resources',{}).get('refused_reservations'), stopped=r.get('stopped')))
-          json.dump(L,open('docs/dwie/archive/ledger.json','w'),indent=1); print('ledger used', L['used_bytes'])
-          PY
           git add docs/dwie && (git commit -qm "DWIE archive batch $b [skip ci]" && git push) || true

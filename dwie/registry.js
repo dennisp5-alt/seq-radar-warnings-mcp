@@ -38,24 +38,29 @@ export const SOURCES = Object.freeze([
   // Phase 1 adapters (manual, on demand, budget-guarded).
   S({ id: 'cmc_gem_gdps', name: 'Canadian GEM Global (GDPS)', kind: 'nwp', family: 'cmc', ic: 'cmc', status: 'unvalidated',
       route: 'Open-Meteo forecast API', api: 'forecast', model: 'cmc_gem_gdps', meta: 'cmc_gem_gdps_15km',
-      grid: '0.15°', step_h: 3, horizon_d: 10, runs_utc: [0, 12], cape: true, cin: false, pressure_levels: true }),
+      grid: '0.15°', step_h: 3, horizon_d: 10, runs_utc: [0, 12], cape: true, cin: false, pressure_levels: true,
+      checked: '2026-12-14 live check: every requested field present, including CAPE; run available 5.8 h after initialisation.' }),
   S({ id: 'meteofrance_arpege_world', name: 'Météo-France ARPEGE World', kind: 'nwp', family: 'meteofrance', ic: 'meteofrance', status: 'unvalidated',
       route: 'Open-Meteo forecast API', api: 'forecast', model: 'meteofrance_arpege_world', meta: 'meteofrance_arpege_world025',
       grid: '0.25°', step_h: 1, horizon_d: 4, runs_utc: [0, 6, 12, 18], cape: true, cin: false, pressure_levels: true,
+      checked: '2026-12-14 live check: every requested field present, including CAPE; run available 5.1 h after initialisation.',
       note: 'Hourly to about 2 days, then 3-hourly; short range only.' }),
   S({ id: 'ecmwf_aifs025_single', name: 'ECMWF AIFS Single', kind: 'ai', family: 'ecmwf', ic: 'ecmwf', status: 'unvalidated',
       route: 'Open-Meteo forecast API', api: 'forecast', model: 'ecmwf_aifs025_single', meta: 'ecmwf_aifs025_single',
-      grid: '0.25°', step_h: 6, horizon_d: 15, runs_utc: [0, 6, 12, 18], cape: true, cin: false, pressure_levels: true,
+      grid: '0.25°', step_h: 6, horizon_d: 15, runs_utc: [0, 6, 12, 18], cape: false, cin: false, pressure_levels: true, no_surface_dew_point: false,
+      checked: '2026-12-14 live check: CAPE requested but returned empty (the docs page suggested CAPE); 2 m dew point and 850/700/500 hPa fields present; run available 5.6 h after initialisation.',
       note: 'AI model sharing ECMWF initial conditions with IFS: a relative of IFS, not independent of it. 6-hourly misses afternoon timing.' }),
   S({ id: 'ncep_aigfs025', name: 'NOAA AIGFS', kind: 'ai', family: 'noaa', ic: 'noaa', status: 'unvalidated',
       route: 'Open-Meteo forecast API (points); NOMADS GRIB only for gridded science', api: 'forecast', model: 'ncep_aigfs025', meta: 'ncep_aigfs025',
-      grid: '0.25°', step_h: 6, horizon_d: 16, runs_utc: [0, 6, 12, 18], cape: false, cin: false, pressure_levels: true,
+      grid: '0.25°', step_h: 6, horizon_d: 16, runs_utc: [0, 6, 12, 18], cape: false, cin: false, pressure_levels: true, no_surface_dew_point: true,
+      checked: '2026-12-14 live check: no 2 m dew point (empty) and no CAPE; pressure-level temperature and humidity present; run available 4.2 h after initialisation.',
       note: 'GraphCast-based, initialised from NOAA analyses: a relative of GFS. No CAPE; instability only from our own parcel code on its 6-hourly profiles. Supersedes GraphCast-on-GFS.' }),
 
   // Capability investigation only (owner-approved, limited): ensemble, members available through Open-Meteo.
   S({ id: 'google_weathernext2_ensemble', name: 'Google WeatherNext 2 ensemble', kind: 'ai_ensemble', family: 'ecmwf', ic: 'ecmwf', status: 'research',
       route: 'Open-Meteo ensemble API (capability check only)', api: 'ensemble', model: 'google_weathernext2_ensemble', meta: 'google_weathernext2_ensemble',
       grid: '0.25°', step_h: 6, horizon_d: 15, runs_utc: [0, 12], members: 64, probabilities: 'members',
+      checked: '2026-12-14 capability check: 64 members returned; 2 m temperature, MSL pressure, precipitation, 10 m wind and 500 hPa temperature, humidity and height present; NO 2 m dew point, 2 m humidity or CAPE; 12 UTC run available 10.3 h after initialisation.',
       note: 'Initialised from ECMWF analyses: not independent of ECMWF. Open-Meteo processes 00 and 12 UTC runs only. Research-grade; registry only until the owner decides.' }),
 
   // Staged plan (retained, not enabled in Phase 1).

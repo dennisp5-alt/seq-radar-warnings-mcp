@@ -383,9 +383,34 @@ def write_run(model, run, steps):
                     licence='ECMWF open data, CC BY 4.0' if model == 'ecmwf' else 'NOAA GFS, US Government public domain',
                     kind='original forecast (not analysis or reanalysis)')
     path = f"{OUT}/{model}/{run:%Y%m%d%H}.nc"
+    if (model, run) in MANIFEST_FILE:   # DWIE manifest mode: the archive asset name is fixed by the manifest
+        path = f"{OUT}/out/{MANIFEST_FILE[(model, run)]}"
     os.makedirs(os.path.dirname(path), exist_ok=True)
     ds.to_netcdf(path, encoding={v: dict(zlib=True, complevel=4) for v in data})
     return path, os.path.getsize(path), len(names)
+
+
+MANIFEST_FILE = {}
+
+
+def manifest_runs(now):
+    """DWIE Phase 1 (owner-approved 14 Dec 2026): fetch exactly the steps listed in docs/dwie/archive/manifest.json for
+    the parts in SYN_PARTS (e.g. 'A,R:ecmwf,B'; C also needs SYN_C_DAYS). Runs not yet fully published (init + publication
+    delay + 1 h) are left for a later batch, so no archive file is ever written from a partly published run."""
+    m = json.load(open(os.environ['SYN_MANIFEST']))
+    parts = [p for p in os.environ.get('SYN_PARTS', '').split(',') if p]
+    cdays = set(filter(None, os.environ.get('SYN_C_DAYS', '').split(',')))
+    runs = {}
+    for e in m['entries']:
+        ok = any(e['part'] == p or p == f"{e['part']}:{e['model']}" for p in parts)
+        if e['part'] == 'C':
+            ok = ok and all(x.split('|')[0] in cdays for st in e['steps'] for x in st['serves'])
+        init = dt.datetime.strptime(e['init_utc'], '%Y-%m-%dT%H:%MZ').replace(tzinfo=dt.timezone.utc)
+        if not ok or (now - init).total_seconds() / 3600 < PUBLISH_DELAY_H[e['model']] + 1:
+            continue
+        runs[(e['model'], init)] = {st['lead_h']: set(st['serves']) for st in e['steps']}
+        MANIFEST_FILE[(e['model'], init)] = e['file']
+    return dict(sorted(runs.items(), key=lambda kv: kv[0][1]))
 
 
 def main():
@@ -394,7 +419,9 @@ def main():
     report_now = now
     since = utc(os.environ['SYN_RUNS_FROM']) if os.environ.get('SYN_RUNS_FROM') else None
     # Runs not yet initialised are never attempted; initialised but unpublished runs are attempted and labelled.
-    if os.environ.get('SYN_DAYS'):
+    if os.environ.get('SYN_MANIFEST'):
+        runs, done = manifest_runs(now), set(filter(None, os.environ.get('SYN_DONE', '').split(',')))
+    elif os.environ.get('SYN_DAYS'):
         runs = validation_plan(os.environ['SYN_DAYS'].split(','))
         if os.environ.get('SYN_SAMPLE_STEPS'):       # small representative test: first N steps of each run
             nsteps = int(os.environ['SYN_SAMPLE_STEPS'])
@@ -402,7 +429,8 @@ def main():
         done = set(filter(None, os.environ.get('SYN_DONE', '').split(',')))   # completion markers (release assets)
     else:
         runs = plan(); done = set()
-    runs = {r: v for r, v in runs.items() if r <= now and (since is None or r >= since)}
+    if not os.environ.get('SYN_MANIFEST'):
+        runs = {r: v for r, v in runs.items() if r <= now and (since is None or r >= since)}
     if INVENTORY_ONLY:   # audit: one old and one recent run per model (retention check)
         ks = list(runs); runs = {k: runs[k] for k in (ks[0], ks[-1])}
     report = dict(events=EVENTS, outer_box=OUTER, main_box=MAIN, max_lead_h=MAX_LEAD_H, models={})
@@ -413,7 +441,9 @@ def main():
         # afternoon update only). Leads used only by excluded issuances are not fetched.
         allowed = os.environ.get(f'SYN_{model.upper()}_ISSUANCES')
         model_runs = runs
-        if allowed and os.environ.get('SYN_DAYS'):
+        if os.environ.get('SYN_MANIFEST'):
+            model_runs = {r: v for (m, r), v in runs.items() if m == model}
+        elif allowed and os.environ.get('SYN_DAYS'):
             keep = set(allowed.split(','))
             model_runs = {}
             for r, v in runs.items():
@@ -422,7 +452,7 @@ def main():
                     model_runs[r] = kept
         for run, steps in model_runs.items():
             leads = sorted(steps)
-            if f'{PREFIX}{model}_{run:%Y%m%d%H}.nc' in done:
+            if MANIFEST_FILE.get((model, run), f'{PREFIX}{model}_{run:%Y%m%d%H}.nc') in done:
                 rep['runs'][f'{run:%Y-%m-%dT%HZ}'] = dict(skipped='already preserved (completion marker)')
                 continue
             def safe(s):

@@ -148,3 +148,31 @@ test('scenarios: dry vs wet is a scenario difference; heavy rain and deep lows a
   const p = persistence([{ source: 'ecmwf_ifs025', rain: { mv: { d25: 0.2 } } }], [m[0]], { places: ['mv'], days: ['d25'] });
   assert.equal(p.ecmwf_ifs025.unchanged_share, 0); assert.match(p.ecmwf_ifs025.changed[0], /dry → wet/);
 });
+
+import { sqliteD1, loadResults } from '../tools/dwie/store-ensembles.mjs';
+test('ensemble windows: stored by family, cycle, place, lead and retrieval; raw probabilities only', async () => {
+  const d1 = sqliteD1(':memory:');
+  const n = await loadResults(d1, [join(ROOT, 'docs/dwie/live/christmas_ens1-202612141009.json')]);
+  assert.equal(n, 3 * 2 * 9);
+  const row = d1.raw.prepare("SELECT * FROM dwie_ensemble_windows WHERE source_id='ncep_gefs05' AND place='toowoomba' AND window_label LIKE '2026-12-25 midnight%'").get();
+  assert.equal(row.family, 'noaa'); assert.ok(row.lead_h_start > 250 && row.lead_h_start < 270, String(row.lead_h_start)); assert.equal(row.exact, 0);
+  assert.throws(() => d1.raw.prepare("UPDATE dwie_ensemble_windows SET probability_type='calibrated' WHERE source_id='ncep_gefs05'").run(), /CHECK/);
+  assert.equal(await loadResults(d1, [join(ROOT, 'docs/dwie/live/christmas_ens1-202612141009.json')]), n, 'idempotent (INSERT OR IGNORE)');
+  assert.equal(d1.raw.prepare('SELECT COUNT(*) c FROM dwie_ensemble_windows').get().c, n);
+});
+
+import { intakeScreenshot } from '../dwie/intake.js';
+test('intake: screenshot provenance, QC and exclusions; photos cannot give storm tracks', () => {
+  const base = { item_id: 'synthetic-1', supplied_by: 'test', source_identity: 'USQ WeatherMation (SYNTHETIC TEST)', source_kind: 'usq_weathermation',
+    observed_or_published_utc: '2026-12-10T04:00Z', retrieval_utc: '2026-12-10T04:20Z', place: 'Toowoomba (USQ)', latitude: -27.6, longitude: 151.93,
+    content_ref: 'synthetic', content_sha256: 'a'.repeat(64), user_context: 'synthetic test record',
+    extracted_values: [{ variable: 'temperature_c', value: 29.1, unit: '°C', extraction_confidence: 'high' }, { variable: 'dew_point_c', value: 17.4, unit: '°C', extraction_confidence: 'medium' }] };
+  const r = intakeScreenshot(base, { now: Date.parse('2026-12-14T00:00Z'), nearestStation: { name: 'Toowoomba AWS', distance_km: 2, valid_utc: '2026-12-10T04:00Z', values: { temperature_c: 28.5, dew_point_c: 21.2 } } });
+  assert.deepEqual(r.problems, []);
+  assert.equal(r.record.item.independent_eligible, false); assert.equal(r.record.item.reliability, 'unverified', 'a failed QC check caps reliability');
+  assert.match(r.record.validation_use, /excluded/); assert.ok(r.record.qc_findings.some(c => !c.pass && /vs Toowoomba AWS/.test(c.check)));
+  assert.match(intakeScreenshot({ ...base, extracted_values: [{ variable: 'temperature_c', value: 29, extraction_confidence: 'sure' }] }).problems.join(), /extraction confidence/);
+  assert.match(intakeScreenshot({ ...base, retrieval_utc: '2026-12-10T03:00Z' }).problems.join(), /retrieved before/);
+  const photo = intakeScreenshot({ ...base, source_kind: 'eyewitness', media: 'photo', extracted_values: [{ variable: 'storm_distance_km', value: 10, extraction_confidence: 'low' }] });
+  assert.match(photo.problems.join(), /cannot be taken from a photograph/);
+});

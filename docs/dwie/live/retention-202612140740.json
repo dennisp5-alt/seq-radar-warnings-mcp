@@ -1,0 +1,72 @@
+{
+ "task": "retention",
+ "env": "actions:49237255651",
+ "note": "Recheck archive retention before the final batch (header-only)",
+ "started_utc": "2026-12-14T07:41:00.247Z",
+ "guard_start": {
+  "ok": true
+ },
+ "items": {
+  "ecmwf_00|2026-12-14": {
+   "status": 200,
+   "last_modified": "Mon, 14 Dec 2026 07:34:01 GMT"
+  },
+  "gfs_00|2026-12-14": {
+   "status": 200,
+   "last_modified": "Mon, 14 Dec 2026 03:34:06 GMT"
+  },
+  "ecmwf_00|2026-11-14": {
+   "status": 200,
+   "last_modified": "Sat, 14 Nov 2026 07:34:01 GMT"
+  },
+  "gfs_00|2026-11-14": {
+   "status": 200,
+   "last_modified": "Sat, 14 Nov 2026 03:30:48 GMT"
+  },
+  "ecmwf_00|2026-10-30": {
+   "status": 200,
+   "last_modified": "Fri, 30 Oct 2026 07:34:01 GMT"
+  },
+  "gfs_00|2026-10-30": {
+   "status": 200,
+   "last_modified": "Fri, 30 Oct 2026 03:34:04 GMT"
+  },
+  "ecmwf_00|2026-10-20": {
+   "status": 200,
+   "last_modified": "Tue, 20 Oct 2026 07:34:01 GMT"
+  },
+  "gfs_00|2026-10-20": {
+   "status": 200,
+   "last_modified": "Tue, 20 Oct 2026 03:35:07 GMT"
+  },
+  "ecmwf_00|2026-10-15": {
+   "status": 200,
+   "last_modified": "Thu, 15 Oct 2026 07:34:01 GMT"
+  },
+  "gfs_00|2026-10-15": {
+   "status": 200,
+   "last_modified": "Thu, 15 Oct 2026 03:35:50 GMT"
+  },
+  "ecmwf_00|2026-10-05": {
+   "status": 200,
+   "last_modified": "Mon, 05 Oct 2026 07:34:01 GMT"
+  },
+  "gfs_00|2026-10-05": {
+   "status": 200,
+   "last_modified": "Mon, 05 Oct 2026 03:35:49 GMT"
+  }
+ },
+ "ended_utc": "2026-12-14T07:41:01.864Z",
+ "guard": {
+  "suspended": null,
+  "run": {
+   "env": "actions:49237255651",
+   "started_utc": "2026-12-14T07:40:59.506Z",
+   "weighted": 0,
+   "requests": 0,
+   "http_429": 0,
+   "suspended": null,
+   "ended_utc": "2026-12-14T07:41:01.864Z"
+  }
+ }
+}

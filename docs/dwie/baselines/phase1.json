@@ -1,0 +1,9 @@
+{
+ "baseline": "DWIE Phase 1 (owner-accepted 14 Dec 2026)",
+ "branch": "baseline/dwie-phase1-2026-12-14",
+ "commit": "5188888788db746ea2d5c375d9702a359af0988b",
+ "tests": "400 of 400 pass (node --test)",
+ "production_bundle_sha256": "e5125eb7b88c9d57d4a83e8c0eeb67937dc3dbb7cbba0d8e92e33d6f613d7752",
+ "reproduce": ["git checkout baseline/dwie-phase1-2026-12-14", "npm ci", "npm test", "npx wrangler deploy --dry-run --outdir out && sha256sum out/index.js"],
+ "note": "Git tags could not be pushed from this environment, so the baseline is a branch."
+}

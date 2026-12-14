@@ -39,7 +39,7 @@ jobs:
         with: { node-version: '22' }
       - name: Allowance and projection (durable ledger; measured sizes; stops before any download if over)
         id: b
-        env: { GH_TOKEN: '${{ github.token }}' }
+        env: { GH_TOKEN: '${{ github.token }}', CAP: '${{ inputs.max_batch_gb }}' }
         run: |
           node tools/dwie/ledger-cli.mjs status > /tmp/ledger-status.json   # fails closed if the ledger is unreachable
           export LEFT=$(python3 -c "import json;d=json.load(open('/tmp/ledger-status.json'));print(d['archive_budget']-d['archive_used_or_reserved'])")
@@ -59,7 +59,6 @@ jobs:
           if proj * 1.05 > cap: print('PROJECTED USE EXCEEDS THE CAP: nothing downloaded'); sys.exit(1)
           open(os.environ['GITHUB_OUTPUT'], 'a').write(f"capbytes={int(cap)}\nprojbytes={int(proj)}\n")
           PY
-        env: { CAP: '${{ inputs.max_batch_gb }}' }
       - name: Reserve the batch cap in the durable ledger (fail closed)
         id: r
         if: ${{ !inputs.dry_run }}

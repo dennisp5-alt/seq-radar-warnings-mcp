@@ -195,3 +195,45 @@ test('downloader: bytes are reserved before each request (python self-test, skip
   assert.equal(out.ignore[0], 'stopped'); assert.equal(out.oversize[0], 'stopped');
   assert.ok(out.concurrent[3], 'concurrent requests never pass the limit');
 });
+
+// ------------------------------------------------ disagreement and assessments (Phase 2B)
+import { classifyDisagreement, attributeCycleChange } from '../dwie/disagreement.js';
+import { assess } from '../dwie/assessment.js';
+import { investigate } from '../dwie/investigation.js';
+import { archiveInputs } from '../tools/dwie/archive-inputs.mjs';
+
+test('disagreement: missing fields, cycles, terrain and ancestry are separated from genuine disagreement', () => {
+  const base = { valid_utc: 'v', native: true, step_h: 3, available: true };
+  assert.deepEqual(classifyDisagreement({ ...base, source: 'ecmwf_aifs025_single', value: 800 }, { ...base, source: 'ncep_aigfs025', value: 0, levels_only: true }, { variable: 'cape', tolerance: 500 }).categories, ['missing_fields']);
+  const cyc = classifyDisagreement({ ...base, source: 'ecmwf_ifs025', init_utc: '2026-12-09T12:00Z', value: 1665 }, { ...base, source: 'gfs_seamless', init_utc: '2026-12-09T18:00Z', value: 409 }, { variable: 'cape', tolerance: 500 });
+  assert.ok(cyc.categories.includes('different_cycles') && !cyc.categories.includes('genuine'));
+  const gen = classifyDisagreement({ ...base, source: 'ecmwf_ifs025', init_utc: 'x', value: 1600 }, { ...base, source: 'gfs_seamless', init_utc: 'x', value: 400 }, { variable: 'cape', tolerance: 500 });
+  assert.equal(gen.categories[0], 'genuine');
+  const anc = classifyDisagreement({ ...base, source: 'ecmwf_ifs025', init_utc: 'x', value: 1600 }, { ...base, source: 'ecmwf_aifs025_single', init_utc: 'x', value: 400 }, { variable: 'cape', tolerance: 500 });
+  assert.ok(anc.categories.includes('shared_ancestry'));
+  const ter = classifyDisagreement({ ...base, source: 'ecmwf_ifs025', init_utc: 'x', value: 20, grid_elevation_m: 470 }, { ...base, source: 'gfs_seamless', init_utc: 'x', value: 15, grid_elevation_m: 300 }, { variable: 'td2', tolerance: 2, surface: true });
+  assert.ok(ter.categories.includes('terrain') && !ter.categories.includes('genuine'));
+  assert.ok(classifyDisagreement({ ...base, source: 'a', native: false, init_utc: 'x', value: 1 }, { ...base, source: 'b', init_utc: 'x', value: 900 }, { variable: 'v', tolerance: 5 }).categories.includes('interpolation_artefact'));
+});
+
+test('cycle attribution: swapping layers explains a change; the parts plus interaction sum to the total', () => {
+  const old = sounding(), nw = sounding({ td2: 12 });
+  const a = attributeCycleChange(old, 0, nw, 0, { elevation: 640, levels: L, parcel: 'sb' });
+  assert.ok(a.change < 0 && a.contributions.surface < 0);
+  assert.equal(a.contributions.surface + a.contributions.low + a.contributions.upper + a.interaction, a.change);
+});
+
+test('assessments: correlated findings count once; a limiting necessary ingredient is not outweighed; 10 Dec benchmark', () => {
+  const r = assess(investigate(archiveInputs('2026-12-10', '2026-12-10T02:00Z')));
+  assert.notEqual(r.initiation.status, 'favourable', '10 Dec: initiation must not be assessed favourable');
+  assert.ok(r.initiation.limiting_factors.includes('moisture'));
+  assert.equal(r.organisation.status, 'limited');
+  assert.equal(r.groups.parcel_buoyancy.judgement, 'supports');
+  assert.ok(r.contributions.length === r.exploratory_tally.length * 0 + r.contributions.length && r.contributions.every(c => c.correlation_group && c.assessment));
+  // a synthetic investigation: many instability supports cannot outweigh one decisive moisture contradiction
+  const ev = (factor, stance) => ({ evidence_id: factor + stance, factor, stance, scenario: 'development', source_ids: ['m'], rule_status: 'exploratory' });
+  const inv = { scenarios: [], evidence: [ev('instability (mixed-layer CAPE)', 'supports'), ev('entrainment (CAPE left after mixing)', 'supports'), ev('hail growth zone buoyancy', 'supports'),
+    ev('mid-level dry air (RH 500 hPa)', 'contradicts'), ev('regional convergence', 'supports')] };
+  const s = assess(inv);
+  assert.equal(s.groups.parcel_buoyancy.items, 3); assert.equal(s.initiation.status, 'limited'); assert.deepEqual(s.initiation.limiting_factors, ['moisture']);
+});

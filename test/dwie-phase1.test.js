@@ -64,7 +64,7 @@ test('registry: four core models unchanged, four Phase 1 adapters, everything el
   assert.deepEqual(SOURCES.filter(s => s.status === 'core').map(s => s.id), ['ecmwf_ifs025', 'gfs_seamless', 'icon_global', 'ukmo_global_10km']);
   // Phase 2 enabled the seven ensemble adapters alongside the four Phase 1 deterministic adapters.
   assert.deepEqual([...ENABLED_FOR_FETCH].sort(), ['cmc_gem_gdps', 'cmc_gem_global_ensemble', 'dwd_icon_global_eps', 'ecmwf_aifs025_ensemble', 'ecmwf_aifs025_single', 'ecmwf_ifs025_ensemble',
-    'meteofrance_arpege_world', 'ncep_aigefs025', 'ncep_aigfs025', 'ncep_gefs025', 'ukmo_global_ensemble_20km']);
+    'meteofrance_arpege_world', 'ncep_aigefs025', 'ncep_aigfs025', 'ncep_gefs025', 'ncep_gefs05', 'ukmo_global_ensemble_20km']);
   assert.equal(source('jma_gsm').status, 'planned');
   assert.equal(source('cma_grapes_global').status, 'held');
   assert.equal(source('bom_access_global').status, 'separate');

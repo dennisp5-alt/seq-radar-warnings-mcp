@@ -62,8 +62,10 @@ const sha = (path) => createHash('sha256').update(readFileSync(path)).digest('he
 // ---------------------------------------------------------------- registry
 test('registry: four core models unchanged, four Phase 1 adapters, everything else disabled', () => {
   assert.deepEqual(SOURCES.filter(s => s.status === 'core').map(s => s.id), ['ecmwf_ifs025', 'gfs_seamless', 'icon_global', 'ukmo_global_10km']);
-  assert.deepEqual([...ENABLED_FOR_FETCH].sort(), ['cmc_gem_gdps', 'ecmwf_aifs025_single', 'meteofrance_arpege_world', 'ncep_aigfs025']);
-  for (const id of ['jma_gsm', 'ecmwf_aifs025_ensemble', 'ncep_aigefs025', 'cmc_gem_global_ensemble']) assert.equal(source(id).status, 'planned');
+  // Phase 2 enabled the seven ensemble adapters alongside the four Phase 1 deterministic adapters.
+  assert.deepEqual([...ENABLED_FOR_FETCH].sort(), ['cmc_gem_gdps', 'cmc_gem_global_ensemble', 'dwd_icon_global_eps', 'ecmwf_aifs025_ensemble', 'ecmwf_aifs025_single', 'ecmwf_ifs025_ensemble',
+    'meteofrance_arpege_world', 'ncep_aigefs025', 'ncep_aigfs025', 'ncep_gefs025', 'ukmo_global_ensemble_20km']);
+  assert.equal(source('jma_gsm').status, 'planned');
   assert.equal(source('cma_grapes_global').status, 'held');
   assert.equal(source('bom_access_global').status, 'separate');
   assert.equal(source('google_weathernext2_ensemble').status, 'research');
@@ -316,14 +318,22 @@ function jsFiles(dir, skip) {
 test('isolation: production never imports DWIE, and DWIE imports nothing from production', () => {
   const prod = jsFiles(ROOT, new Set(['node_modules', '.git', 'tools', 'docs', 'test', 'stormdesk', 'android-app', 'backtest', 'backtest-candidate', 'backtest-runs', '.github', 'dwie']));
   for (const f of prod) assert.ok(!/from\s+['"][^'"]*\/?dwie\//.test(readFileSync(f, 'utf8')), `${f} imports DWIE`);
+  // Phase 2: DWIE may use the MetPy-validated parcel library (pure physics, no I/O, no production state) unchanged.
+  const PURE = ['../candidate/parcel.js', '../candidate/v2/profile.js', '../candidate/v3/initiation.js'];
   for (const f of jsFiles(join(ROOT, 'dwie'), new Set())) {
-    for (const m of readFileSync(f, 'utf8').matchAll(/from\s+['"]([^'"]+)['"]/g)) assert.ok(m[1].startsWith('./'), `${f} imports ${m[1]}`);
+    for (const m of readFileSync(f, 'utf8').matchAll(/from\s+['"]([^'"]+)['"]/g)) assert.ok(m[1].startsWith('./') || PURE.includes(m[1]), `${f} imports ${m[1]}`);
+  }
+  for (const lib of ['candidate/parcel.js', 'candidate/v2/profile.js', 'candidate/v3/initiation.js']) {
+    const src = readFileSync(join(ROOT, lib), 'utf8');
+    for (const m of src.matchAll(/^import[^;]*?from\s+['"]([^'"]+)['"]/gm)) assert.ok(['../parcel.js', './parcel.js'].includes(m[1]), `${lib} imports ${m[1]}: no longer a pure library`);
+    assert.ok(!/fetch\(|\.prepare\(|env\./.test(src), `${lib} does I/O`);
   }
 });
 
 test('isolation: DWIE workflows are manual, never scheduled, never on main', () => {
   for (const wf of readdirSync(join(ROOT, '.github/workflows')).filter(f => f.startsWith('dwie-'))) {
     const y = readFileSync(join(ROOT, '.github/workflows', wf), 'utf8');
+    if (['dwie-archive.yml', 'dwie-probe.yml'].includes(wf)) assert.ok(!/^\s*push:/m.test(y), `${wf} must be dispatch-only (Phase 2)`);
     assert.ok(!/^\s*schedule:/m.test(y), `${wf} has a schedule`);
     for (const m of y.matchAll(/branches:\s*\[([^\]]*)\]/g)) assert.ok(!/\bmain\b/.test(m[1]), `${wf} runs on main`);
     assert.ok(!/wrangler\s+(deploy|d1)/.test(y), `${wf} deploys or touches D1`);

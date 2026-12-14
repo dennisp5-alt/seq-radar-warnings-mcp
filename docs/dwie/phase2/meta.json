@@ -1,0 +1,10 @@
+{
+ "dataset": "dwie-p2-v1",
+ "files": 221,
+ "night_supplements": 76,
+ "points": 16167,
+ "areas": 4755,
+ "profile_rows": 6657,
+ "seconds": 50,
+ "note": "original forecasts only"
+}

@@ -7,7 +7,8 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const SKIP = new Set(['node_modules', '.git', 'tools', 'docs', 'test', 'stormdesk', 'android-app', 'backtest', 'backtest-candidate', 'backtest-runs', '.github']);
+const SKIP = new Set(['node_modules', '.git', 'tools', 'docs', 'test', 'stormdesk', 'android-app', 'backtest', 'backtest-candidate', 'backtest-runs', '.github',
+  'dwie']);  // DWIE is research code with its own isolation tests (test/dwie-phase1.test.js)
 
 function jsFiles(dir) {
   const out = [];

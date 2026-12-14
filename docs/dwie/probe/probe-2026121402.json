@@ -1,0 +1,498 @@
+{
+ "started_utc": "2026-12-14T02:55:29.289Z",
+ "production_at_start": {
+  "weighted": 2484.5,
+  "http_429": 3,
+  "errors": 13
+ },
+ "guard_start": {
+  "ok": true
+ },
+ "sources": {
+  "cmc_gem_gdps": {
+   "status": "ok",
+   "model": "cmc_gem_gdps",
+   "init_utc": "2026-12-13T12:00Z",
+   "available_utc": "2026-12-13T17:49Z",
+   "retrieved_utc": "2026-12-14T02:55:30Z",
+   "delay_h": 5.8,
+   "weighted_budgeted": 7.5,
+   "rows": 5376,
+   "valid_steps": 72,
+   "first_valid": "2026-12-14T00:00Z",
+   "last_valid": "2026-12-16T23:00Z",
+   "empty_variables": [],
+   "variables": {
+    "temperature_2m": {
+     "n": 360,
+     "min": 18.3,
+     "max": 33.7,
+     "members": 1
+    },
+    "dew_point_2m": {
+     "n": 360,
+     "min": 12.4,
+     "max": 25.2,
+     "members": 1
+    },
+    "pressure_msl": {
+     "n": 360,
+     "min": 1011.2,
+     "max": 1018.1,
+     "members": 1
+    },
+    "wind_speed_10m": {
+     "n": 360,
+     "min": 0.7,
+     "max": 20.5,
+     "members": 1
+    },
+    "wind_direction_10m": {
+     "n": 360,
+     "min": 0,
+     "max": 359,
+     "members": 1
+    },
+    "precipitation": {
+     "n": 360,
+     "min": 0,
+     "max": 0.4,
+     "members": 1
+    },
+    "cape": {
+     "n": 336,
+     "min": 0,
+     "max": 3090,
+     "members": 1
+    },
+    "temperature@850hPa": {
+     "n": 360,
+     "min": 16.5,
+     "max": 21.7,
+     "members": 1
+    },
+    "temperature@700hPa": {
+     "n": 360,
+     "min": 7.2,
+     "max": 9.9,
+     "members": 1
+    },
+    "temperature@500hPa": {
+     "n": 360,
+     "min": -7,
+     "max": -4.9,
+     "members": 1
+    },
+    "relative_humidity@850hPa": {
+     "n": 360,
+     "min": 21,
+     "max": 94,
+     "members": 1
+    },
+    "relative_humidity@700hPa": {
+     "n": 360,
+     "min": 11,
+     "max": 100,
+     "members": 1
+    },
+    "relative_humidity@500hPa": {
+     "n": 360,
+     "min": 4,
+     "max": 71,
+     "members": 1
+    },
+    "wind_speed@500hPa": {
+     "n": 360,
+     "min": 0,
+     "max": 31.2,
+     "members": 1
+    },
+    "geopotential_height@500hPa": {
+     "n": 360,
+     "min": 5877,
+     "max": 5910,
+     "members": 1
+    }
+   }
+  },
+  "meteofrance_arpege_world": {
+   "status": "ok",
+   "model": "meteofrance_arpege_world",
+   "init_utc": "2026-12-13T18:00Z",
+   "available_utc": "2026-12-13T23:04Z",
+   "retrieved_utc": "2026-12-14T02:55:30Z",
+   "delay_h": 5.1,
+   "weighted_budgeted": 7.5,
+   "rows": 5400,
+   "valid_steps": 72,
+   "first_valid": "2026-12-14T00:00Z",
+   "last_valid": "2026-12-16T23:00Z",
+   "empty_variables": [],
+   "variables": {
+    "temperature_2m": {
+     "n": 360,
+     "min": 21.4,
+     "max": 36.5,
+     "members": 1
+    },
+    "dew_point_2m": {
+     "n": 360,
+     "min": 11,
+     "max": 23.6,
+     "members": 1
+    },
+    "pressure_msl": {
+     "n": 360,
+     "min": 1011.7,
+     "max": 1018.2,
+     "members": 1
+    },
+    "wind_speed_10m": {
+     "n": 360,
+     "min": 1.5,
+     "max": 16,
+     "members": 1
+    },
+    "wind_direction_10m": {
+     "n": 360,
+     "min": 2,
+     "max": 360,
+     "members": 1
+    },
+    "precipitation": {
+     "n": 360,
+     "min": 0,
+     "max": 1,
+     "members": 1
+    },
+    "cape": {
+     "n": 360,
+     "min": 0,
+     "max": 2040,
+     "members": 1
+    },
+    "temperature@850hPa": {
+     "n": 360,
+     "min": 15.6,
+     "max": 23.2,
+     "members": 1
+    },
+    "temperature@700hPa": {
+     "n": 360,
+     "min": 7.3,
+     "max": 10,
+     "members": 1
+    },
+    "temperature@500hPa": {
+     "n": 360,
+     "min": -8.2,
+     "max": -5.1,
+     "members": 1
+    },
+    "relative_humidity@850hPa": {
+     "n": 360,
+     "min": 16,
+     "max": 97,
+     "members": 1
+    },
+    "relative_humidity@700hPa": {
+     "n": 360,
+     "min": 9,
+     "max": 98,
+     "members": 1
+    },
+    "relative_humidity@500hPa": {
+     "n": 360,
+     "min": 6,
+     "max": 94,
+     "members": 1
+    },
+    "wind_speed@500hPa": {
+     "n": 360,
+     "min": 1.2,
+     "max": 33.9,
+     "members": 1
+    },
+    "geopotential_height@500hPa": {
+     "n": 360,
+     "min": 5869,
+     "max": 5911,
+     "members": 1
+    }
+   }
+  },
+  "ecmwf_aifs025_single": {
+   "status": "ok",
+   "model": "ecmwf_aifs025_single",
+   "init_utc": "2026-12-13T18:00Z",
+   "available_utc": "2026-12-13T23:37Z",
+   "retrieved_utc": "2026-12-14T02:55:32Z",
+   "delay_h": 5.6,
+   "weighted_budgeted": 7.5,
+   "rows": 5040,
+   "valid_steps": 72,
+   "first_valid": "2026-12-14T00:00Z",
+   "last_valid": "2026-12-16T23:00Z",
+   "empty_variables": [
+    "cape"
+   ],
+   "variables": {
+    "temperature_2m": {
+     "n": 360,
+     "min": 19,
+     "max": 35.2,
+     "members": 1
+    },
+    "dew_point_2m": {
+     "n": 360,
+     "min": 13.2,
+     "max": 21.3,
+     "members": 1
+    },
+    "pressure_msl": {
+     "n": 360,
+     "min": 1011.9,
+     "max": 1018,
+     "members": 1
+    },
+    "wind_speed_10m": {
+     "n": 360,
+     "min": 0.8,
+     "max": 17.6,
+     "members": 1
+    },
+    "wind_direction_10m": {
+     "n": 360,
+     "min": 3,
+     "max": 360,
+     "members": 1
+    },
+    "precipitation": {
+     "n": 360,
+     "min": 0,
+     "max": 0.6,
+     "members": 1
+    },
+    "temperature@850hPa": {
+     "n": 360,
+     "min": 15.7,
+     "max": 21.6,
+     "members": 1
+    },
+    "temperature@700hPa": {
+     "n": 360,
+     "min": 7.8,
+     "max": 9.4,
+     "members": 1
+    },
+    "temperature@500hPa": {
+     "n": 360,
+     "min": -6.8,
+     "max": -5.4,
+     "members": 1
+    },
+    "relative_humidity@850hPa": {
+     "n": 360,
+     "min": 28,
+     "max": 87,
+     "members": 1
+    },
+    "relative_humidity@700hPa": {
+     "n": 360,
+     "min": 14,
+     "max": 86,
+     "members": 1
+    },
+    "relative_humidity@500hPa": {
+     "n": 360,
+     "min": 13,
+     "max": 77,
+     "members": 1
+    },
+    "wind_speed@500hPa": {
+     "n": 360,
+     "min": 2.4,
+     "max": 27.2,
+     "members": 1
+    },
+    "geopotential_height@500hPa": {
+     "n": 360,
+     "min": 5877,
+     "max": 5907,
+     "members": 1
+    }
+   }
+  },
+  "ncep_aigfs025": {
+   "status": "ok",
+   "model": "ncep_aigfs025",
+   "init_utc": "2026-12-13T18:00Z",
+   "available_utc": "2026-12-13T22:14Z",
+   "retrieved_utc": "2026-12-14T02:55:34Z",
+   "delay_h": 4.2,
+   "weighted_budgeted": 7,
+   "rows": 4680,
+   "valid_steps": 72,
+   "first_valid": "2026-12-14T00:00Z",
+   "last_valid": "2026-12-16T23:00Z",
+   "empty_variables": [
+    "dew_point_2m"
+   ],
+   "variables": {
+    "temperature_2m": {
+     "n": 360,
+     "min": 17.2,
+     "max": 36.2,
+     "members": 1
+    },
+    "pressure_msl": {
+     "n": 360,
+     "min": 1011,
+     "max": 1017.9,
+     "members": 1
+    },
+    "wind_speed_10m": {
+     "n": 360,
+     "min": 0.4,
+     "max": 21.7,
+     "members": 1
+    },
+    "wind_direction_10m": {
+     "n": 360,
+     "min": 4,
+     "max": 360,
+     "members": 1
+    },
+    "precipitation": {
+     "n": 360,
+     "min": 0,
+     "max": 0.7,
+     "members": 1
+    },
+    "temperature@850hPa": {
+     "n": 360,
+     "min": 14.4,
+     "max": 23.2,
+     "members": 1
+    },
+    "temperature@700hPa": {
+     "n": 360,
+     "min": 7.3,
+     "max": 9.1,
+     "members": 1
+    },
+    "temperature@500hPa": {
+     "n": 360,
+     "min": -7.7,
+     "max": -5.4,
+     "members": 1
+    },
+    "relative_humidity@850hPa": {
+     "n": 360,
+     "min": 16,
+     "max": 95,
+     "members": 1
+    },
+    "relative_humidity@700hPa": {
+     "n": 360,
+     "min": 10,
+     "max": 99,
+     "members": 1
+    },
+    "relative_humidity@500hPa": {
+     "n": 360,
+     "min": 0,
+     "max": 76,
+     "members": 1
+    },
+    "wind_speed@500hPa": {
+     "n": 360,
+     "min": 1.7,
+     "max": 38.1,
+     "members": 1
+    },
+    "geopotential_height@500hPa": {
+     "n": 360,
+     "min": 5867,
+     "max": 5903,
+     "members": 1
+    }
+   }
+  },
+  "google_weathernext2_ensemble": {
+   "status": "ok",
+   "model": "google_weathernext2_ensemble",
+   "init_utc": "2026-12-13T12:00Z",
+   "available_utc": "2026-12-13T22:15Z",
+   "retrieved_utc": "2026-12-14T02:55:35Z",
+   "delay_h": 10.3,
+   "weighted_budgeted": 64,
+   "rows": 21504,
+   "valid_steps": 48,
+   "first_valid": "2026-12-14T00:00Z",
+   "last_valid": "2026-12-15T23:00Z",
+   "empty_variables": [
+    "dew_point_2m",
+    "relative_humidity_2m",
+    "cape"
+   ],
+   "variables": {
+    "temperature_2m": {
+     "n": 3072,
+     "min": 16.3,
+     "max": 32.1,
+     "members": 64
+    },
+    "pressure_msl": {
+     "n": 3072,
+     "min": 1011.4,
+     "max": 1019.2,
+     "members": 64
+    },
+    "precipitation": {
+     "n": 3072,
+     "min": 0,
+     "max": 1.4,
+     "members": 64
+    },
+    "wind_speed_10m": {
+     "n": 3072,
+     "min": 0,
+     "max": 17.9,
+     "members": 64
+    },
+    "temperature@500hPa": {
+     "n": 3072,
+     "min": -7.6,
+     "max": -4.1,
+     "members": 64
+    },
+    "relative_humidity@500hPa": {
+     "n": 3072,
+     "min": 3,
+     "max": 99,
+     "members": 64
+    },
+    "geopotential_height@500hPa": {
+     "n": 3072,
+     "min": 5870,
+     "max": 5915,
+     "members": 64
+    }
+   },
+   "members_seen": 64
+  }
+ },
+ "production_at_end": {
+  "weighted": 2484.5,
+  "http_429": 3,
+  "errors": 13
+ },
+ "dwie_used": {
+  "points": 93.5,
+  "trigger": 0,
+  "triggerChecks": 0,
+  "gridded": 0
+ },
+ "suspended": null
+}

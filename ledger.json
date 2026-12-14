@@ -95,5 +95,16 @@
    }
   ]
  },
- "reservations": {}
+ "reservations": {
+  "actions:49261673491:christmas:1": {
+   "run_id": "actions:49261673491:christmas:1",
+   "kind": "api",
+   "amount": 40,
+   "env": "actions:49261673491",
+   "purpose": "live check christmas",
+   "day_aest": "2026-12-14",
+   "created_utc": "2026-12-14T10:08:27.571Z",
+   "status": "open"
+  }
+ }
 }

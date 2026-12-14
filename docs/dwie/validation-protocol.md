@@ -90,4 +90,16 @@ A diagnostic validated against MetPy is a correct calculation, not a skilful for
 
 ## Amendments
 
-(none)
+### Amendment 1 (14 Dec 2026, about 4:30 pm AEST)
+
+Made before any hold-out outcome was analysed. One accidental exposure is recorded below.
+
+1. **Signature thresholds, previously unquantified.** All are judged within the same clock hour at one station:
+    - a rain burst is at least 2 mm in the hour;
+    - a sudden temperature drop is at least 3 °C between consecutive readings at most 35 minutes apart;
+    - a pressure jump is a rise of at least 1.0 hPa between such readings.
+
+   Hourly rain comes from the running 9 am total, excluding the 9 am reset hour.
+2. **Heavy rain without a signature.** At least 10 mm in an hour at a target-area station, without a pressure jump, makes the day "uncertain", not "quiet". It is heavy rain whose convective nature is unconfirmed.
+3. **Leakage incident.** A query used to reclassify exploratory days ran one day too far (to 12 Dec 00:00 AEST). It returned one hold-out record: a Brisbane Airport gust in the first hour of 11 Dec AEST, continuing a 10 Dec event. To keep the hold-out clean, **11 Dec is removed from hold-out 1, which now starts 12 Dec 2026**. 11 Dec is reported with the exploratory days, marked as exposed.
+4. **Live observation checks** (Phase 2) summarised only freshness, coverage and QC counts for the 72 hours before 14 Dec. No weather values were inspected.

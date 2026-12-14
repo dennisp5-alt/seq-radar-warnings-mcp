@@ -1,4 +1,5 @@
 name: DWIE live checks (manual dispatch only)
+# (File kept at the path GitHub has already registered as dwie-probe.yml, so it can be dispatched from this branch.)
 # Owner-approved 14 Dec 2026 (Phase 2): controlled live checks - model adapters, ensembles, AI-model profiles,
 # current BOM station observations. Runs ONLY when dispatched by hand. Every Open-Meteo request is reserved against
 # the aggregate experimental ledger (docs/dwie/budget/<day>.json) before it is sent; the ledger is committed after.
@@ -17,6 +18,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Sync to the branch head (the ledger must include every earlier run)
+        run: git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard "origin/$GITHUB_REF_NAME"
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - run: node tools/dwie/live.mjs "${{ inputs.task }}"
@@ -25,4 +28,7 @@ jobs:
         if: always()
         run: |
           git config user.name "backtest-bot"; git config user.email "backtest-bot@users.noreply.github.com"
-          git add docs/dwie/budget docs/dwie/live 2>/dev/null; git commit -qm "DWIE live check ${{ inputs.task }} [skip ci]" && git pull -q --rebase origin "$GITHUB_REF_NAME" && git push || true
+          git add docs/dwie/budget docs/dwie/live
+          git commit -qm "DWIE live check ${{ inputs.task }} [skip ci]" || exit 0
+          for k in 1 2 3; do git pull -q --rebase origin "$GITHUB_REF_NAME" && git push && exit 0; git rebase --abort 2>/dev/null; sleep 5; done
+          echo "::error::ledger and results could not be committed: record this run's usage by hand"; exit 1

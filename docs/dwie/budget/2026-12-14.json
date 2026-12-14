@@ -1,7 +1,7 @@
 {
  "day_aest": "2026-12-14",
  "used": {
-  "points": 93.5,
+  "points": 337.3,
   "trigger": 0,
   "triggerChecks": 0,
   "gridded": 0
@@ -25,6 +25,16 @@
    "http_429": 0,
    "suspended": null,
    "ended_utc": "2026-12-14T05:24:03.257Z"
+  },
+  {
+   "env": "actions:49219101847",
+   "started_utc": "2026-12-14T05:24:14.850Z",
+   "ended_utc": "2026-12-14T05:24:28.054Z",
+   "weighted": 243.8,
+   "requests": 9,
+   "http_429": 0,
+   "suspended": null,
+   "note": "Entered by hand from the run log: its ledger and result commit was lost to a merge conflict (the run had checked out the commit current at dispatch). Workflow fixed to sync to the branch head before running."
   },
   {
    "env": "actions:49219205877",

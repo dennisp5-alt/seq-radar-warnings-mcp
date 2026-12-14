@@ -25,6 +25,8 @@ jobs:
       SYN_C_DAYS: ${{ inputs.c_days }}
     steps:
       - uses: actions/checkout@v4
+      - name: Sync to the branch head (the ledger must include every earlier batch)
+        run: git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard "origin/$GITHUB_REF_NAME"
       - name: Refuse unapproved GFS days
         run: |
           approved=$(jq -r '.approved_c_days|join(",")' docs/dwie/archive/manifest-amendment-1.json)

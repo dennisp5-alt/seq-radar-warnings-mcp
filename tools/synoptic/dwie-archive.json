@@ -1,1 +1,1 @@
-{"batch": "dwie-1", "parts": "A,R:ecmwf,B", "c_days": "", "max_batch_gb": 8.5}
+{"batch": "dwie-2", "parts": "C", "c_days": "2026-12-11,2026-12-12,2026-12-13,2026-12-14", "max_batch_gb": 2.5}

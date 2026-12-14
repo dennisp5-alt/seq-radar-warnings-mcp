@@ -1,0 +1,4112 @@
+{
+ "surface": {
+  "ecmwf|previous_day|t_raw|downs|night": {
+   "n": 596,
+   "bias": -0.51,
+   "mae": 0.96
+  },
+  "ecmwf|previous_day|t_adj|downs|night": {
+   "n": 596,
+   "bias": -0.66,
+   "mae": 1.03
+  },
+  "ecmwf|previous_day|td_raw|downs|night": {
+   "n": 596,
+   "bias": -0.04,
+   "mae": 0.72
+  },
+  "ecmwf|previous_day|td_adj|downs|night": {
+   "n": 596,
+   "bias": -0.08,
+   "mae": 0.76
+  },
+  "ecmwf|previous_day|msl|downs|night": {
+   "n": 525,
+   "bias": 1.69,
+   "mae": 1.69
+  },
+  "ecmwf|previous_day|wind|downs|night": {
+   "n": 596,
+   "bias": -1.36,
+   "mae": 6.08
+  },
+  "ecmwf|previous_day|t_raw|coast_lowland|night": {
+   "n": 673,
+   "bias": -0.75,
+   "mae": 1.15
+  },
+  "ecmwf|previous_day|t_adj|coast_lowland|night": {
+   "n": 673,
+   "bias": -0.47,
+   "mae": 1.02
+  },
+  "ecmwf|previous_day|td_raw|coast_lowland|night": {
+   "n": 673,
+   "bias": -0.24,
+   "mae": 0.82
+  },
+  "ecmwf|previous_day|td_adj|coast_lowland|night": {
+   "n": 673,
+   "bias": -0.16,
+   "mae": 0.79
+  },
+  "ecmwf|previous_day|wind|coast_lowland|night": {
+   "n": 673,
+   "bias": 0.67,
+   "mae": 4.37
+  },
+  "ecmwf|previous_day|msl|coast_lowland|night": {
+   "n": 523,
+   "bias": 0.23,
+   "mae": 0.42
+  },
+  "ecmwf|previous_day|t_raw|downs|other": {
+   "n": 395,
+   "bias": -0.48,
+   "mae": 1.24
+  },
+  "ecmwf|previous_day|t_adj|downs|other": {
+   "n": 395,
+   "bias": -0.6,
+   "mae": 1.09
+  },
+  "ecmwf|previous_day|td_raw|downs|other": {
+   "n": 395,
+   "bias": -0.1,
+   "mae": 1.11
+  },
+  "ecmwf|previous_day|td_adj|downs|other": {
+   "n": 395,
+   "bias": -0.14,
+   "mae": 1.1
+  },
+  "ecmwf|previous_day|msl|downs|other": {
+   "n": 350,
+   "bias": 1.43,
+   "mae": 1.45
+  },
+  "ecmwf|previous_day|wind|downs|other": {
+   "n": 395,
+   "bias": -2.41,
+   "mae": 6.17
+  },
+  "ecmwf|previous_day|t_raw|coast_lowland|other": {
+   "n": 449,
+   "bias": -0.96,
+   "mae": 1.27
+  },
+  "ecmwf|previous_day|t_adj|coast_lowland|other": {
+   "n": 449,
+   "bias": -0.68,
+   "mae": 1.11
+  },
+  "ecmwf|previous_day|td_raw|coast_lowland|other": {
+   "n": 449,
+   "bias": -0.29,
+   "mae": 0.9
+  },
+  "ecmwf|previous_day|td_adj|coast_lowland|other": {
+   "n": 449,
+   "bias": -0.2,
+   "mae": 0.88
+  },
+  "ecmwf|previous_day|wind|coast_lowland|other": {
+   "n": 449,
+   "bias": -0.13,
+   "mae": 4.36
+  },
+  "ecmwf|previous_day|msl|coast_lowland|other": {
+   "n": 349,
+   "bias": 0.15,
+   "mae": 0.38
+  },
+  "ecmwf|previous_day|t_raw|downs|day": {
+   "n": 591,
+   "bias": -0.0,
+   "mae": 1.43
+  },
+  "ecmwf|previous_day|t_adj|downs|day": {
+   "n": 591,
+   "bias": -0.08,
+   "mae": 1.17
+  },
+  "ecmwf|previous_day|td_raw|downs|day": {
+   "n": 591,
+   "bias": -0.6,
+   "mae": 1.19
+  },
+  "ecmwf|previous_day|td_adj|downs|day": {
+   "n": 591,
+   "bias": -0.63,
+   "mae": 1.19
+  },
+  "ecmwf|previous_day|msl|downs|day": {
+   "n": 524,
+   "bias": 0.71,
+   "mae": 0.87
+  },
+  "ecmwf|previous_day|wind|downs|day": {
+   "n": 591,
+   "bias": -3.75,
+   "mae": 5.45
+  },
+  "ecmwf|previous_day|t_raw|coast_lowland|day": {
+   "n": 672,
+   "bias": -0.69,
+   "mae": 1.25
+  },
+  "ecmwf|previous_day|t_adj|coast_lowland|day": {
+   "n": 672,
+   "bias": -0.4,
+   "mae": 1.15
+  },
+  "ecmwf|previous_day|td_raw|coast_lowland|day": {
+   "n": 672,
+   "bias": -0.65,
+   "mae": 1.21
+  },
+  "ecmwf|previous_day|td_adj|coast_lowland|day": {
+   "n": 672,
+   "bias": -0.57,
+   "mae": 1.17
+  },
+  "ecmwf|previous_day|wind|coast_lowland|day": {
+   "n": 673,
+   "bias": -1.13,
+   "mae": 4.98
+  },
+  "ecmwf|previous_day|msl|coast_lowland|day": {
+   "n": 522,
+   "bias": -0.15,
+   "mae": 0.4
+  },
+  "ecmwf|morning|t_raw|downs|day": {
+   "n": 591,
+   "bias": 0.1,
+   "mae": 1.33
+  },
+  "ecmwf|morning|t_adj|downs|day": {
+   "n": 591,
+   "bias": 0.02,
+   "mae": 1.08
+  },
+  "ecmwf|morning|td_raw|downs|day": {
+   "n": 591,
+   "bias": -0.69,
+   "mae": 1.24
+  },
+  "ecmwf|morning|td_adj|downs|day": {
+   "n": 591,
+   "bias": -0.71,
+   "mae": 1.25
+  },
+  "ecmwf|morning|msl|downs|day": {
+   "n": 524,
+   "bias": 0.89,
+   "mae": 0.99
+  },
+  "ecmwf|morning|wind|downs|day": {
+   "n": 591,
+   "bias": -3.48,
+   "mae": 5.25
+  },
+  "ecmwf|morning|t_raw|coast_lowland|day": {
+   "n": 672,
+   "bias": -0.63,
+   "mae": 1.11
+  },
+  "ecmwf|morning|t_adj|coast_lowland|day": {
+   "n": 672,
+   "bias": -0.35,
+   "mae": 1.01
+  },
+  "ecmwf|morning|td_raw|coast_lowland|day": {
+   "n": 672,
+   "bias": -0.69,
+   "mae": 1.24
+  },
+  "ecmwf|morning|td_adj|coast_lowland|day": {
+   "n": 672,
+   "bias": -0.6,
+   "mae": 1.2
+  },
+  "ecmwf|morning|wind|coast_lowland|day": {
+   "n": 673,
+   "bias": -1.11,
+   "mae": 4.95
+  },
+  "ecmwf|morning|msl|coast_lowland|day": {
+   "n": 522,
+   "bias": 0.04,
+   "mae": 0.35
+  },
+  "ecmwf|morning|t_raw|downs|other": {
+   "n": 198,
+   "bias": -0.85,
+   "mae": 1.33
+  },
+  "ecmwf|morning|t_adj|downs|other": {
+   "n": 198,
+   "bias": -0.97,
+   "mae": 1.33
+  },
+  "ecmwf|morning|td_raw|downs|other": {
+   "n": 198,
+   "bias": 0.12,
+   "mae": 1.21
+  },
+  "ecmwf|morning|td_adj|downs|other": {
+   "n": 198,
+   "bias": 0.08,
+   "mae": 1.19
+  },
+  "ecmwf|morning|msl|downs|other": {
+   "n": 175,
+   "bias": 1.39,
+   "mae": 1.43
+  },
+  "ecmwf|morning|wind|downs|other": {
+   "n": 198,
+   "bias": -2.56,
+   "mae": 6.44
+  },
+  "ecmwf|morning|t_raw|coast_lowland|other": {
+   "n": 225,
+   "bias": -1.34,
+   "mae": 1.48
+  },
+  "ecmwf|morning|t_adj|coast_lowland|other": {
+   "n": 225,
+   "bias": -1.06,
+   "mae": 1.26
+  },
+  "ecmwf|morning|td_raw|coast_lowland|other": {
+   "n": 225,
+   "bias": -0.19,
+   "mae": 0.93
+  },
+  "ecmwf|morning|td_adj|coast_lowland|other": {
+   "n": 225,
+   "bias": -0.11,
+   "mae": 0.91
+  },
+  "ecmwf|morning|wind|coast_lowland|other": {
+   "n": 225,
+   "bias": -0.47,
+   "mae": 5.3
+  },
+  "ecmwf|morning|msl|coast_lowland|other": {
+   "n": 175,
+   "bias": 0.21,
+   "mae": 0.46
+  },
+  "ecmwf|morning|t_raw|downs|night": {
+   "n": 198,
+   "bias": -0.75,
+   "mae": 1.15
+  },
+  "ecmwf|morning|t_adj|downs|night": {
+   "n": 198,
+   "bias": -0.89,
+   "mae": 1.22
+  },
+  "ecmwf|morning|td_raw|downs|night": {
+   "n": 198,
+   "bias": -0.07,
+   "mae": 0.83
+  },
+  "ecmwf|morning|td_adj|downs|night": {
+   "n": 198,
+   "bias": -0.11,
+   "mae": 0.86
+  },
+  "ecmwf|morning|msl|downs|night": {
+   "n": 175,
+   "bias": 1.58,
+   "mae": 1.59
+  },
+  "ecmwf|morning|wind|downs|night": {
+   "n": 198,
+   "bias": -2.21,
+   "mae": 6.57
+  },
+  "ecmwf|morning|t_raw|coast_lowland|night": {
+   "n": 225,
+   "bias": -0.88,
+   "mae": 1.26
+  },
+  "ecmwf|morning|t_adj|coast_lowland|night": {
+   "n": 225,
+   "bias": -0.6,
+   "mae": 1.11
+  },
+  "ecmwf|morning|td_raw|coast_lowland|night": {
+   "n": 225,
+   "bias": -0.12,
+   "mae": 0.8
+  },
+  "ecmwf|morning|td_adj|coast_lowland|night": {
+   "n": 225,
+   "bias": -0.03,
+   "mae": 0.78
+  },
+  "ecmwf|morning|wind|coast_lowland|night": {
+   "n": 225,
+   "bias": 0.46,
+   "mae": 4.94
+  },
+  "ecmwf|morning|msl|coast_lowland|night": {
+   "n": 175,
+   "bias": 0.08,
+   "mae": 0.4
+  },
+  "ecmwf|afternoon_update|t_raw|downs|day": {
+   "n": 394,
+   "bias": -0.17,
+   "mae": 1.41
+  },
+  "ecmwf|afternoon_update|t_adj|downs|day": {
+   "n": 394,
+   "bias": -0.24,
+   "mae": 1.15
+  },
+  "ecmwf|afternoon_update|td_raw|downs|day": {
+   "n": 394,
+   "bias": -0.87,
+   "mae": 1.31
+  },
+  "ecmwf|afternoon_update|td_adj|downs|day": {
+   "n": 394,
+   "bias": -0.9,
+   "mae": 1.33
+  },
+  "ecmwf|afternoon_update|msl|downs|day": {
+   "n": 349,
+   "bias": 0.81,
+   "mae": 0.91
+  },
+  "ecmwf|afternoon_update|wind|downs|day": {
+   "n": 394,
+   "bias": -3.76,
+   "mae": 5.49
+  },
+  "ecmwf|afternoon_update|t_raw|coast_lowland|day": {
+   "n": 448,
+   "bias": -0.73,
+   "mae": 1.15
+  },
+  "ecmwf|afternoon_update|t_adj|coast_lowland|day": {
+   "n": 448,
+   "bias": -0.45,
+   "mae": 1.03
+  },
+  "ecmwf|afternoon_update|td_raw|coast_lowland|day": {
+   "n": 448,
+   "bias": -0.83,
+   "mae": 1.21
+  },
+  "ecmwf|afternoon_update|td_adj|coast_lowland|day": {
+   "n": 448,
+   "bias": -0.74,
+   "mae": 1.16
+  },
+  "ecmwf|afternoon_update|wind|coast_lowland|day": {
+   "n": 449,
+   "bias": -1.25,
+   "mae": 5.2
+  },
+  "ecmwf|afternoon_update|msl|coast_lowland|day": {
+   "n": 348,
+   "bias": -0.04,
+   "mae": 0.33
+  },
+  "ecmwf|afternoon_update|t_raw|downs|other": {
+   "n": 198,
+   "bias": -0.82,
+   "mae": 1.32
+  },
+  "ecmwf|afternoon_update|t_adj|downs|other": {
+   "n": 198,
+   "bias": -0.94,
+   "mae": 1.32
+  },
+  "ecmwf|afternoon_update|td_raw|downs|other": {
+   "n": 198,
+   "bias": -0.0,
+   "mae": 1.3
+  },
+  "ecmwf|afternoon_update|td_adj|downs|other": {
+   "n": 198,
+   "bias": -0.04,
+   "mae": 1.3
+  },
+  "ecmwf|afternoon_update|msl|downs|other": {
+   "n": 175,
+   "bias": 1.33,
+   "mae": 1.37
+  },
+  "ecmwf|afternoon_update|wind|downs|other": {
+   "n": 198,
+   "bias": -3.08,
+   "mae": 6.37
+  },
+  "ecmwf|afternoon_update|t_raw|coast_lowland|other": {
+   "n": 225,
+   "bias": -1.26,
+   "mae": 1.39
+  },
+  "ecmwf|afternoon_update|t_adj|coast_lowland|other": {
+   "n": 225,
+   "bias": -0.98,
+   "mae": 1.17
+  },
+  "ecmwf|afternoon_update|td_raw|coast_lowland|other": {
+   "n": 225,
+   "bias": -0.3,
+   "mae": 0.89
+  },
+  "ecmwf|afternoon_update|td_adj|coast_lowland|other": {
+   "n": 225,
+   "bias": -0.21,
+   "mae": 0.86
+  },
+  "ecmwf|afternoon_update|wind|coast_lowland|other": {
+   "n": 225,
+   "bias": -0.21,
+   "mae": 5.18
+  },
+  "ecmwf|afternoon_update|msl|coast_lowland|other": {
+   "n": 175,
+   "bias": 0.19,
+   "mae": 0.39
+  },
+  "ecmwf|afternoon_update|t_raw|downs|night": {
+   "n": 198,
+   "bias": -0.72,
+   "mae": 1.16
+  },
+  "ecmwf|afternoon_update|t_adj|downs|night": {
+   "n": 198,
+   "bias": -0.85,
+   "mae": 1.23
+  },
+  "ecmwf|afternoon_update|td_raw|downs|night": {
+   "n": 198,
+   "bias": -0.17,
+   "mae": 0.88
+  },
+  "ecmwf|afternoon_update|td_adj|downs|night": {
+   "n": 198,
+   "bias": -0.21,
+   "mae": 0.91
+  },
+  "ecmwf|afternoon_update|msl|downs|night": {
+   "n": 175,
+   "bias": 1.95,
+   "mae": 1.95
+  },
+  "ecmwf|afternoon_update|wind|downs|night": {
+   "n": 198,
+   "bias": -1.9,
+   "mae": 6.56
+  },
+  "ecmwf|afternoon_update|t_raw|coast_lowland|night": {
+   "n": 225,
+   "bias": -0.9,
+   "mae": 1.23
+  },
+  "ecmwf|afternoon_update|t_adj|coast_lowland|night": {
+   "n": 225,
+   "bias": -0.63,
+   "mae": 1.08
+  },
+  "ecmwf|afternoon_update|td_raw|coast_lowland|night": {
+   "n": 225,
+   "bias": -0.28,
+   "mae": 0.79
+  },
+  "ecmwf|afternoon_update|td_adj|coast_lowland|night": {
+   "n": 225,
+   "bias": -0.19,
+   "mae": 0.76
+  },
+  "ecmwf|afternoon_update|wind|coast_lowland|night": {
+   "n": 225,
+   "bias": 0.32,
+   "mae": 4.74
+  },
+  "ecmwf|afternoon_update|msl|coast_lowland|night": {
+   "n": 175,
+   "bias": 0.47,
+   "mae": 0.52
+  },
+  "gfs|previous_day|t_raw|downs|night": {
+   "n": 48,
+   "bias": -0.67,
+   "mae": 0.92
+  },
+  "gfs|previous_day|t_adj|downs|night": {
+   "n": 48,
+   "bias": -0.9,
+   "mae": 1.09
+  },
+  "gfs|previous_day|td_raw|downs|night": {
+   "n": 48,
+   "bias": -0.86,
+   "mae": 1.41
+  },
+  "gfs|previous_day|td_adj|downs|night": {
+   "n": 48,
+   "bias": -0.93,
+   "mae": 1.49
+  },
+  "gfs|previous_day|msl|downs|night": {
+   "n": 42,
+   "bias": 0.81,
+   "mae": 0.96
+  },
+  "gfs|previous_day|wind|downs|night": {
+   "n": 48,
+   "bias": -2.42,
+   "mae": 5.32
+  },
+  "gfs|previous_day|t_raw|coast_lowland|night": {
+   "n": 52,
+   "bias": -1.2,
+   "mae": 1.29
+  },
+  "gfs|previous_day|t_adj|coast_lowland|night": {
+   "n": 52,
+   "bias": -0.81,
+   "mae": 0.97
+  },
+  "gfs|previous_day|td_raw|coast_lowland|night": {
+   "n": 52,
+   "bias": -0.81,
+   "mae": 0.99
+  },
+  "gfs|previous_day|td_adj|coast_lowland|night": {
+   "n": 52,
+   "bias": -0.69,
+   "mae": 0.92
+  },
+  "gfs|previous_day|wind|coast_lowland|night": {
+   "n": 52,
+   "bias": 0.26,
+   "mae": 4.11
+  },
+  "gfs|previous_day|msl|coast_lowland|night": {
+   "n": 40,
+   "bias": -0.3,
+   "mae": 0.69
+  },
+  "gfs|previous_day|t_raw|downs|other": {
+   "n": 32,
+   "bias": -0.24,
+   "mae": 1.3
+  },
+  "gfs|previous_day|t_adj|downs|other": {
+   "n": 32,
+   "bias": -0.47,
+   "mae": 1.16
+  },
+  "gfs|previous_day|td_raw|downs|other": {
+   "n": 32,
+   "bias": -1.16,
+   "mae": 1.5
+  },
+  "gfs|previous_day|td_adj|downs|other": {
+   "n": 32,
+   "bias": -1.23,
+   "mae": 1.54
+  },
+  "gfs|previous_day|msl|downs|other": {
+   "n": 28,
+   "bias": 0.93,
+   "mae": 0.96
+  },
+  "gfs|previous_day|wind|downs|other": {
+   "n": 32,
+   "bias": -0.02,
+   "mae": 6.05
+  },
+  "gfs|previous_day|t_raw|coast_lowland|other": {
+   "n": 35,
+   "bias": -0.41,
+   "mae": 1.22
+  },
+  "gfs|previous_day|t_adj|coast_lowland|other": {
+   "n": 35,
+   "bias": -0.02,
+   "mae": 1.13
+  },
+  "gfs|previous_day|td_raw|coast_lowland|other": {
+   "n": 35,
+   "bias": -0.55,
+   "mae": 1.05
+  },
+  "gfs|previous_day|td_adj|coast_lowland|other": {
+   "n": 35,
+   "bias": -0.43,
+   "mae": 1.01
+  },
+  "gfs|previous_day|wind|coast_lowland|other": {
+   "n": 35,
+   "bias": 0.35,
+   "mae": 4.3
+  },
+  "gfs|previous_day|msl|coast_lowland|other": {
+   "n": 27,
+   "bias": -0.06,
+   "mae": 0.32
+  },
+  "gfs|previous_day|t_raw|downs|day": {
+   "n": 48,
+   "bias": 1.37,
+   "mae": 1.94
+  },
+  "gfs|previous_day|t_adj|downs|day": {
+   "n": 48,
+   "bias": 1.14,
+   "mae": 1.63
+  },
+  "gfs|previous_day|td_raw|downs|day": {
+   "n": 48,
+   "bias": -2.76,
+   "mae": 2.79
+  },
+  "gfs|previous_day|td_adj|downs|day": {
+   "n": 48,
+   "bias": -2.83,
+   "mae": 2.87
+  },
+  "gfs|previous_day|msl|downs|day": {
+   "n": 42,
+   "bias": -0.04,
+   "mae": 0.73
+  },
+  "gfs|previous_day|wind|downs|day": {
+   "n": 48,
+   "bias": -2.16,
+   "mae": 5.68
+  },
+  "gfs|previous_day|t_raw|coast_lowland|day": {
+   "n": 51,
+   "bias": 1.61,
+   "mae": 1.91
+  },
+  "gfs|previous_day|t_adj|coast_lowland|day": {
+   "n": 51,
+   "bias": 1.99,
+   "mae": 2.16
+  },
+  "gfs|previous_day|td_raw|coast_lowland|day": {
+   "n": 51,
+   "bias": -2.08,
+   "mae": 2.12
+  },
+  "gfs|previous_day|td_adj|coast_lowland|day": {
+   "n": 51,
+   "bias": -1.97,
+   "mae": 2.01
+  },
+  "gfs|previous_day|wind|coast_lowland|day": {
+   "n": 52,
+   "bias": -0.09,
+   "mae": 4.3
+  },
+  "gfs|previous_day|msl|coast_lowland|day": {
+   "n": 39,
+   "bias": -1.14,
+   "mae": 1.14
+  },
+  "gfs|morning|t_raw|downs|day": {
+   "n": 591,
+   "bias": 0.96,
+   "mae": 1.88
+  },
+  "gfs|morning|t_adj|downs|day": {
+   "n": 591,
+   "bias": 0.75,
+   "mae": 1.63
+  },
+  "gfs|morning|td_raw|downs|day": {
+   "n": 591,
+   "bias": -2.33,
+   "mae": 2.44
+  },
+  "gfs|morning|td_adj|downs|day": {
+   "n": 591,
+   "bias": -2.39,
+   "mae": 2.49
+  },
+  "gfs|morning|msl|downs|day": {
+   "n": 524,
+   "bias": 0.11,
+   "mae": 0.64
+  },
+  "gfs|morning|wind|downs|day": {
+   "n": 591,
+   "bias": -0.46,
+   "mae": 3.96
+  },
+  "gfs|morning|t_raw|coast_lowland|day": {
+   "n": 672,
+   "bias": -0.43,
+   "mae": 1.37
+  },
+  "gfs|morning|t_adj|coast_lowland|day": {
+   "n": 672,
+   "bias": -0.04,
+   "mae": 1.32
+  },
+  "gfs|morning|td_raw|coast_lowland|day": {
+   "n": 672,
+   "bias": -1.97,
+   "mae": 2.1
+  },
+  "gfs|morning|td_adj|coast_lowland|day": {
+   "n": 672,
+   "bias": -1.85,
+   "mae": 2.0
+  },
+  "gfs|morning|wind|coast_lowland|day": {
+   "n": 673,
+   "bias": 0.06,
+   "mae": 4.9
+  },
+  "gfs|morning|msl|coast_lowland|day": {
+   "n": 522,
+   "bias": -0.22,
+   "mae": 0.46
+  },
+  "gfs|morning|t_raw|downs|other": {
+   "n": 198,
+   "bias": -1.19,
+   "mae": 1.68
+  },
+  "gfs|morning|t_adj|downs|other": {
+   "n": 198,
+   "bias": -1.4,
+   "mae": 1.83
+  },
+  "gfs|morning|td_raw|downs|other": {
+   "n": 198,
+   "bias": -1.66,
+   "mae": 1.96
+  },
+  "gfs|morning|td_adj|downs|other": {
+   "n": 198,
+   "bias": -1.72,
+   "mae": 1.98
+  },
+  "gfs|morning|msl|downs|other": {
+   "n": 175,
+   "bias": 0.87,
+   "mae": 1.04
+  },
+  "gfs|morning|wind|downs|other": {
+   "n": 198,
+   "bias": 0.53,
+   "mae": 5.36
+  },
+  "gfs|morning|t_raw|coast_lowland|other": {
+   "n": 225,
+   "bias": -2.21,
+   "mae": 2.23
+  },
+  "gfs|morning|t_adj|coast_lowland|other": {
+   "n": 225,
+   "bias": -1.82,
+   "mae": 1.86
+  },
+  "gfs|morning|td_raw|coast_lowland|other": {
+   "n": 225,
+   "bias": -1.25,
+   "mae": 1.38
+  },
+  "gfs|morning|td_adj|coast_lowland|other": {
+   "n": 225,
+   "bias": -1.13,
+   "mae": 1.29
+  },
+  "gfs|morning|wind|coast_lowland|other": {
+   "n": 225,
+   "bias": -0.2,
+   "mae": 5.44
+  },
+  "gfs|morning|msl|coast_lowland|other": {
+   "n": 175,
+   "bias": 0.27,
+   "mae": 0.41
+  },
+  "gfs|morning|t_raw|downs|night": {
+   "n": 198,
+   "bias": -1.33,
+   "mae": 1.61
+  },
+  "gfs|morning|t_adj|downs|night": {
+   "n": 198,
+   "bias": -1.55,
+   "mae": 1.8
+  },
+  "gfs|morning|td_raw|downs|night": {
+   "n": 198,
+   "bias": -1.22,
+   "mae": 1.37
+  },
+  "gfs|morning|td_adj|downs|night": {
+   "n": 198,
+   "bias": -1.29,
+   "mae": 1.42
+  },
+  "gfs|morning|msl|downs|night": {
+   "n": 175,
+   "bias": 1.28,
+   "mae": 1.3
+  },
+  "gfs|morning|wind|downs|night": {
+   "n": 198,
+   "bias": 0.32,
+   "mae": 6.23
+  },
+  "gfs|morning|t_raw|coast_lowland|night": {
+   "n": 225,
+   "bias": -1.71,
+   "mae": 1.84
+  },
+  "gfs|morning|t_adj|coast_lowland|night": {
+   "n": 225,
+   "bias": -1.32,
+   "mae": 1.52
+  },
+  "gfs|morning|td_raw|coast_lowland|night": {
+   "n": 225,
+   "bias": -1.32,
+   "mae": 1.38
+  },
+  "gfs|morning|td_adj|coast_lowland|night": {
+   "n": 225,
+   "bias": -1.2,
+   "mae": 1.28
+  },
+  "gfs|morning|wind|coast_lowland|night": {
+   "n": 225,
+   "bias": -0.17,
+   "mae": 5.03
+  },
+  "gfs|morning|msl|coast_lowland|night": {
+   "n": 175,
+   "bias": 0.23,
+   "mae": 0.43
+  },
+  "gfs|afternoon_update|t_raw|downs|day": {
+   "n": 394,
+   "bias": 0.82,
+   "mae": 1.88
+  },
+  "gfs|afternoon_update|t_adj|downs|day": {
+   "n": 394,
+   "bias": 0.62,
+   "mae": 1.63
+  },
+  "gfs|afternoon_update|td_raw|downs|day": {
+   "n": 394,
+   "bias": -2.56,
+   "mae": 2.63
+  },
+  "gfs|afternoon_update|td_adj|downs|day": {
+   "n": 394,
+   "bias": -2.63,
+   "mae": 2.69
+  },
+  "gfs|afternoon_update|msl|downs|day": {
+   "n": 349,
+   "bias": -0.07,
+   "mae": 0.67
+  },
+  "gfs|afternoon_update|wind|downs|day": {
+   "n": 394,
+   "bias": -0.65,
+   "mae": 4.11
+  },
+  "gfs|afternoon_update|t_raw|coast_lowland|day": {
+   "n": 448,
+   "bias": -0.5,
+   "mae": 1.37
+  },
+  "gfs|afternoon_update|t_adj|coast_lowland|day": {
+   "n": 448,
+   "bias": -0.11,
+   "mae": 1.3
+  },
+  "gfs|afternoon_update|td_raw|coast_lowland|day": {
+   "n": 448,
+   "bias": -1.99,
+   "mae": 2.13
+  },
+  "gfs|afternoon_update|td_adj|coast_lowland|day": {
+   "n": 448,
+   "bias": -1.87,
+   "mae": 2.04
+  },
+  "gfs|afternoon_update|wind|coast_lowland|day": {
+   "n": 449,
+   "bias": 0.01,
+   "mae": 5.16
+  },
+  "gfs|afternoon_update|msl|coast_lowland|day": {
+   "n": 348,
+   "bias": -0.36,
+   "mae": 0.49
+  },
+  "gfs|afternoon_update|t_raw|downs|other": {
+   "n": 198,
+   "bias": -1.14,
+   "mae": 1.6
+  },
+  "gfs|afternoon_update|t_adj|downs|other": {
+   "n": 198,
+   "bias": -1.35,
+   "mae": 1.75
+  },
+  "gfs|afternoon_update|td_raw|downs|other": {
+   "n": 198,
+   "bias": -1.66,
+   "mae": 1.97
+  },
+  "gfs|afternoon_update|td_adj|downs|other": {
+   "n": 198,
+   "bias": -1.73,
+   "mae": 1.99
+  },
+  "gfs|afternoon_update|msl|downs|other": {
+   "n": 175,
+   "bias": 0.86,
+   "mae": 1.0
+  },
+  "gfs|afternoon_update|wind|downs|other": {
+   "n": 198,
+   "bias": 0.71,
+   "mae": 5.79
+  },
+  "gfs|afternoon_update|t_raw|coast_lowland|other": {
+   "n": 225,
+   "bias": -2.13,
+   "mae": 2.15
+  },
+  "gfs|afternoon_update|t_adj|coast_lowland|other": {
+   "n": 225,
+   "bias": -1.75,
+   "mae": 1.78
+  },
+  "gfs|afternoon_update|td_raw|coast_lowland|other": {
+   "n": 225,
+   "bias": -1.13,
+   "mae": 1.27
+  },
+  "gfs|afternoon_update|td_adj|coast_lowland|other": {
+   "n": 225,
+   "bias": -1.01,
+   "mae": 1.19
+  },
+  "gfs|afternoon_update|wind|coast_lowland|other": {
+   "n": 225,
+   "bias": -0.38,
+   "mae": 5.33
+  },
+  "gfs|afternoon_update|msl|coast_lowland|other": {
+   "n": 175,
+   "bias": 0.17,
+   "mae": 0.45
+  },
+  "gfs|afternoon_update|t_raw|downs|night": {
+   "n": 198,
+   "bias": -1.31,
+   "mae": 1.63
+  },
+  "gfs|afternoon_update|t_adj|downs|night": {
+   "n": 198,
+   "bias": -1.52,
+   "mae": 1.8
+  },
+  "gfs|afternoon_update|td_raw|downs|night": {
+   "n": 198,
+   "bias": -1.3,
+   "mae": 1.46
+  },
+  "gfs|afternoon_update|td_adj|downs|night": {
+   "n": 198,
+   "bias": -1.36,
+   "mae": 1.5
+  },
+  "gfs|afternoon_update|msl|downs|night": {
+   "n": 175,
+   "bias": 1.25,
+   "mae": 1.27
+  },
+  "gfs|afternoon_update|wind|downs|night": {
+   "n": 198,
+   "bias": 0.37,
+   "mae": 6.26
+  },
+  "gfs|afternoon_update|t_raw|coast_lowland|night": {
+   "n": 225,
+   "bias": -1.64,
+   "mae": 1.77
+  },
+  "gfs|afternoon_update|t_adj|coast_lowland|night": {
+   "n": 225,
+   "bias": -1.25,
+   "mae": 1.46
+  },
+  "gfs|afternoon_update|td_raw|coast_lowland|night": {
+   "n": 225,
+   "bias": -1.14,
+   "mae": 1.24
+  },
+  "gfs|afternoon_update|td_adj|coast_lowland|night": {
+   "n": 225,
+   "bias": -1.03,
+   "mae": 1.15
+  },
+  "gfs|afternoon_update|wind|coast_lowland|night": {
+   "n": 225,
+   "bias": -0.37,
+   "mae": 4.96
+  },
+  "gfs|afternoon_update|msl|coast_lowland|night": {
+   "n": 175,
+   "bias": 0.23,
+   "mae": 0.44
+  }
+ },
+ "terrain": {
+  "toowoomba": {
+   "station_m": 634.0,
+   "ecmwf_m": 474,
+   "gfs_m": 460
+  },
+  "wellcamp": {
+   "station_m": 431.0,
+   "ecmwf_m": 472,
+   "gfs_m": 469
+  },
+  "oakey": {
+   "station_m": 407.0,
+   "ecmwf_m": 475,
+   "gfs_m": 470
+  },
+  "gatton": {
+   "station_m": 91.0,
+   "ecmwf_m": 176,
+   "gfs_m": 215
+  },
+  "anduramba": {
+   "station_m": 727.0,
+   "ecmwf_m": 489,
+   "gfs_m": 454
+  },
+  "warwick": {
+   "station_m": 480.0,
+   "ecmwf_m": 566,
+   "gfs_m": 559
+  },
+  "amberley": {
+   "station_m": 26.0,
+   "ecmwf_m": 105,
+   "gfs_m": 103
+  },
+  "dalby": {
+   "station_m": 346.0,
+   "ecmwf_m": 357,
+   "gfs_m": 355
+  },
+  "kingaroy": {
+   "station_m": 433.0,
+   "ecmwf_m": 450,
+   "gfs_m": 439
+  },
+  "archerfield": {
+   "station_m": 12.0,
+   "ecmwf_m": 45,
+   "gfs_m": 58
+  },
+  "brisbanecity": {
+   "station_m": 12.0,
+   "ecmwf_m": 35,
+   "gfs_m": 47
+  },
+  "greenbank": {
+   "station_m": 41.0,
+   "ecmwf_m": 55,
+   "gfs_m": 69
+  },
+  "beaudesert": {
+   "station_m": 50.0,
+   "ecmwf_m": 84,
+   "gfs_m": 141
+  },
+  "brisbane": {
+   "station_m": 3.0,
+   "ecmwf_m": 18,
+   "gfs_m": 28
+  },
+  "applethorpe": {
+   "station_m": 874.0,
+   "ecmwf_m": 894,
+   "gfs_m": 846
+  },
+  "sunshine": {
+   "station_m": 3.0,
+   "ecmwf_m": 45,
+   "gfs_m": 47
+  },
+  "nambour": {
+   "station_m": 55.0,
+   "ecmwf_m": 121,
+   "gfs_m": 123
+  }
+ },
+ "events": {
+  "2026-11-15": "nocturnal storms (first signal 22:31); warned; 65 km/h Warwick, 18.4 mm/h Oakey",
+  "2026-11-16": "storms observed; severe hail 40-45 mm (eyewitness); damaging gust 91 km/h Wellcamp",
+  "2026-11-17": "quiet",
+  "2026-11-18": "quiet",
+  "2026-11-19": "quiet",
+  "2026-11-20": "quiet",
+  "2026-11-21": "uncertain (case 21 Nov reporting)",
+  "2026-11-22": "quiet",
+  "2026-11-23": "quiet",
+  "2026-11-24": "displaced (district warning only, no local signature)",
+  "2026-11-25": "quiet",
+  "2026-11-26": "quiet (overnight showers 2.6 mm, no thunder)",
+  "2026-11-27": "uncertain",
+  "2026-11-28": "displaced (local warning, no station signature; 11.2 mm/h Gatton)",
+  "2026-11-29": "storms observed; nocturnal start 00:29; 80 km/h Oakey; 32.4 mm/h Warwick",
+  "2026-11-30": "quiet",
+  "2026-12-01": "quiet",
+  "2026-12-02": "quiet",
+  "2026-12-03": "displaced (district warning only)",
+  "2026-12-04": "quiet",
+  "2026-12-05": "storms observed; 74 km/h Oakey",
+  "2026-12-06": "quiet",
+  "2026-12-07": "storms observed; hail 24-32 mm (eyewitness); 61.4 mm/h Toowoomba; 82 km/h",
+  "2026-12-08": "nocturnal continuation after midnight; 63 km/h Oakey",
+  "2026-12-09": "storms observed; pea hail; 100 km/h Dalby; 41.4 mm/h Dalby",
+  "2026-12-10": "failed initiation (towering cumulus, no local storm)"
+ },
+ "discrimination": {
+  "ecmwf|morning|mucape": {
+   "auc": 0.93,
+   "ci90": [
+    0.8,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 1948,
+   "med_nostorm": 1.0
+  },
+  "ecmwf|morning|mlcape": {
+   "auc": 0.89,
+   "ci90": [
+    0.73,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 701,
+   "med_nostorm": 0.0
+  },
+  "ecmwf|morning|sbcape": {
+   "auc": 0.93,
+   "ci90": [
+    0.81,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 1948,
+   "med_nostorm": 1.0
+  },
+  "ecmwf|morning|mlcin": {
+   "auc": 0.14,
+   "ci90": [
+    0.03,
+    0.3
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": -29,
+   "med_nostorm": 0.0
+  },
+  "ecmwf|morning|sbcin": {
+   "auc": 0.35,
+   "ci90": [
+    0.16,
+    0.54
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 0,
+   "med_nostorm": 0.0
+  },
+  "ecmwf|morning|entr": {
+   "auc": 0.99,
+   "ci90": [
+    0.94,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 355,
+   "med_nostorm": 18.0
+  },
+  "ecmwf|morning|lapse": {
+   "auc": 0.41,
+   "ci90": [
+    0.2,
+    0.64
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 5.8,
+   "med_nostorm": 5.9
+  },
+  "ecmwf|morning|rh700": {
+   "auc": 0.91,
+   "ci90": [
+    0.79,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 68.2,
+   "med_nostorm": 32.7
+  },
+  "ecmwf|morning|rh500": {
+   "auc": 0.64,
+   "ci90": [
+    0.41,
+    0.86
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 28.1,
+   "med_nostorm": 20.6
+  },
+  "ecmwf|morning|shear06": {
+   "auc": 0.57,
+   "ci90": [
+    0.31,
+    0.83
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 8.7,
+   "med_nostorm": 9.6
+  },
+  "ecmwf|morning|hgz": {
+   "auc": 0.94,
+   "ci90": [
+    0.83,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 6.1,
+   "med_nostorm": -2.0
+  },
+  "ecmwf|morning|area_cape_max": {
+   "auc": 0.9,
+   "ci90": [
+    0.77,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 2192.0,
+   "med_nostorm": 60.0
+  },
+  "ecmwf|morning|area_conv": {
+   "auc": 0.89,
+   "ci90": [
+    0.74,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 14.3,
+   "med_nostorm": 8.2
+  },
+  "ecmwf|morning|area_mfc": {
+   "auc": 0.9,
+   "ci90": [
+    0.77,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 18.0,
+   "med_nostorm": 8.8
+  },
+  "ecmwf|morning|area_ascent700": {
+   "auc": 0.87,
+   "ci90": [
+    0.71,
+    0.99
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 1.0,
+   "med_nostorm": 0.3
+  },
+  "ecmwf|previous_day|mucape": {
+   "auc": 0.91,
+   "ci90": [
+    0.79,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 1867,
+   "med_nostorm": 4.5
+  },
+  "ecmwf|previous_day|mlcape": {
+   "auc": 0.87,
+   "ci90": [
+    0.7,
+    0.99
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 797,
+   "med_nostorm": 0.0
+  },
+  "ecmwf|previous_day|sbcape": {
+   "auc": 0.91,
+   "ci90": [
+    0.79,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 1867,
+   "med_nostorm": 4.5
+  },
+  "ecmwf|previous_day|mlcin": {
+   "auc": 0.0,
+   "ci90": [
+    0.0,
+    0.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": -78,
+   "med_nostorm": 0.0
+  },
+  "ecmwf|previous_day|sbcin": {
+   "auc": 0.24,
+   "ci90": [
+    0.07,
+    0.44
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": -12,
+   "med_nostorm": 0.0
+  },
+  "ecmwf|previous_day|entr": {
+   "auc": 0.89,
+   "ci90": [
+    0.71,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 307,
+   "med_nostorm": 27.0
+  },
+  "ecmwf|previous_day|lapse": {
+   "auc": 0.64,
+   "ci90": [
+    0.43,
+    0.83
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 6.0,
+   "med_nostorm": 6.0
+  },
+  "ecmwf|previous_day|rh700": {
+   "auc": 0.84,
+   "ci90": [
+    0.69,
+    0.97
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 63.5,
+   "med_nostorm": 39.1
+  },
+  "ecmwf|previous_day|rh500": {
+   "auc": 0.77,
+   "ci90": [
+    0.59,
+    0.93
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 40.8,
+   "med_nostorm": 18.0
+  },
+  "ecmwf|previous_day|shear06": {
+   "auc": 0.64,
+   "ci90": [
+    0.4,
+    0.86
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 11.2,
+   "med_nostorm": 9.2
+  },
+  "ecmwf|previous_day|hgz": {
+   "auc": 0.9,
+   "ci90": [
+    0.74,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 5.8,
+   "med_nostorm": -1.8
+  },
+  "ecmwf|previous_day|area_cape_max": {
+   "auc": 0.91,
+   "ci90": [
+    0.79,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 2488.0,
+   "med_nostorm": 64.0
+  },
+  "ecmwf|previous_day|area_conv": {
+   "auc": 0.93,
+   "ci90": [
+    0.81,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 14.9,
+   "med_nostorm": 7.0
+  },
+  "ecmwf|previous_day|area_mfc": {
+   "auc": 0.97,
+   "ci90": [
+    0.91,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 21.4,
+   "med_nostorm": 7.9
+  },
+  "ecmwf|previous_day|area_ascent700": {
+   "auc": 0.89,
+   "ci90": [
+    0.74,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 1.7,
+   "med_nostorm": 0.3
+  },
+  "ecmwf|afternoon_update|mucape": {
+   "auc": 1.0,
+   "ci90": [
+    1.0,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 1877,
+   "med_nostorm": 3.0
+  },
+  "ecmwf|afternoon_update|mlcape": {
+   "auc": 0.99,
+   "ci90": [
+    0.94,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 1052,
+   "med_nostorm": 0.0
+  },
+  "ecmwf|afternoon_update|sbcape": {
+   "auc": 1.0,
+   "ci90": [
+    1.0,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 1877,
+   "med_nostorm": 3.0
+  },
+  "ecmwf|afternoon_update|mlcin": {
+   "auc": 0.19,
+   "ci90": [
+    0.04,
+    0.36
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": -37,
+   "med_nostorm": 0.0
+  },
+  "ecmwf|afternoon_update|sbcin": {
+   "auc": 0.21,
+   "ci90": [
+    0.03,
+    0.42
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": -9,
+   "med_nostorm": 0.0
+  },
+  "ecmwf|afternoon_update|entr": {
+   "auc": 1.0,
+   "ci90": [
+    1.0,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 405,
+   "med_nostorm": 22.5
+  },
+  "ecmwf|afternoon_update|lapse": {
+   "auc": 0.63,
+   "ci90": [
+    0.43,
+    0.83
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 6.0,
+   "med_nostorm": 5.8
+  },
+  "ecmwf|afternoon_update|rh700": {
+   "auc": 0.87,
+   "ci90": [
+    0.73,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 65.1,
+   "med_nostorm": 30.5
+  },
+  "ecmwf|afternoon_update|rh500": {
+   "auc": 0.73,
+   "ci90": [
+    0.51,
+    0.9
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 28.8,
+   "med_nostorm": 17.8
+  },
+  "ecmwf|afternoon_update|shear06": {
+   "auc": 0.52,
+   "ci90": [
+    0.26,
+    0.79
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 6.7,
+   "med_nostorm": 9.2
+  },
+  "ecmwf|afternoon_update|hgz": {
+   "auc": 0.99,
+   "ci90": [
+    0.94,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 6.2,
+   "med_nostorm": -2.1
+  },
+  "ecmwf|afternoon_update|area_cape_max": {
+   "auc": 0.94,
+   "ci90": [
+    0.83,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 2472.0,
+   "med_nostorm": 64.0
+  },
+  "ecmwf|afternoon_update|area_conv": {
+   "auc": 0.9,
+   "ci90": [
+    0.76,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 14.0,
+   "med_nostorm": 8.5
+  },
+  "ecmwf|afternoon_update|area_mfc": {
+   "auc": 0.96,
+   "ci90": [
+    0.86,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 20.4,
+   "med_nostorm": 8.8
+  },
+  "ecmwf|afternoon_update|area_ascent700": {
+   "auc": 1.0,
+   "ci90": [
+    1.0,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 1.2,
+   "med_nostorm": 0.3
+  },
+  "gfs|morning|mucape": {
+   "auc": 0.93,
+   "ci90": [
+    0.81,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 967,
+   "med_nostorm": 8.5
+  },
+  "gfs|morning|mlcape": {
+   "auc": 0.91,
+   "ci90": [
+    0.79,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 292,
+   "med_nostorm": 0.0
+  },
+  "gfs|morning|sbcape": {
+   "auc": 0.93,
+   "ci90": [
+    0.83,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 967,
+   "med_nostorm": 8.5
+  },
+  "gfs|morning|mlcin": {
+   "auc": 0.06,
+   "ci90": [
+    0.0,
+    0.17
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": -29,
+   "med_nostorm": 0.0
+  },
+  "gfs|morning|sbcin": {
+   "auc": 0.3,
+   "ci90": [
+    0.1,
+    0.5
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 0,
+   "med_nostorm": 0.0
+  },
+  "gfs|morning|entr": {
+   "auc": 0.94,
+   "ci90": [
+    0.86,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 135,
+   "med_nostorm": 46.5
+  },
+  "gfs|morning|lapse": {
+   "auc": 0.69,
+   "ci90": [
+    0.43,
+    0.91
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 6.2,
+   "med_nostorm": 5.9
+  },
+  "gfs|morning|rh700": {
+   "auc": 0.86,
+   "ci90": [
+    0.7,
+    0.97
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 84.2,
+   "med_nostorm": 43.5
+  },
+  "gfs|morning|rh500": {
+   "auc": 0.71,
+   "ci90": [
+    0.49,
+    0.9
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 31.1,
+   "med_nostorm": 18.8
+  },
+  "gfs|morning|shear06": {
+   "auc": 0.5,
+   "ci90": [
+    0.27,
+    0.73
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 12.1,
+   "med_nostorm": 11.0
+  },
+  "gfs|morning|hgz": {
+   "auc": 0.91,
+   "ci90": [
+    0.79,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 3.3,
+   "med_nostorm": -2.5
+  },
+  "gfs|morning|area_cape_max": {
+   "auc": 0.97,
+   "ci90": [
+    0.91,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 1621.0,
+   "med_nostorm": 69.0
+  },
+  "gfs|morning|area_conv": {
+   "auc": 0.99,
+   "ci90": [
+    0.94,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 27.5,
+   "med_nostorm": 15.4
+  },
+  "gfs|morning|area_mfc": {
+   "auc": 0.96,
+   "ci90": [
+    0.87,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 31.3,
+   "med_nostorm": 14.1
+  },
+  "gfs|morning|area_ascent700": {
+   "auc": 0.99,
+   "ci90": [
+    0.94,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 7.3,
+   "med_nostorm": 0.7
+  },
+  "gfs|afternoon_update|mucape": {
+   "auc": 0.94,
+   "ci90": [
+    0.83,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 723,
+   "med_nostorm": 5.5
+  },
+  "gfs|afternoon_update|mlcape": {
+   "auc": 0.94,
+   "ci90": [
+    0.83,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 294,
+   "med_nostorm": 0.0
+  },
+  "gfs|afternoon_update|sbcape": {
+   "auc": 0.94,
+   "ci90": [
+    0.83,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 723,
+   "med_nostorm": 5.5
+  },
+  "gfs|afternoon_update|mlcin": {
+   "auc": 0.16,
+   "ci90": [
+    0.03,
+    0.34
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": -33,
+   "med_nostorm": 0.0
+  },
+  "gfs|afternoon_update|sbcin": {
+   "auc": 0.43,
+   "ci90": [
+    0.23,
+    0.57
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 0,
+   "med_nostorm": 0.0
+  },
+  "gfs|afternoon_update|entr": {
+   "auc": 0.87,
+   "ci90": [
+    0.66,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 219,
+   "med_nostorm": 47.0
+  },
+  "gfs|afternoon_update|lapse": {
+   "auc": 0.64,
+   "ci90": [
+    0.37,
+    0.9
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 6.0,
+   "med_nostorm": 5.7
+  },
+  "gfs|afternoon_update|rh700": {
+   "auc": 0.89,
+   "ci90": [
+    0.74,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 82.7,
+   "med_nostorm": 45.5
+  },
+  "gfs|afternoon_update|rh500": {
+   "auc": 0.71,
+   "ci90": [
+    0.49,
+    0.91
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 32.2,
+   "med_nostorm": 14.8
+  },
+  "gfs|afternoon_update|shear06": {
+   "auc": 0.46,
+   "ci90": [
+    0.21,
+    0.69
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 10.0,
+   "med_nostorm": 11.1
+  },
+  "gfs|afternoon_update|hgz": {
+   "auc": 0.94,
+   "ci90": [
+    0.83,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 3.2,
+   "med_nostorm": -3.0
+  },
+  "gfs|afternoon_update|area_cape_max": {
+   "auc": 0.94,
+   "ci90": [
+    0.83,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 1378.0,
+   "med_nostorm": 60.5
+  },
+  "gfs|afternoon_update|area_conv": {
+   "auc": 0.99,
+   "ci90": [
+    0.94,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 20.5,
+   "med_nostorm": 13.2
+  },
+  "gfs|afternoon_update|area_mfc": {
+   "auc": 0.96,
+   "ci90": [
+    0.87,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 21.9,
+   "med_nostorm": 12.6
+  },
+  "gfs|afternoon_update|area_ascent700": {
+   "auc": 0.97,
+   "ci90": [
+    0.91,
+    1.0
+   ],
+   "n_storm": 5,
+   "n_nostorm": 14,
+   "med_storm": 5.8,
+   "med_nostorm": 0.7
+  }
+ },
+ "storm_days": [
+  "2026-11-15",
+  "2026-11-16",
+  "2026-11-29",
+  "2026-12-05",
+  "2026-12-07",
+  "2026-12-09"
+ ],
+ "nostorm_days": [
+  "2026-11-17",
+  "2026-11-18",
+  "2026-11-19",
+  "2026-11-20",
+  "2026-11-22",
+  "2026-11-23",
+  "2026-11-25",
+  "2026-11-26",
+  "2026-11-30",
+  "2026-12-01",
+  "2026-12-02",
+  "2026-12-04",
+  "2026-12-06",
+  "2026-12-10"
+ ],
+ "days": {
+  "2026-11-15": {
+   "event": "nocturnal storms (first signal 22:31); warned; 65 km/h Warwick, 18.4 mm/h Oakey"
+  },
+  "2026-11-16": {
+   "mlcape": 541,
+   "mlcin": -56,
+   "mucape": 1566,
+   "sbcape": 1566,
+   "sbcin": -7,
+   "entr": 344,
+   "lapse": 5.72,
+   "rh700": 81.0,
+   "rh500": 44.0,
+   "shear06": 25.9,
+   "hgz": 4.9,
+   "tc": 24,
+   "area_cape_max": 1864.0,
+   "area_conv": 19.9806,
+   "area_mfc": 26.9744,
+   "area_ascent700": 4.1045,
+   "event": "storms observed; severe hail 40-45 mm (eyewitness); damaging gust 91 km/h Wellcamp"
+  },
+  "2026-11-17": {
+   "mlcape": 0,
+   "mlcin": 0,
+   "mucape": 0,
+   "sbcape": 0,
+   "sbcin": 0,
+   "entr": 13,
+   "lapse": 6.67,
+   "rh700": 3.2,
+   "rh500": 28.9,
+   "shear06": 24.2,
+   "hgz": -1.7,
+   "tc": 33.5,
+   "area_cape_max": 56.0,
+   "area_conv": 17.4806,
+   "area_mfc": 15.0058,
+   "area_ascent700": 0.709,
+   "event": "quiet"
+  },
+  "2026-11-18": {
+   "mlcape": 0,
+   "mlcin": 0,
+   "mucape": 0,
+   "sbcape": 0,
+   "sbcin": 0,
+   "entr": 19,
+   "lapse": 5.99,
+   "rh700": 7.5,
+   "rh500": 19.9,
+   "shear06": 15.8,
+   "hgz": -2.2,
+   "tc": 22.9,
+   "area_cape_max": 24.0,
+   "area_conv": 7.6305,
+   "area_mfc": 7.0662,
+   "area_ascent700": 0.0591,
+   "event": "quiet"
+  },
+  "2026-11-19": {
+   "mlcape": 0,
+   "mlcin": 0,
+   "mucape": 2,
+   "sbcape": 2,
+   "sbcin": 0,
+   "entr": 9,
+   "lapse": 5.54,
+   "rh700": 7.7,
+   "rh500": 37.5,
+   "shear06": 11.7,
+   "hgz": -6.9,
+   "tc": 21.6,
+   "area_cape_max": 16.0,
+   "area_conv": 5.4077,
+   "area_mfc": 4.639,
+   "area_ascent700": 0.3154,
+   "event": "quiet"
+  },
+  "2026-11-20": {
+   "mlcape": 0,
+   "mlcin": 0,
+   "mucape": 1,
+   "sbcape": 1,
+   "sbcin": 0,
+   "entr": 2,
+   "lapse": 5.9,
+   "rh700": 22.6,
+   "rh500": 48.6,
+   "shear06": 13.7,
+   "hgz": -3.5,
+   "tc": 22.5,
+   "area_cape_max": 40.0,
+   "area_conv": 6.4024,
+   "area_mfc": 6.0084,
+   "area_ascent700": 0.2601,
+   "event": "quiet"
+  },
+  "2026-11-21": {
+   "mlcape": 424,
+   "mlcin": -25,
+   "mucape": 878,
+   "sbcape": 878,
+   "sbcin": 0,
+   "entr": 170,
+   "lapse": 6.16,
+   "rh700": 55.0,
+   "rh500": 35.2,
+   "shear06": 16.0,
+   "hgz": 3.6,
+   "tc": 23.4,
+   "area_cape_max": 904.0,
+   "area_conv": 6.5636,
+   "area_mfc": 8.775,
+   "area_ascent700": 1.2624,
+   "event": "uncertain (case 21 Nov reporting)"
+  },
+  "2026-11-22": {
+   "mlcape": 0,
+   "mlcin": 0,
+   "mucape": 1,
+   "sbcape": 1,
+   "sbcin": 0,
+   "entr": 24,
+   "lapse": 5.05,
+   "rh700": 45.3,
+   "rh500": 8.0,
+   "shear06": 13.6,
+   "hgz": -3.1,
+   "tc": 25.5,
+   "area_cape_max": 72.0,
+   "area_conv": 7.9556,
+   "area_mfc": 8.2991,
+   "area_ascent700": 0.268,
+   "event": "quiet"
+  },
+  "2026-11-23": {
+   "mlcape": 0,
+   "mlcin": 0,
+   "mucape": 0,
+   "sbcape": 0,
+   "sbcin": 0,
+   "entr": 15,
+   "lapse": 5.06,
+   "rh700": 58.1,
+   "rh500": 64.0,
+   "shear06": 10.9,
+   "hgz": -3.7,
+   "tc": 31.6,
+   "area_cape_max": 16.0,
+   "area_conv": 10.4535,
+   "area_mfc": 10.5085,
+   "area_ascent700": 0.2689,
+   "event": "quiet"
+  },
+  "2026-11-24": {
+   "mlcape": 107,
+   "mlcin": -40,
+   "mucape": 1143,
+   "sbcape": 1143,
+   "sbcin": 0,
+   "entr": 282,
+   "lapse": 5.51,
+   "rh700": 88.9,
+   "rh500": 91.8,
+   "shear06": 14.2,
+   "hgz": 2.9,
+   "tc": 25.5,
+   "area_cape_max": 744.0,
+   "area_conv": 11.3563,
+   "area_mfc": 14.188,
+   "area_ascent700": 1.3921,
+   "event": "displaced (district warning only, no local signature)"
+  },
+  "2026-11-25": {
+   "mlcape": 208,
+   "mlcin": -31,
+   "mucape": 663,
+   "sbcape": 663,
+   "sbcin": 0,
+   "entr": 144,
+   "lapse": 5.49,
+   "rh700": 78.1,
+   "rh500": 21.3,
+   "shear06": 9.7,
+   "hgz": 2.1,
+   "tc": 23,
+   "area_cape_max": 1112.0,
+   "area_conv": 7.3314,
+   "area_mfc": 9.2747,
+   "area_ascent700": 1.4525,
+   "event": "quiet"
+  },
+  "2026-11-26": {
+   "mlcape": 0,
+   "mlcin": 0,
+   "mucape": 0,
+   "sbcape": 0,
+   "sbcin": 0,
+   "entr": 17,
+   "lapse": 6.38,
+   "rh700": 47.2,
+   "rh500": 47.3,
+   "shear06": 8.8,
+   "hgz": -1.6,
+   "tc": 24.7,
+   "area_cape_max": 64.0,
+   "area_conv": 10.0822,
+   "area_mfc": 10.2712,
+   "area_ascent700": 0.287,
+   "event": "quiet (overnight showers 2.6 mm, no thunder)"
+  },
+  "2026-11-27": {
+   "mlcape": 145,
+   "mlcin": -43,
+   "mucape": 291,
+   "sbcape": 291,
+   "sbcin": -1,
+   "entr": 74,
+   "lapse": 5.7,
+   "rh700": 71.9,
+   "rh500": 63.8,
+   "shear06": 5.5,
+   "hgz": 0.3,
+   "tc": 20.3,
+   "area_cape_max": 1272.0,
+   "area_conv": 8.7666,
+   "area_mfc": 12.0853,
+   "area_ascent700": 1.9255,
+   "event": "uncertain"
+  },
+  "2026-11-28": {
+   "mlcape": 411,
+   "mlcin": -34,
+   "mucape": 1304,
+   "sbcape": 1304,
+   "sbcin": 0,
+   "entr": 334,
+   "lapse": 5.64,
+   "rh700": 79.6,
+   "rh500": 64.1,
+   "shear06": 11.0,
+   "hgz": 3.8,
+   "tc": 22.2,
+   "area_cape_max": 1624.0,
+   "area_conv": 13.5061,
+   "area_mfc": 19.4079,
+   "area_ascent700": 2.6174,
+   "event": "displaced (local warning, no station signature; 11.2 mm/h Gatton)"
+  },
+  "2026-11-29": {
+   "mlcape": 701,
+   "mlcin": -26,
+   "mucape": 1147,
+   "sbcape": 1147,
+   "sbcin": 0,
+   "entr": 191,
+   "lapse": 6.37,
+   "rh700": 50.2,
+   "rh500": 28.1,
+   "shear06": 15.5,
+   "hgz": 4.9,
+   "tc": 31.6,
+   "area_cape_max": 2184.0,
+   "area_conv": 14.3174,
+   "area_mfc": 20.1733,
+   "area_ascent700": 0.4462,
+   "event": "storms observed; nocturnal start 00:29; 80 km/h Oakey; 32.4 mm/h Warwick"
+  },
+  "2026-11-30": {
+   "mlcape": 0,
+   "mlcin": 0,
+   "mucape": 21,
+   "sbcape": 21,
+   "sbcin": -144,
+   "entr": 17,
+   "lapse": 6.82,
+   "rh700": 4.3,
+   "rh500": 23.3,
+   "shear06": 9.5,
+   "hgz": -0.6,
+   "tc": 35.5,
+   "area_cape_max": 168.0,
+   "area_conv": 8.5029,
+   "area_mfc": 7.9449,
+   "area_ascent700": 0.3228,
+   "event": "quiet"
+  },
+  "2026-12-01": {
+   "mlcape": 0,
+   "mlcin": 0,
+   "mucape": 0,
+   "sbcape": 0,
+   "sbcin": 0,
+   "entr": 17,
+   "lapse": 6.41,
+   "rh700": 7.5,
+   "rh500": 4.0,
+   "shear06": 4.2,
+   "hgz": -3.1,
+   "tc": 27.2,
+   "area_cape_max": 48.0,
+   "area_conv": 7.2054,
+   "area_mfc": 7.0914,
+   "area_ascent700": 0.1414,
+   "event": "quiet"
+  },
+  "2026-12-02": {
+   "mlcape": 0,
+   "mlcin": 0,
+   "mucape": 0,
+   "sbcape": 0,
+   "sbcin": 0,
+   "entr": 28,
+   "lapse": 6.25,
+   "rh700": 4.5,
+   "rh500": 6.3,
+   "shear06": 1.8,
+   "hgz": -4,
+   "tc": 36.6,
+   "area_cape_max": 16.0,
+   "area_conv": 6.9761,
+   "area_mfc": 7.0325,
+   "area_ascent700": 0.1575,
+   "event": "quiet"
+  },
+  "2026-12-03": {
+   "mlcape": 18,
+   "mlcin": -174,
+   "mucape": 92,
+   "sbcape": 92,
+   "sbcin": -108,
+   "entr": 4,
+   "lapse": 6.63,
+   "rh700": 3.5,
+   "rh500": 4.7,
+   "shear06": 8.0,
+   "hgz": -0.2,
+   "tc": 35.3,
+   "area_cape_max": 104.0,
+   "area_conv": 9.2083,
+   "area_mfc": 10.1649,
+   "area_ascent700": 0.1408,
+   "event": "displaced (district warning only)"
+  },
+  "2026-12-04": {
+   "mlcape": 473,
+   "mlcin": -55,
+   "mucape": 942,
+   "sbcape": 942,
+   "sbcin": 0,
+   "entr": 134,
+   "lapse": 6.93,
+   "rh700": 49.1,
+   "rh500": 14.5,
+   "shear06": 3.1,
+   "hgz": 3.9,
+   "tc": 32.8,
+   "area_cape_max": 1640.0,
+   "area_conv": 9.2138,
+   "area_mfc": 12.818,
+   "area_ascent700": 0.2402,
+   "event": "quiet"
+  },
+  "2026-12-05": {
+   "mlcape": 675,
+   "mlcin": -100,
+   "mucape": 2779,
+   "sbcape": 2779,
+   "sbcin": -27,
+   "entr": 758,
+   "lapse": 5.85,
+   "rh700": 70.5,
+   "rh500": 80.8,
+   "shear06": 7.3,
+   "hgz": 7.8,
+   "tc": 28.4,
+   "area_cape_max": 3352.0,
+   "area_conv": 15.9413,
+   "area_mfc": 17.9755,
+   "area_ascent700": 1.77,
+   "event": "storms observed; 74 km/h Oakey"
+  },
+  "2026-12-06": {
+   "mlcape": 777,
+   "mlcin": -30,
+   "mucape": 1173,
+   "sbcape": 1173,
+   "sbcin": 0,
+   "entr": 161,
+   "lapse": 5.86,
+   "rh700": 64.9,
+   "rh500": 15.1,
+   "shear06": 5.6,
+   "hgz": 4.7,
+   "tc": 31.9,
+   "area_cape_max": 2536.0,
+   "area_conv": 13.6332,
+   "area_mfc": 19.4486,
+   "area_ascent700": 0.7779,
+   "event": "quiet"
+  },
+  "2026-12-07": {
+   "mlcape": 1504,
+   "mlcin": -29,
+   "mucape": 2022,
+   "sbcape": 2022,
+   "sbcin": 0,
+   "entr": 388,
+   "lapse": 6.21,
+   "rh700": 67.8,
+   "rh500": 12.0,
+   "shear06": 5.2,
+   "hgz": 6.5,
+   "tc": 33.1,
+   "area_cape_max": 2952.0,
+   "area_conv": 11.1662,
+   "area_mfc": 16.1653,
+   "area_ascent700": 0.756,
+   "event": "storms observed; hail 24-32 mm (eyewitness); 61.4 mm/h Toowoomba; 82 km/h"
+  },
+  "2026-12-08": {
+   "mlcape": 2,
+   "mlcin": -12,
+   "mucape": 0,
+   "sbcape": 0,
+   "sbcin": -2,
+   "entr": 12,
+   "lapse": 5.72,
+   "rh700": 74.1,
+   "rh500": 13.9,
+   "shear06": 13.4,
+   "hgz": 0.1,
+   "tc": 22.6,
+   "area_cape_max": 384.0,
+   "area_conv": 7.3147,
+   "area_mfc": 8.4689,
+   "area_ascent700": 0.3489,
+   "event": "nocturnal continuation after midnight; 63 km/h Oakey"
+  },
+  "2026-12-09": {
+   "mlcape": 1447,
+   "mlcin": -5,
+   "mucape": 1948,
+   "sbcape": 1948,
+   "sbcin": 0,
+   "entr": 355,
+   "lapse": 5.78,
+   "rh700": 68.2,
+   "rh500": 20.6,
+   "shear06": 8.7,
+   "hgz": 6.1,
+   "tc": 28.4,
+   "area_cape_max": 2192.0,
+   "area_conv": 11.4175,
+   "area_mfc": 16.5684,
+   "area_ascent700": 0.9904,
+   "event": "storms observed; pea hail; 100 km/h Dalby; 41.4 mm/h Dalby"
+  },
+  "2026-12-10": {
+   "mlcape": 1665,
+   "mlcin": -7,
+   "mucape": 2170,
+   "sbcape": 2170,
+   "sbcin": 0,
+   "entr": 334,
+   "lapse": 5.87,
+   "rh700": 42.8,
+   "rh500": 10.0,
+   "shear06": 1.0,
+   "hgz": 6.8,
+   "tc": 32.3,
+   "area_cape_max": 3288.0,
+   "area_conv": 14.0618,
+   "area_mfc": 20.4234,
+   "area_ascent700": 1.2018,
+   "event": "failed initiation (towering cumulus, no local storm)"
+  }
+ },
+ "hard_cases": {
+  "storm_days": [
+   "2026-11-16",
+   "2026-11-29",
+   "2026-12-05",
+   "2026-12-07",
+   "2026-12-09"
+  ],
+  "high_instability_no_storm": [
+   "2026-11-25",
+   "2026-12-04",
+   "2026-12-06",
+   "2026-12-10"
+  ],
+  "results": {
+   "ecmwf|morning|mlcape": {
+    "auc": 0.6,
+    "ci90": [
+     0.25,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     541,
+     701,
+     675,
+     1504,
+     1447
+    ],
+    "hard": [
+     208,
+     473,
+     777,
+     1665
+    ]
+   },
+   "ecmwf|morning|mucape": {
+    "auc": 0.75,
+    "ci90": [
+     0.4,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     1566,
+     1147,
+     2779,
+     2022,
+     1948
+    ],
+    "hard": [
+     663,
+     942,
+     1173,
+     2170
+    ]
+   },
+   "ecmwf|morning|mlcin": {
+    "auc": 0.5,
+    "ci90": [
+     0.15,
+     0.8
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     -56,
+     -26,
+     -100,
+     -29,
+     -5
+    ],
+    "hard": [
+     -31,
+     -55,
+     -30,
+     -7
+    ]
+   },
+   "ecmwf|morning|entr": {
+    "auc": 0.95,
+    "ci90": [
+     0.8,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     344,
+     191,
+     758,
+     388,
+     355
+    ],
+    "hard": [
+     144,
+     134,
+     161,
+     334
+    ]
+   },
+   "ecmwf|morning|lapse": {
+    "auc": 0.45,
+    "ci90": [
+     0.1,
+     0.8
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     5.7,
+     6.4,
+     5.8,
+     6.2,
+     5.8
+    ],
+    "hard": [
+     5.5,
+     6.9,
+     5.9,
+     5.9
+    ]
+   },
+   "ecmwf|morning|rh700": {
+    "auc": 0.75,
+    "ci90": [
+     0.4,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     81.0,
+     50.2,
+     70.5,
+     67.8,
+     68.2
+    ],
+    "hard": [
+     78.1,
+     49.1,
+     64.9,
+     42.8
+    ]
+   },
+   "ecmwf|morning|rh500": {
+    "auc": 0.8,
+    "ci90": [
+     0.5,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     44.0,
+     28.1,
+     80.8,
+     12.0,
+     20.6
+    ],
+    "hard": [
+     21.3,
+     14.5,
+     15.1,
+     10.0
+    ]
+   },
+   "ecmwf|morning|shear06": {
+    "auc": 0.8,
+    "ci90": [
+     0.5,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     25.9,
+     15.5,
+     7.3,
+     5.2,
+     8.7
+    ],
+    "hard": [
+     9.7,
+     3.1,
+     5.6,
+     1.0
+    ]
+   },
+   "ecmwf|morning|hgz": {
+    "auc": 0.8,
+    "ci90": [
+     0.5,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     4.9,
+     4.9,
+     7.8,
+     6.5,
+     6.1
+    ],
+    "hard": [
+     2.1,
+     3.9,
+     4.7,
+     6.8
+    ]
+   },
+   "ecmwf|morning|area_cape_max": {
+    "auc": 0.65,
+    "ci90": [
+     0.25,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     1864.0,
+     2184.0,
+     3352.0,
+     2952.0,
+     2192.0
+    ],
+    "hard": [
+     1112.0,
+     1640.0,
+     2536.0,
+     3288.0
+    ]
+   },
+   "ecmwf|morning|area_conv": {
+    "auc": 0.8,
+    "ci90": [
+     0.55,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     20.0,
+     14.3,
+     15.9,
+     11.2,
+     11.4
+    ],
+    "hard": [
+     7.3,
+     9.2,
+     13.6,
+     14.1
+    ]
+   },
+   "ecmwf|morning|area_mfc": {
+    "auc": 0.65,
+    "ci90": [
+     0.3,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     27.0,
+     20.2,
+     18.0,
+     16.2,
+     16.6
+    ],
+    "hard": [
+     9.3,
+     12.8,
+     19.4,
+     20.4
+    ]
+   },
+   "ecmwf|morning|area_ascent700": {
+    "auc": 0.6,
+    "ci90": [
+     0.2,
+     0.9
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     4.1,
+     0.4,
+     1.8,
+     0.8,
+     1.0
+    ],
+    "hard": [
+     1.5,
+     0.2,
+     0.8,
+     1.2
+    ]
+   },
+   "ecmwf|previous_day|mlcape": {
+    "auc": 0.55,
+    "ci90": [
+     0.2,
+     0.9
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     301,
+     530,
+     939,
+     1734,
+     797
+    ],
+    "hard": [
+     636,
+     765,
+     751,
+     872
+    ]
+   },
+   "ecmwf|previous_day|mucape": {
+    "auc": 0.7,
+    "ci90": [
+     0.4,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     642,
+     1279,
+     1867,
+     2231,
+     1898
+    ],
+    "hard": [
+     1050,
+     1328,
+     1235,
+     1383
+    ]
+   },
+   "ecmwf|previous_day|mlcin": {
+    "auc": 0.0,
+    "ci90": [
+     0.0,
+     0.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     -84,
+     -70,
+     -78,
+     -40,
+     -85
+    ],
+    "hard": [
+     -26,
+     -25,
+     -30,
+     -31
+    ]
+   },
+   "ecmwf|previous_day|entr": {
+    "auc": 0.6,
+    "ci90": [
+     0.2,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     106,
+     162,
+     449,
+     452,
+     307
+    ],
+    "hard": [
+     217,
+     192,
+     177,
+     237
+    ]
+   },
+   "ecmwf|previous_day|lapse": {
+    "auc": 0.8,
+    "ci90": [
+     0.5,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     6.0,
+     6.2,
+     6.0,
+     6.5,
+     6.0
+    ],
+    "hard": [
+     5.9,
+     6.5,
+     5.9,
+     5.7
+    ]
+   },
+   "ecmwf|previous_day|rh700": {
+    "auc": 0.5,
+    "ci90": [
+     0.1,
+     0.85
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     73.8,
+     60.8,
+     68.0,
+     56.8,
+     63.5
+    ],
+    "hard": [
+     71.3,
+     49.8,
+     61.7,
+     70.0
+    ]
+   },
+   "ecmwf|previous_day|rh500": {
+    "auc": 0.9,
+    "ci90": [
+     0.7,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     58.9,
+     20.9,
+     67.6,
+     19.1,
+     40.8
+    ],
+    "hard": [
+     30.9,
+     16.2,
+     6.0,
+     17.8
+    ]
+   },
+   "ecmwf|previous_day|shear06": {
+    "auc": 0.9,
+    "ci90": [
+     0.7,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     19.0,
+     20.1,
+     7.5,
+     6.5,
+     11.2
+    ],
+    "hard": [
+     10.0,
+     1.8,
+     6.4,
+     4.2
+    ]
+   },
+   "ecmwf|previous_day|hgz": {
+    "auc": 0.65,
+    "ci90": [
+     0.3,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     2.3,
+     4.6,
+     5.8,
+     7.4,
+     5.9
+    ],
+    "hard": [
+     3.6,
+     4.8,
+     4.8,
+     4.7
+    ]
+   },
+   "ecmwf|previous_day|area_cape_max": {
+    "auc": 0.7,
+    "ci90": [
+     0.25,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     2160.0,
+     2408.0,
+     2936.0,
+     3072.0,
+     2488.0
+    ],
+    "hard": [
+     1464.0,
+     1792.0,
+     2176.0,
+     3320.0
+    ]
+   },
+   "ecmwf|previous_day|area_conv": {
+    "auc": 0.9,
+    "ci90": [
+     0.7,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     28.8,
+     23.9,
+     13.4,
+     11.6,
+     14.9
+    ],
+    "hard": [
+     10.1,
+     9.6,
+     6.2,
+     14.2
+    ]
+   },
+   "ecmwf|previous_day|area_mfc": {
+    "auc": 0.9,
+    "ci90": [
+     0.7,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     39.1,
+     31.4,
+     16.9,
+     17.8,
+     21.4
+    ],
+    "hard": [
+     12.9,
+     13.4,
+     8.6,
+     19.8
+    ]
+   },
+   "ecmwf|previous_day|area_ascent700": {
+    "auc": 0.65,
+    "ci90": [
+     0.3,
+     0.95
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     4.3,
+     2.6,
+     1.5,
+     0.7,
+     1.7
+    ],
+    "hard": [
+     1.6,
+     0.3,
+     1.0,
+     2.6
+    ]
+   },
+   "ecmwf|afternoon_update|mlcape": {
+    "auc": 0.95,
+    "ci90": [
+     0.8,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     429,
+     1052,
+     805,
+     1384,
+     1513
+    ],
+    "hard": [
+     209,
+     223,
+     598,
+     316
+    ]
+   },
+   "ecmwf|afternoon_update|mucape": {
+    "auc": 1.0,
+    "ci90": [
+     1.0,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     1362,
+     2051,
+     2860,
+     1877,
+     1809
+    ],
+    "hard": [
+     718,
+     508,
+     1157,
+     785
+    ]
+   },
+   "ecmwf|afternoon_update|mlcin": {
+    "auc": 0.65,
+    "ci90": [
+     0.3,
+     0.95
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     -50,
+     -27,
+     -79,
+     -37,
+     -9
+    ],
+    "hard": [
+     -38,
+     -89,
+     -44,
+     -35
+    ]
+   },
+   "ecmwf|afternoon_update|entr": {
+    "auc": 1.0,
+    "ci90": [
+     1.0,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     295,
+     480,
+     733,
+     312,
+     405
+    ],
+    "hard": [
+     120,
+     27,
+     124,
+     60
+    ]
+   },
+   "ecmwf|afternoon_update|lapse": {
+    "auc": 0.75,
+    "ci90": [
+     0.25,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     5.8,
+     6.4,
+     5.8,
+     6.2,
+     6.0
+    ],
+    "hard": [
+     5.6,
+     6.9,
+     5.8,
+     5.8
+    ]
+   },
+   "ecmwf|afternoon_update|rh700": {
+    "auc": 0.7,
+    "ci90": [
+     0.4,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     77.1,
+     51.7,
+     65.1,
+     58.8,
+     66.8
+    ],
+    "hard": [
+     69.2,
+     28.2,
+     58.7,
+     52.2
+    ]
+   },
+   "ecmwf|afternoon_update|rh500": {
+    "auc": 1.0,
+    "ci90": [
+     1.0,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     49.1,
+     22.2,
+     73.4,
+     21.3,
+     28.8
+    ],
+    "hard": [
+     9.3,
+     15.0,
+     5.1,
+     5.3
+    ]
+   },
+   "ecmwf|afternoon_update|shear06": {
+    "auc": 0.75,
+    "ci90": [
+     0.4,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     23.4,
+     15.4,
+     4.2,
+     5.7,
+     6.7
+    ],
+    "hard": [
+     8.4,
+     3.7,
+     6.4,
+     1.7
+    ]
+   },
+   "ecmwf|afternoon_update|hgz": {
+    "auc": 0.95,
+    "ci90": [
+     0.8,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     4.4,
+     7.3,
+     7.9,
+     6.2,
+     5.9
+    ],
+    "hard": [
+     2.3,
+     2.4,
+     4.7,
+     3
+    ]
+   },
+   "ecmwf|afternoon_update|area_cape_max": {
+    "auc": 0.8,
+    "ci90": [
+     0.5,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     1992.0,
+     2136.0,
+     3600.0,
+     2824.0,
+     2472.0
+    ],
+    "hard": [
+     864.0,
+     1664.0,
+     2152.0,
+     2272.0
+    ]
+   },
+   "ecmwf|afternoon_update|area_conv": {
+    "auc": 0.9,
+    "ci90": [
+     0.7,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     15.8,
+     18.5,
+     14.0,
+     11.7,
+     9.2
+    ],
+    "hard": [
+     6.2,
+     9.1,
+     9.8,
+     11.6
+    ]
+   },
+   "ecmwf|afternoon_update|area_mfc": {
+    "auc": 0.9,
+    "ci90": [
+     0.7,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     20.4,
+     27.2,
+     21.5,
+     17.0,
+     13.1
+    ],
+    "hard": [
+     7.8,
+     12.5,
+     13.7,
+     16.1
+    ]
+   },
+   "ecmwf|afternoon_update|area_ascent700": {
+    "auc": 1.0,
+    "ci90": [
+     1.0,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     2.6,
+     1.1,
+     1.5,
+     0.7,
+     1.2
+    ],
+    "hard": [
+     0.5,
+     0.2,
+     0.4,
+     0.6
+    ]
+   },
+   "gfs|morning|mlcape": {
+    "auc": 0.7,
+    "ci90": [
+     0.35,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     292,
+     377,
+     98,
+     240,
+     1085
+    ],
+    "hard": [
+     120,
+     121,
+     0,
+     688
+    ]
+   },
+   "gfs|morning|mucape": {
+    "auc": 0.75,
+    "ci90": [
+     0.4,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     1102,
+     967,
+     357,
+     536,
+     1672
+    ],
+    "hard": [
+     354,
+     420,
+     66,
+     1479
+    ]
+   },
+   "gfs|morning|mlcin": {
+    "auc": 0.2,
+    "ci90": [
+     0.0,
+     0.45
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     -57,
+     -85,
+     -29,
+     -9,
+     -13
+    ],
+    "hard": [
+     -18,
+     -14,
+     0,
+     -5
+    ]
+   },
+   "gfs|morning|entr": {
+    "auc": 0.8,
+    "ci90": [
+     0.5,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     361,
+     85,
+     135,
+     126,
+     501
+    ],
+    "hard": [
+     37,
+     104,
+     61,
+     204
+    ]
+   },
+   "gfs|morning|lapse": {
+    "auc": 0.8,
+    "ci90": [
+     0.55,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     5.6,
+     5.6,
+     6.2,
+     6.5,
+     6.2
+    ],
+    "hard": [
+     6.1,
+     6.0,
+     5.5,
+     5.1
+    ]
+   },
+   "gfs|morning|rh700": {
+    "auc": 0.55,
+    "ci90": [
+     0.2,
+     0.9
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     98.6,
+     69.2,
+     85.3,
+     71.7,
+     84.2
+    ],
+    "hard": [
+     57.0,
+     81.6,
+     90.1,
+     85.2
+    ]
+   },
+   "gfs|morning|rh500": {
+    "auc": 0.9,
+    "ci90": [
+     0.7,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     88.1,
+     31.1,
+     29.4,
+     6.7,
+     40.3
+    ],
+    "hard": [
+     19.2,
+     6.4,
+     6.3,
+     10.7
+    ]
+   },
+   "gfs|morning|shear06": {
+    "auc": 0.8,
+    "ci90": [
+     0.55,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     12.1,
+     18.8,
+     7.0,
+     5.4,
+     13.2
+    ],
+    "hard": [
+     11.1,
+     1.8,
+     9.7,
+     1.0
+    ]
+   },
+   "gfs|morning|hgz": {
+    "auc": 0.7,
+    "ci90": [
+     0.4,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     3.3,
+     4.1,
+     1.4,
+     2.7,
+     5.7
+    ],
+    "hard": [
+     1.6,
+     1.8,
+     0.5,
+     5
+    ]
+   },
+   "gfs|morning|area_cape_max": {
+    "auc": 0.9,
+    "ci90": [
+     0.7,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     1754.0,
+     1621.0,
+     614.0,
+     1072.0,
+     1788.0
+    ],
+    "hard": [
+     481.0,
+     470.0,
+     564.0,
+     1532.0
+    ]
+   },
+   "gfs|morning|area_conv": {
+    "auc": 0.95,
+    "ci90": [
+     0.8,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     27.5,
+     27.9,
+     24.4,
+     21.8,
+     39.1
+    ],
+    "hard": [
+     8.8,
+     21.1,
+     18.2,
+     23.2
+    ]
+   },
+   "gfs|morning|area_mfc": {
+    "auc": 0.9,
+    "ci90": [
+     0.7,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     36.3,
+     31.3,
+     23.5,
+     18.5,
+     51.9
+    ],
+    "hard": [
+     10.1,
+     17.4,
+     16.8,
+     29.5
+    ]
+   },
+   "gfs|morning|area_ascent700": {
+    "auc": 0.95,
+    "ci90": [
+     0.8,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     10.5,
+     6.7,
+     7.3,
+     2.7,
+     18.4
+    ],
+    "hard": [
+     0.5,
+     1.5,
+     3.1,
+     1.9
+    ]
+   },
+   "gfs|afternoon_update|mlcape": {
+    "auc": 0.8,
+    "ci90": [
+     0.5,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     386,
+     95,
+     101,
+     294,
+     1116
+    ],
+    "hard": [
+     81,
+     55,
+     0,
+     409
+    ]
+   },
+   "gfs|afternoon_update|mucape": {
+    "auc": 0.8,
+    "ci90": [
+     0.5,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     1008,
+     723,
+     423,
+     636,
+     1731
+    ],
+    "hard": [
+     228,
+     265,
+     40,
+     1070
+    ]
+   },
+   "gfs|afternoon_update|mlcin": {
+    "auc": 0.28,
+    "ci90": [
+     0.0,
+     0.6
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     -54,
+     -108,
+     -3,
+     -6,
+     -33
+    ],
+    "hard": [
+     -36,
+     -29,
+     0,
+     -3
+    ]
+   },
+   "gfs|afternoon_update|entr": {
+    "auc": 0.85,
+    "ci90": [
+     0.6,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     337,
+     36,
+     180,
+     219,
+     428
+    ],
+    "hard": [
+     25,
+     51,
+     101,
+     162
+    ]
+   },
+   "gfs|afternoon_update|lapse": {
+    "auc": 0.8,
+    "ci90": [
+     0.55,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     5.4,
+     5.5,
+     6.0,
+     6.5,
+     6.2
+    ],
+    "hard": [
+     5.8,
+     6.0,
+     5.2,
+     5.1
+    ]
+   },
+   "gfs|afternoon_update|rh700": {
+    "auc": 0.65,
+    "ci90": [
+     0.25,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     93.2,
+     82.7,
+     87.7,
+     76.4,
+     70.7
+    ],
+    "hard": [
+     54.0,
+     65.4,
+     86.4,
+     88.2
+    ]
+   },
+   "gfs|afternoon_update|rh500": {
+    "auc": 0.93,
+    "ci90": [
+     0.75,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     90.1,
+     28.7,
+     56.3,
+     7.4,
+     32.2
+    ],
+    "hard": [
+     4.1,
+     7.4,
+     6.6,
+     8.0
+    ]
+   },
+   "gfs|afternoon_update|shear06": {
+    "auc": 0.6,
+    "ci90": [
+     0.25,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     10.2,
+     18.5,
+     6.7,
+     6.1,
+     10.0
+    ],
+    "hard": [
+     11.1,
+     2.5,
+     11.0,
+     1.1
+    ]
+   },
+   "gfs|afternoon_update|hgz": {
+    "auc": 0.8,
+    "ci90": [
+     0.5,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     3.2,
+     3.3,
+     1.5,
+     3,
+     6
+    ],
+    "hard": [
+     0.9,
+     1,
+     0.3,
+     3.7
+    ]
+   },
+   "gfs|afternoon_update|area_cape_max": {
+    "auc": 0.8,
+    "ci90": [
+     0.5,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     1378.0,
+     1505.0,
+     600.0,
+     1105.0,
+     1815.0
+    ],
+    "hard": [
+     499.0,
+     543.0,
+     527.0,
+     1705.0
+    ]
+   },
+   "gfs|afternoon_update|area_conv": {
+    "auc": 1.0,
+    "ci90": [
+     1.0,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     26.7,
+     20.1,
+     20.5,
+     19.2,
+     38.0
+    ],
+    "hard": [
+     9.1,
+     18.0,
+     18.7,
+     17.5
+    ]
+   },
+   "gfs|afternoon_update|area_mfc": {
+    "auc": 0.85,
+    "ci90": [
+     0.55,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     34.9,
+     18.8,
+     21.9,
+     20.7,
+     50.6
+    ],
+    "hard": [
+     10.1,
+     14.4,
+     15.8,
+     22.9
+    ]
+   },
+   "gfs|afternoon_update|area_ascent700": {
+    "auc": 0.9,
+    "ci90": [
+     0.7,
+     1.0
+    ],
+    "n": [
+     5,
+     4
+    ],
+    "storm": [
+     10.4,
+     2.6,
+     5.8,
+     4.4,
+     19.0
+    ],
+    "hard": [
+     0.4,
+     1.0,
+     2.8,
+     4.3
+    ]
+   }
+  }
+ },
+ "notes": [
+  "Observations (BOM AWS, half-hourly, on-the-hour 3-hourly samples) were joined outside this repository; only error statistics are published.",
+  "Terrain adjustment: 6.5 K/km for temperature and 2 K/km for dew point between model surface height and Copernicus station elevation.",
+  "AUC with 2,000 bootstrap resamples (90% interval). Tiny samples: hypotheses only, no thresholds are set from them."
+ ]
+}

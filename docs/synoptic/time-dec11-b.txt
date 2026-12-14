@@ -1,0 +1,8 @@
+	User time (seconds): 70.49
+	System time (seconds): 122.22
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:10.29
+	Maximum resident set size (kbytes): 2600952
+21M	data/synoptic/ecmwf
+48M	data/synoptic/gfs
+24K	data/synoptic/preserve-report.json
+4.0K	data/synoptic/time.txt

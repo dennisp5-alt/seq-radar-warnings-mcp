@@ -1,0 +1,4 @@
+	User time (seconds): 133.02
+	System time (seconds): 158.23
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 11:28.86
+	Maximum resident set size (kbytes): 2051420

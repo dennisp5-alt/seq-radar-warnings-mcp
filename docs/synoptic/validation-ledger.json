@@ -1,0 +1,81 @@
+{
+ "budget_bytes": 40000000000,
+ "used_bytes": 31752463472,
+ "batches": [
+  {
+   "batch": "sample-1",
+   "downloaded_bytes": 4536611489,
+   "requests": 2449,
+   "failed": 0,
+   "per_model": {
+    "ecmwf": {
+     "bytes": 1276668562,
+     "requests": 614,
+     "failed": 0,
+     "retries": 0
+    },
+    "gfs": {
+     "bytes": 3259942927,
+     "requests": 1835,
+     "failed": 0,
+     "retries": 0
+    }
+   }
+  },
+  {
+   "batch": "gfs14-test",
+   "downloaded_bytes": 445056831,
+   "requests": 270,
+   "failed": 0,
+   "per_model": {
+    "gfs": {
+     "bytes": 445056831,
+     "requests": 270,
+     "failed": 0,
+     "retries": 0
+    }
+   }
+  },
+  {
+   "batch": "plan-a-1",
+   "downloaded_bytes": 8276157614,
+   "requests": 6613,
+   "failed": 0,
+   "per_model": {
+    "ecmwf": {
+     "bytes": 3565193909,
+     "requests": 3778,
+     "failed": 0,
+     "retries": 0
+    },
+    "gfs": {
+     "bytes": 4710963705,
+     "requests": 2835,
+     "failed": 0,
+     "retries": 0
+    }
+   }
+  },
+  {
+   "batch": "plan-a-2",
+   "downloaded_bytes": 18494637538,
+   "requests": 15214,
+   "failed": 0,
+   "per_model": {
+    "ecmwf": {
+     "bytes": 8040925945,
+     "requests": 8734,
+     "failed": 0,
+     "retries": 0
+    },
+    "gfs": {
+     "bytes": 10453711593,
+     "requests": 6480,
+     "failed": 0,
+     "retries": 0
+    }
+   }
+  }
+ ],
+ "note": "One-off extended-validation allowance (owner-approved 11 Dec 2026), including retries. Each batch stops before the remaining allowance is exceeded."
+}

@@ -49,3 +49,7 @@ Overall about −2.2 °C (too dry). Strata:
 Interpretation (exploratory): the bias is present from the first hours, so it is not drift with lead time, and it does not depend on the cycle. It is largest on light-wind, hot, deeply mixed afternoons and when GFS is also too warm: the signature of **over-deep or over-dry boundary-layer mixing** in GFS, entraining dry air from aloft. Stronger winds (mechanical mixing of a moist layer, onshore flow) reduce it. This matches the Phase 2 finding that GFS surface-based CAPE is understated on Downs afternoons.
 
 Per the approval: no automatic correction and no weighting penalty. This is exploratory evidence only; any correction would need its own pre-registered test.
+
+## 4. Scenario persistence between cycles (ECMWF archive)
+
+Evening rain (4 pm – 1 am AEST) per station, classified dry/light/wet/heavy, compared between cycles covering the same window. The archive's run selection leaves only one overlapping pair type (12 → 18 UTC on the previous day): **17 pairs, 71 % unchanged class, no dry↔wet flips.** Too few to generalise; the live ensemble storage (`dwie_ensemble_windows`, by cycle and retrieval) is the route to a proper persistence sample. The scenario module (`dwie/scenarios.js`, `persistence`) is ready for it.

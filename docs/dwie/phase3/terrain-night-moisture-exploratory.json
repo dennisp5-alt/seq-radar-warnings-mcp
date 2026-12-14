@@ -12,8 +12,8 @@
    "mixed (< \u22122)": 32
   },
   "gatton_wind_kmh_median_by_class": {
-   "mixed (< \u22122)": 4.0,
-   "weak/isothermal (\u22122 to +1)": 0.0
+   "weak/isothermal (\u22122 to +1)": 0.0,
+   "mixed (< \u22122)": 4.0
   }
  },
  "night_model_T_error_by_inversion": {
@@ -309,6 +309,19 @@
    "n": 200,
    "bias": -2.9,
    "mae": 3.02
+  }
+ },
+ "ecmwf_evening_rain_class_persistence": {
+  "window": "06-15 UTC (4 pm - 1 am AEST)",
+  "class_counts": {
+   "light": 29,
+   "wet": 3,
+   "dry": 2
+  },
+  "12Z -> 18Z": {
+   "pairs": 17,
+   "unchanged_share": 0.71,
+   "dry_wet_flips": 0
   }
  }
 }

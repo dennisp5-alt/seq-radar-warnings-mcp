@@ -74,3 +74,29 @@ for p in PT:
 out['gfs_td_bias_daytime_strata'] = {f'{a}|{b}': st(v) for (a, b), v in sorted(S.items())}
 json.dump(out, open('/tmp/p3/results3.json', 'w'), indent=1, default=str)
 print(json.dumps(out, indent=1, default=str)[:6000])
+
+# (4) Scenario persistence between cycles (ECMWF IFS archive, development days): evening rain 4 pm - 1 am AEST
+# (06-15 UTC on day D, from cumulative tp), the window all three archived cycles cover: 00, 12 and 18 UTC on D-1
+# (leads 30-39, 18-27 and 12-21 h). Classes: dry < 1 mm, light 1-5, wet 5-25, heavy >= 25.
+cum = {}
+for p in PT:
+    if p['model'] == 'ecmwf' and p['src'] == 'run' and p['tp'] is not None: cum[(p['init'], p['station'], p['valid'])] = p['tp'] * 1000
+klass = lambda mm: 'dry' if mm < 1 else 'light' if mm < 5 else 'wet' if mm < 25 else 'heavy'
+days = sorted({p['valid'][:10] for p in PT if p['valid'] <= LAST_VALID})
+pairs = collections.Counter(); flips = collections.Counter(); n_pairs = collections.Counter(); classes = collections.Counter()
+for d in days:
+    if f'{d}T15:00Z' > LAST_VALID: continue
+    prev = (dt.date.fromisoformat(d) - dt.timedelta(1)).isoformat()
+    for s_ in H:
+        cls = {}
+        for c in ('00Z', '12Z', '18Z'):
+            a, b = cum.get((f'{prev}T{c}', s_, f'{d}T06:00Z')), cum.get((f'{prev}T{c}', s_, f'{d}T15:00Z'))
+            if a is not None and b is not None: cls[c] = klass(max(0.0, b - a)); classes[cls[c]] += 1
+        for x, y in (('00Z', '12Z'), ('12Z', '18Z'), ('00Z', '18Z')):
+            if x in cls and y in cls:
+                k = f'{x} -> {y}'; n_pairs[k] += 1; pairs[k] += cls[x] == cls[y]
+                if 'dry' in (cls[x], cls[y]) and ({'wet', 'heavy'} & {cls[x], cls[y]}): flips[k] += 1
+out['ecmwf_evening_rain_class_persistence'] = {'window': '06-15 UTC (4 pm - 1 am AEST)', 'class_counts': dict(classes),
+    **{k: {'pairs': n_pairs[k], 'unchanged_share': round(pairs[k] / n_pairs[k], 2), 'dry_wet_flips': flips[k]} for k in n_pairs}}
+json.dump(out, open('/tmp/p3/results3.json', 'w'), indent=1, default=str)
+print(json.dumps(out['ecmwf_evening_rain_class_persistence']))

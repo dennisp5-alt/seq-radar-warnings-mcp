@@ -30,6 +30,15 @@
      "retries": 0
     }
    }
+  },
+  {
+   "batch": "dwie-3-dryrun",
+   "dry_run": true,
+   "downloaded_bytes": 0,
+   "requests": null,
+   "failed": null,
+   "refused_reservations": null,
+   "stopped": null
   }
  ]
 }

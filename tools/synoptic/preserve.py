@@ -324,12 +324,16 @@ ISSUANCES = (  # label, issue time relative to 00 AEST of day D (h), run relativ
 def validation_plan(days):
     """Runs per verification day D (AEST date) by issuance. Valid times every 3 h from 01 to 22 AEST on day D
     (D-1 15 UTC .. D 12 UTC), keeping only those after the issuance time, so no forecast is scored on a time it was
-    issued after. After-midnight convection on D is therefore covered by the previous-day forecast only."""
+    issued after. After-midnight convection on D is therefore covered by the previous-day forecast only.
+    DWIE Phase 0 (14 Dec): with SYN_NIGHT=1 (the default for new archives) each issuance also keeps the night that
+    follows day D, 01:00 and 04:00 AEST on D+1 (D 15 and 18 UTC), so evening storms that continue past midnight are
+    covered by the same forecast. The 127 runs archived before 14 Dec do not contain these two steps."""
     runs = {}
+    night = os.environ.get('SYN_NIGHT', '1') == '1'
     for d in days:
         D = dt.datetime.strptime(d, '%Y-%m-%d').replace(tzinfo=dt.timezone.utc)      # 00 UTC of D = 10 AEST
         midnight_aest = D - dt.timedelta(hours=10)
-        valids = [D - dt.timedelta(hours=9) + dt.timedelta(hours=3 * k) for k in range(8)]
+        valids = [D - dt.timedelta(hours=9) + dt.timedelta(hours=3 * k) for k in range(10 if night else 8)]
         for label, issue_h, run_h in ISSUANCES:
             init, issued = D + dt.timedelta(hours=run_h), midnight_aest + dt.timedelta(hours=issue_h)
             for v in valids:

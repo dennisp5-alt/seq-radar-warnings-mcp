@@ -1,0 +1,8 @@
+# NOT APPLIED. Separate, reviewable patch for production's index.js (needs explicit approval before merge or deploy).
+# Adds a private RPC entrypoint for DWIE. It is reachable only through a service binding from another Worker on the
+# same account; it is not routed to the internet. Production behaviour, schedules and responses are unchanged.
+--- a/index.js
++++ b/index.js
+@@
+ import { env as workerEnv, waitUntil } from 'cloudflare:workers';
++export { DwieEvidence } from './dwie/evidence-entrypoint.js';

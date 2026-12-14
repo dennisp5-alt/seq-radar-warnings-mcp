@@ -1,0 +1,15 @@
+// Isolated DWIE Worker (Phase 3, development only). NOT deployed; the D1 database is NOT provisioned (placeholder id).
+// It binds ONLY its own shadow database and a private service binding to production's read-only evidence entrypoint.
+// It has no binding to production's database, no cron triggers, no routes and no public custom domain.
+{
+  "name": "seq-dwie-shadow",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "d1_databases": [
+    { "binding": "DWIE_DB", "database_name": "dwie-shadow", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "../dwie/migrations" }
+  ],
+  "services": [
+    { "binding": "EVIDENCE", "service": "seq-radar-warnings-mcp", "entrypoint": "DwieEvidence" }
+  ]
+}

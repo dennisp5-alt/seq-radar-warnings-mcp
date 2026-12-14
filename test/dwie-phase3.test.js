@@ -109,3 +109,14 @@ test('ensembles: accumulation windows report the actual native window', () => {
   assert.equal(c.probability_type, 'raw member fraction (uncalibrated)');
   assert.equal(extremes([1, 2, 80]).members_ge_high, 1);
 });
+
+import { labelProfile } from '../dwie/soundings.js';
+test('soundings: model profiles can never be labelled observed soundings', () => {
+  assert.equal(labelProfile({ kind: 'model_profile', model: 'ecmwf_ifs025' }).kind, 'model_profile');
+  assert.throws(() => labelProfile({ kind: 'observed_sounding', model: 'gfs_global', wmo: '94578', release_utc: 'x', archive: 'IGRA2' }), /names a model/);
+  assert.throws(() => labelProfile({ kind: 'observed_sounding', wmo: '94578', release_utc: '2026-12-09T23:00Z', archive: 'open-meteo' }), /not a radiosonde archive/);
+  assert.throws(() => labelProfile({ kind: 'observed_sounding', wmo: '94578' }), /missing release_utc, archive/);
+  assert.throws(() => labelProfile({ kind: 'observed_sounding_please' }), /must name its model/);
+  const ok = labelProfile({ kind: 'observed_sounding', wmo: '94578', release_utc: '2026-12-09T23:00Z', archive: 'COD' });
+  assert.equal(ok.kind, 'observed_sounding'); assert.match(ok.caveats.join(), /third-party/);
+});

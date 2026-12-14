@@ -1,0 +1,260 @@
+{
+ "dataset": "dwie-p2-v1 (exploratory; hold-out from 12 Dec AEST excluded)",
+ "created_utc": "2026-12-14T10:17Z",
+ "method": "Library unchanged; inputs perturbed one at a time. Afternoon steps only (03 and 06 UTC). Differences are perturbed minus base, J/kg. \"crosses_500\" counts cases that change side of 500 J/kg.",
+ "rows": {
+  "rows": 1862,
+  "excluded_holdout": 686,
+  "not_afternoon": 4109,
+  "no_profile": 0
+ },
+ "below_ground": {
+  "toowoomba": {
+   "rows": 266,
+   "with_below_ground": 266,
+   "levels": {
+    "1000": 266
+   }
+  },
+  "dalby": {
+   "rows": 266,
+   "with_below_ground": 266,
+   "levels": {
+    "1000": 266
+   }
+  },
+  "warwick": {
+   "rows": 266,
+   "with_below_ground": 266,
+   "levels": {
+    "1000": 266
+   }
+  },
+  "gatton": {
+   "rows": 266,
+   "with_below_ground": 261,
+   "levels": {
+    "1000": 261
+   }
+  },
+  "amberley": {
+   "rows": 266,
+   "with_below_ground": 64,
+   "levels": {
+    "1000": 64
+   }
+  },
+  "brisbane": {
+   "rows": 266,
+   "with_below_ground": 0,
+   "levels": {}
+  },
+  "nambour": {
+   "rows": 266,
+   "with_below_ground": 30,
+   "levels": {
+    "1000": 30
+   }
+  }
+ },
+ "cases": {
+  "surface T +1 °C: SB CAPE": {
+   "n": 1862,
+   "median": 145,
+   "p10": 0,
+   "p90": 221,
+   "abs_p90": 221,
+   "crosses_500": 68,
+   "lost": 0
+  },
+  "surface T +1 °C: ML CAPE": {
+   "n": 1862,
+   "median": 4,
+   "p10": 0,
+   "p90": 67,
+   "abs_p90": 67,
+   "crosses_500": 18,
+   "lost": 0
+  },
+  "surface T −1 °C: SB CAPE": {
+   "n": 1862,
+   "median": -122,
+   "p10": -222,
+   "p90": 0,
+   "abs_p90": 222,
+   "crosses_500": 86,
+   "lost": 0
+  },
+  "surface T −1 °C: ML CAPE": {
+   "n": 1862,
+   "median": -3,
+   "p10": -67,
+   "p90": 0,
+   "abs_p90": 67,
+   "crosses_500": 21,
+   "lost": 0
+  },
+  "surface Td +1 °C: SB CAPE": {
+   "n": 1862,
+   "median": 313,
+   "p10": 0,
+   "p90": 580,
+   "abs_p90": 580,
+   "crosses_500": 152,
+   "lost": 0
+  },
+  "surface Td +1 °C: ML CAPE": {
+   "n": 1862,
+   "median": 9,
+   "p10": 0,
+   "p90": 161,
+   "abs_p90": 161,
+   "crosses_500": 45,
+   "lost": 0
+  },
+  "surface Td −1 °C: SB CAPE": {
+   "n": 1862,
+   "median": -190,
+   "p10": -530,
+   "p90": 0,
+   "abs_p90": 530,
+   "crosses_500": 206,
+   "lost": 0
+  },
+  "surface Td −1 °C: ML CAPE": {
+   "n": 1862,
+   "median": -6,
+   "p10": -147,
+   "p90": 0,
+   "abs_p90": 147,
+   "crosses_500": 42,
+   "lost": 0
+  },
+  "surface Td −2 °C: SB CAPE": {
+   "n": 1862,
+   "median": -253,
+   "p10": -1002,
+   "p90": 0,
+   "abs_p90": 1002,
+   "crosses_500": 409,
+   "lost": 0
+  },
+  "surface Td −2 °C: ML CAPE": {
+   "n": 1862,
+   "median": -10,
+   "p10": -274,
+   "p90": 0,
+   "abs_p90": 274,
+   "crosses_500": 82,
+   "lost": 0
+  },
+  "mixed layer 50 vs 100 hPa: ML CAPE": {
+   "n": 1862,
+   "median": 33,
+   "p10": 0,
+   "p90": 361,
+   "abs_p90": 361,
+   "crosses_500": 133,
+   "lost": 0
+  },
+  "mixed layer 150 vs 100 hPa: ML CAPE": {
+   "n": 1862,
+   "median": -6,
+   "p10": -183,
+   "p90": 0,
+   "abs_p90": 183,
+   "crosses_500": 64,
+   "lost": 0
+  },
+  "7 vs 10 pressure levels: SB CAPE": {
+   "n": 1862,
+   "median": 0,
+   "p10": -82,
+   "p90": 54,
+   "abs_p90": 97,
+   "crosses_500": 30,
+   "lost": 0
+  },
+  "7 vs 10 pressure levels: MU CAPE": {
+   "n": 1862,
+   "median": 0,
+   "p10": -82,
+   "p90": 54,
+   "abs_p90": 97,
+   "crosses_500": 30,
+   "lost": 0
+  },
+  "shallower moisture (Td 925/850 −2 °C): ML CAPE": {
+   "n": 1862,
+   "median": -17,
+   "p10": -541,
+   "p90": 0,
+   "abs_p90": 541,
+   "crosses_500": 205,
+   "lost": 0
+  },
+  "shallower moisture (Td 925/850 −2 °C): MU CAPE": {
+   "n": 1862,
+   "median": 2,
+   "p10": 0,
+   "p90": 11,
+   "abs_p90": 11,
+   "crosses_500": 2,
+   "lost": 0
+  },
+  "mid-level drying (Td 700–500 −5 °C): SB CAPE": {
+   "n": 1862,
+   "median": 13,
+   "p10": 0,
+   "p90": 36,
+   "abs_p90": 36,
+   "crosses_500": 4,
+   "lost": 0
+  },
+  "mid-level drying (Td 700–500 −5 °C): entraining CAPE": {
+   "n": 1862,
+   "median": 0,
+   "p10": -85,
+   "p90": 1,
+   "abs_p90": 85,
+   "crosses_500": 66,
+   "lost": 0
+  },
+  "parcel origin: MU − SB CAPE": {
+   "n": 1862,
+   "median": 0,
+   "p10": 0,
+   "p90": 0,
+   "abs_p90": 0,
+   "crosses_500": 0,
+   "lost": 0
+  },
+  "parcel origin: ML − SB CAPE": {
+   "n": 1862,
+   "median": -209,
+   "p10": -850,
+   "p90": 0,
+   "abs_p90": 850,
+   "crosses_500": 334,
+   "lost": 0
+  },
+  "parcel origin: SB CIN vs ML CIN": {
+   "n": 1862,
+   "median": 0,
+   "p10": -29,
+   "p90": 10,
+   "abs_p90": 48,
+   "crosses_500": 0,
+   "lost": 0
+  },
+  "interpolated 03 UTC (mean of 00/06) vs native: SB CAPE": {
+   "n": 567,
+   "median": -31,
+   "p10": -619,
+   "p90": 41,
+   "abs_p90": 652,
+   "crosses_500": 36,
+   "lost": 0
+  }
+ }
+}

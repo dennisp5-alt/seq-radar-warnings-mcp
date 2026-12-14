@@ -188,10 +188,10 @@ async function targetDeterministic() {
         const ix = t.map((x, i) => [x, i]).filter(([x]) => aestDay(x) === d).map(([, i]) => i);
         const at3 = ix.find(i => aestHour(t[i]) === 16) ?? ix.find(i => aestHour(t[i]) === 15) ?? null;
         const vals = (k2) => ix.map(i => h[k2]?.[i]).filter(v => v !== null && v !== undefined);
-        const pr = ix.map(i => ({ from: Date.parse(t[i]) - step * 3600e3, v: h.precipitation?.[i] })).filter(x => x.from >= Date.parse(d + 'T00:00Z') - 10 * 3600e3);
         days[d] = { steps: ix.length, step_h: step, tmax: Math.max(...vals('temperature_2m')), tmin: Math.min(...vals('temperature_2m')), rh_min: vals('relative_humidity_2m').length ? Math.min(...vals('relative_humidity_2m')) : null,
           rh_max: vals('relative_humidity_2m').length ? Math.max(...vals('relative_humidity_2m')) : null, dew_point_max: vals('dew_point_2m').length ? Math.max(...vals('dew_point_2m')) : null,
-          rain_calendar_day_mm: Math.round(pr.reduce((a, x) => a + (x.v || 0), 0) * 10) / 10, gust_max: vals('wind_gusts_10m').length ? Math.max(...vals('wind_gusts_10m')) : null,
+          rain_calendar_day_mm: accumulate({ times: t, members: { precipitation: [h.precipitation] } }, calendarDayAest(d)).median_mm ?? null,
+          rain_window: (({ actual, exact }) => ({ actual, exact }))(accumulate({ times: t, members: { precipitation: [h.precipitation] } }, calendarDayAest(d))), gust_max: vals('wind_gusts_10m').length ? Math.max(...vals('wind_gusts_10m')) : null,
           wind_afternoon: at3 !== null ? { kmh: h.wind_speed_10m?.[at3], from_deg: h.wind_direction_10m?.[at3], valid_utc: t[at3] } : null,
           msl_min: Math.min(...vals('pressure_msl')), cape_max: vals('cape').length ? Math.max(...vals('cape')) : null,
           llj850_max: vals('wind_speed_850hPa').length ? Math.max(...vals('wind_speed_850hPa')) : null, rh500_min: vals('relative_humidity_500hPa').length ? Math.min(...vals('relative_humidity_500hPa')) : null,
@@ -229,7 +229,7 @@ async function targetEnsembles(ids) {
         const aft = ix.find(i => aestHour(ens.times[i]) === 16) ?? ix.find(i => aestHour(ens.times[i]) === 15) ?? null;
         const tmax = T.map(m => Math.max(...ix.map(i => m[i]).filter(Number.isFinite))), tmin = T.map(m => Math.min(...ix.map(i => m[i]).filter(Number.isFinite)));
         const pmin = MSL.map(m => Math.min(...ix.map(i => m[i]).filter(Number.isFinite)));
-        const calTotals = (ens.members.precipitation || []).map(m => { const v = ix.map(i => m[i]); return v.some(x => x === null) ? NaN : v.reduce((a, c) => a + c, 0); });
+        const calTotals = (accumulate(ens, { ...calendarDayAest(d), withMembers: true }).member_totals || []).map(v => v ?? NaN);   // same aligned window as the reported totals
         days[d] = { steps: ix.length, step_h: step, tmax_p10: q(tmax, 0.1), tmax_median: q(tmax, 0.5), tmax_p90: q(tmax, 0.9), tmin_p10: q(tmin, 0.1), tmin_median: q(tmin, 0.5), tmin_p90: q(tmin, 0.9),
           rh_afternoon_median: aft !== null ? q(RH.map(m => m[aft]), 0.5) : null, wind_afternoon_median_kmh: aft !== null ? q(WS.map(m => m[aft]), 0.5) : null,
           wind_afternoon_dirs: aft !== null ? Object.entries(WD.map(m => m[aft]).filter(Number.isFinite).reduce((o, x) => { const k2 = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(x / 45) % 8]; o[k2] = (o[k2] || 0) + 1; return o; }, {})).sort((a, b) => b[1] - a[1]).slice(0, 3) : null,

@@ -130,7 +130,7 @@ export function cycleChange(prev, cur) {
  * window edges do not fall on native boundaries the ACTUAL window is reported with the limitation.
  * @param {string} kind 'calendar_day' (midnight-midnight AEST) | 'bom_day' (9 am-9 am AEST) | 'custom'
  */
-export function accumulate(ens, { startUtc, endUtc, kind = 'custom', label, align = 'nearest' }) {
+export function accumulate(ens, { startUtc, endUtc, kind = 'custom', label, align = 'nearest', withMembers = false }) {
   const P = ens.members.precipitation || [];
   const T = ens.times.map(t => Date.parse(t));
   const steps = T.slice(1).map((t, k) => t - T[k]);
@@ -145,7 +145,8 @@ export function accumulate(ens, { startUtc, endUtc, kind = 'custom', label, alig
   const idx = T.map((t, i) => ({ t, i, from: t - (i ? T[i] - T[i - 1] : stepMs) })).filter(x => x.from >= S && x.t <= E);
   if (!idx.length) return { available: false, reason: 'no complete native interval inside the window' };
   const actualS = Math.min(...idx.map(x => x.from)), actualE = Math.max(...idx.map(x => x.t));
-  const totals = P.map(m => { const v = idx.map(x => m[x.i]); return v.some(x => x === null || x === undefined) ? null : v.reduce((a, b) => a + b, 0); }).filter(v => v !== null).sort((a, b) => a - b);
+  const perMember = P.map(m => { const v = idx.map(x => m[x.i]); return v.some(x => x === null || x === undefined) ? null : v.reduce((a, b) => a + b, 0); });
+  const totals = perMember.filter(v => v !== null).sort((a, b) => a - b);
   const n = totals.length;
   const iso = (ms) => new Date(ms).toISOString().slice(0, 16) + 'Z', aest = (ms) => new Date(ms + 10 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
   const exact = actualS === Date.parse(startUtc) && actualE === Date.parse(endUtc);
@@ -154,7 +155,7 @@ export function accumulate(ens, { startUtc, endUtc, kind = 'custom', label, alig
     limitation: exact ? null : `native ${stepMs / 3600e3}-hourly steps: the totals cover ${aest(actualS)} to ${aest(actualE)} AEST (${Math.round((actualE - actualS) / 3600e3)} h), not exactly the requested window`,
     members: n, median_mm: r1(q(totals, 0.5)), p10_mm: r1(q(totals, 0.1)), p90_mm: r1(q(totals, 0.9)), max_mm: r1(totals.at(-1) ?? null),
     raw_exceedance_percent: Object.fromEntries([1, 5, 10, 25, 50, 100].map(mm => [`ge_${mm}mm`, n ? r1(100 * totals.filter(v => v >= mm).length / n) : null])),
-    probability_type: 'raw member fraction (uncalibrated)' };
+    probability_type: 'raw member fraction (uncalibrated)', ...(withMembers ? { member_totals: perMember.map(v => v === null ? null : r1(v)) } : {}) };
 }
 
 export function calendarDayAest(day) { const s = Date.parse(day + 'T00:00:00Z') - 10 * 3600e3; return { startUtc: new Date(s).toISOString(), endUtc: new Date(s + 86400e3).toISOString(), kind: 'calendar_day', label: `${day} midnight to midnight AEST` }; }

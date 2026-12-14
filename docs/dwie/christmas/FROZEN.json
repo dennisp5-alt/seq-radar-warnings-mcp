@@ -1,0 +1,21 @@
+{
+ "rule": "Each version is frozen (hash + time) before any BOM forecast or warning wording is retrieved. Frozen versions are never edited; corrections are new versions.",
+ "versions": [
+  {
+   "version": "v1",
+   "frozen_utc": "2026-12-14T10:23:34Z",
+   "json_sha256": "3fe64fead71d125c96aec5d20d68d2d563f8dee237b918188ca0dd7fdbe64564",
+   "md_sha256": "9b6f80c23797934b72c48d121112b48e3db6ed9c3d357fd1a1275de4dd5aecc4",
+   "model_cycles": {
+    "ecmwf_ifs025": "2026-12-14T00:00Z",
+    "gfs_seamless": "2026-12-14T00:00Z",
+    "ecmwf_aifs025_single": "2026-12-14T00:00Z",
+    "ncep_aigfs025": "2026-12-14T00:00Z",
+    "ecmwf_ifs025_ensemble": "2026-12-13T18:00Z",
+    "ncep_gefs05": "2026-12-14T00:00Z",
+    "cmc_gem_global_ensemble": "2026-12-14T00:00Z"
+   },
+   "bom_retrieved_before_freeze": false
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+name: DWIE Phase 0 - extract validation series (forecast data only, no downloads from producers)
+on:
+  workflow_dispatch:
+  push:
+    branches: [synoptic/phase1]
+    paths: ['tools/synoptic/extract_validation.py', '.github/workflows/dwie-phase0-extract.yml']
+permissions:
+  contents: write
+concurrency: { group: dwie-phase0-extract, cancel-in-progress: false }
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q metpy cartopy xarray netCDF4 matplotlib numpy scipy && sudo apt-get install -y -qq time >/dev/null
+      - name: Read the archived runs (release assets in this repository only)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir -p data/validation
+          gh release download synoptic-validation-archive -D data/validation -p 'val_*.nc'
+          ls data/validation | wc -l; du -sh data/validation
+      - name: Station elevations (Open-Meteo elevation API, one request)
+        run: |
+          curl -s "https://api.open-meteo.com/v1/elevation?latitude=-27.5425,-27.5517,-27.4034,-27.5436,-27.1945,-28.2061,-27.6297,-27.1605,-26.5737,-27.5715,-27.4808,-27.6932,-27.9707,-27.3917,-28.6217,-26.599,-26.6442&longitude=151.9134,151.7845,151.7413,152.3375,152.0919,152.1003,152.7111,151.2633,151.8398,153.0071,153.0389,152.9935,152.9898,153.1292,151.9533,153.0912,152.9383" -o /tmp/elev.json; cat /tmp/elev.json
+      - name: Extract
+        run: |
+          /usr/bin/time -v -o /tmp/time.txt python -u tools/synoptic/extract_validation.py
+          grep -E "Maximum resident|Elapsed" /tmp/time.txt
+          mkdir -p docs/synoptic/dwie0 && cp out/dwie0/* docs/synoptic/dwie0/ && cp /tmp/elev.json docs/synoptic/dwie0/station-elevations-copernicus.json
+          ls -la docs/synoptic/dwie0
+      - name: Commit series (model data only)
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add docs/synoptic/dwie0 && (git commit -qm "DWIE Phase 0: extracted validation series [skip ci]" && git push) || true

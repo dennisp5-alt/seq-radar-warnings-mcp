@@ -137,7 +137,19 @@ async function terrain() {
   } catch (e) { result.items.bom_station_list = { status: 'error', error: String(e) }; }
 }
 
-if (started.ok) {
+// ------------------------------------------------------------------ archive retention (header-only, no data downloaded)
+async function retention() {
+  const ec = (d, h) => `https://storage.googleapis.com/ecmwf-open-data/${d.replaceAll('-', '')}/${h}z/ifs/0p25/oper/${d.replaceAll('-', '')}${h}0000-0h-oper-fc.index`;
+  const gfs = (d, h) => `https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.${d.replaceAll('-', '')}/${h}/atmos/gfs.t${h}z.pgrb2.0p25.f000.idx`;
+  const days = [0, 30, 45, 55, 60, 70].map(k => new Date(Date.now() - k * 86400e3).toISOString().slice(0, 10));
+  for (const d of days) for (const [name, url] of [['ecmwf_00', ec(d, '00')], ['gfs_00', gfs(d, '00')]]) {
+    try { const r = await fetch(url, { method: 'HEAD' }); result.items[`${name}|${d}`] = { status: r.status, last_modified: r.headers.get('last-modified') }; }
+    catch (e) { result.items[`${name}|${d}`] = { status: 'error', error: String(e).slice(0, 80) }; }
+  }
+}
+
+if (task === 'retention') await retention();
+else if (started.ok) {
   if (task === 'profiles') await profiles();
   else if (task === 'ensembles') await ensembles(ENSEMBLES.slice(0, 4).concat(['cmc_gem_global_ensemble']));
   else if (task === 'ensembles2') await ensembles(['ecmwf_aifs025_ensemble', 'ncep_aigefs025', ...RESEARCH_ENSEMBLES]);

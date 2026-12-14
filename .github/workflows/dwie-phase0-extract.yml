@@ -1,9 +1,6 @@
 name: DWIE Phase 0 - extract validation series (forecast data only, no downloads from producers)
 on:
-  workflow_dispatch:
-  push:
-    branches: [synoptic/phase1]
-    paths: ['tools/synoptic/extract_validation.py', '.github/workflows/dwie-phase0-extract.yml']
+  workflow_dispatch:   # safeguard: manual only
 permissions:
   contents: write
 concurrency: { group: dwie-phase0-extract, cancel-in-progress: false }
@@ -26,7 +23,7 @@ jobs:
           ls data/validation | wc -l; du -sh data/validation
       - name: Station elevations (Open-Meteo elevation API, one request)
         run: |
-          curl -s "https://api.open-meteo.com/v1/elevation?latitude=-27.5425,-27.5517,-27.4034,-27.5436,-27.1945,-28.2061,-27.6297,-27.1605,-26.5737,-27.5715,-27.4808,-27.6932,-27.9707,-27.3917,-28.6217,-26.599,-26.6442&longitude=151.9134,151.7845,151.7413,152.3375,152.0919,152.1003,152.7111,151.2633,151.8398,153.0071,153.0389,152.9935,152.9898,153.1292,151.9533,153.0912,152.9383" -o /tmp/elev.json; cat /tmp/elev.json
+          cp docs/synoptic/dwie0/station-elevations-copernicus.json /tmp/elev.json  # safeguard: no live API call; reuse the stored response
       - name: Extract
         run: |
           /usr/bin/time -v -o /tmp/time.txt python -u tools/synoptic/extract_validation.py

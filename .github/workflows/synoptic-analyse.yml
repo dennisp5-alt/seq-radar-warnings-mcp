@@ -3,9 +3,7 @@ name: Synoptic Phase 1 - charts, soundings and validation
 # Reads the preserved original runs from the synoptic-archive-dec2026 release; writes charts and reports as an
 # artifact and to docs/synoptic/phase1 on this branch. Open model data only: no observations, no BOM products.
 on:
-  push:
-    branches: [synoptic/phase1]
-    paths: ['tools/synoptic/analyse.json', '.github/workflows/synoptic-analyse.yml']
+  workflow_dispatch:   # safeguard: manual only (reads release assets; no external downloads)
 permissions:
   contents: write
 concurrency: { group: synoptic-analyse, cancel-in-progress: false }

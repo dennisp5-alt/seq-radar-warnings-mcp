@@ -1,0 +1,99 @@
+{
+ "version": 2,
+ "migrated_utc": "2026-12-14T10:10Z",
+ "migrated_from": [
+  "docs/dwie/archive/ledger.json",
+  "docs/dwie/budget/2026-12-14.json (branch dwie/phase2 at 2af315f)"
+ ],
+ "api": {
+  "days": {
+   "2026-12-14": {
+    "used_weighted": 727.1,
+    "runs": [
+     "actions:49201706223",
+     "actions:49219083973",
+     "actions:49219101847",
+     "actions:49219205877",
+     "actions:49236426586",
+     "actions:49236486523",
+     "actions:49237255651",
+     "actions:49245675355"
+    ],
+    "observations": [
+     {
+      "utc": "2026-12-14T08:36:15.910Z",
+      "env": "actions:49245675355",
+      "weighted": 3640.8,
+      "http_429": 3,
+      "errors": 13,
+      "note": "start"
+     },
+     {
+      "utc": "2026-12-14T08:36:16.997Z",
+      "env": "actions:49245675355",
+      "weighted": 3640.8,
+      "http_429": 3,
+      "errors": 13,
+      "note": "check"
+     },
+     {
+      "utc": "2026-12-14T08:36:17.982Z",
+      "env": "actions:49245675355",
+      "weighted": 3640.8,
+      "http_429": 3,
+      "errors": 13,
+      "note": "check"
+     },
+     {
+      "utc": "2026-12-14T08:36:18.958Z",
+      "env": "actions:49245675355",
+      "weighted": 3640.8,
+      "http_429": 3,
+      "errors": 13,
+      "note": "check"
+     },
+     {
+      "utc": "2026-12-14T08:36:20.015Z",
+      "env": "actions:49245675355",
+      "weighted": 3640.8,
+      "http_429": 3,
+      "errors": 13,
+      "note": "check"
+     },
+     {
+      "utc": "2026-12-14T08:36:20.993Z",
+      "env": "actions:49245675355",
+      "weighted": 3640.8,
+      "http_429": 3,
+      "errors": 13,
+      "note": "check"
+     }
+    ],
+    "cooldown_until": null
+   }
+  }
+ },
+ "archive": {
+  "budget_bytes": 20000000000,
+  "used_bytes": 9520108393,
+  "batches": [
+   {
+    "run_id": "dwie-1",
+    "bytes": 7369662210
+   },
+   {
+    "run_id": "dwie-2",
+    "bytes": 1973830562
+   },
+   {
+    "run_id": "dwie-3-dryrun",
+    "bytes": 0
+   },
+   {
+    "run_id": "dwie-3",
+    "bytes": 176615621
+   }
+  ]
+ },
+ "reservations": {}
+}

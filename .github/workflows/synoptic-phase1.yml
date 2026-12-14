@@ -4,9 +4,11 @@ name: Synoptic Phase 1 - preserve original forecast runs
 # crops them to the outer box on the native grid, and keeps them as a workflow artifact and release assets.
 # No Cloudflare credentials, no production data, no observations.
 on:
-  push:
-    branches: [synoptic/phase1]
-    paths: ['tools/synoptic/job.json', '.github/workflows/synoptic-phase1.yml']
+  # Safeguard (owner, 14 Dec 2026): manual dispatch only; every byte is reserved in the shared DWIE ledger first.
+  workflow_dispatch:
+    inputs:
+      max_gb: { description: 'Most this run may download (GB); reserved in the DWIE ledger first', required: true }
+      reason: { description: 'Why this legacy run is needed', required: true }
 permissions:
   contents: write
 concurrency: { group: synoptic-phase1, cancel-in-progress: false }
@@ -16,6 +18,14 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Reserve in the shared DWIE ledger (fail closed; owner safeguard, 14 Dec 2026)
+        id: led
+        env: { GH_TOKEN: '${{ github.token }}', DWIE_ENV: 'actions:${{ github.run_id }}' }
+        run: |
+          got=$(node tools/dwie/ledger-cli.mjs reserve-archive "legacy:${{ github.workflow }}:${{ github.run_id }}" "$(python3 -c "print(int(float('${{ inputs.max_gb }}')*1e9))")" "legacy synoptic workflow: ${{ inputs.reason }}")
+          echo "maxgb=$(python3 -c "print(0.97*int(float('$got'))/1e9)")" >> $GITHUB_OUTPUT   # 3% margin: this older downloader stops just after its cap
       - name: Install GRIB tools
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq libeccodes-dev time >/dev/null
@@ -39,7 +49,7 @@ jobs:
           SYN_INVENTORY_ONLY: ${{ steps.job.outputs.mode == 'inventory' && '1' || '' }}
           SYN_MODELS: ${{ steps.job.outputs.models }}
           SYN_RUNS_FROM: ${{ steps.job.outputs.from }}
-          SYN_MAX_GB: ${{ steps.job.outputs.maxgb }}
+          SYN_MAX_GB: ${{ steps.led.outputs.maxgb }}   # reservation (the original step's cap is no longer used)
           SYN_VERBOSE: "1"
           SYN_FROM: ${{ steps.job.outputs.pfrom }}
           SYN_TO: ${{ steps.job.outputs.pto }}
@@ -57,6 +67,10 @@ jobs:
           name: synoptic-${{ steps.job.outputs.mode }}-${{ github.run_id }}
           path: data/synoptic
           retention-days: 90
+      - name: Settle actual bytes in the shared DWIE ledger (no silent failure)
+        if: ${{ always() && steps.led.outcome == 'success' }}
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: node tools/dwie/ledger-cli.mjs settle-archive "legacy:${{ github.workflow }}:${{ github.run_id }}" data/synoptic/preserve-report.json
       - name: Release assets (full mode)
         if: steps.job.outputs.mode == 'full'
         env: { GH_TOKEN: '${{ github.token }}' }

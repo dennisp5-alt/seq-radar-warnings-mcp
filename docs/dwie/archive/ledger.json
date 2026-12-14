@@ -1,7 +1,7 @@
 {
  "approval": "Owner approval 14 Dec 2026: package A+B+C plus 14 Nov recovery where affordable, absolute additional limit 20 GB",
  "budget_bytes": 20000000000,
- "used_bytes": 7369662210,
+ "used_bytes": 9343492772,
  "batches": [
   {
    "batch": "dwie-1",
@@ -12,6 +12,20 @@
     "ecmwf": {
      "bytes": 7369662210,
      "requests": 8193,
+     "failed": 0,
+     "retries": 0
+    }
+   }
+  },
+  {
+   "batch": "dwie-2",
+   "downloaded_bytes": 1973830562,
+   "requests": 1260,
+   "failed": 0,
+   "per_model": {
+    "gfs": {
+     "bytes": 1973830562,
+     "requests": 1260,
      "failed": 0,
      "retries": 0
     }

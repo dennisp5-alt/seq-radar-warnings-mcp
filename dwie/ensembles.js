@@ -123,3 +123,41 @@ export function cycleChange(prev, cur) {
   for (const d of cur.rain_days || []) { const p = (prev.rain_days || []).find(x => x.window_end_utc === d.window_end_utc); if (p) out.push({ window: d.window, median_from: p.median_mm, median_to: d.median_mm, ge5_from: p.raw_exceedance_percent.ge_5mm, ge5_to: d.raw_exceedance_percent.ge_5mm }); }
   return { available: out.length > 0, from_init: prev.init_utc, to_init: cur.init_utc, days: out, note: 'A newer cycle is not assumed to be more accurate.' };
 }
+
+/**
+ * Accumulate each member's precipitation over a requested window, using native steps only. A native value at time t
+ * is the total over (t - step, t]. Steps are included when their whole interval lies inside the window; when the
+ * window edges do not fall on native boundaries the ACTUAL window is reported with the limitation.
+ * @param {string} kind 'calendar_day' (midnight-midnight AEST) | 'bom_day' (9 am-9 am AEST) | 'custom'
+ */
+export function accumulate(ens, { startUtc, endUtc, kind = 'custom', label }) {
+  const P = ens.members.precipitation || [];
+  const T = ens.times.map(t => Date.parse(t));
+  const steps = T.slice(1).map((t, k) => t - T[k]);
+  const stepMs = Math.min(...steps);
+  const S = Date.parse(startUtc), E = Date.parse(endUtc);
+  const idx = T.map((t, i) => ({ t, i, from: t - (i ? T[i] - T[i - 1] : stepMs) })).filter(x => x.from >= S && x.t <= E);
+  if (!idx.length) return { available: false, reason: 'no complete native interval inside the window' };
+  const actualS = Math.min(...idx.map(x => x.from)), actualE = Math.max(...idx.map(x => x.t));
+  const totals = P.map(m => { const v = idx.map(x => m[x.i]); return v.some(x => x === null || x === undefined) ? null : v.reduce((a, b) => a + b, 0); }).filter(v => v !== null).sort((a, b) => a - b);
+  const n = totals.length;
+  const iso = (ms) => new Date(ms).toISOString().slice(0, 16) + 'Z', aest = (ms) => new Date(ms + 10 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
+  const exact = actualS === S && actualE === E;
+  return { available: true, kind, label: label || kind, requested: { start_utc: iso(S), end_utc: iso(E) },
+    actual: { start_utc: iso(actualS), end_utc: iso(actualE), start_aest: aest(actualS), end_aest: aest(actualE) }, exact,
+    limitation: exact ? null : `native ${stepMs / 3600e3}-hourly steps: the totals cover ${aest(actualS)} to ${aest(actualE)} AEST, not the requested window`,
+    members: n, median_mm: r1(q(totals, 0.5)), p10_mm: r1(q(totals, 0.1)), p90_mm: r1(q(totals, 0.9)), max_mm: r1(totals.at(-1) ?? null),
+    raw_exceedance_percent: Object.fromEntries([1, 5, 10, 25, 50, 100].map(mm => [`ge_${mm}mm`, n ? r1(100 * totals.filter(v => v >= mm).length / n) : null])),
+    probability_type: 'raw member fraction (uncalibrated)' };
+}
+
+export function calendarDayAest(day) { const s = Date.parse(day + 'T00:00:00Z') - 10 * 3600e3; return { startUtc: new Date(s).toISOString(), endUtc: new Date(s + 86400e3).toISOString(), kind: 'calendar_day', label: `${day} midnight to midnight AEST` }; }
+export function bomDayEnding(day) { const e = Date.parse(day + 'T09:00:00Z') - 10 * 3600e3; return { startUtc: new Date(e - 86400e3).toISOString(), endUtc: new Date(e).toISOString(), kind: 'bom_day', label: `24 h to 9 am AEST ${day}` }; }
+
+/** Extreme alternatives: the members furthest into each tail, with how many members share that tail. */
+export function extremes(values, { highMm = 50 } = {}) {
+  const v = values.filter(Number.isFinite).sort((a, b) => a - b);
+  if (!v.length) return { available: false };
+  return { available: true, wettest: r1(v.at(-1)), driest: r1(v[0]), members_ge_high: v.filter(x => x >= highMm).length, members: v.length, high_threshold_mm: highMm,
+    note: 'Extreme members are shown, not averaged away; their count is a raw fraction, not a probability.' };
+}

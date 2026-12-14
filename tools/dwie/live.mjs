@@ -8,7 +8,7 @@ import { weightOfUrl, PLACES } from '../../dwie/adapters.js';
 import { source } from '../../dwie/registry.js';
 import { profileDiagnostics, nativeFlags } from '../../dwie/diagnostics.js';
 import { readStation, STATIONS, ObservationCache } from '../../dwie/observations.js';
-import { ENSEMBLES, RESEARCH_ENSEMBLES, parseMembers, stepStats, rainDays, temperatureRanges, clusterMembers, timingSpread, familyAgreement, cycleChange } from '../../dwie/ensembles.js';
+import { ENSEMBLES, RESEARCH_ENSEMBLES, parseMembers, stepStats, rainDays, temperatureRanges, clusterMembers, timingSpread, familyAgreement, cycleChange, accumulate, calendarDayAest, bomDayEnding, extremes } from '../../dwie/ensembles.js';
 import { createHash } from 'node:crypto';
 import { Ledger, AccountingError } from '../../dwie/ledger.js';
 import { GitHubStore } from './gh-store.mjs';
@@ -28,7 +28,7 @@ async function productionUsage() {
 
 // Phase 3 accounting: reserve this run's maximum Open-Meteo spend in the durable ledger BEFORE any request (fail
 // closed); the guard then enforces production priority, the 429 policy and the hourly limit within that reservation.
-const ESTIMATE = { profiles: 90, ensembles: 170, ensembles2: 155, christmas: 150, christmas_ens1: 260, christmas_ens2: 250, 'profiles+ensembles': 260 };
+const ESTIMATE = { profiles: 90, ensembles: 170, ensembles2: 155, christmas: 40, christmas_ens1: 210, christmas_ens2: 295, 'profiles+ensembles': 260 };
 const RUN_ID = `${ENV}:${task}:${process.env.GITHUB_RUN_ATTEMPT || '1'}`;
 const needsApi = (ESTIMATE[task] || 0) > 0;
 let ledger = null, reservation = null, guardLedger;
@@ -160,6 +160,91 @@ async function terrain() {
   } catch (e) { result.items.bom_station_list = { status: 'error', error: String(e) }; }
 }
 
+
+// ------------------------------------------------------------------ target-date investigation (Christmas Day 2026)
+const TARGET = { start: '2026-12-23', end: '2026-12-27', days: ['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'], places: ['mooloolah_valley', 'toowoomba'] };
+const OFFSHORE = { coral_sea_north: [-16.0, 152.0], coral_sea_central: [-20.0, 156.0], tasman_north: [-26.0, 158.0] };
+const aestDay = (t) => new Date(Date.parse(t) + 10 * 3600e3).toISOString().slice(0, 10);
+const aestHour = (t) => new Date(Date.parse(t) + 10 * 3600e3).getUTCHours();
+const q = (a, p) => { const v = a.filter(Number.isFinite).sort((x, y) => x - y); if (!v.length) return null; const k = (v.length - 1) * p, lo = Math.floor(k), hi = Math.ceil(k); return Math.round((v[lo] + (v[hi] - v[lo]) * (k - lo)) * 10) / 10; };
+async function targetDeterministic() {
+  const raw = {};
+  const vars = ['temperature_2m', 'dew_point_2m', 'relative_humidity_2m', 'precipitation', 'wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m', 'pressure_msl', 'cape',
+    'wind_speed_850hPa', 'wind_direction_850hPa', 'relative_humidity_850hPa', 'relative_humidity_500hPa', 'temperature_500hPa', 'geopotential_height_500hPa'];
+  for (const [id, model, meta0] of [['ecmwf_ifs025', 'ecmwf_ifs025', 'ecmwf_ifs025'], ['gfs_seamless', 'gfs_global', 'ncep_gfs025'], ['ecmwf_aifs025_single', 'ecmwf_aifs025_single', 'ecmwf_aifs025_single'], ['ncep_aigfs025', 'ncep_aigfs025', 'ncep_aigfs025']]) {
+    const mk = (lats, lons, v) => `https://api.open-meteo.com/v1/forecast?${new URLSearchParams({ latitude: lats.join(','), longitude: lons.join(','), hourly: v.join(','), models: model, start_date: TARGET.start, end_date: TARGET.end, timezone: 'GMT', temporal_resolution: 'native' })}`;
+    const m0 = await meta({ api: 'forecast', meta: meta0 });
+    const u1 = mk(TARGET.places.map(p => PLACES[p][0]), TARGET.places.map(p => PLACES[p][1]), vars);
+    const u2 = mk(Object.values(OFFSHORE).map(x => x[0]), Object.values(OFFSHORE).map(x => x[1]), ['pressure_msl', 'wind_speed_10m', 'wind_direction_10m', 'precipitation']);
+    const r1 = await om(u1, weightOfUrl(u1)), r2 = await om(u2, weightOfUrl(u2));
+    const m1 = await meta({ api: 'forecast', meta: meta0 });
+    if (r1.status !== 200) { result.items[id] = { status: r1.status, reason: r1.reason }; continue; }
+    const init = iso(m0?.last_run_initialisation_time);
+    const places = {};
+    (Array.isArray(r1.json) ? r1.json : [r1.json]).forEach((b, k) => {
+      const h = b.hourly, t = h.time.map(x => x + 'Z'); const step = (Date.parse(t[1]) - Date.parse(t[0])) / 3600e3;
+      const days = {};
+      for (const d of TARGET.days) {
+        const ix = t.map((x, i) => [x, i]).filter(([x]) => aestDay(x) === d).map(([, i]) => i);
+        const at3 = ix.find(i => aestHour(t[i]) === 16) ?? ix.find(i => aestHour(t[i]) === 15) ?? null;
+        const vals = (k2) => ix.map(i => h[k2]?.[i]).filter(v => v !== null && v !== undefined);
+        const pr = ix.map(i => ({ from: Date.parse(t[i]) - step * 3600e3, v: h.precipitation?.[i] })).filter(x => x.from >= Date.parse(d + 'T00:00Z') - 10 * 3600e3);
+        days[d] = { steps: ix.length, step_h: step, tmax: Math.max(...vals('temperature_2m')), tmin: Math.min(...vals('temperature_2m')), rh_min: vals('relative_humidity_2m').length ? Math.min(...vals('relative_humidity_2m')) : null,
+          rh_max: vals('relative_humidity_2m').length ? Math.max(...vals('relative_humidity_2m')) : null, dew_point_max: vals('dew_point_2m').length ? Math.max(...vals('dew_point_2m')) : null,
+          rain_calendar_day_mm: Math.round(pr.reduce((a, x) => a + (x.v || 0), 0) * 10) / 10, gust_max: vals('wind_gusts_10m').length ? Math.max(...vals('wind_gusts_10m')) : null,
+          wind_afternoon: at3 !== null ? { kmh: h.wind_speed_10m?.[at3], from_deg: h.wind_direction_10m?.[at3], valid_utc: t[at3] } : null,
+          msl_min: Math.min(...vals('pressure_msl')), cape_max: vals('cape').length ? Math.max(...vals('cape')) : null,
+          llj850_max: vals('wind_speed_850hPa').length ? Math.max(...vals('wind_speed_850hPa')) : null, rh500_min: vals('relative_humidity_500hPa').length ? Math.min(...vals('relative_humidity_500hPa')) : null,
+          rh850_mean: vals('relative_humidity_850hPa').length ? Math.round(vals('relative_humidity_850hPa').reduce((a, b) => a + b, 0) / vals('relative_humidity_850hPa').length) : null,
+          missing: vars.filter(v => !vals(v).length), note: step > 1 ? `${step}-hourly native steps: daily extremes may fall between steps` : 'hourly native steps' };
+      }
+      places[TARGET.places[k]] = { elevation_m: b.elevation, days };
+    });
+    const off = {};
+    if (r2.status === 200) (Array.isArray(r2.json) ? r2.json : [r2.json]).forEach((b, k) => { const h = b.hourly; off[Object.keys(OFFSHORE)[k]] = { msl_min: Math.min(...h.pressure_msl.filter(Number.isFinite)), wind_max: Math.max(...h.wind_speed_10m.filter(Number.isFinite)) }; });
+    result.items[id] = { status: 'ok', kind: 'deterministic', init_utc: init, init_changed_during_fetch: init !== iso(m1?.last_run_initialisation_time), available_utc: iso(m0?.last_run_availability_time), places, offshore: off };
+    raw[id] = { main: r1.json, offshore: r2.json };
+  }
+  writeFileSync(`${OUT}/christmas-raw-${tag}.json.gz`, gzipSync(JSON.stringify(raw)));
+}
+async function targetEnsembles(ids) {
+  const raw = {};
+  const vars = ['temperature_2m', 'precipitation', 'relative_humidity_2m', 'wind_speed_10m', 'wind_direction_10m', 'pressure_msl'];
+  for (const id of ids) {
+    const s = source(id);
+    const url = `https://ensemble-api.open-meteo.com/v1/ensemble?${new URLSearchParams({ latitude: TARGET.places.map(p => PLACES[p][0]).join(','), longitude: TARGET.places.map(p => PLACES[p][1]).join(','), hourly: vars.join(','), models: s.model, start_date: TARGET.start, end_date: TARGET.end, timezone: 'GMT', temporal_resolution: 'native' })}`;
+    const m0 = await meta(s);
+    const res = await om(url, weightOfUrl(url) * s.members);
+    if (res.status !== 200) { result.items[id] = { status: res.status, reason: res.reason }; continue; }
+    const places = {};
+    (Array.isArray(res.json) ? res.json : [res.json]).forEach((b, k) => {
+      const ens = parseMembers(b, id), step = (Date.parse(ens.times[1]) - Date.parse(ens.times[0])) / 3600e3;
+      const windows = {};
+      for (const d of TARGET.days) { windows[`calendar ${d}`] = accumulate(ens, calendarDayAest(d)); windows[`bom to ${d}`] = accumulate(ens, bomDayEnding(d)); }
+      windows['multi-day 24-27 Dec'] = accumulate(ens, { startUtc: '2026-12-23T14:00:00Z', endUtc: '2026-12-27T14:00:00Z', kind: 'custom', label: '24-27 Dec AEST (4 days)' });
+      const T = ens.members.temperature_2m || [], RH = ens.members.relative_humidity_2m || [], WS = ens.members.wind_speed_10m || [], WD = ens.members.wind_direction_10m || [], MSL = ens.members.pressure_msl || [];
+      const days = {};
+      for (const d of TARGET.days) {
+        const ix = ens.times.map((t, i) => [t, i]).filter(([t]) => aestDay(t) === d).map(([, i]) => i);
+        const aft = ix.find(i => aestHour(ens.times[i]) === 16) ?? ix.find(i => aestHour(ens.times[i]) === 15) ?? null;
+        const tmax = T.map(m => Math.max(...ix.map(i => m[i]).filter(Number.isFinite))), tmin = T.map(m => Math.min(...ix.map(i => m[i]).filter(Number.isFinite)));
+        const pmin = MSL.map(m => Math.min(...ix.map(i => m[i]).filter(Number.isFinite)));
+        const calTotals = (ens.members.precipitation || []).map(m => { const v = ix.map(i => m[i]); return v.some(x => x === null) ? NaN : v.reduce((a, c) => a + c, 0); });
+        days[d] = { steps: ix.length, step_h: step, tmax_p10: q(tmax, 0.1), tmax_median: q(tmax, 0.5), tmax_p90: q(tmax, 0.9), tmin_p10: q(tmin, 0.1), tmin_median: q(tmin, 0.5), tmin_p90: q(tmin, 0.9),
+          rh_afternoon_median: aft !== null ? q(RH.map(m => m[aft]), 0.5) : null, wind_afternoon_median_kmh: aft !== null ? q(WS.map(m => m[aft]), 0.5) : null,
+          wind_afternoon_dirs: aft !== null ? Object.entries(WD.map(m => m[aft]).filter(Number.isFinite).reduce((o, x) => { const k2 = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(x / 45) % 8]; o[k2] = (o[k2] || 0) + 1; return o; }, {})).sort((a, b) => b[1] - a[1]).slice(0, 3) : null,
+          msl_min_median: q(pmin, 0.5), msl_min_p10: q(pmin, 0.1), members_msl_below_1000: pmin.filter(x => x < 1000).length,
+          clusters_rain_tmax: clusterMembers(calTotals.map((r, j) => [r, tmax[j]]), 2), extremes: extremes(calTotals),
+          note: step > 1 ? `${step}-hourly native steps: daily extremes may fall between steps` : 'hourly native steps' };
+      }
+      places[TARGET.places[k]] = { members_returned: (ens.members.temperature_2m || []).length, members_expected: s.members, windows, days };
+      raw[`${id}|${TARGET.places[k]}`] = { times: ens.times, members: ens.members };
+    });
+    result.items[id] = { status: 'ok', kind: 'ensemble', research_only: RESEARCH_ENSEMBLES.includes(id), family: s.ic, init_utc: iso(m0?.last_run_initialisation_time), available_utc: iso(m0?.last_run_availability_time), budgeted_weighted: weightOfUrl(url) * s.members, places };
+  }
+  writeFileSync(`${OUT}/christmas-ens-raw-${tag}.json.gz`, gzipSync(JSON.stringify(raw)));
+}
+
 // ------------------------------------------------------------------ archive retention (header-only, no data downloaded)
 async function retention() {
   const ec = (d, h) => `https://storage.googleapis.com/ecmwf-open-data/${d.replaceAll('-', '')}/${h}z/ifs/0p25/oper/${d.replaceAll('-', '')}${h}0000-0h-oper-fc.index`;
@@ -173,7 +258,10 @@ async function retention() {
 
 if (task === 'retention') await retention();
 else if (started.ok) {
-  if (task === 'profiles') await profiles();
+  if (task === 'christmas') await targetDeterministic();
+  else if (task === 'christmas_ens1') await targetEnsembles(['ecmwf_ifs025_ensemble', 'ncep_gefs05', 'cmc_gem_global_ensemble']);
+  else if (task === 'christmas_ens2') await targetEnsembles(['ecmwf_aifs025_ensemble', 'ncep_aigefs025', 'google_weathernext2_ensemble']);
+  else if (task === 'profiles') await profiles();
   else if (task === 'ensembles') await ensembles(ENSEMBLES.slice(0, 4).concat(['cmc_gem_global_ensemble']));
   else if (task === 'ensembles2') await ensembles(['ecmwf_aifs025_ensemble', 'ncep_aigefs025', ...RESEARCH_ENSEMBLES]);
   else if (task === 'observations') await observations();

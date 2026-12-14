@@ -1,0 +1,4429 @@
+{
+ "metpy_version": "1.7.1",
+ "numpy": "2.5.3",
+ "method": {
+  "virtual_temperature": "both: MetPy inside cape_cin (environment from dew point, parcel from mixing ratio); JS virtual=true; inputs are plain T/Td for both",
+  "which_lfc": "bottom",
+  "which_el": "top",
+  "mu_depth_hpa": 300,
+  "A": "MetPy on the supplied model levels",
+  "B": "MetPy on the JS 5 hPa grid (T and mixing ratio linear in ln p)"
+ },
+ "summary": {
+  "ecmwf_12_levels": {
+   "A_sb_cape": {
+    "n": 36,
+    "median_ratio": 1.07,
+    "p10": 1.052,
+    "p90": 1.088,
+    "median_abs": 125.1,
+    "max_abs": 225.9
+   },
+   "A_sb_cin": {
+    "n": 0,
+    "median_ratio": null,
+    "p10": null,
+    "p90": null,
+    "median_abs": 0.0,
+    "max_abs": 27.0
+   },
+   "A_mu_cape": {
+    "n": 36,
+    "median_ratio": 1.069,
+    "p10": 1.048,
+    "p90": 1.085,
+    "median_abs": 121.0,
+    "max_abs": 225.9
+   },
+   "A_mu_cin": {
+    "n": 0,
+    "median_ratio": null,
+    "p10": null,
+    "p90": null,
+    "median_abs": 0.0,
+    "max_abs": 8.3
+   },
+   "B_sb_cape": {
+    "n": 36,
+    "median_ratio": 1.026,
+    "p10": 1.022,
+    "p90": 1.038,
+    "median_abs": 46.2,
+    "max_abs": 80.8
+   },
+   "B_sb_cin": {
+    "n": 0,
+    "median_ratio": null,
+    "p10": null,
+    "p90": null,
+    "median_abs": 0.0,
+    "max_abs": 1.8
+   },
+   "B_mu_cape": {
+    "n": 36,
+    "median_ratio": 1.026,
+    "p10": 1.022,
+    "p90": 1.038,
+    "median_abs": 46.2,
+    "max_abs": 80.8
+   },
+   "B_mu_cin": {
+    "n": 0,
+    "median_ratio": null,
+    "p10": null,
+    "p90": null,
+    "median_abs": 0.0,
+    "max_abs": 1.8
+   },
+   "truncated_profiles": 0
+  },
+  "gfs_21_levels": {
+   "A_sb_cape": {
+    "n": 36,
+    "median_ratio": 1.045,
+    "p10": 1.036,
+    "p90": 1.065,
+    "median_abs": 60.1,
+    "max_abs": 134.7
+   },
+   "A_sb_cin": {
+    "n": 0,
+    "median_ratio": null,
+    "p10": null,
+    "p90": null,
+    "median_abs": 0.0,
+    "max_abs": 4.7
+   },
+   "A_mu_cape": {
+    "n": 36,
+    "median_ratio": 1.045,
+    "p10": 1.036,
+    "p90": 1.065,
+    "median_abs": 60.1,
+    "max_abs": 134.7
+   },
+   "A_mu_cin": {
+    "n": 0,
+    "median_ratio": null,
+    "p10": null,
+    "p90": null,
+    "median_abs": 0.0,
+    "max_abs": 1.8
+   },
+   "B_sb_cape": {
+    "n": 36,
+    "median_ratio": 1.035,
+    "p10": 1.028,
+    "p90": 1.045,
+    "median_abs": 42.4,
+    "max_abs": 68.8
+   },
+   "B_sb_cin": {
+    "n": 0,
+    "median_ratio": null,
+    "p10": null,
+    "p90": null,
+    "median_abs": 0.0,
+    "max_abs": 2.2
+   },
+   "B_mu_cape": {
+    "n": 36,
+    "median_ratio": 1.035,
+    "p10": 1.028,
+    "p90": 1.045,
+    "median_abs": 42.4,
+    "max_abs": 68.8
+   },
+   "B_mu_cin": {
+    "n": 0,
+    "median_ratio": null,
+    "p10": null,
+    "p90": null,
+    "median_abs": 0.0,
+    "max_abs": 2.2
+   },
+   "truncated_profiles": 0
+  },
+  "gfs_reduced_to_12": {
+   "A_sb_cape": {
+    "n": 36,
+    "median_ratio": 1.078,
+    "p10": 1.057,
+    "p90": 1.167,
+    "median_abs": 98.8,
+    "max_abs": 212.2
+   },
+   "A_sb_cin": {
+    "n": 0,
+    "median_ratio": null,
+    "p10": null,
+    "p90": null,
+    "median_abs": 0.0,
+    "max_abs": 37.9
+   },
+   "A_mu_cape": {
+    "n": 36,
+    "median_ratio": 1.078,
+    "p10": 1.058,
+    "p90": 1.167,
+    "median_abs": 98.8,
+    "max_abs": 212.2
+   },
+   "A_mu_cin": {
+    "n": 0,
+    "median_ratio": null,
+    "p10": null,
+    "p90": null,
+    "median_abs": 0.0,
+    "max_abs": 9.4
+   },
+   "B_sb_cape": {
+    "n": 36,
+    "median_ratio": 1.035,
+    "p10": 1.026,
+    "p90": 1.048,
+    "median_abs": 43.9,
+    "max_abs": 68.6
+   },
+   "B_sb_cin": {
+    "n": 0,
+    "median_ratio": null,
+    "p10": null,
+    "p90": null,
+    "median_abs": 0.0,
+    "max_abs": 2.0
+   },
+   "B_mu_cape": {
+    "n": 36,
+    "median_ratio": 1.035,
+    "p10": 1.026,
+    "p90": 1.048,
+    "median_abs": 43.9,
+    "max_abs": 68.6
+   },
+   "B_mu_cin": {
+    "n": 0,
+    "median_ratio": null,
+    "p10": null,
+    "p90": null,
+    "median_abs": 0.0,
+    "max_abs": 1.9
+   },
+   "truncated_profiles": 0
+  }
+ },
+ "cases": [
+  {
+   "id": "2026-12-07_ecmwf_Toowoomba_00Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1694.3,
+     0.0
+    ],
+    "mu": [
+     1694.3,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1784.1,
+     0.0
+    ],
+    "mu": [
+     1784.1,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1826,
+     0
+    ],
+    "mu": [
+     1826,
+     0
+    ],
+    "sb_lfc": 824,
+    "sb_el": 194,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-07_ecmwf_Toowoomba_03Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1999.7,
+     0.0
+    ],
+    "mu": [
+     1999.7,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     2065.9,
+     0.0
+    ],
+    "mu": [
+     2065.9,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     2120,
+     0
+    ],
+    "mu": [
+     2120,
+     0
+    ],
+    "sb_lfc": 778,
+    "sb_el": 188,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-07_ecmwf_Toowoomba_06Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1787.6,
+     -2.6
+    ],
+    "mu": [
+     1787.6,
+     -16.6
+    ]
+   },
+   "B": {
+    "sb": [
+     1839.2,
+     -25.3
+    ],
+    "mu": [
+     1839.2,
+     -25.4
+    ]
+   },
+   "J": {
+    "sb": [
+     1883,
+     -24
+    ],
+    "mu": [
+     1883,
+     -24
+    ],
+    "sb_lfc": 760,
+    "sb_el": 187,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-07_ecmwf_Dalby_00Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1525.5,
+     0.0
+    ],
+    "mu": [
+     1520.4,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1545.1,
+     0.0
+    ],
+    "mu": [
+     1545.1,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1586,
+     0
+    ],
+    "mu": [
+     1586,
+     0
+    ],
+    "sb_lfc": 781,
+    "sb_el": 196,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-07_ecmwf_Dalby_03Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     2192.7,
+     0.0
+    ],
+    "mu": [
+     2192.7,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     2267.9,
+     0.0
+    ],
+    "mu": [
+     2267.9,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     2326,
+     0
+    ],
+    "mu": [
+     2326,
+     0
+    ],
+    "sb_lfc": 786,
+    "sb_el": 184,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-07_ecmwf_Dalby_06Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     2105.8,
+     0.0
+    ],
+    "mu": [
+     2105.8,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     2158.2,
+     0.0
+    ],
+    "mu": [
+     2158.2,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     2210,
+     0
+    ],
+    "mu": [
+     2210,
+     0
+    ],
+    "sb_lfc": 760,
+    "sb_el": 184,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-07_ecmwf_Gatton_00Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1900.1,
+     0.0
+    ],
+    "mu": [
+     1900.1,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     2010.1,
+     0.0
+    ],
+    "mu": [
+     2010.1,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     2055,
+     0
+    ],
+    "mu": [
+     2055,
+     0
+    ],
+    "sb_lfc": 836,
+    "sb_el": 191,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-07_ecmwf_Gatton_03Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     3054.1,
+     0.0
+    ],
+    "mu": [
+     3054.1,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     3187.0,
+     0.0
+    ],
+    "mu": [
+     3187.0,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     3262,
+     0
+    ],
+    "mu": [
+     3262,
+     0
+    ],
+    "sb_lfc": 820,
+    "sb_el": 171,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-07_ecmwf_Gatton_06Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     2647.9,
+     0.0
+    ],
+    "mu": [
+     2647.9,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     2743.0,
+     0.0
+    ],
+    "mu": [
+     2743.0,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     2799,
+     0
+    ],
+    "mu": [
+     2799,
+     0
+    ],
+    "sb_lfc": 802,
+    "sb_el": 176,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-07_gfs_Toowoomba_00Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 20,
+   "A": {
+    "sb": [
+     1045.2,
+     0.0
+    ],
+    "mu": [
+     1045.2,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1051.7,
+     0.0
+    ],
+    "mu": [
+     1051.7,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1087,
+     0
+    ],
+    "mu": [
+     1087,
+     0
+    ],
+    "sb_lfc": 745,
+    "sb_el": 219,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-07_gfs_Toowoomba_00Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1020.7,
+     0.0
+    ],
+    "mu": [
+     1020.7,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1071.8,
+     0.0
+    ],
+    "mu": [
+     1071.8,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1112,
+     0
+    ],
+    "mu": [
+     1112,
+     0
+    ],
+    "sb_lfc": 774,
+    "sb_el": 219,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-07_gfs_Toowoomba_03Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 20,
+   "A": {
+    "sb": [
+     1360.3,
+     0.0
+    ],
+    "mu": [
+     1360.3,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1435.0,
+     0.0
+    ],
+    "mu": [
+     1435.0,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1495,
+     0
+    ],
+    "mu": [
+     1495,
+     0
+    ],
+    "sb_lfc": 716,
+    "sb_el": 197,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-07_gfs_Toowoomba_03Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1250.8,
+     0.0
+    ],
+    "mu": [
+     1250.8,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1403.2,
+     0.0
+    ],
+    "mu": [
+     1403.2,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1463,
+     0
+    ],
+    "mu": [
+     1463,
+     0
+    ],
+    "sb_lfc": 716,
+    "sb_el": 197,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-07_gfs_Toowoomba_06Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 20,
+   "A": {
+    "sb": [
+     594.2,
+     0.0
+    ],
+    "mu": [
+     594.2,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     600.4,
+     0.0
+    ],
+    "mu": [
+     600.4,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     633,
+     0
+    ],
+    "mu": [
+     633,
+     0
+    ],
+    "sb_lfc": 666,
+    "sb_el": 247,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-07_gfs_Toowoomba_06Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     538.7,
+     0.0
+    ],
+    "mu": [
+     538.7,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     609.4,
+     0.0
+    ],
+    "mu": [
+     609.4,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     640,
+     0
+    ],
+    "mu": [
+     640,
+     0
+    ],
+    "sb_lfc": 666,
+    "sb_el": 247,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-07_gfs_Dalby_00Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 20,
+   "A": {
+    "sb": [
+     843.6,
+     0.0
+    ],
+    "mu": [
+     843.6,
+     -0.5
+    ]
+   },
+   "B": {
+    "sb": [
+     850.2,
+     -1.2
+    ],
+    "mu": [
+     850.2,
+     -1.2
+    ]
+   },
+   "J": {
+    "sb": [
+     883,
+     0
+    ],
+    "mu": [
+     883,
+     0
+    ],
+    "sb_lfc": 735,
+    "sb_el": 228,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-07_gfs_Dalby_00Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     827.9,
+     0.0
+    ],
+    "mu": [
+     846.1,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     869.0,
+     0.0
+    ],
+    "mu": [
+     869.0,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     902,
+     0
+    ],
+    "mu": [
+     902,
+     0
+    ],
+    "sb_lfc": 751,
+    "sb_el": 228,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-07_gfs_Dalby_03Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 20,
+   "A": {
+    "sb": [
+     1166.6,
+     0.0
+    ],
+    "mu": [
+     1166.6,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1179.8,
+     0.0
+    ],
+    "mu": [
+     1179.8,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1224,
+     0
+    ],
+    "mu": [
+     1224,
+     0
+    ],
+    "sb_lfc": 737,
+    "sb_el": 205,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-07_gfs_Dalby_03Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1168.4,
+     0.0
+    ],
+    "mu": [
+     1168.4,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1199.5,
+     0.0
+    ],
+    "mu": [
+     1199.5,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1242,
+     0
+    ],
+    "mu": [
+     1242,
+     0
+    ],
+    "sb_lfc": 737,
+    "sb_el": 205,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-07_gfs_Dalby_06Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 20,
+   "A": {
+    "sb": [
+     971.5,
+     0.0
+    ],
+    "mu": [
+     971.5,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     994.4,
+     0.0
+    ],
+    "mu": [
+     994.4,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1035,
+     0
+    ],
+    "mu": [
+     1035,
+     0
+    ],
+    "sb_lfc": 695,
+    "sb_el": 214,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-07_gfs_Dalby_06Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     925.6,
+     0.0
+    ],
+    "mu": [
+     925.6,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1037.1,
+     0.0
+    ],
+    "mu": [
+     1037.1,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1077,
+     0
+    ],
+    "mu": [
+     1077,
+     0
+    ],
+    "sb_lfc": 695,
+    "sb_el": 214,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-07_gfs_Gatton_00Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 21,
+   "A": {
+    "sb": [
+     1072.0,
+     0.0
+    ],
+    "mu": [
+     1072.0,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1078.7,
+     0.0
+    ],
+    "mu": [
+     1078.7,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1116,
+     0
+    ],
+    "mu": [
+     1116,
+     0
+    ],
+    "sb_lfc": 750,
+    "sb_el": 218,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-07_gfs_Gatton_00Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1038.7,
+     0.0
+    ],
+    "mu": [
+     1038.7,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1094.2,
+     0.0
+    ],
+    "mu": [
+     1094.2,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1135,
+     0
+    ],
+    "mu": [
+     1135,
+     0
+    ],
+    "sb_lfc": 786,
+    "sb_el": 218,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-07_gfs_Gatton_03Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 21,
+   "A": {
+    "sb": [
+     1755.2,
+     0.0
+    ],
+    "mu": [
+     1755.2,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1762.2,
+     0.0
+    ],
+    "mu": [
+     1762.2,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1831,
+     0
+    ],
+    "mu": [
+     1831,
+     0
+    ],
+    "sb_lfc": 721,
+    "sb_el": 194,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-07_gfs_Gatton_03Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1716.2,
+     0.0
+    ],
+    "mu": [
+     1716.2,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1741.4,
+     0.0
+    ],
+    "mu": [
+     1741.4,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1810,
+     0
+    ],
+    "mu": [
+     1810,
+     0
+    ],
+    "sb_lfc": 721,
+    "sb_el": 194,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-07_gfs_Gatton_06Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 21,
+   "A": {
+    "sb": [
+     737.9,
+     -141.3
+    ],
+    "mu": [
+     737.9,
+     -146.5
+    ]
+   },
+   "B": {
+    "sb": [
+     744.4,
+     -147.9
+    ],
+    "mu": [
+     744.4,
+     -147.9
+    ]
+   },
+   "J": {
+    "sb": [
+     775,
+     -146
+    ],
+    "mu": [
+     775,
+     -146
+    ],
+    "sb_lfc": 698,
+    "sb_el": 238,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-07_gfs_Gatton_06Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     697.6,
+     -103.1
+    ],
+    "mu": [
+     697.6,
+     -131.6
+    ]
+   },
+   "B": {
+    "sb": [
+     721.9,
+     -143.0
+    ],
+    "mu": [
+     721.9,
+     -142.9
+    ]
+   },
+   "J": {
+    "sb": [
+     752,
+     -141
+    ],
+    "mu": [
+     752,
+     -141
+    ],
+    "sb_lfc": 695,
+    "sb_el": 238,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-09_ecmwf_Toowoomba_00Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     895.6,
+     0.0
+    ],
+    "mu": [
+     895.6,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     975.4,
+     0.0
+    ],
+    "mu": [
+     975.4,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1013,
+     0
+    ],
+    "mu": [
+     1013,
+     0
+    ],
+    "sb_lfc": 872,
+    "sb_el": 199,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-09_ecmwf_Toowoomba_03Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1583.5,
+     0.0
+    ],
+    "mu": [
+     1583.5,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1655.9,
+     0.0
+    ],
+    "mu": [
+     1655.9,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1702,
+     0
+    ],
+    "mu": [
+     1702,
+     0
+    ],
+    "sb_lfc": 830,
+    "sb_el": 191,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-09_ecmwf_Toowoomba_06Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1736.2,
+     -0.4
+    ],
+    "mu": [
+     1736.2,
+     -1.9
+    ]
+   },
+   "B": {
+    "sb": [
+     1815.7,
+     -3.0
+    ],
+    "mu": [
+     1815.7,
+     -3.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1858,
+     -3
+    ],
+    "mu": [
+     1858,
+     -3
+    ],
+    "sb_lfc": 819,
+    "sb_el": 182,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-09_ecmwf_Dalby_00Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1356.4,
+     0.0
+    ],
+    "mu": [
+     1356.4,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1382.6,
+     0.0
+    ],
+    "mu": [
+     1382.6,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1425,
+     0
+    ],
+    "mu": [
+     1425,
+     0
+    ],
+    "sb_lfc": 886,
+    "sb_el": 193,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-09_ecmwf_Dalby_03Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     2070.7,
+     0.0
+    ],
+    "mu": [
+     2070.7,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     2162.0,
+     0.0
+    ],
+    "mu": [
+     2162.0,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     2214,
+     0
+    ],
+    "mu": [
+     2214,
+     0
+    ],
+    "sb_lfc": 830,
+    "sb_el": 185,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-09_ecmwf_Dalby_06Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1980.8,
+     -18.8
+    ],
+    "mu": [
+     1980.8,
+     -21.1
+    ]
+   },
+   "B": {
+    "sb": [
+     2005.9,
+     -21.9
+    ],
+    "mu": [
+     2005.9,
+     -21.9
+    ]
+   },
+   "J": {
+    "sb": [
+     2051,
+     -21
+    ],
+    "mu": [
+     2051,
+     -21
+    ],
+    "sb_lfc": 820,
+    "sb_el": 174,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-09_ecmwf_Gatton_00Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1359.3,
+     0.0
+    ],
+    "mu": [
+     1359.3,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1390.3,
+     0.0
+    ],
+    "mu": [
+     1390.3,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1441,
+     0
+    ],
+    "mu": [
+     1441,
+     0
+    ],
+    "sb_lfc": 897,
+    "sb_el": 193,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-09_ecmwf_Gatton_03Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1960.3,
+     0.0
+    ],
+    "mu": [
+     1960.3,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     2062.2,
+     0.0
+    ],
+    "mu": [
+     2062.2,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     2122,
+     0
+    ],
+    "mu": [
+     2122,
+     0
+    ],
+    "sb_lfc": 831,
+    "sb_el": 187,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-09_ecmwf_Gatton_06Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1849.7,
+     0.0
+    ],
+    "mu": [
+     1849.7,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1938.5,
+     0.0
+    ],
+    "mu": [
+     1938.5,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1990,
+     0
+    ],
+    "mu": [
+     1990,
+     0
+    ],
+    "sb_lfc": 832,
+    "sb_el": 180,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-09_gfs_Toowoomba_00Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 20,
+   "A": {
+    "sb": [
+     902.3,
+     0.0
+    ],
+    "mu": [
+     902.3,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     907.9,
+     0.0
+    ],
+    "mu": [
+     907.9,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     948,
+     0
+    ],
+    "mu": [
+     948,
+     0
+    ],
+    "sb_lfc": 832,
+    "sb_el": 205,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-09_gfs_Toowoomba_00Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     862.7,
+     0.0
+    ],
+    "mu": [
+     862.7,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     930.4,
+     0.0
+    ],
+    "mu": [
+     930.4,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     975,
+     0
+    ],
+    "mu": [
+     975,
+     0
+    ],
+    "sb_lfc": 832,
+    "sb_el": 205,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-09_gfs_Toowoomba_03Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 20,
+   "A": {
+    "sb": [
+     1429.5,
+     0.0
+    ],
+    "mu": [
+     1429.5,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1446.9,
+     0.0
+    ],
+    "mu": [
+     1446.9,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1498,
+     0
+    ],
+    "mu": [
+     1498,
+     0
+    ],
+    "sb_lfc": 799,
+    "sb_el": 193,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-09_gfs_Toowoomba_03Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1383.4,
+     0.0
+    ],
+    "mu": [
+     1383.4,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1432.1,
+     0.0
+    ],
+    "mu": [
+     1432.1,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1472,
+     0
+    ],
+    "mu": [
+     1472,
+     0
+    ],
+    "sb_lfc": 775,
+    "sb_el": 193,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-09_gfs_Toowoomba_06Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 20,
+   "A": {
+    "sb": [
+     1695.3,
+     0.0
+    ],
+    "mu": [
+     1695.3,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1702.6,
+     0.0
+    ],
+    "mu": [
+     1702.6,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1747,
+     0
+    ],
+    "mu": [
+     1747,
+     0
+    ],
+    "sb_lfc": 770,
+    "sb_el": 188,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-09_gfs_Toowoomba_06Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1668.6,
+     0.0
+    ],
+    "mu": [
+     1668.6,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1713.7,
+     0.0
+    ],
+    "mu": [
+     1713.7,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1757,
+     0
+    ],
+    "mu": [
+     1757,
+     0
+    ],
+    "sb_lfc": 759,
+    "sb_el": 188,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-09_gfs_Dalby_00Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 20,
+   "A": {
+    "sb": [
+     1179.8,
+     0.0
+    ],
+    "mu": [
+     1179.8,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1185.7,
+     0.0
+    ],
+    "mu": [
+     1185.7,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1223,
+     0
+    ],
+    "mu": [
+     1223,
+     0
+    ],
+    "sb_lfc": 839,
+    "sb_el": 197,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-09_gfs_Dalby_00Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1138.5,
+     0.0
+    ],
+    "mu": [
+     1138.5,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1222.6,
+     0.0
+    ],
+    "mu": [
+     1222.6,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1274,
+     0
+    ],
+    "mu": [
+     1274,
+     0
+    ],
+    "sb_lfc": 839,
+    "sb_el": 197,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-09_gfs_Dalby_03Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 20,
+   "A": {
+    "sb": [
+     1539.6,
+     0.0
+    ],
+    "mu": [
+     1539.6,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1551.1,
+     0.0
+    ],
+    "mu": [
+     1551.1,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1600,
+     0
+    ],
+    "mu": [
+     1600,
+     0
+    ],
+    "sb_lfc": 794,
+    "sb_el": 191,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-09_gfs_Dalby_03Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1489.7,
+     0.0
+    ],
+    "mu": [
+     1489.7,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1541.2,
+     0.0
+    ],
+    "mu": [
+     1541.2,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1584,
+     0
+    ],
+    "mu": [
+     1584,
+     0
+    ],
+    "sb_lfc": 770,
+    "sb_el": 191,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-09_gfs_Dalby_06Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 20,
+   "A": {
+    "sb": [
+     1101.6,
+     0.0
+    ],
+    "mu": [
+     1101.6,
+     -2.3
+    ]
+   },
+   "B": {
+    "sb": [
+     1108.2,
+     -2.8
+    ],
+    "mu": [
+     1108.2,
+     -2.8
+    ]
+   },
+   "J": {
+    "sb": [
+     1146,
+     -2
+    ],
+    "mu": [
+     1146,
+     -2
+    ],
+    "sb_lfc": 776,
+    "sb_el": 198,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-09_gfs_Dalby_06Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1035.6,
+     -1.5
+    ],
+    "mu": [
+     1032.1,
+     -8.2
+    ]
+   },
+   "B": {
+    "sb": [
+     1056.8,
+     -10.2
+    ],
+    "mu": [
+     1056.8,
+     -10.2
+    ]
+   },
+   "J": {
+    "sb": [
+     1094,
+     -9
+    ],
+    "mu": [
+     1094,
+     -9
+    ],
+    "sb_lfc": 777,
+    "sb_el": 198,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-09_gfs_Gatton_00Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 21,
+   "A": {
+    "sb": [
+     744.6,
+     0.0
+    ],
+    "mu": [
+     744.6,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     750.4,
+     0.0
+    ],
+    "mu": [
+     750.4,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     793,
+     0
+    ],
+    "mu": [
+     793,
+     0
+    ],
+    "sb_lfc": 862,
+    "sb_el": 218,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-09_gfs_Gatton_00Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     697.0,
+     0.0
+    ],
+    "mu": [
+     697.0,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     776.0,
+     0.0
+    ],
+    "mu": [
+     776.0,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     821,
+     0
+    ],
+    "mu": [
+     821,
+     0
+    ],
+    "sb_lfc": 862,
+    "sb_el": 218,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-09_gfs_Gatton_03Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 20,
+   "A": {
+    "sb": [
+     1661.2,
+     0.0
+    ],
+    "mu": [
+     1661.2,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1689.0,
+     0.0
+    ],
+    "mu": [
+     1689.0,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1740,
+     0
+    ],
+    "mu": [
+     1740,
+     0
+    ],
+    "sb_lfc": 823,
+    "sb_el": 190,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-09_gfs_Gatton_03Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1608.6,
+     0.0
+    ],
+    "mu": [
+     1608.6,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1689.5,
+     0.0
+    ],
+    "mu": [
+     1689.5,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1734,
+     0
+    ],
+    "mu": [
+     1734,
+     0
+    ],
+    "sb_lfc": 804,
+    "sb_el": 190,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-09_gfs_Gatton_06Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 20,
+   "A": {
+    "sb": [
+     1716.6,
+     0.0
+    ],
+    "mu": [
+     1716.6,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1732.3,
+     0.0
+    ],
+    "mu": [
+     1732.3,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1782,
+     0
+    ],
+    "mu": [
+     1782,
+     0
+    ],
+    "sb_lfc": 796,
+    "sb_el": 190,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-09_gfs_Gatton_06Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1669.9,
+     0.0
+    ],
+    "mu": [
+     1669.9,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1727.8,
+     0.0
+    ],
+    "mu": [
+     1727.8,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1773,
+     0
+    ],
+    "mu": [
+     1773,
+     0
+    ],
+    "sb_lfc": 772,
+    "sb_el": 190,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-10_ecmwf_Toowoomba_00Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1501.4,
+     0.0
+    ],
+    "mu": [
+     1501.4,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1600.0,
+     0.0
+    ],
+    "mu": [
+     1600.0,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1640,
+     0
+    ],
+    "mu": [
+     1640,
+     0
+    ],
+    "sb_lfc": 814,
+    "sb_el": 193,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-10_ecmwf_Toowoomba_03Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     2526.3,
+     0.0
+    ],
+    "mu": [
+     2526.3,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     2639.4,
+     0.0
+    ],
+    "mu": [
+     2639.4,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     2711,
+     0
+    ],
+    "mu": [
+     2711,
+     0
+    ],
+    "sb_lfc": 793,
+    "sb_el": 177,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-10_ecmwf_Toowoomba_06Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     723.9,
+     0.0
+    ],
+    "mu": [
+     723.9,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     750.5,
+     0.0
+    ],
+    "mu": [
+     750.5,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     780,
+     0
+    ],
+    "mu": [
+     780,
+     0
+    ],
+    "sb_lfc": 717,
+    "sb_el": 234,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-10_ecmwf_Dalby_00Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1879.0,
+     0.0
+    ],
+    "mu": [
+     1879.0,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1999.8,
+     0.0
+    ],
+    "mu": [
+     1999.8,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     2043,
+     0
+    ],
+    "mu": [
+     2043,
+     0
+    ],
+    "sb_lfc": 825,
+    "sb_el": 186,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-10_ecmwf_Dalby_03Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1398.8,
+     0.0
+    ],
+    "mu": [
+     1398.8,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1445.8,
+     0.0
+    ],
+    "mu": [
+     1445.8,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1494,
+     0
+    ],
+    "mu": [
+     1494,
+     0
+    ],
+    "sb_lfc": 756,
+    "sb_el": 202,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-10_ecmwf_Dalby_06Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     410.0,
+     -2.0
+    ],
+    "mu": [
+     410.2,
+     -20.7
+    ]
+   },
+   "B": {
+    "sb": [
+     434.0,
+     -30.8
+    ],
+    "mu": [
+     434.0,
+     -30.8
+    ]
+   },
+   "J": {
+    "sb": [
+     460,
+     -29
+    ],
+    "mu": [
+     460,
+     -29
+    ],
+    "sb_lfc": 705,
+    "sb_el": 251,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-10_ecmwf_Gatton_00Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1461.6,
+     0.0
+    ],
+    "mu": [
+     1522.2,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1545.9,
+     0.0
+    ],
+    "mu": [
+     1545.9,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1590,
+     0
+    ],
+    "mu": [
+     1590,
+     0
+    ],
+    "sb_lfc": 801,
+    "sb_el": 190,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-10_ecmwf_Gatton_03Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1860.3,
+     0.0
+    ],
+    "mu": [
+     1860.3,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1939.2,
+     0.0
+    ],
+    "mu": [
+     1939.2,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     2002,
+     0
+    ],
+    "mu": [
+     2002,
+     0
+    ],
+    "sb_lfc": 779,
+    "sb_el": 187,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-10_ecmwf_Gatton_06Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     802.5,
+     0.0
+    ],
+    "mu": [
+     802.5,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     831.9,
+     0.0
+    ],
+    "mu": [
+     831.9,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     866,
+     0
+    ],
+    "mu": [
+     866,
+     0
+    ],
+    "sb_lfc": 726,
+    "sb_el": 229,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-10_gfs_Toowoomba_00Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 20,
+   "A": {
+    "sb": [
+     1193.2,
+     0.0
+    ],
+    "mu": [
+     1193.2,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1199.6,
+     0.0
+    ],
+    "mu": [
+     1199.6,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1236,
+     0
+    ],
+    "mu": [
+     1236,
+     0
+    ],
+    "sb_lfc": 748,
+    "sb_el": 196,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-10_gfs_Toowoomba_00Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1100.5,
+     0.0
+    ],
+    "mu": [
+     1100.5,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1189.5,
+     0.0
+    ],
+    "mu": [
+     1189.5,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1230,
+     0
+    ],
+    "mu": [
+     1230,
+     0
+    ],
+    "sb_lfc": 843,
+    "sb_el": 196,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-10_gfs_Toowoomba_03Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 20,
+   "A": {
+    "sb": [
+     1775.0,
+     0.0
+    ],
+    "mu": [
+     1775.0,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1781.8,
+     0.0
+    ],
+    "mu": [
+     1781.8,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1839,
+     0
+    ],
+    "mu": [
+     1839,
+     0
+    ],
+    "sb_lfc": 775,
+    "sb_el": 190,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-10_gfs_Toowoomba_03Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1700.8,
+     0.0
+    ],
+    "mu": [
+     1700.8,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1775.6,
+     0.0
+    ],
+    "mu": [
+     1775.6,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1830,
+     0
+    ],
+    "mu": [
+     1830,
+     0
+    ],
+    "sb_lfc": 775,
+    "sb_el": 190,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-10_gfs_Toowoomba_06Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 20,
+   "A": {
+    "sb": [
+     1020.0,
+     0.0
+    ],
+    "mu": [
+     1020.0,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1039.7,
+     0.0
+    ],
+    "mu": [
+     1039.7,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1085,
+     0
+    ],
+    "mu": [
+     1085,
+     0
+    ],
+    "sb_lfc": 736,
+    "sb_el": 217,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-10_gfs_Toowoomba_06Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     994.8,
+     0.0
+    ],
+    "mu": [
+     994.8,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1032.5,
+     0.0
+    ],
+    "mu": [
+     1032.5,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1077,
+     0
+    ],
+    "mu": [
+     1077,
+     0
+    ],
+    "sb_lfc": 736,
+    "sb_el": 217,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-10_gfs_Dalby_00Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 20,
+   "A": {
+    "sb": [
+     1355.8,
+     0.0
+    ],
+    "mu": [
+     1355.8,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1362.3,
+     0.0
+    ],
+    "mu": [
+     1362.3,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1400,
+     0
+    ],
+    "mu": [
+     1400,
+     0
+    ],
+    "sb_lfc": 764,
+    "sb_el": 199,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-10_gfs_Dalby_00Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1302.2,
+     0.0
+    ],
+    "mu": [
+     1302.2,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1388.2,
+     0.0
+    ],
+    "mu": [
+     1388.2,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1428,
+     0
+    ],
+    "mu": [
+     1428,
+     0
+    ],
+    "sb_lfc": 842,
+    "sb_el": 199,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-10_gfs_Dalby_03Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 20,
+   "A": {
+    "sb": [
+     1608.2,
+     0.0
+    ],
+    "mu": [
+     1608.2,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1617.6,
+     0.0
+    ],
+    "mu": [
+     1617.6,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1670,
+     0
+    ],
+    "mu": [
+     1670,
+     0
+    ],
+    "sb_lfc": 782,
+    "sb_el": 199,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-10_gfs_Dalby_03Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1570.4,
+     0.0
+    ],
+    "mu": [
+     1570.4,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1634.6,
+     0.0
+    ],
+    "mu": [
+     1634.6,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1681,
+     0
+    ],
+    "mu": [
+     1681,
+     0
+    ],
+    "sb_lfc": 782,
+    "sb_el": 199,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-10_gfs_Dalby_06Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 20,
+   "A": {
+    "sb": [
+     1046.1,
+     0.0
+    ],
+    "mu": [
+     1046.1,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1065.6,
+     0.0
+    ],
+    "mu": [
+     1065.6,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1107,
+     0
+    ],
+    "mu": [
+     1107,
+     0
+    ],
+    "sb_lfc": 746,
+    "sb_el": 222,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-10_gfs_Dalby_06Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1030.9,
+     0.0
+    ],
+    "mu": [
+     1030.9,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1067.6,
+     0.0
+    ],
+    "mu": [
+     1067.6,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1106,
+     0
+    ],
+    "mu": [
+     1106,
+     0
+    ],
+    "sb_lfc": 742,
+    "sb_el": 222,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-10_gfs_Gatton_00Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 21,
+   "A": {
+    "sb": [
+     950.0,
+     0.0
+    ],
+    "mu": [
+     950.0,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     956.0,
+     0.0
+    ],
+    "mu": [
+     956.0,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     995,
+     0
+    ],
+    "mu": [
+     995,
+     0
+    ],
+    "sb_lfc": 740,
+    "sb_el": 199,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-10_gfs_Gatton_00Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     870.5,
+     0.0
+    ],
+    "mu": [
+     870.5,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     952.3,
+     0.0
+    ],
+    "mu": [
+     952.3,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     998,
+     0
+    ],
+    "mu": [
+     998,
+     0
+    ],
+    "sb_lfc": 834,
+    "sb_el": 199,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-10_gfs_Gatton_03Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 20,
+   "A": {
+    "sb": [
+     1676.8,
+     0.0
+    ],
+    "mu": [
+     1676.8,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1683.6,
+     0.0
+    ],
+    "mu": [
+     1683.6,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1747,
+     0
+    ],
+    "mu": [
+     1747,
+     0
+    ],
+    "sb_lfc": 776,
+    "sb_el": 192,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-10_gfs_Gatton_03Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1583.9,
+     0.0
+    ],
+    "mu": [
+     1583.9,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1652.3,
+     0.0
+    ],
+    "mu": [
+     1652.3,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1706,
+     0
+    ],
+    "mu": [
+     1706,
+     0
+    ],
+    "sb_lfc": 776,
+    "sb_el": 192,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-10_gfs_Gatton_06Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 20,
+   "A": {
+    "sb": [
+     889.2,
+     0.0
+    ],
+    "mu": [
+     889.2,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     906.7,
+     0.0
+    ],
+    "mu": [
+     906.7,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     949,
+     0
+    ],
+    "mu": [
+     949,
+     0
+    ],
+    "sb_lfc": 735,
+    "sb_el": 223,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-10_gfs_Gatton_06Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     853.0,
+     0.0
+    ],
+    "mu": [
+     853.0,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     888.3,
+     0.0
+    ],
+    "mu": [
+     888.3,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     930,
+     0
+    ],
+    "mu": [
+     930,
+     0
+    ],
+    "sb_lfc": 735,
+    "sb_el": 223,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-11_ecmwf_Toowoomba_00Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     2183.5,
+     0.0
+    ],
+    "mu": [
+     2183.5,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     2286.4,
+     0.0
+    ],
+    "mu": [
+     2286.4,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     2339,
+     0
+    ],
+    "mu": [
+     2339,
+     0
+    ],
+    "sb_lfc": 811,
+    "sb_el": 191,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-11_ecmwf_Toowoomba_03Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1136.0,
+     0.0
+    ],
+    "mu": [
+     1136.0,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1168.6,
+     0.0
+    ],
+    "mu": [
+     1168.6,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1206,
+     0
+    ],
+    "mu": [
+     1206,
+     0
+    ],
+    "sb_lfc": 743,
+    "sb_el": 218,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-11_ecmwf_Toowoomba_06Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1148.5,
+     0.0
+    ],
+    "mu": [
+     1148.5,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1196.1,
+     0.0
+    ],
+    "mu": [
+     1196.1,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1236,
+     0
+    ],
+    "mu": [
+     1236,
+     0
+    ],
+    "sb_lfc": 757,
+    "sb_el": 199,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-11_ecmwf_Dalby_00Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     2986.1,
+     0.0
+    ],
+    "mu": [
+     2986.1,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     3130.4,
+     0.0
+    ],
+    "mu": [
+     3130.4,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     3191,
+     0
+    ],
+    "mu": [
+     3191,
+     0
+    ],
+    "sb_lfc": 838,
+    "sb_el": 176,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-11_ecmwf_Dalby_03Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     2586.9,
+     0.0
+    ],
+    "mu": [
+     2586.9,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     2675.9,
+     0.0
+    ],
+    "mu": [
+     2675.9,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     2738,
+     0
+    ],
+    "mu": [
+     2738,
+     0
+    ],
+    "sb_lfc": 797,
+    "sb_el": 177,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-11_ecmwf_Dalby_06Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1543.1,
+     -2.7
+    ],
+    "mu": [
+     1543.1,
+     -16.3
+    ]
+   },
+   "B": {
+    "sb": [
+     1597.7,
+     -24.3
+    ],
+    "mu": [
+     1597.7,
+     -24.3
+    ]
+   },
+   "J": {
+    "sb": [
+     1643,
+     -23
+    ],
+    "mu": [
+     1643,
+     -23
+    ],
+    "sb_lfc": 763,
+    "sb_el": 187,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-11_ecmwf_Gatton_00Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     2970.1,
+     0.0
+    ],
+    "mu": [
+     2970.1,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     3141.3,
+     0.0
+    ],
+    "mu": [
+     3141.3,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     3196,
+     0
+    ],
+    "mu": [
+     3196,
+     0
+    ],
+    "sb_lfc": 865,
+    "sb_el": 176,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-11_ecmwf_Gatton_03Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     3225.7,
+     0.0
+    ],
+    "mu": [
+     3225.7,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     3359.2,
+     0.0
+    ],
+    "mu": [
+     3359.2,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     3440,
+     0
+    ],
+    "mu": [
+     3440,
+     0
+    ],
+    "sb_lfc": 816,
+    "sb_el": 165,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-11_ecmwf_Gatton_06Z",
+   "model": "ecmwf",
+   "reduced": false,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1490.7,
+     -11.5
+    ],
+    "mu": [
+     1519.7,
+     -28.3
+    ]
+   },
+   "B": {
+    "sb": [
+     1542.6,
+     -34.7
+    ],
+    "mu": [
+     1542.6,
+     -34.6
+    ]
+   },
+   "J": {
+    "sb": [
+     1589,
+     -33
+    ],
+    "mu": [
+     1589,
+     -33
+    ],
+    "sb_lfc": 766,
+    "sb_el": 189,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-11_gfs_Toowoomba_00Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 20,
+   "A": {
+    "sb": [
+     2035.9,
+     0.0
+    ],
+    "mu": [
+     2035.9,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     2049.6,
+     0.0
+    ],
+    "mu": [
+     2049.6,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     2108,
+     0
+    ],
+    "mu": [
+     2108,
+     0
+    ],
+    "sb_lfc": 788,
+    "sb_el": 195,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-11_gfs_Toowoomba_00Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1978.3,
+     0.0
+    ],
+    "mu": [
+     1978.3,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     2065.1,
+     0.0
+    ],
+    "mu": [
+     2065.1,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     2120,
+     0
+    ],
+    "mu": [
+     2120,
+     0
+    ],
+    "sb_lfc": 788,
+    "sb_el": 195,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-11_gfs_Toowoomba_03Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 20,
+   "A": {
+    "sb": [
+     1639.6,
+     0.0
+    ],
+    "mu": [
+     1639.6,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1656.6,
+     0.0
+    ],
+    "mu": [
+     1656.6,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1716,
+     0
+    ],
+    "mu": [
+     1716,
+     0
+    ],
+    "sb_lfc": 735,
+    "sb_el": 199,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-11_gfs_Toowoomba_03Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1608.2,
+     0.0
+    ],
+    "mu": [
+     1608.2,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1643.3,
+     0.0
+    ],
+    "mu": [
+     1643.3,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1700,
+     0
+    ],
+    "mu": [
+     1700,
+     0
+    ],
+    "sb_lfc": 735,
+    "sb_el": 199,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-11_gfs_Toowoomba_06Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 20,
+   "A": {
+    "sb": [
+     1081.1,
+     -129.2
+    ],
+    "mu": [
+     1081.1,
+     -131.7
+    ]
+   },
+   "B": {
+    "sb": [
+     1087.4,
+     -132.2
+    ],
+    "mu": [
+     1087.4,
+     -132.2
+    ]
+   },
+   "J": {
+    "sb": [
+     1121,
+     -131
+    ],
+    "mu": [
+     1121,
+     -131
+    ],
+    "sb_lfc": 733,
+    "sb_el": 215,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-11_gfs_Toowoomba_06Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1069.4,
+     -88.5
+    ],
+    "mu": [
+     1065.3,
+     -118.4
+    ]
+   },
+   "B": {
+    "sb": [
+     1089.1,
+     -126.9
+    ],
+    "mu": [
+     1089.1,
+     -126.9
+    ]
+   },
+   "J": {
+    "sb": [
+     1123,
+     -126
+    ],
+    "mu": [
+     1123,
+     -126
+    ],
+    "sb_lfc": 734,
+    "sb_el": 215,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-11_gfs_Dalby_00Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 20,
+   "A": {
+    "sb": [
+     1544.2,
+     0.0
+    ],
+    "mu": [
+     1544.2,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1557.0,
+     0.0
+    ],
+    "mu": [
+     1557.0,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1598,
+     0
+    ],
+    "mu": [
+     1598,
+     0
+    ],
+    "sb_lfc": 789,
+    "sb_el": 208,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-11_gfs_Dalby_00Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1492.9,
+     0.0
+    ],
+    "mu": [
+     1492.9,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1571.0,
+     0.0
+    ],
+    "mu": [
+     1571.0,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1616,
+     0
+    ],
+    "mu": [
+     1616,
+     0
+    ],
+    "sb_lfc": 798,
+    "sb_el": 208,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-11_gfs_Dalby_03Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 20,
+   "A": {
+    "sb": [
+     1337.8,
+     0.0
+    ],
+    "mu": [
+     1337.8,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1356.1,
+     0.0
+    ],
+    "mu": [
+     1356.1,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1412,
+     0
+    ],
+    "mu": [
+     1412,
+     0
+    ],
+    "sb_lfc": 733,
+    "sb_el": 213,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-11_gfs_Dalby_03Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1297.9,
+     0.0
+    ],
+    "mu": [
+     1297.9,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1334.3,
+     0.0
+    ],
+    "mu": [
+     1334.3,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1390,
+     0
+    ],
+    "mu": [
+     1390,
+     0
+    ],
+    "sb_lfc": 733,
+    "sb_el": 213,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-11_gfs_Dalby_06Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 20,
+   "A": {
+    "sb": [
+     497.1,
+     0.0
+    ],
+    "mu": [
+     497.1,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     526.1,
+     0.0
+    ],
+    "mu": [
+     526.1,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     561,
+     0
+    ],
+    "mu": [
+     561,
+     0
+    ],
+    "sb_lfc": 694,
+    "sb_el": 252,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-11_gfs_Dalby_06Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     459.5,
+     0.0
+    ],
+    "mu": [
+     459.5,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     512.5,
+     0.0
+    ],
+    "mu": [
+     512.5,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     543,
+     0
+    ],
+    "mu": [
+     543,
+     0
+    ],
+    "sb_lfc": 694,
+    "sb_el": 252,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-11_gfs_Gatton_00Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 21,
+   "A": {
+    "sb": [
+     2343.7,
+     0.0
+    ],
+    "mu": [
+     2343.7,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     2381.4,
+     0.0
+    ],
+    "mu": [
+     2381.4,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     2439,
+     0
+    ],
+    "mu": [
+     2439,
+     0
+    ],
+    "sb_lfc": 827,
+    "sb_el": 189,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-11_gfs_Gatton_00Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     2272.0,
+     0.0
+    ],
+    "mu": [
+     2272.0,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     2404.5,
+     0.0
+    ],
+    "mu": [
+     2404.5,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     2464,
+     0
+    ],
+    "mu": [
+     2464,
+     0
+    ],
+    "sb_lfc": 827,
+    "sb_el": 189,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-11_gfs_Gatton_03Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 21,
+   "A": {
+    "sb": [
+     1907.5,
+     0.0
+    ],
+    "mu": [
+     1907.5,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1943.2,
+     0.0
+    ],
+    "mu": [
+     1943.2,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     2009,
+     0
+    ],
+    "mu": [
+     2009,
+     0
+    ],
+    "sb_lfc": 753,
+    "sb_el": 194,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-11_gfs_Gatton_03Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     1861.0,
+     0.0
+    ],
+    "mu": [
+     1861.0,
+     0.0
+    ]
+   },
+   "B": {
+    "sb": [
+     1913.9,
+     0.0
+    ],
+    "mu": [
+     1913.9,
+     0.0
+    ]
+   },
+   "J": {
+    "sb": [
+     1976,
+     0
+    ],
+    "mu": [
+     1976,
+     0
+    ],
+    "sb_lfc": 753,
+    "sb_el": 194,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-11_gfs_Gatton_06Z",
+   "model": "gfs",
+   "reduced": false,
+   "levels": 21,
+   "A": {
+    "sb": [
+     916.3,
+     -296.3
+    ],
+    "mu": [
+     916.3,
+     -300.8
+    ]
+   },
+   "B": {
+    "sb": [
+     922.9,
+     -301.2
+    ],
+    "mu": [
+     922.9,
+     -301.2
+    ]
+   },
+   "J": {
+    "sb": [
+     952,
+     -299
+    ],
+    "mu": [
+     952,
+     -299
+    ],
+    "sb_lfc": 726,
+    "sb_el": 228,
+    "truncated": false
+   }
+  },
+  {
+   "id": "2026-12-11_gfs_Gatton_06Z|ec12",
+   "model": "gfs",
+   "reduced": true,
+   "levels": 12,
+   "A": {
+    "sb": [
+     922.4,
+     -287.7
+    ],
+    "mu": [
+     922.4,
+     -296.3
+    ]
+   },
+   "B": {
+    "sb": [
+     947.1,
+     -295.6
+    ],
+    "mu": [
+     947.1,
+     -295.6
+    ]
+   },
+   "J": {
+    "sb": [
+     976,
+     -294
+    ],
+    "mu": [
+     976,
+     -294
+    ],
+    "sb_lfc": 727,
+    "sb_el": 228,
+    "truncated": false
+   }
+  }
+ ]
+}

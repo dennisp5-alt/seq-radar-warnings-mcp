@@ -1,0 +1,2523 @@
+{
+ "events": [
+  "2026-12-07",
+  "2026-12-09",
+  "2026-12-10",
+  "2026-12-11"
+ ],
+ "outer_box": {
+  "lat_n": -10.0,
+  "lat_s": -40.0,
+  "lon_w": 135.0,
+  "lon_e": 165.0
+ },
+ "main_box": {
+  "lat_n": -25.0,
+  "lat_s": -32.5,
+  "lon_w": 148.5,
+  "lon_e": 154.0
+ },
+ "max_lead_h": 90,
+ "models": {
+  "ecmwf": {
+   "runs": {
+    "2026-11-24T00Z": {
+     "leads": [
+      15,
+      18,
+      21,
+      24,
+      27,
+      30,
+      33,
+      36
+     ],
+     "events": [
+      "2026-11-25|previous_day"
+     ],
+     "found": 8,
+     "last_step_published": "2026-11-24T07:34:19+00:00",
+     "publication_delay_h": 7.57,
+     "file": "data/synoptic/ecmwf/2026112400.nc",
+     "bytes": 8446891,
+     "variables": 63,
+     "sha256": "1a0b38d36204e7f312859e4e85851c2c03c802e4ac899f9f6e6a5f10916f1471"
+    },
+    "2026-11-24T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-11-25|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-11-24T19:34:17+00:00",
+     "publication_delay_h": 7.57,
+     "file": "data/synoptic/ecmwf/2026112412.nc",
+     "bytes": 5487320,
+     "variables": 63,
+     "sha256": "2b9613bf6be94ff6f6c25ebc32e3383454a96714ca2946bb525a296e2792a882"
+    },
+    "2026-11-24T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-11-25|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-11-25T00:27:57+00:00",
+     "publication_delay_h": 6.47,
+     "file": "data/synoptic/ecmwf/2026112418.nc",
+     "bytes": 4496387,
+     "variables": 63,
+     "sha256": "521b05695a02364bb7b1fbcb13f06ebd5c5d6494e94bd51e32b488cb7b6a9a14"
+    },
+    "2026-11-25T00Z": {
+     "leads": [
+      15,
+      18,
+      21,
+      24,
+      27,
+      30,
+      33,
+      36
+     ],
+     "events": [
+      "2026-11-26|previous_day"
+     ],
+     "found": 8,
+     "last_step_published": "2026-11-25T07:34:22+00:00",
+     "publication_delay_h": 7.57,
+     "file": "data/synoptic/ecmwf/2026112500.nc",
+     "bytes": 8443970,
+     "variables": 63,
+     "sha256": "84a1dbc6b7ad110a16a92414a02038775a2bfc7072e63f3aa272942cc34e2cbb"
+    },
+    "2026-11-25T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-11-26|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-11-25T19:34:19+00:00",
+     "publication_delay_h": 7.57,
+     "file": "data/synoptic/ecmwf/2026112512.nc",
+     "bytes": 5545032,
+     "variables": 63,
+     "sha256": "db5b5acb7834020a77d1eb56dc6a75d97f4d5500411c2d2adc7c7f3588de2561"
+    },
+    "2026-11-25T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-11-26|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-11-26T00:28:22+00:00",
+     "publication_delay_h": 6.47,
+     "file": "data/synoptic/ecmwf/2026112518.nc",
+     "bytes": 4541701,
+     "variables": 63,
+     "sha256": "3b31d5cc0033f9e94375921568df2fbe64f891edf04c0fc47bd0a1905f786e63"
+    },
+    "2026-11-26T00Z": {
+     "leads": [
+      15,
+      18,
+      21,
+      24,
+      27,
+      30,
+      33,
+      36
+     ],
+     "events": [
+      "2026-11-27|previous_day"
+     ],
+     "found": 8,
+     "last_step_published": "2026-11-26T07:34:21+00:00",
+     "publication_delay_h": 7.57,
+     "file": "data/synoptic/ecmwf/2026112600.nc",
+     "bytes": 8512434,
+     "variables": 63,
+     "sha256": "03dcaef9560109111cf845cbda139592c9df408ec18d242f776d19ed710dcb5b"
+    },
+    "2026-11-26T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-11-27|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-11-26T19:34:13+00:00",
+     "publication_delay_h": 7.57,
+     "file": "data/synoptic/ecmwf/2026112612.nc",
+     "bytes": 5501984,
+     "variables": 63,
+     "sha256": "70e7537441e9528832b21525456ec3e60f9362b343ca745a3059a75478c85aca"
+    },
+    "2026-11-26T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-11-27|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-11-27T00:29:32+00:00",
+     "publication_delay_h": 6.49,
+     "file": "data/synoptic/ecmwf/2026112618.nc",
+     "bytes": 4514990,
+     "variables": 63,
+     "sha256": "d7203bc1c2577d73cf4773782b9201994984657c52ea969d29bb92cb7d67953c"
+    },
+    "2026-11-27T00Z": {
+     "leads": [
+      15,
+      18,
+      21,
+      24,
+      27,
+      30,
+      33,
+      36
+     ],
+     "events": [
+      "2026-11-28|previous_day"
+     ],
+     "found": 8,
+     "last_step_published": "2026-11-27T07:34:19+00:00",
+     "publication_delay_h": 7.57,
+     "file": "data/synoptic/ecmwf/2026112700.nc",
+     "bytes": 8580183,
+     "variables": 63,
+     "sha256": "6859ce86c5b9bc4080037f289e2c20b5d0f83a3b03e2532287e71193f8a932d9"
+    },
+    "2026-11-27T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-11-28|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-11-27T19:34:16+00:00",
+     "publication_delay_h": 7.57,
+     "file": "data/synoptic/ecmwf/2026112712.nc",
+     "bytes": 5552893,
+     "variables": 63,
+     "sha256": "9b2070aa391541975631c907466a987853fc3202d9a96de46b0a4d401e62106d"
+    },
+    "2026-11-27T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-11-28|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-11-28T00:27:43+00:00",
+     "publication_delay_h": 6.46,
+     "file": "data/synoptic/ecmwf/2026112718.nc",
+     "bytes": 4563807,
+     "variables": 63,
+     "sha256": "99e22f6bf5d9e91e048cb2431afde3a9c72800e58feb33b7edfe0d0f0730d1b2"
+    },
+    "2026-11-28T00Z": {
+     "leads": [
+      15,
+      18,
+      21,
+      24,
+      27,
+      30,
+      33,
+      36
+     ],
+     "events": [
+      "2026-11-29|previous_day"
+     ],
+     "found": 8,
+     "last_step_published": "2026-11-28T07:34:19+00:00",
+     "publication_delay_h": 7.57,
+     "file": "data/synoptic/ecmwf/2026112800.nc",
+     "bytes": 8477333,
+     "variables": 63,
+     "sha256": "7cc568f625320bee1a8e3fffee041d6afa7f542650f48c83a7814cb6a1848d8c"
+    },
+    "2026-11-28T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-11-29|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-11-28T19:34:13+00:00",
+     "publication_delay_h": 7.57,
+     "file": "data/synoptic/ecmwf/2026112812.nc",
+     "bytes": 5463126,
+     "variables": 63,
+     "sha256": "07bf7dbde33e20990c764bea8de743e08efddd2353cbaedbe33f04f1b6e360e9"
+    },
+    "2026-11-28T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-11-29|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-11-29T00:28:06+00:00",
+     "publication_delay_h": 6.47,
+     "file": "data/synoptic/ecmwf/2026112818.nc",
+     "bytes": 4482833,
+     "variables": 63,
+     "sha256": "9afd6d0b687de030e003004da6747d98bb10ee75d59c8935cd6903d3448c5d37"
+    },
+    "2026-11-29T00Z": {
+     "leads": [
+      15,
+      18,
+      21,
+      24,
+      27,
+      30,
+      33,
+      36
+     ],
+     "events": [
+      "2026-11-30|previous_day"
+     ],
+     "found": 8,
+     "last_step_published": "2026-11-29T07:34:19+00:00",
+     "publication_delay_h": 7.57,
+     "file": "data/synoptic/ecmwf/2026112900.nc",
+     "bytes": 8221327,
+     "variables": 63,
+     "sha256": "47afb7984cd3f9ee265fa8264d99d3f70441f7a111bc52dc814cdc0baa8efdcb"
+    },
+    "2026-11-29T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-11-30|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-11-29T19:34:20+00:00",
+     "publication_delay_h": 7.57,
+     "file": "data/synoptic/ecmwf/2026112912.nc",
+     "bytes": 5263864,
+     "variables": 63,
+     "sha256": "4e70dd2ce14ea74a7ae4441b4a559dd26fb86b24b6b094f4be3f31d696ba4eb2"
+    },
+    "2026-11-29T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-11-30|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-11-30T00:30:44+00:00",
+     "publication_delay_h": 6.51,
+     "file": "data/synoptic/ecmwf/2026112918.nc",
+     "bytes": 4327640,
+     "variables": 63,
+     "sha256": "ddf4a2d1ca8f79bbd23aa46ff33289a5e1a77a3d87e0bb6982df5e755ca1784a"
+    },
+    "2026-11-30T00Z": {
+     "leads": [
+      15,
+      18,
+      21,
+      24,
+      27,
+      30,
+      33,
+      36
+     ],
+     "events": [
+      "2026-12-01|previous_day"
+     ],
+     "found": 8,
+     "last_step_published": "2026-11-30T07:34:18+00:00",
+     "publication_delay_h": 7.57,
+     "file": "data/synoptic/ecmwf/2026113000.nc",
+     "bytes": 7913529,
+     "variables": 63,
+     "sha256": "6383120a69ce520e7759852ddc4d864af8fb4a39175ce80ababf4eb304bdc1f5"
+    },
+    "2026-11-30T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-12-01|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-12-01T13:12:41+00:00",
+     "publication_delay_h": 25.21,
+     "file": "data/synoptic/ecmwf/2026113012.nc",
+     "bytes": 5130757,
+     "variables": 63,
+     "sha256": "a134981c191c201cc9fc4d43df2f25b76c0e64e620ebef38a63f7c95b22d00f9"
+    },
+    "2026-11-30T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-12-01|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-12-01T11:13:56+00:00",
+     "publication_delay_h": 17.23,
+     "file": "data/synoptic/ecmwf/2026113018.nc",
+     "bytes": 4218398,
+     "variables": 63,
+     "sha256": "ade9a7eaf7ec0b678e98c2f7b050b8b048ccbd0bf6913cf2c6b47ba56af0af9d"
+    },
+    "2026-12-01T00Z": {
+     "leads": [
+      15,
+      18,
+      21,
+      24,
+      27,
+      30,
+      33,
+      36
+     ],
+     "events": [
+      "2026-12-02|previous_day"
+     ],
+     "found": 8,
+     "last_step_published": "2026-12-01T11:22:08+00:00",
+     "publication_delay_h": 11.37,
+     "file": "data/synoptic/ecmwf/2026120100.nc",
+     "bytes": 8084867,
+     "variables": 63,
+     "sha256": "dc85681c252a40b16062d83939e6ea65e43b8bcfc815b517a80976eef1ab4113"
+    },
+    "2026-12-01T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-12-02|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-12-01T19:34:21+00:00",
+     "publication_delay_h": 7.57,
+     "file": "data/synoptic/ecmwf/2026120112.nc",
+     "bytes": 5284787,
+     "variables": 63,
+     "sha256": "378e8e1ac518c9d4a05d4c8ba725fab737d83d10a27ce85b8e1f1e7e82bf654f"
+    },
+    "2026-12-01T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-12-02|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-12-02T00:29:54+00:00",
+     "publication_delay_h": 6.5,
+     "file": "data/synoptic/ecmwf/2026120118.nc",
+     "bytes": 4352640,
+     "variables": 63,
+     "sha256": "caa6e1b0ad2e00aa8c9bb3737e61ff630cad86436be1a1d9abd0fb478e20f33b"
+    },
+    "2026-12-02T00Z": {
+     "leads": [
+      15,
+      18,
+      21,
+      24,
+      27,
+      30,
+      33,
+      36
+     ],
+     "events": [
+      "2026-12-03|previous_day"
+     ],
+     "found": 8,
+     "last_step_published": "2026-12-02T07:34:20+00:00",
+     "publication_delay_h": 7.57,
+     "file": "data/synoptic/ecmwf/2026120200.nc",
+     "bytes": 8099552,
+     "variables": 63,
+     "sha256": "cf7847bb7635d3f754607f415933bf1e08894a81ef8adc0c5edce5ac88b644b0"
+    },
+    "2026-12-02T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-12-03|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-12-02T19:34:14+00:00",
+     "publication_delay_h": 7.57,
+     "file": "data/synoptic/ecmwf/2026120212.nc",
+     "bytes": 5252930,
+     "variables": 63,
+     "sha256": "34398eb35ecb144719adb7c6f3819a748fa2f2ba0b85e269bcfc664aba90bc32"
+    },
+    "2026-12-02T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-12-03|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-12-03T00:27:56+00:00",
+     "publication_delay_h": 6.47,
+     "file": "data/synoptic/ecmwf/2026120218.nc",
+     "bytes": 4282677,
+     "variables": 63,
+     "sha256": "564661851d2b2f95b00dbf22b4534e31b15d7eb3b7f76e20b3da3042d6db5048"
+    },
+    "2026-12-03T00Z": {
+     "leads": [
+      15,
+      18,
+      21,
+      24,
+      27,
+      30,
+      33,
+      36
+     ],
+     "events": [
+      "2026-12-04|previous_day"
+     ],
+     "found": 8,
+     "last_step_published": "2026-12-03T07:34:20+00:00",
+     "publication_delay_h": 7.57,
+     "file": "data/synoptic/ecmwf/2026120300.nc",
+     "bytes": 7925835,
+     "variables": 63,
+     "sha256": "21a86b80dfd8671743a917d26a82f67e29fa830d3eb99e0fe9d853338828adb9"
+    },
+    "2026-12-03T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-12-04|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-12-03T19:34:16+00:00",
+     "publication_delay_h": 7.57,
+     "file": "data/synoptic/ecmwf/2026120312.nc",
+     "bytes": 5165819,
+     "variables": 63,
+     "sha256": "77877e1bb3de8de0d49bcd239737388fe5e5d65069429af4650a1c8273f1125b"
+    },
+    "2026-12-03T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-12-04|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-12-04T00:27:48+00:00",
+     "publication_delay_h": 6.46,
+     "file": "data/synoptic/ecmwf/2026120318.nc",
+     "bytes": 4244066,
+     "variables": 63,
+     "sha256": "c83b6788b9a52ad6f6ea53577e480f067778717ce8d7ae57aca05806221203ab"
+    },
+    "2026-12-04T00Z": {
+     "leads": [
+      15,
+      18,
+      21,
+      24,
+      27,
+      30,
+      33,
+      36
+     ],
+     "events": [
+      "2026-12-05|previous_day"
+     ],
+     "found": 8,
+     "last_step_published": "2026-12-04T07:34:22+00:00",
+     "publication_delay_h": 7.57,
+     "file": "data/synoptic/ecmwf/2026120400.nc",
+     "bytes": 7789139,
+     "variables": 63,
+     "sha256": "4d5272569dbcccd33c90d0932a2fa04ea02db1e5cdea23b58a615a2d703f2a9d"
+    },
+    "2026-12-04T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-12-05|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-12-04T19:34:17+00:00",
+     "publication_delay_h": 7.57,
+     "file": "data/synoptic/ecmwf/2026120412.nc",
+     "bytes": 5072095,
+     "variables": 63,
+     "sha256": "599a14a01ae95606ca28fe22623e4115e213d0af9f799cf9fc14b42cf6f3da6e"
+    },
+    "2026-12-04T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-12-05|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-12-05T00:28:03+00:00",
+     "publication_delay_h": 6.47,
+     "file": "data/synoptic/ecmwf/2026120418.nc",
+     "bytes": 4200827,
+     "variables": 63,
+     "sha256": "2ba7f76a4d518cdf32966b3541ecfaebe381f37bc950a1dd343213230680c7ce"
+    },
+    "2026-12-05T00Z": {
+     "leads": [
+      15,
+      18,
+      21,
+      24,
+      27,
+      30,
+      33,
+      36
+     ],
+     "events": [
+      "2026-12-06|previous_day"
+     ],
+     "found": 8,
+     "last_step_published": "2026-12-05T07:34:19+00:00",
+     "publication_delay_h": 7.57,
+     "file": "data/synoptic/ecmwf/2026120500.nc",
+     "bytes": 7993593,
+     "variables": 63,
+     "sha256": "facbde1d340cf6a820ae2c551b41c40384755ce67b42a94d96dd81db94a89fa7"
+    },
+    "2026-12-05T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-12-06|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-12-05T19:34:16+00:00",
+     "publication_delay_h": 7.57,
+     "file": "data/synoptic/ecmwf/2026120512.nc",
+     "bytes": 5224505,
+     "variables": 63,
+     "sha256": "09947dd8e743fc29748bbc6aa9ee85e52de937d163285f5f722c1308e222afb7"
+    },
+    "2026-12-05T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-12-06|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-12-06T00:27:51+00:00",
+     "publication_delay_h": 6.46,
+     "file": "data/synoptic/ecmwf/2026120518.nc",
+     "bytes": 4308800,
+     "variables": 63,
+     "sha256": "d684cd290222d4fa6f05f702ea50a903e6fc3c9d5a968bb99bec997f9dd20ed1"
+    },
+    "2026-12-06T00Z": {
+     "leads": [
+      15,
+      18,
+      21,
+      24,
+      27,
+      30,
+      33,
+      36
+     ],
+     "events": [
+      "2026-12-07|previous_day"
+     ],
+     "found": 8,
+     "last_step_published": "2026-12-06T07:34:21+00:00",
+     "publication_delay_h": 7.57,
+     "file": "data/synoptic/ecmwf/2026120600.nc",
+     "bytes": 8215052,
+     "variables": 63,
+     "sha256": "a65ea0bc7428b0f1f1b6e585d190787c5cd829dc9d3401ab205f4c7b3e6fae13"
+    },
+    "2026-12-06T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-12-07|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-12-06T19:34:20+00:00",
+     "publication_delay_h": 7.57,
+     "file": "data/synoptic/ecmwf/2026120612.nc",
+     "bytes": 5309238,
+     "variables": 63,
+     "sha256": "02334bf225c222ec2ceede6533ec2aaeb80e03171e6bedc32c13df8a08be68a1"
+    },
+    "2026-12-06T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-12-07|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-12-07T00:28:10+00:00",
+     "publication_delay_h": 6.47,
+     "file": "data/synoptic/ecmwf/2026120618.nc",
+     "bytes": 4371659,
+     "variables": 63,
+     "sha256": "03ed3703a9dbe938faa8c3364f30de28b70c528c615756a4c2af8fd4ac6896ea"
+    },
+    "2026-12-07T00Z": {
+     "leads": [
+      15,
+      18,
+      21,
+      24,
+      27,
+      30,
+      33,
+      36
+     ],
+     "events": [
+      "2026-12-08|previous_day"
+     ],
+     "found": 8,
+     "last_step_published": "2026-12-07T07:34:20+00:00",
+     "publication_delay_h": 7.57,
+     "file": "data/synoptic/ecmwf/2026120700.nc",
+     "bytes": 8017410,
+     "variables": 63,
+     "sha256": "9356a007aafe48c2d61461bc4320e486a37ba32562b413c146651111aeb5c0c2"
+    },
+    "2026-12-07T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-12-08|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-12-07T19:34:16+00:00",
+     "publication_delay_h": 7.57,
+     "file": "data/synoptic/ecmwf/2026120712.nc",
+     "bytes": 5224654,
+     "variables": 63,
+     "sha256": "ea38bd4bc96dbdd7c8654b211ac7eadfad7258edb55a3e4af6dddcf17f84af13"
+    },
+    "2026-12-07T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-12-08|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-12-08T00:28:04+00:00",
+     "publication_delay_h": 6.47,
+     "file": "data/synoptic/ecmwf/2026120718.nc",
+     "bytes": 4315776,
+     "variables": 63,
+     "sha256": "4c22a3f75031b13562c55b5015ae70c530c7db249fa6ffe927ab964a58edb2d0"
+    },
+    "2026-12-08T00Z": {
+     "leads": [
+      15,
+      18,
+      21,
+      24,
+      27,
+      30,
+      33,
+      36
+     ],
+     "events": [
+      "2026-12-09|previous_day"
+     ],
+     "found": 8,
+     "last_step_published": "2026-12-08T07:34:22+00:00",
+     "publication_delay_h": 7.57,
+     "file": "data/synoptic/ecmwf/2026120800.nc",
+     "bytes": 8052001,
+     "variables": 63,
+     "sha256": "62139b9b1cc6bc56ecae6ed628b6b63527b722671eaf428599f1ba81c7540362"
+    },
+    "2026-12-08T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-12-09|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-12-08T19:34:15+00:00",
+     "publication_delay_h": 7.57,
+     "file": "data/synoptic/ecmwf/2026120812.nc",
+     "bytes": 5272774,
+     "variables": 63,
+     "sha256": "2cc7e9d445450fcafbdd340670756acbbed74c3850c643c1cf8a72216502ba8c"
+    },
+    "2026-12-08T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-12-09|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-12-09T00:28:11+00:00",
+     "publication_delay_h": 6.47,
+     "file": "data/synoptic/ecmwf/2026120818.nc",
+     "bytes": 4351878,
+     "variables": 63,
+     "sha256": "d4b77d01fb2f8e0717862fc5b23ed491eecbd335613702c45d733434a2552151"
+    },
+    "2026-12-09T00Z": {
+     "leads": [
+      15,
+      18,
+      21,
+      24,
+      27,
+      30,
+      33,
+      36
+     ],
+     "events": [
+      "2026-12-10|previous_day"
+     ],
+     "found": 8,
+     "last_step_published": "2026-12-09T07:34:24+00:00",
+     "publication_delay_h": 7.57,
+     "file": "data/synoptic/ecmwf/2026120900.nc",
+     "bytes": 7990260,
+     "variables": 63,
+     "sha256": "f66ab2db69fa5b0a06498d7812c37279de1a49ee45a77b62e0933c2ece8bdd84"
+    },
+    "2026-12-09T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-12-10|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-12-09T19:34:21+00:00",
+     "publication_delay_h": 7.57,
+     "file": "data/synoptic/ecmwf/2026120912.nc",
+     "bytes": 5202165,
+     "variables": 63,
+     "sha256": "5cc6d0dc96822d3c3e6c14fffc4745ef2f80a9c1102e3f60d168eb6898aa8eef"
+    },
+    "2026-12-09T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-12-10|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-12-10T00:27:47+00:00",
+     "publication_delay_h": 6.46,
+     "file": "data/synoptic/ecmwf/2026120918.nc",
+     "bytes": 4318722,
+     "variables": 63,
+     "sha256": "7b3952c98409759f22a21b20404b511235a5e9ee28a233fff20df9cb6740c6fc"
+    }
+   },
+   "missing": [],
+   "not_yet_published": [],
+   "inventory": {
+    "sample": "2026-11-24T00Z+15h",
+    "keys": [
+     "100u:sfc:",
+     "100v:sfc:",
+     "10fg:sfc:",
+     "10u:sfc:",
+     "10v:sfc:",
+     "2d:sfc:",
+     "2t:sfc:",
+     "asn:sfc:",
+     "cp:sfc:",
+     "d:pl:10",
+     "d:pl:100",
+     "d:pl:1000",
+     "d:pl:150",
+     "d:pl:200",
+     "d:pl:250",
+     "d:pl:300",
+     "d:pl:400",
+     "d:pl:50",
+     "d:pl:500",
+     "d:pl:600",
+     "d:pl:700",
+     "d:pl:850",
+     "d:pl:925",
+     "ewss:sfc:",
+     "gh:pl:10",
+     "gh:pl:100",
+     "gh:pl:1000",
+     "gh:pl:150",
+     "gh:pl:200",
+     "gh:pl:250",
+     "gh:pl:300",
+     "gh:pl:400",
+     "gh:pl:50",
+     "gh:pl:500",
+     "gh:pl:600",
+     "gh:pl:700",
+     "gh:pl:850",
+     "gh:pl:925",
+     "hcc:sfc:",
+     "lcc:sfc:",
+     "lsm:sfc:",
+     "mcc:sfc:",
+     "mn2t3:sfc:",
+     "msl:sfc:",
+     "mucape:sfc:",
+     "mx2t3:sfc:",
+     "nsss:sfc:",
+     "ptype:sfc:",
+     "q:pl:10",
+     "q:pl:100",
+     "q:pl:1000",
+     "q:pl:150",
+     "q:pl:200",
+     "q:pl:250",
+     "q:pl:300",
+     "q:pl:400",
+     "q:pl:50",
+     "q:pl:500",
+     "q:pl:600",
+     "q:pl:700",
+     "q:pl:850",
+     "q:pl:925",
+     "r:pl:10",
+     "r:pl:100",
+     "r:pl:1000",
+     "r:pl:150",
+     "r:pl:200",
+     "r:pl:250",
+     "r:pl:300",
+     "r:pl:400",
+     "r:pl:50",
+     "r:pl:500",
+     "r:pl:600",
+     "r:pl:700",
+     "r:pl:850",
+     "r:pl:925",
+     "ro:sfc:",
+     "rsn:sfc:",
+     "sd:sfc:",
+     "sf:sfc:",
+     "sithick:sfc:",
+     "skt:sfc:",
+     "sp:sfc:",
+     "ssr:sfc:",
+     "ssrd:sfc:",
+     "str:sfc:",
+     "strd:sfc:",
+     "sve:sfc:",
+     "svn:sfc:",
+     "t:pl:10",
+     "t:pl:100",
+     "t:pl:1000",
+     "t:pl:150",
+     "t:pl:200",
+     "t:pl:250",
+     "t:pl:300",
+     "t:pl:400",
+     "t:pl:50",
+     "t:pl:500",
+     "t:pl:600",
+     "t:pl:700",
+     "t:pl:850",
+     "t:pl:925",
+     "tcc:sfc:",
+     "tciw:sfc:",
+     "tclw:sfc:",
+     "tcrw:sfc:",
+     "tcw:sfc:",
+     "tcwv:sfc:",
+     "tp:sfc:",
+     "tprate:sfc:",
+     "ttr:sfc:",
+     "u:pl:10",
+     "u:pl:100",
+     "u:pl:1000",
+     "u:pl:150",
+     "u:pl:200",
+     "u:pl:250",
+     "u:pl:300",
+     "u:pl:400",
+     "u:pl:50",
+     "u:pl:500",
+     "u:pl:600",
+     "u:pl:700",
+     "u:pl:850",
+     "u:pl:925",
+     "v:pl:10",
+     "v:pl:100",
+     "v:pl:1000",
+     "v:pl:150",
+     "v:pl:200",
+     "v:pl:250",
+     "v:pl:300",
+     "v:pl:400",
+     "v:pl:50",
+     "v:pl:500",
+     "v:pl:600",
+     "v:pl:700",
+     "v:pl:850",
+     "v:pl:925",
+     "vo:pl:10",
+     "vo:pl:100",
+     "vo:pl:1000",
+     "vo:pl:150",
+     "vo:pl:200",
+     "vo:pl:250",
+     "vo:pl:300",
+     "vo:pl:400",
+     "vo:pl:50",
+     "vo:pl:500",
+     "vo:pl:600",
+     "vo:pl:700",
+     "vo:pl:850",
+     "vo:pl:925",
+     "w:pl:10",
+     "w:pl:100",
+     "w:pl:1000",
+     "w:pl:150",
+     "w:pl:200",
+     "w:pl:250",
+     "w:pl:300",
+     "w:pl:400",
+     "w:pl:50",
+     "w:pl:500",
+     "w:pl:600",
+     "w:pl:700",
+     "w:pl:850",
+     "w:pl:925",
+     "z:pl:10",
+     "z:pl:100",
+     "z:pl:1000",
+     "z:pl:150",
+     "z:pl:200",
+     "z:pl:250",
+     "z:pl:300",
+     "z:pl:400",
+     "z:pl:50",
+     "z:pl:500",
+     "z:pl:600",
+     "z:pl:700",
+     "z:pl:850",
+     "z:pl:925",
+     "zos:sfc:"
+    ],
+    "selected": 63,
+    "selected_bytes": null
+   }
+  },
+  "gfs": {
+   "runs": {
+    "2026-11-24T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-11-25|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-11-24T15:41:21+00:00",
+     "publication_delay_h": 3.69,
+     "file": "data/synoptic/gfs/2026112412.nc",
+     "bytes": 14460241,
+     "variables": 91,
+     "sha256": "2be0caaa535bebd8ec71c2c2642947ff2601c9a53c0e6bcacd24a8ff2cd06056"
+    },
+    "2026-11-24T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-11-25|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-11-24T21:50:16+00:00",
+     "publication_delay_h": 3.84,
+     "file": "data/synoptic/gfs/2026112418.nc",
+     "bytes": 11793834,
+     "variables": 91,
+     "sha256": "82d3ef42e70b9c2bb2423d899ea5a90b3ecd4a7ad655e8bf1fffecf4039d870a"
+    },
+    "2026-11-25T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-11-26|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-11-25T15:37:58+00:00",
+     "publication_delay_h": 3.63,
+     "file": "data/synoptic/gfs/2026112512.nc",
+     "bytes": 14616968,
+     "variables": 91,
+     "sha256": "478c6a85b9816e4be29a46cd04c820a8765f808067d172976f864bb431c99007"
+    },
+    "2026-11-25T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-11-26|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-11-25T21:50:41+00:00",
+     "publication_delay_h": 3.84,
+     "file": "data/synoptic/gfs/2026112518.nc",
+     "bytes": 11912364,
+     "variables": 91,
+     "sha256": "b944caa948be2ee8635b2d6b3863aa9e2f7f4c1e41e24633658cf4bde55a4827"
+    },
+    "2026-11-26T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-11-27|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-11-26T15:51:33+00:00",
+     "publication_delay_h": 3.86,
+     "file": "data/synoptic/gfs/2026112612.nc",
+     "bytes": 14602618,
+     "variables": 91,
+     "sha256": "44c4ed45e3a9232dd268e6af5a60bbb0592f5551fd01cac3d7edd6118fb09aa2"
+    },
+    "2026-11-26T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-11-27|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-11-26T21:50:37+00:00",
+     "publication_delay_h": 3.84,
+     "file": "data/synoptic/gfs/2026112618.nc",
+     "bytes": 11913303,
+     "variables": 91,
+     "sha256": "f7c89a3a66ef4c7d456fdf1ac2d499e525bdd0def6f5b3dc5ed25d397bb1702d"
+    },
+    "2026-11-27T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-11-28|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-11-27T15:37:42+00:00",
+     "publication_delay_h": 3.63,
+     "file": "data/synoptic/gfs/2026112712.nc",
+     "bytes": 14645592,
+     "variables": 91,
+     "sha256": "0d7d810f222eea2fe4395fb56d81453ad571a287c8445d8994957acb7ded3222"
+    },
+    "2026-11-27T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-11-28|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-11-27T21:36:35+00:00",
+     "publication_delay_h": 3.61,
+     "file": "data/synoptic/gfs/2026112718.nc",
+     "bytes": 11960279,
+     "variables": 91,
+     "sha256": "0965b2a23547ced4853c5ec4f842cd8626d57537a56a73b42ed6807a3a9d778f"
+    },
+    "2026-11-28T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-11-29|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-11-28T15:52:53+00:00",
+     "publication_delay_h": 3.88,
+     "file": "data/synoptic/gfs/2026112812.nc",
+     "bytes": 14621197,
+     "variables": 91,
+     "sha256": "ea2d614b6fae2e4a14d199afe973bed05f4a4cc83d17040f2505d9c880402d94"
+    },
+    "2026-11-28T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-11-29|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-11-28T21:50:22+00:00",
+     "publication_delay_h": 3.84,
+     "file": "data/synoptic/gfs/2026112818.nc",
+     "bytes": 11868602,
+     "variables": 91,
+     "sha256": "f2ea074d80b07cc22f4552461f755d5922b69d9dce7cfeeb451280f47f463716"
+    },
+    "2026-11-29T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-11-30|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-11-29T15:38:00+00:00",
+     "publication_delay_h": 3.63,
+     "file": "data/synoptic/gfs/2026112912.nc",
+     "bytes": 14377979,
+     "variables": 91,
+     "sha256": "ccd0151c5b554f665991dc8fa5fe15561529cc80d590363aefd7db5655e54883"
+    },
+    "2026-11-29T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-11-30|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-11-29T21:36:19+00:00",
+     "publication_delay_h": 3.61,
+     "file": "data/synoptic/gfs/2026112918.nc",
+     "bytes": 11691595,
+     "variables": 91,
+     "sha256": "8e635b6bf1e9bd441d556a3ad422ad752785cb560f73a7d1b2fbb840a3c7abfa"
+    },
+    "2026-11-30T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-12-01|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-11-30T15:56:10+00:00",
+     "publication_delay_h": 3.94,
+     "file": "data/synoptic/gfs/2026113012.nc",
+     "bytes": 14198220,
+     "variables": 91,
+     "sha256": "145c97ddf8a113faf738e3287fcf4f45d426c5c0720b0aa11df361ee2e553916"
+    },
+    "2026-11-30T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-12-01|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-11-30T21:35:25+00:00",
+     "publication_delay_h": 3.59,
+     "file": "data/synoptic/gfs/2026113018.nc",
+     "bytes": 11657184,
+     "variables": 91,
+     "sha256": "5e2088157312a0f1ae86ec8d4cabb864bd164d33110b847479abab8f14b5622b"
+    },
+    "2026-12-01T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-12-02|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-12-01T17:06:20+00:00",
+     "publication_delay_h": 5.11,
+     "file": "data/synoptic/gfs/2026120112.nc",
+     "bytes": 14374481,
+     "variables": 91,
+     "sha256": "f4c6e1e81e62d53646e6caba7a93c1b324eb3cadb9a4e0cc227f94858ae4b1dd"
+    },
+    "2026-12-01T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-12-02|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-12-01T21:36:22+00:00",
+     "publication_delay_h": 3.61,
+     "file": "data/synoptic/gfs/2026120118.nc",
+     "bytes": 11759866,
+     "variables": 91,
+     "sha256": "93d127df04e5f743122fe61df43625ffb0fd4407890637d567c1a4dd2aa627e1"
+    },
+    "2026-12-02T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-12-03|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-12-02T15:38:04+00:00",
+     "publication_delay_h": 3.63,
+     "file": "data/synoptic/gfs/2026120212.nc",
+     "bytes": 14413756,
+     "variables": 91,
+     "sha256": "7cda9014b1e2284a371441f08f0fd377b85591e55b4a98ed1461f7611569066a"
+    },
+    "2026-12-02T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-12-03|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-12-02T21:37:17+00:00",
+     "publication_delay_h": 3.62,
+     "file": "data/synoptic/gfs/2026120218.nc",
+     "bytes": 11730556,
+     "variables": 91,
+     "sha256": "496750c9175b78730a0be473f09a5bd594bb0bb3883e5338fd76b80f337b49c3"
+    },
+    "2026-12-03T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-12-04|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-12-03T15:42:37+00:00",
+     "publication_delay_h": 3.71,
+     "file": "data/synoptic/gfs/2026120312.nc",
+     "bytes": 14172754,
+     "variables": 91,
+     "sha256": "920130ad14b66c898684693b29c7afc97bdd42ed7475649efef796ebbf2a78aa"
+    },
+    "2026-12-03T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-12-04|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-12-03T21:38:26+00:00",
+     "publication_delay_h": 3.64,
+     "file": "data/synoptic/gfs/2026120318.nc",
+     "bytes": 11542321,
+     "variables": 91,
+     "sha256": "2c323bec567988a8dbb8b79764207d4122e49c708cf2ee329b3fa33c004fad7d"
+    },
+    "2026-12-04T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-12-05|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-12-04T15:42:14+00:00",
+     "publication_delay_h": 3.7,
+     "file": "data/synoptic/gfs/2026120412.nc",
+     "bytes": 14173381,
+     "variables": 91,
+     "sha256": "eb61f72a3c96f8495fc20f0484f663ac15bbf545c9af4ea038f8fa43f6c1c4ec"
+    },
+    "2026-12-04T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-12-05|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-12-04T21:37:48+00:00",
+     "publication_delay_h": 3.63,
+     "file": "data/synoptic/gfs/2026120418.nc",
+     "bytes": 11616790,
+     "variables": 91,
+     "sha256": "384d6887163f84666cd380e55820ac162f187ae7674ab9b79e9a3dc6bffeb243"
+    },
+    "2026-12-05T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-12-06|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-12-05T15:41:06+00:00",
+     "publication_delay_h": 3.69,
+     "file": "data/synoptic/gfs/2026120512.nc",
+     "bytes": 14424923,
+     "variables": 91,
+     "sha256": "47c556f358d0256ac3247b6cc70b7ed82f3b53f1319a4b76662af57a706ea9f7"
+    },
+    "2026-12-05T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-12-06|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-12-05T21:40:06+00:00",
+     "publication_delay_h": 3.67,
+     "file": "data/synoptic/gfs/2026120518.nc",
+     "bytes": 11673683,
+     "variables": 91,
+     "sha256": "3a5d523122430e1f4eeac2c11965d144aefb34f32f52332f218dc3c36421222b"
+    },
+    "2026-12-06T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-12-07|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-12-06T15:54:28+00:00",
+     "publication_delay_h": 3.91,
+     "file": "data/synoptic/gfs/2026120612.nc",
+     "bytes": 13737989,
+     "variables": 91,
+     "sha256": "aafc057b1ffd747322bf76a5ee0e789157c686cf57cedb79e390fa7971d8bb71"
+    },
+    "2026-12-06T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-12-07|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-12-06T21:39:45+00:00",
+     "publication_delay_h": 3.66,
+     "file": "data/synoptic/gfs/2026120618.nc",
+     "bytes": 11451637,
+     "variables": 91,
+     "sha256": "f007991236224fd48a83fa6f3fc1aa56725f7cd9953e62512470f6e9a976a53e"
+    },
+    "2026-12-07T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-12-08|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-12-07T15:39:19+00:00",
+     "publication_delay_h": 3.66,
+     "file": "data/synoptic/gfs/2026120712.nc",
+     "bytes": 13422216,
+     "variables": 91,
+     "sha256": "e143a50bee9a95d2d9a062a87f9ea84f62df619e27b5ba462d17027ac0f7eb4e"
+    },
+    "2026-12-07T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-12-08|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-12-07T21:37:17+00:00",
+     "publication_delay_h": 3.62,
+     "file": "data/synoptic/gfs/2026120718.nc",
+     "bytes": 11052782,
+     "variables": 91,
+     "sha256": "273fef03bb7c75d4d61a6f70703ebbe40d7f9c07ca2237248a8fd45814b2571b"
+    },
+    "2026-12-08T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-12-09|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-12-08T15:39:58+00:00",
+     "publication_delay_h": 3.67,
+     "file": "data/synoptic/gfs/2026120812.nc",
+     "bytes": 13299799,
+     "variables": 91,
+     "sha256": "3f30757d89ebc70fb987fccde0ab327e348c9f0bb8481c3b27635bce030c45b2"
+    },
+    "2026-12-08T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-12-09|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-12-08T21:37:41+00:00",
+     "publication_delay_h": 3.63,
+     "file": "data/synoptic/gfs/2026120818.nc",
+     "bytes": 10985982,
+     "variables": 91,
+     "sha256": "a5840d7f286613e94e78f99a7d40e24e9ce2d132923c7c318c13a4e1e6a8646e"
+    },
+    "2026-12-09T12Z": {
+     "leads": [
+      12,
+      15,
+      18,
+      21,
+      24
+     ],
+     "events": [
+      "2026-12-10|morning"
+     ],
+     "found": 5,
+     "last_step_published": "2026-12-09T15:39:56+00:00",
+     "publication_delay_h": 3.67,
+     "file": "data/synoptic/gfs/2026120912.nc",
+     "bytes": 13574482,
+     "variables": 91,
+     "sha256": "ef5873f3a89f037dd11275c86eaecf927db36e2e39593fca8853677a57e394b9"
+    },
+    "2026-12-09T18Z": {
+     "leads": [
+      9,
+      12,
+      15,
+      18
+     ],
+     "events": [
+      "2026-12-10|afternoon_update"
+     ],
+     "found": 4,
+     "last_step_published": "2026-12-09T21:37:43+00:00",
+     "publication_delay_h": 3.63,
+     "file": "data/synoptic/gfs/2026120918.nc",
+     "bytes": 11066975,
+     "variables": 91,
+     "sha256": "76e42e56ae7df26cc9d98ea4a426502cfc573a3363420430e0550b6cb6657ee4"
+    }
+   },
+   "missing": [],
+   "not_yet_published": [],
+   "inventory": {
+    "sample": "2026-11-24T12Z+12h",
+    "keys": [
+     "4LFTX:surface",
+     "ABSV:0.01 mb",
+     "ABSV:0.02 mb",
+     "ABSV:0.04 mb",
+     "ABSV:0.07 mb",
+     "ABSV:0.1 mb",
+     "ABSV:0.2 mb",
+     "ABSV:0.4 mb",
+     "ABSV:0.7 mb",
+     "ABSV:1 mb",
+     "ABSV:10 mb",
+     "ABSV:100 mb",
+     "ABSV:1000 mb",
+     "ABSV:15 mb",
+     "ABSV:150 mb",
+     "ABSV:2 mb",
+     "ABSV:20 mb",
+     "ABSV:200 mb",
+     "ABSV:250 mb",
+     "ABSV:3 mb",
+     "ABSV:30 mb",
+     "ABSV:300 mb",
+     "ABSV:350 mb",
+     "ABSV:40 mb",
+     "ABSV:400 mb",
+     "ABSV:450 mb",
+     "ABSV:5 mb",
+     "ABSV:50 mb",
+     "ABSV:500 mb",
+     "ABSV:550 mb",
+     "ABSV:600 mb",
+     "ABSV:650 mb",
+     "ABSV:7 mb",
+     "ABSV:70 mb",
+     "ABSV:700 mb",
+     "ABSV:750 mb",
+     "ABSV:800 mb",
+     "ABSV:850 mb",
+     "ABSV:900 mb",
+     "ABSV:925 mb",
+     "ABSV:950 mb",
+     "ABSV:975 mb",
+     "ACPCP:surface",
+     "ALBDO:surface",
+     "APCP:surface",
+     "APTMP:2 m above ground",
+     "CAPE:180-0 mb above ground",
+     "CAPE:255-0 mb above ground",
+     "CAPE:90-0 mb above ground",
+     "CAPE:surface",
+     "CFRZR:surface",
+     "CICEP:surface",
+     "CIN:180-0 mb above ground",
+     "CIN:255-0 mb above ground",
+     "CIN:90-0 mb above ground",
+     "CIN:surface",
+     "CLMR:1 hybrid level",
+     "CLMR:100 mb",
+     "CLMR:1000 mb",
+     "CLMR:150 mb",
+     "CLMR:200 mb",
+     "CLMR:250 mb",
+     "CLMR:300 mb",
+     "CLMR:350 mb",
+     "CLMR:400 mb",
+     "CLMR:450 mb",
+     "CLMR:50 mb",
+     "CLMR:500 mb",
+     "CLMR:550 mb",
+     "CLMR:600 mb",
+     "CLMR:650 mb",
+     "CLMR:700 mb",
+     "CLMR:750 mb",
+     "CLMR:800 mb",
+     "CLMR:850 mb",
+     "CLMR:900 mb",
+     "CLMR:925 mb",
+     "CLMR:950 mb",
+     "CLMR:975 mb",
+     "CNWAT:surface",
+     "CPOFP:surface",
+     "CPRAT:surface",
+     "CRAIN:surface",
+     "CSNOW:surface",
+     "CWAT:entire atmosphere (considered as a single layer)",
+     "CWORK:entire atmosphere (considered as a single layer)",
+     "DLWRF:surface",
+     "DPT:2 m above ground",
+     "DSWRF:surface",
+     "DZDT:0.01 mb",
+     "DZDT:0.02 mb",
+     "DZDT:0.04 mb",
+     "DZDT:0.07 mb",
+     "DZDT:0.1 mb",
+     "DZDT:0.2 mb",
+     "DZDT:0.4 mb",
+     "DZDT:0.7 mb",
+     "DZDT:1 mb",
+     "DZDT:10 mb",
+     "DZDT:100 mb",
+     "DZDT:1000 mb",
+     "DZDT:15 mb",
+     "DZDT:150 mb",
+     "DZDT:2 mb",
+     "DZDT:20 mb",
+     "DZDT:200 mb",
+     "DZDT:250 mb",
+     "DZDT:3 mb",
+     "DZDT:30 mb",
+     "DZDT:300 mb",
+     "DZDT:350 mb",
+     "DZDT:40 mb",
+     "DZDT:400 mb",
+     "DZDT:450 mb",
+     "DZDT:5 mb",
+     "DZDT:50 mb",
+     "DZDT:500 mb",
+     "DZDT:550 mb",
+     "DZDT:600 mb",
+     "DZDT:650 mb",
+     "DZDT:7 mb",
+     "DZDT:70 mb",
+     "DZDT:700 mb",
+     "DZDT:750 mb",
+     "DZDT:800 mb",
+     "DZDT:850 mb",
+     "DZDT:900 mb",
+     "DZDT:925 mb",
+     "DZDT:950 mb",
+     "DZDT:975 mb",
+     "FLDCP:surface",
+     "FRICV:surface",
+     "GFLUX:surface",
+     "GRLE:1 hybrid level",
+     "GRLE:100 mb",
+     "GRLE:1000 mb",
+     "GRLE:150 mb",
+     "GRLE:200 mb",
+     "GRLE:250 mb",
+     "GRLE:300 mb",
+     "GRLE:350 mb",
+     "GRLE:400 mb",
+     "GRLE:450 mb",
+     "GRLE:50 mb",
+     "GRLE:500 mb",
+     "GRLE:550 mb",
+     "GRLE:600 mb",
+     "GRLE:650 mb",
+     "GRLE:700 mb",
+     "GRLE:750 mb",
+     "GRLE:800 mb",
+     "GRLE:850 mb",
+     "GRLE:900 mb",
+     "GRLE:925 mb",
+     "GRLE:950 mb",
+     "GRLE:975 mb",
+     "GUST:surface",
+     "HCDC:high cloud layer",
+     "HGT:0.01 mb",
+     "HGT:0.02 mb",
+     "HGT:0.04 mb",
+     "HGT:0.07 mb",
+     "HGT:0.1 mb",
+     "HGT:0.2 mb",
+     "HGT:0.4 mb",
+     "HGT:0.7 mb",
+     "HGT:0C isotherm",
+     "HGT:1 mb",
+     "HGT:10 mb",
+     "HGT:100 mb",
+     "HGT:1000 mb",
+     "HGT:15 mb",
+     "HGT:150 mb",
+     "HGT:2 mb",
+     "HGT:20 mb",
+     "HGT:200 mb",
+     "HGT:250 mb",
+     "HGT:3 mb",
+     "HGT:30 mb",
+     "HGT:300 mb",
+     "HGT:350 mb",
+     "HGT:40 mb",
+     "HGT:400 mb",
+     "HGT:450 mb",
+     "HGT:5 mb",
+     "HGT:50 mb",
+     "HGT:500 mb",
+     "HGT:550 mb",
+     "HGT:600 mb",
+     "HGT:650 mb",
+     "HGT:7 mb",
+     "HGT:70 mb",
+     "HGT:700 mb",
+     "HGT:750 mb",
+     "HGT:800 mb",
+     "HGT:850 mb",
+     "HGT:900 mb",
+     "HGT:925 mb",
+     "HGT:950 mb",
+     "HGT:975 mb",
+     "HGT:PV=-2e-06 (Km^2/kg/s) surface",
+     "HGT:PV=2e-06 (Km^2/kg/s) surface",
+     "HGT:cloud ceiling",
+     "HGT:highest tropospheric freezing level",
+     "HGT:max wind",
+     "HGT:surface",
+     "HGT:tropopause",
+     "HINDEX:surface",
+     "HLCY:3000-0 m above ground",
+     "HPBL:surface",
+     "ICAHT:max wind",
+     "ICAHT:tropopause",
+     "ICEC:surface",
+     "ICEG:10 m above mean sea level",
+     "ICETK:surface",
+     "ICETMP:surface",
+     "ICMR:1 hybrid level",
+     "ICMR:100 mb",
+     "ICMR:1000 mb",
+     "ICMR:150 mb",
+     "ICMR:200 mb",
+     "ICMR:250 mb",
+     "ICMR:300 mb",
+     "ICMR:350 mb",
+     "ICMR:400 mb",
+     "ICMR:450 mb",
+     "ICMR:50 mb",
+     "ICMR:500 mb",
+     "ICMR:550 mb",
+     "ICMR:600 mb",
+     "ICMR:650 mb",
+     "ICMR:700 mb",
+     "ICMR:750 mb",
+     "ICMR:800 mb",
+     "ICMR:850 mb",
+     "ICMR:900 mb",
+     "ICMR:925 mb",
+     "ICMR:950 mb",
+     "ICMR:975 mb",
+     "LAND:surface",
+     "LCDC:low cloud layer",
+     "LFTX:surface",
+     "LHTFL:surface",
+     "MCDC:middle cloud layer",
+     "MSLET:mean sea level",
+     "O3MR:0.01 mb",
+     "O3MR:0.02 mb",
+     "O3MR:0.04 mb",
+     "O3MR:0.07 mb",
+     "O3MR:0.1 mb",
+     "O3MR:0.2 mb",
+     "O3MR:0.4 mb",
+     "O3MR:0.7 mb",
+     "O3MR:1 mb",
+     "O3MR:10 mb",
+     "O3MR:100 mb",
+     "O3MR:1000 mb",
+     "O3MR:15 mb",
+     "O3MR:150 mb",
+     "O3MR:2 mb",
+     "O3MR:20 mb",
+     "O3MR:200 mb",
+     "O3MR:250 mb",
+     "O3MR:3 mb",
+     "O3MR:30 mb",
+     "O3MR:300 mb",
+     "O3MR:350 mb",
+     "O3MR:40 mb",
+     "O3MR:400 mb",
+     "O3MR:450 mb",
+     "O3MR:5 mb",
+     "O3MR:50 mb",
+     "O3MR:500 mb",
+     "O3MR:550 mb",
+     "O3MR:600 mb",
+     "O3MR:650 mb",
+     "O3MR:7 mb",
+     "O3MR:70 mb",
+     "O3MR:700 mb",
+     "O3MR:750 mb",
+     "O3MR:800 mb",
+     "O3MR:850 mb",
+     "O3MR:900 mb",
+     "O3MR:925 mb",
+     "O3MR:950 mb",
+     "O3MR:975 mb",
+     "PEVPR:surface",
+     "PLPL:255-0 mb above ground",
+     "POT:0.995 sigma level",
+     "PRATE:surface",
+     "PRES:80 m above ground",
+     "PRES:PV=-2e-06 (Km^2/kg/s) surface",
+     "PRES:PV=2e-06 (Km^2/kg/s) surface",
+     "PRES:convective cloud bottom level",
+     "PRES:convective cloud top level",
+     "PRES:high cloud bottom level",
+     "PRES:high cloud top level",
+     "PRES:low cloud bottom level",
+     "PRES:low cloud top level",
+     "PRES:max wind",
+     "PRES:middle cloud bottom level",
+     "PRES:middle cloud top level",
+     "PRES:surface",
+     "PRES:tropopause",
+     "PRMSL:mean sea level",
+     "PWAT:entire atmosphere (considered as a single layer)",
+     "REFC:entire atmosphere",
+     "REFD:1 hybrid level",
+     "REFD:1000 m above ground",
+     "REFD:2 hybrid level",
+     "REFD:4000 m above ground",
+     "RH:0.01 mb",
+     "RH:0.02 mb",
+     "RH:0.04 mb",
+     "RH:0.07 mb",
+     "RH:0.1 mb",
+     "RH:0.2 mb",
+     "RH:0.33-1 sigma layer",
+     "RH:0.4 mb",
+     "RH:0.44-0.72 sigma layer",
+     "RH:0.44-1 sigma layer",
+     "RH:0.7 mb",
+     "RH:0.72-0.94 sigma layer",
+     "RH:0.995 sigma level",
+     "RH:0C isotherm",
+     "RH:1 mb",
+     "RH:10 mb",
+     "RH:100 mb",
+     "RH:1000 mb",
+     "RH:15 mb",
+     "RH:150 mb",
+     "RH:2 m above ground",
+     "RH:2 mb",
+     "RH:20 mb",
+     "RH:200 mb",
+     "RH:250 mb",
+     "RH:3 mb",
+     "RH:30 mb",
+     "RH:30-0 mb above ground",
+     "RH:300 mb",
+     "RH:350 mb",
+     "RH:40 mb",
+     "RH:400 mb",
+     "RH:450 mb",
+     "RH:5 mb",
+     "RH:50 mb",
+     "RH:500 mb",
+     "RH:550 mb",
+     "RH:600 mb",
+     "RH:650 mb",
+     "RH:7 mb",
+     "RH:70 mb",
+     "RH:700 mb",
+     "RH:750 mb",
+     "RH:800 mb",
+     "RH:850 mb",
+     "RH:900 mb",
+     "RH:925 mb",
+     "RH:950 mb",
+     "RH:975 mb",
+     "RH:entire atmosphere (considered as a single layer)",
+     "RH:highest tropospheric freezing level",
+     "RWMR:1 hybrid level",
+     "RWMR:100 mb",
+     "RWMR:1000 mb",
+     "RWMR:150 mb",
+     "RWMR:200 mb",
+     "RWMR:250 mb",
+     "RWMR:300 mb",
+     "RWMR:350 mb",
+     "RWMR:400 mb",
+     "RWMR:450 mb",
+     "RWMR:50 mb",
+     "RWMR:500 mb",
+     "RWMR:550 mb",
+     "RWMR:600 mb",
+     "RWMR:650 mb",
+     "RWMR:700 mb",
+     "RWMR:750 mb",
+     "RWMR:800 mb",
+     "RWMR:850 mb",
+     "RWMR:900 mb",
+     "RWMR:925 mb",
+     "RWMR:950 mb",
+     "RWMR:975 mb",
+     "SFCR:surface",
+     "SHTFL:surface",
+     "SNMR:1 hybrid level",
+     "SNMR:100 mb",
+     "SNMR:1000 mb",
+     "SNMR:150 mb",
+     "SNMR:200 mb",
+     "SNMR:250 mb",
+     "SNMR:300 mb",
+     "SNMR:350 mb",
+     "SNMR:400 mb",
+     "SNMR:450 mb",
+     "SNMR:50 mb",
+     "SNMR:500 mb",
+     "SNMR:550 mb",
+     "SNMR:600 mb",
+     "SNMR:650 mb",
+     "SNMR:700 mb",
+     "SNMR:750 mb",
+     "SNMR:800 mb",
+     "SNMR:850 mb",
+     "SNMR:900 mb",
+     "SNMR:925 mb",
+     "SNMR:950 mb",
+     "SNMR:975 mb",
+     "SNOD:surface",
+     "SOILL:0-0.1 m below ground",
+     "SOILL:0.1-0.4 m below ground",
+     "SOILL:0.4-1 m below ground",
+     "SOILL:1-2 m below ground",
+     "SOILW:0-0.1 m below ground",
+     "SOILW:0.1-0.4 m below ground",
+     "SOILW:0.4-1 m below ground",
+     "SOILW:1-2 m below ground",
+     "SOTYP:surface",
+     "SPFH:0.01 mb",
+     "SPFH:0.02 mb",
+     "SPFH:0.04 mb",
+     "SPFH:0.07 mb",
+     "SPFH:0.1 mb",
+     "SPFH:0.2 mb",
+     "SPFH:0.4 mb",
+     "SPFH:0.7 mb",
+     "SPFH:1 mb",
+     "SPFH:10 mb",
+     "SPFH:100 mb",
+     "SPFH:1000 mb",
+     "SPFH:15 mb",
+     "SPFH:150 mb",
+     "SPFH:2 m above ground",
+     "SPFH:2 mb",
+     "SPFH:20 mb",
+     "SPFH:200 mb",
+     "SPFH:250 mb",
+     "SPFH:3 mb",
+     "SPFH:30 mb",
+     "SPFH:30-0 mb above ground",
+     "SPFH:300 mb",
+     "SPFH:350 mb",
+     "SPFH:40 mb",
+     "SPFH:400 mb",
+     "SPFH:450 mb",
+     "SPFH:5 mb",
+     "SPFH:50 mb",
+     "SPFH:500 mb",
+     "SPFH:550 mb",
+     "SPFH:600 mb",
+     "SPFH:650 mb",
+     "SPFH:7 mb",
+     "SPFH:70 mb",
+     "SPFH:700 mb",
+     "SPFH:750 mb",
+     "SPFH:80 m above ground",
+     "SPFH:800 mb",
+     "SPFH:850 mb",
+     "SPFH:900 mb",
+     "SPFH:925 mb",
+     "SPFH:950 mb",
+     "SPFH:975 mb",
+     "SUNSD:surface",
+     "TCDC:100 mb",
+     "TCDC:1000 mb",
+     "TCDC:150 mb",
+     "TCDC:200 mb",
+     "TCDC:250 mb",
+     "TCDC:300 mb",
+     "TCDC:350 mb",
+     "TCDC:400 mb",
+     "TCDC:450 mb",
+     "TCDC:50 mb",
+     "TCDC:500 mb",
+     "TCDC:550 mb",
+     "TCDC:600 mb",
+     "TCDC:650 mb",
+     "TCDC:700 mb",
+     "TCDC:750 mb",
+     "TCDC:800 mb",
+     "TCDC:850 mb",
+     "TCDC:900 mb",
+     "TCDC:925 mb",
+     "TCDC:950 mb",
+     "TCDC:975 mb",
+     "TCDC:boundary layer cloud layer",
+     "TCDC:convective cloud layer",
+     "TCDC:entire atmosphere",
+     "TMAX:2 m above ground",
+     "TMIN:2 m above ground",
+     "TMP:0.01 mb",
+     "TMP:0.02 mb",
+     "TMP:0.04 mb",
+     "TMP:0.07 mb",
+     "TMP:0.1 mb",
+     "TMP:0.2 mb",
+     "TMP:0.4 mb",
+     "TMP:0.7 mb",
+     "TMP:0.995 sigma level",
+     "TMP:1 mb",
+     "TMP:10 mb",
+     "TMP:100 m above ground",
+     "TMP:100 mb",
+     "TMP:1000 mb",
+     "TMP:15 mb",
+     "TMP:150 mb",
+     "TMP:1829 m above mean sea level",
+     "TMP:2 m above ground",
+     "TMP:2 mb",
+     "TMP:20 mb",
+     "TMP:200 mb",
+     "TMP:250 mb",
+     "TMP:2743 m above mean sea level",
+     "TMP:3 mb",
+     "TMP:30 mb",
+     "TMP:30-0 mb above ground",
+     "TMP:300 mb",
+     "TMP:350 mb",
+     "TMP:3658 m above mean sea level",
+     "TMP:40 mb",
+     "TMP:400 mb",
+     "TMP:450 mb",
+     "TMP:5 mb",
+     "TMP:50 mb",
+     "TMP:500 mb",
+     "TMP:550 mb",
+     "TMP:600 mb",
+     "TMP:650 mb",
+     "TMP:7 mb",
+     "TMP:70 mb",
+     "TMP:700 mb",
+     "TMP:750 mb",
+     "TMP:80 m above ground",
+     "TMP:800 mb",
+     "TMP:850 mb",
+     "TMP:900 mb",
+     "TMP:925 mb",
+     "TMP:950 mb",
+     "TMP:975 mb",
+     "TMP:PV=-2e-06 (Km^2/kg/s) surface",
+     "TMP:PV=2e-06 (Km^2/kg/s) surface",
+     "TMP:high cloud top level",
+     "TMP:low cloud top level",
+     "TMP:max wind",
+     "TMP:middle cloud top level",
+     "TMP:surface",
+     "TMP:tropopause",
+     "TOZNE:entire atmosphere (considered as a single layer)",
+     "TSOIL:0-0.1 m below ground",
+     "TSOIL:0.1-0.4 m below ground",
+     "TSOIL:0.4-1 m below ground",
+     "TSOIL:1-2 m below ground",
+     "U-GWD:surface",
+     "UFLX:surface",
+     "UGRD:0.01 mb",
+     "UGRD:0.02 mb",
+     "UGRD:0.04 mb",
+     "UGRD:0.07 mb",
+     "UGRD:0.1 mb",
+     "UGRD:0.2 mb",
+     "UGRD:0.4 mb",
+     "UGRD:0.7 mb",
+     "UGRD:0.995 sigma level",
+     "UGRD:1 mb",
+     "UGRD:10 m above ground",
+     "UGRD:10 mb",
+     "UGRD:100 m above ground",
+     "UGRD:100 mb",
+     "UGRD:1000 mb",
+     "UGRD:15 mb",
+     "UGRD:150 mb",
+     "UGRD:1829 m above mean sea level",
+     "UGRD:2 mb",
+     "UGRD:20 m above ground",
+     "UGRD:20 mb",
+     "UGRD:200 mb",
+     "UGRD:250 mb",
+     "UGRD:2743 m above mean sea level",
+     "UGRD:3 mb",
+     "UGRD:30 m above ground",
+     "UGRD:30 mb",
+     "UGRD:30-0 mb above ground",
+     "UGRD:300 mb",
+     "UGRD:350 mb",
+     "UGRD:3658 m above mean sea level",
+     "UGRD:40 m above ground",
+     "UGRD:40 mb",
+     "UGRD:400 mb",
+     "UGRD:450 mb",
+     "UGRD:5 mb",
+     "UGRD:50 m above ground",
+     "UGRD:50 mb",
+     "UGRD:500 mb",
+     "UGRD:550 mb",
+     "UGRD:600 mb",
+     "UGRD:650 mb",
+     "UGRD:7 mb",
+     "UGRD:70 mb",
+     "UGRD:700 mb",
+     "UGRD:750 mb",
+     "UGRD:80 m above ground",
+     "UGRD:800 mb",
+     "UGRD:850 mb",
+     "UGRD:900 mb",
+     "UGRD:925 mb",
+     "UGRD:950 mb",
+     "UGRD:975 mb",
+     "UGRD:PV=-2e-06 (Km^2/kg/s) surface",
+     "UGRD:PV=2e-06 (Km^2/kg/s) surface",
+     "UGRD:max wind",
+     "UGRD:planetary boundary layer",
+     "UGRD:tropopause",
+     "ULWRF:surface",
+     "ULWRF:top of atmosphere",
+     "USTM:6000-0 m above ground",
+     "USWRF:surface",
+     "USWRF:top of atmosphere",
+     "V-GWD:surface",
+     "VEG:surface",
+     "VFLX:surface",
+     "VGRD:0.01 mb",
+     "VGRD:0.02 mb",
+     "VGRD:0.04 mb",
+     "VGRD:0.07 mb",
+     "VGRD:0.1 mb",
+     "VGRD:0.2 mb",
+     "VGRD:0.4 mb",
+     "VGRD:0.7 mb",
+     "VGRD:0.995 sigma level",
+     "VGRD:1 mb",
+     "VGRD:10 m above ground",
+     "VGRD:10 mb",
+     "VGRD:100 m above ground",
+     "VGRD:100 mb",
+     "VGRD:1000 mb",
+     "VGRD:15 mb",
+     "VGRD:150 mb",
+     "VGRD:1829 m above mean sea level",
+     "VGRD:2 mb",
+     "VGRD:20 m above ground",
+     "VGRD:20 mb",
+     "VGRD:200 mb",
+     "VGRD:250 mb",
+     "VGRD:2743 m above mean sea level",
+     "VGRD:3 mb",
+     "VGRD:30 m above ground",
+     "VGRD:30 mb",
+     "VGRD:30-0 mb above ground",
+     "VGRD:300 mb",
+     "VGRD:350 mb",
+     "VGRD:3658 m above mean sea level",
+     "VGRD:40 m above ground",
+     "VGRD:40 mb",
+     "VGRD:400 mb",
+     "VGRD:450 mb",
+     "VGRD:5 mb",
+     "VGRD:50 m above ground",
+     "VGRD:50 mb",
+     "VGRD:500 mb",
+     "VGRD:550 mb",
+     "VGRD:600 mb",
+     "VGRD:650 mb",
+     "VGRD:7 mb",
+     "VGRD:70 mb",
+     "VGRD:700 mb",
+     "VGRD:750 mb",
+     "VGRD:80 m above ground",
+     "VGRD:800 mb",
+     "VGRD:850 mb",
+     "VGRD:900 mb",
+     "VGRD:925 mb",
+     "VGRD:950 mb",
+     "VGRD:975 mb",
+     "VGRD:PV=-2e-06 (Km^2/kg/s) surface",
+     "VGRD:PV=2e-06 (Km^2/kg/s) surface",
+     "VGRD:max wind",
+     "VGRD:planetary boundary layer",
+     "VGRD:tropopause",
+     "VIS:surface",
+     "VRATE:planetary boundary layer",
+     "VSTM:6000-0 m above ground",
+     "VVEL:0.01 mb",
+     "VVEL:0.02 mb",
+     "VVEL:0.04 mb",
+     "VVEL:0.07 mb",
+     "VVEL:0.1 mb",
+     "VVEL:0.2 mb",
+     "VVEL:0.4 mb",
+     "VVEL:0.7 mb",
+     "VVEL:0.995 sigma level",
+     "VVEL:1 mb",
+     "VVEL:10 mb",
+     "VVEL:100 mb",
+     "VVEL:1000 mb",
+     "VVEL:15 mb",
+     "VVEL:150 mb",
+     "VVEL:2 mb",
+     "VVEL:20 mb",
+     "VVEL:200 mb",
+     "VVEL:250 mb",
+     "VVEL:3 mb",
+     "VVEL:30 mb",
+     "VVEL:300 mb",
+     "VVEL:350 mb",
+     "VVEL:40 mb",
+     "VVEL:400 mb",
+     "VVEL:450 mb",
+     "VVEL:5 mb",
+     "VVEL:50 mb",
+     "VVEL:500 mb",
+     "VVEL:550 mb",
+     "VVEL:600 mb",
+     "VVEL:650 mb",
+     "VVEL:7 mb",
+     "VVEL:70 mb",
+     "VVEL:700 mb",
+     "VVEL:750 mb",
+     "VVEL:800 mb",
+     "VVEL:850 mb",
+     "VVEL:900 mb",
+     "VVEL:925 mb",
+     "VVEL:950 mb",
+     "VVEL:975 mb",
+     "VWSH:PV=-2e-06 (Km^2/kg/s) surface",
+     "VWSH:PV=2e-06 (Km^2/kg/s) surface",
+     "VWSH:tropopause",
+     "WATR:surface",
+     "WEASD:surface",
+     "WILT:surface"
+    ],
+    "selected": 92,
+    "selected_bytes": null
+   }
+  }
+ },
+ "per_model": {
+  "ecmwf": {
+   "bytes": 8040925945,
+   "requests": 8734,
+   "failed": 0,
+   "retries": 0
+  },
+  "gfs": {
+   "bytes": 10453711593,
+   "requests": 6480,
+   "failed": 0,
+   "retries": 0
+  }
+ },
+ "resources": {
+  "downloaded_bytes": 18494637538,
+  "requests": 15214,
+  "retries": 0,
+  "failed_requests": 0,
+  "fetch_seconds": 4726.0,
+  "decode_crop_seconds": 1200.6,
+  "wall_seconds": 2556.4,
+  "peak_rss_mb": 1612.7
+ }
+}

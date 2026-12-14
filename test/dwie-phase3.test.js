@@ -132,3 +132,19 @@ test('terrain-day-1: daytime only, 6.5 K/km, no dew point, frozen constants', ()
   assert.equal(terrainAdjustT2({ t2: 20, modelHeightM: 100, stationHeightM: 200, validUtc: '2026-12-10T07:00Z' }).adjusted, false, '5 pm is outside');
   assert.ok(!('td2' in day) && !/dew/.test(JSON.stringify(Object.keys(day))), 'no dew-point output');
 });
+
+import { compareScenarios, persistence } from '../dwie/scenarios.js';
+test('scenarios: dry vs wet is a scenario difference; heavy rain and deep lows are kept as alternatives', () => {
+  const m = [
+    { source: 'ecmwf_ifs025', rain: { mv: { d25: 14.5 }, twb: { d25: 0 } }, msl_min: { cs: 1001.7 } },
+    { source: 'gfs_seamless', rain: { mv: { d25: 0 }, twb: { d25: 0.3 } }, msl_min: { cs: 1005.9 } },
+    { source: 'ncep_aigfs025', rain: { mv: { d25: 30 }, twb: { d25: 0.2 } }, msl_min: { cs: 998.5 } },
+  ];
+  const r = compareScenarios(m, { places: ['mv', 'twb'], days: ['d25'], offshore: ['cs'] });
+  assert.equal(r.rain['mv|d25'].kind, 'scenario'); assert.equal(r.rain['twb|d25'].kind, 'agree');
+  assert.ok(r.alternatives.some(a => a.type === 'heavy rain' && a.source === 'ncep_aigfs025'));
+  assert.ok(r.alternatives.some(a => /tropical/.test(a.type) && a.hpa === 998.5));
+  assert.equal(r.pressure.cs.kind, 'scenario');
+  const p = persistence([{ source: 'ecmwf_ifs025', rain: { mv: { d25: 0.2 } } }], [m[0]], { places: ['mv'], days: ['d25'] });
+  assert.equal(p.ecmwf_ifs025.unchanged_share, 0); assert.match(p.ecmwf_ifs025.changed[0], /dry → wet/);
+});

@@ -29,6 +29,8 @@ jobs:
           echo "from=$(jq -r .runs_from tools/synoptic/job.json)" >> $GITHUB_OUTPUT
           echo "maxgb=$(jq -r .max_gb tools/synoptic/job.json)" >> $GITHUB_OUTPUT
           echo "label=$(jq -r '.label // .mode' tools/synoptic/job.json)" >> $GITHUB_OUTPUT
+          echo "pfrom=$(jq -r '.probe_from // "2026-11-12"' tools/synoptic/job.json)" >> $GITHUB_OUTPUT
+          echo "pto=$(jq -r '.probe_to // "2026-12-11"' tools/synoptic/job.json)" >> $GITHUB_OUTPUT
       - name: Mirror probe
         if: steps.job.outputs.mode == 'probe'
         run: bash tools/synoptic/probe.sh
@@ -39,6 +41,8 @@ jobs:
           SYN_RUNS_FROM: ${{ steps.job.outputs.from }}
           SYN_MAX_GB: ${{ steps.job.outputs.maxgb }}
           SYN_VERBOSE: "1"
+          SYN_FROM: ${{ steps.job.outputs.pfrom }}
+          SYN_TO: ${{ steps.job.outputs.pto }}
         run: |
           [ "${{ steps.job.outputs.mode }}" = probe ] && exit 0
           if [ "${{ steps.job.outputs.mode }}" = availability ]; then python -u tools/synoptic/availability.py; cp data/synoptic/availability.json data/synoptic/preserve-report.json; touch data/synoptic/time.txt; exit 0; fi

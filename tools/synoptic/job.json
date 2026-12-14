@@ -1,1 +1,1 @@
-{ "mode": "full", "label": "dec11-b", "models": "ecmwf,gfs", "runs_from": "2026-12-11T00", "max_gb": "12", "try": 10 }
+{"mode": "availability", "label": "avail-dec14", "models": "ecmwf,gfs", "runs_from": "2026-11-14T00", "max_gb": "0", "probe_from": "2026-11-14", "probe_to": "2026-12-13"}

@@ -91,3 +91,21 @@ test('workflows: archive batches reserve in the ledger before downloading and se
   const live = readFileSync(join(ROOT, 'tools/dwie/live.mjs'), 'utf8');
   assert.ok(live.indexOf('ledger.reserve(') < live.indexOf('await guard.start()'));
 });
+
+import { parseMembers, accumulate, calendarDayAest, bomDayEnding, extremes } from '../dwie/ensembles.js';
+function ens3h(stepH) {
+  const time = Array.from({ length: 48 / stepH + 1 }, (_, i) => new Date(Date.parse('2026-12-24T00:00Z') + i * stepH * 3600e3).toISOString().slice(0, 16));
+  const hourly = { time, precipitation: time.map(() => 1), precipitation_member01: time.map(() => 2) };
+  return parseMembers({ hourly }, 'ncep_gefs05');
+}
+test('ensembles: accumulation windows report the actual native window', () => {
+  const c = accumulate(ens3h(3), calendarDayAest('2026-12-25'));
+  assert.equal(c.exact, false); assert.equal(c.actual.start_aest, '2026-12-25 01:00'); assert.equal(c.actual.end_aest, '2026-12-26 01:00');
+  assert.match(c.limitation, /24 h/); assert.equal(c.median_mm, 12, '8 steps x 1 mm and 8 x 2 mm: median of {8, 16}');
+  const b = accumulate(ens3h(3), bomDayEnding('2026-12-25'));
+  assert.equal(b.actual.end_aest, '2026-12-25 10:00');
+  const h1 = accumulate(ens3h(1), calendarDayAest('2026-12-25'));
+  assert.equal(h1.exact, true); assert.equal(h1.limitation, null);
+  assert.equal(c.probability_type, 'raw member fraction (uncalibrated)');
+  assert.equal(extremes([1, 2, 80]).members_ge_high, 1);
+});

@@ -130,22 +130,28 @@ export function cycleChange(prev, cur) {
  * window edges do not fall on native boundaries the ACTUAL window is reported with the limitation.
  * @param {string} kind 'calendar_day' (midnight-midnight AEST) | 'bom_day' (9 am-9 am AEST) | 'custom'
  */
-export function accumulate(ens, { startUtc, endUtc, kind = 'custom', label }) {
+export function accumulate(ens, { startUtc, endUtc, kind = 'custom', label, align = 'nearest' }) {
   const P = ens.members.precipitation || [];
   const T = ens.times.map(t => Date.parse(t));
   const steps = T.slice(1).map((t, k) => t - T[k]);
-  const stepMs = Math.min(...steps);
-  const S = Date.parse(startUtc), E = Date.parse(endUtc);
+  const stepMs = Math.max(...steps);   // the coarsest native step governs alignment
+  let S = Date.parse(startUtc), E = Date.parse(endUtc);
+  // Native boundaries rarely fall on the requested edges (e.g. AEST midnight is 14 UTC). By default the window is
+  // shifted to the nearest native boundary keeping its length, and the actual window is reported.
+  if (align === 'nearest' && (S - T[0]) % stepMs !== 0) {
+    const off = ((S - T[0]) % stepMs + stepMs) % stepMs, shift = off <= stepMs / 2 ? -off : stepMs - off;
+    S += shift; E += shift;
+  }
   const idx = T.map((t, i) => ({ t, i, from: t - (i ? T[i] - T[i - 1] : stepMs) })).filter(x => x.from >= S && x.t <= E);
   if (!idx.length) return { available: false, reason: 'no complete native interval inside the window' };
   const actualS = Math.min(...idx.map(x => x.from)), actualE = Math.max(...idx.map(x => x.t));
   const totals = P.map(m => { const v = idx.map(x => m[x.i]); return v.some(x => x === null || x === undefined) ? null : v.reduce((a, b) => a + b, 0); }).filter(v => v !== null).sort((a, b) => a - b);
   const n = totals.length;
   const iso = (ms) => new Date(ms).toISOString().slice(0, 16) + 'Z', aest = (ms) => new Date(ms + 10 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
-  const exact = actualS === S && actualE === E;
+  const exact = actualS === Date.parse(startUtc) && actualE === Date.parse(endUtc);
   return { available: true, kind, label: label || kind, requested: { start_utc: iso(S), end_utc: iso(E) },
     actual: { start_utc: iso(actualS), end_utc: iso(actualE), start_aest: aest(actualS), end_aest: aest(actualE) }, exact,
-    limitation: exact ? null : `native ${stepMs / 3600e3}-hourly steps: the totals cover ${aest(actualS)} to ${aest(actualE)} AEST, not the requested window`,
+    limitation: exact ? null : `native ${stepMs / 3600e3}-hourly steps: the totals cover ${aest(actualS)} to ${aest(actualE)} AEST (${Math.round((actualE - actualS) / 3600e3)} h), not exactly the requested window`,
     members: n, median_mm: r1(q(totals, 0.5)), p10_mm: r1(q(totals, 0.1)), p90_mm: r1(q(totals, 0.9)), max_mm: r1(totals.at(-1) ?? null),
     raw_exceedance_percent: Object.fromEntries([1, 5, 10, 25, 50, 100].map(mm => [`ge_${mm}mm`, n ? r1(100 * totals.filter(v => v >= mm).length / n) : null])),
     probability_type: 'raw member fraction (uncalibrated)' };

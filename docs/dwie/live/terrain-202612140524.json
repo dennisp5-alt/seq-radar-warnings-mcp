@@ -1,0 +1,75 @@
+{
+ "task": "terrain",
+ "env": "actions:49219083973",
+ "note": "Phase 2 live check: terrain",
+ "started_utc": "2026-12-14T05:24:02.587Z",
+ "guard_start": {
+  "ok": true
+ },
+ "items": {
+  "bom_station_list": {
+   "status": 200,
+   "rows": 19514,
+   "matched": {
+    "94419": [
+     "140009 40 GREENBANK (DEFENCE) 2018 .. -27.6932 152.9935 SURVEY QLD 41.5 .. 94419"
+    ],
+    "94542": [
+     "041522 41 DALBY AIRPORT 1992 .. -27.1605 151.2633 SURVEY QLD 346.2 346.5 94542"
+    ],
+    "94549": [
+     "040922 40 KINGAROY AIRPORT 2001 .. -26.5737 151.8398 GPS QLD 433.7 434.5 94549"
+    ],
+    "94552": [
+     "041359 41 OAKEY AERO 1970 .. -27.4034 151.7413 GPS QLD 405.7 407.1 94552"
+    ],
+    "94553": [
+     "041175 41 APPLETHORPE 1965 .. -28.6217 151.9533 GPS QLD 871.6 872.6 94553"
+    ],
+    "94555": [
+     "041525 41 WARWICK 1994 .. -28.2061 152.1003 GPS QLD 475.4 475.8 94555"
+    ],
+    "94562": [
+     "040082 40 UNIVERSITY OF QUEENSLAND GATTON 1897 .. -27.5436 152.3375 GPS QLD 89.0 .. 94562"
+    ],
+    "94568": [
+     "040004 40 AMBERLEY AMO 1941 .. -27.6297 152.7111 GPS QLD 24.2 24.9 94568"
+    ],
+    "94569": [
+     "040861 40 SUNSHINE COAST AIRPORT 1994 .. -26.5990 153.0912 SURVEY QLD 3.4 3.7 94569"
+    ],
+    "94575": [
+     "040211 40 ARCHERFIELD AIRPORT 1929 .. -27.5715 153.0071 GPS QLD 12.5 13.0 94575"
+    ],
+    "94576": [
+     "040913 40 BRISBANE 1999 .. -27.4808 153.0389 GPS QLD 8.1 8.3 94576"
+    ],
+    "94578": [
+     "040842 40 BRISBANE AERO 1992 .. -27.3917 153.1292 GPS QLD 4.5 9.5 94578"
+    ],
+    "95551": [
+     "041529 41 TOOWOOMBA AIRPORT 1996 .. -27.5425 151.9134 GPS QLD 640.9 641.5 95551"
+    ],
+    "95572": [
+     "040988 40 NAMBOUR DAFF - HILLSIDE 2007 .. -26.6442 152.9383 GPS QLD 53.2 54.0 95572"
+    ],
+    "95575": [
+     "040983 40 BEAUDESERT DRUMLEY STREET 2007 .. -27.9707 152.9898 GPS QLD 47.8 48.4 95575"
+    ]
+   }
+  }
+ },
+ "ended_utc": "2026-12-14T05:24:03.257Z",
+ "guard": {
+  "suspended": null,
+  "run": {
+   "env": "actions:49219083973",
+   "started_utc": "2026-12-14T05:24:01.588Z",
+   "weighted": 0,
+   "requests": 0,
+   "http_429": 0,
+   "suspended": null,
+   "ended_utc": "2026-12-14T05:24:03.257Z"
+  }
+ }
+}

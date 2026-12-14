@@ -1,7 +1,7 @@
 {
  "day_aest": "2026-12-14",
  "used": {
-  "points": 420.09999999999997,
+  "points": 566.0999999999999,
   "trigger": 0,
   "triggerChecks": 0,
   "gridded": 0
@@ -53,6 +53,15 @@
    "http_429": 0,
    "suspended": null,
    "ended_utc": "2026-12-14T07:35:12.409Z"
+  },
+  {
+   "env": "actions:49236486523",
+   "started_utc": "2026-12-14T07:35:29.383Z",
+   "weighted": 146,
+   "requests": 3,
+   "http_429": 0,
+   "suspended": null,
+   "ended_utc": "2026-12-14T07:35:33.686Z"
   }
  ],
  "observations": [
@@ -124,6 +133,38 @@
    "utc": "2026-12-14T07:35:11.684Z",
    "env": "actions:49236426586",
    "weighted": 3283,
+   "http_429": 3,
+   "errors": 13,
+   "note": "check"
+  },
+  {
+   "utc": "2026-12-14T07:35:30.278Z",
+   "env": "actions:49236486523",
+   "weighted": 3283,
+   "http_429": 3,
+   "errors": 13,
+   "note": "start"
+  },
+  {
+   "utc": "2026-12-14T07:35:31.424Z",
+   "env": "actions:49236486523",
+   "weighted": 3333.4,
+   "http_429": 3,
+   "errors": 13,
+   "note": "check"
+  },
+  {
+   "utc": "2026-12-14T07:35:32.450Z",
+   "env": "actions:49236486523",
+   "weighted": 3333.4,
+   "http_429": 3,
+   "errors": 13,
+   "note": "check"
+  },
+  {
+   "utc": "2026-12-14T07:35:33.447Z",
+   "env": "actions:49236486523",
+   "weighted": 3333.4,
    "http_429": 3,
    "errors": 13,
    "note": "check"

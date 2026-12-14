@@ -120,3 +120,15 @@ test('soundings: model profiles can never be labelled observed soundings', () =>
   const ok = labelProfile({ kind: 'observed_sounding', wmo: '94578', release_utc: '2026-12-09T23:00Z', archive: 'COD' });
   assert.equal(ok.kind, 'observed_sounding'); assert.match(ok.caveats.join(), /third-party/);
 });
+
+import { terrainAdjustT2, TERRAIN_METHOD } from '../dwie/terrain.js';
+test('terrain-day-1: daytime only, 6.5 K/km, no dew point, frozen constants', () => {
+  assert.deepEqual({ ...TERRAIN_METHOD }, { id: 'terrain-day-1', lapse_k_per_km: 6.5, aest_hours: [10, 16], max_abs_dz_m: 600, frozen_utc: '2026-12-14T10:30Z' });
+  const day = terrainAdjustT2({ t2: 30, modelHeightM: 473, stationHeightM: 641, validUtc: '2026-12-10T03:00Z' });   // 1 pm AEST
+  assert.equal(day.adjusted, true); assert.equal(day.delta_c, -1.09); assert.equal(day.t2, 28.91);
+  const night = terrainAdjustT2({ t2: 18, modelHeightM: 473, stationHeightM: 641, validUtc: '2026-12-10T18:00Z' }); // 4 am AEST
+  assert.equal(night.adjusted, false); assert.equal(night.t2, 18); assert.match(night.reason, /night/);
+  assert.equal(terrainAdjustT2({ t2: 20, modelHeightM: 100, stationHeightM: 900, validUtc: '2026-12-10T03:00Z' }).adjusted, false);
+  assert.equal(terrainAdjustT2({ t2: 20, modelHeightM: 100, stationHeightM: 200, validUtc: '2026-12-10T07:00Z' }).adjusted, false, '5 pm is outside');
+  assert.ok(!('td2' in day) && !/dew/.test(JSON.stringify(Object.keys(day))), 'no dew-point output');
+});

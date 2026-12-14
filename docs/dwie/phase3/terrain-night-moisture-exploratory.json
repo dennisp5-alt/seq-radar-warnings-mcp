@@ -1,0 +1,314 @@
+{
+ "night_inversion": {
+  "n_nights_steps": 52,
+  "well_mixed_expectation_c": -3.6,
+  "twb_minus_gatton_c": {
+   "median": -2.5,
+   "p10": -3.8,
+   "p90": -0.8
+  },
+  "classes": {
+   "weak/isothermal (\u22122 to +1)": 20,
+   "mixed (< \u22122)": 32
+  },
+  "gatton_wind_kmh_median_by_class": {
+   "mixed (< \u22122)": 4.0,
+   "weak/isothermal (\u22122 to +1)": 0.0
+  }
+ },
+ "night_model_T_error_by_inversion": {
+  "ecmwf|gatton|mixed (< \u22122)|6.5 K/km": {
+   "n": 34,
+   "bias": -0.72,
+   "mae": 0.93
+  },
+  "ecmwf|gatton|mixed (< \u22122)|raw": {
+   "n": 34,
+   "bias": -1.28,
+   "mae": 1.32
+  },
+  "ecmwf|gatton|weak/isothermal (\u22122 to +1)|6.5 K/km": {
+   "n": 20,
+   "bias": 0.12,
+   "mae": 0.6
+  },
+  "ecmwf|gatton|weak/isothermal (\u22122 to +1)|raw": {
+   "n": 20,
+   "bias": -0.43,
+   "mae": 0.73
+  },
+  "ecmwf|toowoomba|mixed (< \u22122)|6.5 K/km": {
+   "n": 34,
+   "bias": -0.88,
+   "mae": 1.04
+  },
+  "ecmwf|toowoomba|mixed (< \u22122)|raw": {
+   "n": 34,
+   "bias": 0.23,
+   "mae": 0.6
+  },
+  "ecmwf|toowoomba|weak/isothermal (\u22122 to +1)|6.5 K/km": {
+   "n": 20,
+   "bias": -1.22,
+   "mae": 1.33
+  },
+  "ecmwf|toowoomba|weak/isothermal (\u22122 to +1)|raw": {
+   "n": 20,
+   "bias": -0.1,
+   "mae": 0.78
+  },
+  "gfs|gatton|mixed (< \u22122)|6.5 K/km": {
+   "n": 3
+  },
+  "gfs|gatton|mixed (< \u22122)|raw": {
+   "n": 3
+  },
+  "gfs|gatton|weak/isothermal (\u22122 to +1)|6.5 K/km": {
+   "n": 1
+  },
+  "gfs|gatton|weak/isothermal (\u22122 to +1)|raw": {
+   "n": 1
+  },
+  "gfs|toowoomba|mixed (< \u22122)|6.5 K/km": {
+   "n": 3
+  },
+  "gfs|toowoomba|mixed (< \u22122)|raw": {
+   "n": 3
+  },
+  "gfs|toowoomba|weak/isothermal (\u22122 to +1)|6.5 K/km": {
+   "n": 1
+  },
+  "gfs|toowoomba|weak/isothermal (\u22122 to +1)|raw": {
+   "n": 1
+  }
+ },
+ "terrain_day_1_development_check": {
+  "ecmwf|downs|day|raw": {
+   "n": 1616,
+   "bias": -0.05,
+   "mae": 1.43
+  },
+  "ecmwf|downs|day|terrain-day-1": {
+   "n": 1616,
+   "bias": -0.13,
+   "mae": 1.17
+  },
+  "ecmwf|downs|night|raw": {
+   "n": 1847,
+   "bias": -0.63,
+   "mae": 1.17
+  },
+  "ecmwf|downs|night|terrain-day-1": {
+   "n": 1847,
+   "bias": -0.63,
+   "mae": 1.17
+  },
+  "ecmwf|lowland_coast|day|raw": {
+   "n": 1832,
+   "bias": -0.71,
+   "mae": 1.2
+  },
+  "ecmwf|lowland_coast|day|terrain-day-1": {
+   "n": 1832,
+   "bias": -0.42,
+   "mae": 1.1
+  },
+  "ecmwf|lowland_coast|night|raw": {
+   "n": 2086,
+   "bias": -0.96,
+   "mae": 1.27
+  },
+  "ecmwf|lowland_coast|night|terrain-day-1": {
+   "n": 2086,
+   "bias": -0.96,
+   "mae": 1.27
+  },
+  "ecmwf|toowoomba|day|raw": {
+   "n": 205,
+   "bias": 1.52,
+   "mae": 1.98
+  },
+  "ecmwf|toowoomba|day|terrain-day-1": {
+   "n": 205,
+   "bias": 0.47,
+   "mae": 1.31
+  },
+  "ecmwf|toowoomba|night|raw": {
+   "n": 233,
+   "bias": -0.09,
+   "mae": 0.93
+  },
+  "ecmwf|toowoomba|night|terrain-day-1": {
+   "n": 233,
+   "bias": -0.09,
+   "mae": 0.93
+  },
+  "gfs|downs|day|raw": {
+   "n": 1033,
+   "bias": 0.93,
+   "mae": 1.88
+  },
+  "gfs|downs|day|terrain-day-1": {
+   "n": 1033,
+   "bias": 0.72,
+   "mae": 1.63
+  },
+  "gfs|downs|night|raw": {
+   "n": 872,
+   "bias": -1.17,
+   "mae": 1.58
+  },
+  "gfs|downs|night|terrain-day-1": {
+   "n": 872,
+   "bias": -1.17,
+   "mae": 1.58
+  },
+  "gfs|lowland_coast|day|raw": {
+   "n": 1171,
+   "bias": -0.37,
+   "mae": 1.39
+  },
+  "gfs|lowland_coast|day|terrain-day-1": {
+   "n": 1171,
+   "bias": 0.03,
+   "mae": 1.35
+  },
+  "gfs|lowland_coast|night|raw": {
+   "n": 987,
+   "bias": -1.83,
+   "mae": 1.93
+  },
+  "gfs|lowland_coast|night|terrain-day-1": {
+   "n": 987,
+   "bias": -1.83,
+   "mae": 1.93
+  },
+  "gfs|toowoomba|day|raw": {
+   "n": 131,
+   "bias": 2.96,
+   "mae": 3.15
+  },
+  "gfs|toowoomba|day|terrain-day-1": {
+   "n": 131,
+   "bias": 1.78,
+   "mae": 2.2
+  },
+  "gfs|toowoomba|night|raw": {
+   "n": 110,
+   "bias": -0.64,
+   "mae": 1.04
+  },
+  "gfs|toowoomba|night|terrain-day-1": {
+   "n": 110,
+   "bias": -0.64,
+   "mae": 1.04
+  }
+ },
+ "gfs_td_bias_daytime_strata": {
+  "init cycle|00 UTC": {
+   "n": 99,
+   "bias": -2.41,
+   "mae": 2.44
+  },
+  "init cycle|12 UTC": {
+   "n": 1263,
+   "bias": -2.13,
+   "mae": 2.26
+  },
+  "init cycle|18 UTC": {
+   "n": 842,
+   "bias": -2.26,
+   "mae": 2.37
+  },
+  "lead|0-11 h": {
+   "n": 420,
+   "bias": -2.49,
+   "mae": 2.58
+  },
+  "lead|12-23 h": {
+   "n": 1685,
+   "bias": -2.11,
+   "mae": 2.23
+  },
+  "lead|24+ h": {
+   "n": 99,
+   "bias": -2.41,
+   "mae": 2.44
+  },
+  "model 10 m wind|10-20 km/h": {
+   "n": 1271,
+   "bias": -2.09,
+   "mae": 2.19
+  },
+  "model 10 m wind|< 10 km/h": {
+   "n": 610,
+   "bias": -2.71,
+   "mae": 2.86
+  },
+  "model 10 m wind|\u2265 20 km/h": {
+   "n": 323,
+   "bias": -1.62,
+   "mae": 1.72
+  },
+  "model 850 hPa wind (mixing down)|20-40 km/h": {
+   "n": 888,
+   "bias": -1.63,
+   "mae": 1.81
+  },
+  "model 850 hPa wind (mixing down)|< 20 km/h": {
+   "n": 1272,
+   "bias": -2.64,
+   "mae": 2.69
+  },
+  "model 850 hPa wind (mixing down)|\u2265 40 km/h": {
+   "n": 44,
+   "bias": -0.7,
+   "mae": 1.16
+  },
+  "model T2 error sign|model too cool (< \u22121)": {
+   "n": 610,
+   "bias": -1.23,
+   "mae": 1.48
+  },
+  "model T2 error sign|model too warm (> +1)": {
+   "n": 707,
+   "bias": -3.04,
+   "mae": 3.1
+  },
+  "model T2 error sign|within 1": {
+   "n": 887,
+   "bias": -2.19,
+   "mae": 2.24
+  },
+  "observed Td|14-18 C": {
+   "n": 1019,
+   "bias": -2.12,
+   "mae": 2.2
+  },
+  "observed Td|< 14 C": {
+   "n": 234,
+   "bias": -1.86,
+   "mae": 1.95
+  },
+  "observed Td|\u2265 18 C": {
+   "n": 951,
+   "bias": -2.36,
+   "mae": 2.51
+  },
+  "observed dew-point depression|8-14 C": {
+   "n": 1139,
+   "bias": -2.37,
+   "mae": 2.45
+  },
+  "observed dew-point depression|< 8 C (moist)": {
+   "n": 865,
+   "bias": -1.8,
+   "mae": 1.95
+  },
+  "observed dew-point depression|\u2265 14 C (dry, deep mixing)": {
+   "n": 200,
+   "bias": -2.9,
+   "mae": 3.02
+  }
+ }
+}

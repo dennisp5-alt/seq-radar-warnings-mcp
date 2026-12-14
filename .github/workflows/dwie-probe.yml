@@ -1,0 +1,24 @@
+name: DWIE adapter check (manual)
+# Owner-approved 14 Dec 2026 (Phase 1): one guarded point fetch per new adapter plus a limited WeatherNext 2
+# capability check, at most about 100 weighted Open-Meteo calls. Runs only when tools/dwie/probe.json changes on
+# dwie/phase1. Never scheduled. Reads production only through the public read-only /api/usage route.
+on:
+  push:
+    branches: [dwie/phase1]
+    paths: ['tools/dwie/probe.json']
+permissions:
+  contents: write
+concurrency: { group: dwie-probe, cancel-in-progress: false }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: node tools/dwie/probe.mjs
+      - name: Commit results (model data only)
+        run: |
+          git config user.name "backtest-bot"; git config user.email "backtest-bot@users.noreply.github.com"
+          git add docs/dwie/probe && git commit -qm "DWIE adapter check results [skip ci]" && git pull -q --rebase origin dwie/phase1 && git push || true

@@ -1,0 +1,381 @@
+{
+ "task": "observations",
+ "env": "actions:49219205877",
+ "note": "Phase 2 live check: observations (re-run; previous dispatch was cancelled by the concurrency queue)",
+ "started_utc": "2026-12-14T05:25:01.746Z",
+ "guard_start": {
+  "ok": true
+ },
+ "items": {
+  "toowoomba": {
+   "status": "ok",
+   "wmo": "95551",
+   "retrieved_utc": "2026-12-14T05:25:01Z",
+   "readings": 170,
+   "usable": 170,
+   "first_utc": "2026-12-11T05:30:00Z",
+   "freshness": {
+    "status": "fresh",
+    "latest_utc": "2026-12-14T05:00:00Z",
+    "age_minutes": 25,
+    "half_hours_covered": 48,
+    "half_hours_expected": 48,
+    "coverage_percent": 100,
+    "gaps_over_45_min": 0,
+    "longest_gap_minutes": 0
+   },
+   "qc_flags": {},
+   "feed_lat": -27.5,
+   "feed_lon": 151.9
+  },
+  "wellcamp": {
+   "status": "ok",
+   "wmo": "99435",
+   "retrieved_utc": "2026-12-14T05:25:02Z",
+   "readings": 154,
+   "usable": 154,
+   "first_utc": "2026-12-11T05:30:00Z",
+   "freshness": {
+    "status": "fresh",
+    "latest_utc": "2026-12-14T05:00:00Z",
+    "age_minutes": 25,
+    "half_hours_covered": 48,
+    "half_hours_expected": 48,
+    "coverage_percent": 100,
+    "gaps_over_45_min": 0,
+    "longest_gap_minutes": 0
+   },
+   "qc_flags": {},
+   "feed_lat": -27.6,
+   "feed_lon": 151.8
+  },
+  "oakey": {
+   "status": "ok",
+   "wmo": "94552",
+   "retrieved_utc": "2026-12-14T05:25:02Z",
+   "readings": 148,
+   "usable": 148,
+   "first_utc": "2026-12-11T05:30:00Z",
+   "freshness": {
+    "status": "fresh",
+    "latest_utc": "2026-12-14T05:00:00Z",
+    "age_minutes": 25,
+    "half_hours_covered": 48,
+    "half_hours_expected": 48,
+    "coverage_percent": 100,
+    "gaps_over_45_min": 0,
+    "longest_gap_minutes": 0
+   },
+   "qc_flags": {},
+   "feed_lat": -27.4,
+   "feed_lon": 151.7
+  },
+  "gatton": {
+   "status": "ok",
+   "wmo": "94562",
+   "retrieved_utc": "2026-12-14T05:25:03Z",
+   "readings": 146,
+   "usable": 146,
+   "first_utc": "2026-12-11T05:30:00Z",
+   "freshness": {
+    "status": "fresh",
+    "latest_utc": "2026-12-14T05:00:00Z",
+    "age_minutes": 25,
+    "half_hours_covered": 48,
+    "half_hours_expected": 48,
+    "coverage_percent": 100,
+    "gaps_over_45_min": 0,
+    "longest_gap_minutes": 0
+   },
+   "qc_flags": {},
+   "feed_lat": -27.5,
+   "feed_lon": 152.3
+  },
+  "anduramba": {
+   "status": "ok",
+   "wmo": "99128",
+   "retrieved_utc": "2026-12-14T05:25:03Z",
+   "readings": 430,
+   "usable": 430,
+   "first_utc": "2026-12-11T05:20:00Z",
+   "freshness": {
+    "status": "fresh",
+    "latest_utc": "2026-12-14T04:50:00Z",
+    "age_minutes": 35,
+    "half_hours_covered": 47,
+    "half_hours_expected": 48,
+    "coverage_percent": 98,
+    "gaps_over_45_min": 0,
+    "longest_gap_minutes": 0
+   },
+   "qc_flags": {},
+   "feed_lat": -27.2,
+   "feed_lon": 152.1
+  },
+  "warwick": {
+   "status": "ok",
+   "wmo": "94555",
+   "retrieved_utc": "2026-12-14T05:25:03Z",
+   "readings": 160,
+   "usable": 160,
+   "first_utc": "2026-12-11T05:30:00Z",
+   "freshness": {
+    "status": "fresh",
+    "latest_utc": "2026-12-14T05:00:00Z",
+    "age_minutes": 25,
+    "half_hours_covered": 48,
+    "half_hours_expected": 48,
+    "coverage_percent": 100,
+    "gaps_over_45_min": 0,
+    "longest_gap_minutes": 0
+   },
+   "qc_flags": {},
+   "feed_lat": -28.2,
+   "feed_lon": 152.1
+  },
+  "amberley": {
+   "status": "ok",
+   "wmo": "94568",
+   "retrieved_utc": "2026-12-14T05:25:04Z",
+   "readings": 156,
+   "usable": 156,
+   "first_utc": "2026-12-11T05:30:00Z",
+   "freshness": {
+    "status": "fresh",
+    "latest_utc": "2026-12-14T05:00:00Z",
+    "age_minutes": 25,
+    "half_hours_covered": 48,
+    "half_hours_expected": 48,
+    "coverage_percent": 100,
+    "gaps_over_45_min": 0,
+    "longest_gap_minutes": 0
+   },
+   "qc_flags": {},
+   "feed_lat": -27.6,
+   "feed_lon": 152.7
+  },
+  "dalby": {
+   "status": "ok",
+   "wmo": "94542",
+   "retrieved_utc": "2026-12-14T05:25:04Z",
+   "readings": 151,
+   "usable": 151,
+   "first_utc": "2026-12-11T05:30:00Z",
+   "freshness": {
+    "status": "fresh",
+    "latest_utc": "2026-12-14T05:00:00Z",
+    "age_minutes": 25,
+    "half_hours_covered": 48,
+    "half_hours_expected": 48,
+    "coverage_percent": 100,
+    "gaps_over_45_min": 0,
+    "longest_gap_minutes": 0
+   },
+   "qc_flags": {},
+   "feed_lat": -27.2,
+   "feed_lon": 151.3
+  },
+  "kingaroy": {
+   "status": "ok",
+   "wmo": "94549",
+   "retrieved_utc": "2026-12-14T05:25:04Z",
+   "readings": 163,
+   "usable": 163,
+   "first_utc": "2026-12-11T05:30:00Z",
+   "freshness": {
+    "status": "fresh",
+    "latest_utc": "2026-12-14T05:00:00Z",
+    "age_minutes": 25,
+    "half_hours_covered": 48,
+    "half_hours_expected": 48,
+    "coverage_percent": 100,
+    "gaps_over_45_min": 0,
+    "longest_gap_minutes": 0
+   },
+   "qc_flags": {},
+   "feed_lat": -26.6,
+   "feed_lon": 151.8
+  },
+  "archerfield": {
+   "status": "ok",
+   "wmo": "94575",
+   "retrieved_utc": "2026-12-14T05:25:05Z",
+   "readings": 146,
+   "usable": 146,
+   "first_utc": "2026-12-11T05:30:00Z",
+   "freshness": {
+    "status": "fresh",
+    "latest_utc": "2026-12-14T05:00:00Z",
+    "age_minutes": 25,
+    "half_hours_covered": 48,
+    "half_hours_expected": 48,
+    "coverage_percent": 100,
+    "gaps_over_45_min": 0,
+    "longest_gap_minutes": 0
+   },
+   "qc_flags": {},
+   "feed_lat": -27.6,
+   "feed_lon": 153
+  },
+  "brisbanecity": {
+   "status": "ok",
+   "wmo": "94576",
+   "retrieved_utc": "2026-12-14T05:25:05Z",
+   "readings": 144,
+   "usable": 144,
+   "first_utc": "2026-12-11T05:30:00Z",
+   "freshness": {
+    "status": "fresh",
+    "latest_utc": "2026-12-14T05:00:00Z",
+    "age_minutes": 25,
+    "half_hours_covered": 48,
+    "half_hours_expected": 48,
+    "coverage_percent": 100,
+    "gaps_over_45_min": 0,
+    "longest_gap_minutes": 0
+   },
+   "qc_flags": {},
+   "feed_lat": -27.5,
+   "feed_lon": 153
+  },
+  "greenbank": {
+   "status": "ok",
+   "wmo": "94419",
+   "retrieved_utc": "2026-12-14T05:25:06Z",
+   "readings": 144,
+   "usable": 144,
+   "first_utc": "2026-12-11T05:30:00Z",
+   "freshness": {
+    "status": "fresh",
+    "latest_utc": "2026-12-14T05:00:00Z",
+    "age_minutes": 25,
+    "half_hours_covered": 48,
+    "half_hours_expected": 48,
+    "coverage_percent": 100,
+    "gaps_over_45_min": 0,
+    "longest_gap_minutes": 0
+   },
+   "qc_flags": {},
+   "feed_lat": -27.7,
+   "feed_lon": 153
+  },
+  "beaudesert": {
+   "status": "ok",
+   "wmo": "95575",
+   "retrieved_utc": "2026-12-14T05:25:06Z",
+   "readings": 144,
+   "usable": 144,
+   "first_utc": "2026-12-11T05:30:00Z",
+   "freshness": {
+    "status": "fresh",
+    "latest_utc": "2026-12-14T05:00:00Z",
+    "age_minutes": 25,
+    "half_hours_covered": 48,
+    "half_hours_expected": 48,
+    "coverage_percent": 100,
+    "gaps_over_45_min": 0,
+    "longest_gap_minutes": 0
+   },
+   "qc_flags": {},
+   "feed_lat": -28,
+   "feed_lon": 153
+  },
+  "brisbane": {
+   "status": "ok",
+   "wmo": "94578",
+   "retrieved_utc": "2026-12-14T05:25:07Z",
+   "readings": 150,
+   "usable": 150,
+   "first_utc": "2026-12-11T05:30:00Z",
+   "freshness": {
+    "status": "fresh",
+    "latest_utc": "2026-12-14T05:00:00Z",
+    "age_minutes": 25,
+    "half_hours_covered": 48,
+    "half_hours_expected": 48,
+    "coverage_percent": 100,
+    "gaps_over_45_min": 0,
+    "longest_gap_minutes": 0
+   },
+   "qc_flags": {},
+   "feed_lat": -27.4,
+   "feed_lon": 153.1
+  },
+  "applethorpe": {
+   "status": "ok",
+   "wmo": "94553",
+   "retrieved_utc": "2026-12-14T05:25:07Z",
+   "readings": 146,
+   "usable": 146,
+   "first_utc": "2026-12-11T05:30:00Z",
+   "freshness": {
+    "status": "fresh",
+    "latest_utc": "2026-12-14T05:00:00Z",
+    "age_minutes": 25,
+    "half_hours_covered": 48,
+    "half_hours_expected": 48,
+    "coverage_percent": 100,
+    "gaps_over_45_min": 0,
+    "longest_gap_minutes": 0
+   },
+   "qc_flags": {},
+   "feed_lat": -28.6,
+   "feed_lon": 152
+  },
+  "sunshine": {
+   "status": "ok",
+   "wmo": "94569",
+   "retrieved_utc": "2026-12-14T05:25:08Z",
+   "readings": 148,
+   "usable": 148,
+   "first_utc": "2026-12-11T05:30:00Z",
+   "freshness": {
+    "status": "fresh",
+    "latest_utc": "2026-12-14T05:00:00Z",
+    "age_minutes": 25,
+    "half_hours_covered": 48,
+    "half_hours_expected": 48,
+    "coverage_percent": 100,
+    "gaps_over_45_min": 0,
+    "longest_gap_minutes": 0
+   },
+   "qc_flags": {},
+   "feed_lat": -26.6,
+   "feed_lon": 153.1
+  },
+  "nambour": {
+   "status": "ok",
+   "wmo": "95572",
+   "retrieved_utc": "2026-12-14T05:25:08Z",
+   "readings": 144,
+   "usable": 144,
+   "first_utc": "2026-12-11T05:30:00Z",
+   "freshness": {
+    "status": "fresh",
+    "latest_utc": "2026-12-14T05:00:00Z",
+    "age_minutes": 25,
+    "half_hours_covered": 48,
+    "half_hours_expected": 48,
+    "coverage_percent": 100,
+    "gaps_over_45_min": 0,
+    "longest_gap_minutes": 0
+   },
+   "qc_flags": {},
+   "feed_lat": -26.6,
+   "feed_lon": 152.9
+  }
+ },
+ "ended_utc": "2026-12-14T05:25:08.884Z",
+ "guard": {
+  "suspended": null,
+  "run": {
+   "env": "actions:49219205877",
+   "started_utc": "2026-12-14T05:25:00.869Z",
+   "weighted": 0,
+   "requests": 0,
+   "http_429": 0,
+   "suspended": null,
+   "ended_utc": "2026-12-14T05:25:08.884Z"
+  }
+ }
+}

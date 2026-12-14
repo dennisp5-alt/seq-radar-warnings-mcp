@@ -25,6 +25,15 @@
    "http_429": 0,
    "suspended": null,
    "ended_utc": "2026-12-14T05:24:03.257Z"
+  },
+  {
+   "env": "actions:49219205877",
+   "started_utc": "2026-12-14T05:25:00.869Z",
+   "weighted": 0,
+   "requests": 0,
+   "http_429": 0,
+   "suspended": null,
+   "ended_utc": "2026-12-14T05:25:08.884Z"
   }
  ],
  "observations": [
@@ -47,6 +56,14 @@
   {
    "utc": "2026-12-14T05:24:02.587Z",
    "env": "actions:49219083973",
+   "weighted": 2976.6,
+   "http_429": 3,
+   "errors": 13,
+   "note": "start"
+  },
+  {
+   "utc": "2026-12-14T05:25:01.746Z",
+   "env": "actions:49219205877",
    "weighted": 2976.6,
    "http_429": 3,
    "errors": 13,

@@ -448,6 +448,17 @@
      "status": 200
     }
    ]
+  },
+  "actions:49525752504:christmas:1": {
+   "run_id": "actions:49525752504:christmas:1",
+   "kind": "api",
+   "amount": 40,
+   "env": "actions:49525752504",
+   "purpose": "live check christmas",
+   "pool": "standard",
+   "day_aest": "2026-12-15",
+   "created_utc": "2026-12-15T11:07:08.190Z",
+   "status": "open"
   }
  }
 }

@@ -23,18 +23,20 @@ export const VARIABLES = Object.freeze([
 
 export const GRID_MODELS = Object.freeze(['ecmwf_ifs025', 'gfs_seamless', 'ecmwf_aifs025_single', 'ncep_aigfs025']);
 
-// Support audit. 'verified' = returned non-null in a live DWIE request (profiles-202612140735: pressure-level T/RH/wind,
-// MSL, 2 m T/Td, 10 m wind for all four; CAPE null for AIFS and AIGFS; 2 m RH/Td null for AIGFS). 'unverified' =
-// never requested by DWIE yet. Unsupported variables stay missing; nothing is substituted from another model.
-const V = 'verified', U = 'unverified', X = 'missing (verified null)';
-const base = Object.fromEntries(VARIABLES.map(v => [v.name, U]));
-for (const v of VARIABLES) if (/^(pressure_msl|temperature_2m|dew_point_2m|wind_(speed|direction)_10m|wind_(speed|direction)_\d+hPa|relative_humidity_\d+hPa|temperature_\d+hPa)$/.test(v.name)) base[v.name] = V;
+// Support audit (live, 15 Dec 2026, docs/dwie/live/grid_audit-202612151044.json; one point, 11.6 weighted):
+// 'verified' = returned values; 'missing (verified null)' = the model returned no values. Unsupported variables stay
+// missing; nothing is substituted from another model. Vertical velocity is served in m/s; its sign convention is not
+// yet confirmed from the source documentation, so ascent is not interpreted from it until it is.
+const V = 'verified', X = 'missing (verified null)';
+const all = (miss) => Object.fromEntries(VARIABLES.map(v => [v.name, miss.includes(v.name) ? X : V]));
 export const SUPPORT = Object.freeze({
-  ecmwf_ifs025: { ...base, cape: V },
-  gfs_seamless: { ...base, cape: V },
-  ecmwf_aifs025_single: { ...base, cape: X },
-  ncep_aigfs025: { ...base, cape: X, dew_point_2m: X },
+  ecmwf_ifs025: all(['convective_inhibition', 'lifted_index', 'boundary_layer_height']),
+  gfs_seamless: all([]),
+  ecmwf_aifs025_single: all(['cape', 'convective_inhibition', 'lifted_index', 'boundary_layer_height', 'total_column_integrated_water_vapour']),
+  ncep_aigfs025: all(['cape', 'convective_inhibition', 'lifted_index', 'boundary_layer_height', 'total_column_integrated_water_vapour', 'dew_point_2m']),
 });
+export const NATIVE_STEP_H = Object.freeze({ ecmwf_ifs025: 3, gfs_seamless: 1, ecmwf_aifs025_single: 6, ncep_aigfs025: 6 });   // near-term steps seen in the audit
+export const AUDIT_REF = 'docs/dwie/live/grid_audit-202612151044.json';
 
 export function gridUrl(model, { days = 3, base: host = 'https://api.open-meteo.com/v1/forecast' } = {}) {
   const q = new URLSearchParams({ latitude: GRID_POINTS.map(p => p.lat).join(','), longitude: GRID_POINTS.map(p => p.lon).join(','),

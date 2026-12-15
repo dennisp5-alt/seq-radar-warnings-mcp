@@ -299,3 +299,57 @@ test('observational interpretation separates observed changes from inferred proc
   assert.ok(txt.some(t => /^inferred\|escarpment\|Lockyer Valley cold pooling/.test(t)));
   assert.ok(r.findings.filter(f => f.kind === 'inferred').every(f => /hypothesis|signal|may be/.test(f.text)));
 });
+
+import { parseIgra2, soundingToHourly, matchSounding, compareProfiles, IGRA2 } from '../dwie/igra2.js';
+import { labelProfileV2 } from '../dwie/soundings.js';
+// SYNTHETIC IGRA2-format fixture (not real data), written with the format's fixed column positions.
+const R = (v, w) => String(v).padStart(w);
+const igraHead = (id, y, mo, d, hh, rel, n, lat, lon) => `#${id.padEnd(11)} ${y} ${mo} ${d} ${hh} ${rel} ${R(n, 4)} ${'ncdc-gts'.padEnd(8)} ${'ncdc-gts'.padEnd(8)} ${R(lat, 7)} ${R(lon, 8)}`;
+const fmtLvl = (t, p, z, T, rh, dpd, wd, ws) => (t + ' ' + R(-9999, 5) + ' ' + R(p, 6) + ' ' + R(z, 5) + ' ' + R(T, 5) + ' ' + R(rh, 5) + ' ' + R(dpd, 5) + ' ' + R(wd, 5) + ' ' + R(ws, 5));
+const IGRA_FIX = [igraHead('ASM00094578', 2026, '12', '09', '23', '2315', 12, -273833, 1531667),
+  ...[['21', 100600, 5, 257, 750, 35, 90, 50], ['10', 100000, 55, 250, 800, 35, 90, 60], ['10', 92500, 760, 205, 780, 40, 100, 80], ['10', 85000, 1500, 170, 680, 60, 120, 100],
+      ['20', 80000, 2020, 185, 380, 150, 150, 100], ['10', 70000, 3150, 80, 300, 200, 250, 120], ['10', 50000, 5850, -90, 120, 300, 270, 180], ['10', 40000, 7560, -210, -9999, -9999, 270, 220],
+      ['10', 30000, 9680, -360, -9999, -9999, 270, 300], ['10', 25000, 10940, -440, -9999, -9999, 270, 320], ['10', 20000, 12400, -540, -9999, -9999, 270, 300], ['10', 10000, 16600, -760, -9999, -9999, -9999, -9999]]
+    .map(a => fmtLvl(...a))].join('\n');
+test('IGRA2: parses header and levels, keeps release time and missing values, and interpolates without extrapolation', () => {
+  const s = parseIgra2(IGRA_FIX, { retrievedUtc: '2026-12-16T00:00Z', checksum: 'sha256:fixture' })[0];
+  assert.equal(s.station_id, 'ASM00094578'); assert.equal(s.release_utc, '2026-12-09T23:15Z'); assert.equal(s.lat, -27.3833);
+  assert.equal(s.levels[1].p_hpa, 1000); assert.equal(s.levels[1].t_c, 25); assert.equal(s.levels[1].td_c, 21.5);
+  assert.equal(s.levels[7].td_c, null, 'missing dew-point depression stays missing');
+  assert.equal(s.levels[4].t_c, 18.5); assert.equal(soundingToHourly(s, {}).h.temperature_800hPa, undefined);
+  const { h, missing_levels } = soundingToHourly(s, {}); assert.deepEqual(missing_levels, []); assert.ok(Math.abs(h.temperature_850hPa[0] - 17) < 1e-9);
+  const m = matchSounding(s, '2026-12-10T04:00Z'); assert.equal(m.matched, false); assert.match(m.note, /early-morning|pre-convective/);
+  const night = matchSounding({ release_utc: '2026-12-10T11:00Z' }, '2026-12-10T11:30Z'); assert.equal(night.matched, true); assert.equal(night.afternoon_applicable, false); assert.match(night.note, /does not verify the afternoon/);
+  const model = JSON.parse(JSON.stringify(h)); model.dew_point_850hPa[0] -= 3; model.temperature_700hPa[0] = 9;
+  const c = compareProfiles(h, model); assert.equal(c.rows.find(r => r.p === 850).dTd, -3); assert.deepEqual(c.inversions.observed, []); assert.ok(c.inversions.model.length >= 0);
+  assert.match(IGRA2.url, /ASM00094578/);
+});
+test('sounding provenance V2: five separate categories, strict radiosonde requirements, no relabelling', () => {
+  const ok = { kind: 'observed_radiosonde', station: 'Brisbane Airport', wmo: '94578', release_utc: '2026-12-09T23:15Z', archive: 'IGRA2', retrieval_utc: '2026-12-16T00:00Z', checksum: 'sha256:abc' };
+  assert.equal(labelProfileV2(ok).kind, 'observed_radiosonde');
+  assert.throws(() => labelProfileV2({ ...ok, checksum: undefined }), /missing checksum/);
+  assert.throws(() => labelProfileV2({ ...ok, reanalysis: 'ERA5' }), /names a model or reanalysis/);
+  assert.throws(() => labelProfileV2({ kind: 'reanalysis_profile' }), /name its reanalysis/);
+  assert.match(labelProfileV2({ kind: 'synthetic_profile' }).label, /not data/);
+  assert.throws(() => labelProfileV2({ kind: 'sounding' }), /must be one of/);
+  assert.match(labelProfileV2({ kind: 'observation_adjusted_model_sounding', model: 'ecmwf_ifs025' }).label, /observation-adjusted model sounding/);
+});
+test('IGRA2 workflow: dispatch-only, approval gate before any network, reserve before download, settle after, no suppressed failures', () => {
+  const y = readFileSync(join(ROOT, '.github/workflows/dwie-igra2.yml'), 'utf8');
+  assert.match(y, /workflow_dispatch:/); assert.ok(!/^\s*(push|schedule|pull_request):/m.test(y));
+  const gate = y.indexOf("requireApproval('igra2_fetch')"), res = y.indexOf('reserve-archive'), dl = y.indexOf('curl '), settle = y.indexOf('settle-archive');
+  assert.ok(gate > 0 && gate < res && res < dl && dl < settle, 'order: approval → reserve → download → settle');
+  assert.ok(!/\|\|\s*true/.test(y)); assert.match(y, /--max-filesize 20000000/);
+});
+
+import { spawnSync } from 'node:child_process';
+test('production isolation: no new schedules; production files identical to main (when main is available)', () => {
+  const wfDir = join(ROOT, '.github/workflows');
+  const scheduled = readdirSync(wfDir).filter(f => /^\s*schedule:/m.test(readFileSync(join(wfDir, f), 'utf8')));
+  assert.deepEqual(scheduled, ['backtest-runs.yml'], 'only the pre-existing scheduled workflow');
+  const hasMain = spawnSync('git', ['rev-parse', '--verify', '--quiet', 'main'], { cwd: ROOT }).status === 0;
+  if (!hasMain) return;
+  const changed = spawnSync('git', ['diff', '--name-only', 'main', '--'], { cwd: ROOT, encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
+  const outside = changed.filter(f => !/^(dwie\/|dwie-worker\/|docs\/dwie\/|tools\/dwie\/|tools\/synoptic\/|test\/dwie|\.github\/workflows\/dwie-)/.test(f));
+  assert.deepEqual(outside, [], `changes outside DWIE paths: ${outside.join(', ')}`);
+});

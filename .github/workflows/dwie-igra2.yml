@@ -1,0 +1,45 @@
+name: DWIE IGRA2 sounding fetch (manual, approval-gated)
+# Phase 4D. One small IGRA2 file (Brisbane Airport, WMO 94578) from NOAA NCEI. Disabled until the owner approves the
+# fetch AND permitted access is confirmed: the first step fails while dwie/approvals.js has igra2_fetch disabled.
+# Bytes are reserved in the durable ledger before the download and settled after; failures are never suppressed.
+on:
+  workflow_dispatch:
+    inputs:
+      reason: { description: 'Why this fetch (approval reference)', required: true }
+permissions:
+  contents: write
+concurrency: { group: dwie-network, cancel-in-progress: false }
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sync to the branch head
+        run: git fetch origin "$GITHUB_REF_NAME" && git checkout -B "$GITHUB_REF_NAME" "origin/$GITHUB_REF_NAME"
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Approval gate (fails while igra2_fetch is disabled)
+        run: node --input-type=module -e "import { requireApproval } from './dwie/approvals.js'; requireApproval('igra2_fetch');"
+      - name: Reserve bytes in the durable ledger (fail closed)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: node tools/dwie/ledger-cli.mjs reserve-archive "igra2:${{ github.run_id }}:${{ github.run_attempt }}" 20000000 "IGRA2 94578 y2d file"
+      - name: Download (one file, size-capped)
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/igra2
+          curl -sS --fail --max-filesize 20000000 -A 'SEQWeatherIntelligence-DWIE/0.4 (research; one file)' -o /tmp/igra2/raw.zip "https://www.ncei.noaa.gov/data/integrated-global-radiosonde-archive/access/data-y2d/ASM00094578-data-beg2021.txt.zip"
+          sha256sum /tmp/igra2/raw.zip | tee /tmp/igra2/sha256.txt
+          node -e "const s=require('fs').statSync('/tmp/igra2/raw.zip').size;require('fs').writeFileSync('/tmp/igra2/report.json',JSON.stringify({bytes:s}))"
+      - name: Settle actual bytes in the durable ledger
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: node tools/dwie/ledger-cli.mjs settle-archive "igra2:${{ github.run_id }}:${{ github.run_attempt }}" /tmp/igra2/report.json
+      - name: Store with provenance (NOAA open data)
+        run: |
+          set -euo pipefail
+          mkdir -p docs/dwie/soundings
+          cp /tmp/igra2/raw.zip docs/dwie/soundings/ASM00094578-y2d-$(date -u +%Y%m%dT%H%MZ).zip
+          cp /tmp/igra2/sha256.txt docs/dwie/soundings/ASM00094578-y2d-$(date -u +%Y%m%dT%H%MZ).sha256
+          git config user.name 'dwie-bot'; git config user.email 'dwie-bot@users.noreply.github.com'
+          git add docs/dwie/soundings && git commit -m "DWIE IGRA2 fetch ${{ github.run_id }} [skip ci]" && git push origin "HEAD:$GITHUB_REF_NAME"

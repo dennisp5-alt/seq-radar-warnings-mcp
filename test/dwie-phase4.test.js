@@ -353,3 +353,20 @@ test('production isolation: no new schedules; production files identical to main
   const outside = changed.filter(f => !/^(dwie\/|dwie-worker\/|docs\/dwie\/|tools\/dwie\/|tools\/synoptic\/|test\/dwie|\.github\/workflows\/dwie-)/.test(f));
   assert.deepEqual(outside, [], `changes outside DWIE paths: ${outside.join(', ')}`);
 });
+
+import { REMOTE_SOURCES, satelliteRecord, fullDiskPosition, segmentsFor, cloudTopCooling, interpretReflectivity, lightningEvidence } from '../dwie/remote.js';
+test('satellite and radar safeguards: named satellite, segment cropping, cautious interpretation, gated downloads', () => {
+  const base = { sensor: 'AHI', channel: 'B13 10.4 µm', obs_utc: '2026-12-09T05:00Z', retrieval_utc: 'x', resolution_km: 2, coverage: 'SEQ crop', licence: 'JMA/NOAA open', processing: 'fixture' };
+  assert.match(satelliteRecord(base).reason, /missing: satellite/);
+  assert.match(satelliteRecord({ ...base, satellite: 'GOES-18' }).reason, /unrecognised/);
+  assert.equal(satelliteRecord({ ...base, satellite: 'Himawari-8' }).ok, true);
+  const eq = fullDiskPosition(0, 140.7); assert.ok(Math.abs(eq.line - 2750) <= 1 && Math.abs(eq.col - 2750) <= 1);
+  const seq = segmentsFor({ n: -26, s: -28.5, w: 151, e: 153.5 }); assert.ok(seq.length >= 1 && seq.length <= 2 && seq.every(s => s >= 6 && s <= 8), JSON.stringify(seq));
+  assert.equal(fullDiskPosition(0, -40).visible, false);
+  const c = cloudTopCooling([{ obs_utc: '2026-12-09T04:00Z', tb_min_k: 260 }, { obs_utc: '2026-12-09T04:30Z', tb_min_k: 245 }]);
+  assert.equal(c.cooling_k_per_15min, -7.5); assert.match(c.caution, /not proof of severe weather/);
+  const r = interpretReflectivity({ max_dbz: 60, echo_top_km: 14 }); assert.match(r.class, /not a confirmed observation/); assert.ok(r.not_inferred.includes('hail size'));
+  assert.equal(lightningEvidence({ proxy: '≥ 40 dBZ above −10 °C' }).class, 'radar proxy (not lightning detection)');
+  assert.equal(lightningEvidence({ detections: [{}] }).ok, false);
+  assert.equal(REMOTE_SOURCES.nci_radar_l1b.approval, 'nci_radar_download');
+});

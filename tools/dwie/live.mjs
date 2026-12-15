@@ -29,7 +29,7 @@ async function productionUsage() {
 
 // Phase 3 accounting: reserve this run's maximum Open-Meteo spend in the durable ledger BEFORE any request (fail
 // closed); the guard then enforces production priority, the 429 policy and the hourly limit within that reservation.
-const ESTIMATE = { profiles: 90, ensembles: 170, ensembles2: 155, christmas: 40, christmas_ens1: 210, christmas_ens2: 295, 'profiles+ensembles': 260 };
+const ESTIMATE = { grid_audit: 12, profiles: 90, ensembles: 170, ensembles2: 155, christmas: 40, christmas_ens1: 210, christmas_ens2: 295, 'profiles+ensembles': 260 };
 const RUN_ID = `${ENV}:${task}:${process.env.GITHUB_RUN_ATTEMPT || '1'}`;
 const needsApi = (ESTIMATE[task] || 0) > 0;
 let ledger = null, reservation = null, guardLedger;
@@ -55,11 +55,12 @@ async function om(url, weighted) {
   const r = await guard.reserve(weighted, 'points');
   if (!r.ok) return { status: 'suspended', reason: r.reason };
   let status = 0, json = null;
-  try { const res = await fetch(url); status = res.status; json = status === 200 ? await res.json() : null; }
+  let reason = null;
+  try { const res = await fetch(url); status = res.status; if (status === 200) json = await res.json(); else { try { reason = (await res.json()).reason ?? null; } catch { reason = null; } } }
   catch (e) { status = 0; }
   const s = guard.settle(r.token, { status });
   REQS.push({ id: `${RUN_ID}:${REQS.length + 1}`, url_sha256: createHash('sha256').update(url).digest('hex').slice(0, 16), weighted, status });
-  return { status, json, guard: s };
+  return { status, json, reason, guard: s };
 }
 const meta = async (s) => { try { const r = await fetch(`https://${s.api === 'ensemble' ? 'ensemble-' : ''}api.open-meteo.com/data/${s.meta}/static/meta.json`); return r.status === 200 ? await r.json() : null; } catch { return null; } };
 const iso = (sec) => (Number.isFinite(sec) ? new Date(sec * 1000).toISOString().slice(0, 16) + 'Z' : null);
@@ -257,7 +258,23 @@ async function retention() {
   }
 }
 
-if (task === 'retention') await retention();
+// ------------------------------------------------------------------ Phase 4: gridded variable audit (one point, no grid)
+async function gridAudit() {
+  const { VARIABLES, GRID_MODELS } = await import('../../dwie/grid.js');
+  for (const model of GRID_MODELS) {
+    const q = new URLSearchParams({ latitude: '-27.5', longitude: '152.0', hourly: VARIABLES.map(v => v.name).join(','), models: model, forecast_days: '1', timezone: 'UTC', temporal_resolution: 'native' });
+    const url = `https://api.open-meteo.com/v1/forecast?${q}`;
+    const r = await om(url, weightOfUrl(url));
+    if (r.status !== 200) { result.items[model] = { status: r.status, reason: r.reason }; continue; }
+    const h = r.json.hourly, vals = (k) => (h[k] || []).filter(x => x !== null);
+    result.items[model] = { status: 'ok', step_h: (Date.parse(h.time[1] + 'Z') - Date.parse(h.time[0] + 'Z')) / 3600e3,
+      returned: VARIABLES.filter(v => vals(v.name).length).map(v => v.name), all_null: VARIABLES.filter(v => !vals(v.name).length).map(v => v.name),
+      units: r.json.hourly_units, vertical_velocity_sample: { w850: vals('vertical_velocity_850hPa').slice(0, 4), w500: vals('vertical_velocity_500hPa').slice(0, 4) } };
+  }
+}
+
+if (task === 'grid_audit') await gridAudit();
+else if (task === 'retention') await retention();
 else if (started.ok) {
   if (task === 'christmas') await targetDeterministic();
   else if (task === 'christmas_ens1') await targetEnsembles(['ecmwf_ifs025_ensemble', 'ncep_gefs05', 'cmc_gem_global_ensemble']);

@@ -7,7 +7,7 @@ name: DWIE live checks (manual dispatch only)
 on:
   workflow_dispatch:
     inputs:
-      task: { description: 'adapters | ensembles | profiles | observations | weathernext', required: true }
+      task: { description: 'grid_audit | profiles | ensembles | ensembles2 | observations | christmas | christmas_ens1 | christmas_ens2', required: true }
       note: { description: 'Why this run', required: true }
 permissions:
   contents: write

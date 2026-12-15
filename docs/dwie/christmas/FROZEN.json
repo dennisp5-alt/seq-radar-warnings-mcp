@@ -35,6 +35,25 @@
     "google_weathernext2_ensemble": "2026-12-14T00:00Z"
    },
    "bom_retrieved_before_freeze": false
+  },
+  {
+   "version": "v3",
+   "frozen_utc": "2026-12-15T12:11:47Z",
+   "json_sha256": "3b016ff15a994bfaaa3c7f18ef5f5977311f7166ac5fd26e7af5e1ad23684010",
+   "md_sha256": "42f03f534255227c165b7327978a5930a5332899204e46697e1ec43f8e406825",
+   "model_cycles": {
+    "ecmwf_ifs025": "2026-12-15T00:00Z",
+    "gfs_seamless": "2026-12-15T00:00Z",
+    "ecmwf_aifs025_single": "2026-12-15T00:00Z",
+    "ncep_aigfs025": "2026-12-15T06:00Z",
+    "ecmwf_ifs025_ensemble": "2026-12-15T00:00Z",
+    "ncep_gefs05": "2026-12-15T00:00Z",
+    "cmc_gem_global_ensemble": "2026-12-15T00:00Z",
+    "ecmwf_aifs025_ensemble": "2026-12-15T00:00Z",
+    "ncep_aigefs025": "2026-12-14T06:00Z",
+    "google_weathernext2_ensemble": "2026-12-15T00:00Z"
+   },
+   "bom_retrieved_before_freeze": false
   }
  ]
 }

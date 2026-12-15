@@ -1,0 +1,195 @@
+{
+ "dataset": "dwie-p2-v1 afternoon profiles (1 pm, 4 pm AEST), development period only",
+ "periods": {
+  "DEV_START_UTC": "2026-11-14T14:00:00Z",
+  "DEV_END_UTC": "2026-12-10T14:00:00Z",
+  "EXCLUDED_END_UTC": "2026-12-11T14:00:00Z",
+  "HOLDOUT_START_UTC": "2026-12-11T14:00:00Z",
+  "DEV_DAYS": 26
+ },
+ "method": "blml-1 (dwie/parcelx.js)",
+ "counts": {
+  "development": 1806,
+  "excluded": 196,
+  "holdout": 686,
+  "before_development": 0,
+  "not_afternoon": 3969,
+  "unavailable": 0
+ },
+ "differences_jkg": {
+  "blml_minus_ml100": {
+   "n": 1618,
+   "median": 0,
+   "p10": -242,
+   "p90": 32,
+   "abs_p90": 305
+  },
+  "ml50_minus_ml100": {
+   "n": 1806,
+   "median": 8,
+   "p10": 0,
+   "p90": 274,
+   "abs_p90": 274
+  },
+  "blml_minus_sb": {
+   "n": 1618,
+   "median": -117,
+   "p10": -1005,
+   "p90": 0,
+   "abs_p90": 1005
+  },
+  "mu_minus_sb": {
+   "n": 1806,
+   "median": 0,
+   "p10": 0,
+   "p90": 0,
+   "abs_p90": 0
+  },
+  "ent_minus_ml100": {
+   "n": 1806,
+   "median": 15,
+   "p10": -741,
+   "p90": 85,
+   "abs_p90": 741
+  },
+  "env_minus1": {
+   "n": 1806,
+   "median": -158,
+   "p10": -524,
+   "p90": 0,
+   "abs_p90": 525
+  },
+  "env_plus1": {
+   "n": 1806,
+   "median": 298,
+   "p10": 0,
+   "p90": 576,
+   "abs_p90": 576
+  },
+  "env_minus2": {
+   "n": 1806,
+   "median": -210,
+   "p10": -991,
+   "p90": 0,
+   "abs_p90": 992
+  },
+  "env_plus2": {
+   "n": 1806,
+   "median": 659,
+   "p10": 24,
+   "p90": 1178,
+   "abs_p90": 1178
+  }
+ },
+ "sb_crossing_500_jkg": {
+  "td_minus1": 202,
+  "td_minus2": 400,
+  "of": 1806
+ },
+ "boundary_layer_depth": {
+  "hpa": {
+   "n": 1618,
+   "median": 158,
+   "p10": 74,
+   "p90": 221,
+   "abs_p90": 221
+  },
+  "m": {
+   "n": 1618,
+   "median": 1494,
+   "p10": 663,
+   "p90": 2193,
+   "abs_p90": 2193
+  },
+  "by_model_station": {
+   "ecmwf|toowoomba": {
+    "n": 144,
+    "median_m": 1389,
+    "p10_m": 678,
+    "p90_m": 2059
+   },
+   "ecmwf|warwick": {
+    "n": 149,
+    "median_m": 1389,
+    "p10_m": 622,
+    "p90_m": 1966
+   },
+   "ecmwf|gatton": {
+    "n": 149,
+    "median_m": 1557,
+    "p10_m": 690,
+    "p90_m": 2036
+   },
+   "ecmwf|amberley": {
+    "n": 146,
+    "median_m": 1527,
+    "p10_m": 618,
+    "p90_m": 1903
+   },
+   "ecmwf|nambour": {
+    "n": 137,
+    "median_m": 1160,
+    "p10_m": 560,
+    "p90_m": 1690
+   },
+   "ecmwf|dalby": {
+    "n": 151,
+    "median_m": 1719,
+    "p10_m": 1343,
+    "p90_m": 2147
+   },
+   "ecmwf|brisbane": {
+    "n": 87,
+    "median_m": 944,
+    "p10_m": 389,
+    "p90_m": 1340
+   },
+   "gfs|toowoomba": {
+    "n": 91,
+    "median_m": 1915,
+    "p10_m": 1168,
+    "p90_m": 2791
+   },
+   "gfs|dalby": {
+    "n": 95,
+    "median_m": 2048,
+    "p10_m": 1411,
+    "p90_m": 2592
+   },
+   "gfs|warwick": {
+    "n": 91,
+    "median_m": 1829,
+    "p10_m": 1117,
+    "p90_m": 2665
+   },
+   "gfs|brisbane": {
+    "n": 102,
+    "median_m": 979,
+    "p10_m": 412,
+    "p90_m": 1468
+   },
+   "gfs|gatton": {
+    "n": 89,
+    "median_m": 1897,
+    "p10_m": 851,
+    "p90_m": 2587
+   },
+   "gfs|amberley": {
+    "n": 93,
+    "median_m": 1543,
+    "p10_m": 922,
+    "p90_m": 2244
+   },
+   "gfs|nambour": {
+    "n": 94,
+    "median_m": 1206,
+    "p10_m": 571,
+    "p90_m": 1636
+   }
+  },
+  "blml_unavailable": {
+   "shallow or poorly resolved (…)": 153,
+   "implausibly deep (…)": 35
+  }
+ }
+}

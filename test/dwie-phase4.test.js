@@ -205,3 +205,39 @@ test('periods: the Python archive extractor uses the same development boundaries
   assert.match(py, /if P\(v\) >= P\(DEV_END_UTC\): skipped\['excluded_or_holdout'\] \+= 1; continue/);
   const js = readFileSync(join(ROOT, 'tools/dwie/grid_archive_study.mjs'), 'utf8'); assert.match(js, /guardRecords\(d\.rows, \{ purpose: 'development' \}\)/);
 });
+
+import { FROZEN as BLML, diagnoseBoundaryLayer, modelBoundaryLayer, mixedLayerParcel, sbEnvelope, parcelDiagnostics } from '../dwie/parcelx.js';
+import { buildProfileV2, parcelsV2 } from '../candidate/v2/profile.js';
+// Synthetic afternoon profile (clearly synthetic): well-mixed 150 hPa boundary layer, conditionally unstable aloft.
+function synth({ td2 = 18, t2 = 31 } = {}) {
+  const lv = { 1000: [30, 18, 110], 925: [24, 16, 800], 850: [18, 14, 1520], 700: [7, 0, 3150], 600: [-1, -12, 4400], 500: [-9, -25, 5850], 400: [-20, -38, 7550], 300: [-34, -50, 9650], 250: [-43, -58, 10900], 200: [-53, -66, 12350] };
+  const h = { temperature_2m: [t2], dew_point_2m: [td2], surface_pressure: [985], pressure_msl: [1012], wind_speed_10m: [15], wind_direction_10m: [90] };
+  for (const [p, [t, td, z]] of Object.entries(lv)) { h[`temperature_${p}hPa`] = [t]; h[`dew_point_${p}hPa`] = [td]; h[`geopotential_height_${p}hPa`] = [z]; h[`wind_speed_${p}hPa`] = [20]; h[`wind_direction_${p}hPa`] = [270]; h[`relative_humidity_${p}hPa`] = [50]; }
+  return h;
+}
+test('parcelx: the fixed 100 hPa wrapper reproduces the library mixed layer exactly; the library is unchanged', () => {
+  const h = synth(), prof = buildProfileV2(h, 0, 230), lib = parcelsV2(prof).parcels.ml;
+  const mine = mixedLayerParcel(prof, 100, 'test');
+  assert.equal(mine.cape_jkg, lib.cape_jkg); assert.equal(mine.cin_jkg, lib.cin_jkg); assert.equal(mine.lcl_hpa, lib.lcl_hpa);
+  assert.equal(BLML.id, 'blml-1'); assert.equal(BLML.theta_v_excess_k, 0.5);
+});
+test('parcelx: boundary-layer depth is diagnosed, converted from model height without extrapolation, and refused when unreliable', () => {
+  const prof = buildProfileV2(synth(), 0, 230);
+  const bl = diagnoseBoundaryLayer(prof); assert.equal(bl.status, 'ok'); assert.ok(bl.depth_hpa >= 25 && bl.depth_hpa <= 300, JSON.stringify(bl));
+  assert.equal(modelBoundaryLayer(prof, 1500).status, 'ok');
+  assert.match(modelBoundaryLayer(prof, 50).reason, /shallow/);
+  assert.match(modelBoundaryLayer(prof, 40000).reason, /beyond profile coverage/);
+  assert.equal(modelBoundaryLayer(prof, null).status, 'unavailable');
+  assert.equal(diagnoseBoundaryLayer({ ok: false }).status, 'unavailable');
+});
+test('parcelx: SB dew-point envelope keeps nominal and both perturbations, clips at saturation and flags it', () => {
+  const e = sbEnvelope(synth(), 0, 230);
+  assert.equal(e.nominal.delta_c, 0); assert.deepEqual(e.perturbations.map(p => p.delta_c), [-1, 1]);
+  assert.ok(e.perturbations[0].sb_cape <= e.nominal.sb_cape && e.nominal.sb_cape <= e.perturbations[1].sb_cape);
+  assert.match(e.kind, /not a probability/);
+  const sat = sbEnvelope(synth({ td2: 30.5, t2: 31 }), 0, 230); assert.match(sat.perturbations[1].flag, /clipped at saturation/); assert.equal(sat.perturbations[1].td_used_c, 31);
+  const d = parcelDiagnostics(synth(), 0, 230);
+  assert.equal(d.lead.parcel, 'ml (100 hPa, library)'); assert.ok(d.parcels.blml.status === 'ok' && d.parcels.blml.label.includes('diagnosed'));
+  assert.match(d.caution, /not evidence that storms will form/); assert.ok(d.lapse_rates_c_per_km['700-500'] > 5);
+  assert.equal(parcelDiagnostics({ ...synth(), temperature_2m: [null] }, 0, 230).status, 'unavailable');
+});

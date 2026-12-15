@@ -7,9 +7,15 @@ import { gunzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { accumulate, calendarDayAest, bomDayEnding, clusterMembers, extremes } from '../../dwie/ensembles.js';
 import { compareScenarios } from '../../dwie/scenarios.js';
+import { confidenceSet } from '../../dwie/confidence.js';
+import { independentOpinions } from '../../dwie/capabilities.js';
+import { leadBand } from '../../dwie/leadtime.js';
 import { source } from '../../dwie/registry.js';
 
-const [,, tag, detRawP, detSumP, ...ensArgs] = process.argv;
+const argv = process.argv.slice(2), prevIdx = argv.indexOf('--previous');
+const PREV = prevIdx >= 0 ? JSON.parse(readFileSync(argv[prevIdx + 1], 'utf8')) : null;
+if (prevIdx >= 0) argv.splice(prevIdx, 2);
+const [tag, detRawP, detSumP, ...ensArgs] = argv;
 const OUT = process.env.DWIE_OUT || 'docs/dwie/christmas';   // DWIE_OUT=/tmp/... for a dry run that freezes nothing in the repo
 const DAYS = ['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'], TARGET = '2026-12-25';
 const PLACES = { mooloolah_valley: 'Mooloolah Valley', toowoomba: 'Toowoomba' };
@@ -111,7 +117,37 @@ const warnings = [
   'Ensemble probabilities are raw member fractions, uncalibrated.',
   'Offshore pressure is from deterministic models at three points only; no gridded fields.',
   'The ChatGPT functional reference was not supplied, so the format follows the brief directly.'].filter(Boolean);
-const doc = { version: tag, target: TARGET, places: PLACES, created_utc: new Date().toISOString().slice(0, 16) + 'Z', inputs_cutoff_utc: detSum.ended_utc,
+// ---------------- Phase 4: changes since the previous frozen version, confidence by dimension, lead policy
+const CLS = (mm) => !Number.isFinite(mm) ? null : mm < 1 ? 'dry' : mm < 5 ? 'light' : mm < 25 ? 'wet' : 'heavy';
+const changes = [];
+if (PREV) {
+  for (const pl of Object.keys(PLACES)) {
+    for (const [id, x] of Object.entries(ens)) {
+      const a = PREV.ensembles?.[id]?.places?.[pl]?.days?.[TARGET], b = x.places[pl]?.days?.[TARGET]; if (!a || !b) continue;
+      const ca = CLS(a.rain_calendar?.median_mm), cb = CLS(b.rain_calendar?.median_mm);
+      const p5a = a.rain_calendar?.raw_exceedance_percent?.ge_5mm, p5b = b.rain_calendar?.raw_exceedance_percent?.ge_5mm;
+      const sameWindow = a.rain_calendar?.actual?.start_aest === b.rain_calendar?.actual?.start_aest;
+      changes.push({ place: pl, source: id, from_init: PREV.ensembles[id].init_utc, to_init: x.init_utc,
+        rain_median_class: `${ca} → ${cb}`, ge5mm_percent: `${p5a} → ${p5b}`, tmax_median: `${a.tmax?.[1]} → ${b.tmax?.[1]} °C`,
+        wind_dirs: `${(a.wind_dirs || []).join(', ')} → ${(b.wind_dirs || []).join(', ')}`, comparable_window: sameWindow });
+    }
+    for (const [id, m] of Object.entries(det)) {
+      const a = PREV.deterministic?.[id]?.places?.[pl]?.[TARGET], b = m.places[pl][TARGET]; if (!a) continue;
+      changes.push({ place: pl, source: id, from_init: PREV.deterministic[id].init_utc, to_init: m.init_utc, rain_class: `${CLS(a.rain_mm)} → ${CLS(b.rain_mm)}`, tmax: `${a.tmax} → ${b.tmax} °C`, deterministic: true });
+    }
+  }
+}
+const fams = independentOpinions([...Object.keys(det), ...Object.keys(ens).filter(id => !ens[id].research_only)]);
+const leadH = leadDays * 24;
+const confidence = confidenceSet({
+  'synoptic pattern': { independentFamilies: fams.independent_count, agreeingFamilies: fams.independent_count - (scen.kind.scenario > 0 ? 1 : 0), spread: 'moderate' },
+  temperature: { independentFamilies: fams.independent_count, agreeingFamilies: fams.independent_count - 1, spread: 'moderate', disagreement: ['GFS deterministic hotter and drier'] },
+  'rainfall distribution': { independentFamilies: fams.independent_count, agreeingFamilies: 2, spread: 'large', missing: ['observations', 'gridded fields'] },
+  'tropical development': { independentFamilies: fams.independent_count, agreeingFamilies: fams.independent_count, spread: 'moderate', missing: ['ensemble low positions', 'gridded fields'] },
+  default: { independentFamilies: fams.independent_count, agreeingFamilies: Math.max(1, fams.independent_count - 2), spread: 'large', missing: ['observations at the target time'] },
+}, leadH);
+const doc = { version: tag, builder: 'tools/dwie/christmas.mjs (Phase 4 builder; v1 and v2 were built by the Phase 3 builder at b53c75b / f93b83e)',
+  lead_band: leadBand(leadH), changes_since_previous: PREV ? { previous_version: PREV.version, items: changes } : null, independent_families: fams, confidence, target: TARGET, places: PLACES, created_utc: new Date().toISOString().slice(0, 16) + 'Z', inputs_cutoff_utc: detSum.ended_utc,
   independence: 'No BOM forecast, warning or wording was retrieved or used. The BOM comparison happens only after this file is frozen.',
   model_cycles: inits, synthesis: synth, scenario_comparison: scen, deterministic: det, ensembles: ens, warnings,
   missing_resources: ['Observed soundings (none retrieved)', 'Gridded regional fields (no allowance)', 'Radar/satellite (out of range for a 10-day forecast)', 'BOM official forecast (does not reach 25 Dec yet; comparison pending after freeze)'],
@@ -139,6 +175,12 @@ for (const [pt, p] of Object.entries(scen.pressure)) md += `| ${pt} | ${p.values
 const deepest = Object.entries(scen.pressure).flatMap(([pt, p]) => p.values.map(v => ({ pt, ...v }))).sort((a, b) => a.hpa - b.hpa)[0];
 md += `\nDeepest offshore value: ${deepest.source} ${f1(deepest.hpa)} hPa at ${deepest.pt}. No model shows a low below 1000 hPa at these points${scen.alternatives.some(a => /tropical/.test(a.type)) ? ' — except as listed in the alternatives' : ''}. Ensemble members below 1000 hPa at the two places: ${Object.entries(ens).map(([id, x]) => `${id} ${Object.values(x.places).map(p => p.days[TARGET].members_msl_below_1000).reduce((a, b) => a + b, 0)}`).join(', ')}.\n\n`;
 md += `## Disagreement\n\nRain place-days: ${scen.kind.scenario} scenario differences, ${scen.kind.numerical} numerical, ${scen.kind.agree} agreeing (deterministic models). Rain peaks differ by ${[...new Set(scen.displacement.map(d => d.type))].join(', ') || 'nothing'}.\n\n${scen.displacement.slice(0, 6).map(d => `- ${d.a} vs ${d.b} (${d.type})`).join('\n')}\n\n`;
+if (PREV) {
+  md += `## Changes since ${PREV.version}\n\n| Place | Model | Cycles | Rain (median class) | ≥ 5 mm | Max °C (median) | Comparable window |\n| --- | --- | --- | --- | --- | --- | --- |\n`;
+  for (const c of changes.filter(c => !c.deterministic)) md += `| ${PLACES[c.place]} | ${c.source} | ${c.from_init} → ${c.to_init} | ${c.rain_median_class} | ${c.ge5mm_percent} % | ${c.tmax_median} | ${c.comparable_window ? 'yes' : 'no (window shifted)'} |\n`;
+  md += `\nDeterministic: ${changes.filter(c => c.deterministic).map(c => `${PLACES[c.place]} ${c.source} rain ${c.rain_class}, max ${c.tmax}`).join('; ')}.\n\n`;
+}
+md += `## Confidence by dimension (qualitative)\n\n| Dimension | Level | Why |\n| --- | --- | --- |\n${confidence.filter(c => ['synoptic pattern', 'temperature', 'rainfall distribution', 'initiation', 'storm timing', 'storm location', 'severity', 'tropical development', 'established scientific performance'].includes(c.dimension)).map(c => `| ${c.dimension} | ${c.level} | ${c.reason} |`).join('\n')}\n\nIndependent model families: ${fams.independent_count} (AI models counted with their parent analyses). Lead band: ${leadBand(leadH).band} — ${leadBand(leadH).emphasis}.\n\n`;
 md += `## Data-quality warnings\n\n${warnings.map(w => `- ${w}`).join('\n')}\n\n## Missing resources\n\n${doc.missing_resources.map(w => `- ${w}`).join('\n')}\n\n## Independence\n\n${doc.independence}\n`;
 
 mkdirSync(OUT, { recursive: true });

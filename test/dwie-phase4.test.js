@@ -468,3 +468,29 @@ test('freeze integrity: frozen methods are byte-identical to their recorded chec
     assert.equal(v.bom_retrieved_before_freeze, false);
   }
 });
+
+import { intakeEvidence, EVIDENCE_CLASSES, MISSING_INPUTS } from '../dwie/intake2.js';
+test('intake 2: evidence classes, OCR caution, forbidden inferences, comparison-layer forecasts, missing inputs kept', () => {
+  assert.equal(Object.keys(EVIDENCE_CLASSES).length, 9);
+  const fx = intakeEvidence({ evidence_class: 'external_forecast_screenshot', evidence_ref: 'SYNTHETIC-1', source_identity: 'some forecast app (synthetic)', user_context: 'test', observed_or_published_utc: '2026-12-15T00:00Z', extracted_values: [{ variable: 'max_c', value: 30, extraction_confidence: 'medium' }] });
+  assert.equal(fx.record.independent_forecast_use, 'never (comparison layer only)'); assert.match(fx.record.extracted_values[0].reading, /may contain errors/);
+  assert.match(intakeEvidence({ evidence_class: 'radar_screenshot', evidence_ref: 'S2', source_identity: 'x', extracted_values: [{ variable: 'hail_size_cm', value: 3, extraction_confidence: 'low' }] }).problems[0], /not inferable/);
+  assert.match(intakeEvidence({ evidence_class: 'user_report', evidence_ref: 'S3', source_identity: 'x', extracted_values: [{ variable: 'storm_track_deg', value: 90, extraction_confidence: 'low' }] }).problems[0], /not inferable/);
+  assert.match(intakeEvidence({ evidence_class: 'satellite_screenshot', evidence_ref: 'S4', source_identity: 'x' }).problems[0], /satellite identity/);
+  const st = intakeEvidence({ evidence_class: 'usq_agplot_screenshot', evidence_ref: 'SYNTHETIC-USQ', source_identity: 'USQ Ag Plot (SYNTHETIC)', user_context: 'synthetic', observed_or_published_utc: '2026-12-10T04:00Z', retrieval_utc: '2026-12-10T04:10Z', place: 'USQ', latitude: -27.6, longitude: 151.93, content_sha256: 'b'.repeat(64),
+    extracted_values: [{ variable: 'temperature_c', value: 29, extraction_confidence: 'high' }] }, { now: Date.parse('2026-12-15T00:00Z') });
+  assert.equal(st.problems.length, 0); assert.match(st.record.validation_use, /excluded/);
+  assert.ok(MISSING_INPUTS.every(m => m.status === 'not supplied'));
+});
+
+import { investigationView, chartSpecOk, SECTIONS } from '../dwie/interface.js';
+test('interface: read-only view from a frozen record, warnings separate, BOM pending, charts must be fully labelled', () => {
+  const inv = JSON.parse(readFileSync(join(ROOT, 'docs/dwie/christmas/investigation-v2.json'), 'utf8'));
+  const v = investigationView(inv, { place: 'mooloolah_valley' });
+  assert.equal(v.experimental, true); assert.equal(v.official_warnings.displayed_separately, true);
+  assert.equal(v.sections.independent_vs_bom.status, 'pending'); assert.equal(Object.keys(v.sections).length, SECTIONS.length);
+  assert.match(v.copy_summary, /^Mooloolah Valley, 2026-12-25 \(experimental, low confidence\)/);
+  assert.equal(v.sections.scientific_accuracy.status, 'not available');
+  assert.deepEqual(chartSpecOk({ model: 'ecmwf_ifs025', valid_utc: 'x', init_utc: 'y', resolution: '0.25°', units: 'mm' }).missing, ['limitations']);
+  const before = JSON.stringify(inv); investigationView(inv, { place: 'toowoomba' }); assert.equal(JSON.stringify(inv), before, 'read-only');
+});

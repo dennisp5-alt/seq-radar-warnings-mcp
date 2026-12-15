@@ -211,11 +211,12 @@
     "cooldown_until": null
    },
    "2026-12-15": {
-    "used_weighted": 241.6,
+    "used_weighted": 533.6,
     "runs": [
      "actions:49521718505:grid_audit:1",
      "actions:49525752504:christmas:1",
-     "actions:49525893922:christmas_ens1:1"
+     "actions:49525893922:christmas_ens1:1",
+     "actions:49536933510:christmas_ens2:1"
     ],
     "observations": [
      {
@@ -358,6 +359,38 @@
       "utc": "2026-12-15T11:07:57.360Z",
       "env": "actions:49525893922",
       "weighted": 3025.5,
+      "http_429": 0,
+      "errors": 4,
+      "note": "check"
+     },
+     {
+      "utc": "2026-12-15T12:11:17.818Z",
+      "env": "actions:49536933510",
+      "weighted": 3227.1,
+      "http_429": 0,
+      "errors": 4,
+      "note": "start"
+     },
+     {
+      "utc": "2026-12-15T12:11:18.963Z",
+      "env": "actions:49536933510",
+      "weighted": 3227.1,
+      "http_429": 0,
+      "errors": 4,
+      "note": "check"
+     },
+     {
+      "utc": "2026-12-15T12:11:20.034Z",
+      "env": "actions:49536933510",
+      "weighted": 3227.1,
+      "http_429": 0,
+      "errors": 4,
+      "note": "check"
+     },
+     {
+      "utc": "2026-12-15T12:11:20.951Z",
+      "env": "actions:49536933510",
+      "weighted": 3227.1,
       "http_429": 0,
       "errors": 4,
       "note": "check"
@@ -660,7 +693,29 @@
    "pool": "standard",
    "day_aest": "2026-12-15",
    "created_utc": "2026-12-15T12:11:13.990Z",
-   "status": "open"
+   "status": "settled",
+   "actual": 292,
+   "settled_utc": "2026-12-15T12:11:21.527Z",
+   "requests": [
+    {
+     "id": "actions:49536933510:christmas_ens2:1:1",
+     "url_sha256": "21a2cbfdbaba49c7",
+     "weighted": 102,
+     "status": 200
+    },
+    {
+     "id": "actions:49536933510:christmas_ens2:1:2",
+     "url_sha256": "4c05c7d29e86dd18",
+     "weighted": 62,
+     "status": 200
+    },
+    {
+     "id": "actions:49536933510:christmas_ens2:1:3",
+     "url_sha256": "2d20642b6a2ac391",
+     "weighted": 128,
+     "status": 200
+    }
+   ]
   }
  }
 }

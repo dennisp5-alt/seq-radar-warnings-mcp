@@ -1,0 +1,54 @@
+{
+ "strata": {
+  "GFS diagnosed BL depth|1500-2200 m": {
+   "n": 253,
+   "bias": -2.61,
+   "mae": 2.62
+  },
+  "GFS diagnosed BL depth|< 1500 m": {
+   "n": 288,
+   "bias": -1.84,
+   "mae": 1.93
+  },
+  "GFS diagnosed BL depth|not available (no profile at this step)": {
+   "n": 1553,
+   "bias": -2.08,
+   "mae": 2.22
+  },
+  "GFS diagnosed BL depth|\u2265 2200 m": {
+   "n": 110,
+   "bias": -3.81,
+   "mae": 3.81
+  },
+  "location|coastal": {
+   "n": 655,
+   "bias": -1.72,
+   "mae": 1.87
+  },
+  "location|inland": {
+   "n": 1549,
+   "bias": -2.4,
+   "mae": 2.49
+  },
+  "regime (model 850 hPa wind from)|onshore NE\u2013SE (45\u2013160\u00b0)": {
+   "n": 966,
+   "bias": -2.1,
+   "mae": 2.16
+  },
+  "regime (model 850 hPa wind from)|other": {
+   "n": 540,
+   "bias": -2.22,
+   "mae": 2.31
+  },
+  "regime (model 850 hPa wind from)|westerly W\u2013NW (225\u2013330\u00b0)": {
+   "n": 698,
+   "bias": -2.3,
+   "mae": 2.51
+  }
+ },
+ "gfs_minus_ifs_bl_depth_m": {
+  "n": 306,
+  "median": 312,
+  "share_gfs_deeper": 0.79
+ }
+}

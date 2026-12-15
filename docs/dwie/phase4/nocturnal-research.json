@@ -1,0 +1,135 @@
+{
+ "dataset": "dwie-p2-v1, development period only; night = 1 am and 4 am AEST",
+ "inversion_def": "temperature 30+ hPa above the surface warmer than the 2 m temperature",
+ "elevated_def": "most-unstable parcel starts more than 25 hPa above the surface",
+ "llj_def": "850 hPa wind ≥ 45 km/h (exploratory)",
+ "by_model_station": {
+  "ecmwf|toowoomba": {
+   "n": 200,
+   "inversion": 89,
+   "elevated_mu": 175,
+   "elevated_mu_cape_ge_250": 34,
+   "sb_cape_lt_50": 165,
+   "llj_ge_45kmh": 20,
+   "elevated_mu_cape_median": 0
+  },
+  "ecmwf|dalby": {
+   "n": 200,
+   "inversion": 70,
+   "elevated_mu": 132,
+   "elevated_mu_cape_ge_250": 24,
+   "sb_cape_lt_50": 148,
+   "llj_ge_45kmh": 10,
+   "elevated_mu_cape_median": 0
+  },
+  "ecmwf|warwick": {
+   "n": 200,
+   "inversion": 55,
+   "elevated_mu": 162,
+   "elevated_mu_cape_ge_250": 36,
+   "sb_cape_lt_50": 168,
+   "llj_ge_45kmh": 19,
+   "elevated_mu_cape_median": 0
+  },
+  "ecmwf|gatton": {
+   "n": 200,
+   "inversion": 50,
+   "elevated_mu": 173,
+   "elevated_mu_cape_ge_250": 33,
+   "sb_cape_lt_50": 168,
+   "llj_ge_45kmh": 4,
+   "elevated_mu_cape_median": 0
+  },
+  "ecmwf|amberley": {
+   "n": 200,
+   "inversion": 43,
+   "elevated_mu": 147,
+   "elevated_mu_cape_ge_250": 34,
+   "sb_cape_lt_50": 158,
+   "llj_ge_45kmh": 1,
+   "elevated_mu_cape_median": 0
+  },
+  "ecmwf|brisbane": {
+   "n": 200,
+   "inversion": 3,
+   "elevated_mu": 17,
+   "elevated_mu_cape_ge_250": 5,
+   "sb_cape_lt_50": 106,
+   "llj_ge_45kmh": 3,
+   "elevated_mu_cape_median": 140
+  },
+  "ecmwf|nambour": {
+   "n": 200,
+   "inversion": 38,
+   "elevated_mu": 62,
+   "elevated_mu_cape_ge_250": 33,
+   "sb_cape_lt_50": 158,
+   "llj_ge_45kmh": 2,
+   "elevated_mu_cape_median": 283.5
+  },
+  "gfs|toowoomba": {
+   "n": 4,
+   "inversion": 4,
+   "elevated_mu": 2,
+   "elevated_mu_cape_ge_250": 0,
+   "sb_cape_lt_50": 4,
+   "llj_ge_45kmh": 0,
+   "elevated_mu_cape_median": 0
+  },
+  "gfs|dalby": {
+   "n": 4,
+   "inversion": 1,
+   "elevated_mu": 0,
+   "elevated_mu_cape_ge_250": 0,
+   "sb_cape_lt_50": 2,
+   "llj_ge_45kmh": 0,
+   "elevated_mu_cape_median": null
+  },
+  "gfs|warwick": {
+   "n": 4,
+   "inversion": 2,
+   "elevated_mu": 2,
+   "elevated_mu_cape_ge_250": 0,
+   "sb_cape_lt_50": 4,
+   "llj_ge_45kmh": 0,
+   "elevated_mu_cape_median": 0
+  },
+  "gfs|gatton": {
+   "n": 4,
+   "inversion": 2,
+   "elevated_mu": 3,
+   "elevated_mu_cape_ge_250": 0,
+   "sb_cape_lt_50": 4,
+   "llj_ge_45kmh": 0,
+   "elevated_mu_cape_median": 0
+  },
+  "gfs|amberley": {
+   "n": 4,
+   "inversion": 4,
+   "elevated_mu": 4,
+   "elevated_mu_cape_ge_250": 0,
+   "sb_cape_lt_50": 4,
+   "llj_ge_45kmh": 0,
+   "elevated_mu_cape_median": 0
+  },
+  "gfs|brisbane": {
+   "n": 4,
+   "inversion": 1,
+   "elevated_mu": 2,
+   "elevated_mu_cape_ge_250": 0,
+   "sb_cape_lt_50": 4,
+   "llj_ge_45kmh": 0,
+   "elevated_mu_cape_median": 17
+  },
+  "gfs|nambour": {
+   "n": 4,
+   "inversion": 2,
+   "elevated_mu": 3,
+   "elevated_mu_cape_ge_250": 1,
+   "sb_cape_lt_50": 3,
+   "llj_ge_45kmh": 0,
+   "elevated_mu_cape_median": 12
+  }
+ },
+ "day_bl_records": 1618
+}

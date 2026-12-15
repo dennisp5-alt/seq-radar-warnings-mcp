@@ -421,3 +421,50 @@ test('ensemble storage 0004: additive columns, missing members recorded, scenari
   const cols = d1.raw.prepare("PRAGMA table_info(dwie_ensemble_windows)").all().map(c => c.name);
   for (const c of ['members_expected', 'members_available', 'probability_type', 'members_missing', 'scenario_class']) assert.ok(cols.includes(c), c);
 });
+
+import { leadBand, allowClaim } from '../dwie/leadtime.js';
+import { assessDimension, confidenceSet, DIMENSIONS } from '../dwie/confidence.js';
+import { convectionAssessment } from '../dwie/convection.js';
+test('lead time: specificity falls with lead; storm timing and exact amounts refused at range', () => {
+  assert.equal(leadBand(3).band, '0–6 hours'); assert.equal(leadBand(260).band, '8–15 days'); assert.equal(leadBand(1000).band, 'beyond 30 days');
+  assert.equal(allowClaim(260, { kind: 'storm_timing', resolution: 'part of day' }).allowed, false);
+  assert.equal(allowClaim(12, { kind: 'storm_timing', resolution: 'hour' }).allowed, false);
+  assert.equal(allowClaim(4, { kind: 'storm_timing', resolution: 'hour' }).allowed, true);
+  assert.equal(allowClaim(400, { kind: 'rain_amount', form: 'exact' }).allowed, false);
+  assert.equal(allowClaim(12, { kind: 'storm_location', resolution: 'suburb' }).allowed, false);
+});
+test('confidence: qualitative only, separate dimensions, broad pattern can be high while initiation is low', () => {
+  const ev = { independentFamilies: 4, agreeingFamilies: 4, spread: 'small' };
+  const syn = assessDimension('synoptic pattern', { leadH: 36, ...ev }), init = assessDimension('initiation', { leadH: 36, ...ev });
+  assert.equal(syn.level, 'high'); assert.equal(init.level, 'low'); assert.match(init.reason, /lead time/);
+  assert.equal(assessDimension('storm timing', { leadH: 260, ...ev }).level, 'very low');
+  assert.equal(assessDimension('established scientific performance', { leadH: 6, ...ev }).level, 'insufficient evidence');
+  const all = confidenceSet({ default: ev }, 260); assert.equal(all.length, DIMENSIONS.length);
+  assert.ok(all.every(a => typeof a.level === 'string' && !/%/.test(a.level)));
+  assert.equal(assessDimension('temperature', { leadH: 36, independentFamilies: 4, agreeingFamilies: 1, spread: 'large' }).level, 'low');
+});
+test('convection: supporting and limiting factors both reported; high CAPE with a cap is not a storm forecast', () => {
+  const parcel = parcelDiagnostics(synth(), 0, 230), prof = buildProfileV2(synth(), 0, 230);
+  const capped = convectionAssessment({ parcel: { ...parcel, parcels: { ...parcel.parcels, ml100: { ...parcel.parcels.ml100, cape_jkg: 2500, cin_jkg: -150 } } }, cell: { mfc925_g_kg_day: -20, shear_ms: 6 } });
+  assert.equal(capped.assessments.initiation, 'limited'); assert.ok(capped.limiting.some(x => /capping/.test(x)) && capped.limiting.some(x => /triggering/.test(x)));
+  assert.match(capped.caution, /not a prediction/);
+  const ok = convectionAssessment({ parcel: { ...parcel, parcels: { ...parcel.parcels, ml100: { ...parcel.parcels.ml100, cape_jkg: 1800, cin_jkg: -10 } } }, prof, cell: { mfc925_g_kg_day: 40, shear_ms: 20 } });
+  assert.ok(ok.supporting.some(x => /moisture depth \d+ m/.test(x)));
+  assert.ok(convectionAssessment({ parcel }).unknown.includes('moisture depth'));
+  assert.equal(ok.assessments.initiation, 'supported'); assert.equal(ok.assessments.organisation, 'organised storms possible');
+  assert.match(ok.assessments.heavy_rain, /insufficient evidence/);
+});
+
+import { createHash } from 'node:crypto';
+test('freeze integrity: frozen methods are byte-identical to their recorded checksums', () => {
+  const h = (f) => createHash('sha256').update(readFileSync(join(ROOT, f))).digest('hex');
+  assert.equal(h('dwie/terrain.js'), '55c64aa3bf2e6bf030df5ddded35165af1c39637dfaba969244126f0e783ea5f', 'terrain-day-1');
+  const doc = readFileSync(join(ROOT, 'docs/dwie/phase4/parcel-research.md'), 'utf8').match(/SHA-256 `([0-9a-f]{64})`/)[1];
+  assert.equal(h('dwie/parcelx.js'), doc, 'blml-1');
+  const fz = JSON.parse(readFileSync(join(ROOT, 'docs/dwie/christmas/FROZEN.json'), 'utf8'));
+  for (const v of fz.versions) {
+    assert.equal(h(`docs/dwie/christmas/investigation-${v.version}.json`), v.json_sha256, `Christmas ${v.version} json`);
+    assert.equal(h(`docs/dwie/christmas/investigation-${v.version}.md`), v.md_sha256, `Christmas ${v.version} md`);
+    assert.equal(v.bom_retrieved_before_freeze, false);
+  }
+});

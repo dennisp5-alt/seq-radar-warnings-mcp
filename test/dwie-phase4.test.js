@@ -398,3 +398,26 @@ test('climate drivers: context only, forecasts kept for the comparison layer, no
   assert.equal(classifyDriverEvidence({ evidence: 'official outlook' }), 'official product (comparison layer)');
   assert.ok(DRIVERS.soi && DRIVERS.enso_oni && DRIVERS.iod_dmi && DRIVERS.mjo_rmm);
 });
+
+import { CAPABILITIES, independentOpinions, capability, FUTURE_CANDIDATES } from '../dwie/capabilities.js';
+import { SOURCES } from '../dwie/registry.js';
+test('capabilities: every fetchable source has a record with provenance; relatives never count as independent opinions', () => {
+  for (const s of SOURCES.filter(x => ['core', 'unvalidated'].includes(x.status))) assert.ok(CAPABILITIES[s.id], `${s.id} lacks a capability record`);
+  for (const c of Object.values(CAPABILITIES)) for (const k of ['resolution', 'step_h', 'horizon_d', 'licence', 'missing']) assert.ok(['live', 'docs (to confirm)'].includes(c[k].from));
+  const o = independentOpinions(['ecmwf_ifs025', 'ecmwf_aifs025_single', 'gfs_seamless', 'ncep_aigfs025', 'cmc_gem_gdps']);
+  assert.equal(o.independent_count, 3);
+  assert.equal(capability('google_weathernext2_ensemble').operational, false); assert.equal(capability('google_weathernext2_ensemble').status, 'research');
+  assert.ok(FUTURE_CANDIDATES.aurora && FUTURE_CANDIDATES.pangu_weather && FUTURE_CANDIDATES.fourcastnet && /source-classification approval/.test(FUTURE_CANDIDATES.bom_access));
+});
+
+import { sqliteD1, loadResults } from '../tools/dwie/store-ensembles.mjs';
+test('ensemble storage 0004: additive columns, missing members recorded, scenario class from available members', async () => {
+  const d1 = sqliteD1(':memory:');
+  const n = await loadResults(d1, [join(ROOT, 'docs/dwie/live/christmas_ens1-202612141009.json'), join(ROOT, 'docs/dwie/live/christmas_ens2-202612141110.json')]);
+  assert.equal(n, 6 * 2 * 9);
+  const rows = d1.raw.prepare("SELECT source_id, members_available, members_missing, scenario_class, source_meta_json FROM dwie_ensemble_windows WHERE window_label LIKE '2026-12-25 midnight%' AND place = 'mooloolah_valley'").all();
+  assert.equal(rows.length, 6); assert.ok(rows.every(r => r.members_missing === 0 && ['dry', 'light', 'wet', 'heavy'].includes(r.scenario_class)));
+  assert.ok(JSON.parse(rows[0].source_meta_json).resolution);
+  const cols = d1.raw.prepare("PRAGMA table_info(dwie_ensemble_windows)").all().map(c => c.name);
+  for (const c of ['members_expected', 'members_available', 'probability_type', 'members_missing', 'scenario_class']) assert.ok(cols.includes(c), c);
+});

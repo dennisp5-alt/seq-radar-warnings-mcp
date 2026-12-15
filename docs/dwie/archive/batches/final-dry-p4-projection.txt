@@ -1,0 +1,6 @@
+runs 5 steps 40 projected 1.462 GB, allowance left 10.480 GB, job cap 9.500 GB
+  val_ecmwf_2026121400.nc 10 steps
+  val_ecmwf_2026121412.nc 7 steps
+  val_ecmwf_2026121418.nc 6 steps
+  val_ecmwf_2026121500.nc 10 steps
+  val_gfs_2026121412.nc 7 steps

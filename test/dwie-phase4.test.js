@@ -112,3 +112,12 @@ test('approvals: every approval-dependent operation is switched off', () => {
   const idx = readFileSync(join(ROOT, 'index.js'), 'utf8');
   assert.ok(!/DwieEvidence|dwie-worker/.test(idx), 'the production RPC patch stays unapplied');
 });
+
+import { BudgetGuard, emptyLedger } from '../dwie/budget.js';
+test('budget guard: unknown production usage defers the run instead of assuming zero', async () => {
+  for (const pu of [async () => { throw new Error('usage endpoint 503'); }, async () => null, async () => ({ weighted: NaN, http_429: 0 })]) {
+    const g = new BudgetGuard({ productionUsage: pu, ledger: emptyLedger('2026-12-15'), env: 'test', now: () => T0, sleep: async () => {} });
+    const s = await g.start();
+    assert.equal(s.ok, false); assert.match(s.reason, /combined usage unknown/);
+  }
+});

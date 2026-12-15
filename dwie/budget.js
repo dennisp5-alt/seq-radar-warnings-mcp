@@ -87,7 +87,10 @@ export class BudgetGuard {
   async start() {
     if (this.ledger.cooldown_until && Date.parse(this.ledger.cooldown_until) > this.now()) return this._suspend(`cooldown until ${this.ledger.cooldown_until}`);
     const prior = this.ledger.observations.at(-1) || null;
-    const p = await this.productionUsage();
+    // Phase 4: if production's usage cannot be established reliably, the experimental run is deferred (never assumed 0).
+    let p;
+    try { p = await this.productionUsage(); } catch (e) { return this._suspend(`combined usage unknown (${e.message}): deferred`); }
+    if (!p || !Number.isFinite(p.weighted) || !Number.isFinite(p.http_429)) return this._suspend('combined usage unknown: deferred');
     if (prior) { const r = this._rose(prior, p); if (r) { this._observe(p, 'start'); return this._suspend(r + ' since the last observation', true); } }
     this._observe(p, 'start');
     const recovering = Boolean(this.ledger.cooldown_until);

@@ -22,7 +22,8 @@ mkdirSync(OUT, { recursive: true });
 
 async function productionUsage() {
   const j = await (await fetch(USAGE)).json();
-  const d = (j.days || []).find(x => x.day_aest === dayAest(Date.now())) || { weighted: 0, http_429: 0, tags: {} };
+  const d = (j.days || []).find(x => x.day_aest === dayAest(Date.now()));
+  if (!d) return null;   // no record for today: usage unknown, so the guard defers (Phase 4)
   return { weighted: d.weighted, http_429: d.http_429, errors: Object.values(d.tags || {}).reduce((n, t) => n + (t.errors || 0), 0) };
 }
 

@@ -100,4 +100,4 @@ jobs:
           git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard "origin/$GITHUB_REF_NAME"
           mkdir -p docs/dwie/archive/batches && cp /tmp/rep.json docs/dwie/archive/batches/$b.json && cp /tmp/proj.txt docs/dwie/archive/batches/$b-projection.txt
           [ -s /tmp/sums ] && cat /tmp/sums >> docs/dwie/archive/SHA256SUMS.txt
-          git add docs/dwie && (git commit -qm "DWIE archive batch $b [skip ci]" && git push) || true
+          git add docs/dwie && git commit -qm "DWIE archive batch $b [skip ci]" && git push   # Phase 4: a failed report commit fails the job (accounting is already settled in the ledger)

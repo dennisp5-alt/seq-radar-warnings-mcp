@@ -494,3 +494,11 @@ test('interface: read-only view from a frozen record, warnings separate, BOM pen
   assert.deepEqual(chartSpecOk({ model: 'ecmwf_ifs025', valid_utc: 'x', init_utc: 'y', resolution: '0.25°', units: 'mm' }).missing, ['limitations']);
   const before = JSON.stringify(inv); investigationView(inv, { place: 'toowoomba' }); assert.equal(JSON.stringify(inv), before, 'read-only');
 });
+
+import { checkWorkflow } from '../tools/dwie/check_workflow_safeguards.mjs';
+test('workflow safeguards: DWIE workflows pass; the checker catches the PR #33 issue types', () => {
+  for (const wf of ['dwie-archive.yml', 'dwie-igra2.yml', 'dwie-probe.yml']) { const r = checkWorkflow(readFileSync(join(ROOT, '.github/workflows', wf), 'utf8'), wf); assert.ok(r.ok, `${wf}: ${r.findings.join('; ')}`); }
+  const bad = "on:\n  workflow_dispatch:\njobs:\n  x:\n    steps:\n      - run: python -u tools/synoptic/preserve.py\n      - run: node tools/dwie/ledger-cli.mjs reserve-archive a 1 b\n      - run: echo '{}' > data/synoptic/preserve-report.json\n      - run: node tools/dwie/ledger-cli.mjs settle-archive a r.json\n      - run: git push || true\n";
+  const r = checkWorkflow(bad);
+  for (const re of [/not preceded by a ledger reservation/, /settle step does not run on failure/, /branch-head sync/, /\|\| true/, /empty report/]) assert.ok(r.findings.some(f => re.test(f)), re);
+});

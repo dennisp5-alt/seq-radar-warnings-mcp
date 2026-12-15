@@ -30,7 +30,7 @@ jobs:
           mkdir -p /tmp/igra2
           curl -sS --fail --max-filesize 20000000 -A 'SEQWeatherIntelligence-DWIE/0.4 (research; one file)' -o /tmp/igra2/raw.zip "https://www.ncei.noaa.gov/data/integrated-global-radiosonde-archive/access/data-y2d/ASM00094578-data-beg2021.txt.zip"
           sha256sum /tmp/igra2/raw.zip | tee /tmp/igra2/sha256.txt
-          node -e "const s=require('fs').statSync('/tmp/igra2/raw.zip').size;require('fs').writeFileSync('/tmp/igra2/report.json',JSON.stringify({bytes:s}))"
+          node -e "const s=require('fs').statSync('/tmp/igra2/raw.zip').size;require('fs').writeFileSync('/tmp/igra2/report.json',JSON.stringify({resources:{downloaded_bytes:s,requests:1,failed_requests:0,refused_reservations:0}}))"
       - name: Settle actual bytes in the durable ledger
         if: always()
         env: { GH_TOKEN: '${{ github.token }}' }

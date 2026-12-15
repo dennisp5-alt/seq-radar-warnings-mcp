@@ -121,3 +121,87 @@ test('budget guard: unknown production usage defers the run instead of assuming 
     assert.equal(s.ok, false); assert.match(s.reason, /combined usage unknown/);
   }
 });
+
+import { GRID, GRID_POINTS, VARIABLES, SUPPORT, gridCosts, parseGrid } from '../dwie/grid.js';
+import { newInvestigation, planStage, recordFetch } from '../dwie/gridplan.js';
+test('grid: 36 points, 29 variables, 417.6 weighted for four models; AI models keep unsupported fields missing', () => {
+  assert.equal(GRID_POINTS.length, 36); assert.equal(VARIABLES.length, 29);
+  assert.equal(new Set(VARIABLES.map(v => v.name)).size, 29);
+  const c = gridCosts(); assert.equal(c.total, 417.6); assert.equal(c.requests, 4); assert.ok(c.items.every(x => x.weighted === 104.4));
+  assert.equal(SUPPORT.ncep_aigfs025.dew_point_2m, 'missing (verified null)'); assert.equal(SUPPORT.ecmwf_aifs025_single.cape, 'missing (verified null)');
+  assert.match(GRID.resolution_note, /does not resolve sea-breeze/i);
+  // parse: AIGFS response with Td all null → listed missing, not filled
+  const time = ['2026-12-16T00:00', '2026-12-16T03:00'];
+  const resp = GRID_POINTS.map(p => ({ elevation: 100, hourly: { time, ...Object.fromEntries(VARIABLES.map(v => [v.name, v.name === 'dew_point_2m' ? [null, null] : [p.lat, p.lon]])) } }));
+  const g = parseGrid(resp, 'ncep_aigfs025');
+  assert.ok(g.missing.includes('dew_point_2m') && !g.fields.dew_point_2m);
+  assert.equal(g.fields.pressure_msl[0][2][3], GRID.lats[2]); assert.equal(g.fields.temperature_2m[1][5][0], GRID.lons[0]);
+});
+test('gridded planner: stages across hourly windows, counts open and abandoned reservations, no duplicates, cycle mismatch flagged', () => {
+  const approved = { ...LIMITS, GRIDDED_DAILY_WEIGHTED: 900 };
+  let st = newInvestigation({ id: 'grid-2026-12-16-test', nominal_cycle_utc: '2026-12-16T00:00Z', now: T0 });
+  const doc = emptyDoc();
+  assert.deepEqual(planStage(st, doc, { now: T0 }).fetch, [], 'zero allowance: nothing fetched');
+  assert.match(Object.values(planStage(st, doc, { now: T0 }).defer)[0], /zero until the pilot is approved/);
+  let p = planStage(st, doc, { now: T0, limits: approved });
+  assert.deepEqual(p.fetch, ['ecmwf_ifs025', 'gfs_seamless']); assert.equal(p.reserve, 208.8); assert.equal(p.complete_after, false);
+  // another run's abandoned reservation in the same hour shrinks headroom
+  doc.reservations['other-run-x'] = { kind: 'api', pool: 'standard', amount: 120, status: 'abandoned', created_utc: new Date(T0 - 10 * 60e3).toISOString(), day_aest: '2026-12-15' };
+  p = planStage(st, doc, { now: T0, limits: approved });
+  assert.deepEqual(p.fetch, ['ecmwf_ifs025']); assert.equal(p.next_headroom_utc, '2026-12-15T02:50:01.000Z');
+  st = recordFetch(st, 'ecmwf_ifs025', { init_utc: '2026-12-16T00:00Z', weighted: 104.4, request_fp: st.models.ecmwf_ifs025.request_fp, run_id: 'r1', now: T0 });
+  assert.equal(st.status, 'partial');
+  assert.throws(() => recordFetch(st, 'ecmwf_ifs025', { init_utc: '2026-12-16T00:00Z', weighted: 104.4 }), /duplicate retrieval refused/);
+  for (const m of ['gfs_seamless', 'ecmwf_aifs025_single']) st = recordFetch(st, m, { init_utc: '2026-12-16T00:00Z', weighted: 104.4 });
+  st = recordFetch(st, 'ncep_aigfs025', { init_utc: '2026-12-16T06:00Z', weighted: 104.4 });
+  assert.equal(st.status, 'complete_mixed_cycles'); assert.match(st.models.ncep_aigfs025.cycle_note, /served 2026-12-16T06:00Z, intended 2026-12-16T00:00Z/);
+});
+
+import { windToUV, specificHumidity, spacing, gradient, divergence, moistureFlux, troughAxis, southerlyReach, lowLevelJet, ingredientOverlap, pressureGradient, upslope, verticalMotion, R_EARTH } from '../dwie/spatial.js';
+const zeros = () => GRID.lats.map(() => GRID.lons.map(() => 0));
+test('spatial: unit conversions and latitude-adjusted spacing', () => {
+  const [u, v] = windToUV(36, 0); assert.ok(Math.abs(u) < 1e-9 && Math.abs(v + 10) < 1e-9, 'northerly 36 km/h = v −10 m/s');
+  const [u2, v2] = windToUV(36, 270); assert.ok(Math.abs(u2 - 10) < 1e-9 && Math.abs(v2) < 1e-9, 'westerly blows east');
+  const q = specificHumidity(15, 100, 850); assert.ok(q > 0.0118 && q < 0.0128, `q ${q}`);
+  const { dx, dy } = spacing(); assert.ok(Math.abs(dy - 55597) < 5); assert.ok(Math.abs(dx[0] - R_EARTH * Math.cos(26 * Math.PI / 180) * 0.5 * Math.PI / 180) < 1e-6);
+  assert.ok(dx[5] < dx[0], 'meridians converge poleward');
+});
+test('spatial: divergence matches analytic fields, including the spherical metric term', () => {
+  const { dx, dy } = spacing(); const a = 2e-5, b = -3e-5;
+  const u = GRID.lats.map((_, i) => GRID.lons.map((_, j) => a * dx[i] * j));          // ∂u/∂x = a on every row
+  const d1 = divergence(u, zeros()); for (const r of d1.div) for (const x of r) assert.ok(Math.abs(x - a) < 1e-12);
+  const v = GRID.lats.map((_, i) => GRID.lons.map(() => b * dy * (GRID.lats.length - 1 - i)));   // y grows northward
+  const d2 = divergence(zeros(), v);
+  d2.div.forEach((r, i) => r.forEach(x => assert.ok(Math.abs(x - (b - v[i][0] * Math.tan(GRID.lats[i] * Math.PI / 180) / R_EARTH)) < 1e-12)));
+  assert.equal(d2.method[0][0], 'one-sided'); assert.equal(d2.method[2][2], 'centred');
+  assert.ok(d1.resolution_limited);
+  // missing neighbours: one-sided where possible, null when isolated
+  const holes = u.map(r => r.slice()); holes[2][1] = null; holes[2][3] = null;
+  const g = gradient(holes); assert.equal(g.method[2][2], 'missing'); assert.equal(g.gx[2][2], null); assert.equal(g.method[2][4], 'one-sided'); assert.equal(g.method[2][0], 'missing');
+});
+test('spatial: moisture-flux convergence uses specific humidity; trough, southerly change, jet and overlap', () => {
+  const { dx } = spacing(); const a = -1e-5;
+  const u = GRID.lats.map((_, i) => GRID.lons.map((_, j) => a * dx[i] * j));
+  const q = GRID.lats.map(() => GRID.lons.map(() => 0.012));
+  const mf = moistureFlux(q, u, zeros());
+  assert.ok(Math.abs(mf.mfc[3][3] - 0.012 * 1e-5) < 1e-14, 'uniform q: MFC = −q·div');
+  const msl = GRID.lats.map(() => GRID.lons.map((_, j) => 1012 + Math.abs(j - 3)));   // minimum along 152.5
+  const tr = troughAxis(msl); assert.equal(tr.detected, true); assert.deepEqual(tr.rows[0].lons, [152.5]);
+  assert.ok(pressureGradient(msl).strongest.value > 1.5);
+  const dir = GRID.lats.map((_, i) => GRID.lons.map(() => (i >= 3 ? 180 : 45))), spd = GRID.lats.map(() => GRID.lons.map(() => 25));
+  assert.equal(southerlyReach(dir, spd).cols[0].northernmost_lat, -27.5);
+  const sp = zeros(); sp[1][4] = 60; assert.equal(lowLevelJet(sp, dir).present, true); assert.equal(lowLevelJet(sp, dir).lat, -26.5);
+  const ov = ingredientOverlap({ cape: GRID.lats.map(() => GRID.lons.map(() => 800)), q925: q, mfc: null, shear: null });
+  assert.deepEqual(ov.cells[0][0].unknown, ['lift', 'shear'], 'missing ingredients are unknown, never absent');
+  assert.match(ov.caution, /not a prediction/);
+  assert.equal(verticalMotion(sp, { units: 'm/s' }).status, 'unavailable');
+  const el = GRID.lats.map(() => GRID.lons.map((_, j) => 800 - 150 * j));   // terrain falls to the east
+  const up = upslope(GRID.lats.map(() => GRID.lons.map(() => -5)), zeros(), el);   // easterly wind blows uphill
+  assert.ok(up.w_terrain[2][2] > 0); assert.match(up.terrain, /not the real escarpment/);
+});
+test('periods: the Python archive extractor uses the same development boundaries and reads nothing later', () => {
+  const py = readFileSync(join(ROOT, 'tools/dwie/archive_grid.py'), 'utf8');
+  assert.match(py, new RegExp(`DEV_START_UTC = '${PERIODS.DEV_START_UTC}'`)); assert.match(py, new RegExp(`DEV_END_UTC = '${PERIODS.DEV_END_UTC}'`));
+  assert.match(py, /if P\(v\) >= P\(DEV_END_UTC\): skipped\['excluded_or_holdout'\] \+= 1; continue/);
+  const js = readFileSync(join(ROOT, 'tools/dwie/grid_archive_study.mjs'), 'utf8'); assert.match(js, /guardRecords\(d\.rows, \{ purpose: 'development' \}\)/);
+});

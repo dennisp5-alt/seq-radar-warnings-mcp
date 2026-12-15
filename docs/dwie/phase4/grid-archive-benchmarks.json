@@ -1,0 +1,5143 @@
+{
+ "dataset": "archive crops, development period only (hold-out never read)",
+ "grid": "0.5° SEQ",
+ "benchmark_days": [
+  "2026-11-16",
+  "2026-11-21",
+  "2026-11-25",
+  "2026-11-26",
+  "2026-12-05",
+  "2026-12-07",
+  "2026-12-08",
+  "2026-12-09",
+  "2026-12-10"
+ ],
+ "method": "Shortest-lead original forecast per model and valid step (1 pm, 4 pm, 1 am, 4 am AEST). Convergence ×1e-5 s⁻¹; MFC g/kg/day at 925 hPa; ω < 0 = ascent. Resolution-limited.",
+ "steps": [
+  {
+   "model": "ecmwf",
+   "init": "2026-11-15T00:00Z",
+   "lead_h": 15,
+   "valid": "2026-11-15T15:00Z",
+   "aest": "2026-11-16 01:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-26: 151.5"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 152.5,
+    "value": 2.46
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 31,
+    "from_deg": 268.25,
+    "lat": -28.5,
+    "lon": 152
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28,
+    "lon": 153.5,
+    "value": 1.77
+   },
+   "dry_air_share": 0.03,
+   "ascent_share_500": 0.42,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": 0.72,
+     "conv925_e5": 0.45,
+     "mfc925_g_kg_day": 7.31,
+     "cape": 1112,
+     "q925_gkg": 12.52,
+     "shear_ms": 12.77,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "lift",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 2.95,
+     "conv925_e5": 2.91,
+     "mfc925_g_kg_day": 46.73,
+     "cape": 808,
+     "q925_gkg": 11,
+     "shear_ms": 13.53,
+     "ingredients": [
+      "instability",
+      "lift",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": -2,
+     "conv925_e5": 0.31,
+     "mfc925_g_kg_day": 1.48,
+     "cape": 728,
+     "q925_gkg": 11,
+     "shear_ms": 13.22,
+     "ingredients": [
+      "instability",
+      "lift",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": -1.15,
+     "conv925_e5": 2.65,
+     "mfc925_g_kg_day": 32.22,
+     "cape": 864,
+     "q925_gkg": 12.34,
+     "shear_ms": 11.18,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "lift"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "gfs",
+   "init": "2026-11-15T00:00Z",
+   "lead_h": 15,
+   "valid": "2026-11-15T15:00Z",
+   "aest": "2026-11-16 01:00",
+   "q925_source": "from RH, T and p",
+   "cape_field": "surface CAPE (GFS)",
+   "trough": [
+    "-26: 152.5",
+    "-27: 151.5/153",
+    "-27.5: 151.5/152.5"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 153.5,
+    "value": 2.99
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 31,
+    "from_deg": 282.66,
+    "lat": -27,
+    "lon": 153.5
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -27,
+    "lon": 153.5,
+    "value": 3.22
+   },
+   "dry_air_share": 0.11,
+   "ascent_share_500": 0.47,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": -3.01,
+     "conv925_e5": -11.89,
+     "mfc925_g_kg_day": -90.57,
+     "cape": 0,
+     "q925_gkg": 8.19,
+     "shear_ms": 10.92,
+     "ingredients": [],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 3.54,
+     "conv925_e5": -11.11,
+     "mfc925_g_kg_day": -100.6,
+     "cape": 8,
+     "q925_gkg": 8.61,
+     "shear_ms": 17.09,
+     "ingredients": [
+      "shear"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": -5.32,
+     "conv925_e5": -5.99,
+     "mfc925_g_kg_day": -59.7,
+     "cape": 11,
+     "q925_gkg": 10.27,
+     "shear_ms": 11.57,
+     "ingredients": [],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": -3.21,
+     "conv925_e5": 2.13,
+     "mfc925_g_kg_day": 17.79,
+     "cape": 41,
+     "q925_gkg": 9.02,
+     "shear_ms": 14.26,
+     "ingredients": [
+      "lift",
+      "shear"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-11-15T00:00Z",
+   "lead_h": 18,
+   "valid": "2026-11-15T18:00Z",
+   "aest": "2026-11-16 04:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-27: 153"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 152.5,
+    "value": 2.07
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 30,
+    "from_deg": 275.53,
+    "lat": -28.5,
+    "lon": 152
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 152.5,
+    "value": 1.95
+   },
+   "dry_air_share": 0.03,
+   "ascent_share_500": 0.58,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": 0.43,
+     "conv925_e5": 1.06,
+     "mfc925_g_kg_day": 19.33,
+     "cape": 1048,
+     "q925_gkg": 12.39,
+     "shear_ms": 14.23,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "lift",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 3.93,
+     "conv925_e5": 4.81,
+     "mfc925_g_kg_day": 59.02,
+     "cape": 1032,
+     "q925_gkg": 11.17,
+     "shear_ms": 16.47,
+     "ingredients": [
+      "instability",
+      "lift",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": -2.09,
+     "conv925_e5": 2.35,
+     "mfc925_g_kg_day": 22.8,
+     "cape": 976,
+     "q925_gkg": 11.47,
+     "shear_ms": 16.74,
+     "ingredients": [
+      "instability",
+      "lift",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 0.04,
+     "conv925_e5": 4.55,
+     "mfc925_g_kg_day": 51.05,
+     "cape": 896,
+     "q925_gkg": 12.08,
+     "shear_ms": 13.37,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "lift",
+      "shear"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "gfs",
+   "init": "2026-11-15T00:00Z",
+   "lead_h": 18,
+   "valid": "2026-11-15T18:00Z",
+   "aest": "2026-11-16 04:00",
+   "q925_source": "from RH, T and p",
+   "cape_field": "surface CAPE (GFS)",
+   "trough": [
+    "-27: 151.5/153",
+    "-27.5: 151.5"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 153.5,
+    "value": 2.46
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 29,
+    "from_deg": 314.51,
+    "lat": -26.5,
+    "lon": 153.5
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -26.5,
+    "lon": 151,
+    "value": 3.4
+   },
+   "dry_air_share": 0.25,
+   "ascent_share_500": 0.56,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": 2.91,
+     "conv925_e5": 5.85,
+     "mfc925_g_kg_day": 60.87,
+     "cape": 0,
+     "q925_gkg": 9.33,
+     "shear_ms": 13.27,
+     "ingredients": [
+      "lift",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 2.62,
+     "conv925_e5": 4.23,
+     "mfc925_g_kg_day": 32.5,
+     "cape": 0,
+     "q925_gkg": 8.73,
+     "shear_ms": 15.94,
+     "ingredients": [
+      "lift",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": -4.06,
+     "conv925_e5": 2.2,
+     "mfc925_g_kg_day": 10.94,
+     "cape": 0,
+     "q925_gkg": 9.06,
+     "shear_ms": 16.28,
+     "ingredients": [
+      "lift",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": -0.42,
+     "conv925_e5": 1.8,
+     "mfc925_g_kg_day": 37.63,
+     "cape": 29,
+     "q925_gkg": 10.8,
+     "shear_ms": 12.04,
+     "ingredients": [
+      "lift"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-11-15T18:00Z",
+   "lead_h": 9,
+   "valid": "2026-11-16T03:00Z",
+   "aest": "2026-11-16 13:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-26: 152.5",
+    "-26.5: 153",
+    "-27: 152.5",
+    "-27.5: 152.5",
+    "-28: 153",
+    "-28.5: 152.5"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -26,
+    "lon": 153,
+    "value": 4.6
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 29,
+    "from_deg": 297.34,
+    "lat": -26,
+    "lon": 153.5
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 152,
+    "value": 2.2
+   },
+   "dry_air_share": 0.11,
+   "ascent_share_500": 0.47,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": 2.78,
+     "conv925_e5": 3.84,
+     "mfc925_g_kg_day": 33.95,
+     "cape": 744,
+     "q925_gkg": 9.79,
+     "shear_ms": 20.75,
+     "ingredients": [
+      "instability",
+      "lift",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 2.75,
+     "conv925_e5": 2.81,
+     "mfc925_g_kg_day": 28.1,
+     "cape": 1768,
+     "q925_gkg": 12.53,
+     "shear_ms": 25.13,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "lift",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 0.34,
+     "conv925_e5": -2.14,
+     "mfc925_g_kg_day": -23.12,
+     "cape": 1560,
+     "q925_gkg": 12.78,
+     "shear_ms": 24.96,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 7.92,
+     "conv925_e5": 1.83,
+     "mfc925_g_kg_day": 14.09,
+     "cape": 2704,
+     "q925_gkg": 13.27,
+     "shear_ms": 24.57,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "lift",
+      "shear"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "gfs",
+   "init": "2026-11-15T18:00Z",
+   "lead_h": 9,
+   "valid": "2026-11-16T03:00Z",
+   "aest": "2026-11-16 13:00",
+   "q925_source": "from RH, T and p",
+   "cape_field": "surface CAPE (GFS)",
+   "trough": [
+    "-26: 153",
+    "-26.5: 153",
+    "-27: 152.5",
+    "-27.5: 152.5",
+    "-28.5: 153"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 151,
+    "value": 5.58
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 38,
+    "from_deg": 281.57,
+    "lat": -26.5,
+    "lon": 153.5
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 151,
+    "value": 2.89
+   },
+   "dry_air_share": 0.19,
+   "ascent_share_500": 0.22,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": 5.17,
+     "conv925_e5": 3.32,
+     "mfc925_g_kg_day": 27.12,
+     "cape": 1184,
+     "q925_gkg": 10.4,
+     "shear_ms": 21.68,
+     "ingredients": [
+      "instability",
+      "lift",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 7.34,
+     "conv925_e5": 6.52,
+     "mfc925_g_kg_day": 60.63,
+     "cape": 1443,
+     "q925_gkg": 11.17,
+     "shear_ms": 23.62,
+     "ingredients": [
+      "instability",
+      "lift",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 0.6,
+     "conv925_e5": -0.75,
+     "mfc925_g_kg_day": -5.97,
+     "cape": 1204,
+     "q925_gkg": 11.66,
+     "shear_ms": 24.74,
+     "ingredients": [
+      "instability",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 5.57,
+     "conv925_e5": 2.12,
+     "mfc925_g_kg_day": 16.13,
+     "cape": 1410,
+     "q925_gkg": 11.65,
+     "shear_ms": 19.23,
+     "ingredients": [
+      "instability",
+      "lift",
+      "shear"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-11-15T18:00Z",
+   "lead_h": 12,
+   "valid": "2026-11-16T06:00Z",
+   "aest": "2026-11-16 16:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-26: 153",
+    "-26.5: 153",
+    "-27.5: 152.5"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -27.5,
+    "lon": 151,
+    "value": 2.86
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 40,
+    "from_deg": 274.26,
+    "lat": -27.5,
+    "lon": 151.5
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28,
+    "lon": 153.5,
+    "value": 3.68
+   },
+   "dry_air_share": 0.03,
+   "ascent_share_500": 0.61,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": 12.69,
+     "conv925_e5": 16.34,
+     "mfc925_g_kg_day": 161.94,
+     "cape": 768,
+     "q925_gkg": 11.02,
+     "shear_ms": 24.4,
+     "ingredients": [
+      "instability",
+      "lift",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 7.74,
+     "conv925_e5": 9.97,
+     "mfc925_g_kg_day": 106.2,
+     "cape": 1304,
+     "q925_gkg": 13.09,
+     "shear_ms": 28.74,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "lift",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": -0.18,
+     "conv925_e5": 0.17,
+     "mfc925_g_kg_day": -1,
+     "cape": 1728,
+     "q925_gkg": 13.46,
+     "shear_ms": 29.39,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": -1.17,
+     "conv925_e5": -0.49,
+     "mfc925_g_kg_day": 4.48,
+     "cape": 2160,
+     "q925_gkg": 11.75,
+     "shear_ms": 21.73,
+     "ingredients": [
+      "instability",
+      "lift",
+      "shear"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "gfs",
+   "init": "2026-11-15T18:00Z",
+   "lead_h": 12,
+   "valid": "2026-11-16T06:00Z",
+   "aest": "2026-11-16 16:00",
+   "q925_source": "from RH, T and p",
+   "cape_field": "surface CAPE (GFS)",
+   "trough": [
+    "-26: 152.5",
+    "-27: 152.5",
+    "-27.5: 152.5",
+    "-28: 153",
+    "-28.5: 153"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 152.5,
+    "value": 5.72
+   },
+   "llj_850": {
+    "present": true,
+    "max_kmh": 63,
+    "from_deg": 281.18,
+    "lat": -27.5,
+    "lon": 151.5
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 152.5,
+    "value": 5.93
+   },
+   "dry_air_share": 0.08,
+   "ascent_share_500": 0.44,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": 12.37,
+     "conv925_e5": 12.74,
+     "mfc925_g_kg_day": 116.5,
+     "cape": 1155,
+     "q925_gkg": 10.24,
+     "shear_ms": 19.61,
+     "ingredients": [
+      "instability",
+      "lift",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 14.58,
+     "conv925_e5": 20.65,
+     "mfc925_g_kg_day": 191.85,
+     "cape": 1209,
+     "q925_gkg": 10.77,
+     "shear_ms": 28.89,
+     "ingredients": [
+      "instability",
+      "lift",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 4.64,
+     "conv925_e5": 5.14,
+     "mfc925_g_kg_day": 52.22,
+     "cape": 1131,
+     "q925_gkg": 11.39,
+     "shear_ms": 31.61,
+     "ingredients": [
+      "instability",
+      "lift",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 3.32,
+     "conv925_e5": 0.59,
+     "mfc925_g_kg_day": 6.45,
+     "cape": 1083,
+     "q925_gkg": 12.63,
+     "shear_ms": 26.06,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "lift",
+      "shear"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-11-20T00:00Z",
+   "lead_h": 15,
+   "valid": "2026-11-20T15:00Z",
+   "aest": "2026-11-21 01:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-26.5: 152",
+    "-27: 152.5",
+    "-27.5: 152.5",
+    "-28.5: 153"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 151.5,
+    "value": 2.09
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 34,
+    "from_deg": 316.21,
+    "lat": -28.5,
+    "lon": 151
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 153,
+    "value": 3.31
+   },
+   "dry_air_share": 0.47,
+   "ascent_share_500": 0.53,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": -0.94,
+     "conv925_e5": -0.91,
+     "mfc925_g_kg_day": -12.2,
+     "cape": 0,
+     "q925_gkg": 10.24,
+     "shear_ms": 7.69,
+     "ingredients": [],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 0.21,
+     "conv925_e5": -0.55,
+     "mfc925_g_kg_day": -0.99,
+     "cape": 0,
+     "q925_gkg": 9.51,
+     "shear_ms": 7.36,
+     "ingredients": [],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 1.1,
+     "conv925_e5": -1.46,
+     "mfc925_g_kg_day": -11.3,
+     "cape": 8,
+     "q925_gkg": 10.42,
+     "shear_ms": 4.78,
+     "ingredients": [],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 2.93,
+     "conv925_e5": -3.16,
+     "mfc925_g_kg_day": -29.58,
+     "cape": 32,
+     "q925_gkg": 9.94,
+     "shear_ms": 7.89,
+     "ingredients": [],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-11-20T00:00Z",
+   "lead_h": 18,
+   "valid": "2026-11-20T18:00Z",
+   "aest": "2026-11-21 04:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 151.5,
+    "value": 1.95
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 25,
+    "from_deg": 307.47,
+    "lat": -28.5,
+    "lon": 151
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28,
+    "lon": 153,
+    "value": 2.33
+   },
+   "dry_air_share": 0.58,
+   "ascent_share_500": 0.61,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": -1.89,
+     "conv925_e5": 0.51,
+     "mfc925_g_kg_day": 4.66,
+     "cape": 8,
+     "q925_gkg": 10.36,
+     "shear_ms": 7.98,
+     "ingredients": [
+      "lift"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": -0.3,
+     "conv925_e5": -1.72,
+     "mfc925_g_kg_day": -15.38,
+     "cape": 0,
+     "q925_gkg": 10.06,
+     "shear_ms": 6.41,
+     "ingredients": [],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 0.78,
+     "conv925_e5": -1.3,
+     "mfc925_g_kg_day": -12.83,
+     "cape": 8,
+     "q925_gkg": 10.24,
+     "shear_ms": 4.71,
+     "ingredients": [],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 2.41,
+     "conv925_e5": -2.14,
+     "mfc925_g_kg_day": -23.34,
+     "cape": 16,
+     "q925_gkg": 10.61,
+     "shear_ms": 7.53,
+     "ingredients": [],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-11-20T18:00Z",
+   "lead_h": 9,
+   "valid": "2026-11-21T03:00Z",
+   "aest": "2026-11-21 13:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-26: 152.5",
+    "-26.5: 152",
+    "-27: 152",
+    "-27.5: 152.5",
+    "-28.5: 152.5"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -27,
+    "lon": 151,
+    "value": 3.39
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 12,
+    "from_deg": 345.24,
+    "lat": -28.5,
+    "lon": 151.5
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 153,
+    "value": 2.04
+   },
+   "dry_air_share": 0.33,
+   "ascent_share_500": 0.42,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": -1.67,
+     "conv925_e5": -1.94,
+     "mfc925_g_kg_day": -17.98,
+     "cape": 560,
+     "q925_gkg": 11.11,
+     "shear_ms": 10.45,
+     "ingredients": [
+      "instability"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 0.13,
+     "conv925_e5": 0.02,
+     "mfc925_g_kg_day": -0.3,
+     "cape": 664,
+     "q925_gkg": 11.72,
+     "shear_ms": 10.38,
+     "ingredients": [
+      "instability"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": -0.66,
+     "conv925_e5": 2.03,
+     "mfc925_g_kg_day": 12.81,
+     "cape": 48,
+     "q925_gkg": 10.92,
+     "shear_ms": 10.47,
+     "ingredients": [
+      "lift"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 1.27,
+     "conv925_e5": -2.05,
+     "mfc925_g_kg_day": -21.87,
+     "cape": 16,
+     "q925_gkg": 10.68,
+     "shear_ms": 10.49,
+     "ingredients": [],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "gfs",
+   "init": "2026-11-20T18:00Z",
+   "lead_h": 9,
+   "valid": "2026-11-21T03:00Z",
+   "aest": "2026-11-21 13:00",
+   "q925_source": "from RH, T and p",
+   "cape_field": "surface CAPE (GFS)",
+   "trough": [
+    "-27: 152",
+    "-27.5: 151.5/152.5",
+    "-28: 152.5",
+    "-28.5: 152"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28,
+    "lon": 151,
+    "value": 2.54
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 20,
+    "from_deg": 342.15,
+    "lat": -28.5,
+    "lon": 153.5
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -26.5,
+    "lon": 151,
+    "value": 2.67
+   },
+   "dry_air_share": 0.03,
+   "ascent_share_500": 0.36,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": -0.29,
+     "conv925_e5": 2.5,
+     "mfc925_g_kg_day": 28.25,
+     "cape": 147,
+     "q925_gkg": 9.6,
+     "shear_ms": 14.58,
+     "ingredients": [
+      "lift",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": -2.35,
+     "conv925_e5": -0.97,
+     "mfc925_g_kg_day": -8.16,
+     "cape": 139,
+     "q925_gkg": 11.18,
+     "shear_ms": 14.05,
+     "ingredients": [
+      "shear"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 0.8,
+     "conv925_e5": 1.01,
+     "mfc925_g_kg_day": 6.61,
+     "cape": 145,
+     "q925_gkg": 11.12,
+     "shear_ms": 14.07,
+     "ingredients": [
+      "lift",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 3.14,
+     "conv925_e5": -0.75,
+     "mfc925_g_kg_day": -9.52,
+     "cape": 96,
+     "q925_gkg": 10.79,
+     "shear_ms": 12.68,
+     "ingredients": [
+      "shear"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-11-20T18:00Z",
+   "lead_h": 12,
+   "valid": "2026-11-21T06:00Z",
+   "aest": "2026-11-21 16:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-26.5: 153",
+    "-27: 152.5",
+    "-27.5: 152.5",
+    "-28.5: 153"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 151.5,
+    "value": 4.27
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 16,
+    "from_deg": 77.57,
+    "lat": -26,
+    "lon": 152
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 151.5,
+    "value": 2.7
+   },
+   "dry_air_share": 0.44,
+   "ascent_share_500": 0.56,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": -0.68,
+     "conv925_e5": -0.66,
+     "mfc925_g_kg_day": -4.05,
+     "cape": 328,
+     "q925_gkg": 11.23,
+     "shear_ms": 12.59,
+     "ingredients": [
+      "shear"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": -0.48,
+     "conv925_e5": -1.23,
+     "mfc925_g_kg_day": -13,
+     "cape": 352,
+     "q925_gkg": 11.23,
+     "shear_ms": 12.26,
+     "ingredients": [],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": -0.18,
+     "conv925_e5": -1.89,
+     "mfc925_g_kg_day": -22.23,
+     "cape": 48,
+     "q925_gkg": 10.8,
+     "shear_ms": 10.57,
+     "ingredients": [],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 0.22,
+     "conv925_e5": -2.67,
+     "mfc925_g_kg_day": -27.43,
+     "cape": 16,
+     "q925_gkg": 10.8,
+     "shear_ms": 11.49,
+     "ingredients": [],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "gfs",
+   "init": "2026-11-20T18:00Z",
+   "lead_h": 12,
+   "valid": "2026-11-21T06:00Z",
+   "aest": "2026-11-21 16:00",
+   "q925_source": "from RH, T and p",
+   "cape_field": "surface CAPE (GFS)",
+   "trough": [
+    "-28.5: 152.5"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 151.5,
+    "value": 2.74
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 16,
+    "from_deg": 328.15,
+    "lat": -28.5,
+    "lon": 153
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28,
+    "lon": 151,
+    "value": 4.19
+   },
+   "dry_air_share": 0.11,
+   "ascent_share_500": 0.53,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": 1.3,
+     "conv925_e5": 3.06,
+     "mfc925_g_kg_day": 38.24,
+     "cape": 386,
+     "q925_gkg": 11.49,
+     "shear_ms": 12.23,
+     "ingredients": [
+      "lift"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": -0.41,
+     "conv925_e5": 0.55,
+     "mfc925_g_kg_day": 7.12,
+     "cape": 262,
+     "q925_gkg": 11.12,
+     "shear_ms": 13.12,
+     "ingredients": [
+      "lift",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 1.91,
+     "conv925_e5": 0.44,
+     "mfc925_g_kg_day": 2.42,
+     "cape": 23,
+     "q925_gkg": 10.73,
+     "shear_ms": 15.59,
+     "ingredients": [
+      "lift",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 2.22,
+     "conv925_e5": -2.14,
+     "mfc925_g_kg_day": -20.08,
+     "cape": 85,
+     "q925_gkg": 10.91,
+     "shear_ms": 13.27,
+     "ingredients": [
+      "shear"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-11-24T00:00Z",
+   "lead_h": 15,
+   "valid": "2026-11-24T15:00Z",
+   "aest": "2026-11-25 01:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-27: 153"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 151.5,
+    "value": 2.33
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 25,
+    "from_deg": 118.03,
+    "lat": -26,
+    "lon": 152.5
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -27,
+    "lon": 153.5,
+    "value": 2.53
+   },
+   "dry_air_share": 0.06,
+   "ascent_share_500": 0.42,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": 1.15,
+     "conv925_e5": 1.51,
+     "mfc925_g_kg_day": 5.7,
+     "cape": 72,
+     "q925_gkg": 11.45,
+     "shear_ms": 9.64,
+     "ingredients": [
+      "lift"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 0.06,
+     "conv925_e5": 1.46,
+     "mfc925_g_kg_day": 7.14,
+     "cape": 120,
+     "q925_gkg": 10.53,
+     "shear_ms": 7.89,
+     "ingredients": [
+      "lift"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 1.35,
+     "conv925_e5": -0.33,
+     "mfc925_g_kg_day": -5.13,
+     "cape": 64,
+     "q925_gkg": 10.96,
+     "shear_ms": 7.65,
+     "ingredients": [],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 2.27,
+     "conv925_e5": -1.68,
+     "mfc925_g_kg_day": -25.13,
+     "cape": 48,
+     "q925_gkg": 11.94,
+     "shear_ms": 9.67,
+     "ingredients": [],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-11-24T00:00Z",
+   "lead_h": 18,
+   "valid": "2026-11-24T18:00Z",
+   "aest": "2026-11-25 04:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 153,
+    "value": 1.7
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 25,
+    "from_deg": 107.03,
+    "lat": -26,
+    "lon": 152.5
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 152,
+    "value": 1.85
+   },
+   "dry_air_share": 0.25,
+   "ascent_share_500": 0.42,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": -0.14,
+     "conv925_e5": 2.3,
+     "mfc925_g_kg_day": 22.06,
+     "cape": 8,
+     "q925_gkg": 11.75,
+     "shear_ms": 5.96,
+     "ingredients": [
+      "lift"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 0.41,
+     "conv925_e5": -1.05,
+     "mfc925_g_kg_day": -10.81,
+     "cape": 0,
+     "q925_gkg": 11.02,
+     "shear_ms": 6.07,
+     "ingredients": [],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 0.14,
+     "conv925_e5": 1.35,
+     "mfc925_g_kg_day": 12.26,
+     "cape": 104,
+     "q925_gkg": 12.36,
+     "shear_ms": 5.69,
+     "ingredients": [
+      "moisture",
+      "lift"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 2.7,
+     "conv925_e5": -1.36,
+     "mfc925_g_kg_day": -17.88,
+     "cape": 80,
+     "q925_gkg": 10.9,
+     "shear_ms": 7.06,
+     "ingredients": [],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-11-24T18:00Z",
+   "lead_h": 9,
+   "valid": "2026-11-25T03:00Z",
+   "aest": "2026-11-25 13:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-26: 152.5",
+    "-26.5: 153",
+    "-27: 152.5",
+    "-27.5: 152.5",
+    "-28: 153",
+    "-28.5: 153"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 152,
+    "value": 3.44
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 36,
+    "from_deg": 103.3,
+    "lat": -26.5,
+    "lon": 151.5
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    -28.5,
+    -28,
+    -28.5
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 151.5,
+    "value": 2.35
+   },
+   "dry_air_share": 0.47,
+   "ascent_share_500": 0.36,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": -1.62,
+     "conv925_e5": -2.08,
+     "mfc925_g_kg_day": -17.17,
+     "cape": 776,
+     "q925_gkg": 12.24,
+     "shear_ms": 6.91,
+     "ingredients": [
+      "instability",
+      "moisture"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": -0.24,
+     "conv925_e5": 2.18,
+     "mfc925_g_kg_day": 21.25,
+     "cape": 552,
+     "q925_gkg": 11.99,
+     "shear_ms": 8.63,
+     "ingredients": [
+      "instability",
+      "lift"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 0.26,
+     "conv925_e5": 0.89,
+     "mfc925_g_kg_day": 7.48,
+     "cape": 304,
+     "q925_gkg": 12.36,
+     "shear_ms": 7.08,
+     "ingredients": [
+      "moisture",
+      "lift"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 1.75,
+     "conv925_e5": -1.5,
+     "mfc925_g_kg_day": -25.35,
+     "cape": 64,
+     "q925_gkg": 11.75,
+     "shear_ms": 7.71,
+     "ingredients": [],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "gfs",
+   "init": "2026-11-24T18:00Z",
+   "lead_h": 9,
+   "valid": "2026-11-25T03:00Z",
+   "aest": "2026-11-25 13:00",
+   "q925_source": "from RH, T and p",
+   "cape_field": "surface CAPE (GFS)",
+   "trough": [
+    "-26.5: 152.5",
+    "-27: 153",
+    "-27.5: 153"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 152,
+    "value": 3.84
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 39,
+    "from_deg": 96.14,
+    "lat": -27.5,
+    "lon": 152
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 152,
+    "value": 4.96
+   },
+   "dry_air_share": 0.42,
+   "ascent_share_500": 0.25,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": -9.08,
+     "conv925_e5": -3.56,
+     "mfc925_g_kg_day": -30.5,
+     "cape": 4,
+     "q925_gkg": 11.98,
+     "shear_ms": 9.15,
+     "ingredients": [],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": -2.94,
+     "conv925_e5": -3.28,
+     "mfc925_g_kg_day": -37.69,
+     "cape": 84,
+     "q925_gkg": 11.67,
+     "shear_ms": 8.6,
+     "ingredients": [],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 1.85,
+     "conv925_e5": -3.38,
+     "mfc925_g_kg_day": -33.7,
+     "cape": 291,
+     "q925_gkg": 12.12,
+     "shear_ms": 9,
+     "ingredients": [
+      "moisture"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 1.9,
+     "conv925_e5": -3.17,
+     "mfc925_g_kg_day": -21.93,
+     "cape": 11,
+     "q925_gkg": 9.59,
+     "shear_ms": 7.07,
+     "ingredients": [],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-11-24T18:00Z",
+   "lead_h": 12,
+   "valid": "2026-11-25T06:00Z",
+   "aest": "2026-11-25 16:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-27: 152.5",
+    "-27.5: 152.5",
+    "-28: 153",
+    "-28.5: 152.5"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 151.5,
+    "value": 3.32
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 43,
+    "from_deg": 118.03,
+    "lat": -28.5,
+    "lon": 152
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    -28.5,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 151.5,
+    "value": 2.85
+   },
+   "dry_air_share": 0.5,
+   "ascent_share_500": 0.53,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": -0.91,
+     "conv925_e5": -0.5,
+     "mfc925_g_kg_day": -3.3,
+     "cape": 640,
+     "q925_gkg": 12.73,
+     "shear_ms": 8.81,
+     "ingredients": [
+      "instability",
+      "moisture"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": -2.42,
+     "conv925_e5": -0.9,
+     "mfc925_g_kg_day": -10.59,
+     "cape": 1016,
+     "q925_gkg": 12.48,
+     "shear_ms": 7.5,
+     "ingredients": [
+      "instability",
+      "moisture"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 0.12,
+     "conv925_e5": -0.13,
+     "mfc925_g_kg_day": -7.33,
+     "cape": 472,
+     "q925_gkg": 12.54,
+     "shear_ms": 7.52,
+     "ingredients": [
+      "moisture"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 1.45,
+     "conv925_e5": -2.1,
+     "mfc925_g_kg_day": -43.74,
+     "cape": 8,
+     "q925_gkg": 11.2,
+     "shear_ms": 7.59,
+     "ingredients": [],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "gfs",
+   "init": "2026-11-24T18:00Z",
+   "lead_h": 12,
+   "valid": "2026-11-25T06:00Z",
+   "aest": "2026-11-25 16:00",
+   "q925_source": "from RH, T and p",
+   "cape_field": "surface CAPE (GFS)",
+   "trough": [
+    "-27: 152.5",
+    "-27.5: 152.5",
+    "-28: 153"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 152,
+    "value": 4.6
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 38,
+    "from_deg": 115.83,
+    "lat": -28.5,
+    "lon": 152
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    -28.5,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 151,
+    "value": 3.88
+   },
+   "dry_air_share": 0.58,
+   "ascent_share_500": 0.31,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": -3.87,
+     "conv925_e5": -0.82,
+     "mfc925_g_kg_day": -10.82,
+     "cape": 236,
+     "q925_gkg": 11.92,
+     "shear_ms": 10.39,
+     "ingredients": [],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": -2.72,
+     "conv925_e5": -2.71,
+     "mfc925_g_kg_day": -31.21,
+     "cape": 158,
+     "q925_gkg": 11.91,
+     "shear_ms": 7.5,
+     "ingredients": [],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 0.61,
+     "conv925_e5": -2.8,
+     "mfc925_g_kg_day": -30.37,
+     "cape": 48,
+     "q925_gkg": 11.58,
+     "shear_ms": 8.8,
+     "ingredients": [],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 1.68,
+     "conv925_e5": -2.44,
+     "mfc925_g_kg_day": -7.04,
+     "cape": 10,
+     "q925_gkg": 10.58,
+     "shear_ms": 6.57,
+     "ingredients": [],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-11-25T00:00Z",
+   "lead_h": 15,
+   "valid": "2026-11-25T15:00Z",
+   "aest": "2026-11-26 01:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-26: 151.5"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -26,
+    "lon": 152.5,
+    "value": 2.02
+   },
+   "llj_850": {
+    "present": true,
+    "max_kmh": 48,
+    "from_deg": 99.6,
+    "lat": -28.5,
+    "lon": 152
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    -28.5,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -26,
+    "lon": 152,
+    "value": 4.12
+   },
+   "dry_air_share": 0.78,
+   "ascent_share_500": 0.33,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": -3.41,
+     "conv925_e5": -1.93,
+     "mfc925_g_kg_day": -19.71,
+     "cape": 16,
+     "q925_gkg": 11.62,
+     "shear_ms": 5.17,
+     "ingredients": [],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": -3,
+     "conv925_e5": -1.35,
+     "mfc925_g_kg_day": -20.47,
+     "cape": 48,
+     "q925_gkg": 11.74,
+     "shear_ms": 3.04,
+     "ingredients": [],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 2.57,
+     "conv925_e5": -3.59,
+     "mfc925_g_kg_day": -42.99,
+     "cape": 72,
+     "q925_gkg": 11.13,
+     "shear_ms": 1.51,
+     "ingredients": [],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 3.91,
+     "conv925_e5": -3.6,
+     "mfc925_g_kg_day": -47.51,
+     "cape": 8,
+     "q925_gkg": 10.64,
+     "shear_ms": 2.15,
+     "ingredients": [],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-11-25T00:00Z",
+   "lead_h": 18,
+   "valid": "2026-11-25T18:00Z",
+   "aest": "2026-11-26 04:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-26: 151.5"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -26,
+    "lon": 152.5,
+    "value": 2.02
+   },
+   "llj_850": {
+    "present": true,
+    "max_kmh": 49,
+    "from_deg": 95.03,
+    "lat": -28.5,
+    "lon": 152
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 151.5,
+    "value": 3.1
+   },
+   "dry_air_share": 0.81,
+   "ascent_share_500": 0.17,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": -4.23,
+     "conv925_e5": -5.53,
+     "mfc925_g_kg_day": -53.41,
+     "cape": 24,
+     "q925_gkg": 11.44,
+     "shear_ms": 6.27,
+     "ingredients": [],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": -3.92,
+     "conv925_e5": -4.67,
+     "mfc925_g_kg_day": -52.41,
+     "cape": 40,
+     "q925_gkg": 10.4,
+     "shear_ms": 5.09,
+     "ingredients": [],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 2.05,
+     "conv925_e5": -3.39,
+     "mfc925_g_kg_day": -46.67,
+     "cape": 24,
+     "q925_gkg": 10.71,
+     "shear_ms": 3.13,
+     "ingredients": [],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 4.2,
+     "conv925_e5": -4.31,
+     "mfc925_g_kg_day": -41.51,
+     "cape": 0,
+     "q925_gkg": 10.77,
+     "shear_ms": 3.85,
+     "ingredients": [],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-11-25T18:00Z",
+   "lead_h": 9,
+   "valid": "2026-11-26T03:00Z",
+   "aest": "2026-11-26 13:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-26: 152.5",
+    "-27: 152.5",
+    "-28: 153",
+    "-28.5: 153"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 152,
+    "value": 3.87
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 34,
+    "from_deg": 98.85,
+    "lat": -28.5,
+    "lon": 152
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 152,
+    "value": 3.04
+   },
+   "dry_air_share": 0.5,
+   "ascent_share_500": 0.69,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": -0.1,
+     "conv925_e5": -1.1,
+     "mfc925_g_kg_day": -6.45,
+     "cape": 8,
+     "q925_gkg": 9.61,
+     "shear_ms": 6.74,
+     "ingredients": [],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": -2.26,
+     "conv925_e5": -2.78,
+     "mfc925_g_kg_day": -27.28,
+     "cape": 8,
+     "q925_gkg": 9.98,
+     "shear_ms": 6.53,
+     "ingredients": [],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": -2.64,
+     "conv925_e5": -3.01,
+     "mfc925_g_kg_day": -20.29,
+     "cape": 8,
+     "q925_gkg": 9.49,
+     "shear_ms": 5.44,
+     "ingredients": [],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 0.11,
+     "conv925_e5": -2.45,
+     "mfc925_g_kg_day": -16.69,
+     "cape": 8,
+     "q925_gkg": 11.08,
+     "shear_ms": 5.92,
+     "ingredients": [],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "gfs",
+   "init": "2026-11-25T18:00Z",
+   "lead_h": 9,
+   "valid": "2026-11-26T03:00Z",
+   "aest": "2026-11-26 13:00",
+   "q925_source": "from RH, T and p",
+   "cape_field": "surface CAPE (GFS)",
+   "trough": [
+    "-27: 152.5",
+    "-27.5: 152.5",
+    "-28: 153"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 151.5,
+    "value": 2.71
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 32,
+    "from_deg": 89.19,
+    "lat": -27.5,
+    "lon": 152
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    -28.5,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 153.5,
+    "value": 5.17
+   },
+   "dry_air_share": 0.33,
+   "ascent_share_500": 0.42,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": -0.08,
+     "conv925_e5": 2.31,
+     "mfc925_g_kg_day": 31.31,
+     "cape": 0,
+     "q925_gkg": 8.02,
+     "shear_ms": 8.7,
+     "ingredients": [
+      "lift"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": -3.12,
+     "conv925_e5": -2.58,
+     "mfc925_g_kg_day": -8.81,
+     "cape": 1,
+     "q925_gkg": 8.8,
+     "shear_ms": 7.43,
+     "ingredients": [],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": -2.3,
+     "conv925_e5": -0.75,
+     "mfc925_g_kg_day": 5.79,
+     "cape": 4,
+     "q925_gkg": 10.1,
+     "shear_ms": 6.82,
+     "ingredients": [
+      "lift"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 0.72,
+     "conv925_e5": -3.54,
+     "mfc925_g_kg_day": -26.84,
+     "cape": 37,
+     "q925_gkg": 11.45,
+     "shear_ms": 4.71,
+     "ingredients": [],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-11-25T18:00Z",
+   "lead_h": 12,
+   "valid": "2026-11-26T06:00Z",
+   "aest": "2026-11-26 16:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-27: 152.5",
+    "-27.5: 152.5",
+    "-28.5: 152.5"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 151.5,
+    "value": 3.53
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 32,
+    "from_deg": 99.83,
+    "lat": -28.5,
+    "lon": 152
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -26,
+    "lon": 152,
+    "value": 3.29
+   },
+   "dry_air_share": 0.28,
+   "ascent_share_500": 0.31,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": -3.28,
+     "conv925_e5": -3.91,
+     "mfc925_g_kg_day": -26.26,
+     "cape": 0,
+     "q925_gkg": 9.13,
+     "shear_ms": 5.58,
+     "ingredients": [],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": -2.18,
+     "conv925_e5": -3.62,
+     "mfc925_g_kg_day": -21.7,
+     "cape": 64,
+     "q925_gkg": 9.87,
+     "shear_ms": 7.03,
+     "ingredients": [],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": -3.1,
+     "conv925_e5": -3.02,
+     "mfc925_g_kg_day": -14.72,
+     "cape": 32,
+     "q925_gkg": 11.45,
+     "shear_ms": 5.27,
+     "ingredients": [],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": -0.02,
+     "conv925_e5": -2.12,
+     "mfc925_g_kg_day": -6.68,
+     "cape": 64,
+     "q925_gkg": 11.76,
+     "shear_ms": 5.41,
+     "ingredients": [],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "gfs",
+   "init": "2026-11-25T18:00Z",
+   "lead_h": 12,
+   "valid": "2026-11-26T06:00Z",
+   "aest": "2026-11-26 16:00",
+   "q925_source": "from RH, T and p",
+   "cape_field": "surface CAPE (GFS)",
+   "trough": [
+    "-28: 153",
+    "-28.5: 153"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 151.5,
+    "value": 3.9
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 31,
+    "from_deg": 85.48,
+    "lat": -27.5,
+    "lon": 151.5
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    -28.5,
+    -28
+   ],
+   "frontal_zone_850": {
+    "lat": -26,
+    "lon": 151.5,
+    "value": 5.5
+   },
+   "dry_air_share": 0.33,
+   "ascent_share_500": 0.47,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": -1.52,
+     "conv925_e5": -0.63,
+     "mfc925_g_kg_day": 8.52,
+     "cape": 5,
+     "q925_gkg": 9.12,
+     "shear_ms": 6.74,
+     "ingredients": [
+      "lift"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": -5.05,
+     "conv925_e5": -6.53,
+     "mfc925_g_kg_day": -36.98,
+     "cape": 5,
+     "q925_gkg": 9.73,
+     "shear_ms": 5.65,
+     "ingredients": [],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": -0.24,
+     "conv925_e5": -0.4,
+     "mfc925_g_kg_day": 3.31,
+     "cape": 118,
+     "q925_gkg": 11.68,
+     "shear_ms": 5.75,
+     "ingredients": [
+      "lift"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 1.02,
+     "conv925_e5": -5.03,
+     "mfc925_g_kg_day": -46.59,
+     "cape": 91,
+     "q925_gkg": 11.87,
+     "shear_ms": 4.39,
+     "ingredients": [],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-12-04T00:00Z",
+   "lead_h": 15,
+   "valid": "2026-12-04T15:00Z",
+   "aest": "2026-12-05 01:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-27.5: 152.5"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 152.5,
+    "value": 1.82
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 22,
+    "from_deg": 174.22,
+    "lat": -26.5,
+    "lon": 152.5
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28,
+    "lon": 153.5,
+    "value": 2.56
+   },
+   "dry_air_share": 0.67,
+   "ascent_share_500": 0.28,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": -0.3,
+     "conv925_e5": 0.09,
+     "mfc925_g_kg_day": 1.55,
+     "cape": 272,
+     "q925_gkg": 10.38,
+     "shear_ms": 6.73,
+     "ingredients": [
+      "lift"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 1.1,
+     "conv925_e5": -1.52,
+     "mfc925_g_kg_day": -12.35,
+     "cape": 584,
+     "q925_gkg": 10.74,
+     "shear_ms": 4.06,
+     "ingredients": [
+      "instability"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": -1,
+     "conv925_e5": -1.96,
+     "mfc925_g_kg_day": -15.97,
+     "cape": 392,
+     "q925_gkg": 8.85,
+     "shear_ms": 4.14,
+     "ingredients": [],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": -1.56,
+     "conv925_e5": -0.87,
+     "mfc925_g_kg_day": -0.28,
+     "cape": 8,
+     "q925_gkg": 8.54,
+     "shear_ms": 1.32,
+     "ingredients": [],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-12-04T00:00Z",
+   "lead_h": 18,
+   "valid": "2026-12-04T18:00Z",
+   "aest": "2026-12-05 04:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-27: 151.5/153",
+    "-27.5: 153"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 152.5,
+    "value": 2.18
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 25,
+    "from_deg": 159.59,
+    "lat": -26,
+    "lon": 152.5
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -27.5,
+    "lon": 153.5,
+    "value": 2.06
+   },
+   "dry_air_share": 0.58,
+   "ascent_share_500": 0.14,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": -0.89,
+     "conv925_e5": 1.29,
+     "mfc925_g_kg_day": 10.57,
+     "cape": 0,
+     "q925_gkg": 9.94,
+     "shear_ms": 9.01,
+     "ingredients": [
+      "lift"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 1.38,
+     "conv925_e5": 3,
+     "mfc925_g_kg_day": 25,
+     "cape": 240,
+     "q925_gkg": 10.06,
+     "shear_ms": 6.75,
+     "ingredients": [
+      "lift"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": -0.33,
+     "conv925_e5": -1.52,
+     "mfc925_g_kg_day": -9.21,
+     "cape": 112,
+     "q925_gkg": 9.82,
+     "shear_ms": 5.87,
+     "ingredients": [],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": -1.02,
+     "conv925_e5": 1.1,
+     "mfc925_g_kg_day": 10.78,
+     "cape": 0,
+     "q925_gkg": 7.38,
+     "shear_ms": 3.06,
+     "ingredients": [
+      "lift"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-12-04T18:00Z",
+   "lead_h": 9,
+   "valid": "2026-12-05T03:00Z",
+   "aest": "2026-12-05 13:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-26: 152.5",
+    "-26.5: 152/153",
+    "-27: 153",
+    "-27.5: 152.5",
+    "-28: 153",
+    "-28.5: 152.5"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -27,
+    "lon": 153.5,
+    "value": 2.55
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 14,
+    "from_deg": 248,
+    "lat": -28.5,
+    "lon": 153.5
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 152.5,
+    "value": 2.87
+   },
+   "dry_air_share": 0.28,
+   "ascent_share_500": 0.39,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": 1.94,
+     "conv925_e5": 2.65,
+     "mfc925_g_kg_day": 23.57,
+     "cape": 1512,
+     "q925_gkg": 11.07,
+     "shear_ms": 4.91,
+     "ingredients": [
+      "instability",
+      "lift"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 4.35,
+     "conv925_e5": 0.83,
+     "mfc925_g_kg_day": 4.26,
+     "cape": 2000,
+     "q925_gkg": 12.96,
+     "shear_ms": 7.36,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "lift"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 2.29,
+     "conv925_e5": -2.11,
+     "mfc925_g_kg_day": -15.41,
+     "cape": 1832,
+     "q925_gkg": 12.23,
+     "shear_ms": 7.08,
+     "ingredients": [
+      "instability",
+      "moisture"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 0.28,
+     "conv925_e5": -1.53,
+     "mfc925_g_kg_day": -9.33,
+     "cape": 792,
+     "q925_gkg": 11.19,
+     "shear_ms": 9.41,
+     "ingredients": [
+      "instability"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "gfs",
+   "init": "2026-12-04T18:00Z",
+   "lead_h": 9,
+   "valid": "2026-12-05T03:00Z",
+   "aest": "2026-12-05 13:00",
+   "q925_source": "from RH, T and p",
+   "cape_field": "surface CAPE (GFS)",
+   "trough": [
+    "-26: 152.5",
+    "-26.5: 152.5",
+    "-27: 152.5",
+    "-27.5: 152.5",
+    "-28: 152.5",
+    "-28.5: 152.5"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -27.5,
+    "lon": 153.5,
+    "value": 2.79
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 14,
+    "from_deg": 139.2,
+    "lat": -28.5,
+    "lon": 152.5
+   },
+   "southerly_reach": [
+    -28,
+    -28.5,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 152.5,
+    "value": 3.97
+   },
+   "dry_air_share": 0.42,
+   "ascent_share_500": 0.08,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": 1.79,
+     "conv925_e5": 1.51,
+     "mfc925_g_kg_day": 9.78,
+     "cape": 294,
+     "q925_gkg": 8.57,
+     "shear_ms": 7.46,
+     "ingredients": [
+      "lift"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 5.18,
+     "conv925_e5": 0.72,
+     "mfc925_g_kg_day": 3.04,
+     "cape": 324,
+     "q925_gkg": 9.02,
+     "shear_ms": 7.35,
+     "ingredients": [
+      "lift"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 1.17,
+     "conv925_e5": -0.73,
+     "mfc925_g_kg_day": -4.37,
+     "cape": 490,
+     "q925_gkg": 10.46,
+     "shear_ms": 9.9,
+     "ingredients": [],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 0.74,
+     "conv925_e5": -4.16,
+     "mfc925_g_kg_day": -28.72,
+     "cape": 355,
+     "q925_gkg": 10.02,
+     "shear_ms": 8.26,
+     "ingredients": [],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-12-04T18:00Z",
+   "lead_h": 12,
+   "valid": "2026-12-05T06:00Z",
+   "aest": "2026-12-05 16:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-26: 152.5",
+    "-26.5: 153",
+    "-27.5: 152.5",
+    "-28: 153",
+    "-28.5: 153"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -27,
+    "lon": 151,
+    "value": 4.03
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 15,
+    "from_deg": 233.31,
+    "lat": -27.5,
+    "lon": 153
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -27,
+    "lon": 151,
+    "value": 2.37
+   },
+   "dry_air_share": 0.14,
+   "ascent_share_500": 0.44,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": -3.59,
+     "conv925_e5": -0.49,
+     "mfc925_g_kg_day": -8.72,
+     "cape": 1440,
+     "q925_gkg": 11.77,
+     "shear_ms": 4.87,
+     "ingredients": [
+      "instability"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": -0.89,
+     "conv925_e5": -5.83,
+     "mfc925_g_kg_day": -57.92,
+     "cape": 1616,
+     "q925_gkg": 10.43,
+     "shear_ms": 6.36,
+     "ingredients": [
+      "instability"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 3.83,
+     "conv925_e5": -3.42,
+     "mfc925_g_kg_day": -32.06,
+     "cape": 784,
+     "q925_gkg": 11.89,
+     "shear_ms": 10.3,
+     "ingredients": [
+      "instability"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 2.27,
+     "conv925_e5": -2.77,
+     "mfc925_g_kg_day": -27.32,
+     "cape": 688,
+     "q925_gkg": 8.78,
+     "shear_ms": 10.32,
+     "ingredients": [
+      "instability"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "gfs",
+   "init": "2026-12-04T18:00Z",
+   "lead_h": 12,
+   "valid": "2026-12-05T06:00Z",
+   "aest": "2026-12-05 16:00",
+   "q925_source": "from RH, T and p",
+   "cape_field": "surface CAPE (GFS)",
+   "trough": [
+    "-26: 152.5",
+    "-26.5: 152",
+    "-27: 152.5",
+    "-27.5: 152.5",
+    "-28: 152.5",
+    "-28.5: 153"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 151.5,
+    "value": 6.55
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 19,
+    "from_deg": 164.34,
+    "lat": -28.5,
+    "lon": 151.5
+   },
+   "southerly_reach": [
+    -28,
+    null,
+    -28.5,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 151.5,
+    "value": 4.59
+   },
+   "dry_air_share": 0.39,
+   "ascent_share_500": 0.36,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": 2.35,
+     "conv925_e5": 2.94,
+     "mfc925_g_kg_day": 26.91,
+     "cape": 332,
+     "q925_gkg": 7.96,
+     "shear_ms": 6.76,
+     "ingredients": [
+      "lift"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": -0.27,
+     "conv925_e5": 0.05,
+     "mfc925_g_kg_day": 4.09,
+     "cape": 582,
+     "q925_gkg": 9.41,
+     "shear_ms": 6.99,
+     "ingredients": [
+      "instability",
+      "lift"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": -1.86,
+     "conv925_e5": -4.57,
+     "mfc925_g_kg_day": -42.85,
+     "cape": 168,
+     "q925_gkg": 9.9,
+     "shear_ms": 11.62,
+     "ingredients": [],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 2.02,
+     "conv925_e5": -1.46,
+     "mfc925_g_kg_day": -34.63,
+     "cape": 392,
+     "q925_gkg": 9.04,
+     "shear_ms": 9.88,
+     "ingredients": [],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-12-06T00:00Z",
+   "lead_h": 15,
+   "valid": "2026-12-06T15:00Z",
+   "aest": "2026-12-07 01:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-28.5: 153"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 151.5,
+    "value": 2.74
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 11,
+    "from_deg": 329.77,
+    "lat": -28.5,
+    "lon": 151
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 153,
+    "value": 2.26
+   },
+   "dry_air_share": 1,
+   "ascent_share_500": 0.42,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": 0.23,
+     "conv925_e5": -1.88,
+     "mfc925_g_kg_day": -10.25,
+     "cape": 176,
+     "q925_gkg": 12.99,
+     "shear_ms": 6.37,
+     "ingredients": [
+      "moisture"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": -0.32,
+     "conv925_e5": -0.55,
+     "mfc925_g_kg_day": -8.72,
+     "cape": 256,
+     "q925_gkg": 10.97,
+     "shear_ms": 4.83,
+     "ingredients": [],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 0.94,
+     "conv925_e5": -0.27,
+     "mfc925_g_kg_day": -6.6,
+     "cape": 704,
+     "q925_gkg": 12.19,
+     "shear_ms": 6.64,
+     "ingredients": [
+      "instability",
+      "moisture"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 2.17,
+     "conv925_e5": -4.16,
+     "mfc925_g_kg_day": -44.45,
+     "cape": 632,
+     "q925_gkg": 13.17,
+     "shear_ms": 6.49,
+     "ingredients": [
+      "instability",
+      "moisture"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-12-06T00:00Z",
+   "lead_h": 18,
+   "valid": "2026-12-06T18:00Z",
+   "aest": "2026-12-07 04:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-28.5: 153"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 151.5,
+    "value": 2.19
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 14,
+    "from_deg": 283.94,
+    "lat": -28.5,
+    "lon": 152
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -26.5,
+    "lon": 153.5,
+    "value": 2.7
+   },
+   "dry_air_share": 0.97,
+   "ascent_share_500": 0.58,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": 0.52,
+     "conv925_e5": -2.53,
+     "mfc925_g_kg_day": -23.69,
+     "cape": 336,
+     "q925_gkg": 13.22,
+     "shear_ms": 7.51,
+     "ingredients": [
+      "moisture"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 0.8,
+     "conv925_e5": -1.32,
+     "mfc925_g_kg_day": -15.46,
+     "cape": 288,
+     "q925_gkg": 11.51,
+     "shear_ms": 5.19,
+     "ingredients": [],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": -1.3,
+     "conv925_e5": -0.03,
+     "mfc925_g_kg_day": -3.27,
+     "cape": 472,
+     "q925_gkg": 11.21,
+     "shear_ms": 6.62,
+     "ingredients": [],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 1.42,
+     "conv925_e5": -2.25,
+     "mfc925_g_kg_day": -26.02,
+     "cape": 520,
+     "q925_gkg": 12.86,
+     "shear_ms": 6.76,
+     "ingredients": [
+      "instability",
+      "moisture"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-12-06T18:00Z",
+   "lead_h": 9,
+   "valid": "2026-12-07T03:00Z",
+   "aest": "2026-12-07 13:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-26: 152.5",
+    "-26.5: 152/153",
+    "-27: 153",
+    "-27.5: 152.5",
+    "-28: 153",
+    "-28.5: 153"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 151,
+    "value": 2.87
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 26,
+    "from_deg": 251.88,
+    "lat": -28,
+    "lon": 153
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28,
+    "lon": 153.5,
+    "value": 2.67
+   },
+   "dry_air_share": 1,
+   "ascent_share_500": 0.69,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": 1.84,
+     "conv925_e5": 1.41,
+     "mfc925_g_kg_day": 11.9,
+     "cape": 1944,
+     "q925_gkg": 12.31,
+     "shear_ms": 5.88,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "lift"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 3.19,
+     "conv925_e5": -0.43,
+     "mfc925_g_kg_day": -11.05,
+     "cape": 2456,
+     "q925_gkg": 14.08,
+     "shear_ms": 8.96,
+     "ingredients": [
+      "instability",
+      "moisture"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": -0.35,
+     "conv925_e5": -5.14,
+     "mfc925_g_kg_day": -48.64,
+     "cape": 2000,
+     "q925_gkg": 13.35,
+     "shear_ms": 9.72,
+     "ingredients": [
+      "instability",
+      "moisture"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 1.3,
+     "conv925_e5": -4.84,
+     "mfc925_g_kg_day": -41.6,
+     "cape": 1480,
+     "q925_gkg": 13.29,
+     "shear_ms": 9.44,
+     "ingredients": [
+      "instability",
+      "moisture"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "gfs",
+   "init": "2026-12-06T18:00Z",
+   "lead_h": 9,
+   "valid": "2026-12-07T03:00Z",
+   "aest": "2026-12-07 13:00",
+   "q925_source": "from RH, T and p",
+   "cape_field": "surface CAPE (GFS)",
+   "trough": [
+    "-26: 152.5",
+    "-26.5: 152.5",
+    "-27: 152.5",
+    "-27.5: 152.5",
+    "-28: 152.5",
+    "-28.5: 153"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 153.5,
+    "value": 3.26
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 29,
+    "from_deg": 260.28,
+    "lat": -28,
+    "lon": 153.5
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 153,
+    "value": 6.8
+   },
+   "dry_air_share": 1,
+   "ascent_share_500": 0.58,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": 2.47,
+     "conv925_e5": 2.24,
+     "mfc925_g_kg_day": 20.99,
+     "cape": 937,
+     "q925_gkg": 10.08,
+     "shear_ms": 8.75,
+     "ingredients": [
+      "instability",
+      "lift"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 6.49,
+     "conv925_e5": 3.25,
+     "mfc925_g_kg_day": 27.34,
+     "cape": 874,
+     "q925_gkg": 10.45,
+     "shear_ms": 7.92,
+     "ingredients": [
+      "instability",
+      "lift"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 1.55,
+     "conv925_e5": -2.56,
+     "mfc925_g_kg_day": -24.02,
+     "cape": 796,
+     "q925_gkg": 11.24,
+     "shear_ms": 11.45,
+     "ingredients": [
+      "instability"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 1.65,
+     "conv925_e5": -3.13,
+     "mfc925_g_kg_day": -22.13,
+     "cape": 462,
+     "q925_gkg": 11.02,
+     "shear_ms": 11.11,
+     "ingredients": [],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-12-06T18:00Z",
+   "lead_h": 12,
+   "valid": "2026-12-07T06:00Z",
+   "aest": "2026-12-07 16:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-26: 152.5",
+    "-27: 152.5",
+    "-27.5: 152.5",
+    "-28: 153",
+    "-28.5: 153"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 151.5,
+    "value": 2.83
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 31,
+    "from_deg": 239.88,
+    "lat": -28.5,
+    "lon": 153.5
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 152.5,
+    "value": 2.72
+   },
+   "dry_air_share": 0.89,
+   "ascent_share_500": 0.28,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": 2.77,
+     "conv925_e5": 3.77,
+     "mfc925_g_kg_day": 38.99,
+     "cape": 1536,
+     "q925_gkg": 11.58,
+     "shear_ms": 6.69,
+     "ingredients": [
+      "instability",
+      "lift"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 3.99,
+     "conv925_e5": -1.32,
+     "mfc925_g_kg_day": -14.67,
+     "cape": 2848,
+     "q925_gkg": 13.23,
+     "shear_ms": 8.42,
+     "ingredients": [
+      "instability",
+      "moisture"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 1.8,
+     "conv925_e5": -3.58,
+     "mfc925_g_kg_day": -40.74,
+     "cape": 1896,
+     "q925_gkg": 12.07,
+     "shear_ms": 9.75,
+     "ingredients": [
+      "instability",
+      "moisture"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 1.84,
+     "conv925_e5": -3.29,
+     "mfc925_g_kg_day": -34.01,
+     "cape": 1296,
+     "q925_gkg": 12.8,
+     "shear_ms": 10.86,
+     "ingredients": [
+      "instability",
+      "moisture"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "gfs",
+   "init": "2026-12-06T18:00Z",
+   "lead_h": 12,
+   "valid": "2026-12-07T06:00Z",
+   "aest": "2026-12-07 16:00",
+   "q925_source": "from RH, T and p",
+   "cape_field": "surface CAPE (GFS)",
+   "trough": [
+    "-26: 151.5",
+    "-26.5: 152",
+    "-27: 152.5",
+    "-27.5: 152.5",
+    "-28: 152.5",
+    "-28.5: 153"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 151,
+    "value": 3.15
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 29,
+    "from_deg": 210.88,
+    "lat": -28,
+    "lon": 152
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 153,
+    "value": 5.2
+   },
+   "dry_air_share": 0.94,
+   "ascent_share_500": 0.19,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": 2.46,
+     "conv925_e5": 3.38,
+     "mfc925_g_kg_day": 22.96,
+     "cape": 440,
+     "q925_gkg": 8.39,
+     "shear_ms": 8.98,
+     "ingredients": [
+      "lift"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 5.41,
+     "conv925_e5": 2.25,
+     "mfc925_g_kg_day": 15.5,
+     "cape": 1309,
+     "q925_gkg": 10.11,
+     "shear_ms": 9.86,
+     "ingredients": [
+      "instability",
+      "lift"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": -1.42,
+     "conv925_e5": -3.98,
+     "mfc925_g_kg_day": -39.65,
+     "cape": 741,
+     "q925_gkg": 10.89,
+     "shear_ms": 15.2,
+     "ingredients": [
+      "instability",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 0.11,
+     "conv925_e5": -2.38,
+     "mfc925_g_kg_day": -24.18,
+     "cape": 332,
+     "q925_gkg": 10.99,
+     "shear_ms": 12.59,
+     "ingredients": [
+      "shear"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-12-07T00:00Z",
+   "lead_h": 15,
+   "valid": "2026-12-07T15:00Z",
+   "aest": "2026-12-08 01:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 153,
+    "value": 4.56
+   },
+   "llj_850": {
+    "present": true,
+    "max_kmh": 50,
+    "from_deg": 139.84,
+    "lat": -28.5,
+    "lon": 152.5
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    -27.5,
+    -28,
+    -26
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 152.5,
+    "value": 8.24
+   },
+   "dry_air_share": 0,
+   "ascent_share_500": 0.22,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": -6.42,
+     "conv925_e5": -5.58,
+     "mfc925_g_kg_day": -69.91,
+     "cape": 992,
+     "q925_gkg": 12.31,
+     "shear_ms": 13.55,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": -4.29,
+     "conv925_e5": 1.17,
+     "mfc925_g_kg_day": -4.88,
+     "cape": 1112,
+     "q925_gkg": 11.15,
+     "shear_ms": 9.59,
+     "ingredients": [
+      "instability"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": -2.92,
+     "conv925_e5": -1.69,
+     "mfc925_g_kg_day": -24.14,
+     "cape": 1176,
+     "q925_gkg": 11.82,
+     "shear_ms": 6.98,
+     "ingredients": [
+      "instability"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": -0.07,
+     "conv925_e5": 1.58,
+     "mfc925_g_kg_day": 11.79,
+     "cape": 856,
+     "q925_gkg": 13.72,
+     "shear_ms": 4.19,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "lift"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-12-07T00:00Z",
+   "lead_h": 18,
+   "valid": "2026-12-07T18:00Z",
+   "aest": "2026-12-08 04:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-28.5: 151.5"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 152,
+    "value": 4.74
+   },
+   "llj_850": {
+    "present": true,
+    "max_kmh": 57,
+    "from_deg": 130.47,
+    "lat": -28.5,
+    "lon": 152.5
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    -26,
+    -28,
+    -26
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 152,
+    "value": 7.42
+   },
+   "dry_air_share": 0.03,
+   "ascent_share_500": 0.19,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": -8.31,
+     "conv925_e5": -7.16,
+     "mfc925_g_kg_day": -79.8,
+     "cape": 256,
+     "q925_gkg": 11.16,
+     "shear_ms": 10.74,
+     "ingredients": [],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": -3.83,
+     "conv925_e5": 1.86,
+     "mfc925_g_kg_day": 8.23,
+     "cape": 792,
+     "q925_gkg": 10.91,
+     "shear_ms": 8.55,
+     "ingredients": [
+      "instability",
+      "lift"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": -1.16,
+     "conv925_e5": -2.8,
+     "mfc925_g_kg_day": -35.45,
+     "cape": 456,
+     "q925_gkg": 10.97,
+     "shear_ms": 6.61,
+     "ingredients": [],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 1.67,
+     "conv925_e5": 2.08,
+     "mfc925_g_kg_day": 8.35,
+     "cape": 952,
+     "q925_gkg": 12.81,
+     "shear_ms": 5.74,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "lift"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-12-07T18:00Z",
+   "lead_h": 9,
+   "valid": "2026-12-08T03:00Z",
+   "aest": "2026-12-08 13:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-26: 152.5",
+    "-27.5: 152.5",
+    "-28: 153"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 151.5,
+    "value": 4.23
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 33,
+    "from_deg": 136.41,
+    "lat": -26.5,
+    "lon": 153.5
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    -28.5,
+    -26
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 151.5,
+    "value": 4.87
+   },
+   "dry_air_share": 1,
+   "ascent_share_500": 0.19,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": -2.22,
+     "conv925_e5": -1.63,
+     "mfc925_g_kg_day": -18.05,
+     "cape": 184,
+     "q925_gkg": 11.76,
+     "shear_ms": 9.91,
+     "ingredients": [],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": -0.95,
+     "conv925_e5": -1.59,
+     "mfc925_g_kg_day": -18.62,
+     "cape": 40,
+     "q925_gkg": 11.03,
+     "shear_ms": 10.21,
+     "ingredients": [],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": -1.43,
+     "conv925_e5": -2.94,
+     "mfc925_g_kg_day": -31.47,
+     "cape": 56,
+     "q925_gkg": 10.96,
+     "shear_ms": 9.8,
+     "ingredients": [],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 2.14,
+     "conv925_e5": -0.17,
+     "mfc925_g_kg_day": -9.79,
+     "cape": 304,
+     "q925_gkg": 12.06,
+     "shear_ms": 5.73,
+     "ingredients": [
+      "moisture"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "gfs",
+   "init": "2026-12-07T18:00Z",
+   "lead_h": 9,
+   "valid": "2026-12-08T03:00Z",
+   "aest": "2026-12-08 13:00",
+   "q925_source": "from RH, T and p",
+   "cape_field": "surface CAPE (GFS)",
+   "trough": [
+    "-27: 152.5",
+    "-27.5: 152.5",
+    "-28: 153"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 152,
+    "value": 4.95
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 45,
+    "from_deg": 101.79,
+    "lat": -26.5,
+    "lon": 152.5
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    -26.5
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 152,
+    "value": 7.73
+   },
+   "dry_air_share": 0.92,
+   "ascent_share_500": 0.25,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": -5.98,
+     "conv925_e5": -6.04,
+     "mfc925_g_kg_day": -61.8,
+     "cape": 9,
+     "q925_gkg": 11.07,
+     "shear_ms": 10.9,
+     "ingredients": [],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 0.27,
+     "conv925_e5": -2.2,
+     "mfc925_g_kg_day": -23.33,
+     "cape": 10,
+     "q925_gkg": 10.44,
+     "shear_ms": 9.52,
+     "ingredients": [],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 2.35,
+     "conv925_e5": -4.32,
+     "mfc925_g_kg_day": -44.39,
+     "cape": 9,
+     "q925_gkg": 10.42,
+     "shear_ms": 10.97,
+     "ingredients": [],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 4.32,
+     "conv925_e5": 1.46,
+     "mfc925_g_kg_day": 7.08,
+     "cape": 102,
+     "q925_gkg": 12.09,
+     "shear_ms": 4.98,
+     "ingredients": [
+      "moisture",
+      "lift"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-12-07T18:00Z",
+   "lead_h": 12,
+   "valid": "2026-12-08T06:00Z",
+   "aest": "2026-12-08 16:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-27: 152.5",
+    "-27.5: 152.5"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 151.5,
+    "value": 4.08
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 33,
+    "from_deg": 134.3,
+    "lat": -26,
+    "lon": 153
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    -26
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 151.5,
+    "value": 3.59
+   },
+   "dry_air_share": 0.92,
+   "ascent_share_500": 0.33,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": -2.8,
+     "conv925_e5": -3.11,
+     "mfc925_g_kg_day": -35.68,
+     "cape": 208,
+     "q925_gkg": 11.94,
+     "shear_ms": 10.52,
+     "ingredients": [],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": -0.71,
+     "conv925_e5": -0.58,
+     "mfc925_g_kg_day": -8.61,
+     "cape": 32,
+     "q925_gkg": 11.21,
+     "shear_ms": 11,
+     "ingredients": [],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": -1.14,
+     "conv925_e5": -2.79,
+     "mfc925_g_kg_day": -29.68,
+     "cape": 8,
+     "q925_gkg": 11.09,
+     "shear_ms": 10.12,
+     "ingredients": [],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 1.05,
+     "conv925_e5": -2.5,
+     "mfc925_g_kg_day": -33.09,
+     "cape": 184,
+     "q925_gkg": 11.88,
+     "shear_ms": 6.52,
+     "ingredients": [],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "gfs",
+   "init": "2026-12-07T18:00Z",
+   "lead_h": 12,
+   "valid": "2026-12-08T06:00Z",
+   "aest": "2026-12-08 16:00",
+   "q925_source": "from RH, T and p",
+   "cape_field": "surface CAPE (GFS)",
+   "trough": [
+    "-26: 152.5",
+    "-27.5: 152.5",
+    "-28: 153"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 151,
+    "value": 4.31
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 36,
+    "from_deg": 83.4,
+    "lat": -26,
+    "lon": 152.5
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    -26
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 151,
+    "value": 4.51
+   },
+   "dry_air_share": 0.94,
+   "ascent_share_500": 0.28,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": -5.66,
+     "conv925_e5": -2.34,
+     "mfc925_g_kg_day": -27.43,
+     "cape": 13,
+     "q925_gkg": 11.18,
+     "shear_ms": 10.08,
+     "ingredients": [],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": -0.6,
+     "conv925_e5": -3.07,
+     "mfc925_g_kg_day": -31.59,
+     "cape": 15,
+     "q925_gkg": 9.97,
+     "shear_ms": 9.61,
+     "ingredients": [],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 1.87,
+     "conv925_e5": -4.69,
+     "mfc925_g_kg_day": -41.48,
+     "cape": 1,
+     "q925_gkg": 10.24,
+     "shear_ms": 11.23,
+     "ingredients": [],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 4.52,
+     "conv925_e5": 0.58,
+     "mfc925_g_kg_day": -1.94,
+     "cape": 103,
+     "q925_gkg": 12.07,
+     "shear_ms": 4.5,
+     "ingredients": [
+      "moisture"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-12-08T00:00Z",
+   "lead_h": 15,
+   "valid": "2026-12-08T15:00Z",
+   "aest": "2026-12-09 01:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-27: 151.5",
+    "-27.5: 151.5"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 151.5,
+    "value": 2.4
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 43,
+    "from_deg": 335.37,
+    "lat": -28,
+    "lon": 151
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -27.5,
+    "lon": 152.5,
+    "value": 2.87
+   },
+   "dry_air_share": 0.58,
+   "ascent_share_500": 0.19,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": -5.36,
+     "conv925_e5": -2.58,
+     "mfc925_g_kg_day": -20.49,
+     "cape": 488,
+     "q925_gkg": 11.63,
+     "shear_ms": 10.39,
+     "ingredients": [],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": -3.21,
+     "conv925_e5": -4.22,
+     "mfc925_g_kg_day": -38.41,
+     "cape": 0,
+     "q925_gkg": 11.45,
+     "shear_ms": 10.64,
+     "ingredients": [],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 2.74,
+     "conv925_e5": -3.91,
+     "mfc925_g_kg_day": -37.33,
+     "cape": 0,
+     "q925_gkg": 11.39,
+     "shear_ms": 9.68,
+     "ingredients": [],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 2.95,
+     "conv925_e5": -4.39,
+     "mfc925_g_kg_day": -43.8,
+     "cape": 256,
+     "q925_gkg": 12.92,
+     "shear_ms": 10.42,
+     "ingredients": [
+      "moisture"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-12-08T00:00Z",
+   "lead_h": 18,
+   "valid": "2026-12-08T18:00Z",
+   "aest": "2026-12-09 04:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-26: 151.5",
+    "-27: 151.5"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 151.5,
+    "value": 1.66
+   },
+   "llj_850": {
+    "present": true,
+    "max_kmh": 47,
+    "from_deg": 321.84,
+    "lat": -28.5,
+    "lon": 151
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 153,
+    "value": 2.7
+   },
+   "dry_air_share": 0.33,
+   "ascent_share_500": 0.19,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": -3.28,
+     "conv925_e5": -0.99,
+     "mfc925_g_kg_day": -3.04,
+     "cape": 512,
+     "q925_gkg": 12.12,
+     "shear_ms": 12.24,
+     "ingredients": [
+      "instability",
+      "moisture"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": -2.75,
+     "conv925_e5": -3.17,
+     "mfc925_g_kg_day": -27.18,
+     "cape": 640,
+     "q925_gkg": 11.94,
+     "shear_ms": 11.8,
+     "ingredients": [
+      "instability"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 3.08,
+     "conv925_e5": -3.07,
+     "mfc925_g_kg_day": -27.79,
+     "cape": 0,
+     "q925_gkg": 12.18,
+     "shear_ms": 10.57,
+     "ingredients": [
+      "moisture"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 3.2,
+     "conv925_e5": -2.49,
+     "mfc925_g_kg_day": -26.1,
+     "cape": 464,
+     "q925_gkg": 13.34,
+     "shear_ms": 11.65,
+     "ingredients": [
+      "moisture"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-12-08T18:00Z",
+   "lead_h": 9,
+   "valid": "2026-12-09T03:00Z",
+   "aest": "2026-12-09 13:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-26: 153",
+    "-26.5: 153",
+    "-27: 153",
+    "-27.5: 152.5",
+    "-28: 152.5"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 151,
+    "value": 2.6
+   },
+   "llj_850": {
+    "present": true,
+    "max_kmh": 45,
+    "from_deg": 278.11,
+    "lat": -28.5,
+    "lon": 153
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -26,
+    "lon": 153.5,
+    "value": 3.53
+   },
+   "dry_air_share": 0.06,
+   "ascent_share_500": 0.42,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": 0.51,
+     "conv925_e5": -1.41,
+     "mfc925_g_kg_day": -17.76,
+     "cape": 1800,
+     "q925_gkg": 13.02,
+     "shear_ms": 9.12,
+     "ingredients": [
+      "instability",
+      "moisture"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 2.27,
+     "conv925_e5": 1.48,
+     "mfc925_g_kg_day": 13.03,
+     "cape": 1880,
+     "q925_gkg": 13.14,
+     "shear_ms": 10.05,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "lift"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 2.88,
+     "conv925_e5": -0.63,
+     "mfc925_g_kg_day": -8.86,
+     "cape": 1768,
+     "q925_gkg": 13.27,
+     "shear_ms": 12.75,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 4.21,
+     "conv925_e5": -0.46,
+     "mfc925_g_kg_day": -3.47,
+     "cape": 1960,
+     "q925_gkg": 13.88,
+     "shear_ms": 13.8,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "shear"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "gfs",
+   "init": "2026-12-08T18:00Z",
+   "lead_h": 9,
+   "valid": "2026-12-09T03:00Z",
+   "aest": "2026-12-09 13:00",
+   "q925_source": "from RH, T and p",
+   "cape_field": "surface CAPE (GFS)",
+   "trough": [
+    "-26.5: 153",
+    "-27: 152.5",
+    "-27.5: 152.5",
+    "-28: 153"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 153.5,
+    "value": 2.82
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 43,
+    "from_deg": 298,
+    "lat": -28.5,
+    "lon": 152
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -27,
+    "lon": 151,
+    "value": 3.53
+   },
+   "dry_air_share": 0.06,
+   "ascent_share_500": 0.42,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": 0.92,
+     "conv925_e5": -1.13,
+     "mfc925_g_kg_day": -7.82,
+     "cape": 1339,
+     "q925_gkg": 11.72,
+     "shear_ms": 10.79,
+     "ingredients": [
+      "instability"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 5.9,
+     "conv925_e5": 5.48,
+     "mfc925_g_kg_day": 51.7,
+     "cape": 1113,
+     "q925_gkg": 11.82,
+     "shear_ms": 12.75,
+     "ingredients": [
+      "instability",
+      "lift",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 0.9,
+     "conv925_e5": -0.68,
+     "mfc925_g_kg_day": -9.87,
+     "cape": 1176,
+     "q925_gkg": 12.53,
+     "shear_ms": 16.6,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 2.63,
+     "conv925_e5": -1.52,
+     "mfc925_g_kg_day": -26.95,
+     "cape": 1566,
+     "q925_gkg": 12.86,
+     "shear_ms": 16.54,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "shear"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-12-08T18:00Z",
+   "lead_h": 12,
+   "valid": "2026-12-09T06:00Z",
+   "aest": "2026-12-09 16:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-26: 153",
+    "-26.5: 152/153",
+    "-27: 153",
+    "-27.5: 151.5/152.5",
+    "-28: 151.5/153",
+    "-28.5: 153"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 151,
+    "value": 4.08
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 38,
+    "from_deg": 292,
+    "lat": -26.5,
+    "lon": 153.5
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 151.5,
+    "value": 1.79
+   },
+   "dry_air_share": 0.06,
+   "ascent_share_500": 0.64,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": 1.27,
+     "conv925_e5": 1.09,
+     "mfc925_g_kg_day": 13.98,
+     "cape": 1960,
+     "q925_gkg": 13.45,
+     "shear_ms": 8.58,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "lift"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 4.11,
+     "conv925_e5": 3.47,
+     "mfc925_g_kg_day": 39.57,
+     "cape": 1800,
+     "q925_gkg": 13.02,
+     "shear_ms": 10.91,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "lift"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 0.89,
+     "conv925_e5": -2.03,
+     "mfc925_g_kg_day": -28.57,
+     "cape": 2152,
+     "q925_gkg": 13.76,
+     "shear_ms": 10.79,
+     "ingredients": [
+      "instability",
+      "moisture"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 4.94,
+     "conv925_e5": 1.22,
+     "mfc925_g_kg_day": 14.97,
+     "cape": 2984,
+     "q925_gkg": 14.37,
+     "shear_ms": 10.61,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "lift"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "gfs",
+   "init": "2026-12-08T18:00Z",
+   "lead_h": 12,
+   "valid": "2026-12-09T06:00Z",
+   "aest": "2026-12-09 16:00",
+   "q925_source": "from RH, T and p",
+   "cape_field": "surface CAPE (GFS)",
+   "trough": [
+    "-26: 152",
+    "-26.5: 152.5",
+    "-27: 151.5/152.5",
+    "-27.5: 151.5/152.5",
+    "-28: 151.5",
+    "-28.5: 151.5/152.5"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -27,
+    "lon": 151,
+    "value": 5.74
+   },
+   "llj_850": {
+    "present": true,
+    "max_kmh": 64,
+    "from_deg": 236.24,
+    "lat": -27,
+    "lon": 151
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -27,
+    "lon": 151,
+    "value": 12.11
+   },
+   "dry_air_share": 0.14,
+   "ascent_share_500": 0.5,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": 0.1,
+     "conv925_e5": 0.82,
+     "mfc925_g_kg_day": 6.14,
+     "cape": 1475,
+     "q925_gkg": 12.62,
+     "shear_ms": 11.73,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "lift"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 5.27,
+     "conv925_e5": 7.25,
+     "mfc925_g_kg_day": 74.52,
+     "cape": 1413,
+     "q925_gkg": 12.17,
+     "shear_ms": 13.97,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "lift",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 3.73,
+     "conv925_e5": 2.25,
+     "mfc925_g_kg_day": 26.51,
+     "cape": 1695,
+     "q925_gkg": 12.76,
+     "shear_ms": 17.49,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "lift",
+      "shear"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 3.1,
+     "conv925_e5": -0.97,
+     "mfc925_g_kg_day": -13.71,
+     "cape": 981,
+     "q925_gkg": 12.99,
+     "shear_ms": 12.17,
+     "ingredients": [
+      "instability",
+      "moisture"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-12-09T00:00Z",
+   "lead_h": 15,
+   "valid": "2026-12-09T15:00Z",
+   "aest": "2026-12-10 01:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-26: 152.5",
+    "-27: 153",
+    "-27.5: 152.5"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 152.5,
+    "value": 2.47
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 35,
+    "from_deg": 284.53,
+    "lat": -28.5,
+    "lon": 152
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 151.5,
+    "value": 2.38
+   },
+   "dry_air_share": 0.39,
+   "ascent_share_500": 0.39,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": 1.66,
+     "conv925_e5": -0.66,
+     "mfc925_g_kg_day": -0.19,
+     "cape": 920,
+     "q925_gkg": 12.23,
+     "shear_ms": 2.66,
+     "ingredients": [
+      "instability",
+      "moisture"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 5.8,
+     "conv925_e5": 3.44,
+     "mfc925_g_kg_day": 39.47,
+     "cape": 1016,
+     "q925_gkg": 12.11,
+     "shear_ms": 6.4,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "lift"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": -2,
+     "conv925_e5": 2.52,
+     "mfc925_g_kg_day": 25.21,
+     "cape": 952,
+     "q925_gkg": 12.36,
+     "shear_ms": 7.21,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "lift"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": -1.27,
+     "conv925_e5": 4.17,
+     "mfc925_g_kg_day": 58.57,
+     "cape": 1448,
+     "q925_gkg": 13.94,
+     "shear_ms": 4.81,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "lift"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-12-09T00:00Z",
+   "lead_h": 18,
+   "valid": "2026-12-09T18:00Z",
+   "aest": "2026-12-10 04:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-27: 153"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 152.5,
+    "value": 2.44
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 44,
+    "from_deg": 273.57,
+    "lat": -28.5,
+    "lon": 152
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 151,
+    "value": 2.05
+   },
+   "dry_air_share": 0.42,
+   "ascent_share_500": 0.36,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": 1.45,
+     "conv925_e5": -1.26,
+     "mfc925_g_kg_day": -8.11,
+     "cape": 968,
+     "q925_gkg": 13.21,
+     "shear_ms": 4.99,
+     "ingredients": [
+      "instability",
+      "moisture"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 5.06,
+     "conv925_e5": 7.51,
+     "mfc925_g_kg_day": 87.48,
+     "cape": 720,
+     "q925_gkg": 12.36,
+     "shear_ms": 6.57,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "lift"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": -1.72,
+     "conv925_e5": 3.19,
+     "mfc925_g_kg_day": 32.68,
+     "cape": 864,
+     "q925_gkg": 12.6,
+     "shear_ms": 7.06,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "lift"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": -2.74,
+     "conv925_e5": 4.63,
+     "mfc925_g_kg_day": 53.68,
+     "cape": 1248,
+     "q925_gkg": 13.7,
+     "shear_ms": 4.59,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "lift"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-12-09T18:00Z",
+   "lead_h": 9,
+   "valid": "2026-12-10T03:00Z",
+   "aest": "2026-12-10 13:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-26: 152.5",
+    "-26.5: 153",
+    "-27: 153",
+    "-27.5: 152.5",
+    "-28: 152.5",
+    "-28.5: 153"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 153.5,
+    "value": 2.68
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 32,
+    "from_deg": 281.76,
+    "lat": -27.5,
+    "lon": 153
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 153.5,
+    "value": 3.83
+   },
+   "dry_air_share": 0.75,
+   "ascent_share_500": 0.42,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": 4.49,
+     "conv925_e5": 4.06,
+     "mfc925_g_kg_day": 36.97,
+     "cape": 1832,
+     "q925_gkg": 12.04,
+     "shear_ms": 2.44,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "lift"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 4.35,
+     "conv925_e5": 3.52,
+     "mfc925_g_kg_day": 37.64,
+     "cape": 2576,
+     "q925_gkg": 13.57,
+     "shear_ms": 5.74,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "lift"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": -1.24,
+     "conv925_e5": -4.49,
+     "mfc925_g_kg_day": -49.11,
+     "cape": 2192,
+     "q925_gkg": 13.63,
+     "shear_ms": 4.96,
+     "ingredients": [
+      "instability",
+      "moisture"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 3.08,
+     "conv925_e5": -0.48,
+     "mfc925_g_kg_day": 2.06,
+     "cape": 2200,
+     "q925_gkg": 11.92,
+     "shear_ms": 6.67,
+     "ingredients": [
+      "instability",
+      "lift"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "gfs",
+   "init": "2026-12-09T18:00Z",
+   "lead_h": 9,
+   "valid": "2026-12-10T03:00Z",
+   "aest": "2026-12-10 13:00",
+   "q925_source": "from RH, T and p",
+   "cape_field": "surface CAPE (GFS)",
+   "trough": [
+    "-26: 151.5/153",
+    "-26.5: 153",
+    "-27: 152.5",
+    "-27.5: 152.5",
+    "-28: 153",
+    "-28.5: 153"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 153.5,
+    "value": 3.09
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 32,
+    "from_deg": 264.22,
+    "lat": -27.5,
+    "lon": 153.5
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 153.5,
+    "value": 4.88
+   },
+   "dry_air_share": 0.61,
+   "ascent_share_500": 0.47,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": 6.37,
+     "conv925_e5": 5.57,
+     "mfc925_g_kg_day": 57.56,
+     "cape": 1011,
+     "q925_gkg": 10.65,
+     "shear_ms": 0.75,
+     "ingredients": [
+      "instability",
+      "lift"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 3.76,
+     "conv925_e5": 2.97,
+     "mfc925_g_kg_day": 27.66,
+     "cape": 1074,
+     "q925_gkg": 11.22,
+     "shear_ms": 1.4,
+     "ingredients": [
+      "instability",
+      "lift"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 5.35,
+     "conv925_e5": 0.66,
+     "mfc925_g_kg_day": 3.97,
+     "cape": 801,
+     "q925_gkg": 11.23,
+     "shear_ms": 2.53,
+     "ingredients": [
+      "instability",
+      "lift"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 0.1,
+     "conv925_e5": -2.53,
+     "mfc925_g_kg_day": -26.69,
+     "cape": 636,
+     "q925_gkg": 12.1,
+     "shear_ms": 3.83,
+     "ingredients": [
+      "instability",
+      "moisture"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "ecmwf",
+   "init": "2026-12-09T18:00Z",
+   "lead_h": 12,
+   "valid": "2026-12-10T06:00Z",
+   "aest": "2026-12-10 16:00",
+   "q925_source": "specific humidity (archive)",
+   "cape_field": "most-unstable CAPE (IFS)",
+   "trough": [
+    "-26: 152.5",
+    "-26.5: 153",
+    "-27: 152.5",
+    "-27.5: 152.5",
+    "-28: 152.5",
+    "-28.5: 153"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 152,
+    "value": 2.78
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 30,
+    "from_deg": 266.82,
+    "lat": -27.5,
+    "lon": 153.5
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 153,
+    "value": 3.34
+   },
+   "dry_air_share": 0.75,
+   "ascent_share_500": 0.39,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": 3.63,
+     "conv925_e5": 4.74,
+     "mfc925_g_kg_day": 33.87,
+     "cape": 696,
+     "q925_gkg": 9.6,
+     "shear_ms": 2.9,
+     "ingredients": [
+      "instability",
+      "lift"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 3.81,
+     "conv925_e5": 3.47,
+     "mfc925_g_kg_day": 25.59,
+     "cape": 1600,
+     "q925_gkg": 11.43,
+     "shear_ms": 5.69,
+     "ingredients": [
+      "instability",
+      "lift"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 1.31,
+     "conv925_e5": 0.62,
+     "mfc925_g_kg_day": 5.41,
+     "cape": 2072,
+     "q925_gkg": 12.9,
+     "shear_ms": 6.77,
+     "ingredients": [
+      "instability",
+      "moisture",
+      "lift"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 2.7,
+     "conv925_e5": -2.3,
+     "mfc925_g_kg_day": -16.24,
+     "cape": 2248,
+     "q925_gkg": 13.02,
+     "shear_ms": 5.43,
+     "ingredients": [
+      "instability",
+      "moisture"
+     ],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "model": "gfs",
+   "init": "2026-12-09T18:00Z",
+   "lead_h": 12,
+   "valid": "2026-12-10T06:00Z",
+   "aest": "2026-12-10 16:00",
+   "q925_source": "from RH, T and p",
+   "cape_field": "surface CAPE (GFS)",
+   "trough": [
+    "-26: 152.5",
+    "-26.5: 153",
+    "-27: 152/153",
+    "-27.5: 152.5",
+    "-28: 151.5/153",
+    "-28.5: 153"
+   ],
+   "strongest_pressure_gradient": {
+    "lat": -28.5,
+    "lon": 153.5,
+    "value": 4.03
+   },
+   "llj_850": {
+    "present": false,
+    "max_kmh": 26,
+    "from_deg": 287.75,
+    "lat": -26.5,
+    "lon": 153
+   },
+   "southerly_reach": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "frontal_zone_850": {
+    "lat": -28.5,
+    "lon": 153.5,
+    "value": 5.17
+   },
+   "dry_air_share": 0.58,
+   "ascent_share_500": 0.25,
+   "cells": {
+    "toowoomba": {
+     "conv10_e5": 8.65,
+     "conv925_e5": 8.43,
+     "mfc925_g_kg_day": 81.18,
+     "cape": 1346,
+     "q925_gkg": 10.06,
+     "shear_ms": 2.73,
+     "ingredients": [
+      "instability",
+      "lift"
+     ],
+     "unknown": []
+    },
+    "lockyer": {
+     "conv10_e5": 6.66,
+     "conv925_e5": 10.23,
+     "mfc925_g_kg_day": 86.06,
+     "cape": 604,
+     "q925_gkg": 9.32,
+     "shear_ms": 3.85,
+     "ingredients": [
+      "instability",
+      "lift"
+     ],
+     "unknown": []
+    },
+    "brisbane": {
+     "conv10_e5": 4.1,
+     "conv925_e5": 4.91,
+     "mfc925_g_kg_day": 47,
+     "cape": 1383,
+     "q925_gkg": 11.91,
+     "shear_ms": 6.27,
+     "ingredients": [
+      "instability",
+      "lift"
+     ],
+     "unknown": []
+    },
+    "sunshine_coast": {
+     "conv10_e5": 1.91,
+     "conv925_e5": -3.78,
+     "mfc925_g_kg_day": -38.64,
+     "cape": 1455,
+     "q925_gkg": 11.77,
+     "shear_ms": 8.4,
+     "ingredients": [
+      "instability"
+     ],
+     "unknown": []
+    }
+   }
+  }
+ ]
+}

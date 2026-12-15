@@ -33,8 +33,8 @@ export function spacing(lats = GRID.lats, dLatDeg = Math.abs(lats[1] - lats[0]),
 const ok = Number.isFinite;
 
 /** ∂f/∂x (east) and ∂f/∂y (north) with per-cell method. */
-export function gradient(f, lats = GRID.lats) {
-  const { dx, dy } = spacing(lats), n = f.length, m = f[0].length;
+export function gradient(f, lats = GRID.lats, dLatDeg, dLonDeg) {
+  const { dx, dy } = spacing(lats, dLatDeg, dLonDeg), n = f.length, m = f[0].length;
   const gx = [], gy = [], method = [];
   for (let i = 0; i < n; i++) {
     gx.push([]); gy.push([]); method.push([]);

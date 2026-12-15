@@ -16,10 +16,10 @@ BOXES = {
 VARS = {
     'ecmwf': {'msl_meanSea_0': ('msl', 'hPa', 0.01), '2t_heightAboveGround_2': ('t2', '°C', 'K'), '2d_heightAboveGround_2': ('td2', '°C', 'K'),
               '10u_heightAboveGround_10': ('u10', 'm/s', 1), '10v_heightAboveGround_10': ('v10', 'm/s', 1), 'tcwv_entireAtmosphere_0': ('tcwv', 'kg/m²', 1),
-              'mucape_mostUnstableParcel_0': ('mucape', 'J/kg', 1)},
+              'mucape_mostUnstableParcel_0': ('mucape', 'J/kg', 1), 'lsm_surface_0': ('lsm', 'fraction', 1)},
     'gfs': {'prmsl_meanSea_0': ('msl', 'hPa', 0.01), '2t_heightAboveGround_2': ('t2', '°C', 'K'), '2d_heightAboveGround_2': ('td2', '°C', 'K'),
             '10u_heightAboveGround_10': ('u10', 'm/s', 1), '10v_heightAboveGround_10': ('v10', 'm/s', 1), 'pwat_atmosphereSingleLayer_0': ('tcwv', 'kg/m²', 1),
-            'cape_surface_0': ('sbcape', 'J/kg', 1), 'cin_surface_0': ('sbcin', 'J/kg', 1), 'orog_surface_0': ('orog', 'm', 1)},
+            'cape_surface_0': ('sbcape', 'J/kg', 1), 'cin_surface_0': ('sbcin', 'J/kg', 1), 'orog_surface_0': ('orog', 'm', 1), 'lsm_surface_0': ('lsm', 'fraction', 1)},
 }
 LEVELS = [925, 850, 700, 500, 200]
 

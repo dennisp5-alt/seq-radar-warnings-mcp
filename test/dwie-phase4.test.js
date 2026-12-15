@@ -370,3 +370,31 @@ test('satellite and radar safeguards: named satellite, segment cropping, cautiou
   assert.equal(lightningEvidence({ detections: [{}] }).ok, false);
   assert.equal(REMOTE_SOURCES.nci_radar_l1b.approval, 'nci_radar_download');
 });
+
+import { findLows, classifyTropical, screenLow, trackScenarios, monsoonShearLine, vorticity, TROPICAL_SCENARIOS } from '../dwie/tropical.js';
+import { mjoContext, classifyDriverEvidence, DRIVERS } from '../dwie/drivers.js';
+test('tropical: a synthetic vortex is found, screened by environment, and never called a cyclone; tracks are not averaged', () => {
+  const lats = [...Array(16)].map((_, i) => -10 - i), lons = [...Array(26)].map((_, j) => 140 + j);
+  const ci = 7, cj = 15, msl = lats.map((_, i) => lons.map((_, j) => 1010 - 6 * Math.exp(-((i - ci) ** 2 + (j - cj) ** 2) / 8)));
+  // cyclonic (clockwise in the southern hemisphere) circulation around the centre
+  const u850 = lats.map((_, i) => lons.map((_, j) => -3 * (i - ci) * Math.exp(-((i - ci) ** 2 + (j - cj) ** 2) / 8)));
+  const v850 = lats.map((_, i) => lons.map((_, j) => -3 * (j - cj) * Math.exp(-((i - ci) ** 2 + (j - cj) ** 2) / 8)));
+  const zero = lats.map(() => lons.map(() => 0)), rh = lats.map(() => lons.map(() => 75)), sea = lats.map(() => lons.map(() => 0));
+  const lows = findLows({ msl, u850, v850, u200: u850, v200: v850, rh700: rh, lsm: sea }, lats, lons);
+  assert.equal(lows[0].lat, -17); assert.equal(lows[0].lon, 155); assert.equal(lows[0].cyclonic, true, 'SH cyclonic = negative vorticity');
+  const c = classifyTropical(lows, {}); assert.equal(c.scenario, 'developing tropical low'); assert.match(c.caution, /not tropical cyclone development/);
+  const land = classifyTropical(findLows({ msl, u850, v850, u200: zero, v200: zero, rh700: rh, lsm: lats.map(() => lons.map(() => 1)) }, lats, lons), {});
+  assert.notEqual(land.scenario, 'developing tropical low'); assert.match(land.unfavourable[0], /over land/);
+  assert.match(screenLow({ over: 'sea', shear_200_850_ms: 30, rh700: 70, cyclonic: true }).reasons[0], /shear/);
+  const t = trackScenarios([{ id: 'm1', points: [{ lat: -18, lon: 158 }, { lat: -22, lon: 160 }] }, { id: 'm2', points: [{ lat: -18, lon: 156 }, { lat: -26, lon: 153.5 }] }]);
+  assert.equal(t.groups.length, 2); assert.deepEqual(t.groups.map(g => g.kind).sort(), ['coastal approach', 'offshore movement']); assert.match(t.note, /no average track/);
+  assert.ok(TROPICAL_SCENARIOS.includes('moisture transport without cyclone development'));
+  const sl = monsoonShearLine(lats.map((la) => lons.map(() => (la > -14 ? 5 : -5))), lats, lons); assert.ok(sl[0].lat < -13 && sl[0].lat > -14);
+});
+test('climate drivers: context only, forecasts kept for the comparison layer, no local rainfall claims', () => {
+  const m = mjoContext({ phase: 5, amplitude: 1.6, source: 'BOM RMM', evidence: 'observational index' });
+  assert.equal(m.layer, 'climatological context'); assert.match(m.limit, /does not predict rainfall/);
+  assert.equal(mjoContext({ phase: 5, amplitude: 1.6, evidence: 'CPC forecast' }).status, 'comparison_layer_only');
+  assert.equal(classifyDriverEvidence({ evidence: 'official outlook' }), 'official product (comparison layer)');
+  assert.ok(DRIVERS.soi && DRIVERS.enso_oni && DRIVERS.iod_dmi && DRIVERS.mjo_rmm);
+});

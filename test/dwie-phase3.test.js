@@ -10,12 +10,15 @@ const ROOT = new URL('..', import.meta.url).pathname;
 const T0 = Date.parse('2026-12-14T10:00Z');
 
 test('ledger: reservations are atomic under overlapping runs (compare-and-swap retries)', async () => {
-  const store = new MemoryStore();
+  // Phase 4: single reservations above the 300/hour limit are no longer possible, so the day starts with 1,200 already
+  // settled (earlier runs) and the overlapping runs reserve 250 and 100; the CAS property tested is unchanged.
+  const start = emptyDoc(); start.api.days['2026-12-14'] = { used_weighted: 1200, runs: ['earlier'], observations: [], cooldown_until: null };
+  const store = new MemoryStore(start);
   // Interleave: A reads, B reads and writes, A's write must conflict and retry against B's state.
   const realWrite = store.write.bind(store); let first = true;
   const A = new Ledger(store, { now: () => T0 }), B = new Ledger(store, { now: () => T0 });
-  store.write = async (doc, rev, l) => { if (first && l.includes('run-A')) { first = false; await B.reserve({ run_id: 'run-B-0001', kind: 'api', amount: 900, env: 'b' }); } return realWrite(doc, rev, l); };
-  await assert.rejects(A.reserve({ run_id: 'run-A-0001', kind: 'api', amount: 700, env: 'a' }), /experimental API ceiling: 900/);
+  store.write = async (doc, rev, l) => { if (first && l.includes('run-A')) { first = false; await B.reserve({ run_id: 'run-B-0001', kind: 'api', amount: 250, env: 'b' }); } return realWrite(doc, rev, l); };
+  await assert.rejects(A.reserve({ run_id: 'run-A-0001', kind: 'api', amount: 100, env: 'a' }), /experimental API ceiling: 1450/);
   const doc = await A.snapshot();
   assert.deepEqual(Object.keys(doc.reservations), ['run-B-0001']);
 });
@@ -35,16 +38,19 @@ test('ledger: idempotent reserve and settle; unique request ids; actual recorded
 });
 
 test('ledger: open reservations count in full; abandoned ones stay counted until reconciled', async () => {
-  let t = T0; const store = new MemoryStore();
+  // Phase 4: amounts kept under the 300/hour limit; the day starts with 1,000 settled. Same properties as Phase 3.
+  const start = emptyDoc(); start.api.days['2026-12-14'] = { used_weighted: 1000, runs: ['earlier'], observations: [], cooldown_until: null };
+  let t = T0; const store = new MemoryStore(start);
   const L = new Ledger(store, { now: () => t });
-  await L.reserve({ run_id: 'crashed-run-1', kind: 'api', amount: 1000, env: 'x' });
-  await assert.rejects(L.reserve({ run_id: 'second-run-1', kind: 'api', amount: 600, env: 'x' }), /1000 used or reserved/);
-  t += RESERVATION_TTL_MS + 60e3;
+  await L.reserve({ run_id: 'crashed-run-1', kind: 'api', amount: 290, env: 'x' });
+  t += 61 * 60e3;   // outside the hourly window, so only the daily ceiling can refuse
+  await assert.rejects(L.reserve({ run_id: 'second-run-1', kind: 'api', amount: 250, env: 'x' }), /1290 used or reserved/);
+  t += RESERVATION_TTL_MS;
   const d = await L.snapshot();
   assert.equal(d.reservations['crashed-run-1'].status, 'abandoned');
-  assert.equal(Ledger.apiUse(d, '2026-12-14'), 1000, 'unknown usage is assumed spent');
+  assert.equal(Ledger.apiUse(d, '2026-12-14'), 1290, 'unknown usage is assumed spent');
   await L.reconcile({ run_id: 'crashed-run-1', actual: 120, evidence: 'run log shows 3 requests' });
-  assert.equal(Ledger.apiUse(await L.snapshot(), '2026-12-14'), 120);
+  assert.equal(Ledger.apiUse(await L.snapshot(), '2026-12-14'), 1120);
 });
 
 test('ledger: fails closed when the ledger cannot be read or written', async () => {

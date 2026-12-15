@@ -1,0 +1,14 @@
+{
+ "phase": 3,
+ "branch": "baseline/dwie-phase3-2026-12-14",
+ "commit": "f93b83e",
+ "recorded_utc": "2026-12-15T10:35Z",
+ "tests": "431/431 after npm ci from package-lock.json (node v22.23.5)",
+ "production_bundle_sha256_current_toolchain": "c5606b7cd8306dfa5c43609b582d7e5f2a4a7038fd975a5c59e8faeba5ad5808",
+ "historical_bundle_sha256_not_reproduced": "e5125eb7b88c9d57d4a83e8c0eeb67937dc3dbb7cbba0d8e92e33d6f613d7752",
+ "ledger_head_at_phase4_start": "9565ff0 (advanced from 5d1a920 by the christmas_ens2 reserve and settle on 14 Dec 11:10 UTC; legitimate, not reset)",
+ "notes": [
+  "A push-event 'failure' of dwie-archive.yml at 2026-12-14T10:03Z is GitHub rejecting the workflow file that had a duplicate env key (fixed in dbb59ac); no job ran.",
+  "Phase 3's sensitivity study (tools/dwie/sensitivity.mjs) used rows up to the hold-out start, so it included 11 Dec AEST model profiles (model inputs only, no observations). Kept as recorded; the Phase 4 re-run uses dwie/periods.js and excludes 11 Dec."
+ ]
+}

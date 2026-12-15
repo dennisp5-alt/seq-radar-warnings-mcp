@@ -241,3 +241,61 @@ test('parcelx: SB dew-point envelope keeps nominal and both perturbations, clips
   assert.match(d.caution, /not evidence that storms will form/); assert.ok(d.lapse_rates_c_per_km['700-500'] > 5);
   assert.equal(parcelDiagnostics({ ...synth(), temperature_2m: [null] }, 0, 230).status, 'unavailable');
 });
+
+import { parseMetar, fromAwcJson, METAR_STATIONS } from '../dwie/metar.js';
+import { qcSeries } from '../dwie/obsqc.js';
+import { adjustedProfileRecord, OBSADJ_METHOD } from '../dwie/obsadjust.js';
+test('METAR: parses wind, gusts, visibility, weather, cloud, temperature, QNH and rain, keeping unparsed groups', () => {
+  // FIXTURES (synthetic but format-faithful)
+  const a = parseMetar('METAR YBWW 150530Z AUTO 09012G25KT 060V120 9999 // SCT045 BKN080 27/16 Q1012 RMK RF00.0/000.4', { refUtc: '2026-12-15T06:00Z' });
+  assert.equal(a.station, 'YBWW'); assert.equal(a.time_utc, '2026-12-15T05:30Z'); assert.equal(a.auto, true);
+  assert.deepEqual([a.wind.from_deg, a.wind.speed_kmh, a.wind.gust_kmh], [90, 22, 46]); assert.deepEqual(a.wind.varying, [60, 120]);
+  assert.equal(a.visibility_m, 10000); assert.equal(a.clouds[1].base_ft, 8000); assert.equal(a.temperature_c, 27); assert.equal(a.qnh_hpa, 1012); assert.equal(a.rain_since_9am_mm, 0.4);
+  const b = parseMetar('SPECI YBBN 150612Z 34018G30KT 3000 +TSRA FEW020CB BKN030 M01/M03 Q0998 XYZ', { refUtc: '2026-12-15T07:00Z' });
+  assert.equal(b.type, 'SPECI'); assert.equal(b.weather[0].descriptor, 'TS'); assert.equal(b.clouds[0].type, 'CB'); assert.equal(b.temperature_c, -1); assert.deepEqual(b.unparsed, ['XYZ']);
+  const c = parseMetar('YBSU 010000Z 00000KT CAVOK 22/19 Q1015', { refUtc: '2026-12-31T23:00Z' }); assert.equal(c.wind.calm, true); assert.equal(c.cavok, true);
+  const prev = parseMetar('YBSU 302300Z 00000KT CAVOK 22/19 Q1015', { refUtc: '2026-12-01T00:30Z' }); assert.equal(prev.time_utc, '2026-11-30T23:00Z');
+  assert.equal(fromAwcJson({ rawOb: 'YBBN 150600Z 09010KT 9999 FEW030 28/18 Q1011', reportTime: '2026-12-15T06:00:00Z' }).source, 'awc-metar');
+  assert.match(METAR_STATIONS.YTWB.verification, /no METAR/); assert.match(METAR_STATIONS.YBBN.note, /Higgins/);
+});
+test('observation QC: stale, gaps, duplicates, impossible Td, frozen sensor, jumps, pressure reference, neighbours — originals kept', () => {
+  const mk = (t, T, Td, extra = {}) => ({ time_utc: t, temperature_c: T, dew_point_c: Td, ...extra });
+  const rs = [mk('2026-12-15T00:00Z', 25, 15), mk('2026-12-15T00:30Z', 25, 15), mk('2026-12-15T01:00Z', 25, 15), mk('2026-12-15T01:30Z', 25, 15), mk('2026-12-15T02:00Z', 25, 15), mk('2026-12-15T02:30Z', 25, 15), mk('2026-12-15T03:00Z', 34, 15),
+    mk('2026-12-15T04:30Z', 35, 37, { qnh_hpa: 1010, pressure_msl_hpa: 1016 }), mk('2026-12-15T04:30Z', 34, 16)];
+  const q = qcSeries(rs, { retrievedUtc: '2026-12-15T08:00Z', cadenceMin: 30, station: { elev_m: 460, note: 'plateau airport' }, modelElevationM: 640,
+    neighbours: [{ time_utc: '2026-12-15T04:30Z', temperature_c: 20, elev_m: 100 }] });
+  const flags = q.reports.flatMap(r => r.flags);
+  for (const f of ['frozen:temperature_and_dew_point_unchanged_2h', 'missing:gap_90_min', 'physical:dew_point_above_temperature', 'jump:temperature', 'pressure:qnh_and_msl_differ_by_more_than_3_hpa', 'duplicate:conflicting_values_same_time'])
+    assert.ok(flags.includes(f), `missing flag ${f}`);
+  assert.ok(q.series_flags.some(f => f.startsWith('stale:'))); assert.ok(q.series_flags.some(f => f.startsWith('elevation:'))); assert.ok(q.series_flags.some(f => f.startsWith('neighbours:')));
+  assert.equal(q.reports[7].original.dew_point_c, 37, 'original value kept, not rewritten');
+  assert.ok(!q.usable.some(r => r.dew_point_c === 37));
+});
+test('observation-adjusted profile records keep six separate parts and never become soundings', () => {
+  const h = synth();
+  const rec = adjustedProfileRecord({ h, i: 0, elevation: 230, source: 'synthetic', init_utc: '2026-12-15T00:00Z', valid_utc: '2026-12-15T04:00Z',
+    obs: { time_utc: '2026-12-15T03:30Z', temperature_c: 32, dew_point_c: 20 }, qc: [], cutoffUtc: '2026-12-15T03:45Z', distanceKm: 8 });
+  assert.equal(rec.status, 'adjusted');
+  for (const k of ['original', 'evidence', 'method', 'adjusted', 'diagnostic_changes', 'limitations']) assert.ok(rec[k], k);
+  assert.equal(rec.adjusted.classification, 'observation-adjusted model profile (never an observed sounding)'); assert.equal(OBSADJ_METHOD.column, 'unchanged');
+  assert.ok(rec.diagnostic_changes.sb_cape > 0, 'moister, warmer surface raises SB CAPE');
+  assert.equal(h.dew_point_2m[0], 18, 'original model data untouched');
+  const late = adjustedProfileRecord({ h, i: 0, elevation: 230, source: 'synthetic', init_utc: 'x', valid_utc: '2026-12-15T04:00Z', obs: { time_utc: '2026-12-15T05:00Z', temperature_c: 32, dew_point_c: 20 }, cutoffUtc: '2026-12-15T03:45Z', distanceKm: 8 });
+  assert.equal(late.status, 'not_adjusted'); assert.match(late.reason, /after the cut-off/);
+});
+
+import { interpretRegion } from '../dwie/obsinterp.js';
+test('observational interpretation separates observed changes from inferred processes', () => {
+  const s = (pts) => pts.map(([t, T, Td, p, d]) => ({ time_utc: t, temperature_c: T, dew_point_c: Td, pressure_msl_hpa: p, wind_dir_deg: d }));
+  const r = interpretRegion({
+    toowoomba: { kind: 'plateau', series: s([['2026-12-15T15:00Z', 20, 15, 1010, 270], ['2026-12-15T18:00Z', 17, 11, 1012.5, 280]]) },
+    gatton: { kind: 'valley', series: s([['2026-12-15T15:00Z', 21, 17, 1010, 200], ['2026-12-15T18:00Z', 18, 16, 1012, 200]]) },
+    brisbane: { kind: 'coastal', series: s([['2026-12-15T15:00Z', 24, 20, 1010, 300], ['2026-12-15T18:00Z', 23, 21, 1011, 100]]) },
+  }, { forecast: { toowoomba: { valid_utc: '2026-12-15T18:00Z', dew_point_c: 14 } } });
+  const txt = r.findings.map(f => `${f.kind}|${f.station}|${f.text}`);
+  assert.ok(txt.some(t => /^observed\|brisbane\|wind turned onshore/.test(t)));
+  assert.ok(txt.some(t => /^inferred\|toowoomba\|inland drying/.test(t)));
+  assert.ok(txt.some(t => /^inferred\|toowoomba\|moisture running below forecast/.test(t)));
+  assert.ok(txt.some(t => /^inferred\|escarpment\|Lockyer Valley cold pooling/.test(t)));
+  assert.ok(r.findings.filter(f => f.kind === 'inferred').every(f => /hypothesis|signal|may be/.test(f.text)));
+});

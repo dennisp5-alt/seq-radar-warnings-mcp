@@ -1,0 +1,10 @@
+{
+ "phase": 6,
+ "branch_head": "da1213f1ff702cb092a0bcaab44f312557724cd7",
+ "bundle_sha256": "c5606b7cd8306dfa5c43609b582d7e5f2a4a7038fd975a5c59e8faeba5ad5808 (dwie/phase6, same as main 0a2655d)",
+ "production_d1": { "id": "016f9f49-05ac-4d15-82ea-68a2519d4937", "query": "read-only SELECT", "tables": 32, "dwie_objects": 0, "migrations": 14, "rows_written": 0, "changed_db": false },
+ "workers": { "count": 4, "seq-radar-warnings-mcp_modified_on": "2026-12-14T02:42:05Z" },
+ "ledger_head": "7c8e695d555c1a2e35c31e6810399e32ff9f22bf (unchanged since 16 Dec 11:11 UTC)",
+ "main": "0a2655d (unchanged)",
+ "conclusion": "Production unchanged after Phase 6."
+}

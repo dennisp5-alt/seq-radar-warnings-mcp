@@ -1,0 +1,73 @@
+{
+ "task": "retention",
+ "env": "actions:49680481504",
+ "note": "Phase 5: archive retention recheck before the final batch (headers only)",
+ "started_utc": "2026-12-16T00:08:18.549Z",
+ "guard_start": {
+  "ok": true,
+  "note": "no Open-Meteo requests in this task"
+ },
+ "items": {
+  "ecmwf_00|2026-12-16": {
+   "status": 404,
+   "last_modified": null
+  },
+  "gfs_00|2026-12-16": {
+   "status": 404,
+   "last_modified": null
+  },
+  "ecmwf_00|2026-11-16": {
+   "status": 200,
+   "last_modified": "Mon, 16 Nov 2026 07:34:00 GMT"
+  },
+  "gfs_00|2026-11-16": {
+   "status": 200,
+   "last_modified": "Mon, 16 Nov 2026 03:48:52 GMT"
+  },
+  "ecmwf_00|2026-11-01": {
+   "status": 200,
+   "last_modified": "Sun, 01 Nov 2026 07:34:02 GMT"
+  },
+  "gfs_00|2026-11-01": {
+   "status": 200,
+   "last_modified": "Sun, 01 Nov 2026 03:33:33 GMT"
+  },
+  "ecmwf_00|2026-10-22": {
+   "status": 200,
+   "last_modified": "Thu, 22 Oct 2026 07:34:01 GMT"
+  },
+  "gfs_00|2026-10-22": {
+   "status": 200,
+   "last_modified": "Thu, 22 Oct 2026 03:49:57 GMT"
+  },
+  "ecmwf_00|2026-10-17": {
+   "status": 200,
+   "last_modified": "Sat, 17 Oct 2026 07:34:01 GMT"
+  },
+  "gfs_00|2026-10-17": {
+   "status": 200,
+   "last_modified": "Sat, 17 Oct 2026 03:36:40 GMT"
+  },
+  "ecmwf_00|2026-10-07": {
+   "status": 200,
+   "last_modified": "Wed, 07 Oct 2026 07:34:01 GMT"
+  },
+  "gfs_00|2026-10-07": {
+   "status": 200,
+   "last_modified": "Wed, 07 Oct 2026 03:36:02 GMT"
+  }
+ },
+ "ended_utc": "2026-12-16T00:08:19.478Z",
+ "guard": {
+  "suspended": null,
+  "run": {
+   "env": "actions:49680481504",
+   "started_utc": "2026-12-16T00:08:18.549Z",
+   "weighted": 0,
+   "requests": 0,
+   "http_429": 0,
+   "suspended": null,
+   "ended_utc": "2026-12-16T00:08:19.478Z"
+  }
+ }
+}

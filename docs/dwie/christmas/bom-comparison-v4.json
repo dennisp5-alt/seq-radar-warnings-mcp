@@ -1,0 +1,9 @@
+{
+ "investigation": "v4",
+ "investigation_frozen_utc": "2026-12-16T11:11:39Z",
+ "status": "pending",
+ "reason": "No BOM product covering 25 Dec 2026 was retrieved: the BOM 7-day forecast issued on 16 Dec runs to 22 Dec, so 25 Dec is outside it. Nothing was retrieved or read for this step.",
+ "eligibility_rule": "Compare only with a BOM forecast whose publication time is recorded and is after the freeze time, and whose target period covers 25 Dec AEST at the same places. Record publication time, target period and product. No tuning on outcomes; verification of 25 Dec (hold-out) is reserved for Phase 7.",
+ "next_eligible": "First BOM 7-day forecast covering 25 Dec (expected from about 19 Dec), at a later manual checkpoint.",
+ "recorded_utc": "2026-12-16T11:15Z"
+}

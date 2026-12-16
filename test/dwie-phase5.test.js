@@ -194,7 +194,7 @@ test('schema 0005: additive, frozen versions append-only, claim types and suppor
   assert.equal(db.prepare('SELECT MAX(version) v FROM dwie_migrations').get().v, 5);
   const target = JSON.parse(readFileSync(join(ROOT, 'docs/dwie/targets/tgt-christmas-day-2026-5d7403fc.json'), 'utf8'));
   const r = loadTargets(db, [{ target, dir: join(ROOT, 'docs/dwie/christmas') }]);
-  assert.equal(r.versions, 3); assert.ok(r.evolution_rows > 20);
+  assert.equal(r.versions, JSON.parse(readFileSync(join(ROOT, 'docs/dwie/christmas/FROZEN.json'), 'utf8')).versions.length); assert.ok(r.versions >= 3 && r.evolution_rows > 20);
   assert.throws(() => db.exec("UPDATE dwie_target_versions SET json_sha256 = 'x'"), /append-only/);
   assert.throws(() => db.exec("DELETE FROM dwie_target_versions"), /append-only/);
   assert.throws(() => db.exec("INSERT INTO dwie_targets VALUES ('t','n','{}','2026','saved',1)"), /CHECK/);

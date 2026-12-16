@@ -1,0 +1,8 @@
+{
+ "checked_utc": "2026-12-16T00:30Z",
+ "bundle_sha256": { "main_0a2655d": "c5606b7cd8306dfa5c43609b582d7e5f2a4a7038fd975a5c59e8faeba5ad5808", "dwie_phase5": "c5606b7cd8306dfa5c43609b582d7e5f2a4a7038fd975a5c59e8faeba5ad5808", "method": "wrangler deploy --dry-run --outdir, index.js, built in the same checkout path (a different path changes the hash)" },
+ "production_d1": { "id": "016f9f49-05ac-4d15-82ea-68a2519d4937", "query": "read-only SELECT on sqlite_master and schema_migrations", "tables": 32, "dwie_objects": 0, "migrations": 14, "rows_written": 0, "changed_db": false },
+ "workers": { "count": 4, "seq-radar-warnings-mcp_modified_on": "2026-12-14T02:42:05Z", "unchanged_since_phase4": true },
+ "d1_databases": 4,
+ "conclusion": "Production unchanged: no deployment, migration, binding or route from Phase 5."
+}

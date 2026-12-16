@@ -145,6 +145,7 @@ test('generic target builder: reproduces frozen Christmas v3 numbers from the sa
   assert.throws(() => execFileSync('node', ['tools/dwie/target-investigate.mjs', '--target', '/tmp/x.json', '--version', 'v1', '--det', 'a:b'], { cwd: ROOT, stdio: 'pipe' }), /saved target/);
   assert.ok(existsSync(join(ROOT, T)));
   const t = JSON.parse(readFileSync(join(ROOT, T), 'utf8')); assert.equal(t.api_calls_on_save, 0); assert.deepEqual(['det', 'ens1', 'ens2'].map(k => targetCost(t, k).total), [24, 206, 292]);
+  assert.deepEqual(['det', 'ens1', 'ens2'].map(k => targetCost(t, k).reserve), [26, 210, 296]); assert.ok(['det', 'ens1', 'ens2'].every(k => targetCost(t, k).fits_one_hour));
 });
 
 import { surfacePressure, maskLevel, smokeTestPlan, runSmokeTest, interpretVerticalVelocity } from '../dwie/gridmask.js';

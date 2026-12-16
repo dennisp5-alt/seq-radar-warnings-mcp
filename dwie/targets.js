@@ -58,11 +58,12 @@ export function targetUrls(t, task) {
   const set = ENS_SETS[task]; if (!set) throw new Error(`unknown target task ${task}`);
   return set.map(id => ({ model: id, part: 'ensemble', url: `https://ensemble-api.open-meteo.com/v1/ensemble?${q({ latitude: lats, longitude: lons, hourly: ENS_VARS.join(','), models: source(id).model, ...base })}`, members: source(id).members }));
 }
-/** Conservative weighted cost (weight × members, + 5 %), so the reservation is known before any request. */
+/** Weighted cost from the exact URLs (weight × members). The weights are computed, not estimated, so the reservation adds
+ * 1 % + 1 (206 → 210, 292 → 296; Phase 4 reserved 210 and 295 by hand); a 5 % margin would push ens2 over the 300/hour limit. */
 export function targetCost(t, task) {
   const items = targetUrls(t, task).map(u => ({ ...u, weighted: Math.round(weightOfUrl(u.url) * u.members * 100) / 100 }));
   const total = items.reduce((a, x) => a + x.weighted, 0);
-  return { items, total: Math.round(total * 100) / 100, reserve: Math.ceil(total * 1.05), fits_one_hour: Math.ceil(total * 1.05) <= 300 };
+  return { items, total: Math.round(total * 100) / 100, reserve: Math.ceil(total * 1.01) + 1, fits_one_hour: Math.ceil(total * 1.01) + 1 <= 300 };
 }
 
 // Hold-out enforcement for every Phase 5 pathway that could touch outcomes (target verification, claim verification,

@@ -64,3 +64,13 @@ export function targetCost(t, task) {
   const total = items.reduce((a, x) => a + x.weighted, 0);
   return { items, total: Math.round(total * 100) / 100, reserve: Math.ceil(total * 1.05), fits_one_hour: Math.ceil(total * 1.05) <= 300 };
 }
+
+// Hold-out enforcement for every Phase 5 pathway that could touch outcomes (target verification, claim verification,
+// evolution scoring, external-forecast performance). Scoring a target is development-period only before Phase 7.
+import { guardRecords, periodOf } from './periods.js';
+export function targetVerification(t, observations = [], { purpose = 'development', phase = 5 } = {}) {
+  const days = t.days_aest.map(d => ({ day: d, valid: `${d}T02:00:00Z`, period: periodOf(`${d}T02:00:00Z`) }));
+  if (days.some(d => d.period !== 'development')) return { status: 'reserved for Phase 7', days, scored: false, note: 'target dates in the excluded day or the sealed hold-out are not verified, scored or used for any selection' };
+  guardRecords(observations, { purpose, phase });
+  return { status: 'development verification permitted', days, scored: false };
+}

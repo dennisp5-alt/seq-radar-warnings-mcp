@@ -206,3 +206,19 @@ test('schema 0005: additive, frozen versions append-only, claim types and suppor
   assert.ok(view.charts.every(c => chartSpecOk(c).ok)); assert.match(view.external_claims.layer, /never an input/); assert.equal(view.accuracy.status, 'not available');
   assert.ok(view.what_changed.length > 0);
 });
+
+import { targetVerification } from '../dwie/targets.js';
+import { guardRecords } from '../dwie/periods.js';
+test('hold-out: every Phase 5 outcome pathway refuses hold-out dates before Phase 7', () => {
+  const xmas = JSON.parse(readFileSync(join(ROOT, 'docs/dwie/targets/tgt-christmas-day-2026-5d7403fc.json'), 'utf8'));
+  assert.equal(targetVerification(xmas).status, 'reserved for Phase 7'); assert.equal(targetVerification(xmas).scored, false);
+  const dev = defineTarget({ name: 'dev case', places: ['toowoomba'], days_aest: ['2026-12-07'] }).target;
+  assert.equal(targetVerification(dev, [{ valid: '2026-12-07T04:00:00Z' }]).status, 'development verification permitted');
+  assert.throws(() => targetVerification(dev, [{ valid: '2026-12-13T04:00:00Z' }]), /holdout/);
+  assert.throws(() => targetVerification(dev, [], { purpose: 'evaluation' }), /Phase 7/);
+  assert.throws(() => guardRecords([{ valid: '2026-12-25T02:00:00Z' }], { purpose: 'tuning', phase: 5 }), /holdout/);
+  const r = compareClaim(recordClaim(CLAIM).claim, V(3), { place: 'mooloolah_valley', day: '2026-12-25', nowUtc: '2026-12-30T00:00:00Z' });
+  assert.match(r.verification, /Phase 7/); assert.ok(r.results.every(x => !('error' in x) && !('observed' in x)), 'no errors computed');
+  const src = ['dwie/evolution.js', 'dwie/claims.js', 'dwie/narrative.js', 'dwie/extended.js', 'tools/dwie/target-investigate.mjs'].map(f => readFileSync(join(ROOT, f), 'utf8')).join('\n');
+  assert.ok(!/obs3h|observations\.json|dwie_observations/.test(src), 'no Phase 5 forecast pathway reads private or verification observations');
+});

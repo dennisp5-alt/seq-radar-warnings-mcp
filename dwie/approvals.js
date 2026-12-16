@@ -15,7 +15,7 @@ export const APPROVALS = Object.freeze({
   dwie_worker_deploy:     { enabled: false, status: 'not authorised' },
   automatic_schedules:    { enabled: false, status: 'not authorised' },
   paid_services:          { enabled: false, status: 'not authorised' },
-  holdout_opening:        { enabled: false, status: 'prohibited until Phase 7' },
+  holdout_opening:        { enabled: false, status: 'prohibited until Phase 7C: needs separate explicit owner authorisation and a frozen protocol supplement' },
   production_promotion:   { enabled: false, status: 'not authorised' },
 });
 

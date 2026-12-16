@@ -49,8 +49,9 @@ test('target selection: locations resolve from registries only; regions; far-fut
   assert.equal(resolvePlace('Stanthorpe').place.coords_from.startsWith('BOM'), true);
   assert.equal(resolvePlace('mooloolah_valley').place.coords_from.startsWith('DWIE'), true);
   assert.equal(resolvePlace('Higgins').place, null); assert.match(resolvePlace('Higgins').problem, /not guessed/);
-  const o = locationOptions(['Toowoomba', 'Darling Downs', 'Warwick', 'Stanthorpe', 'Lockyer Valley', 'Ipswich', 'Brisbane', 'Higgins', 'Sunshine Coast', 'Mooloolah Valley', 'Kingaroy', 'Northern Southeast Queensland', 'Northern New South Wales', 'Northern Queensland', 'Gulf of Carpentaria', 'Cape York', 'Coral Sea']);
-  assert.equal(o.refused.length, 1); assert.equal(o.refused[0].name, 'Higgins'); assert.equal(o.places.length + o.regions.length, 16);
+  // Higgins is the forecaster Higgins Storm Chasing (Phase 7 decision): not a location requirement, still never given guessed coordinates.
+  const o = locationOptions(['Toowoomba', 'Darling Downs', 'Warwick', 'Stanthorpe', 'Lockyer Valley', 'Ipswich', 'Brisbane', 'Sunshine Coast', 'Mooloolah Valley', 'Kingaroy', 'Northern Southeast Queensland', 'Northern New South Wales', 'Northern Queensland', 'Gulf of Carpentaria', 'Cape York', 'Coral Sea']);
+  assert.equal(o.refused.length, 0); assert.equal(o.places.length + o.regions.length, 16); assert.equal(locationOptions(['Higgins']).refused.length, 1);
   assert.ok(REGIONS.darling_downs.members.some(m => m.name === 'Toowoomba')); assert.equal(resolveRegion('Coral Sea').region.kind, 'analysis domain');
   assert.match(REGIONS.coral_sea.definition, /not an official boundary/);
   const easter = defineTarget({ name: 'Easter 2027', places: [resolvePlace('Toowoomba').place, resolvePlace('Stanthorpe').place], days_aest: ['2027-03-26', '2027-03-27', '2027-03-28', '2027-03-29'], hazards: ['general'] });
@@ -176,7 +177,7 @@ test('external claims: kept separately, incomplete provenance retained and not c
 test('15-part report: fixed order, header provenance, deterministic, after-freeze updates kept separate', () => {
   const r = buildReport(V(4), { place: 'mooloolah_valley', updates: [{ utc: '2026-12-17T00:00Z', kind: 'observation', text: 'synthetic later note' }] });
   assert.deepEqual(r.parts.map(p => p.title), [...PARTS]); assert.equal(PARTS.length, 15);
-  assert.equal(r.header.source_manifest.length, 8); assert.equal(r.header.methodology.report, 'report15-1'); assert.match(r.spec_note, /should be confirmed/);
+  assert.equal(r.header.source_manifest.length, 8); assert.equal(r.header.methodology.report, 'report15-1'); assert.match(r.spec_note, /not a verbatim reproduction/);
   assert.match(r.text, /After the freeze \(not part of the frozen forecast\)/); assert.match(r.text, /Awaiting Phase 7 validation/);
   assert.equal(buildReport(V(4), { place: 'mooloolah_valley' }).text, buildReport(V(4), { place: 'mooloolah_valley' }).text);
   assert.match(buildReport(V(1), { place: 'toowoomba' }).header.source_manifest, /not recorded in this version/);

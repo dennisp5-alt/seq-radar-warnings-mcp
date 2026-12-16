@@ -1,0 +1,21 @@
+{
+ "note": "Append-only provenance corrections from the original supplied material (Phase 7A). The original claim records in docs/dwie/phase6/fixtures/external-claims.json are unchanged. No publication time or target period is invented.",
+ "corrections": [
+  {
+   "evidence_ref": "MANUAL-CYCLONESOZ-2026-12-14",
+   "field": "model_init_utc",
+   "value": "2026-12-14T00:00:00Z",
+   "evidence": "screenshot labels the run as ECMWF deterministic initialised 00 UTC 14 December (as described in the Phase 6 brief, section 15)",
+   "by": "owner instruction (Phase 7 brief section 23)",
+   "utc": "2026-12-16T22:40:00Z"
+  },
+  {
+   "evidence_ref": "MANUAL-CYCLONESOZ-2026-12-14",
+   "field": "forecast_valid_stated",
+   "value": "around 1 am, 28 December (time zone not stated in the supplied description)",
+   "evidence": "screenshot valid time as described in the Phase 6 brief, section 15",
+   "by": "owner instruction (Phase 7 brief section 23)",
+   "utc": "2026-12-16T22:40:00Z"
+  }
+ ]
+}

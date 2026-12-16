@@ -9,7 +9,7 @@ import { tropicalScreen, bomScreen } from './evidence-ui.js';
 export const REPORT_VERSION = 'report15-1';
 export const PARTS = Object.freeze(['Forecast summary', 'Synoptic analysis', 'Atmospheric moisture', 'Instability', 'Capping', 'Regional triggers', 'Wind shear', 'Model comparison', 'AI guidance',
   'Ensembles', 'Tropical influences', 'Observations', 'Alternative scenarios', 'Confidence and limitations', 'Independent conclusion and separate official comparison']);
-export const SPEC_NOTE = 'Part list from the Phase 6 brief (section 18); the original approved plan text was not found in the repository or reachable chat history and should be confirmed.';
+export const SPEC_NOTE = 'Part list adopted from the Phase 6 brief (section 18), accepted by the owner on 17 Dec 2026 subject to confirmation. The detailed part list of the original approved plan could not be recovered, so this is not a verbatim reproduction of it.';
 export const NARRATIVE_MAP = Object.freeze({ 'most likely broad scenario': 1, 'supporting evidence': 1, 'limiting evidence': 14, 'competing scenarios': 13, 'model disagreement': 8,
   'source limitations': 14, 'observation limitations': 12, 'confidence by dimension': 14, 'what has changed': 1, 'what would change the assessment': 14 });
 

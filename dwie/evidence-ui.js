@@ -99,9 +99,21 @@ export function recordClaimDraft(c) {
   if (r.claim) return { status: 'complete', claim: r.claim, problems: [] };
   return { status: 'incomplete', claim: Object.freeze({ ...c, layer: 'external claim (comparison layer)', independent_use: 'never an input to the independent investigation' }), problems: r.problems, comparable: false };
 }
+/** Append-only provenance correction for a claim record: the original record is kept; each change names its source in the
+ * supplied material. Publication time, model initialisation time and forecast valid time are separate fields. */
+export const PROVENANCE_FIELDS = Object.freeze(['published_utc', 'model_init_utc', 'forecast_valid_stated', 'forecast_valid_utc', 'target']);
+export function correctClaimProvenance(draft, { field, value, evidence, by, utc }) {
+  if (!PROVENANCE_FIELDS.includes(field)) throw new Error(`${field}: not a provenance field (${PROVENANCE_FIELDS.join(', ')})`);
+  if (!evidence || !by || !utc) throw new Error('a provenance correction needs the evidence it comes from, who made it and when');
+  if (field === 'published_utc' && !/publication|posted|published/i.test(evidence)) throw new Error('publication time needs direct evidence of publication; a model time is not a publication time');
+  const corrections = [...(draft.corrections || []), Object.freeze({ field, from: draft.claim[field] ?? null, to: value, evidence, by, utc })];
+  const merged = recordClaimDraft({ ...draft.original ?? draft.claim, ...Object.fromEntries(corrections.map(c => [c.field, c.to])) });
+  return { ...merged, original: draft.original ?? draft.claim, corrections };
+}
 export function claimsScreen(drafts, frozenInv, { place, day, nowUtc }) {
   return { claims: drafts.map(d => ({ status: d.status, source: d.claim.source ?? null, source_class: d.claim.source_class ?? null, published_utc: d.claim.published_utc ?? null, claim_type: d.claim.claim_type ?? null,
-      summary: d.claim.claimed_outcome ?? null, evidence_ref: d.claim.evidence_ref ?? null, origin: d.claim.origin ?? 'external', problems: d.problems })),
+      summary: d.claim.claimed_outcome ?? null, evidence_ref: d.claim.evidence_ref ?? null, origin: d.claim.origin ?? 'external', problems: d.problems,
+      model_init_utc: d.claim.model_init_utc ?? null, forecast_valid_stated: d.claim.forecast_valid_stated ?? null, corrections: d.corrections ?? [] })),
     comparisons: drafts.filter(d => d.status === 'complete').map(d => (frozenInv ? compareClaim(d.claim, frozenInv, { place, day, nowUtc }) : { claim_ref: d.claim.evidence_ref, status: 'no eligible frozen investigation' })),
     support_classes: SUPPORT, claim_types: CLAIM_TYPES, rule: 'Support describes available evidence; it is not a verdict on accuracy. Claims never feed the independent calculation.' };
 }

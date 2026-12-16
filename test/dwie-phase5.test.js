@@ -201,7 +201,7 @@ test('schema 0005: additive, frozen versions append-only, claim types and suppor
   assert.throws(() => db.exec("INSERT INTO dwie_external_claims VALUES ('c','s','x','p','r','a','b','g','prophecy','o',NULL,'[]','high','e',NULL)"), /CHECK/);
   const g = db.prepare("SELECT classification FROM dwie_evolution WHERE to_version='v3' AND source_id='ncep_gefs05' AND place='mooloolah_valley' AND variable='rain_ge5_pct'").get();
   assert.equal(g.classification, 'genuine forecast change');
-  const p = db.prepare("SELECT classes_json FROM dwie_target_persistence WHERE source_id='ncep_gefs05' AND place='mooloolah_valley'").get(); assert.deepEqual(JSON.parse(p.classes_json), ['dry', 'dry', 'light']);
+  const p = db.prepare("SELECT classes_json FROM dwie_target_persistence WHERE source_id='ncep_gefs05' AND place='mooloolah_valley'").get(); assert.deepEqual(JSON.parse(p.classes_json).slice(0, 3), ['dry', 'dry', 'light'], 'v1–v3 unchanged');
   const rows = db.prepare('SELECT * FROM dwie_evolution').all();
   const view = targetView(target, [V(1), V(2), V(3)], { place: 'mooloolah_valley', evolutionRows: rows, persistence: persistenceChain([V(1), V(2), V(3)], { place: 'mooloolah_valley', day: '2026-12-25' }) });
   assert.ok(view.charts.every(c => chartSpecOk(c).ok)); assert.match(view.external_claims.layer, /never an input/); assert.equal(view.accuracy.status, 'not available');

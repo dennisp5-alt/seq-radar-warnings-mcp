@@ -37,11 +37,14 @@ export function mask925(parsed, step) {
   return maskLevel(925, f, parsed.elevation_m, { msl: parsed.fields.pressure_msl?.[step], t2m: parsed.fields.temperature_2m?.[step] });
 }
 
-// Vertical velocity: Open-Meteo serves vertical_velocity_<level>hPa in m/s, but neither the sign convention nor whether
-// it is a converted omega has been confirmed from the provider's documentation (the general docs page lists no such
-// variable; checked 16 Dec 2026). Until confirmed it is stored but never interpreted as ascent or descent.
-export const VERTICAL_VELOCITY = Object.freeze({ status: 'stored, not interpreted', unit_served: 'm/s (unconfirmed)', sign: 'unconfirmed', checked_utc: '2026-12-16',
-  to_verify: ['provider documentation or source code naming the field and sign', 'a known synoptic case where ascent is unambiguous (e.g. heavy frontal rain) checked against the sign'] });
+// Vertical velocity (rechecked 16 Dec 2026, Phase 6): Open-Meteo's ECMWF API page says ECMWF publishes vertical
+// velocity as omega in Pa/s and that Open-Meteo converts it to geometric velocity in m/s using the level temperature.
+// The page gives no sign convention. Its GFS page lists a native vertical velocity without the conversion detail, and
+// WeatherNext supplies geometric vertical velocity natively. Native omega is negative for ascent; the sign after
+// conversion is not documented, so the field stays stored but uninterpreted (the sign is not inferred from names).
+export const VERTICAL_VELOCITY = Object.freeze({ status: 'stored, not interpreted', unit_served: 'm/s (ECMWF: converted by Open-Meteo from omega in Pa/s using level temperature)', sign: 'not stated by the provider', checked_utc: '2026-12-16',
+  evidence: ['open-meteo.com/en/docs/ecmwf-api: omega in Pa/s converted to geometric velocity in m/s; no sign convention stated', 'open-meteo.com/en/docs/gfs-api: native vertical velocity listed; conversion not described', 'open-meteo.com/en/docs/google-weathernext-api: geometric vertical velocity (native)'],
+  to_verify: ['a written sign convention from Open-Meteo (documentation or source code), per model', 'a known synoptic case where ascent is unambiguous (e.g. heavy frontal rain), checked per model'] });
 export function interpretVerticalVelocity(x) { throw new Error(`vertical velocity is ${VERTICAL_VELOCITY.status}: sign and units unverified`); }
 
 /** The smoke test: one model, one day, the full 36-point grid. Plan only; running it requires the gridded_pilot approval. */

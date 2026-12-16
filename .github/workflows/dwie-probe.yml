@@ -9,6 +9,7 @@ on:
     inputs:
       task: { description: 'grid_audit | profiles | ensembles | ensembles2 | observations | christmas | christmas_ens1 | christmas_ens2', required: true }
       note: { description: 'Why this run', required: true }
+      target: { description: 'Saved target file for target_* tasks (docs/dwie/targets/tgt-*.json)', required: false, default: '' }
 permissions:
   contents: write
 concurrency: { group: dwie-network, cancel-in-progress: false }
@@ -23,7 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - run: node tools/dwie/live.mjs "${{ inputs.task }}"
-        env: { DWIE_ENV: 'actions:${{ github.run_id }}', DWIE_NOTE: '${{ inputs.note }}', GH_TOKEN: '${{ github.token }}' }
+        env: { DWIE_ENV: 'actions:${{ github.run_id }}', DWIE_NOTE: '${{ inputs.note }}', GH_TOKEN: '${{ github.token }}', DWIE_TARGET: '${{ inputs.target }}' }
       - name: Commit ledger and results (model data and summaries only)
         if: always()
         run: |

@@ -14,6 +14,13 @@ import { Ledger, AccountingError } from '../../dwie/ledger.js';
 import { GitHubStore } from './gh-store.mjs';
 
 const task = process.argv[2];
+// Phase 5: saved target-date investigations. DWIE_TARGET points at a saved target (docs/dwie/targets/<id>.json); without
+// it the target tasks refuse, and the Christmas tasks keep their original fixed definition for reproducibility.
+import { targetCost } from '../../dwie/targets.js';
+if (process.env.DWIE_TARGET && !/^docs\/dwie\/targets\/tgt-[a-z0-9-]+\.json$/.test(process.env.DWIE_TARGET)) { console.error('DWIE_TARGET must be a saved target under docs/dwie/targets/ (refused)'); process.exit(1); }
+const TGT = process.env.DWIE_TARGET ? JSON.parse(readFileSync(process.env.DWIE_TARGET, 'utf8')) : null;
+const TARGET_TASK = { target_det: 'det', target_ens1: 'ens1', target_ens2: 'ens2' }[task] ?? null;
+if (TARGET_TASK && !TGT) { console.error('target task without DWIE_TARGET: refused (no request sent)'); process.exit(1); }
 const ENV = process.env.DWIE_ENV || 'local';
 const USAGE = 'https://seq-radar-warnings-mcp.dennisp5.workers.dev/api/usage?days=1';
 const OUT = 'docs/dwie/live';
@@ -30,6 +37,7 @@ async function productionUsage() {
 // Phase 3 accounting: reserve this run's maximum Open-Meteo spend in the durable ledger BEFORE any request (fail
 // closed); the guard then enforces production priority, the 429 policy and the hourly limit within that reservation.
 const ESTIMATE = { grid_audit: 12, profiles: 90, ensembles: 170, ensembles2: 155, christmas: 40, christmas_ens1: 210, christmas_ens2: 295, 'profiles+ensembles': 260 };
+if (TARGET_TASK) ESTIMATE[task] = targetCost(TGT, TARGET_TASK).reserve;   // computed from the exact URLs before any request
 const RUN_ID = `${ENV}:${task}:${process.env.GITHUB_RUN_ATTEMPT || '1'}`;
 const needsApi = (ESTIMATE[task] || 0) > 0;
 let ledger = null, reservation = null, guardLedger;
@@ -49,7 +57,7 @@ const guard = new BudgetGuard({ productionUsage, ledger: guardLedger, env: ENV,
 const firstObs = guard.ledger.observations.length;
 const started = needsApi ? await guard.start() : { ok: true, note: 'no Open-Meteo requests in this task' };
 const REQS = [];
-const result = { task, env: ENV, note: process.env.DWIE_NOTE || '', started_utc: new Date().toISOString(), guard_start: started, items: {} };
+const result = { task, env: ENV, target: TGT ? { id: TGT.id, name: TGT.name, file: process.env.DWIE_TARGET } : null, note: process.env.DWIE_NOTE || '', started_utc: new Date().toISOString(), guard_start: started, items: {} };
 
 async function om(url, weighted) {
   const r = await guard.reserve(weighted, 'points');
@@ -164,7 +172,10 @@ async function terrain() {
 
 
 // ------------------------------------------------------------------ target-date investigation (Christmas Day 2026)
-const TARGET = { start: '2026-12-23', end: '2026-12-27', days: ['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'], places: ['mooloolah_valley', 'toowoomba'] };
+const TARGET = TGT ? { start: TGT.fetch.start_date, end: TGT.fetch.end_date, days: TGT.days_aest, places: TGT.places.map(p => p.id), offshore: TGT.offshore }
+  : { start: '2026-12-23', end: '2026-12-27', days: ['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'], places: ['mooloolah_valley', 'toowoomba'], offshore: true };
+const LOC = (p) => { const x = TGT?.places.find(q => q.id === p); return x ? [x.lat, x.lon] : PLACES[p]; };
+const PFX = TGT ? `target-${TGT.id}` : 'christmas';
 const OFFSHORE = { coral_sea_north: [-16.0, 152.0], coral_sea_central: [-20.0, 156.0], tasman_north: [-26.0, 158.0] };
 const aestDay = (t) => new Date(Date.parse(t) + 10 * 3600e3).toISOString().slice(0, 10);
 const aestHour = (t) => new Date(Date.parse(t) + 10 * 3600e3).getUTCHours();
@@ -176,9 +187,9 @@ async function targetDeterministic() {
   for (const [id, model, meta0] of [['ecmwf_ifs025', 'ecmwf_ifs025', 'ecmwf_ifs025'], ['gfs_seamless', 'gfs_global', 'ncep_gfs025'], ['ecmwf_aifs025_single', 'ecmwf_aifs025_single', 'ecmwf_aifs025_single'], ['ncep_aigfs025', 'ncep_aigfs025', 'ncep_aigfs025']]) {
     const mk = (lats, lons, v) => `https://api.open-meteo.com/v1/forecast?${new URLSearchParams({ latitude: lats.join(','), longitude: lons.join(','), hourly: v.join(','), models: model, start_date: TARGET.start, end_date: TARGET.end, timezone: 'GMT', temporal_resolution: 'native' })}`;
     const m0 = await meta({ api: 'forecast', meta: meta0 });
-    const u1 = mk(TARGET.places.map(p => PLACES[p][0]), TARGET.places.map(p => PLACES[p][1]), vars);
+    const u1 = mk(TARGET.places.map(p => LOC(p)[0]), TARGET.places.map(p => LOC(p)[1]), vars);
     const u2 = mk(Object.values(OFFSHORE).map(x => x[0]), Object.values(OFFSHORE).map(x => x[1]), ['pressure_msl', 'wind_speed_10m', 'wind_direction_10m', 'precipitation']);
-    const r1 = await om(u1, weightOfUrl(u1)), r2 = await om(u2, weightOfUrl(u2));
+    const r1 = await om(u1, weightOfUrl(u1)), r2 = TARGET.offshore ? await om(u2, weightOfUrl(u2)) : { status: 'not requested', json: null };
     const m1 = await meta({ api: 'forecast', meta: meta0 });
     if (r1.status !== 200) { result.items[id] = { status: r1.status, reason: r1.reason }; continue; }
     const init = iso(m0?.last_run_initialisation_time);
@@ -207,14 +218,14 @@ async function targetDeterministic() {
     result.items[id] = { status: 'ok', kind: 'deterministic', init_utc: init, init_changed_during_fetch: init !== iso(m1?.last_run_initialisation_time), available_utc: iso(m0?.last_run_availability_time), places, offshore: off };
     raw[id] = { main: r1.json, offshore: r2.json };
   }
-  writeFileSync(`${OUT}/christmas-raw-${tag}.json.gz`, gzipSync(JSON.stringify(raw)));
+  writeFileSync(`${OUT}/${PFX}-raw-${tag}.json.gz`, gzipSync(JSON.stringify(raw)));
 }
 async function targetEnsembles(ids) {
   const raw = {};
   const vars = ['temperature_2m', 'precipitation', 'relative_humidity_2m', 'wind_speed_10m', 'wind_direction_10m', 'pressure_msl'];
   for (const id of ids) {
     const s = source(id);
-    const url = `https://ensemble-api.open-meteo.com/v1/ensemble?${new URLSearchParams({ latitude: TARGET.places.map(p => PLACES[p][0]).join(','), longitude: TARGET.places.map(p => PLACES[p][1]).join(','), hourly: vars.join(','), models: s.model, start_date: TARGET.start, end_date: TARGET.end, timezone: 'GMT', temporal_resolution: 'native' })}`;
+    const url = `https://ensemble-api.open-meteo.com/v1/ensemble?${new URLSearchParams({ latitude: TARGET.places.map(p => LOC(p)[0]).join(','), longitude: TARGET.places.map(p => LOC(p)[1]).join(','), hourly: vars.join(','), models: s.model, start_date: TARGET.start, end_date: TARGET.end, timezone: 'GMT', temporal_resolution: 'native' })}`;
     const m0 = await meta(s);
     const res = await om(url, weightOfUrl(url) * s.members);
     if (res.status !== 200) { result.items[id] = { status: res.status, reason: res.reason }; continue; }
@@ -223,7 +234,9 @@ async function targetEnsembles(ids) {
       const ens = parseMembers(b, id), step = (Date.parse(ens.times[1]) - Date.parse(ens.times[0])) / 3600e3;
       const windows = {};
       for (const d of TARGET.days) { windows[`calendar ${d}`] = accumulate(ens, calendarDayAest(d)); windows[`bom to ${d}`] = accumulate(ens, bomDayEnding(d)); }
-      windows['multi-day 24-27 Dec'] = accumulate(ens, { startUtc: '2026-12-23T14:00:00Z', endUtc: '2026-12-27T14:00:00Z', kind: 'custom', label: '24-27 Dec AEST (4 days)' });
+      if (TGT) { if (TARGET.days.length > 1) windows[`multi-day ${TARGET.days[0]} to ${TARGET.days.at(-1)}`] = accumulate(ens, { startUtc: `${TARGET.start}T14:00:00Z`, endUtc: `${TARGET.days.at(-1)}T14:00:00Z`, kind: 'custom', label: `${TARGET.days[0]} to ${TARGET.days.at(-1)} AEST` });
+        if (TGT.window) windows[`custom ${TGT.window.label ?? 'window'}`] = accumulate(ens, { startUtc: TGT.window.start_utc, endUtc: TGT.window.end_utc, kind: 'custom', label: TGT.window.label ?? 'custom window' }); }
+      else windows['multi-day 24-27 Dec'] = accumulate(ens, { startUtc: '2026-12-23T14:00:00Z', endUtc: '2026-12-27T14:00:00Z', kind: 'custom', label: '24-27 Dec AEST (4 days)' });
       const T = ens.members.temperature_2m || [], RH = ens.members.relative_humidity_2m || [], WS = ens.members.wind_speed_10m || [], WD = ens.members.wind_direction_10m || [], MSL = ens.members.pressure_msl || [];
       const days = {};
       for (const d of TARGET.days) {
@@ -244,7 +257,7 @@ async function targetEnsembles(ids) {
     });
     result.items[id] = { status: 'ok', kind: 'ensemble', research_only: RESEARCH_ENSEMBLES.includes(id), family: s.ic, init_utc: iso(m0?.last_run_initialisation_time), available_utc: iso(m0?.last_run_availability_time), budgeted_weighted: weightOfUrl(url) * s.members, places };
   }
-  writeFileSync(`${OUT}/christmas-ens-raw-${tag}.json.gz`, gzipSync(JSON.stringify(raw)));
+  writeFileSync(`${OUT}/${PFX}-ens-raw-${tag}.json.gz`, gzipSync(JSON.stringify(raw)));
 }
 
 // ------------------------------------------------------------------ archive retention (header-only, no data downloaded)
@@ -276,7 +289,9 @@ async function gridAudit() {
 if (task === 'grid_audit') await gridAudit();
 else if (task === 'retention') await retention();
 else if (started.ok) {
-  if (task === 'christmas') await targetDeterministic();
+  if (task === 'christmas' || task === 'target_det') await targetDeterministic();
+  else if (task === 'target_ens1') await targetEnsembles(['ecmwf_ifs025_ensemble', 'ncep_gefs05', 'cmc_gem_global_ensemble']);
+  else if (task === 'target_ens2') await targetEnsembles(['ecmwf_aifs025_ensemble', 'ncep_aigefs025', 'google_weathernext2_ensemble']);
   else if (task === 'christmas_ens1') await targetEnsembles(['ecmwf_ifs025_ensemble', 'ncep_gefs05', 'cmc_gem_global_ensemble']);
   else if (task === 'christmas_ens2') await targetEnsembles(['ecmwf_aifs025_ensemble', 'ncep_aigefs025', 'google_weathernext2_ensemble']);
   else if (task === 'profiles') await profiles();

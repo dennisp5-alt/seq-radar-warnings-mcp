@@ -1,0 +1,66 @@
+// Phase 5A: saved target-date investigations. Saving a target is pure: it never calls an API and never schedules
+// anything. A fetch happens only when a person dispatches the target tasks, through the ledger like every request.
+import { PLACES as KNOWN } from './adapters.js';
+import { weightOfUrl } from './adapters.js';
+import { source } from './registry.js';
+
+export const HAZARDS = Object.freeze(['general', 'heat', 'heavy_rain', 'thunderstorms', 'severe_storms', 'southerly_change', 'tropical', 'wind', 'fire_weather']);
+export const DET_MODELS = Object.freeze(['ecmwf_ifs025', 'gfs_seamless', 'ecmwf_aifs025_single', 'ncep_aigfs025']);
+const DET_PARAM = { gfs_seamless: 'gfs_global' };   // the request parameter used by the live Christmas fetches
+export const ENS_SETS = Object.freeze({ ens1: ['ecmwf_ifs025_ensemble', 'ncep_gefs05', 'cmc_gem_global_ensemble'], ens2: ['ecmwf_aifs025_ensemble', 'ncep_aigefs025', 'google_weathernext2_ensemble'] });
+export const OFFSHORE_POINTS = Object.freeze({ coral_sea_north: [-16.0, 152.0], coral_sea_central: [-20.0, 156.0], tasman_north: [-26.0, 158.0] });
+export const DET_VARS = Object.freeze(['temperature_2m', 'dew_point_2m', 'relative_humidity_2m', 'precipitation', 'wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m', 'pressure_msl', 'cape',
+  'wind_speed_850hPa', 'wind_direction_850hPa', 'relative_humidity_850hPa', 'relative_humidity_500hPa', 'temperature_500hPa', 'geopotential_height_500hPa']);
+export const ENS_VARS = Object.freeze(['temperature_2m', 'precipitation', 'relative_humidity_2m', 'wind_speed_10m', 'wind_direction_10m', 'pressure_msl']);
+
+const slug = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+const fnv = (s) => { let h = 0x811c9dc5; for (const c of new TextEncoder().encode(s)) { h ^= c; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
+const addDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+
+/**
+ * @param {{name:string, places:Array<string|{id,name,lat,lon}>, days_aest?:string[], focus_day?:string,
+ *   window?:{start_utc,end_utc,label}, hazards?:string[], offshore?:boolean, region?:{name,bbox}, created_utc?:string}} spec
+ */
+export function defineTarget(spec) {
+  const problems = [];
+  if (!spec?.name) problems.push('name required');
+  const places = (spec?.places || []).map(p => typeof p === 'string' ? (KNOWN[p] ? { id: p, name: p.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()), lat: KNOWN[p][0], lon: KNOWN[p][1], coords_from: 'registry' } : { id: p, missing: true }) : { ...p, coords_from: 'supplied' });
+  for (const p of places) if (p.missing || !Number.isFinite(p.lat) || !Number.isFinite(p.lon)) problems.push(`${p.id}: coordinates required (not guessed)`);
+  else if (p.lat > -9 || p.lat < -45 || p.lon < 110 || p.lon > 160) problems.push(`${p.id}: outside the supported Australian domain`);
+  if (!places.length && !spec?.region) problems.push('at least one place or a region required');
+  let days = spec?.days_aest ?? [];
+  if (spec?.window) {
+    const s = Date.parse(spec.window.start_utc), e = Date.parse(spec.window.end_utc);
+    if (!(e > s)) problems.push('window end must be after start');
+    else { days = []; for (let t = s; t < e; t += 864e5) days.push(new Date(t + 10 * 3600e3).toISOString().slice(0, 10)); const last = new Date(e - 1 + 10 * 3600e3).toISOString().slice(0, 10); if (!days.includes(last)) days.push(last); }
+  }
+  if (!days.length) problems.push('days_aest or a window required');
+  if (days.some(d => !/^\d{4}-\d{2}-\d{2}$/.test(d))) problems.push('days must be YYYY-MM-DD (AEST)');
+  if (days.length > 7) problems.push('at most 7 days per target (split longer periods)');
+  const hazards = spec?.hazards ?? ['general'];
+  for (const h of hazards) if (!HAZARDS.includes(h)) problems.push(`unknown hazard ${h}`);
+  if (problems.length) return { target: null, problems };
+  const sorted = [...new Set(days)].sort();
+  const created = spec.created_utc ?? new Date().toISOString().slice(0, 19) + 'Z';
+  const id = `tgt-${slug(spec.name)}-${fnv(JSON.stringify({ n: spec.name, p: places.map(p => [p.id, p.lat, p.lon]), d: sorted, w: spec.window ?? null, h: hazards }))}`;
+  return { problems: [], target: Object.freeze({ id, name: spec.name, places, region: spec.region ?? null, days_aest: sorted, focus_day: spec.focus_day ?? sorted[0],
+    window: spec.window ?? null, hazards, offshore: !!spec.offshore, created_utc: created, fetch: { start_date: addDays(sorted[0], -1), end_date: sorted.at(-1) },
+    status: 'saved', api_calls_on_save: 0 }) };
+}
+
+const q = (o) => new URLSearchParams(o).toString();
+export function targetUrls(t, task) {
+  const lats = t.places.map(p => p.lat).join(','), lons = t.places.map(p => p.lon).join(',');
+  const base = { start_date: t.fetch.start_date, end_date: t.fetch.end_date, timezone: 'GMT', temporal_resolution: 'native' };
+  if (task === 'det') return DET_MODELS.flatMap(m => [
+    { model: m, part: 'main', url: `https://api.open-meteo.com/v1/forecast?${q({ latitude: lats, longitude: lons, hourly: DET_VARS.join(','), models: DET_PARAM[m] ?? m, ...base })}`, members: 1 },
+    ...(t.offshore ? [{ model: m, part: 'offshore', url: `https://api.open-meteo.com/v1/forecast?${q({ latitude: Object.values(OFFSHORE_POINTS).map(x => x[0]).join(','), longitude: Object.values(OFFSHORE_POINTS).map(x => x[1]).join(','), hourly: 'pressure_msl,wind_speed_10m,wind_direction_10m,precipitation', models: DET_PARAM[m] ?? m, ...base })}`, members: 1 }] : [])]);
+  const set = ENS_SETS[task]; if (!set) throw new Error(`unknown target task ${task}`);
+  return set.map(id => ({ model: id, part: 'ensemble', url: `https://ensemble-api.open-meteo.com/v1/ensemble?${q({ latitude: lats, longitude: lons, hourly: ENS_VARS.join(','), models: source(id).model, ...base })}`, members: source(id).members }));
+}
+/** Conservative weighted cost (weight × members, + 5 %), so the reservation is known before any request. */
+export function targetCost(t, task) {
+  const items = targetUrls(t, task).map(u => ({ ...u, weighted: Math.round(weightOfUrl(u.url) * u.members * 100) / 100 }));
+  const total = items.reduce((a, x) => a + x.weighted, 0);
+  return { items, total: Math.round(total * 100) / 100, reserve: Math.ceil(total * 1.05), fits_one_hour: Math.ceil(total * 1.05) <= 300 };
+}

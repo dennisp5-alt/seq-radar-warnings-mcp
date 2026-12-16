@@ -19,6 +19,8 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+      - name: Sync to the branch head (a dispatched run otherwise uses the dispatch-time commit)
+        run: git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard "origin/$GITHUB_REF_NAME"
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - name: Reserve in the shared DWIE ledger (fail closed; owner safeguard, 14 Dec 2026)
@@ -67,8 +69,9 @@ jobs:
           SYN_GFS_ISSUANCES: ${{ steps.b.outputs.gfsiss }}
         run: |
           mkdir -p data/synoptic
-          /usr/bin/time -v -o /tmp/time.txt python -u tools/synoptic/preserve.py || echo "preserve exited $?"
+          set +e; /usr/bin/time -v -o /tmp/time.txt python -u tools/synoptic/preserve.py; rc=$?; set -e
           grep -E "Maximum resident|Elapsed|User time|System time" /tmp/time.txt | tee data/synoptic/time.txt
+          [ $rc -eq 0 ] || { echo "::error::preserve.py exited $rc (completed runs are still uploaded and the ledger still settled)"; exit $rc; }
       - name: Settle actual bytes in the shared DWIE ledger (no silent failure)
         if: ${{ always() && steps.led.outcome == 'success' }}
         env: { GH_TOKEN: '${{ github.token }}' }
@@ -78,19 +81,25 @@ jobs:
         run: |
           for m in ecmwf gfs; do for f in data/synoptic/$m/*.nc; do [ -f "$f" ] || continue
             n="${{ steps.b.outputs.prefixnote }}${m}_$(basename $f)"; cp "$f" "/tmp/$n"; gh release upload $TAG "/tmp/$n" --clobber; done; done
-          mkdir -p /tmp/all && gh release download $TAG -D /tmp/all -p '*.nc' --clobber || true
-          (cd /tmp/all && ls *.nc >/dev/null 2>&1 && sha256sum *.nc > /tmp/SHA256SUMS && gh release upload $TAG /tmp/SHA256SUMS --clobber) || true
+          n=$(gh release view $TAG --json assets -q '[.assets[].name|select(endswith(".nc"))]|length')
+          if [ "$n" -gt 0 ]; then
+            mkdir -p /tmp/all && gh release download $TAG -D /tmp/all -p '*.nc' --clobber
+            (cd /tmp/all && sha256sum *.nc > /tmp/SHA256SUMS) && gh release upload $TAG /tmp/SHA256SUMS --clobber
+          else echo "no archived runs yet: no checksum file"; fi
       - name: Ledger and report
         if: always()
         run: |
           git config user.name "backtest-bot"; git config user.email "backtest-bot@users.noreply.github.com"
           b=${{ steps.b.outputs.batch }}
-          cp data/synoptic/preserve-report.json /tmp/rep.json 2>/dev/null || echo '{"resources":{"downloaded_bytes":0}}' > /tmp/rep.json
-          cp data/synoptic/time.txt /tmp/time.txt 2>/dev/null || true
-          cp /tmp/SHA256SUMS /tmp/sums 2>/dev/null || true
+          # A missing report means the bytes are unknown: never record zero in their place.
+          [ -f data/synoptic/preserve-report.json ] || { echo "::error::no preserve report: bytes unknown; the DWIE reservation stays counted in full until reconciled"; exit 1; }
+          cp data/synoptic/preserve-report.json /tmp/rep.json
+          if [ -f data/synoptic/time.txt ]; then cp data/synoptic/time.txt /tmp/time.txt; fi
+          if [ -f /tmp/SHA256SUMS ]; then cp /tmp/SHA256SUMS /tmp/sums; fi
           git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard "origin/$GITHUB_REF_NAME"
-          mkdir -p docs/synoptic/validation && cp /tmp/rep.json docs/synoptic/validation/batch-$b.json && cp /tmp/time.txt docs/synoptic/validation/time-$b.txt 2>/dev/null || true
-          cp /tmp/sums docs/synoptic/validation/SHA256SUMS.txt 2>/dev/null || true
+          mkdir -p docs/synoptic/validation && cp /tmp/rep.json docs/synoptic/validation/batch-$b.json
+          if [ -f /tmp/time.txt ]; then cp /tmp/time.txt docs/synoptic/validation/time-$b.txt; fi
+          if [ -f /tmp/sums ]; then cp /tmp/sums docs/synoptic/validation/SHA256SUMS.txt; fi
           python3 - <<PY
           import json
           L=json.load(open('docs/synoptic/validation-ledger.json')); r=json.load(open('/tmp/rep.json'))
@@ -99,4 +108,5 @@ jobs:
           json.dump(L,open('docs/synoptic/validation-ledger.json','w'),indent=1)
           print('ledger used', L['used_bytes'])
           PY
-          git add docs/synoptic && (git commit -qm "Extended validation batch $b [skip ci]" && git push) || true
+          git add docs/synoptic
+          if git diff --cached --quiet; then echo "nothing to commit"; else git commit -qm "Extended validation batch $b [skip ci]" && git pull -q --rebase origin "$GITHUB_REF_NAME" && git push; fi

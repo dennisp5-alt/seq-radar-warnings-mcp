@@ -18,6 +18,8 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - name: Sync to the branch head (a dispatched run otherwise uses the dispatch-time commit)
+        run: git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard "origin/$GITHUB_REF_NAME"
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - name: Reserve in the shared DWIE ledger (fail closed; owner safeguard, 14 Dec 2026)
@@ -54,9 +56,20 @@ jobs:
           SYN_FROM: ${{ steps.job.outputs.pfrom }}
           SYN_TO: ${{ steps.job.outputs.pto }}
         run: |
-          [ "${{ steps.job.outputs.mode }}" = probe ] && exit 0
-          if [ "${{ steps.job.outputs.mode }}" = availability ]; then python -u tools/synoptic/availability.py; cp data/synoptic/availability.json data/synoptic/preserve-report.json; touch data/synoptic/time.txt; exit 0; fi
-          [ "${{ steps.job.outputs.mode }}" = checksums ] && mkdir -p data/synoptic && echo '{}' > data/synoptic/preserve-report.json && touch data/synoptic/time.txt && exit 0
+          mkdir -p data/synoptic
+          # Modes that download no forecast data still write a report with downloaded_bytes, so the ledger settles at 0
+          # instead of keeping the whole reservation counted.
+          if [ "${{ steps.job.outputs.mode }}" = probe ]; then
+            echo '{"mode":"probe","resources":{"downloaded_bytes":0,"note":"bucket listings only"}}' > data/synoptic/preserve-report.json; touch data/synoptic/time.txt; exit 0
+          fi
+          if [ "${{ steps.job.outputs.mode }}" = availability ]; then
+            python -u tools/synoptic/availability.py
+            jq '. + {resources: ((.resources // {}) + {downloaded_bytes: (.resources.downloaded_bytes // 0)})}' data/synoptic/availability.json > data/synoptic/preserve-report.json
+            touch data/synoptic/time.txt; exit 0
+          fi
+          if [ "${{ steps.job.outputs.mode }}" = checksums ]; then
+            echo '{"mode":"checksums","resources":{"downloaded_bytes":0,"note":"reads this repository release assets only; no producer downloads"}}' > data/synoptic/preserve-report.json; touch data/synoptic/time.txt; exit 0
+          fi
           /usr/bin/time -v -o /tmp/time.txt python -u tools/synoptic/preserve.py
           grep -E "Maximum resident|Elapsed|User time|System time" /tmp/time.txt | tee data/synoptic/time.txt
           du -sh data/synoptic/* | tee -a data/synoptic/time.txt
@@ -95,6 +108,13 @@ jobs:
         if: always()
         run: |
           git config user.name "backtest-bot"; git config user.email "backtest-bot@users.noreply.github.com"
-          mkdir -p docs/synoptic && cp data/synoptic/preserve-report.json "docs/synoptic/preserve-${{ steps.job.outputs.label }}.json" ; cp data/synoptic/time.txt "docs/synoptic/time-${{ steps.job.outputs.label }}.txt" ; cp data/synoptic/archive-*.txt docs/synoptic/ 2>/dev/null || true
-          git fetch -q origin "$GITHUB_REF_NAME" && git stash -q -u && git reset -q --hard "origin/$GITHUB_REF_NAME" && git stash pop -q || true
-          git add docs/synoptic && (git commit -m "Synoptic Phase 1 ${{ steps.job.outputs.mode }} report [skip ci]" && git push) || true
+          [ -f data/synoptic/preserve-report.json ] || { echo "::error::no report written; the ledger reservation stays counted until reconciled"; exit 1; }
+          rm -rf /tmp/rep && mkdir -p /tmp/rep && cp data/synoptic/preserve-report.json /tmp/rep/preserve.json
+          if [ -f data/synoptic/time.txt ]; then cp data/synoptic/time.txt /tmp/rep/time.txt; fi
+          for f in data/synoptic/archive-*.txt; do if [ -e "$f" ]; then cp "$f" /tmp/rep/; fi; done
+          git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard "origin/$GITHUB_REF_NAME"
+          mkdir -p docs/synoptic && cp /tmp/rep/preserve.json "docs/synoptic/preserve-${{ steps.job.outputs.label }}.json"
+          if [ -f /tmp/rep/time.txt ]; then cp /tmp/rep/time.txt "docs/synoptic/time-${{ steps.job.outputs.label }}.txt"; fi
+          for f in /tmp/rep/archive-*.txt; do if [ -e "$f" ]; then cp "$f" docs/synoptic/; fi; done
+          git add docs/synoptic
+          if git diff --cached --quiet; then echo "nothing to commit"; else git commit -qm "Synoptic Phase 1 ${{ steps.job.outputs.mode }} report [skip ci]" && git pull -q --rebase origin "$GITHUB_REF_NAME" && git push; fi

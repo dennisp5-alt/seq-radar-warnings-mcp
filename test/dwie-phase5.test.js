@@ -69,3 +69,58 @@ test('persistence: per-source class sequences, family support with ancestry, con
   const s = evolutionSeries([V(1), V(2), V(3)], { place: 'toowoomba', day: '2026-12-25', variable: 'tmax_median_c' });
   assert.ok(s.every(x => x.points.length === 3 && x.unit === '°C'));
 });
+
+import { guidanceAt, leadStatement } from '../dwie/extended.js';
+test('extended range: narratives become less specific with lead; missing extended guidance is stated, not invented', () => {
+  const ids = ['ecmwf_ifs025_ensemble', 'ncep_gefs05', 'ncep_gefs025', 'dwd_icon_global_eps'];
+  const facts = { tmax_median: 27.4, tmax_p10: 24.2, tmax_p90: 30.6, rain_ge5_pct_range: [20, 45], tmax_anomaly_c: 1.8, wet_tendency: 'wetter than usual', storm_window: 'afternoon' };
+  const leads = [3, 18, 48, 120, 260, 500, 1000];
+  const st = leads.map(h => leadStatement(h, { ...facts, guidance: guidanceAt(h / 24, ids) }));
+  for (let k = 1; k < st.length; k++) assert.ok(st[k].specificity <= st[k - 1].specificity, `${leads[k]} h is not less specific than ${leads[k - 1]} h`);
+  const digits = st.map(s => (s.text.match(/\d+(\.\d+)?/g) || []).length); assert.ok(digits.at(-1) === 0 && digits[0] >= 1);
+  assert.ok(!/afternoon|storm/.test(st[4].text), 'no storm timing at 8–15 days');
+  assert.match(leadStatement(500, { ...facts, guidance: guidanceAt(500 / 24, ['ecmwf_ifs025_ensemble']) }).text, /No suitable model guidance|No extended ensemble/);
+  assert.deepEqual(guidanceAt(20, ids).available, ['ncep_gefs05'], 'only GEFS 0.5 (35 days) reaches day 20');
+  assert.match(leadStatement(2000, facts).text, /Seasonal context only/);
+});
+
+import { recordClaim, compareClaim, SUPPORT } from '../dwie/claims.js';
+const CLAIM = { source: 'SYNTHETIC forecaster (test)', source_class: 'independent forecaster', published_utc: '2026-12-15T22:00:00Z', target: { start_utc: '2026-12-24T14:00:00Z', end_utc: '2026-12-25T14:00:00Z' },
+  geography: 'Mooloolah Valley', claim_type: 'deterministic forecast', claimed_outcome: 'hot and stormy Christmas', excerpt: 'Christmas looks hot with storms', extraction_confidence: 'high', evidence_ref: 'SYNTH-CLAIM-001',
+  numeric_claims: [{ variable: 'tmax_c', value: 34, precision: 'as stated' }, { variable: 'rain_ge_5mm', value: 1, precision: 'as stated', claim_is_possibility: true }, { variable: 'hail_cm', value: 2, precision: 'approximate' }] };
+test('external claims: provenance, short excerpts only, explicit precision, official warnings separate', () => {
+  assert.equal(recordClaim(CLAIM).problems.length, 0);
+  assert.match(recordClaim({ ...CLAIM, excerpt: Array(30).fill('word').join(' ') }).problems[0], /summarise/);
+  assert.match(recordClaim({ ...CLAIM, numeric_claims: [{ variable: 'tmax_c', value: 34 }] }).problems[0], /precision/);
+  assert.match(recordClaim({ ...CLAIM, claim_type: 'official warning' }).claim.layer, /authoritative, shown separately/);
+  assert.match(recordClaim({ ...CLAIM, claim_type: 'prophecy' }).problems[0], /claim_type/);
+});
+test('external claims: compared only with a frozen investigation; supported/unsupported is not "false"; verification gated', () => {
+  const inv = V(3), c = recordClaim(CLAIM).claim;
+  const r = compareClaim(c, inv, { place: 'mooloolah_valley', day: '2026-12-25', nowUtc: '2026-12-16T00:00:00Z' });
+  assert.equal(r.results[0].support, 'not supported by currently available evidence', '34 °C sits above every family range at ~10 days, which is not contradiction');
+  assert.match(r.results[0].reasons.at(-1), /not treated as contradiction/);
+  assert.equal(r.results[1].support, 'conditional on a particular scenario');
+  assert.equal(r.results[2].support, 'insufficient evidence to assess');
+  assert.match(r.verification, /not yet verifiable/); assert.match(r.blind, /not a blind human assessment/); assert.match(r.note, /not a judgement/);
+  assert.match(compareClaim(c, inv, { place: 'mooloolah_valley', day: '2026-12-25', nowUtc: '2026-12-27T00:00:00Z' }).verification, /reserved for Phase 7/);
+  assert.throws(() => compareClaim(c, { ...inv, note: 'SYNTH-CLAIM-001' }, { place: 'mooloolah_valley', day: '2026-12-25' }), /independence breach/);
+  assert.ok(r.results.every(x => SUPPORT.includes(x.support)));
+});
+test('independence: no investigation or fetch module imports the external-claim module', () => {
+  const files = ['dwie/targets.js', 'dwie/evolution.js', 'dwie/extended.js', 'tools/dwie/live.mjs', 'tools/dwie/christmas.mjs', ...readdirSync(join(ROOT, 'tools/dwie')).filter(f => /target|investigat/.test(f)).map(f => `tools/dwie/${f}`)];
+  for (const f of files) assert.ok(!/claims\.js/.test(readFileSync(join(ROOT, f), 'utf8')), `${f} must not import claims.js`);
+});
+
+import { buildNarrative, droppedAlternatives, PARTS } from '../dwie/narrative.js';
+test('narrative: ten deterministic parts, labelled probabilities, and an explanation when an alternative disappears', () => {
+  const v1 = V(1), v3 = V(3);   // the hot, dry GFS alternative was listed in v1 (v2's listing rule no longer reached it)
+  const rows = compareVersions(v1, v3, { place: 'toowoomba', day: '2026-12-25' });
+  const gone = droppedAlternatives(v1.synthesis.toowoomba.alternatives, v3.synthesis.toowoomba.alternatives, rows);
+  const hot = gone.find(g => /gfs_seamless/.test(g.alternative)); assert.ok(hot, 'the hot, dry GFS scenario is reported as no longer supported');
+  assert.match(hot.why, /tmax c 30\.6 → 26\.2 \(genuine forecast change\)/);
+  const n = buildNarrative({ place: 'toowoomba', placeName: 'Toowoomba', synthesis: v3.synthesis.toowoomba, warnings: v3.warnings, scenario: v3.scenario_comparison, confidence: v3.confidence, evolution: explainChanges(rows, { place: 'toowoomba' }), dropped: gone });
+  assert.deepEqual(Object.keys(n.parts), [...PARTS]); assert.match(n.labels.probabilities, /uncalibrated/); assert.match(n.labels.agreement, /not demonstrated accuracy/);
+  assert.match(n.text, /No longer supported: hotter, drier scenario: gfs_seamless/);
+  assert.equal(buildNarrative({ place: 'p', placeName: 'P', synthesis: { leading: 'x' } }).text, buildNarrative({ place: 'p', placeName: 'P', synthesis: { leading: 'x' } }).text, 'deterministic');
+});

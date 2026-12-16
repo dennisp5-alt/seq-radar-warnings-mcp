@@ -1,0 +1,131 @@
+{
+ "note": "SYNTHETIC development profile for the Skew-T/hodograph interface. Invented values; not a model sounding or radiosonde.",
+ "profile": {
+  "kind": "synthetic_profile",
+  "fixture": "phase6-skewt-1",
+  "description": "warm humid boundary layer under a weak cap",
+  "surface_hpa": 945,
+  "levels": [
+   {
+    "p": 1000,
+    "t": 30.0,
+    "td": 21.0,
+    "wspd": 15,
+    "wdir": 90,
+    "z": 110
+   },
+   {
+    "p": 975,
+    "t": 28.0,
+    "td": 20.0,
+    "wspd": 18,
+    "wdir": 95,
+    "z": 330
+   },
+   {
+    "p": 950,
+    "t": 26.0,
+    "td": 19.0,
+    "wspd": 20,
+    "wdir": 100,
+    "z": 560
+   },
+   {
+    "p": 925,
+    "t": 24.0,
+    "td": 18.0,
+    "wspd": 22,
+    "wdir": 110,
+    "z": 790
+   },
+   {
+    "p": 900,
+    "t": 22.0,
+    "td": 16.5,
+    "wspd": 22,
+    "wdir": 130,
+    "z": 1020
+   },
+   {
+    "p": 850,
+    "t": 18.5,
+    "td": 12.0,
+    "wspd": 20,
+    "wdir": 160,
+    "z": 1500
+   },
+   {
+    "p": 800,
+    "t": 15.5,
+    "td": 6.0,
+    "wspd": 22,
+    "wdir": 200,
+    "z": 2000
+   },
+   {
+    "p": 700,
+    "t": 8.0,
+    "td": -2.0,
+    "wspd": 30,
+    "wdir": 240,
+    "z": 3120
+   },
+   {
+    "p": 600,
+    "t": 0.0,
+    "td": -12.0,
+    "wspd": 38,
+    "wdir": 255,
+    "z": 4400
+   },
+   {
+    "p": 500,
+    "t": -9.0,
+    "td": -24.0,
+    "wspd": 50,
+    "wdir": 260,
+    "z": 5850
+   },
+   {
+    "p": 400,
+    "t": -20.0,
+    "td": -36.0,
+    "wspd": 65,
+    "wdir": 265,
+    "z": 7550
+   },
+   {
+    "p": 300,
+    "t": -35.0,
+    "td": -48.0,
+    "wspd": 85,
+    "wdir": 270,
+    "z": 9650
+   },
+   {
+    "p": 250,
+    "t": -44.0,
+    "td": -55.0,
+    "wspd": 95,
+    "wdir": 270,
+    "z": 10900
+   },
+   {
+    "p": 200,
+    "t": -53.0,
+    "td": -63.0,
+    "wspd": 100,
+    "wdir": 275,
+    "z": 12350
+   }
+  ],
+  "surface": {
+   "p": 945,
+   "t": 27.0,
+   "td": 19.5,
+   "elevation_m": 600,
+   "wspd": 12,
+   "wdir": 80
+  }
+ }
+}

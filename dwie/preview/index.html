@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Investigate — SEQ Weather Intelligence (experimental preview)</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <strong>SEQ Weather Intelligence</strong>
+    <span class="exp">Experimental preview · local only · not an official forecast</span>
+  </div>
+  <section id="official" class="official" aria-live="polite"></section>
+  <div class="controls">
+    <label>Location <select id="place"></select></label>
+    <label>Frozen version <select id="version"></select></label>
+    <span id="target" class="target"></span>
+  </div>
+</header>
+<nav id="nav" class="nav" aria-label="Investigation sections"></nav>
+<main id="main" tabindex="-1"></main>
+<footer class="foot">Reads stored results only — opening or refreshing this page never retrieves model data. DWIE scientific accuracy: awaiting Phase 7 validation.</footer>
+<script src="app.js" type="module"></script>
+</body>
+</html>

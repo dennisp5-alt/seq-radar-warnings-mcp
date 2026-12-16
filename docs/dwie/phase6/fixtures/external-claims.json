@@ -1,0 +1,19 @@
+{
+ "note": "Evidence-only intake of two external items from Dennis's manual investigations, plus one synthetic complete claim. Real items keep their actual origin; missing provenance is left missing (no fabricated publication times, manifests, freeze times or model cycles). None is scored.",
+ "tgt-christmas-day-2026-5d7403fc": [
+  { "origin": "external (Higgins Storm Chasing), recorded from Dennis's manual investigation", "source": "Higgins Storm Chasing", "source_class": "independent forecaster",
+    "geography": "Southeast Queensland and northeastern New South Wales", "claim_type": "deterministic forecast",
+    "claimed_outcome": "scattered thunderstorms; localised heavy rain with some places missing out; a southeasterly change; storms generally moving north",
+    "extraction_confidence": "medium", "evidence_ref": "MANUAL-HIGGINS-2026-12", "comparison_limitations": "publication time and target period not recorded; relates to a mid-December event (hold-out), so it is not scored",
+    "manual_investigation_note": "Dennis's separate check of ECMWF, GFS, ICON and UKMO 700 and 500 hPa winds supported a south-to-north or southwest-to-northeast steering component (manual, not a DWIE frozen forecast)" },
+  { "origin": "external (CyclonesOz screenshot), recorded from Dennis's manual investigation", "source": "CyclonesOz", "source_class": "model chart",
+    "geography": "offshore from Cairns", "claim_type": "deterministic forecast",
+    "claimed_outcome": "one ECMWF deterministic run (00 UTC 14 Dec) shows a tropical circulation offshore from Cairns, central pressure 984 hPa, valid around 1 am 28 Dec; stated as a single run",
+    "numeric_claims": [{ "variable": "central_pressure_hpa", "value": 984, "precision": "as stated" }],
+    "extraction_confidence": "medium", "evidence_ref": "MANUAL-CYCLONESOZ-2026-12-14", "comparison_limitations": "publication time not recorded; 984 hPa not independently reproduced; Dennis's separate investigation found Gulf-versus-Coral-Sea scenario uncertainty" },
+  { "origin": "synthetic test claim", "source": "SYNTHETIC forecaster (fixture)", "source_class": "independent forecaster", "published_utc": "2026-12-15T22:00:00Z",
+    "target": { "start_utc": "2026-12-24T14:00:00Z", "end_utc": "2026-12-25T14:00:00Z" }, "geography": "Mooloolah Valley", "claim_type": "deterministic forecast",
+    "claimed_outcome": "SYNTHETIC: hot and stormy Christmas", "extraction_confidence": "high", "evidence_ref": "SYNTH-CLAIM-001",
+    "numeric_claims": [{ "variable": "tmax_c", "value": 34, "precision": "as stated" }, { "variable": "rain_ge_5mm", "value": 1, "precision": "as stated", "claim_is_possibility": true }] }
+ ]
+}

@@ -1,0 +1,82 @@
+:root {
+  --ink: #07111f; --panel: #0d2133; --raised: #142b40; --edge: #294358; --text: #eaf4fa; --muted: #94adbf;
+  --observed: #4ee3b6; --modelled: #5ce0e9; --experimental: #b9a7ff; --official: #ffc36a; --risk: #c49bff;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --radius-lg: 14px; --radius-sm: 6px;
+}
+@media (prefers-color-scheme: light) {
+  :root { --ink: #f2f5f7; --panel: #ffffff; --raised: #e8eef2; --edge: #c5d2db; --text: #0b1b2b; --muted: #4d6475;
+    --observed: #0f8a66; --modelled: #0b7f8a; --experimental: #5b45c7; --official: #9a5b00; --risk: #6d3fbf; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ink); color: var(--text); font: 15px/1.55 var(--sans); font-variant-numeric: tabular-nums; }
+a { color: var(--modelled); }
+:focus-visible { outline: 2px solid var(--modelled); outline-offset: 2px; }
+
+.top { padding: 14px 20px 10px; border-bottom: 1px solid var(--edge); background: var(--panel); position: sticky; top: 0; z-index: 3; }
+.brand { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; }
+.brand strong { font-size: 16px; }
+.exp { color: var(--experimental); font-size: 13px; }
+.official { margin: 10px 0; padding: 10px 12px; border: 2px solid var(--official); border-radius: var(--radius-sm); }
+.official h2 { margin: 0 0 2px; font-size: 14px; color: var(--official); }
+.official p { margin: 0; font-size: 13px; color: var(--muted); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; font-size: 13px; color: var(--muted); }
+select { background: var(--raised); color: var(--text); border: 1px solid var(--edge); border-radius: var(--radius-sm); padding: 6px 8px; font: inherit; min-height: 36px; }
+.target { color: var(--text); }
+
+.nav { display: flex; gap: 2px; overflow-x: auto; padding: 8px 14px; border-bottom: 1px solid var(--edge); scrollbar-width: thin; }
+.nav button { background: none; border: 0; color: var(--muted); font: inherit; padding: 8px 12px; border-radius: var(--radius-sm); white-space: nowrap; cursor: pointer; min-height: 40px; }
+.nav button[aria-current="page"] { color: var(--text); background: var(--raised); }
+
+main { max-width: 1120px; margin: 0 auto; padding: 22px 20px 60px; }
+h1, h2, h3 { line-height: 1.25; }
+.screen-title { font-size: 13px; color: var(--muted); margin: 0 0 6px; font-weight: 500; }
+.banner { border: 1px dashed var(--experimental); color: var(--experimental); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 13px; margin-bottom: 16px; }
+.banner.synthetic { border-style: solid; }
+
+.conclusion { font-family: var(--serif); font-size: clamp(22px, 3.2vw, 32px); line-height: 1.3; margin: 4px 0 10px; max-width: 34ch; font-weight: 500; }
+.meta { color: var(--muted); font-size: 13px; }
+.ledger { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; margin: 24px 0; }
+.ledger h3 { font-size: 14px; margin: 0 0 6px; }
+.ledger ul { margin: 0; padding-left: 0; list-style: none; }
+.ledger li { padding: 7px 0 7px 18px; border-top: 1px solid var(--edge); position: relative; font-size: 14px; }
+.ledger .for li::before { content: "+"; position: absolute; left: 0; color: var(--observed); font-weight: 700; }
+.ledger .against li::before { content: "−"; position: absolute; left: 0; color: var(--official); font-weight: 700; }
+
+.block { margin: 26px 0; }
+.block h2 { font-size: 17px; margin: 0 0 8px; }
+.note { color: var(--muted); font-size: 13px; }
+.missing { color: var(--muted); font-style: italic; }
+.tablewrap { overflow-x: auto; border: 1px solid var(--edge); border-radius: var(--radius-sm); }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--edge); vertical-align: top; }
+th { color: var(--muted); font-weight: 500; background: var(--panel); position: sticky; top: 0; }
+td.num { text-align: right; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--edge); border-radius: 999px; padding: 2px 10px; font-size: 12.5px; }
+.ev { border-left: 3px solid var(--edge); padding-left: 12px; margin: 8px 0; }
+.ev.observed { border-left: 3px solid var(--observed); }
+.ev.modelled { border-left: 3px dashed var(--modelled); }
+.ev.experimental { border-left: 3px dotted var(--experimental); }
+.ev.official { border-left: 4px solid var(--official); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+.actions button { background: var(--raised); color: var(--text); border: 1px solid var(--edge); border-radius: var(--radius-sm); padding: 8px 12px; font: inherit; font-size: 13.5px; cursor: pointer; min-height: 40px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+svg text { fill: var(--muted); font: 11px var(--sans); }
+svg .axis { stroke: var(--edge); }
+pre.report { white-space: pre-wrap; font: 13px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--panel); border: 1px solid var(--edge); border-radius: var(--radius-sm); padding: 14px; overflow-x: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 6px; }
+.foot { color: var(--muted); font-size: 12px; text-align: center; padding: 20px; border-top: 1px solid var(--edge); }
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--raised); border: 1px solid var(--edge); padding: 8px 14px; border-radius: var(--radius-sm); font-size: 13px; }
+
+@media (max-width: 760px) {
+  .top { position: static; padding: 12px 14px 8px; }
+  main { padding: 16px 14px 48px; }
+  .ledger, .grid2 { grid-template-columns: 1fr; gap: 18px; }
+  .conclusion { max-width: none; }
+  th, td { padding: 6px 8px; font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }

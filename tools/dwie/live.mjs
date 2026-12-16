@@ -16,11 +16,12 @@ import { GitHubStore } from './gh-store.mjs';
 const task = process.argv[2];
 // Phase 5: saved target-date investigations. DWIE_TARGET points at a saved target (docs/dwie/targets/<id>.json); without
 // it the target tasks refuse, and the Christmas tasks keep their original fixed definition for reproducibility.
-import { targetCost } from '../../dwie/targets.js';
+import { targetCost, assertFetchable } from '../../dwie/targets.js';
 if (process.env.DWIE_TARGET && !/^docs\/dwie\/targets\/tgt-[a-z0-9-]+\.json$/.test(process.env.DWIE_TARGET)) { console.error('DWIE_TARGET must be a saved target under docs/dwie/targets/ (refused)'); process.exit(1); }
 const TGT = process.env.DWIE_TARGET ? JSON.parse(readFileSync(process.env.DWIE_TARGET, 'utf8')) : null;
 const TARGET_TASK = { target_det: 'det', target_ens1: 'ens1', target_ens2: 'ens2' }[task] ?? null;
 if (TARGET_TASK && !TGT) { console.error('target task without DWIE_TARGET: refused (no request sent)'); process.exit(1); }
+if (TARGET_TASK) { try { assertFetchable(TGT, TARGET_TASK); } catch (e) { console.error(`${e.message}: refused (no request sent)`); process.exit(1); } }   // Phase 6: far-future targets save but do not fetch
 const ENV = process.env.DWIE_ENV || 'local';
 const USAGE = 'https://seq-radar-warnings-mcp.dennisp5.workers.dev/api/usage?days=1';
 const OUT = 'docs/dwie/live';

@@ -24,7 +24,7 @@ const addDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toI
 export function defineTarget(spec) {
   const problems = [];
   if (!spec?.name) problems.push('name required');
-  const places = (spec?.places || []).map(p => typeof p === 'string' ? (KNOWN[p] ? { id: p, name: p.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()), lat: KNOWN[p][0], lon: KNOWN[p][1], coords_from: 'registry' } : { id: p, missing: true }) : { ...p, coords_from: 'supplied' });
+  const places = (spec?.places || []).map(p => typeof p === 'string' ? (KNOWN[p] ? { id: p, name: p.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()), lat: KNOWN[p][0], lon: KNOWN[p][1], coords_from: 'registry' } : { id: p, missing: true }) : { coords_from: 'supplied', ...p });
   for (const p of places) if (p.missing || !Number.isFinite(p.lat) || !Number.isFinite(p.lon)) problems.push(`${p.id}: coordinates required (not guessed)`);
   else if (p.lat > -9 || p.lat < -45 || p.lon < 110 || p.lon > 160) problems.push(`${p.id}: outside the supported Australian domain`);
   if (!places.length && !spec?.region) problems.push('at least one place or a region required');
@@ -74,4 +74,22 @@ export function targetVerification(t, observations = [], { purpose = 'developmen
   if (days.some(d => d.period !== 'development')) return { status: 'reserved for Phase 7', days, scored: false, note: 'target dates in the excluded day or the sealed hold-out are not verified, scored or used for any selection' };
   guardRecords(observations, { purpose, phase });
   return { status: 'development verification permitted', days, scored: false };
+}
+
+// Phase 6.1: lead time is not the window length. A target can be saved for any future date (the 7-day limit applies
+// only to the window's duration); fetching is allowed only once the window is inside the models' horizons.
+import { CAPABILITIES } from './capabilities.js';
+export function targetTiming(t, nowUtc = new Date().toISOString()) {
+  const start = Date.parse(`${t.days_aest[0]}T00:00:00+10:00`), end = Date.parse(`${t.days_aest.at(-1)}T00:00:00+10:00`) + 864e5;
+  const now = Date.parse(nowUtc), lead_days_to_start = Math.round((start - now) / 864e5 * 10) / 10, lead_days_to_end = Math.round((end - now) / 864e5 * 10) / 10;
+  const horizon = (ids) => Math.min(...ids.map(id => CAPABILITIES[id]?.horizon_d?.value).filter(Number.isFinite));
+  const reach = { det: horizon(DET_MODELS), ens1: horizon(ENS_SETS.ens1), ens2: horizon(ENS_SETS.ens2) };
+  const fetchable = Object.fromEntries(Object.entries(reach).map(([k, h]) => [k, lead_days_to_end > 0 && lead_days_to_end <= h]));
+  return { window_days: t.days_aest.length, lead_days_to_start, lead_days_to_end, past: lead_days_to_end <= 0, horizons_days: reach, fetchable,
+    note: lead_days_to_end <= 0 ? 'target period has ended' : Object.values(fetchable).some(Boolean) ? 'inside at least one model set horizon' : `saved; no model set reaches it yet (earliest fetch when the window end is within ${Math.max(...Object.values(reach))} days)` };
+}
+export function assertFetchable(t, task, nowUtc) {
+  const k = task.replace(/^target_/, ''), tm = targetTiming(t, nowUtc);
+  if (!tm.fetchable[k]) throw new Error(`target ${t.id}: ${k} not fetchable now (${tm.note}; lead to window end ${tm.lead_days_to_end} d, horizon ${tm.horizons_days[k]} d)`);
+  return tm;
 }

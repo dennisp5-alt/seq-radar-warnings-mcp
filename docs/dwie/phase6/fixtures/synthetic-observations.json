@@ -1,0 +1,26 @@
+{
+ "note": "SYNTHETIC development fixture modelled on the kind of evidence a home weather station screenshot gives. Not real observations; values are invented for interface and QC testing. Real 16 Dec evidence is hold-out and is not used here.",
+ "stations": [
+  { "id": "syn-downs-1", "name": "Synthetic Downs station", "source": "synthetic fixture", "synthetic": true, "elevation_m": 690, "lat": -27.56, "lon": 151.95, "cadence_min": 10,
+    "quality_flags": [{ "variable": "wind_kmh", "flag": "zero in every reading while temperature fell 4 °C: possible stuck or sheltered anemometer" }],
+    "readings": [
+     { "utc": "2026-11-20T05:40:00Z", "t": 28.1, "rh": 53, "p_station": 937.4, "wdir": null, "wspd": 0, "gust": 0, "rain9": 0, "solar": 640 },
+     { "utc": "2026-11-20T06:40:00Z", "t": 26.0, "rh": 60, "p_station": 937.9, "wdir": null, "wspd": 0, "gust": 0, "rain9": 0, "solar": 310 },
+     { "utc": "2026-11-20T07:40:00Z", "t": 24.2, "rh": 67, "p_station": 938.5, "wdir": null, "wspd": 0, "gust": 0, "rain9": 0, "solar": 55 },
+     { "utc": "2026-11-20T08:40:00Z", "t": 23.4, "rh": 70, "p_station": 938.8, "wdir": null, "wspd": 0, "gust": 0, "rain9": 0, "solar": 4 } ] },
+  { "id": "syn-coast-1", "name": "Synthetic coast station", "source": "synthetic fixture", "synthetic": true, "elevation_m": 25, "lat": -26.77, "lon": 152.96, "cadence_min": 30,
+    "readings": [
+     { "utc": "2026-11-20T05:30:00Z", "t": 29.0, "td": 21.0, "p_msl": 1011.8, "wdir": 90, "wspd": 18, "gust": 30, "rain9": 0 },
+     { "utc": "2026-11-20T07:30:00Z", "t": 27.2, "td": 21.4, "p_msl": 1012.4, "wdir": 110, "wspd": 22, "gust": 35, "rain9": 0.4 },
+     { "utc": "2026-11-20T08:30:00Z", "t": 25.8, "td": 21.6, "p_msl": 1012.9, "wdir": 135, "wspd": 26, "gust": 41, "rain9": 3.2 } ] }
+ ],
+ "screenshot": {
+  "input": { "evidence_class": "weathermation_screenshot", "evidence_ref": "SYN-SCREENSHOT-001", "source_identity": "synthetic WeatherMation-style screenshot (fixture)", "user_context": "two screenshots an hour apart, synthetic",
+    "observed_or_published_utc": "2026-11-20T06:45:00Z", "retrieval_utc": "2026-11-20T06:50:00Z", "place": "Synthetic Downs station", "latitude": -27.56, "longitude": 151.95,
+    "extracted_values": [ { "variable": "temperature_c", "value": 27.0, "unit": "°C", "extraction_confidence": "high" }, { "variable": "relative_humidity_percent", "value": 55, "unit": "%", "extraction_confidence": "high" } ] },
+  "readings": [
+   { "time": "16:45", "temperature_c": 27.0, "relative_humidity_percent": 55, "pressure_hpa": 937.9, "solar_wm2": 60, "rain_since_9am_mm": 0, "wind_kmh": 0, "gust_kmh": 0, "soil_temperature_c": -20 },
+   { "time": "17:40", "temperature_c": 22.5, "relative_humidity_percent": 73, "pressure_hpa": 939.2, "solar_wm2": 25, "rain_since_9am_mm": 0, "wind_kmh": 0, "gust_kmh": 0, "soil_temperature_c": -20 } ],
+  "station_elevation_m": 690
+ }
+}

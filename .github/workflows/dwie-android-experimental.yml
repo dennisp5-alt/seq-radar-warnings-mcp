@@ -1,0 +1,34 @@
+name: DWIE experimental Investigate app (manual build check only)
+# Phase 6: builds and unit-tests the separate experimental Android app in dwie/android. Manual dispatch only.
+# It makes no weather API request, publishes nothing (no GitHub publication of any build) and never touches the production app project..
+on:
+  workflow_dispatch:
+    inputs:
+      note: { description: 'Why this run', required: true }
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: dwie/android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Install Android SDK 36
+        run: |
+          SDKMGR=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)
+          test -n "$SDKMGR"
+          "$SDKMGR" --install 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Unit tests (bundled contracts)
+        run: gradle :app:testDebugUnitTest --no-daemon --stacktrace
+      - name: Compile experimental debug APK (not distributed)
+        run: gradle :app:assembleDebug --no-daemon --stacktrace

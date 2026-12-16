@@ -124,3 +124,25 @@ test('narrative: ten deterministic parts, labelled probabilities, and an explana
   assert.match(n.text, /No longer supported: hotter, drier scenario: gfs_seamless/);
   assert.equal(buildNarrative({ place: 'p', placeName: 'P', synthesis: { leading: 'x' } }).text, buildNarrative({ place: 'p', placeName: 'P', synthesis: { leading: 'x' } }).text, 'deterministic');
 });
+
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+test('generic target builder: reproduces frozen Christmas v3 numbers from the same inputs, freezes append-only, records a source manifest', () => {
+  const L = 'docs/dwie/live', out = mkdtempSync(join(tmpdir(), 'tgt-')), T = 'docs/dwie/targets/tgt-christmas-day-2026-5d7403fc.json';
+  const argv = ['tools/dwie/target-investigate.mjs', '--target', T, '--version', 'v3', '--det', `${L}/christmas-raw-202612151107.json.gz:${L}/christmas-202612151107.json`,
+    '--ens', `${L}/christmas-ens-raw-202612151107.json.gz:${L}/christmas_ens1-202612151107.json`, '--ens', `${L}/christmas-ens-raw-202612151211.json.gz:${L}/christmas_ens2-202612151211.json`, '--previous', 'docs/dwie/christmas/investigation-v2.json'];
+  execFileSync('node', argv, { cwd: ROOT, env: { ...process.env, DWIE_OUT: out }, stdio: 'pipe' });
+  const a = V(3), b = JSON.parse(readFileSync(join(out, 'investigation-v3.json'), 'utf8'));
+  const strip = (e) => JSON.parse(JSON.stringify(e, (k, v) => k === 'label' ? undefined : v));
+  assert.deepEqual(strip(b.ensembles), strip(a.ensembles)); assert.deepEqual(b.deterministic, a.deterministic);
+  for (const pl of Object.keys(a.synthesis)) { assert.equal(b.synthesis[pl].leading, a.synthesis[pl].leading); assert.deepEqual(b.synthesis[pl].alternatives, a.synthesis[pl].alternatives); }
+  assert.equal(b.source_manifest.length, 8); assert.ok(b.source_manifest.every(m => /^[0-9a-f]{64}$/.test(m.sha256)));
+  assert.equal(b.numeric_methods.id, 'acc-align-1+ens-stats-1'); assert.equal(b.evolution.previous_version, 'v2');
+  assert.match(b.independence, /no external claim/);
+  const frozen = JSON.parse(readFileSync(join(out, 'FROZEN.json'), 'utf8')); assert.equal(frozen.versions.length, 1); assert.equal(frozen.versions[0].external_claims_read_before_freeze, false);
+  assert.throws(() => execFileSync('node', argv, { cwd: ROOT, env: { ...process.env, DWIE_OUT: out }, stdio: 'pipe' }), /already frozen/);
+  assert.throws(() => execFileSync('node', ['tools/dwie/target-investigate.mjs', '--target', '/tmp/x.json', '--version', 'v1', '--det', 'a:b'], { cwd: ROOT, stdio: 'pipe' }), /saved target/);
+  assert.ok(existsSync(join(ROOT, T)));
+  const t = JSON.parse(readFileSync(join(ROOT, T), 'utf8')); assert.equal(t.api_calls_on_save, 0); assert.deepEqual(['det', 'ens1', 'ens2'].map(k => targetCost(t, k).total), [24, 206, 292]);
+});

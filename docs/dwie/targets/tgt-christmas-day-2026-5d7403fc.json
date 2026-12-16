@@ -1,0 +1,44 @@
+{
+ "id": "tgt-christmas-day-2026-5d7403fc",
+ "name": "Christmas Day 2026",
+ "places": [
+  {
+   "id": "mooloolah_valley",
+   "name": "Mooloolah Valley",
+   "lat": -26.765,
+   "lon": 152.96,
+   "coords_from": "registry"
+  },
+  {
+   "id": "toowoomba",
+   "name": "Toowoomba",
+   "lat": -27.5425,
+   "lon": 151.9134,
+   "coords_from": "registry"
+  }
+ ],
+ "region": null,
+ "days_aest": [
+  "2026-12-24",
+  "2026-12-25",
+  "2026-12-26",
+  "2026-12-27"
+ ],
+ "focus_day": "2026-12-25",
+ "window": null,
+ "hazards": [
+  "general",
+  "heat",
+  "heavy_rain",
+  "thunderstorms",
+  "tropical"
+ ],
+ "offshore": true,
+ "created_utc": "2026-12-16T00:30:00Z",
+ "fetch": {
+  "start_date": "2026-12-23",
+  "end_date": "2026-12-27"
+ },
+ "status": "saved",
+ "api_calls_on_save": 0
+}

@@ -1,0 +1,72 @@
+{
+ "generated_at_commit": "9c94cb06c439c416484002db555d7a294ab6ec43",
+ "source_tree_clean": true,
+ "candidates": [
+  {
+   "candidate_id": "C-PROD-SEVERE",
+   "role": "baseline (pre-registered, protocol §6)",
+   "files": 12,
+   "manifest_sha256": "e7739e45b75ca25c0d197b8e14dbbe96d732e45ab0d609c5f0f1794a758f90b8"
+  },
+  {
+   "candidate_id": "C-SHADOW-0.1.0",
+   "role": "baseline",
+   "files": 2,
+   "manifest_sha256": "230e9c94d8d71e9556f923471ec22ae727cd21d3020ead5afc25bc2dc67ff89c"
+  },
+  {
+   "candidate_id": "C-CAND-SEVERE-V1",
+   "role": "candidate (frozen Stage 3)",
+   "files": 4,
+   "manifest_sha256": "0c76361625ee705779978a28a517c6fe5bfa9cae12ddeb4c28653ddd0edde5d8"
+  },
+  {
+   "candidate_id": "C-CAND-SEVERE-V2",
+   "role": "candidate (Stage 4)",
+   "files": 6,
+   "manifest_sha256": "dda97f743baf79ad46c0946f62122a0deb88e64779d516a3f1e8295f530325f1"
+  },
+  {
+   "candidate_id": "C-CAND-INIT-V3",
+   "role": "candidate (experimental addendum)",
+   "files": 2,
+   "manifest_sha256": "49c52ecec9116d8eeee478e69bbe46d2feeca534146ca8229d7c959d7f72ecef"
+  },
+  {
+   "candidate_id": "C-DWIE-HYP-1",
+   "role": "candidate (protocol hypotheses H1–H10)",
+   "files": 4,
+   "manifest_sha256": "783259e96ca19da4b140e436153173390cf168d33ee7566c9a18dd266319daf8"
+  },
+  {
+   "candidate_id": "C-DWIE-PARCEL-BLML-1",
+   "role": "candidate (frozen Phase 4)",
+   "files": 4,
+   "manifest_sha256": "9502d1195c5f70955c98d219f4c950dca10fda26e1bc3cc9421c17ce54b08752"
+  },
+  {
+   "candidate_id": "C-DWIE-MDEPTH-1",
+   "role": "candidate (frozen)",
+   "files": 1,
+   "manifest_sha256": "d00785dc08bb54bacabeb0c1c2826c9d2ad308e0038a66e8066ca34f53b76d3f"
+  },
+  {
+   "candidate_id": "C-DWIE-TERRAIN-DAY-1",
+   "role": "candidate (frozen)",
+   "files": 1,
+   "manifest_sha256": "47f750ee1a21a0ad3db437db0979ac56f65ccdb788e89600d3e8904825e11121"
+  },
+  {
+   "candidate_id": "C-DWIE-OBSADJ-SFC-1",
+   "role": "candidate (frozen)",
+   "files": 6,
+   "manifest_sha256": "f4ef7cd2ff9dc0cb6fd976ad4e0e2083b03350d4f5c12fcc787e8456a5693ce9"
+  },
+  {
+   "candidate_id": "C-DWIE-TARGET-POINT-1",
+   "role": "candidate",
+   "files": 13,
+   "manifest_sha256": "eb76e00e1fb7e8a06ea61928e2eef83a849710425f60cf18bed1f0aa91c500d0"
+  }
+ ]
+}

@@ -1,0 +1,94 @@
+{
+ "generated_utc": "2026-12-16T23:30Z",
+ "status": "Phase 7A readiness (hold-out sealed; outcome tables not opened)",
+ "datasets": [
+  {
+   "id": "dwie-p2-v1",
+   "role": "development",
+   "period": "15 Nov - 10 Dec 2026 (+11 Dec exposed)",
+   "contents": "221 archive files, 16,167 point rows, 4,755 area rows, 6,657 profile rows; original forecasts only",
+   "state": "available (repo docs/dwie/phase2 and local cache)"
+  },
+  {
+   "id": "dev-observations",
+   "role": "development outcomes",
+   "state": "available for the development period through the production verification tables (read-only); private local copies never published"
+  },
+  {
+   "id": "E1-model-archive",
+   "role": "historical hold-out inputs",
+   "state": "partial: ECMWF to 13 Dec 18Z and GFS 7 am to 13 Dec in the archive (94 checksummed files); final batch (ECMWF to 18Z 23 Dec, GFS 15/17/19/21/23 Dec, about 35 runs, about 9.2 GB) awaiting approval, runnable from about 10:30 am AEST 24 Dec"
+  },
+  {
+   "id": "E1-issued-forecasts",
+   "role": "baselines and candidates as actually issued",
+   "state": "stored insert-once in the production database (read-only counts, forecast tables only)",
+   "counts": {
+    "engine_runs (C-SHADOW-0.1.0)": {
+     "development": 94,
+     "excluded": 4,
+     "holdout": 22
+    },
+    "severe_assessments (C-PROD-SEVERE)": {
+     "development": 49,
+     "excluded": 2,
+     "holdout": 11
+    },
+    "severe_candidate_assessments v1": {
+     "development": 8,
+     "excluded": 4,
+     "holdout": 17
+    },
+    "severe_candidate_assessments v2": {
+     "development": 2,
+     "excluded": 4,
+     "holdout": 17
+    },
+    "bom_forecasts (comparison layer)": {
+     "development": 264,
+     "excluded": 12,
+     "holdout": 78
+    }
+   }
+  },
+  {
+   "id": "run-availability",
+   "role": "leakage control",
+   "state": "measured publication times only from 8 Dec (34 runs, 4 models); earlier runs use documented delays"
+  },
+  {
+   "id": "E1-outcomes",
+   "role": "protected verification",
+   "state": "sealed; outcome tables (obs_records, hazard_outcomes, severe_outcomes, local_reports, verification_*) not queried for hold-out dates"
+  },
+  {
+   "id": "P1-prospective",
+   "role": "prospective",
+   "state": "Christmas v1-v4 frozen (target day in the hold-out); no other prospective records yet"
+  },
+  {
+   "id": "tropical",
+   "role": "case programme",
+   "state": "blocked pending approval; Open-Meteo Single Runs API offers unmodified individual runs from Sep 2025 (ECMWF from Mar 2024), covering part of the 2023-24 and all of the 2024-25 evaluation seasons for ECMWF only; development seasons 2021-23 have no original multi-lead runs there (Historical Forecast API is stitched first hours; Previous Runs API is fixed lead offsets, GFS from Mar 2021); TIGGE needs a research licence"
+  }
+ ],
+ "sample_size_assessment": "E1 spans 13 days. The pre-registered minimum (10 events and 10 non-events) cannot be met for most endpoints within 13 days, so E1 results will very likely be descriptive only; skill claims require prospective accumulation (P1) over weeks to months.",
+ "candidate_eligibility": {
+  "C-CAND-SEVERE-V2": "only 2 development-period assessments: no development history; evaluate as issued in E1 and P1",
+  "C-DWIE-TARGET-POINT-1": "prospective only (ensembles are not archived)",
+  "AI and ensemble capabilities": "P1 only"
+ },
+ "unresolved_dependencies": [
+  "observed boundary-layer depth",
+  "Open-Meteo vertical-velocity sign",
+  "IGRA2 access route",
+  "10 Dec observed-profile benchmark",
+  "tropical original-forecast source",
+  "station coverage per region to be confirmed at 7C from coverage metadata only"
+ ],
+ "resource_consumption_phase7a": {
+  "open_meteo_weighted": 0,
+  "archive_bytes": 0,
+  "ledger_head": "7c8e695d555c1a2e35c31e6810399e32ff9f22bf"
+ }
+}

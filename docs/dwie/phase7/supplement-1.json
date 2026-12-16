@@ -1,0 +1,344 @@
+{
+ "supplement": "PROTOCOL-SUPPLEMENT-1",
+ "status": "proposed",
+ "windows": {
+  "E1": {
+   "start_aest": "2026-12-12",
+   "end_aest": "2026-12-24"
+  },
+  "P1": {
+   "start_aest": "2026-12-25",
+   "end_aest": null
+  }
+ },
+ "lead_categories_h": [
+  [
+   0,
+   24
+  ],
+  [
+   24,
+   72
+  ],
+  [
+   72,
+   168
+  ],
+  [
+   168,
+   360
+  ]
+ ],
+ "issuance": {
+  "hypotheses": "ECMWF 12 UTC run, issued 07:00 AEST next day",
+  "point": [
+   "06:00 AEST",
+   "18:00 AEST"
+  ]
+ },
+ "bootstrap": {
+  "B": 2000,
+  "seed": 20261214,
+  "level": 0.9,
+  "unit": "independent event (day where events cannot be separated)"
+ },
+ "event_grouping": {
+  "gap_hours": 6,
+  "regions": "protocol §3",
+  "day_rule": "event belongs to its start day"
+ },
+ "calibration": {
+  "method": "none",
+  "reason": "development sample below the ≥100 matched cases per bucket design minimum",
+  "binned_min_per_bin": 20
+ },
+ "ablation": [
+  {
+   "id": 1,
+   "capability": "Terrain adjustment",
+   "implementation": "terrain-day-1",
+   "priority": "exploratory",
+   "feasibility": "E1 feasible (archived profiles + station elevations)"
+  },
+  {
+   "id": 2,
+   "capability": "Observation-adjusted surface profiles",
+   "implementation": "obsadj-sfc-1",
+   "priority": "exploratory",
+   "feasibility": "E1 feasible only with observations published before issue"
+  },
+  {
+   "id": 3,
+   "capability": "Mixed-layer parcel selection",
+   "implementation": "ML 100 hPa vs SB",
+   "priority": "exploratory",
+   "feasibility": "E1 feasible"
+  },
+  {
+   "id": 4,
+   "capability": "Boundary-layer-height mixed-layer parcels",
+   "implementation": "blml-1",
+   "priority": "exploratory",
+   "feasibility": "E1 limited: diagnosed BL depth only; model BLH fixture-tested"
+  },
+  {
+   "id": 5,
+   "capability": "SB CAPE dew-point sensitivity",
+   "implementation": "Td ±1 °C envelope",
+   "priority": "exploratory",
+   "feasibility": "E1 feasible"
+  },
+  {
+   "id": 6,
+   "capability": "Moisture-depth diagnostics",
+   "implementation": "mdepth-1",
+   "priority": "exploratory",
+   "feasibility": "E1 feasible"
+  },
+  {
+   "id": 7,
+   "capability": "Mid-level humidity",
+   "implementation": "H2 (RH500 < 20 %)",
+   "priority": "primary (group: mid-level dryness)",
+   "feasibility": "E1 feasible"
+  },
+  {
+   "id": 8,
+   "capability": "Entrainment-related diagnostics",
+   "implementation": "H3 entraining CAPE",
+   "priority": "primary (group: entrainment)",
+   "feasibility": "E1 feasible"
+  },
+  {
+   "id": 9,
+   "capability": "Regional convergence",
+   "implementation": "H1",
+   "priority": "primary (group: lift)",
+   "feasibility": "E1 feasible from archived 0.25° crops"
+  },
+  {
+   "id": 10,
+   "capability": "Moisture-flux convergence",
+   "implementation": "H5",
+   "priority": "primary (group: lift)",
+   "feasibility": "E1 feasible from archived crops"
+  },
+  {
+   "id": 11,
+   "capability": "Vertical motion",
+   "implementation": "H4 700 hPa ascent (archived omega)",
+   "priority": "primary (group: lift)",
+   "feasibility": "E1 feasible with archived omega only; Open-Meteo vertical velocity excluded (sign unverified)"
+  },
+  {
+   "id": 12,
+   "capability": "Wind shear",
+   "implementation": "0–6 km shear",
+   "priority": "exploratory",
+   "feasibility": "E1 feasible"
+  },
+  {
+   "id": 13,
+   "capability": "Elevated convection",
+   "implementation": "H9",
+   "priority": "exploratory",
+   "feasibility": "E1 descriptive (few night events expected)"
+  },
+  {
+   "id": 14,
+   "capability": "Regional sampling",
+   "implementation": "4 regions vs single point",
+   "priority": "exploratory",
+   "feasibility": "E1 feasible"
+  },
+  {
+   "id": 15,
+   "capability": "Model-family disagreement",
+   "implementation": "scenario-level disagreement flag",
+   "priority": "exploratory",
+   "feasibility": "E1 limited (two archived families)"
+  },
+  {
+   "id": 16,
+   "capability": "AI model guidance",
+   "implementation": "AIFS/AIGFS",
+   "priority": "exploratory",
+   "feasibility": "P1 only (not in the archive)"
+  },
+  {
+   "id": 17,
+   "capability": "Ensemble information",
+   "implementation": "raw member fractions",
+   "priority": "exploratory",
+   "feasibility": "P1 only (ensembles not archived)"
+  },
+  {
+   "id": 18,
+   "capability": "Scenario persistence",
+   "implementation": "evo-1 persistence",
+   "priority": "exploratory",
+   "feasibility": "P1 only"
+  },
+  {
+   "id": 19,
+   "capability": "Tropical context",
+   "implementation": "tropical screen",
+   "priority": "exploratory",
+   "feasibility": "tropical programme only (blocked)"
+  },
+  {
+   "id": "H6",
+   "capability": "Inhibition",
+   "implementation": "H6 CIN",
+   "priority": "primary (group: inhibition)",
+   "feasibility": "E1 feasible"
+  }
+ ],
+ "multiple_comparisons": {
+  "primary_family": [
+   "lift",
+   "mid-level dryness",
+   "entrainment",
+   "inhibition"
+  ],
+  "method": "Holm [P]"
+ },
+ "acceptance": [
+  {
+   "candidate": "C-DWIE-HYP-1",
+   "endpoint": "Storm vs no-storm discrimination (H1–H6 groups)",
+   "primary_metric": "AUC (protocol §7)",
+   "secondary": [
+    "POD",
+    "FAR",
+    "CSI at frozen thresholds"
+   ],
+   "baseline": "C-PROD-SEVERE same-day storm-development level",
+   "min_improvement": "AUC +0.05 (pre-registered)",
+   "degradation_limit": "any FAR increase blocks credit (pre-registered)",
+   "coverage": "≥10 events and ≥10 non-events (pre-registered); otherwise descriptive",
+   "uncertainty": "2,000 day/event bootstrap, 90 %",
+   "safety_failure": "none (diagnostic)",
+   "source": "pre-registered"
+  },
+  {
+   "candidate": "C-CAND-SEVERE-V2",
+   "endpoint": "Thunderstorm development and hazard classes",
+   "primary_metric": "CSI at level ≥2 vs observed local storm",
+   "secondary": [
+    "POD",
+    "FAR",
+    "frequency bias",
+    "timing error"
+   ],
+   "baseline": "C-PROD-SEVERE",
+   "min_improvement": "[P] CSI +0.05 with interval excluding 0",
+   "degradation_limit": "[P] POD for severe hazards not lower than production by more than 0.10",
+   "coverage": "[P] ≥10 events, ≥10 non-events",
+   "uncertainty": "event bootstrap 90 %",
+   "safety_failure": "[P] lower POD than production for damaging wind or large hail",
+   "source": "proposed"
+  },
+  {
+   "candidate": "C-CAND-SEVERE-V1",
+   "endpoint": "as V2",
+   "primary_metric": "CSI at level ≥2",
+   "secondary": [
+    "POD",
+    "FAR"
+   ],
+   "baseline": "C-PROD-SEVERE",
+   "min_improvement": "[P] CSI +0.05",
+   "degradation_limit": "[P] as V2",
+   "coverage": "[P] as V2",
+   "uncertainty": "event bootstrap 90 %",
+   "safety_failure": "[P] as V2",
+   "source": "proposed"
+  },
+  {
+   "candidate": "C-CAND-INIT-V3",
+   "endpoint": "Initiation vs failed initiation",
+   "primary_metric": "AUC",
+   "secondary": [
+    "POD",
+    "FAR"
+   ],
+   "baseline": "C-PROD-SEVERE",
+   "min_improvement": "[P] AUC +0.05",
+   "degradation_limit": "[P] FAR not increased",
+   "coverage": "[P] ≥10 initiation and ≥10 failed-initiation days",
+   "uncertainty": "day bootstrap 90 %",
+   "safety_failure": "none (diagnostic)",
+   "source": "proposed"
+  },
+  {
+   "candidate": "C-SHADOW-0.1.0",
+   "endpoint": "Point temperature and dew point, 24–72 h",
+   "primary_metric": "MAE (°C)",
+   "secondary": [
+    "bias",
+    "RMSE",
+    "medAE"
+   ],
+   "baseline": "best single raw model at matched issue",
+   "min_improvement": "[P] MAE −0.3 °C with interval excluding 0",
+   "degradation_limit": "[P] MAE not worse by more than 0.3 °C in any terrain stratum",
+   "coverage": "[P] ≥80 % station-hours in window",
+   "uncertainty": "day bootstrap 90 %",
+   "safety_failure": "none",
+   "source": "proposed"
+  },
+  {
+   "candidate": "C-DWIE-TERRAIN-DAY-1",
+   "endpoint": "Daytime surface dew point on the Downs (H7 context)",
+   "primary_metric": "MAE and bias (°C)",
+   "secondary": [
+    "by BL-depth band"
+   ],
+   "baseline": "raw model",
+   "min_improvement": "[P] MAE −0.3 °C",
+   "degradation_limit": "[P] not worse coastal",
+   "coverage": "[P] ≥80 % station-hours",
+   "uncertainty": "day bootstrap 90 %",
+   "safety_failure": "none",
+   "source": "proposed"
+  },
+  {
+   "candidate": "C-DWIE-PARCEL-BLML-1",
+   "endpoint": "Diagnostic discrimination",
+   "primary_metric": "AUC vs fixed-depth ML",
+   "secondary": [],
+   "baseline": "fixed 100 hPa ML parcel",
+   "min_improvement": "[P] AUC +0.05",
+   "degradation_limit": "[P] none below baseline −0.05",
+   "coverage": "as protocol §7",
+   "uncertainty": "day bootstrap 90 %",
+   "safety_failure": "none",
+   "source": "proposed"
+  },
+  {
+   "candidate": "C-DWIE-TARGET-POINT-1",
+   "endpoint": "Prospective target forecasts",
+   "primary_metric": "MAE (max temp); Brier for raw P(≥5 mm)",
+   "secondary": [
+    "reliability",
+    "CRPS"
+   ],
+   "baseline": "C-SHADOW-0.1.0 and raw IFS at matched issue",
+   "min_improvement": "[P] descriptive until ≥30 matched target-days",
+   "degradation_limit": "[P] n/a until sample",
+   "coverage": "[P] ≥30 target-days",
+   "uncertainty": "day bootstrap 90 %",
+   "safety_failure": "none",
+   "source": "proposed (P1 only)"
+  }
+ ],
+ "outcome_classes": [
+  "demonstrated improvement",
+  "promising but insufficient evidence",
+  "no demonstrated improvement",
+  "demonstrated degradation",
+  "unable to evaluate",
+  "scientifically useful but not a predictive improvement"
+ ]
+}

@@ -1,0 +1,100 @@
+{
+ "candidate_id": "C-CAND-SEVERE-V1",
+ "role": "candidate (frozen Stage 3)",
+ "name": "Candidate severe engine v1",
+ "status": "proposed freeze (Phase 7A); evaluation freeze on owner approval of the protocol supplement",
+ "frozen": true,
+ "git_commit": "9c94cb06c439c416484002db555d7a294ab6ec43",
+ "source_tree_clean": true,
+ "entry": "candidate/engine.js",
+ "source_files": [
+  {
+   "path": "candidate/engine.js",
+   "sha256": "38f21e519f4e240df0bfe375b7b3dbea59608636d092ebcad6be3cdada7d15a1"
+  },
+  {
+   "path": "candidate/parcel.js",
+   "sha256": "af32924251d557885c759387bdab39ac0130e1cdb7c75392f9383f86fc35c9b4"
+  },
+  {
+   "path": "severe-core.js",
+   "sha256": "160a8cd8a7bf46033f5122d9a068569ab8c6f9506278e157ab439ed04173edc1"
+  },
+  {
+   "path": "storm-diagnostics.js",
+   "sha256": "d81c33cd28efb110ee6903a0aa7c5260f6396546b36b6426ab47cb5308e4caec"
+  }
+ ],
+ "packages": [],
+ "diagnostic_parameters": {
+  "CANDIDATE_VERSION": 1,
+  "OPTIONS_ALL": {
+   "hail": true,
+   "elevated": true,
+   "boundary": true,
+   "rain": true,
+   "qc": true
+  },
+  "CANDIDATE_SETTINGS": {
+   "hgz_buoyancy_c": {
+    "some": 2,
+    "elevated": 4,
+    "strong": 6,
+    "note": "Parcel minus environment (virtual) at sampled levels between −10 and −30 °C."
+   },
+   "wbz_agl_m": {
+    "favourable_max": 3000,
+    "limiting_above": 3800,
+    "note": "Wet-bulb zero above ground: above 3800 m melting limits hail to \"some\"."
+   },
+   "elevated": {
+    "sb_max_jkg": 100,
+    "mu_min_jkg": 250,
+    "note": "Elevated convection: surface parcel nearly stable, an elevated parcel buoyant."
+   },
+   "boundary": {
+    "shift_deg": 60,
+    "temp_drop_c": 2,
+    "window_h": 3,
+    "min_after_kmh": 10,
+    "moist_td2_c": 12,
+    "moist_td850_c": 8,
+    "note": "Model wind change of at least 60° with a 2 °C fall within 3 h; supported only with instability, moisture and forcing."
+   },
+   "propagation": {
+    "backbuilding_max_kmh": 15,
+    "note": "Corfidi upwind propagation vector at or below this: cells can regenerate over the same area."
+   },
+   "repeated": {
+    "min_episodes": 2,
+    "gap_h": 2,
+    "note": "Two or more separate modelled convective episodes at a point within the window."
+   },
+   "mfc": {
+    "strong_g_per_kg_h": 1,
+    "note": "Surface moisture-flux convergence across the sampled points (least-squares plane), g/kg per hour."
+   },
+   "warm_cloud_m": {
+    "deep": 3000,
+    "note": "Freezing level minus cloud base: deep warm cloud favours efficient rain."
+   },
+   "qc": {
+    "own_profile_factor": 2,
+    "own_profile_margin_jkg": 1000,
+    "cross_model_factor": 3,
+    "cross_model_margin_jkg": 2000,
+    "investigate_jkg": 6000,
+    "note": "Questionable only when provider CAPE exceeds the model's own profile bound AND is a cross-model outlier or extreme. No fixed rejection threshold."
+   }
+  }
+ },
+ "parameters_from": "candidate/engine.js",
+ "model_weights": "none (rule-based)",
+ "input_variables": "same model data as production",
+ "missing_data": "per module; insufficient → no class",
+ "forecast_generation": "shadow, insert-once",
+ "outputs": "hazard classes incl. hail and elevated",
+ "known_limitations": [
+  "shadow only"
+ ]
+}

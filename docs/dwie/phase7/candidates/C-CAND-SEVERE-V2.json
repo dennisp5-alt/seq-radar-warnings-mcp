@@ -1,0 +1,102 @@
+{
+ "candidate_id": "C-CAND-SEVERE-V2",
+ "role": "candidate (Stage 4)",
+ "name": "Candidate severe engine v2",
+ "status": "proposed freeze (Phase 7A); evaluation freeze on owner approval of the protocol supplement",
+ "frozen": true,
+ "git_commit": "9c94cb06c439c416484002db555d7a294ab6ec43",
+ "source_tree_clean": true,
+ "entry": "candidate/v2/engine.js",
+ "source_files": [
+  {
+   "path": "candidate/engine.js",
+   "sha256": "38f21e519f4e240df0bfe375b7b3dbea59608636d092ebcad6be3cdada7d15a1"
+  },
+  {
+   "path": "candidate/parcel.js",
+   "sha256": "af32924251d557885c759387bdab39ac0130e1cdb7c75392f9383f86fc35c9b4"
+  },
+  {
+   "path": "candidate/v2/engine.js",
+   "sha256": "5ccefea9fe5f68e89dfc9e87c962754799c3a28db5a88b04b83f9caa66523d95"
+  },
+  {
+   "path": "candidate/v2/profile.js",
+   "sha256": "4bfaec1acf8caafd4dc42745759888a8b21e1c719d971e76c6501361390f1edd"
+  },
+  {
+   "path": "severe-core.js",
+   "sha256": "160a8cd8a7bf46033f5122d9a068569ab8c6f9506278e157ab439ed04173edc1"
+  },
+  {
+   "path": "storm-diagnostics.js",
+   "sha256": "d81c33cd28efb110ee6903a0aa7c5260f6396546b36b6426ab47cb5308e4caec"
+  }
+ ],
+ "packages": [],
+ "diagnostic_parameters": {
+  "ENGINE_VERSION": 2,
+  "OPTIONS_V2": {
+   "profile": true,
+   "hail": true,
+   "rain": true,
+   "elevated": true,
+   "boundary": true,
+   "qc": true
+  },
+  "SETTINGS_V2": {
+   "hgz_buoyancy_c": {
+    "some": 2,
+    "elevated": 4,
+    "strong": 6,
+    "note": "Most-unstable parcel minus environment (virtual), max over −10 to −30 °C, on the 5 hPa grid."
+   },
+   "wbz_agl_m": {
+    "favourable_max": 3000,
+    "limiting_above": 3800,
+    "note": "Wet-bulb zero above ground; above 3800 m melting limits hail."
+   },
+   "deep_el_temp_c": -20,
+   "severe_hail": {
+    "note": "≥ 20 mm: growth zone ≥ \"elevated\", instability ≥ \"elevated\", deep convection, melting not limiting, and effective shear ≥ \"some\" (or the pulse path: growth and instability \"strong\" with lapse ≥ \"elevated\", at most class 1)."
+   },
+   "rain": {
+    "note": "Moisture alone ≤ 1. ≥ 2 needs modelled initiation (development ≥ 2 with a model rain signal) and slow, back-building or repeated convection. 3 also needs deep warm cloud and two of back-building, repeated, moisture-flux convergence."
+   },
+   "boundary": {
+    "shift_deg": 60,
+    "temp_drop_c": 2,
+    "window_h": 3,
+    "min_after_kmh": 10,
+    "moist_td2_c": 12,
+    "moist_td850_c": 8
+   },
+   "propagation": {
+    "backbuilding_max_kmh": 15
+   },
+   "repeated": {
+    "min_episodes": 2,
+    "gap_h": 2
+   },
+   "mfc": {
+    "strong_g_per_kg_h": 1
+   },
+   "warm_cloud_m": {
+    "deep": 3000
+   },
+   "elevated": {
+    "sb_max_jkg": 100,
+    "mu_min_jkg": 250
+   }
+  }
+ },
+ "parameters_from": "candidate/v2/engine.js",
+ "model_weights": "none (rule-based)",
+ "input_variables": "same model data; up to 16 pressure levels",
+ "missing_data": "below-ground levels excluded; truncation explicit",
+ "forecast_generation": "shadow, insert-once",
+ "outputs": "ordinary and severe hail, conditional rain, other hazards",
+ "known_limitations": [
+  "shadow only"
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "candidate_id": "C-DWIE-MDEPTH-1",
+ "role": "candidate (frozen)",
+ "name": "Moisture depth (mdepth-1)",
+ "status": "proposed freeze (Phase 7A); evaluation freeze on owner approval of the protocol supplement",
+ "frozen": true,
+ "git_commit": "9c94cb06c439c416484002db555d7a294ab6ec43",
+ "source_tree_clean": true,
+ "entry": "dwie/moisture.js",
+ "source_files": [
+  {
+   "path": "dwie/moisture.js",
+   "sha256": "050633f9c10fa951e74db33da2b35d873d2a4ef4c81684d69ccfcfababc46773"
+  }
+ ],
+ "packages": [],
+ "diagnostic_parameters": {
+  "MDEPTH": {
+   "id": "mdepth-1",
+   "fraction": 0.7
+  }
+ },
+ "parameters_from": "dwie/moisture.js",
+ "model_weights": "none",
+ "input_variables": "profiles",
+ "missing_data": "unavailable when levels missing",
+ "forecast_generation": "frozen",
+ "outputs": "moisture depth",
+ "known_limitations": []
+}

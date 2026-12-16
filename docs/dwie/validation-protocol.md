@@ -103,3 +103,7 @@ Made before any hold-out outcome was analysed. One accidental exposure is record
 2. **Heavy rain without a signature.** At least 10 mm in an hour at a target-area station, without a pressure jump, makes the day "uncertain", not "quiet". It is heavy rain whose convective nature is unconfirmed.
 3. **Leakage incident.** A query used to reclassify exploratory days ran one day too far (to 12 Dec 00:00 AEST). It returned one hold-out record: a Brisbane Airport gust in the first hour of 11 Dec AEST, continuing a 10 Dec event. To keep the hold-out clean, **11 Dec is removed from hold-out 1, which now starts 12 Dec 2026**. 11 Dec is reported with the exploratory days, marked as exposed.
 4. **Live observation checks** (Phase 2) summarised only freshness, coverage and QC counts for the 72 hours before 14 Dec. No weather values were inspected.
+
+### Amendment 2 (17 Dec 2026) — pointer only
+
+Phase 7A drafted `docs/dwie/phase7/PROTOCOL-SUPPLEMENT-1.md` (proposed additions, marked [P]; hashes in `docs/dwie/phase7/FREEZE.json`). It changes nothing above. It takes effect only on owner approval, before any hold-out outcome is examined. No hold-out outcome had been examined when it was written.

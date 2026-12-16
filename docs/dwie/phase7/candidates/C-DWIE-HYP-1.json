@@ -1,0 +1,48 @@
+{
+ "candidate_id": "C-DWIE-HYP-1",
+ "role": "candidate (protocol hypotheses H1–H10)",
+ "name": "DWIE diagnostic hypotheses as registered",
+ "status": "proposed freeze (Phase 7A); evaluation freeze on owner approval of the protocol supplement",
+ "frozen": true,
+ "git_commit": "9c94cb06c439c416484002db555d7a294ab6ec43",
+ "source_tree_clean": true,
+ "entry": "dwie/investigation.js",
+ "source_files": [
+  {
+   "path": "candidate/v2/profile.js",
+   "sha256": "4bfaec1acf8caafd4dc42745759888a8b21e1c719d971e76c6501361390f1edd"
+  },
+  {
+   "path": "dwie/investigation.js",
+   "sha256": "02c53edadea1b2d8d8690181b0de9bae62ab6cce8613cb1517b8646332bb7e8c"
+  },
+  {
+   "path": "dwie/registry.js",
+   "sha256": "0ff2ad0d9d1e52079cd73bd90d6a6130ff803078374d4271112c7d4edad1d138"
+  },
+  {
+   "path": "tools/synoptic/parcels.mjs",
+   "sha256": "ce9729c5707666bf7454cefaa23ec3e5593e0217d55e4ab5ec32d14111e4b6cd"
+  }
+ ],
+ "packages": [],
+ "diagnostic_parameters": {
+  "ENGINE_VERSION": "dwie-0.1-phase1",
+  "SCENARIOS": {
+   "development": "Storms develop over the target area",
+   "organised": "Storms that develop become organised or severe",
+   "displaced": "Storms form elsewhere in the region instead",
+   "suppressed": "No storms: something prevents development"
+  }
+ },
+ "parameters_from": "dwie/investigation.js",
+ "model_weights": "none",
+ "input_variables": "ECMWF 12 UTC issuance profiles; regions per protocol §3",
+ "missing_data": "protocol §5 (nothing imputed)",
+ "forecast_generation": "diagnostic values at the frozen thresholds in dwie/investigation.js (unchanged since registration commit f35789e)",
+ "outputs": "per-day diagnostic values and categorical calls for H1–H10",
+ "known_limitations": [
+  "exploratory set gave hypotheses only",
+  "MetPy agreement is calculation consistency, not skill"
+ ]
+}

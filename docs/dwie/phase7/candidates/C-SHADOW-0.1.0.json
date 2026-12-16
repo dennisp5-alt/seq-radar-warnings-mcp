@@ -1,0 +1,74 @@
+{
+ "candidate_id": "C-SHADOW-0.1.0",
+ "role": "baseline",
+ "name": "Independent shadow engine v0 (Stage 1)",
+ "status": "proposed freeze (Phase 7A); evaluation freeze on owner approval of the protocol supplement",
+ "frozen": true,
+ "git_commit": "9c94cb06c439c416484002db555d7a294ab6ec43",
+ "source_tree_clean": true,
+ "entry": "engine-core.js",
+ "source_files": [
+  {
+   "path": "engine-core.js",
+   "sha256": "e78e3a4239c5137e8a82d26b29a50dc56031e491ad6ad4b81cc920d654bb53d6"
+  },
+  {
+   "path": "severe-core.js",
+   "sha256": "160a8cd8a7bf46033f5122d9a068569ab8c6f9506278e157ab439ed04173edc1"
+  }
+ ],
+ "packages": [],
+ "diagnostic_parameters": {
+  "ENGINE_VERSION": "0.1.0-shadow",
+  "LEAD_HOURS": 48,
+  "MIN_MODELS": 2,
+  "RAIN_HOUR_MM": 0.2,
+  "RAIN_DAY_MM": 1,
+  "VARIABLES": [
+   [
+    "temp",
+    "temperature_2m",
+    1
+   ],
+   [
+    "rh",
+    "relative_humidity_2m",
+    0
+   ],
+   [
+    "dew",
+    "dew_point_2m",
+    1
+   ],
+   [
+    "wind",
+    "wind_speed_10m",
+    0
+   ],
+   [
+    "gust",
+    "wind_gusts_10m",
+    0
+   ],
+   [
+    "cloud",
+    "cloud_cover",
+    0
+   ],
+   [
+    "rain",
+    "precipitation",
+    1
+   ]
+  ]
+ },
+ "parameters_from": "engine-core.js",
+ "model_weights": "equal: robust median across available models",
+ "input_variables": "ECMWF, GFS, ICON, UKMO hourly",
+ "missing_data": "fewer than MIN_MODELS models: no combined value for that hour",
+ "forecast_generation": "twice-daily shadow snapshots (06:00 and 18:00 AEST) stored insert-once",
+ "outputs": "hourly temperature, humidity, dew point, wind, rain consensus and range to 48 h",
+ "known_limitations": [
+  "stored only from its start date; earlier days need replay (labelled)"
+ ]
+}

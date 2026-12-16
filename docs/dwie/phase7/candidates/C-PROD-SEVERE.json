@@ -1,0 +1,164 @@
+{
+ "candidate_id": "C-PROD-SEVERE",
+ "role": "baseline (pre-registered, protocol §6)",
+ "name": "Production severe-weather engine",
+ "status": "proposed freeze (Phase 7A); evaluation freeze on owner approval of the protocol supplement",
+ "frozen": true,
+ "git_commit": "9c94cb06c439c416484002db555d7a294ab6ec43",
+ "source_tree_clean": true,
+ "entry": "severe.js",
+ "source_files": [
+  {
+   "path": "backtest-context.js",
+   "sha256": "be3141761e1e681d9eaeb2f30eadd8a28394aca998ddb5314ff62b890b387f3d"
+  },
+  {
+   "path": "bomforecast.js",
+   "sha256": "dcaf7fdab50724b20964d37292037ed516516f63f2f12a9690ce04a7ea840f64"
+  },
+  {
+   "path": "feeds.js",
+   "sha256": "6853e0b7c6e9c4557fda181ea2f2a8c1edb9dbb83796e1048c88a15e0eaf7a5e"
+  },
+  {
+   "path": "localwarnings.js",
+   "sha256": "22aa44ca33dd96a08b20e4b5ac0283c95d61c4bdf92b79a11905433e4382f474"
+  },
+  {
+   "path": "observations.js",
+   "sha256": "ff1456c576c2fbf1b7cfe559130f0889b4af066c9df7678dbdd60de4d7d305c6"
+  },
+  {
+   "path": "places-data.js",
+   "sha256": "74ec70325ae828db6656e00d53964de02cee88f5bc18c91d052766d2d245c887"
+  },
+  {
+   "path": "places.js",
+   "sha256": "f14bf6c135b237508c37b45ef08349e31b0b446b22b8889e38f878c1bb6a3711"
+  },
+  {
+   "path": "resilience.js",
+   "sha256": "52a8a726446d1ad12c17681a6699e9a9337183815d8f72e532c3905d08208995"
+  },
+  {
+   "path": "severe-core.js",
+   "sha256": "160a8cd8a7bf46033f5122d9a068569ab8c6f9506278e157ab439ed04173edc1"
+  },
+  {
+   "path": "severe-models.js",
+   "sha256": "40b3713e440adc2718080a9bbfcce0a4dcd11ae982c641fb61ece1f39422b513"
+  },
+  {
+   "path": "severe.js",
+   "sha256": "f7f5ad049266ed51fc95cffef5e8eaa179ed2011ca959732370ca9f6baa1227a"
+  },
+  {
+   "path": "storm-diagnostics.js",
+   "sha256": "d81c33cd28efb110ee6903a0aa7c5260f6396546b36b6426ab47cb5308e4caec"
+  }
+ ],
+ "packages": [
+  "fast-xml-parser"
+ ],
+ "diagnostic_parameters": {
+  "THRESHOLDS": {
+   "cape_jkg": {
+    "some": 250,
+    "elevated": 1000,
+    "strong": 2000,
+    "note": "Model CAPE (provider definition varies: surface-based or most-unstable)."
+   },
+   "lifted_index_c": {
+    "some": -1,
+    "elevated": -3,
+    "strong": -6,
+    "note": "Lower is more unstable. Used only when CAPE is missing."
+   },
+   "cin_strong_cap_jkg": {
+    "value": 100,
+    "note": "|CIN| above this lowers development by one class (capping inversion)."
+   },
+   "dew_point_min_c": {
+    "value": 10,
+    "note": "Surface dew point below this caps development at \"some\" (too dry for sustained storms)."
+   },
+   "bulk_shear_0_6km_kmh": {
+    "some": 37,
+    "elevated": 56,
+    "strong": 74,
+    "note": "≈20, 30, 40 knots: multicell, organised multicell/supercell-supportive, strongly supercell-supportive."
+   },
+   "lapse_rate_700_500_c_per_km": {
+    "some": 6.5,
+    "elevated": 7,
+    "strong": 7.5,
+    "note": "Steep mid-level lapse rates support hail growth."
+   },
+   "freezing_level_agl_m": {
+    "favourable_below": 4300,
+    "note": "Lower freezing level above ground helps hail reach the ground unmelted."
+   },
+   "precipitable_water_mm": {
+    "some": 30,
+    "elevated": 40,
+    "strong": 50,
+    "note": "Column moisture for heavy rain."
+   },
+   "wind_700hpa_kmh": {
+    "some": 40,
+    "elevated": 55,
+    "strong": 75,
+    "note": "Mid-level wind available to be mixed down in downdrafts."
+   },
+   "dry_subcloud_spread_c": {
+    "value": 15,
+    "note": "Surface T−Td at or above this (high cloud base) favours evaporative downbursts."
+   },
+   "slow_storm_motion_kmh": {
+    "value": 20,
+    "note": "Mean 850–300 hPa wind at or below this suggests slow storms and rain accumulation."
+   },
+   "model_rain_signal_mm": {
+    "value": 0.5,
+    "note": "Modelled hourly rain within ±1 h at the point: model has convection or lift."
+   },
+   "ascent_700hpa_ms": {
+    "value": 0.05,
+    "note": "Upward vertical velocity at 700 hPa (positive = upward; checked against model rain) treated as ascent."
+   },
+   "persistence_hours": {
+    "value": 2,
+    "note": "A class must hold for at least this many hours at a point to count."
+   }
+  },
+  "LEVELS": [
+   "Limited evidence",
+   "Some supportive ingredients",
+   "Elevated potential",
+   "Strongly supportive environment"
+  ],
+  "BOM_SEVERE_CRITERIA": [
+   "Hailstones 2 cm in diameter or larger",
+   "Wind gusts of 90 km/h or stronger",
+   "Heavy rainfall which may lead to flash flooding",
+   "Tornadoes"
+  ],
+  "HAZARDS": [
+   "development",
+   "organised",
+   "hail",
+   "wind",
+   "rain"
+  ]
+ },
+ "parameters_from": "severe-core.js",
+ "model_weights": "multi-model valid-time-aligned evidence (severe-models.js); no tunable weights recorded as constants",
+ "input_variables": "ECMWF, GFS, ICON, UKMO deterministic hourly fields at the sampling points; station observations for the nowcast layer only",
+ "missing_data": "fewer models lower coverage; \"Insufficient information\" when evidence is missing (severe-core INSUFFICIENT)",
+ "forecast_generation": "production code path, unchanged",
+ "outputs": "per-hazard environment level 0–3 per area and time block",
+ "known_limitations": [
+  "environment levels, not occurrence forecasts",
+  "production remains the reference implementation"
+ ]
+}

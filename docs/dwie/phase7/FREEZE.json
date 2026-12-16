@@ -1,0 +1,23 @@
+{
+ "rule": "The supplement freezes only on owner approval. Until then this records the draft hashes; after approval, status becomes 'frozen' with the approval record, and later changes are dated amendments.",
+ "status": "draft (awaiting owner approval)",
+ "protocol": {
+  "file": "docs/dwie/validation-protocol.md",
+  "sha256": "4c4f1e6bca0cd1e6df3562249811474cd1775f096ceab7050383fb82e52ff17b",
+  "registered_commit": "f35789e",
+  "amendment_1_commit": "39091ee"
+ },
+ "supplement": {
+  "file": "docs/dwie/phase7/PROTOCOL-SUPPLEMENT-1.md",
+  "sha256": "71a1a207109b57e6675d2cfdaa51eda8f7ffa0c645bc4fd451889bf5749fd937"
+ },
+ "matrices": {
+  "file": "docs/dwie/phase7/supplement-1.json",
+  "sha256": "a6e42535e373117045c0c9d06378fe01cbd84f05df18d1381aaff734de950b66"
+ },
+ "candidates": {
+  "file": "docs/dwie/phase7/candidates/CATALOGUE.json",
+  "sha256": "e0edb6ab45a8a361b71d4c612d6aa4a615e86977d41043bd4ae3b0fc67cffa55"
+ },
+ "approval": null
+}

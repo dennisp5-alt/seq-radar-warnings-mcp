@@ -1,0 +1,58 @@
+{
+ "candidate_id": "C-DWIE-OBSADJ-SFC-1",
+ "role": "candidate (frozen)",
+ "name": "Observation-adjusted surface profile (obsadj-sfc-1)",
+ "status": "proposed freeze (Phase 7A); evaluation freeze on owner approval of the protocol supplement",
+ "frozen": true,
+ "git_commit": "9c94cb06c439c416484002db555d7a294ab6ec43",
+ "source_tree_clean": true,
+ "entry": "dwie/obsadjust.js",
+ "source_files": [
+  {
+   "path": "candidate/parcel.js",
+   "sha256": "af32924251d557885c759387bdab39ac0130e1cdb7c75392f9383f86fc35c9b4"
+  },
+  {
+   "path": "candidate/v2/profile.js",
+   "sha256": "4bfaec1acf8caafd4dc42745759888a8b21e1c719d971e76c6501361390f1edd"
+  },
+  {
+   "path": "candidate/v3/initiation.js",
+   "sha256": "d0ba6672646fb4aab4aedb6b7d76abbcd5206e9d765d1b73e465135ab7723f78"
+  },
+  {
+   "path": "dwie/diagnostics.js",
+   "sha256": "86ce1e7d4c00d84012c28e80b0ed8cb82f427492c150ce412df00b9eeabb600c"
+  },
+  {
+   "path": "dwie/obsadjust.js",
+   "sha256": "723288a562be30cdccb8667adc68730d38a6a7ae569b894d6c92a29c4d84beae"
+  },
+  {
+   "path": "dwie/parcelx.js",
+   "sha256": "4b4e866b80a4b08528ab3780e276a2468385d2e9368bc88530519783fc862ec1"
+  }
+ ],
+ "packages": [],
+ "diagnostic_parameters": {
+  "OBSADJ_METHOD": {
+   "id": "obsadj-sfc-1",
+   "changes": [
+    "temperature_2m",
+    "dew_point_2m",
+    "surface_pressure (when reported)"
+   ],
+   "column": "unchanged",
+   "classification": "observation-adjusted model profile (never an observed sounding)"
+  }
+ },
+ "parameters_from": "dwie/obsadjust.js",
+ "model_weights": "none",
+ "input_variables": "observations at or before issue",
+ "missing_data": "no adjustment without eligible obs",
+ "forecast_generation": "frozen",
+ "outputs": "adjusted surface layer",
+ "known_limitations": [
+  "observations after issue never used"
+ ]
+}

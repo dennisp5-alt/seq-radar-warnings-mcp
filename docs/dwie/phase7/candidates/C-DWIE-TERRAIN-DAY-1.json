@@ -1,0 +1,38 @@
+{
+ "candidate_id": "C-DWIE-TERRAIN-DAY-1",
+ "role": "candidate (frozen)",
+ "name": "Daytime terrain adjustment (terrain-day-1)",
+ "status": "proposed freeze (Phase 7A); evaluation freeze on owner approval of the protocol supplement",
+ "frozen": true,
+ "git_commit": "9c94cb06c439c416484002db555d7a294ab6ec43",
+ "source_tree_clean": true,
+ "entry": "dwie/terrain.js",
+ "source_files": [
+  {
+   "path": "dwie/terrain.js",
+   "sha256": "55c64aa3bf2e6bf030df5ddded35165af1c39637dfaba969244126f0e783ea5f"
+  }
+ ],
+ "packages": [],
+ "diagnostic_parameters": {
+  "TERRAIN_METHOD": {
+   "id": "terrain-day-1",
+   "lapse_k_per_km": 6.5,
+   "aest_hours": [
+    10,
+    16
+   ],
+   "max_abs_dz_m": 600,
+   "frozen_utc": "2026-12-14T10:30Z"
+  }
+ },
+ "parameters_from": "dwie/terrain.js",
+ "model_weights": "none",
+ "input_variables": "model and station elevation",
+ "missing_data": "no adjustment without elevation",
+ "forecast_generation": "frozen",
+ "outputs": "adjusted surface values",
+ "known_limitations": [
+  "no automatic night correction"
+ ]
+}

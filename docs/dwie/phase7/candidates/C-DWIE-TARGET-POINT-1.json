@@ -1,0 +1,93 @@
+{
+ "candidate_id": "C-DWIE-TARGET-POINT-1",
+ "role": "candidate",
+ "name": "DWIE target investigation point outputs (acc-align-1 + ens-stats-1)",
+ "status": "proposed freeze (Phase 7A); evaluation freeze on owner approval of the protocol supplement",
+ "frozen": true,
+ "git_commit": "9c94cb06c439c416484002db555d7a294ab6ec43",
+ "source_tree_clean": true,
+ "entry": "tools/dwie/target-investigate.mjs",
+ "source_files": [
+  {
+   "path": "dwie/adapters.js",
+   "sha256": "b6f426e112c8a575217de7f24183af7bfb35eabff0562a4a7ec590b5c6b5c49c"
+  },
+  {
+   "path": "dwie/capabilities.js",
+   "sha256": "9dac0d0034243c6190c2dfaf0ac9bf9b6342c011b770a1970783f47bf0b9ac6d"
+  },
+  {
+   "path": "dwie/confidence.js",
+   "sha256": "96de8fddd9cc308137b23a9ac3d912f93c7e9a4c91847a79b73ce9e517475016"
+  },
+  {
+   "path": "dwie/ensembles.js",
+   "sha256": "bdc15185fc22d0f76200ea04114f68ab5adaa526564c0837e1750afa17e16cbb"
+  },
+  {
+   "path": "dwie/evolution.js",
+   "sha256": "eeecf2d1b0370b689b2a3d93caae22729e325c03163a19ff62bfd9a556455f1b"
+  },
+  {
+   "path": "dwie/extended.js",
+   "sha256": "d48310e0eeeded49718aad0f88d716e7b33252277917d153787a9f0e7916d012"
+  },
+  {
+   "path": "dwie/leadtime.js",
+   "sha256": "5015505d2dde6f179441e696c9ac94d121e921566bfff2103361cb05191fb587"
+  },
+  {
+   "path": "dwie/narrative.js",
+   "sha256": "557bd7bf6ec0461069d2d333d95b2f47611fdfb7561dff10f2f1a3fdc578c376"
+  },
+  {
+   "path": "dwie/periods.js",
+   "sha256": "0b2b83326173a5e3bafb5fd7e6feda1050eb93e96b5ef14586f4e0b804c5192d"
+  },
+  {
+   "path": "dwie/registry.js",
+   "sha256": "0ff2ad0d9d1e52079cd73bd90d6a6130ff803078374d4271112c7d4edad1d138"
+  },
+  {
+   "path": "dwie/scenarios.js",
+   "sha256": "530cd5c4ff7b88d1fdd656f5477e47731baff842cb1df704731777431961a466"
+  },
+  {
+   "path": "dwie/targets.js",
+   "sha256": "5221b09bf21ba69ae671b16fb30a416793dc42aa340929731787ffef53d2401d"
+  },
+  {
+   "path": "tools/dwie/target-investigate.mjs",
+   "sha256": "1a4f3b15e563e30b56f7c271c374815817b4a17ed447133baecf51bf01aefc85"
+  }
+ ],
+ "packages": [
+  "node:crypto",
+  "node:fs",
+  "node:zlib"
+ ],
+ "diagnostic_parameters": {
+  "EVOLUTION_VERSION": "evo-1",
+  "NUMERIC_METHOD": "acc-align-1+ens-stats-1",
+  "THRESHOLDS": {
+   "tmax_c": 1,
+   "tmin_c": 1,
+   "rh_pct": 10,
+   "wind_kmh": 8,
+   "msl_hpa": 2,
+   "ge5_points": 15,
+   "ge25_points": 5,
+   "cape_jkg": 300
+  }
+ },
+ "parameters_from": "dwie/evolution.js",
+ "model_weights": "none: family medians; raw member fractions",
+ "input_variables": "deterministic and ensemble fetches via the ledger",
+ "missing_data": "missing models and variables reported, never filled",
+ "forecast_generation": "manual target dispatch, frozen per version",
+ "outputs": "family-median max/min temperature, raw P(≥5 mm), P(≥25 mm), alternatives",
+ "known_limitations": [
+  "raw probabilities uncalibrated",
+  "small number of frozen versions"
+ ]
+}

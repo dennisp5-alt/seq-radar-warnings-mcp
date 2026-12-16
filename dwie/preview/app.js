@@ -160,8 +160,20 @@ const VIEWS = {
         <p class="note">Corrections are logged; the original extraction is kept: ${esc(JSON.stringify(demo.after.corrections))}</p></div>`;
   },
   maps() {
-    const m = B.maps.data;
-    return `${banner(B.maps)}<h1 class="screen-title">Map layers</h1>${table(['Layer', 'Evidence type', 'Source', 'Where', 'Status'], m.layers.map(l => [l.layer, l.evidence_type, l.source ?? '–', l.lat !== undefined && l.lat !== null ? `${num(l.lat, 2)}, ${num(l.lon, 2)}${l.label ? ` (${l.label})` : ''}` : '–', l.available === false ? l.reason : (l.precision ?? 'shown')]))}
+    const m = B.maps.data, pts = m.layers.filter(l => typeof l.lat === 'number' && typeof l.lon === 'number');
+    const W = 640, H = 460, box = { n: -14, s: -30, w: 148, e: 160 }, X = (lon) => 40 + (lon - box.w) / (box.e - box.w) * (W - 60), Y = (lat) => 14 + (box.n - lat) / (box.n - box.s) * (H - 44);
+    const col = { observed: '#4ee3b6', modelled: '#5ce0e9', inferred: '#7eafff', experimental: '#b9a7ff', official: '#ffc36a' };
+    let g = '';
+    for (let lat = -14; lat >= -30; lat -= 4) g += `<line class="axis" x1="40" x2="${W - 20}" y1="${Y(lat)}" y2="${Y(lat)}" stroke-dasharray="2 4"/><text x="34" y="${Y(lat) + 4}" text-anchor="end">${-lat}°S</text>`;
+    for (let lon = 148; lon <= 160; lon += 4) g += `<line class="axis" y1="14" y2="${H - 30}" x1="${X(lon)}" x2="${X(lon)}" stroke-dasharray="2 4"/><text x="${X(lon)}" y="${H - 12}" text-anchor="middle">${lon}°E</text>`;
+    for (const l of pts) { const c = col[l.evidence_type] ?? '#94adbf', x = X(l.lon), y = Y(l.lat);
+      g += l.evidence_type === 'observed' ? `<circle cx="${x}" cy="${y}" r="5" fill="${c}"><title>${esc(l.layer)}: ${esc(l.label)} (${esc(l.source)}, observed)</title></circle>`
+        : `<circle cx="${x}" cy="${y}" r="6" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="${l.evidence_type === 'modelled' ? '0' : '3 2'}"><title>${esc(l.layer)}: ${esc(l.label)} (${esc(l.source)}, ${esc(l.evidence_type)})${l.values ? ' — ' + esc(l.values.map(v => `${v.source} ${num(v.hpa, 1)} hPa`).join('; ')) : ''}</title></circle>`;
+      g += `<text x="${x + 9}" y="${y + (l.evidence_type === 'observed' ? 16 : -6)}">${esc(l.label)}</text>`; }
+    return `${banner(B.maps)}<h1 class="screen-title">Map layers</h1>
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Schematic position plot of investigation layers" width="100%" style="max-width:720px">${g}</svg>
+      <p class="note">Schematic position plot (no basemap or coastline is drawn): hollow circles are modelled sample points, filled circles observations (as in the legend below). Hover a symbol for its source. Global-model grids give no street-level precision.</p>
+      ${table(['Layer', 'Evidence type', 'Source', 'Where', 'Status'], m.layers.map(l => [l.layer, l.evidence_type, l.source ?? '–', l.lat !== undefined && l.lat !== null ? `${num(l.lat, 2)}, ${num(l.lon, 2)}${l.label ? ` (${l.label})` : ''}` : '–', l.available === false ? l.reason : (l.precision ?? 'shown')]))}
       <div class="block"><h2>Legend rules</h2>${table(['Evidence type', 'Line', 'Marker'], Object.entries(m.legend.styles).map(([k, v]) => [k, v.line, v.marker]))}${table(['Scale', 'Units', 'Palette'], Object.entries(m.legend.scales).map(([k, v]) => [k.replace(/_/g, ' '), v.units, v.palette]))}<p class="note">${esc(m.legend.rule)}</p></div>`;
   },
   tropical() {

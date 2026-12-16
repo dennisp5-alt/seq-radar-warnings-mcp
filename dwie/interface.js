@@ -38,3 +38,19 @@ export function investigationView(inv, { place, officialWarnings = null, ledger 
   view.copy_full = [view.label, view.copy_summary, ...(inv.warnings || []).map(w => `- ${w}`)].join('\n');
   return view;
 }
+
+// Phase 5: read-only view of a saved target across its frozen versions (evolution charts, persistence, claims layer).
+export function targetView(target, versions, { place, evolutionRows = [], persistence = null, claimComparisons = [] } = {}) {
+  const latest = versions.at(-1), s = latest?.synthesis?.[place];
+  if (!s) throw new Error(`no synthesis for ${place}`);
+  const series = (variable, unit) => ({ model: 'ensemble families (per source)', valid_utc: target.focus_day, init_utc: versions.map(v => `${v.version}: ${[...new Set(Object.values(v.model_cycles || {}))].join(', ')}`).join(' | '),
+    resolution: 'native model grids, point sampled', units: unit, limitations: 'raw member fractions or medians; uncalibrated; small sample of versions', variable });
+  return { experimental: true, label: 'EXPERIMENTAL — saved target investigation, not an official forecast', target: { id: target.id, name: target.name, days: target.days_aest, focus_day: target.focus_day, hazards: target.hazards },
+    versions: versions.map(v => ({ version: v.version, created_utc: v.created_utc, cycles: v.model_cycles })), latest: { statement: s.lead_statement ?? s.leading, alternatives: s.alternatives, confidence: s.confidence },
+    charts: [series('tmax_median_c', '°C'), series('rain_ge5_pct', '% (raw)')],
+    what_changed: evolutionRows.filter(r => r.place === place && r.classification !== 'no material change').map(r => ({ from: r.from_version, to: r.to_version, source: r.source_id, variable: r.variable, from_value: r.from_value, to_value: r.to_value, classification: r.classification })),
+    persistence: persistence ?? notYet('fewer than two versions'),
+    external_claims: { layer: 'comparison only — never an input to this investigation', items: claimComparisons },
+    official: { status: 'shown separately', note: 'Official forecasts and warnings are authoritative and are compared only after a version is frozen.' },
+    accuracy: { status: 'not available', reason: 'no validated accuracy before Phase 7' } };
+}

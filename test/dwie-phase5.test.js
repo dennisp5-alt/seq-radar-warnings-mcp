@@ -182,3 +182,27 @@ test('tropical: multi-cycle evolution reports persistence by family, movement be
   const both = tropicalEvolution([...runs.filter(r => r.model === 'ecmwf_ifs025'), ...[16, 17, 18].map(d => ({ model: 'gfs_seamless', family: 'noaa', cycle_utc: c(d), valid_utc: V0, classification: cls('developing tropical low', low(-17, 156, 1000)) }))])[V0];
   assert.equal(both.persistent_development_signal, true); assert.deepEqual(both.families_with_persistent_signal.sort(), ['ecmwf', 'noaa']);
 });
+
+import { DatabaseSync } from 'node:sqlite';
+import { splitSql } from '../dwie/store.js';
+import { loadTargets } from '../tools/dwie/store-targets.mjs';
+import { targetView, chartSpecOk } from '../dwie/interface.js';
+test('schema 0005: additive, frozen versions append-only, claim types and support classes enforced; Christmas v1–v3 load with hash checks', () => {
+  const db = new DatabaseSync(':memory:');
+  for (const f of ['0001_dwie_shadow.sql', '0002_phase2.sql', '0003_phase3.sql', '0004_phase4.sql', '0005_phase5.sql']) for (const s of splitSql(readFileSync(join(ROOT, 'dwie/migrations', f), 'utf8'))) db.exec(s);
+  assert.equal(db.prepare('SELECT MAX(version) v FROM dwie_migrations').get().v, 5);
+  const target = JSON.parse(readFileSync(join(ROOT, 'docs/dwie/targets/tgt-christmas-day-2026-5d7403fc.json'), 'utf8'));
+  const r = loadTargets(db, [{ target, dir: join(ROOT, 'docs/dwie/christmas') }]);
+  assert.equal(r.versions, 3); assert.ok(r.evolution_rows > 20);
+  assert.throws(() => db.exec("UPDATE dwie_target_versions SET json_sha256 = 'x'"), /append-only/);
+  assert.throws(() => db.exec("DELETE FROM dwie_target_versions"), /append-only/);
+  assert.throws(() => db.exec("INSERT INTO dwie_targets VALUES ('t','n','{}','2026','saved',1)"), /CHECK/);
+  assert.throws(() => db.exec("INSERT INTO dwie_external_claims VALUES ('c','s','x','p','r','a','b','g','prophecy','o',NULL,'[]','high','e',NULL)"), /CHECK/);
+  const g = db.prepare("SELECT classification FROM dwie_evolution WHERE to_version='v3' AND source_id='ncep_gefs05' AND place='mooloolah_valley' AND variable='rain_ge5_pct'").get();
+  assert.equal(g.classification, 'genuine forecast change');
+  const p = db.prepare("SELECT classes_json FROM dwie_target_persistence WHERE source_id='ncep_gefs05' AND place='mooloolah_valley'").get(); assert.deepEqual(JSON.parse(p.classes_json), ['dry', 'dry', 'light']);
+  const rows = db.prepare('SELECT * FROM dwie_evolution').all();
+  const view = targetView(target, [V(1), V(2), V(3)], { place: 'mooloolah_valley', evolutionRows: rows, persistence: persistenceChain([V(1), V(2), V(3)], { place: 'mooloolah_valley', day: '2026-12-25' }) });
+  assert.ok(view.charts.every(c => chartSpecOk(c).ok)); assert.match(view.external_claims.layer, /never an input/); assert.equal(view.accuracy.status, 'not available');
+  assert.ok(view.what_changed.length > 0);
+});

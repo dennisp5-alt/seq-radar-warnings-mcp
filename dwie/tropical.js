@@ -67,3 +67,41 @@ export function trackScenarios(tracks, { coastLon = 153.2, sepKm = 400 } = {}) {
   return { groups: groups.map(g => ({ members: g.map(x => x.id), end: g[0].last, kind: g[0].last.lon >= coastLon + 2 ? 'offshore movement' : 'coastal approach' })),
     note: 'Distinct tracks are listed separately; no average track position is formed.' };
 }
+
+// ---------------- Phase 5G: multi-cycle evolution of the tropical screen (experimental, never a warning)
+const kmBetween = (a, b) => 111 * Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos(((a.lat + b.lat) / 2) * Math.PI / 180));
+/**
+ * runs: [{model, family, cycle_utc, valid_utc, classification: classifyTropical(...)} | {model, family, cycle_utc, valid_utc, missing: 'reason'}]
+ * Returns, per valid time, each model's scenario across successive cycles, how the deepest closed low moved between
+ * cycles, and whether a signal persisted across cycles and independent families. A model missing from a cycle is
+ * reported as missing, never as the signal disappearing.
+ */
+export function tropicalEvolution(runs, { persistCycles = 3, minFamilies = 2 } = {}) {
+  const byValid = {};
+  for (const r of runs) ((byValid[r.valid_utc] ??= {})[r.model] ??= []).push(r);
+  const out = {};
+  for (const [valid, models] of Object.entries(byValid)) {
+    const rows = {}, persistentFamilies = new Set();
+    for (const [model, rs] of Object.entries(models)) {
+      const seq = rs.sort((a, b) => Date.parse(a.cycle_utc) - Date.parse(b.cycle_utc));
+      const steps = seq.map((r, k) => {
+        const lead_h = Math.round((Date.parse(valid) - Date.parse(r.cycle_utc)) / 36e5);
+        if (r.missing) return { cycle_utc: r.cycle_utc, lead_h, status: 'missing', reason: r.missing };
+        const low = r.classification.closed_lows[0] ?? null, prev = seq.slice(0, k).reverse().find(p => !p.missing);
+        const plow = prev?.classification.closed_lows[0] ?? null;
+        const change = !prev ? 'first available cycle' : prev.classification.scenario === r.classification.scenario ? 'same scenario'
+          : `${prev.classification.scenario} → ${r.classification.scenario}${seq.slice(0, k).some(p => p.missing) && seq[k - 1].missing ? ' (previous cycle missing for this model: compared with an older cycle)' : ''}`;
+        return { cycle_utc: r.cycle_utc, lead_h, status: 'ok', scenario: r.classification.scenario, deepest_low: low ? { lat: low.lat, lon: low.lon, msl_hpa: low.msl_hpa } : null,
+          low_moved_km: low && plow ? Math.round(kmBetween(low, plow)) : null, low_deepened_hpa: low && plow ? Math.round((plow.msl_hpa - low.msl_hpa) * 10) / 10 : null, change };
+      });
+      const ok = steps.filter(s => s.status === 'ok');
+      let run = 0, best = 0; for (const s of ok) { run = s.scenario === 'developing tropical low' ? run + 1 : 0; best = Math.max(best, run); }
+      if (best >= persistCycles) persistentFamilies.add(seq[0].family);
+      rows[model] = { family: seq[0].family, steps, consecutive_development_cycles: best, cycles_available: ok.length, cycles_missing: steps.length - ok.length };
+    }
+    out[valid] = { models: rows, persistent_development_signal: persistentFamilies.size >= minFamilies, families_with_persistent_signal: [...persistentFamilies],
+      sample: `${Object.keys(rows).length} models, ${Object.values(rows).reduce((a, r) => a + r.cycles_available, 0)} model-cycles`,
+      caution: 'Experimental environment screen, not a validated cyclone detection system. Persistence across cycles is not demonstrated skill; official warnings are the authoritative layer.' };
+  }
+  return out;
+}

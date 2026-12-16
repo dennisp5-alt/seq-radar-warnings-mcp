@@ -146,3 +146,39 @@ test('generic target builder: reproduces frozen Christmas v3 numbers from the sa
   assert.ok(existsSync(join(ROOT, T)));
   const t = JSON.parse(readFileSync(join(ROOT, T), 'utf8')); assert.equal(t.api_calls_on_save, 0); assert.deepEqual(['det', 'ens1', 'ens2'].map(k => targetCost(t, k).total), [24, 206, 292]);
 });
+
+import { surfacePressure, maskLevel, smokeTestPlan, runSmokeTest, interpretVerticalVelocity } from '../dwie/gridmask.js';
+import { divergence } from '../dwie/spatial.js';
+test('gridded: 925 hPa terrain masking, derived fields go missing over masked cells, smoke test planned but gated', () => {
+  assert.ok(Math.abs(surfacePressure(0, 1013, 25) - 1013) < 1e-9);
+  const ps700 = surfacePressure(700, 1013, 22); assert.ok(ps700 > 930 && ps700 < 940, `${ps700}`);
+  const elev = Array.from({ length: 6 }, (_, i) => Array.from({ length: 6 }, (_, j) => j === 0 ? 900 : j === 1 ? 650 : 20));   // western column high (escarpment/Downs)
+  const u = elev.map(r => r.map(() => 5)), v = elev.map(r => r.map((_, j) => j));
+  const m = maskLevel(925, { u, v }, elev, { msl: elev.map(r => r.map(() => 1013)), t2m: elev.map(r => r.map(() => 25)) });
+  assert.equal(m.status[0][0], 'below ground'); assert.equal(m.status[0][1], 'near-surface'); assert.equal(m.status[0][3], 'ok');
+  assert.equal(m.counts['below ground'], 6); assert.equal(m.fields.u[2][0], null); assert.equal(m.fields.u[2][1], 5);
+  const d = divergence(m.fields.u, m.fields.v); assert.equal(d.div[2][0], null); assert.equal(d.method[2][0], 'missing'); assert.equal(d.method[2][1], 'one-sided');
+  const p = smokeTestPlan(); assert.equal(p.points, 36); assert.equal(p.enabled, false); assert.ok(p.weighted > 0 && p.reserve <= 300);
+  assert.throws(() => runSmokeTest(), /gridded_pilot/); assert.throws(() => interpretVerticalVelocity(0.1), /unverified/);
+});
+
+import { tropicalEvolution } from '../dwie/tropical.js';
+test('tropical: multi-cycle evolution reports persistence by family, movement between cycles, and missing cycles as missing', () => {
+  const low = (lat, lon, p) => ({ lat, lon, msl_hpa: p, depth_hpa: 3, cyclonic: true, screen: { favourable: true, reasons: [] } });
+  const cls = (sc, l) => ({ scenario: sc, closed_lows: l ? [l] : [], unfavourable: [] });
+  const V0 = '2026-12-24T00:00:00Z', c = (d) => `2026-12-${d}T00:00:00Z`;
+  const runs = [
+    ...[16, 17, 18].map((d, k) => ({ model: 'ecmwf_ifs025', family: 'ecmwf', cycle_utc: c(d), valid_utc: V0, classification: cls('developing tropical low', low(-16 - k, 155 - k, 1002 - k)) })),
+    { model: 'gfs_seamless', family: 'noaa', cycle_utc: c(16), valid_utc: V0, classification: cls('developing tropical low', low(-17, 156, 1001)) },
+    { model: 'gfs_seamless', family: 'noaa', cycle_utc: c(17), valid_utc: V0, missing: 'not fetched' },
+    { model: 'gfs_seamless', family: 'noaa', cycle_utc: c(18), valid_utc: V0, classification: cls('no tropical development', null) },
+  ];
+  const e = tropicalEvolution(runs)[V0];
+  assert.equal(e.models.ecmwf_ifs025.consecutive_development_cycles, 3); assert.equal(e.persistent_development_signal, false, 'one family only');
+  assert.equal(e.models.ecmwf_ifs025.steps[1].low_moved_km, 154); assert.equal(e.models.ecmwf_ifs025.steps[2].low_deepened_hpa, 1);
+  assert.equal(e.models.gfs_seamless.steps[1].status, 'missing');
+  assert.match(e.models.gfs_seamless.steps[2].change, /previous cycle missing/);
+  assert.equal(e.models.ecmwf_ifs025.steps[0].lead_h, 192); assert.match(e.caution, /not a validated cyclone detection system/);
+  const both = tropicalEvolution([...runs.filter(r => r.model === 'ecmwf_ifs025'), ...[16, 17, 18].map(d => ({ model: 'gfs_seamless', family: 'noaa', cycle_utc: c(d), valid_utc: V0, classification: cls('developing tropical low', low(-17, 156, 1000)) }))])[V0];
+  assert.equal(both.persistent_development_signal, true); assert.deepEqual(both.families_with_persistent_signal.sort(), ['ecmwf', 'noaa']);
+});

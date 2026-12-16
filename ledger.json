@@ -397,6 +397,95 @@
      }
     ],
     "cooldown_until": null
+   },
+   "2026-12-16": {
+    "used_weighted": 24,
+    "runs": [
+     "actions:49770149082:target_det:1"
+    ],
+    "observations": [
+     {
+      "utc": "2026-12-16T10:01:17.131Z",
+      "env": "actions:49770149082",
+      "weighted": 3629.1,
+      "http_429": 4,
+      "errors": 19,
+      "note": "start"
+     },
+     {
+      "utc": "2026-12-16T10:06:18.051Z",
+      "env": "actions:49770149082",
+      "weighted": 3629.1,
+      "http_429": 4,
+      "errors": 19,
+      "note": "settle"
+     },
+     {
+      "utc": "2026-12-16T10:06:18.804Z",
+      "env": "actions:49770149082",
+      "weighted": 3629.1,
+      "http_429": 4,
+      "errors": 19,
+      "note": "check"
+     },
+     {
+      "utc": "2026-12-16T10:06:19.840Z",
+      "env": "actions:49770149082",
+      "weighted": 3629.1,
+      "http_429": 4,
+      "errors": 19,
+      "note": "check"
+     },
+     {
+      "utc": "2026-12-16T10:06:20.684Z",
+      "env": "actions:49770149082",
+      "weighted": 3629.1,
+      "http_429": 4,
+      "errors": 19,
+      "note": "check"
+     },
+     {
+      "utc": "2026-12-16T10:06:21.572Z",
+      "env": "actions:49770149082",
+      "weighted": 3629.1,
+      "http_429": 4,
+      "errors": 19,
+      "note": "check"
+     },
+     {
+      "utc": "2026-12-16T10:06:22.303Z",
+      "env": "actions:49770149082",
+      "weighted": 3629.1,
+      "http_429": 4,
+      "errors": 19,
+      "note": "check"
+     },
+     {
+      "utc": "2026-12-16T10:06:23.180Z",
+      "env": "actions:49770149082",
+      "weighted": 3629.1,
+      "http_429": 4,
+      "errors": 19,
+      "note": "check"
+     },
+     {
+      "utc": "2026-12-16T10:06:23.907Z",
+      "env": "actions:49770149082",
+      "weighted": 3629.1,
+      "http_429": 4,
+      "errors": 19,
+      "note": "check"
+     },
+     {
+      "utc": "2026-12-16T10:06:25.667Z",
+      "env": "actions:49770149082",
+      "weighted": 3629.1,
+      "http_429": 4,
+      "errors": 19,
+      "note": "check"
+     }
+    ],
+    "cooldown_until": null
    }
   }
  },
@@ -726,7 +815,59 @@
    "pool": "standard",
    "day_aest": "2026-12-16",
    "created_utc": "2026-12-16T10:01:12.615Z",
-   "status": "open"
+   "status": "settled",
+   "actual": 24,
+   "settled_utc": "2026-12-16T10:06:26.243Z",
+   "requests": [
+    {
+     "id": "actions:49770149082:target_det:1:1",
+     "url_sha256": "40d4f087f33bbd3f",
+     "weighted": 3,
+     "status": 200
+    },
+    {
+     "id": "actions:49770149082:target_det:1:2",
+     "url_sha256": "93a8ffd6e2459666",
+     "weighted": 3,
+     "status": 200
+    },
+    {
+     "id": "actions:49770149082:target_det:1:3",
+     "url_sha256": "a25dbe569e1b197c",
+     "weighted": 3,
+     "status": 200
+    },
+    {
+     "id": "actions:49770149082:target_det:1:4",
+     "url_sha256": "8a6f0ca782047b73",
+     "weighted": 3,
+     "status": 200
+    },
+    {
+     "id": "actions:49770149082:target_det:1:5",
+     "url_sha256": "895b89ddcc3d338e",
+     "weighted": 3,
+     "status": 200
+    },
+    {
+     "id": "actions:49770149082:target_det:1:6",
+     "url_sha256": "1f2197a07f757f2f",
+     "weighted": 3,
+     "status": 200
+    },
+    {
+     "id": "actions:49770149082:target_det:1:7",
+     "url_sha256": "0495c487b4f598f9",
+     "weighted": 3,
+     "status": 200
+    },
+    {
+     "id": "actions:49770149082:target_det:1:8",
+     "url_sha256": "c286e2e8d457a52b",
+     "weighted": 3,
+     "status": 200
+    }
+   ]
   }
  }
 }

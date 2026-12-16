@@ -1,10 +1,14 @@
 name: DWIE experimental Investigate app (manual build check only)
-# Phase 6: builds and unit-tests the separate experimental Android app in dwie/android. Manual dispatch only.
+# Phase 6: builds and unit-tests the separate experimental Android app in dwie/android. Runs by hand, or on a push to a
+# dwie/* branch that changes dwie/android (a compile check like the production app's own; never on main, no schedule).
 # It makes no weather API request, publishes nothing (no GitHub publication of any build) and never touches the production app project..
 on:
+  push:
+    branches: ['dwie/**']
+    paths: ['dwie/android/**', '.github/workflows/dwie-android-experimental.yml']
   workflow_dispatch:
     inputs:
-      note: { description: 'Why this run', required: true }
+      note: { description: 'Why this run', required: false, default: '' }
 permissions:
   contents: read
 jobs:

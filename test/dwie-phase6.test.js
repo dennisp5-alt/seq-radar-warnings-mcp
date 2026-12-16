@@ -224,7 +224,8 @@ test('interface gating and production isolation: experimental app separate, prod
   assert.doesNotMatch(readFileSync(join(ROOT, 'android-app/app/src/main/java/au/com/seqweather/intelligence/MainActivity.kt'), 'utf8'), /INVESTIGATE|Investigate/, 'production app has no Investigate tab');
   for (const s of ['overview', 'evolution', 'diagnostics', 'observations', 'report']) assert.ok(validate(JSON.parse(readFileSync(join(ROOT, `dwie/android/app/src/main/assets/dwie/${s}.json`), 'utf8'))).ok, `asset ${s}`);
   const wf = readFileSync(join(ROOT, '.github/workflows/dwie-android-experimental.yml'), 'utf8');
-  assert.match(wf, /workflow_dispatch:/); assert.doesNotMatch(wf, /^\s*(push|schedule|pull_request):/m); assert.doesNotMatch(wf, /release|upload-artifact|android-app/);
+  assert.match(wf, /workflow_dispatch:/); assert.doesNotMatch(wf, /^\s*(schedule|pull_request):/m); assert.match(wf, /branches: \['dwie\/\*\*'\]/); assert.match(wf, /paths: \['dwie\/android\/\*\*'/);
+  assert.doesNotMatch(wf, /release|upload-artifact|android-app|open-meteo|ledger/);
   const nsc = readFileSync(join(ROOT, 'dwie/android/app/src/main/res/xml/network_security_config.xml'), 'utf8'); assert.match(nsc, /<base-config cleartextTrafficPermitted="false"/);
   const html = readFileSync(join(ROOT, 'dwie/preview/index.html'), 'utf8'); assert.match(html, /name="viewport"/); assert.match(readFileSync(join(ROOT, 'dwie/preview/styles.css'), 'utf8'), /@media \(max-width: ?\d+px\)/);
   const app = readFileSync(join(ROOT, 'dwie/preview/app.js'), 'utf8'); assert.match(app, /SYNTHETIC/); assert.doesNotMatch(app, /open-meteo|api\.github|workers\.dev/, 'the preview reads its local bundle only');

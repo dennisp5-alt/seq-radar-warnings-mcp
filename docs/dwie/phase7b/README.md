@@ -421,3 +421,30 @@ is still 0. See [smoke/SMOKE-TEST-REPORT.md](smoke/SMOKE-TEST-REPORT.md).
 ### Tests
 
 566 Node tests pass, plus 10 Android unit tests in CI.
+
+## 17. Report refinements and preparation (17 Dec 2026, evening)
+
+- **report15-3:** seven refinements on the accepted report15-2 baseline:
+  1. within-family disagreement kept separate from agreement across independent families;
+  2. scenario changes attributed to new information, source composition, threshold crossing or relative classification;
+  3. display rounding (no more 6.199999999999999);
+  4. narr-1 thresholds named, with narr-2 proposed separately;
+  5. no forecast-skill claims;
+  6. daily accumulation distinguished from rainfall intensity;
+  7. no offshore-to-inland rainfall attribution without physical linkage evidence.
+
+  report15-1 and report15-2 are preserved verbatim, and every number is unchanged.
+- **gridqc-1:** the post-smoke-test fixes:
+  - RH clamped for derived use;
+  - a notice attached to raw gridded files;
+  - terrain masking at any level, using the provider's surface pressure when available;
+  - a confidence label for edge-cell derivatives;
+  - inactive, costed grid manifests: +surface_pressure 108, padded 8 × 8 192, native 0.25° 363.
+- **Prepared, inactive:**
+  - prof-1 profile plan (PR-A 13.2, PR-B 50.4, PR-C 100.8 weighted a day for 2 places);
+  - joint-1 simultaneous diagnostics;
+  - liveflow-1 live-investigation state machine;
+  - M1–M7 proposals;
+  - narr-2 proposal;
+  - signing options for an owner who mainly uses Android.
+- **Tests:** 577 Node tests pass.

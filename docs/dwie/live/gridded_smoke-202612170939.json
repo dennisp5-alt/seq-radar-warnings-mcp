@@ -1,0 +1,82 @@
+{
+ "task": "gridded_smoke",
+ "env": "actions:50022811525",
+ "target": null,
+ "note": "Owner-authorised one-use gridded smoke test (Dennis Perren, 17 Dec 2026 19:33 AEST): IFS 0.25, 1 day, 36 points, 29 variables, 104.4 weighted, reserve 110; technical and plausibility verification only",
+ "started_utc": "2026-12-17T09:39:55.221Z",
+ "guard_start": {
+  "ok": true
+ },
+ "items": {
+  "ecmwf_ifs025": {
+   "status": "ok",
+   "url_sha256": "2dc816ba910503d8a0aee3c0d8a5823379447cf8b9793b12fb9e9c53569df280",
+   "weighted": 104.4,
+   "init_utc": "2026-12-17T00:00Z",
+   "run_changed_during_fetch": false,
+   "available_utc": "2026-12-17T08:02Z",
+   "native_step_seconds": 10800,
+   "raw_file": "docs/dwie/live/gridded_smoke-raw-202612170939.json.gz",
+   "raw_sha256": "60e15372ce6742440dfa6b10bec985e867b4b85139940a06fb79b22f8b9f7154",
+   "locations_returned": 36,
+   "steps": 8,
+   "missing_variables": [
+    "convective_inhibition",
+    "lifted_index",
+    "boundary_layer_height"
+   ],
+   "parse_error": null,
+   "units": {
+    "time": "iso8601",
+    "pressure_msl": "hPa",
+    "cape": "J/kg",
+    "convective_inhibition": "undefined",
+    "lifted_index": "undefined",
+    "boundary_layer_height": "undefined",
+    "total_column_integrated_water_vapour": "kg/m²",
+    "temperature_2m": "°C",
+    "dew_point_2m": "°C",
+    "wind_speed_10m": "km/h",
+    "wind_direction_10m": "°",
+    "wind_speed_925hPa": "km/h",
+    "wind_direction_925hPa": "°",
+    "relative_humidity_925hPa": "%",
+    "temperature_925hPa": "°C",
+    "wind_speed_850hPa": "km/h",
+    "wind_direction_850hPa": "°",
+    "relative_humidity_850hPa": "%",
+    "temperature_850hPa": "°C",
+    "wind_speed_700hPa": "km/h",
+    "wind_direction_700hPa": "°",
+    "relative_humidity_700hPa": "%",
+    "temperature_700hPa": "°C",
+    "wind_speed_500hPa": "km/h",
+    "wind_direction_500hPa": "°",
+    "relative_humidity_500hPa": "%",
+    "temperature_500hPa": "°C",
+    "vertical_velocity_850hPa": "m/s",
+    "vertical_velocity_500hPa": "m/s",
+    "geopotential_height_500hPa": "m"
+   }
+  }
+ },
+ "ended_utc": "2026-12-17T09:39:57.649Z",
+ "guard": {
+  "suspended": null,
+  "run": {
+   "env": "actions:50022811525",
+   "started_utc": "2026-12-17T09:39:54.316Z",
+   "weighted": 104.4,
+   "requests": 1,
+   "http_429": 0,
+   "suspended": null,
+   "ended_utc": "2026-12-17T09:39:57.649Z"
+  }
+ },
+ "accounting": {
+  "run_id": "actions:50022811525:gridded_smoke:1",
+  "reserved": 110,
+  "actual": 104.4,
+  "requests": 1
+ }
+}

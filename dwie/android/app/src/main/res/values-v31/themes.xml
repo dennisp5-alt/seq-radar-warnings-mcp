@@ -1,0 +1,13 @@
+<resources>
+    <style name="Theme.DwieInvestigate" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/dwie_midnight</item>
+        <item name="android:statusBarColor">@color/dwie_midnight</item>
+        <item name="android:navigationBarColor">@color/dwie_midnight</item>
+    </style>
+    <!-- Android 12+ system splash: adaptive-icon artwork on midnight navy. -->
+    <style name="Theme.DwieInvestigate.Launch">
+        <item name="android:windowSplashScreenBackground">@color/dwie_midnight</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/dwie_midnight</item>
+    </style>
+</resources>

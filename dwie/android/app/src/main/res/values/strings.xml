@@ -1,1 +1,5 @@
-<resources><string name="app_name">Investigate (experimental)</string></resources>
+<resources>
+    <string name="app_name">DWIE Investigate</string>
+    <string name="app_full_name">SEQ Weather Intelligence — Deep Weather Investigation Engine</string>
+    <string name="experimental_notice">EXPERIMENTAL — independent investigation, not an official forecast</string>
+</resources>

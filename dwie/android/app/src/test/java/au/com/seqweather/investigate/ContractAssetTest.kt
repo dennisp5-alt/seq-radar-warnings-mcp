@@ -61,3 +61,37 @@ class SourceConfigTest {
         assertNull(o.n("x")); assertEquals("–", num(null)); assertEquals("1.5 mm", num(1.5, 1, "mm"))
     }
 }
+
+class Phase7bAppTest {
+    @Test fun basemapIsPublicDomainCoastlineWithIslands() {
+        val m = JSONObject(File("src/main/assets/dwie/basemap.json").readText())
+        assertTrue(m.getString("licence").contains("public domain"))
+        val rings = m.getJSONArray("rings")
+        assertTrue(rings.length() >= 5)
+        var kgari = false
+        for (i in 0 until rings.length()) { val r = rings.getJSONArray(i); var lo = 999.0; var hi = -999.0; var la = 999.0; var lb = -999.0
+            for (j in 0 until r.length()) { val p = r.getJSONArray(j); lo = minOf(lo, p.getDouble(0)); hi = maxOf(hi, p.getDouble(0)); la = minOf(la, p.getDouble(1)); lb = maxOf(lb, p.getDouble(1)) }
+            assertFalse("antimeridian strip", hi - lo > 10 && lb - la < 1)
+            if (lo > 152.8 && hi < 153.5 && la > -26.0 && lb < -24.5) kgari = true }
+        assertTrue("K'gari present", kgari)
+    }
+
+    @Test fun draftsAreCheckedAndNeverRun() {
+        val today = java.time.LocalDate.of(2026, 12, 17)
+        assertTrue(checkDraft("Gatton", -27.55, 152.28, today.plusDays(5), today).ok)
+        assertFalse(checkDraft("", -27.55, 152.28, today.plusDays(5), today).ok)
+        assertFalse(checkDraft("Somewhere", 27.55, 152.28, today.plusDays(5), today).ok)
+        assertFalse(checkDraft("Past", -27.55, 152.28, today.minusDays(1), today).ok)
+        assertTrue(checkDraft("Far", -27.55, 152.28, today.plusDays(20), today).notes.any { it.contains("beyond") })
+        val t = draftTarget("Gatton", -27.55, 152.28, today.plusDays(5), true)
+        assertEquals(0, t.getInt("api_calls_on_save")); assertTrue(t.getString("status").startsWith("draft"))
+        assertEquals("2026-12-22", t.getString("focus_day")); assertEquals(4, t.getJSONArray("days_aest").length())
+    }
+
+    @Test fun bundleCarriesReadableNamesAndPerVersionTropical() {
+        val b = JSONObject(File("src/main/assets/dwie/bundle.json").readText())
+        assertEquals("Central Coral Sea (20°S 156°E)", b.o("names").o("offshore").s("coral_sea_central"))
+        assertEquals(4, b.o("tropical_by_version")!!.length())
+        assertEquals("report15-2", b.o("places").o("toowoomba").o("report").o("v4").o("data").s("report_version"))
+    }
+}

@@ -38,8 +38,7 @@ jobs:
         run: gradle :app:testDebugUnitTest --no-daemon --stacktrace
       - name: Compile experimental debug APK (not distributed)
         run: gradle :app:assembleDebug --no-daemon --stacktrace
-      - name: Checksum the experimental APK
-        if: contains(github.event.head_commit.message, '[package-apk]')
+      - name: Checksum the experimental APK (always; the APK itself is kept only for [package-apk] commits)
         run: |
           APK=$(ls app/build/outputs/apk/debug/*.apk)
           sha256sum "$APK" | tee app/build/outputs/apk/debug/SHA256SUMS.txt

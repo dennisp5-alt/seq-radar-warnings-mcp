@@ -7,6 +7,9 @@ import { fileRepo } from './repo.mjs';
 import { recordClaimDraft, screenshotRecord, correctExtraction, correctClaimProvenance } from '../../dwie/evidence-ui.js';
 import { locationOptions } from '../../dwie/catalog.js';
 import { execSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { SOURCES } from '../../dwie/registry.js';
+import { OFFSHORE_POINTS } from '../../dwie/targets.js';
 
 export const ROOT = new URL('../..', import.meta.url).pathname;
 const FX = (f) => JSON.parse(readFileSync(join(ROOT, 'docs/dwie/phase6/fixtures', f), 'utf8'));
@@ -39,5 +42,22 @@ export function buildBundle({ nowUtc }) {
     diagnostics: perVersion(v => api.get_diagnostics({ target: TARGET, version: v, place })), claims: perVersion(v => api.get_claims({ target: TARGET, version: v, place })),
     report: perVersion(v => api.get_report({ target: TARGET, version: v, place })) };
   return Object.assign(bundle, { soundings: api.get_soundings(), maps: api.get_maps({ target: TARGET }), observations: api.get_observations(), tropical: api.get_tropical({ target: TARGET }),
-    bom: api.get_bom_comparison({ target: TARGET }), sources: api.get_source_status({ target: TARGET }), resources: api.get_resource_status(), accuracy: api.get_accuracy() });
+    bom: api.get_bom_comparison({ target: TARGET }), sources: api.get_source_status({ target: TARGET }), resources: api.get_resource_status(), accuracy: api.get_accuracy(),
+    // Phase 7B (0.3.0): tropical screen per frozen version (evolution of offshore scenarios), readable names and recorded time windows
+    tropical_by_version: perVersion(v => api.get_tropical({ target: TARGET, version: v })), names: displayNames(), windows: perVersion(v => windowsFor(v)) });
+}
+
+/** Readable names for internal identifiers (models from the registry; offshore points with coordinates). */
+export function displayNames() {
+  const OFF = { coral_sea_north: 'Northern Coral Sea', coral_sea_central: 'Central Coral Sea', tasman_north: 'Northern Tasman Sea' };
+  const deg = ([la, lo]) => `${Math.abs(la)}°S ${lo}°E`;
+  return { offshore: Object.fromEntries(Object.entries(OFFSHORE_POINTS).map(([k, c]) => [k, `${OFF[k] ?? k} (${deg(c)})`])),
+    models: Object.fromEntries(SOURCES.map(s => [s.id, s.name])), places: { mooloolah_valley: 'Mooloolah Valley', toowoomba: 'Toowoomba' } };
+}
+/** Recorded time windows per version: offshore minima window from verified annotations when available. */
+function windowsFor(v) {
+  const p = join(ROOT, 'docs/dwie/phase7b/annotations', `${TARGET}-${v}.json`);
+  const a = existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : null, w = a ? Object.entries(a.deterministic).map(([id, d]) => ({ id, ...d.offshore_window })).filter(x => x.first_step_aest) : [];
+  return { offshore_minima: w.length ? { per_model: w, note: 'minimum over the whole fetched period, not only the focus day' } : { per_model: [], note: 'window not recorded in this version; minimum over the whole fetched period' },
+    place_minima: 'lowest value among each model\'s native steps on the focus day (AEST)' };
 }

@@ -1,0 +1,11 @@
+<resources>
+    <!-- Launch theme: the splash shows while the app starts, then MainActivity switches to the app theme. -->
+    <style name="Theme.DwieInvestigate" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/dwie_midnight</item>
+        <item name="android:statusBarColor">@color/dwie_midnight</item>
+        <item name="android:navigationBarColor">@color/dwie_midnight</item>
+    </style>
+    <style name="Theme.DwieInvestigate.Launch">
+        <item name="android:windowBackground">@drawable/splash_background</item>
+    </style>
+</resources>

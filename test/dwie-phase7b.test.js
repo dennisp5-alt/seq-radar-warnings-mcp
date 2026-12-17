@@ -26,7 +26,7 @@ test('APK packaging: gated, short-lived artifact; never a release; no signing ma
   assert.match(wf, /sha256sum/);
   assert.doesNotMatch(wf, /gh release|releases\/|softprops|schedule:|pull_request|secrets\./);
   const g = read(join(APP, 'build.gradle.kts'));
-  assert.match(g, /versionCode = 3/); assert.match(g, /versionName = "0\.2\.1-experimental"/);
+  assert.match(g, /versionCode = 4/); assert.match(g, /versionName = "0\.3\.0-experimental"/);
   assert.match(g, /GIT_COMMIT/);
   assert.doesNotMatch(g, /signingConfig|storePassword|keyAlias|storeFile/);
   assert.deepEqual(walk('dwie/android').filter(f => /\.(jks|keystore|p12)$/i.test(f)), []);
@@ -38,6 +38,7 @@ test('App identity: distinct id, labelled experimental, installs beside producti
   assert.equal(id, 'au.com.seqweather.intelligence.investigate.experimental');
   assert.notEqual(id, prodId); assert.notEqual(id, `${prodId}.staging`);
   assert.match(read(join(KT, 'MainActivity.kt')), /experimental, not an official forecast/);
+  assert.match(read(join(APP, 'src/main/res/values/strings.xml')), /EXPERIMENTAL — independent investigation, not an official forecast/);
 });
 
 test('Production separation: production app untouched and has no Investigate tab', () => {
@@ -53,7 +54,7 @@ test('Physical-device connection: USB adb reverse to 127.0.0.1, emulator address
   assert.match(data, /EMULATOR\("[^"]*emulator[^"]*", "http:\/\/10\.0\.2\.2:8790/);
   assert.match(data, /adb reverse tcp:8790 tcp:8790/);
   assert.match(screen, /mutableStateOf\(Source\.BUNDLED\)/);
-  assert.match(screen, /Data: \$\{source\.label\}/);
+  assert.match(screen, /Source\.BUNDLED -> "Bundled · offline"; Source\.USB -> "Local server · USB"/); assert.match(screen, /Source\.values\(\)\.forEach \{ s -> DropdownMenuItem\(text = \{ Text\(s\.label\) \}/);
   const nsc = read(join(APP, 'src/main/res/xml/network_security_config.xml'));
   assert.deepEqual([...nsc.matchAll(/<domain[^>]*>([^<]+)<\/domain>/g)].map(m => m[1]).sort(), ['10.0.2.2', '127.0.0.1']);
   const all = walk(join(APP, 'src/main')).filter(f => /\.(kt|xml)$/.test(f)).map(read).join('\n');

@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -43,7 +45,7 @@ fun VersionLineChart(lines: List<JSONObject>, xs: List<String>, yLabel: String) 
             pts.forEach { p -> if (p == null) { path?.let { drawPath(it, c, style = Stroke(4f, pathEffect = if (research) PathEffect.dashPathEffect(floatArrayOf(12f, 8f)) else null)) }; path = null }
                 else { if (path == null) path = Path().apply { moveTo(p.x, p.y) } else path!!.lineTo(p.x, p.y); drawCircle(c, 6f, p) } }
             path?.let { drawPath(it, c, style = Stroke(4f, pathEffect = if (research) PathEffect.dashPathEffect(floatArrayOf(12f, 8f)) else null)) }
-            pts.lastOrNull { it != null }?.let { label(line.optString("source").replace("_", " ").take(24), r + 10, it.y + 8, c, 22f) }
+            pts.lastOrNull { it != null }?.let { label(Names.of(line.optString("source")).take(24), r + 10, it.y + 8, c, 22f) }
         }
     }
 }
@@ -80,19 +82,74 @@ fun Hodograph(points: List<JSONObject>) {
     }
 }
 
-/** Schematic position plot (no basemap): hollow circles modelled, filled circles observed. */
+/** Small drawn icons for the bottom navigation (no icon library dependency). */
 @Composable
-fun PositionPlot(layers: List<JSONObject>) {
-    val pts = layers.filter { it.n("lat") != null && it.n("lon") != null }
-    Canvas(Modifier.fillMaxWidth().aspectRatio(1.3f)) {
-        val n = -14.0; val s = -30.0; val w = 148.0; val e = 160.0
-        fun x(lon: Double) = (60 + (lon - w) / (e - w) * (size.width - 80)).toFloat()
-        fun y(lat: Double) = (20 + (n - lat) / (n - s) * (size.height - 60)).toFloat()
-        for (lat in listOf(-14.0, -18.0, -22.0, -26.0, -30.0)) { drawLine(Edge, Offset(60f, y(lat)), Offset(size.width - 20, y(lat)), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 8f))); label("${(-lat).toInt()}°S", 52f, y(lat) + 8, align = Paint.Align.RIGHT) }
-        pts.forEach { p ->
-            val o = Offset(x(p.optDouble("lon")), y(p.optDouble("lat"))); val observed = p.optString("evidence_type") == "observed"
-            if (observed) drawCircle(Color(0xFF4EE3B6), 9f, o) else drawCircle(Cyan, 10f, o, style = Stroke(3f))
-            label(p.optString("label"), o.x + 14, o.y + if (observed) 28 else -10, size = 22f)
+fun NavGlyph(kind: String, color: Color) {
+    Canvas(Modifier.size(24.dp)) {
+        val c = Offset(size.width / 2, size.height / 2); val r = size.minDimension / 2 - 3f; val st = Stroke(2.6f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        when (kind) {
+            "overview" -> { drawCircle(color, r, c, style = st); drawCircle(color, 3.5f, c) }
+            "investigate" -> { drawCircle(color, r * .62f, Offset(c.x - 3, c.y - 3), style = st); drawLine(color, Offset(c.x + r * .35f, c.y + r * .35f), Offset(c.x + r, c.y + r), 3f, cap = androidx.compose.ui.graphics.StrokeCap.Round) }
+            "regional" -> { drawRect(color, Offset(3f, 5f), androidx.compose.ui.geometry.Size(size.width - 6, size.height - 10), style = st); drawLine(color, Offset(size.width / 3, 5f), Offset(size.width / 3, size.height - 5), 2f); drawLine(color, Offset(3f, c.y), Offset(size.width - 3, c.y), 2f) }
+            "tropical" -> { drawArc(color, -150f, 235f, false, Offset(c.x - r, c.y - r), androidx.compose.ui.geometry.Size(2 * r, 2 * r), style = st); drawArc(color, 30f, 235f, false, Offset(c.x - r * .55f, c.y - r * .55f), androidx.compose.ui.geometry.Size(1.1f * r, 1.1f * r), style = st); drawCircle(color, 2.5f, c) }
+            else -> { drawRect(color, Offset(5f, 3f), androidx.compose.ui.geometry.Size(size.width - 10, size.height - 6), style = st); for (k in 1..3) drawLine(color, Offset(9f, 3f + k * (size.height - 6) / 4.5f), Offset(size.width - 9, 3f + k * (size.height - 6) / 4.5f), 2f) }
+        }
+    }
+}
+
+/**
+ * Regional map: offline Natural Earth coastline (public domain), 2° latitude/longitude graticule with labels,
+ * readable names, and labels placed so they do not overlap each other or the markers.
+ * Hollow cyan circle = modelled sampling place; hollow cyan diamond = modelled offshore pressure sample;
+ * dashed pink square = SYNTHETIC observation fixture; filled green circle = genuine stored observation.
+ */
+@Composable
+fun RegionalMap(layers: List<JSONObject>, land: List<List<DoubleArray>>, west: Double = 148.0, east: Double = 160.5, north: Double = -14.0, south: Double = -30.5, grid: Double = 2.0, labelOf: (JSONObject) -> String) {
+    val w = west; val e = east; val n = north; val s = south
+    val pts = layers.filter { val la = it.n("lat"); val lo = it.n("lon"); la != null && lo != null && la <= n && la >= s && lo >= w && lo <= e }
+    fun deg(v: Double, pos: String, neg: String) = (if (grid < 1) String.format(java.util.Locale.US, "%.1f", abs(v)) else "${abs(v).roundToInt()}") + "°" + if (v < 0) neg else pos
+    fun first(lo: Double) = ceil(lo / grid) * grid
+    val k = cos(Math.toRadians((n + s) / 2))
+    val SynPink = Color(0xFFFF8FB8); val Obs = Color(0xFF4EE3B6); val LandFill = Color(0xFF14283D); val Coast = Color(0xFF3C6A8E)
+    Canvas(Modifier.fillMaxWidth().aspectRatio(((e - w) * k / (n - s)).toFloat() * 1.12f)) {
+        val ml = 70f; val mb = 44f; val mt = 12f; val mr = 12f
+        fun x(lon: Double) = (ml + (lon - w) / (e - w) * (size.width - ml - mr)).toFloat()
+        fun y(lat: Double) = (mt + (n - lat) / (n - s) * (size.height - mt - mb)).toFloat()
+        clipRect(ml, mt, size.width - mr, size.height - mb) {
+            land.forEach { ring -> if (ring.size > 2) { val path = Path().apply { moveTo(x(ring[0][0]), y(ring[0][1])); ring.drop(1).forEach { lineTo(x(it[0]), y(it[1])) }; close() }
+                drawPath(path, LandFill); drawPath(path, Coast, style = Stroke(2f)) } }
+            var lat = first(s); while (lat <= n) { drawLine(Edge, Offset(ml, y(lat)), Offset(size.width - mr, y(lat)), pathEffect = PathEffect.dashPathEffect(floatArrayOf(3f, 9f))); lat += grid }
+            var lon = first(w); while (lon <= e) { drawLine(Edge, Offset(x(lon), mt), Offset(x(lon), size.height - mb), pathEffect = PathEffect.dashPathEffect(floatArrayOf(3f, 9f))); lon += grid }
+        }
+        drawRect(Edge, Offset(ml, mt), androidx.compose.ui.geometry.Size(size.width - ml - mr, size.height - mt - mb), style = Stroke(1.5f))
+        var la = first(s); while (la <= n) { label(deg(la, "N", "S"), ml - 8, y(la) + 8, size = 22f, align = Paint.Align.RIGHT); la += grid }
+        var lo = first(w); while (lo <= e) { label(deg(lo, "E", "W"), x(lo), size.height - 12, size = 22f, align = Paint.Align.CENTER); lo += grid }
+        val placed = mutableListOf<Rect>()
+        val bounds = Rect(ml + 2, mt + 2, size.width - mr - 2, size.height - mb - 2)
+        val marks = pts.map { p -> p to Offset(x(p.optDouble("lon")), y(p.optDouble("lat"))) }
+        marks.forEach { (p, o) ->
+            val synthetic = p.optString("source").contains("synthetic"); val observed = p.optString("evidence_type") == "observed"; val offshore = p.optString("id").startsWith("offshore")
+            when {
+                observed && synthetic -> drawRect(SynPink, Offset(o.x - 9, o.y - 9), androidx.compose.ui.geometry.Size(18f, 18f), style = Stroke(3f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(5f, 4f))))
+                observed -> drawCircle(Obs, 9f, o)
+                offshore -> drawPath(Path().apply { moveTo(o.x, o.y - 11); lineTo(o.x + 11, o.y); lineTo(o.x, o.y + 11); lineTo(o.x - 11, o.y); close() }, Cyan, style = Stroke(3f))
+                else -> drawCircle(Cyan, 9f, o, style = Stroke(3f))
+            }
+            placed += Rect(o.x - 12, o.y - 12, o.x + 12, o.y + 12)
+        }
+        val paint = Paint().apply { textSize = 23f; isAntiAlias = true }
+        marks.sortedBy { it.second.y }.forEach { (p, o) ->
+            val text = labelOf(p); val tw = paint.measureText(text); val th = 26f
+            val synthetic = p.optString("source").contains("synthetic")
+            val cands = listOf(Offset(16f, -th / 2), Offset(-16f - tw, -th / 2), Offset(-tw / 2, -18f - th), Offset(-tw / 2, 18f), Offset(16f, -th - 8), Offset(16f, 10f), Offset(-16f - tw, 10f), Offset(-16f - tw, -th - 8),
+                Offset(-tw / 2, 44f), Offset(-tw / 2, -44f - th), Offset(16f, 40f), Offset(-16f - tw, 40f))
+            var chosen: Rect? = null
+            for (c in cands) { val r = Rect(o.x + c.x, o.y + c.y, o.x + c.x + tw, o.y + c.y + th); if (r.left >= bounds.left && r.right <= bounds.right && r.top >= bounds.top && r.bottom <= bounds.bottom && placed.none { it.overlaps(r) }) { chosen = r; break } }
+            val r = chosen ?: Rect(o.x + 16, o.y - th / 2, o.x + 16 + tw, o.y + th / 2)
+            if (chosen != null && (abs(r.center.y - o.y) > 30 || (r.left > o.x + 20 && abs(r.center.y - o.y) > 14) || (r.right < o.x - 20 && abs(r.center.y - o.y) > 14))) drawLine(TextMuted.copy(alpha = .6f), o, Offset(r.center.x.coerceIn(r.left, r.right), if (r.center.y > o.y) r.top else r.bottom), 1.5f)
+            drawRect(Ink.copy(alpha = .78f), Offset(r.left - 3, r.top), androidx.compose.ui.geometry.Size(r.width + 6, r.height))
+            label(text, r.left, r.bottom - 6, if (synthetic) SynPink else TextMain, 23f)
+            placed += r
         }
     }
 }

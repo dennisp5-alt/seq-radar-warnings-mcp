@@ -26,7 +26,7 @@ test('APK packaging: gated, short-lived artifact; never a release; no signing ma
   assert.match(wf, /sha256sum/);
   assert.doesNotMatch(wf, /gh release|releases\/|softprops|schedule:|pull_request|secrets\./);
   const g = read(join(APP, 'build.gradle.kts'));
-  assert.match(g, /versionCode = 2/); assert.match(g, /versionName = "0\.2\.0-experimental"/);
+  assert.match(g, /versionCode = 3/); assert.match(g, /versionName = "0\.2\.1-experimental"/);
   assert.match(g, /GIT_COMMIT/);
   assert.doesNotMatch(g, /signingConfig|storePassword|keyAlias|storeFile/);
   assert.deepEqual(walk('dwie/android').filter(f => /\.(jks|keystore|p12)$/i.test(f)), []);

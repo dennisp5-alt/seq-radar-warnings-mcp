@@ -11,8 +11,8 @@ android {
         applicationId = "au.com.seqweather.intelligence.investigate.experimental"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2.0-experimental"
+        versionCode = 3
+        versionName = "0.2.1-experimental"
         // Data comes from the bundled stored records or the local preview server (see Data.kt); GIT_COMMIT is set by CI.
         buildConfigField("String", "GIT_COMMIT", "\"" + (System.getenv("GITHUB_SHA") ?: "local") + "\"")
         buildConfigField("boolean", "DWIE_EXPERIMENTAL", "true")

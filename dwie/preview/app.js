@@ -28,6 +28,7 @@ async function boot() {
 }
 function go(p) { Object.assign(state, p); location.hash = new URLSearchParams(state).toString(); render(); $('#main').focus({ preventScroll: true }); }
 const P = () => B.places[state.place], OV = () => P().overview[state.version];
+const V = (k) => P()[k][state.version] ?? P()[k];   // per-version stored responses (diagnostics, claims, report)
 
 function render() {
   const ov = OV().data, off = ov.official_warnings;
@@ -39,7 +40,7 @@ function render() {
   for (const b of document.querySelectorAll('[data-copy]')) b.onclick = () => copy(b.dataset.copy);
 }
 function copy(kind) {
-  const ov = OV().data, rep = P().report.data;
+  const ov = OV().data, rep = V('report').data;
   const text = kind === 'summary' ? ['EXPERIMENTAL — independent investigation, not an official forecast. Official BOM warnings are authoritative.', `${ov.location.name}, ${ov.target.focus_day} (${ov.version.selected}, issued ${ov.issue_utc}):`, ov.summary.statement,
     `Confidence: ${ov.summary.confidence ?? 'not assessed'}.`, 'Probabilities are raw ensemble fractions (uncalibrated). Accuracy: awaiting Phase 7 validation.'].join('\n') : rep.text;
   navigator.clipboard?.writeText(text).then(() => toast('Copied'), () => toast('Copy blocked by the browser'));
@@ -105,7 +106,7 @@ const VIEWS = {
       <div class="actions">${d.actions.map(a => a.id.startsWith('copy') ? `<button data-copy="${a.id === 'copy_summary' ? 'summary' : 'full'}">${esc(a.label)}</button>` : `<button data-go="${{ full: 'report', atmosphere: 'atmosphere', evolution: 'evolution', models: 'models', observations: 'observations', claims: 'claims' }[a.id]}">${esc(a.label)}</button>`).join('')}</div>`;
   },
   atmosphere() {
-    const dg = P().diagnostics, d = dg.data, s = d.synoptic;
+    const dg = V('diagnostics'), d = dg.data, s = d.synoptic;
     const na = (o) => o?.status === 'not available' ? `<span class="missing">${esc(o.reason)}</span>` : '';
     return `${banner(dg)}<h1 class="screen-title">Atmospheric analysis — ${esc(s.place)} · ${esc(s.day)}</h1>
       <div class="block"><h2>Mean sea-level pressure (point samples)</h2>${table(['Model', 'Initialised', 'At place', 'Coral Sea N', 'Coral Sea C', 'Tasman N'], s.mean_sea_level_pressure.map(m => [m.model, m.init_utc ?? '–', N(m.place_min, 1, 'hPa'), N(m.offshore_min.coral_sea_north, 1), N(m.offshore_min.coral_sea_central, 1), N(m.offshore_min.tasman_north, 1)]))}<p class="note">${esc(s.mean_sea_level_pressure[0]?.method ?? '')}. ${esc(s.rule)}</p></div>
@@ -123,15 +124,15 @@ const VIEWS = {
       <p class="note">Profile kinds are always labelled: original model soundings, observed radiosondes, observation-adjusted model profiles, reanalysis and synthetic fixtures are never mixed.</p></div>`;
   },
   models() {
-    const d = P().diagnostics.data.models;
-    return `${banner(P().diagnostics)}<h1 class="screen-title">Model comparison</h1>
+    const d = V('diagnostics').data.models;
+    return `${banner(V('diagnostics'))}<h1 class="screen-title">Model comparison</h1>
       <div class="block"><h2>Conventional models</h2>${table(['Model', 'Status', 'Horizon', 'In this investigation', 'Max °C', 'Rain mm', 'Missing'], d.conventional.map(m => [m.name, m.registry_status, N(m.horizon_days, 1, 'd'), m.in_this_investigation ? `yes (${m.init_utc})` : 'no', N(m.values?.tmax_c), N(m.values?.rain_mm), m.missing_variables.join(', ') || (m.note ?? '–')]))}</div>
       <div class="block"><h2>AI models</h2>${table(['Model', 'Status', 'Parent analysis', 'In this investigation', 'Independence'], d.ai.map(m => [m.name, m.registry_status, m.parent_analysis, m.in_this_investigation ? `yes (${m.init_utc})` : 'no', m.independence]))}
       <p class="note">${esc(d.rule)} Independent families here: ${d.independence.independent_count}.</p></div>`;
   },
   ensembles() {
-    const d = P().diagnostics.data.ensembles;
-    return `${banner(P().diagnostics)}<h1 class="screen-title">Ensembles — ${esc(d.place)} · ${esc(d.day)}</h1><p class="note">Probabilities are ${esc(d.probability_label)}.</p>
+    const d = V('diagnostics').data.ensembles;
+    return `${banner(V('diagnostics'))}<h1 class="screen-title">Ensembles — ${esc(d.place)} · ${esc(d.day)}</h1><p class="note">Probabilities are ${esc(d.probability_label)}.</p>
       ${table(['Model', 'Cycle', 'Lead', 'Members', 'Max °C p10 / median / p90', 'Rain median / p90', 'P(≥5 mm) raw', 'P(≥25 mm) raw', 'Window (AEST)'], d.families.map(f => [`${f.id}${f.research_only ? ' (research)' : ''}`, f.init_utc, N(f.lead_h, 0, 'h'), `${num(f.members_returned, 0)} / ${num(f.members_expected, 0)}`, `${num(f.tmax_c?.p10)} / ${num(f.tmax_c?.median)} / ${num(f.tmax_c?.p90)}`, `${num(f.rain_mm?.median)} / ${num(f.rain_mm?.p90)}`, N(f.exceedance?.ge_5mm?.percent, 1, '%'), N(f.exceedance?.ge_25mm?.percent, 1, '%'), f.accumulation_window ? `${f.accumulation_window.start_aest} → ${f.accumulation_window.end_aest}` : '–']))}`;
   },
   evolution() {
@@ -185,8 +186,8 @@ const VIEWS = {
       <div class="block"><h2>Fields and drivers</h2>${table(['Item', 'Status'], [...Object.entries(t.fields).map(([k, v]) => [k, v.reason]), ['climate drivers (MJO, ENSO, SOI, IOD)', t.climate_drivers.reason], ['historical case programme', `${t.case_programme.status}: ${t.case_programme.reason}`]])}</div>`;
   },
   claims() {
-    const c = P().claims.data;
-    return `${banner(P().claims)}<h1 class="screen-title">External forecast investigation</h1><p class="note">${esc(c.rule)}</p>
+    const c = V('claims').data;
+    return `${banner(V('claims'))}<h1 class="screen-title">External forecast investigation</h1><p class="note">${esc(c.rule)}</p>
       ${table(['Source', 'Class', 'Status', 'Published', 'Claim', 'Origin', 'Problems'], c.claims.map(x => [x.source, x.source_class, x.status, x.published_utc ?? 'missing', x.summary, x.origin, x.problems.join('; ') || '–']))}
       ${c.comparisons.map(r => `<div class="block ev experimental"><h2>Comparison: ${esc(r.claim_ref)} vs frozen ${esc(r.investigation)}</h2>${table(['Claim', 'Support', 'Reasons'], (r.results || []).map(x => [`${x.variable} = ${x.value}`, x.support, x.reasons.join('; ')]))}<p class="note">${esc(r.verification)} · ${esc(r.blind)} · ${esc(r.note)}</p></div>`).join('')}`;
   },
@@ -196,8 +197,8 @@ const VIEWS = {
       <div class="block"><h2>Comparison</h2><p><strong>${esc(b.comparison.status)}</strong> — ${esc(b.comparison.reason ?? '')}</p><p class="note">${esc(b.comparison.note ?? '')} Official warnings remain visible at the top of every screen.</p></div>`;
   },
   confidence() {
-    const c = P().diagnostics.data.confidence;
-    return `${banner(P().diagnostics)}<h1 class="screen-title">Confidence by dimension</h1>${table(['Dimension', 'Level', 'Why'], c.dimensions.map(d => [d.dimension, d.level ?? 'not assessed', d.reason]))}<p class="note">${esc(c.rule)}</p>
+    const c = V('diagnostics').data.confidence;
+    return `${banner(V('diagnostics'))}<h1 class="screen-title">Confidence by dimension</h1>${table(['Dimension', 'Level', 'Why'], c.dimensions.map(d => [d.dimension, d.level ?? 'not assessed', d.reason]))}<p class="note">${esc(c.rule)}</p>
       <div class="block"><h2>What would strengthen or weaken the assessment</h2>${list(c.strengthen_or_weaken)}</div>`;
   },
   sources() {
@@ -208,7 +209,7 @@ const VIEWS = {
       <div class="block"><h2>Resources</h2>${table(['Item', 'Value'], [['DWIE weighted calls today', `${num(r.consumption.dwie_weighted, 1)} of ${r.limits.standard_daily_weighted}`], ['Rolling-hour peak (ledger)', `${num(r.rolling_hour_peak.reserved, 0)} reserved / ${num(r.rolling_hour_peak.actual, 0)} actual of ${r.limits.rolling_hour}`], ['Open reservations', r.reservations.open.length], ['Abandoned reservations', r.reservations.abandoned.length], ['Spending halt', r.halt ? JSON.stringify(r.halt) : 'none'], ['Archive remaining', `${num(r.archive.remaining_bytes / 1e9, 2)} GB of 20 GB`], ['Gridded allowance', `${r.limits.gridded_daily_weighted} (approval required)`], ['Shared provider IP counter', r.consumption.shared_provider_ip ? `${num(r.consumption.shared_provider_ip.weighted, 1)} — ${r.consumption.shared_provider_ip.note}` : '–']])}</div>`;
   },
   report() {
-    const r = P().report;
+    const r = V('report');
     return `${banner(r)}<h1 class="screen-title">Full investigation report (15 parts)</h1><p class="note">${esc(r.data.spec_note)}</p><div class="actions"><button data-copy="full">Copy full investigation</button></div><pre class="report">${esc(r.data.text)}</pre>`;
   },
   accuracy() {

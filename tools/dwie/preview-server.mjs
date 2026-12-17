@@ -3,7 +3,7 @@
 import { createServer } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, normalize } from 'node:path';
-import { previewApi, ROOT } from './preview-data.mjs';
+import { previewApi, buildBundle, ROOT } from './preview-data.mjs';
 
 const api = previewApi(), PORT = +(process.env.DWIE_PREVIEW_PORT || 8790), HOST = process.env.DWIE_PREVIEW_HOST || '127.0.0.1';
 const MAP = { overview: 'get_overview', evolution: 'get_evolution', diagnostics: 'get_diagnostics', soundings: 'get_soundings', maps: 'get_maps', observations: 'get_observations', tropical: 'get_tropical',
@@ -12,6 +12,11 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
   if (req.method !== 'GET') { res.writeHead(405).end('read-only'); return; }
+  if (u.pathname === '/api/v1/bundle') {   // the whole stored-record bundle (same builder as the static preview), for the Android app
+    try { res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ ...buildBundle({ nowUtc: new Date().toISOString() }), served_by: 'local experimental preview server' })); }
+    catch (e) { res.writeHead(500, { 'content-type': 'application/json' }).end(JSON.stringify({ error: e.message })); }
+    return;
+  }
   const m = u.pathname.match(/^\/api\/v1\/([a-z]+)$/);
   if (m) {
     try { const fn = MAP[m[1]]; if (!fn) throw new Error('unknown endpoint');

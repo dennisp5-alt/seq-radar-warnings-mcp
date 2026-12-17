@@ -1,7 +1,9 @@
 name: DWIE experimental Investigate app (manual build check only)
 # Phase 6: builds and unit-tests the separate experimental Android app in dwie/android. Runs by hand, or on a push to a
 # dwie/* branch that changes dwie/android (a compile check like the production app's own; never on main, no schedule).
-# It makes no weather API request, publishes nothing (no GitHub publication of any build) and never touches the production app project..
+# It makes no weather API request and never touches the production app project. Packaging (Phase 7B, owner-approved
+# private delivery): only a push whose commit message contains [package-apk] uploads the debug-signed APK as a
+# short-lived (1 day) workflow artifact, which is downloaded for the owner and then deleted. Never a GitHub release..
 on:
   push:
     branches: ['dwie/**']
@@ -36,3 +38,18 @@ jobs:
         run: gradle :app:testDebugUnitTest --no-daemon --stacktrace
       - name: Compile experimental debug APK (not distributed)
         run: gradle :app:assembleDebug --no-daemon --stacktrace
+      - name: Checksum the experimental APK
+        if: contains(github.event.head_commit.message, '[package-apk]')
+        run: |
+          APK=$(ls app/build/outputs/apk/debug/*.apk)
+          sha256sum "$APK" | tee app/build/outputs/apk/debug/SHA256SUMS.txt
+      - name: Upload the experimental APK (short-lived, for private owner delivery)
+        if: contains(github.event.head_commit.message, '[package-apk]')
+        uses: actions/upload-artifact@v4
+        with:
+          name: dwie-investigate-experimental-apk
+          path: |
+            dwie/android/app/build/outputs/apk/debug/*.apk
+            dwie/android/app/build/outputs/apk/debug/SHA256SUMS.txt
+          retention-days: 1
+          if-no-files-found: error

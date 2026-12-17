@@ -226,7 +226,10 @@ test('interface gating and production isolation: experimental app separate, prod
   for (const s of ['overview', 'evolution', 'diagnostics', 'observations', 'report']) assert.ok(validate(JSON.parse(readFileSync(join(ROOT, `dwie/android/app/src/main/assets/dwie/${s}.json`), 'utf8'))).ok, `asset ${s}`);
   const wf = readFileSync(join(ROOT, '.github/workflows/dwie-android-experimental.yml'), 'utf8');
   assert.match(wf, /workflow_dispatch:/); assert.doesNotMatch(wf, /^\s*(schedule|pull_request):/m); assert.match(wf, /branches: \['dwie\/\*\*'\]/); assert.match(wf, /paths: \['dwie\/android\/\*\*'/);
-  assert.doesNotMatch(wf, /release|upload-artifact|android-app|open-meteo|ledger/);
+  // Phase 7B (owner-approved private delivery): an artifact is uploaded only for [package-apk] pushes, kept 1 day; never a release.
+  assert.doesNotMatch(wf, /gh release|releases\/|softprops|android-app\/|open-meteo|ledger/);
+  const up = wf.slice(wf.indexOf('upload-artifact'));
+  assert.ok(wf.indexOf('upload-artifact') < 0 || (/retention-days: 1/.test(up) && /\[package-apk\]/.test(wf.slice(wf.lastIndexOf('- name: Upload'), wf.indexOf('upload-artifact')))), 'artifact upload must be gated and short-lived');
   const nsc = readFileSync(join(ROOT, 'dwie/android/app/src/main/res/xml/network_security_config.xml'), 'utf8'); assert.match(nsc, /<base-config cleartextTrafficPermitted="false"/);
   const html = readFileSync(join(ROOT, 'dwie/preview/index.html'), 'utf8'); assert.match(html, /name="viewport"/); assert.match(readFileSync(join(ROOT, 'dwie/preview/styles.css'), 'utf8'), /@media \(max-width: ?\d+px\)/);
   const app = readFileSync(join(ROOT, 'dwie/preview/app.js'), 'utf8'); assert.match(app, /SYNTHETIC/); assert.doesNotMatch(app, /open-meteo|api\.github|workers\.dev/, 'the preview reads its local bundle only');

@@ -6,6 +6,7 @@ import { createApi } from '../../dwie/api.js';
 import { fileRepo } from './repo.mjs';
 import { recordClaimDraft, screenshotRecord, correctExtraction, correctClaimProvenance } from '../../dwie/evidence-ui.js';
 import { locationOptions } from '../../dwie/catalog.js';
+import { execSync } from 'node:child_process';
 
 export const ROOT = new URL('../..', import.meta.url).pathname;
 const FX = (f) => JSON.parse(readFileSync(join(ROOT, 'docs/dwie/phase6/fixtures', f), 'utf8'));
@@ -26,3 +27,17 @@ export function intakeDemo() {
 // Higgins removed (Phase 7 brief: it refers to Higgins Storm Chasing, kept in the external-forecast system).
 export const LOCATIONS = () => locationOptions(['Toowoomba', 'Darling Downs', 'Warwick', 'Stanthorpe', 'Lockyer Valley', 'Ipswich', 'Brisbane', 'Sunshine Coast', 'Mooloolah Valley', 'Kingaroy',
   'Northern Southeast Queensland', 'Northern New South Wales', 'Northern Queensland', 'Gulf of Carpentaria', 'Cape York', 'Coral Sea']);
+
+/** The single stored-record bundle shared by the web preview, the Android app (bundled or via the local server) and tests. */
+export function buildBundle({ nowUtc }) {
+  const api = previewApi({ nowUtc: () => nowUtc }), places = ['mooloolah_valley', 'toowoomba'];
+  const versions = api.list_investigations({}).data.items.find(i => i.id === TARGET).versions, perVersion = (fn) => Object.fromEntries(versions.map(v => [v, fn(v)]));
+  const bundle = { built_for: nowUtc, target: TARGET, locations: LOCATIONS(), intake_demo: intakeDemo(), list: api.list_investigations({}), places: {}, versions,
+    build: { commit: process.env.GITHUB_SHA || execSync('git rev-parse HEAD', { cwd: ROOT }).toString().trim(), built_for: nowUtc } };
+  for (const place of places) bundle.places[place] = {
+    overview: perVersion(v => api.get_overview({ target: TARGET, version: v, place })), evolution: api.get_evolution({ target: TARGET, place }),
+    diagnostics: perVersion(v => api.get_diagnostics({ target: TARGET, version: v, place })), claims: perVersion(v => api.get_claims({ target: TARGET, version: v, place })),
+    report: perVersion(v => api.get_report({ target: TARGET, version: v, place })) };
+  return Object.assign(bundle, { soundings: api.get_soundings(), maps: api.get_maps({ target: TARGET }), observations: api.get_observations(), tropical: api.get_tropical({ target: TARGET }),
+    bom: api.get_bom_comparison({ target: TARGET }), sources: api.get_source_status({ target: TARGET }), resources: api.get_resource_status(), accuracy: api.get_accuracy() });
+}

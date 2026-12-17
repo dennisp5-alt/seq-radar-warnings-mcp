@@ -18,7 +18,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             InvestigateTheme {
                 Column(Modifier.fillMaxSize().background(Ink).systemBarsPadding()) {
-                    Text("Investigate — experimental, not an official forecast", color = Lilac, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
+                    Text("Investigate ${BuildConfig.VERSION_NAME} — experimental, not an official forecast · ${BuildConfig.GIT_COMMIT.take(7)}", color = Lilac, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
                     InvestigateScreen()
                 }
             }

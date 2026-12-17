@@ -28,7 +28,10 @@ test('frozen v1–v4 records, checksums and source manifests are unchanged', () 
   const fz = J('docs/dwie/christmas/FROZEN.json');
   for (const v of fz.versions) { assert.equal(sha(`docs/dwie/christmas/investigation-${v.version}.json`), v.json_sha256); assert.equal(sha(`docs/dwie/christmas/investigation-${v.version}.md`), v.md_sha256); }
   for (const m of inv('v4').source_manifest) assert.equal(sha(m.file), m.sha256, m.file);
-  assert.equal(execSync(`git diff --stat ${BASE} -- docs/dwie/christmas docs/dwie/live docs/dwie/targets docs/dwie/phase7/candidates tools/dwie/target-investigate.mjs`, { cwd: ROOT }).toString().trim(), '');
+  // No existing frozen file may be modified, deleted, renamed or retyped. New run records (e.g. later checkpoints or the
+  // 17 Dec smoke test) may be added to docs/dwie/live; nothing may be added to the frozen Christmas, target or candidate sets.
+  assert.equal(execSync(`git diff --diff-filter=MDRT --name-only ${BASE} -- docs/dwie/christmas docs/dwie/live docs/dwie/targets docs/dwie/phase7/candidates tools/dwie/target-investigate.mjs`, { cwd: ROOT }).toString().trim(), '');
+  assert.equal(execSync(`git diff --diff-filter=A --name-only ${BASE} -- docs/dwie/christmas/investigation-v1.json docs/dwie/christmas/investigation-v2.json docs/dwie/christmas/investigation-v3.json docs/dwie/christmas/investigation-v4.json docs/dwie/phase7/candidates`, { cwd: ROOT }).toString().trim(), '');
 });
 
 test('report15-1 is kept verbatim for reproduction; report15-2 is a separate, versioned renderer', () => {

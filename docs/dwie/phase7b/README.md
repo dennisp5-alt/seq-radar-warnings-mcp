@@ -381,3 +381,43 @@ persistent-key plan is in [OPERATIONAL-READINESS.md](OPERATIONAL-READINESS.md).
 - In the south-east Queensland detail map, the synthetic stations sit within about 1 km of the sampling places.
   Their markers differ and their labels are separated, but they visually touch.
 - The tropical evolution compares minima whose fetch windows differ between versions. The chart says so.
+
+## 16. Owner-authorised execution, 17 Dec 2026, 19:33 AEST
+
+### APK versions
+
+| Version | Code | Commit | CI run | APK SHA-256 | Delivery |
+| --- | --- | --- | --- | --- | --- |
+| 0.2.0-experimental | 2 | `9bd9a39` | 49939173463 | `e1e5d7f3…4926` | 1-day public artifact (since deleted). The owner installed it and confirmed it on the S23 Ultra. |
+| 0.2.1-experimental | 3 | `c5faf64` | 49943192266 | `79156ce0…8d80` | 1-day artifact, expires 2026-12-18 00:40 UTC. Not confirmed downloaded. |
+| 0.3.0-experimental (compile check) | 4 | `1ed0c27` | 49947999082 | `71f7aee9…8425` | Not retained |
+| **0.3.0-experimental (delivered)** | 4 | `21f9e66` | 50022384890 | **`b7770db1d2ba58b29322a9b449e3a34c3add752448eedcf50f4af85e0f0a44e0`** | **Private, in chat** |
+
+The delivered 0.3.0 build has the same app source as `1ed0c27`. Only the delivery workflow and tests changed.
+
+**Delivered build details:**
+- Signing certificate: SHA-256 `80bf464ec350be7324cdd1c272d2b90391e7777103b21b4880e77da0f5132b4e`, SHA-1
+  `60942bf446699ac82e11bffc9e24d41e8c9865fa`; CN=Android Debug, v2 scheme.
+- The certificate was verified by `apksigner` in CI and again here by parsing the signing block.
+
+**Delivery method:**
+1. The plaintext APK was never uploaded.
+2. CI encrypted it to a single-use RSA-4096 / AES-256 transport key (public half:
+   `dwie/android/delivery/transport-pub.pem`) and wrote only ciphertext to the job log.
+3. The ciphertext was decrypted in the owner's private session, and its SHA-256 was matched to the CI checksum.
+4. The APK was sent in the private chat.
+
+**Two clean-up steps were blocked by an automatic safety check, and neither has been done:**
+- deleting that job log, which holds only ciphertext;
+- destroying the private transport key in the session workspace.
+
+The checklist is in [ACCEPTANCE-S23.md](ACCEPTANCE-S23.md).
+
+### Gridded smoke test
+
+The smoke test was used once and its authorisation is closed: 104.4 actual of 110 reserved, and the gridded constant
+is still 0. See [smoke/SMOKE-TEST-REPORT.md](smoke/SMOKE-TEST-REPORT.md).
+
+### Tests
+
+566 Node tests pass, plus 10 Android unit tests in CI.

@@ -60,3 +60,17 @@ test('after the run: authorisation closed, single use recorded, refused from now
   assert.equal(createHash('sha256').update(readFileSync(r.items.ecmwf_ifs025.raw_file)).digest('hex'), auth.closure.raw_sha256);
   assert.equal(LIMITS.GRIDDED_DAILY_WEIGHTED, 0);
 });
+
+test('smoke-test analysis: offline, checksum-verified, no defects; weaknesses recorded; vertical velocity not interpreted', () => {
+  const a = JSON.parse(readFileSync('docs/dwie/phase7b/smoke/analysis.json', 'utf8'));
+  assert.equal(a.source.raw_sha256, auth.closure.raw_sha256);
+  assert.deepEqual(a.findings.filter(f => f.severity === 'defect'), []);
+  assert.equal(a.sampling.points, 36); assert.equal(a.sampling.distinct_model_cells, 36); assert.ok(a.sampling.row_order_north_to_south && a.sampling.col_order_west_to_east);
+  assert.deepEqual(a.time.step_hours, [3]); assert.equal(a.time.steps, 8);
+  assert.deepEqual(a.completeness.filter(c => !c.returned).map(c => c.variable), ['convective_inhibition', 'lifted_index', 'boundary_layer_height']);
+  assert.equal(a.consistency.dew_point_above_temperature, 0);
+  assert.ok(a.findings.some(f => f.severity === 'weakness' && /above 100 %/.test(f.text)));
+  assert.equal(a.vertical_velocity.status, 'stored, not interpreted');
+  const src = readFileSync('tools/dwie/smoke-analysis.mjs', 'utf8');
+  assert.doesNotMatch(src, /\bfetch\(|https?:\/\/|ledger\.reserve|outcome|verification_/);
+});

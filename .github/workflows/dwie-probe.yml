@@ -7,7 +7,7 @@ name: DWIE live checks (manual dispatch only)
 on:
   workflow_dispatch:
     inputs:
-      task: { description: 'grid_audit | profiles | ensembles | ensembles2 | observations | christmas | christmas_ens1 | christmas_ens2', required: true }
+      task: { description: 'gridded_smoke (one use) | grid_audit | profiles | ensembles | ensembles2 | observations | christmas | christmas_ens1 | christmas_ens2', required: true }
       note: { description: 'Why this run', required: true }
       target: { description: 'Saved target file for target_* tasks (docs/dwie/targets/tgt-*.json)', required: false, default: '' }
 permissions:

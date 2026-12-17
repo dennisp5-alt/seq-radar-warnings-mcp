@@ -1,0 +1,23 @@
+{
+  "id": "auth-gridded-smoke-20261217",
+  "kind": "one-use authorisation (not a standing approval switch; gridded_pilot stays disabled)",
+  "authorised_by": "Dennis Perren (project owner)",
+  "authorised_aest": "2026-12-17T19:33+10:00",
+  "authorised_utc": "2026-12-17T09:33:00Z",
+  "expires_utc": "2026-12-17T14:00:00Z",
+  "single_use": true,
+  "status": "open",
+  "scope": {
+    "model": "ecmwf_ifs025",
+    "days": 1,
+    "points": 36,
+    "variables": 29,
+    "weighted": 104.4,
+    "reserve": 110,
+    "url_sha256": "2dc816ba910503d8a0aee3c0d8a5823379447cf8b9793b12fb9e9c53569df280",
+    "run_purpose": "gridded smoke test (single use)"
+  },
+  "limits_unchanged": { "hourly_weighted": 300, "standard_daily_weighted": 1500, "combined_hard_stop": 8000, "gridded_daily_constant": 0 },
+  "purpose": "technical and physical-plausibility verification only; no scoring, optimisation or candidate change",
+  "closure": null
+}

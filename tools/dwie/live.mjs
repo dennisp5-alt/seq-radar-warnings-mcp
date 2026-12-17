@@ -10,7 +10,8 @@ import { profileDiagnostics, nativeFlags } from '../../dwie/diagnostics.js';
 import { readStation, STATIONS, ObservationCache } from '../../dwie/observations.js';
 import { ENSEMBLES, RESEARCH_ENSEMBLES, parseMembers, stepStats, rainDays, temperatureRanges, clusterMembers, timingSpread, familyAgreement, cycleChange, accumulate, calendarDayAest, bomDayEnding, extremes } from '../../dwie/ensembles.js';
 import { createHash } from 'node:crypto';
-import { Ledger, AccountingError } from '../../dwie/ledger.js';
+import { Ledger, AccountingError, LIMITS as LEDGER_LIMITS } from '../../dwie/ledger.js';
+import { smokeTestPlan, smokeScopeProblems, priorSmokeUse } from '../../dwie/gridmask.js';
 import { GitHubStore } from './gh-store.mjs';
 
 const task = process.argv[2];
@@ -37,16 +38,35 @@ async function productionUsage() {
 
 // Phase 3 accounting: reserve this run's maximum Open-Meteo spend in the durable ledger BEFORE any request (fail
 // closed); the guard then enforces production priority, the 429 policy and the hourly limit within that reservation.
-const ESTIMATE = { grid_audit: 12, profiles: 90, ensembles: 170, ensembles2: 155, christmas: 40, christmas_ens1: 210, christmas_ens2: 295, 'profiles+ensembles': 260 };
+const ESTIMATE = { gridded_smoke: 110, grid_audit: 12, profiles: 90, ensembles: 170, ensembles2: 155, christmas: 40, christmas_ens1: 210, christmas_ens2: 295, 'profiles+ensembles': 260 };
 if (TARGET_TASK) ESTIMATE[task] = targetCost(TGT, TARGET_TASK).reserve;   // computed from the exact URLs before any request
 const RUN_ID = `${ENV}:${task}:${process.env.GITHUB_RUN_ATTEMPT || '1'}`;
 const needsApi = (ESTIMATE[task] || 0) > 0;
 let ledger = null, reservation = null, guardLedger;
 const today = dayAest(Date.now());
+// Phase 7B: the one-use gridded smoke test. Fail closed before any reservation or request unless the approval is on,
+// gridded_pilot stays off, the exact request matches the approved manifest and no smoke-test use exists in the ledger.
+let SMOKE = null;
+if (task === 'gridded_smoke') {
+  try {
+    const auth = JSON.parse(readFileSync('docs/dwie/phase7b/smoke-authorisation.json', 'utf8'));
+    const plan = smokeTestPlan(), urlSha256 = createHash('sha256').update(plan.url).digest('hex');
+    const problems = smokeScopeProblems(plan, auth, { urlSha256 });
+    if (problems.length) throw new Error(`authorisation check failed: ${problems.join('; ')}`);
+    SMOKE = { plan, urlSha256, scope: auth.scope, auth_id: auth.id };
+  } catch (e) { console.error(`SMOKE TEST REFUSED (fail closed, nothing reserved or sent): ${e.message}`); process.exit(1); }
+}
 if (needsApi) {
   try {
     ledger = new Ledger(new GitHubStore());
-    reservation = await ledger.reserve({ run_id: RUN_ID, kind: 'api', amount: ESTIMATE[task], env: ENV, purpose: `live check ${task}` });
+    if (SMOKE) {
+      const prior = priorSmokeUse(await ledger.snapshot(), SMOKE.scope.run_purpose);
+      if (prior.length) throw new AccountingError(`the single-use smoke-test approval is already used: ${JSON.stringify(prior)}`);
+    }
+    reservation = SMOKE
+      ? await ledger.reserve({ run_id: RUN_ID, kind: 'api', pool: 'gridded', amount: SMOKE.scope.reserve, env: ENV, purpose: SMOKE.scope.run_purpose,
+          limits: { ...LEDGER_LIMITS, GRIDDED_DAILY_WEIGHTED: SMOKE.scope.reserve } })   // for this one reservation only; the constant stays 0
+      : await ledger.reserve({ run_id: RUN_ID, kind: 'api', amount: ESTIMATE[task], env: ENV, purpose: `live check ${task}` });
     const doc = await ledger.snapshot();
     const day = doc.api.days[today] || {};
     const others = Ledger.apiUse(doc, today) - reservation.amount;
@@ -287,7 +307,25 @@ async function gridAudit() {
   }
 }
 
+// ------------------------------------------------------------------ Phase 7B: the one-use gridded smoke test
+async function griddedSmoke() {
+  const { parseGrid } = await import('../../dwie/grid.js');
+  const { plan, urlSha256 } = SMOKE, s = { api: 'forecast', meta: 'ecmwf_ifs025' };
+  const m0 = await meta(s);
+  const r = await om(plan.url, plan.weighted);
+  const m1 = await meta(s);
+  if (r.status !== 200) { result.items.ecmwf_ifs025 = { status: r.status, reason: r.reason }; return; }
+  const buf = gzipSync(JSON.stringify(r.json)), rawFile = `${OUT}/gridded_smoke-raw-${tag}.json.gz`;
+  writeFileSync(rawFile, buf);
+  const arr = Array.isArray(r.json) ? r.json : [r.json];
+  let parsed = null, parseError = null; try { parsed = parseGrid(r.json, plan.model); } catch (e) { parseError = e.message; }
+  result.items.ecmwf_ifs025 = { status: 'ok', url_sha256: urlSha256, weighted: plan.weighted, init_utc: iso(m0?.last_run_initialisation_time), run_changed_during_fetch: iso(m0?.last_run_initialisation_time) !== iso(m1?.last_run_initialisation_time),
+    available_utc: iso(m0?.last_run_availability_time), native_step_seconds: m0?.temporal_resolution_seconds ?? null, raw_file: rawFile, raw_sha256: createHash('sha256').update(buf).digest('hex'),
+    locations_returned: arr.length, steps: parsed?.times.length ?? null, missing_variables: parsed?.missing ?? null, parse_error: parseError, units: arr[0]?.hourly_units ?? null };
+}
+
 if (task === 'grid_audit') await gridAudit();
+else if (task === 'gridded_smoke' && started.ok) await griddedSmoke();
 else if (task === 'retention') await retention();
 else if (started.ok) {
   if (task === 'christmas' || task === 'target_det') await targetDeterministic();

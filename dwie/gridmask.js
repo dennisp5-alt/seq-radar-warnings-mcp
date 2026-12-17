@@ -56,3 +56,29 @@ export function smokeTestPlan({ model = 'ecmwf_ifs025' } = {}) {
     stop_if: ['any check fails', 'the reservation would exceed the gridded daily allowance or the hourly limit'] };
 }
 export function runSmokeTest() { requireApproval('gridded_pilot'); throw new Error('unreachable while the approval is off'); }
+
+// Phase 7B: one-use smoke-test authorisation (docs/dwie/phase7b/smoke-authorisation.json). It is a separate, single-use
+// record, not a standing switch: every APPROVALS switch (gridded_pilot included) stays off. Pure checks; the live task
+// calls them before reserving anything and refuses on any problem.
+/** Every reason the authorisation does not cover the request that would be sent (empty = covered). */
+export function smokeScopeProblems(plan, auth, { approvals = APPROVALS, variables = VARIABLES, urlSha256, nowMs = Date.now() } = {}) {
+  const p = [], sc = auth?.scope ?? {};
+  if (!auth) return ['no smoke-test authorisation record'];
+  if (auth.status !== 'open') p.push(`authorisation is ${auth.status}`);
+  if (auth.single_use !== true) p.push('authorisation is not single use');
+  if (!auth.authorised_by || !auth.authorised_utc) p.push('authorisation lacks who and when');
+  if (!(Date.parse(auth.expires_utc) > nowMs)) p.push(`authorisation expired at ${auth.expires_utc}`);
+  if (Object.values(approvals).some(a => a.enabled)) p.push('a standing approval switch is on (all must stay off, gridded_pilot included)');
+  if (plan.model !== sc.model) p.push(`model ${plan.model} ≠ ${sc.model}`);
+  if (plan.days !== sc.days) p.push(`days ${plan.days} ≠ ${sc.days}`);
+  if (plan.points !== sc.points) p.push(`points ${plan.points} ≠ ${sc.points}`);
+  if (variables.length !== sc.variables) p.push(`variables ${variables.length} ≠ ${sc.variables}`);
+  if (plan.weighted !== sc.weighted) p.push(`weighted ${plan.weighted} ≠ ${sc.weighted}`);
+  if (plan.reserve !== sc.reserve) p.push(`reserve ${plan.reserve} ≠ ${sc.reserve}`);
+  if (urlSha256 !== sc.url_sha256) p.push('request manifest differs from the authorised request');
+  return p;
+}
+/** Smoke-test reservations already in the durable ledger (any status): one existing means the authorisation is used up. */
+export function priorSmokeUse(doc, purpose = 'gridded smoke test (single use)') {
+  return Object.entries(doc?.reservations ?? {}).filter(([id, r]) => r.purpose === purpose || /:gridded_smoke:/.test(id)).map(([id, r]) => ({ id, status: r.status, amount: r.amount, actual: r.actual ?? null }));
+}

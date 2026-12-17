@@ -92,6 +92,6 @@ class Phase7bAppTest {
         val b = JSONObject(File("src/main/assets/dwie/bundle.json").readText())
         assertEquals("Central Coral Sea (20°S 156°E)", b.o("names").o("offshore").s("coral_sea_central"))
         assertEquals(4, b.o("tropical_by_version")!!.length())
-        assertEquals("report15-2", b.o("places").o("toowoomba").o("report").o("v4").o("data").s("report_version"))
+        assertEquals("report15-3", b.o("places").o("toowoomba").o("report").o("v4").o("data").s("report_version"))
     }
 }

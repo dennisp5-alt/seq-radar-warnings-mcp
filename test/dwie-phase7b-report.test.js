@@ -40,7 +40,8 @@ test('report15-1 is kept verbatim for reproduction; report15-2 is a separate, ve
   assert.equal(r4.header.methodology.report, 'report15-2'); assert.equal(r4.parts.length, 15);
   assert.ok(r4.appendices.some(a => a.id === 'B' && a.lines.some(l => /Scientific methods unchanged/.test(l))));
   assert.ok(CORRECTIONS.length >= 10);
-  assert.equal(api.get_report({ target: T, version: 'v4', place: 'toowoomba' }).data.report_version, 'report15-2');
+  // since 17 Dec evening the API serves report15-3 (refinements on this baseline); report15-2 itself is unchanged
+  assert.equal(api.get_report({ target: T, version: 'v4', place: 'toowoomba' }).data.report_version, 'report15-3');
 });
 
 test('defect 2: individual-ensemble and family-summary probability ranges are reported separately', () => {
@@ -166,7 +167,7 @@ test('overview: labelled statement shown with the frozen wording kept unchanged'
   assert.equal(ov.summary.statement, inv('v4').synthesis.toowoomba.lead_statement);
   assert.match(ov.summary.labelled_statement, /9\.7–41\.2 % across individual ensembles; 17\.8–32\.4 % by family summary/);
   const b = J('dwie/android/app/src/main/assets/dwie/bundle.json');
-  assert.equal(b.places.toowoomba.report.v4.data.report_version, 'report15-2');
+  assert.equal(b.places.toowoomba.report.v4.data.report_version, 'report15-3');
   assert.match(b.places.toowoomba.overview.v4.data.summary.labelled_statement, /17\.8–32\.4 %/);
 });
 

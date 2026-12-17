@@ -51,3 +51,12 @@ test('single use: the ledger refuses a second smoke reservation; the override ap
 test('vertical velocity remains stored and uninterpreted', () => {
   assert.equal(VERTICAL_VELOCITY.status, 'stored, not interpreted'); assert.throws(() => interpretVerticalVelocity(-0.1));
 });
+
+test('after the run: authorisation closed, single use recorded, refused from now on', () => {
+  assert.equal(auth.status, 'closed'); assert.equal(auth.closure.actual_weighted, 104.4); assert.equal(auth.closure.reserved_weighted, 110);
+  assert.match(smokeScopeProblems(plan, auth, { urlSha256, nowMs: BEFORE }).join(), /authorisation is closed/);
+  const r = JSON.parse(readFileSync('docs/dwie/live/gridded_smoke-202612170939.json', 'utf8'));
+  assert.deepEqual(r.accounting, { run_id: 'actions:50022811525:gridded_smoke:1', reserved: 110, actual: 104.4, requests: 1 });
+  assert.equal(createHash('sha256').update(readFileSync(r.items.ecmwf_ifs025.raw_file)).digest('hex'), auth.closure.raw_sha256);
+  assert.equal(LIMITS.GRIDDED_DAILY_WEIGHTED, 0);
+});

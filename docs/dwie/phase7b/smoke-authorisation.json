@@ -6,7 +6,7 @@
   "authorised_utc": "2026-12-17T09:33:00Z",
   "expires_utc": "2026-12-17T14:00:00Z",
   "single_use": true,
-  "status": "open",
+  "status": "closed",
   "scope": {
     "model": "ecmwf_ifs025",
     "days": 1,
@@ -17,7 +17,25 @@
     "url_sha256": "2dc816ba910503d8a0aee3c0d8a5823379447cf8b9793b12fb9e9c53569df280",
     "run_purpose": "gridded smoke test (single use)"
   },
-  "limits_unchanged": { "hourly_weighted": 300, "standard_daily_weighted": 1500, "combined_hard_stop": 8000, "gridded_daily_constant": 0 },
+  "limits_unchanged": {
+    "hourly_weighted": 300,
+    "standard_daily_weighted": 1500,
+    "combined_hard_stop": 8000,
+    "gridded_daily_constant": 0
+  },
   "purpose": "technical and physical-plausibility verification only; no scoring, optimisation or candidate change",
-  "closure": null
+  "closure": {
+    "closed_utc": "2026-12-17T09:45:00Z",
+    "reason": "used once",
+    "run_id": "actions:50022811525:gridded_smoke:1",
+    "workflow_run": "https://github.com/dennisp5-alt/seq-radar-warnings-mcp/actions/runs/50022811525",
+    "reserved_weighted": 110,
+    "actual_weighted": 104.4,
+    "requests": 1,
+    "http_429": 0,
+    "ledger_reserve_commit": "80c810c",
+    "ledger_settle_commit": "3c26695",
+    "raw_sha256": "60e15372ce6742440dfa6b10bec985e867b4b85139940a06fb79b22f8b9f7154",
+    "gridded_allowance_after": "0 (the ledger constant GRIDDED_DAILY_WEIGHTED was never changed; the 110 limit applied to that one reservation only)"
+  }
 }

@@ -293,3 +293,91 @@ See [REPORT-AUDIT.md](REPORT-AUDIT.md). In summary:
 - report15-1 and the frozen v1 to v4 records are unchanged.
 - 7 methodology changes are proposed and await approval; none is implemented.
 - 16 regression tests cover the corrections.
+
+## 15. DWIE Investigate 0.3.0-experimental (17 Dec 2026)
+
+### Build
+
+| Item | Value |
+| --- | --- |
+| App | DWIE Investigate. Full name: SEQ Weather Intelligence — Deep Weather Investigation Engine. |
+| App id | `au.com.seqweather.intelligence.investigate.experimental` (unchanged) |
+| Version | 0.3.0-experimental (versionCode 4) |
+| SDK | minSdk 26, target and compile SDK 36; Compose BOM 2026.02.00; debug build type |
+| Commit | `1ed0c278010963ccae5f168e491ad5750dd7ab3c` |
+| CI | Run 49947999082, finished 01:11 UTC (11:11 AEST). Unit tests and assembly passed. |
+| APK SHA-256 | `71f7aee9f228f1546815cd47765febd2add494aa3dfd341b41b846a3798d8425` (logged only) |
+| Signing | The CI runner's temporary debug key; not persistent. No production credentials. |
+| Distribution | **Not distributed; no artifact kept.** Distribution needs your approval. |
+
+Because the debug key is temporary, a later approved packaging run produces a new APK with a new checksum. The
+persistent-key plan is in [OPERATIONAL-READINESS.md](OPERATIONAL-READINESS.md).
+
+### What changed from 0.2
+
+- **Identity:**
+  - an original adaptive icon: midnight navy, cyan clockwise circulation (Southern Hemisphere), a radar sweep with
+    sample points, and an amber experimental sample marker;
+  - a monochrome themed icon;
+  - legacy PNGs at five densities;
+  - a splash screen on Android 12+ and earlier versions;
+  - launcher name "DWIE Investigate", with an EXPERIMENTAL chip in the header.
+- **Navigation:** five destinations, with every 0.2 screen kept as a secondary tab:
+
+  | Destination | Secondary tabs |
+  | --- | --- |
+  | Overview | Summary, Confidence, Accuracy |
+  | Investigate | Atmosphere, Soundings, Models, Ensembles, Evolution |
+  | Regional | Map, Observations |
+  | Tropical | Scenarios, Evolution (new) |
+  | Reports | Full report, External forecasts, Independent vs BOM, Sources & usage, New investigation (draft, new) |
+
+- **Header:** one compact panel holding:
+  - the target date, prominent, with the lead time;
+  - place and frozen-version pickers showing issue times in AEST;
+  - the data source picker.
+
+  The official BOM warnings card stays separate at the top of every screen.
+- **Information labels** on every screen and layer: Stored, Synthetic, Unavailable, Unvalidated. Live is defined but
+  never shown, because no live source is connected.
+- **Regional map:**
+  - an offline Natural Earth 1:10m coastline (public domain);
+  - a latitude and longitude graticule with labels;
+  - labels placed so they never overlap each other or the markers;
+  - readable names;
+  - offshore minimum pressure ranges;
+  - a second map for south-east Queensland detail;
+  - synthetic stations drawn as dashed pink squares, kept off the overview map.
+- **Tropical:**
+  - readable names;
+  - minimum MSLP in hPa, with its window (v4: whole fetched period, by model; v1 to v3: window not recorded);
+  - models named;
+  - the scenarios follow the selected frozen version;
+  - a new evolution tab charts each model's offshore minimum across v1 to v4.
+- **Report:** report15-2, the audit corrections; frozen records unchanged.
+- **Readiness (prepared only):** a draft form for any place and date, which never runs anything, plus the signing-key
+  and live-connection plans.
+
+### Capability matrix (0.3.0)
+
+| Capability | Status |
+| --- | --- |
+| Overview, models, ensembles, evolution, diagnostics, confidence, claims, report (report15-2), copy and export, source status, resources | In app, stored, unvalidated |
+| Soundings, station observations, screenshot intake | In app, synthetic |
+| Regional map | In app: offline coastline, graticule, SEQ detail. Schematic only, with no street-level precision. |
+| Tropical scenarios and tropical evolution | In app, stored. The case programme is unavailable (needs approval). |
+| Independent vs BOM | Partial, stored |
+| Place and version selection | In app: 2 places, v1 to v4 |
+| Any place or date | Draft only. Running needs live-data approval. |
+| Live data | Not available. Options are prepared, none activated. |
+| Offline use | In app (default) |
+| Persistent signing | Prepared, not created |
+
+### Known limitations
+
+- Only CI has compiled and unit-tested it. The 0.3.0 layout has **not** been run on a device yet.
+- The temporary debug signature means you must uninstall 0.2.x before installing 0.3.0.
+- The coastline is generalised to about 1–2 km. Points come from 0.25–0.5° model grids.
+- In the south-east Queensland detail map, the synthetic stations sit within about 1 km of the sampling places.
+  Their markers differ and their labels are separated, but they visually touch.
+- The tropical evolution compares minima whose fetch windows differ between versions. The chart says so.

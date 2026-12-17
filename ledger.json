@@ -1000,6 +1000,17 @@
      "status": 200
     }
    ]
+  },
+  "actions:50022811525:gridded_smoke:1": {
+   "run_id": "actions:50022811525:gridded_smoke:1",
+   "kind": "api",
+   "amount": 110,
+   "env": "actions:50022811525",
+   "purpose": "gridded smoke test (single use)",
+   "pool": "gridded",
+   "day_aest": "2026-12-17",
+   "created_utc": "2026-12-17T09:39:51.369Z",
+   "status": "open"
   }
  }
 }

@@ -552,6 +552,32 @@
      }
     ],
     "cooldown_until": null
+   },
+   "2026-12-17": {
+    "used_weighted": 0,
+    "runs": [
+     "actions:50022811525:gridded_smoke:1"
+    ],
+    "observations": [
+     {
+      "utc": "2026-12-17T09:39:55.221Z",
+      "env": "actions:50022811525",
+      "weighted": 3655.4,
+      "http_429": 0,
+      "errors": 4,
+      "note": "start"
+     },
+     {
+      "utc": "2026-12-17T09:39:56.021Z",
+      "env": "actions:50022811525",
+      "weighted": 3655.4,
+      "http_429": 0,
+      "errors": 4,
+      "note": "check"
+     }
+    ],
+    "cooldown_until": null,
+    "gridded_weighted": 104.4
    }
   }
  },
@@ -1010,7 +1036,17 @@
    "pool": "gridded",
    "day_aest": "2026-12-17",
    "created_utc": "2026-12-17T09:39:51.369Z",
-   "status": "open"
+   "status": "settled",
+   "actual": 104.4,
+   "settled_utc": "2026-12-17T09:39:57.984Z",
+   "requests": [
+    {
+     "id": "actions:50022811525:gridded_smoke:1:1",
+     "url_sha256": "2dc816ba910503d8",
+     "weighted": 104.4,
+     "status": 200
+    }
+   ]
   }
  }
 }

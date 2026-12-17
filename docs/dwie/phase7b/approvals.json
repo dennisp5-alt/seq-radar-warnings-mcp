@@ -1,0 +1,17 @@
+{
+  "register": "DWIE approval register, Phase 7B",
+  "updated_utc": "2026-12-17T00:40:00Z",
+  "source": "owner answers in chat, 17 Dec 2026 (AskUserQuestion)",
+  "approved": [
+    { "item": "experimental APK: CI build, private delivery to the owner, CI copy deleted afterwards", "approved_utc": "2026-12-17", "state": "built (run 49939173463); private delivery blocked by the session network allowlist; owner to download or allow the host" },
+    { "item": "Christmas checkpoints 18, 20, 22, 24 Dec (owner answer \"1\", read as all four; confirmation requested)", "approved_utc": "2026-12-17", "state": "one-off reminders set for 20:00 AEST each day; no automatic schedule" }
+  ],
+  "not_approved_prepared_only": [
+    { "item": "freeze Supplement 1 (and proposed amendment A)", "state": "draft; FREEZE.json approval null" },
+    { "item": "final archive batch", "key": "final_archive_batch", "state": "procedure ready from about 10:30 AEST 24 Dec" },
+    { "item": "gridded smoke test", "key": "gridded_pilot", "state": "plan ready: 104.4 weighted, reserve 110" },
+    { "item": "P1 prospective programme (low / standard / expanded)", "state": "proposal only; no schedule" },
+    { "item": "Holm adjustment for ablation", "state": "proposed in Supplement 1" }
+  ],
+  "not_authorised": ["holdout_opening (Phase 7C only)", "dwie_worker_deploy", "cloudflare_provisioning", "production_rpc_patch", "automatic_schedules", "paid_services", "production_promotion", "pr33_merge", "pr34_merge", "MCP tool registration in production", "public experimental web interface", "public APK release"]
+}

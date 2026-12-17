@@ -2,8 +2,10 @@ name: DWIE experimental Investigate app (manual build check only)
 # Phase 6: builds and unit-tests the separate experimental Android app in dwie/android. Runs by hand, or on a push to a
 # dwie/* branch that changes dwie/android (a compile check like the production app's own; never on main, no schedule).
 # It makes no weather API request and never touches the production app project. Packaging (Phase 7B, owner-approved
-# private delivery): only a push whose commit message contains [package-apk] uploads the debug-signed APK as a
-# short-lived (1 day) workflow artifact, which is downloaded for the owner and then deleted. Never a GitHub release..
+# private delivery, 17 Dec 2026): the plaintext APK is NEVER uploaded (the repository is public). For a push whose
+# commit message contains [package-apk], the APK is encrypted to a single-use transport key (dwie/android/delivery/
+# transport-pub.pem; the private half exists only in the owner's private Claude session) and only the ciphertext is
+# written to the job log; it is decrypted there and delivered in the private chat. Never a GitHub release.
 on:
   push:
     branches: ['dwie/**']
@@ -42,13 +44,20 @@ jobs:
         run: |
           APK=$(ls app/build/outputs/apk/debug/*.apk)
           sha256sum "$APK" | tee app/build/outputs/apk/debug/SHA256SUMS.txt
-      - name: Upload the experimental APK (short-lived, for private owner delivery)
+      - name: Signing certificate of the experimental APK (temporary CI debug key)
+        run: |
+          APK=$(ls app/build/outputs/apk/debug/*.apk)
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK" | grep -E "Verified using|Signer #1 certificate (DN|SHA-256|SHA-1)|Number of signers"
+      - name: Encrypted transfer for private owner delivery (ciphertext only)
         if: contains(github.event.head_commit.message, '[package-apk]')
-        uses: actions/upload-artifact@v4
-        with:
-          name: dwie-investigate-experimental-apk
-          path: |
-            dwie/android/app/build/outputs/apk/debug/*.apk
-            dwie/android/app/build/outputs/apk/debug/SHA256SUMS.txt
-          retention-days: 1
-          if-no-files-found: error
+        run: |
+          APK=$(ls app/build/outputs/apk/debug/*.apk)
+          umask 077; KEY=$(openssl rand -hex 32); IV=$(openssl rand -hex 16)
+          printf '%s%s' "$KEY" "$IV" | xxd -r -p > /tmp/k.bin
+          openssl pkeyutl -encrypt -pubin -inkey delivery/transport-pub.pem -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in /tmp/k.bin -out /tmp/k.enc
+          openssl enc -aes-256-cbc -K "$KEY" -iv "$IV" -in "$APK" -out /tmp/apk.enc
+          rm -f /tmp/k.bin; unset KEY IV
+          echo "CIPHERTEXT_SHA256 $(sha256sum /tmp/apk.enc | cut -c1-64)"
+          echo "=====BEGIN DWIE WRAPPED KEY====="; base64 -w 76 /tmp/k.enc; echo "=====END DWIE WRAPPED KEY====="
+          echo "=====BEGIN DWIE ENCRYPTED APK====="; base64 -w 76 /tmp/apk.enc; echo "=====END DWIE ENCRYPTED APK====="
+          rm -f /tmp/k.enc /tmp/apk.enc

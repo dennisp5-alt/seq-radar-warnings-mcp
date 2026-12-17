@@ -103,8 +103,9 @@ test('new-investigation drafts and readiness: prepared only, nothing activated',
   assert.deepEqual(readdirSync(join(ROOT, '.github/workflows')).filter(f => /sign/i.test(f)), []);
 });
 
-test('0.3.0 build: checksum always logged; the APK is kept only for an approved [package-apk] commit', () => {
+test('0.3.0 build: checksum and signing certificate always logged; the APK leaves the runner only encrypted, for an approved [package-apk] commit', () => {
   const wf = read(join(ROOT, '.github/workflows/dwie-android-experimental.yml'));
   assert.match(wf, /- name: Checksum the experimental APK \(always[^\n]*\n\s+run: \|/);
-  assert.match(wf, /if: contains\(github\.event\.head_commit\.message, '\[package-apk\]'\)\n\s+uses: actions\/upload-artifact@v4/);
+  assert.doesNotMatch(wf, /upload-artifact|gh release/);
+  assert.match(wf, /=====BEGIN DWIE ENCRYPTED APK=====/);
 });

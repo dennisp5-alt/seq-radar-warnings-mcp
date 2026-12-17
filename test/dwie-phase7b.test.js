@@ -21,8 +21,14 @@ const KT = join(APP, 'src/main/java/au/com/seqweather/investigate');
 
 test('APK packaging: gated, short-lived artifact; never a release; no signing material in the experimental project', () => {
   const wf = read('.github/workflows/dwie-android-experimental.yml');
-  assert.match(wf, /if: contains\(github\.event\.head_commit\.message, '\[package-apk\]'\)\n\s+uses: actions\/upload-artifact@v4/);
-  assert.match(wf, /retention-days: 1/);
+  // 17 Dec (owner instruction): the plaintext APK is never uploaded from this public repository; only ciphertext for a
+  // single-use transport key leaves the runner, and only for [package-apk] commits.
+  assert.doesNotMatch(wf, /upload-artifact/);
+  assert.match(wf, /- name: Encrypted transfer for private owner delivery \(ciphertext only\)\n\s+if: contains\(github\.event\.head_commit\.message, '\[package-apk\]'\)/);
+  assert.match(wf, /rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256/); assert.match(wf, /aes-256-cbc/);
+  assert.match(wf, /apksigner" verify --verbose --print-certs/);
+  assert.match(read('dwie/android/delivery/transport-pub.pem'), /^-----BEGIN PUBLIC KEY-----/);
+  assert.deepEqual(walk('dwie/android').filter(f => /PRIVATE KEY/.test(read(f).slice(0, 200)) || /priv/i.test(f)), []);
   assert.match(wf, /sha256sum/);
   assert.doesNotMatch(wf, /gh release|releases\/|softprops|schedule:|pull_request|secrets\./);
   const g = read(join(APP, 'build.gradle.kts'));

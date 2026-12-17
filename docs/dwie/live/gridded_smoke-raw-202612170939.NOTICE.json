@@ -1,0 +1,9 @@
+{
+ "applies_to": "docs/dwie/live/gridded_smoke-raw-202612170939.json.gz",
+ "raw_sha256": "60e15372ce6742440dfa6b10bec985e867b4b85139940a06fb79b22f8b9f7154",
+ "mask_required": true,
+ "rh_clamp_required": true,
+ "vertical_velocity": "stored, not interpreted",
+ "protected_period": "forecast fields for 17 Dec 2026 (hold-out period): technical verification only; not for evaluation, tuning or development",
+ "version": "gridqc-1"
+}

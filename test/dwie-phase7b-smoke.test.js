@@ -74,3 +74,22 @@ test('smoke-test analysis: offline, checksum-verified, no defects; weaknesses re
   const src = readFileSync('tools/dwie/smoke-analysis.mjs', 'utf8');
   assert.doesNotMatch(src, /\bfetch\(|https?:\/\/|ledger\.reserve|outcome|verification_/);
 });
+
+test('post-smoke-test engineering (gridqc-1): RH clamp, any-level masking, edge confidence, inactive costed manifests', async () => {
+  const { clampRh, rhQc, maskLevels, derivativeConfidence, proposedGridCost, PROPOSED_GRIDS, RAW_GRID_NOTICE } = await import('../dwie/gridqc.js');
+  const { parseGrid } = await import('../dwie/grid.js');
+  const { gunzipSync } = await import('node:zlib');
+  assert.deepEqual([clampRh(101), clampRh(-2), clampRh(55), clampRh(null)], [100, 0, 55, null]);
+  const P = parseGrid(JSON.parse(gunzipSync(readFileSync('docs/dwie/live/gridded_smoke-raw-202612170939.json.gz')).toString()), 'ecmwf_ifs025');
+  const q = rhQc(P); assert.equal(q.report.relative_humidity_500hPa.above_100, 4); assert.ok(q.clamped.relative_humidity_500hPa.flat(2).every(x => x <= 100));
+  assert.equal(P.fields.relative_humidity_500hPa.flat(2).filter(x => x > 100).length, 4, 'raw values are not altered');
+  const m = maskLevels(P, 1); assert.equal(m.levels[925].counts['below ground'], 1); assert.equal(m.levels[850].counts['below ground'] ?? 0, 0); assert.equal(m.levels[925].below_ground_values_served_and_removed, 4);
+  assert.match(m.surface_pressure_source, /estimate/);
+  assert.deepEqual(derivativeConfidence([['centred', 'one-sided', 'missing']])[0].map(x => x && x.split(' ')[0]), ['standard', 'lower', null]);
+  const c = Object.keys(PROPOSED_GRIDS).map(g => proposedGridCost(g));
+  assert.deepEqual(c.map(x => [x.points, x.variables, x.weighted, x.within_hour, x.active]), [[36, 29, 104.4, true, false], [36, 30, 108, true, false], [64, 30, 192, true, false], [121, 30, 363, false, false]]);
+  assert.equal(RAW_GRID_NOTICE.mask_required, true);
+  const notice = JSON.parse(readFileSync('docs/dwie/live/gridded_smoke-raw-202612170939.NOTICE.json', 'utf8'));
+  assert.equal(notice.raw_sha256, auth.closure.raw_sha256); assert.match(notice.protected_period, /not for evaluation/);
+  assert.equal(smokeTestPlan().weighted, 104.4, 'the smoke-test manifest itself is unchanged');
+});

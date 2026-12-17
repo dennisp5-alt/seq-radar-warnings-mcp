@@ -9,6 +9,7 @@ import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { GRID, GRID_POINTS, VARIABLES, SUPPORT, parseGrid } from '../../dwie/grid.js';
 import { mask925, surfacePressure, VERTICAL_VELOCITY } from '../../dwie/gridmask.js';
+import { maskLevels, rhQc, derivativeConfidence, RAW_GRID_NOTICE, GRIDQC_VERSION } from '../../dwie/gridqc.js';
 import { windToUV, specificHumidity, gradient, divergence, moistureFlux, pressureGradient, frontalZone, R_EARTH } from '../../dwie/spatial.js';
 
 const resFile = process.argv[2]; if (!resFile) { console.error('usage: smoke-analysis.mjs <result json>'); process.exit(2); }
@@ -129,6 +130,14 @@ add('boundary effects', ratio > 2 ? 'weakness' : 'note', `Edge cells (20 of 36) 
 // 9. vertical velocity: stored, ranges only
 out.vertical_velocity = { status: VERTICAL_VELOCITY.status, unit_served: units.vertical_velocity_850hPa, w850: stats(P.fields.vertical_velocity_850hPa?.flat(2) ?? []), w500: stats(P.fields.vertical_velocity_500hPa?.flat(2) ?? []) };
 add('vertical velocity', 'note', `Served in ${units.vertical_velocity_850hPa}; 850 hPa ${out.vertical_velocity.w850.min} to ${out.vertical_velocity.w850.max}, 500 hPa ${out.vertical_velocity.w500.min} to ${out.vertical_velocity.w500.max}. Stored only: sign convention and conversion still unverified, so no ascent or subsidence is inferred.`);
+
+// 10. post-smoke-test engineering (gridqc-1): any-level masking, RH QC, derivative confidence — applied to the same raw data
+const ml = P.times.map((_, t) => maskLevels(P, t, [925, 850, 700]));
+out.gridqc = { version: GRIDQC_VERSION, notice: RAW_GRID_NOTICE.text,
+  mask_levels: Object.fromEntries([925, 850, 700].map(l => [l, { below_ground_per_step: ml.map(m => m.levels[l].counts['below ground'] || 0), served_and_removed: ml.reduce((a, m) => a + m.levels[l].below_ground_values_served_and_removed, 0) }])),
+  surface_pressure_source: ml[0].surface_pressure_source, rh: rhQc(P).report,
+  derivative_confidence_cells: (() => { const c = derivativeConfidence(divergence(...Object.values(uv('850hPa', 0))).method).flat(); return { standard: c.filter(x => x?.startsWith('standard')).length, lower: c.filter(x => x?.startsWith('lower')).length }; })() };
+add('gridqc-1', 'note', `Any-level masking (925/850/700 hPa) below ground per step: 925 ${out.gridqc.mask_levels[925].below_ground_per_step.join('/')}, 850 ${out.gridqc.mask_levels[850].below_ground_per_step.join('/')}, 700 ${out.gridqc.mask_levels[700].below_ground_per_step.join('/')}; served-then-removed values ${[925, 850, 700].map(l => out.gridqc.mask_levels[l].served_and_removed).join('/')}. Derivative confidence: ${out.gridqc.derivative_confidence_cells.standard} standard, ${out.gridqc.derivative_confidence_cells.lower} lower (edge) cells.`);
 
 out.findings = findings;
 const dir = 'docs/dwie/phase7b/smoke'; mkdirSync(dir, { recursive: true });

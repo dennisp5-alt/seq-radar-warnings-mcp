@@ -175,7 +175,7 @@ private fun LazyListScope.models(env: JSONObject?) {
     val m = env.o("data").o("models")
     envBanner(env)
     card { H("Conventional models"); Rows(listOf("Model", "Status", "In this investigation", "Max °C", "Rain mm", "Missing"), m.a("conventional").objs().map { listOf(it.optString("name"), it.optString("registry_status"), if (it.optBoolean("in_this_investigation")) "yes (${it.s("init_utc")})" else "no — no guidance shown", num(it.o("values").n("tmax_c")), num(it.o("values").n("rain_mm")), it.a("missing_variables").strs().joinToString(", ").ifEmpty { "–" }) }) }
-    card { H("AI models"); Rows(listOf("Model", "Status", "Parent analysis", "In this investigation", "Independence"), m.a("ai").objs().map { listOf(it.optString("name"), it.optString("registry_status"), it.optString("parent_analysis"), if (it.optBoolean("in_this_investigation")) "yes" else "no", it.optString("independence")) }); P("${m.s("rule")} Independent families: ${m.o("independence").optInt("independent_count")}.", true) }
+    card { H("AI models"); Rows(listOf("Model", "Status", "Parent analysis", "In this investigation", "Independence"), m.a("ai").objs().map { listOf(it.optString("name"), it.optString("registry_status"), it.optString("parent_analysis"), if (it.optBoolean("in_this_investigation")) "yes" else "no", it.optString("independence")) }); P("${m.s("rule")} Independent families: ${mnum(.o("independence").n("independent_count"), 0)}.", true) }
 }
 
 private fun LazyListScope.ensembles(env: JSONObject?) {
@@ -275,10 +275,10 @@ private fun LazyListScope.sources(src: JSONObject?, res: JSONObject?) {
     card { H("Model sources (stored records)"); Rows(listOf("Model", "Last cycle", "Age", "Stale"), s.a("sources").objs().map { listOf(it.optString("id"), it.s("last_successful_cycle_utc") ?: "–", num(it.n("cycle_age_h"), 0, "h"), if (it.optBoolean("stale")) "yes" else "no") }) }
     card { H("Integrations"); s.a("integrations").objs().forEach { P("${it.optString("id")}: ${if (it.optBoolean("enabled")) "enabled" else "off (approval required)"}", true) } }
     card { H("Resources (stored ledger snapshot)")
-        P("DWIE weighted calls on ${r.o("consumption").s("day")}: ${num(r.o("consumption").n("dwie_weighted"))} of ${r.o("limits").optInt("standard_daily_weighted")}")
-        P("Rolling-hour peak: ${num(r.o("rolling_hour_peak").n("reserved"), 0)} reserved / ${num(r.o("rolling_hour_peak").n("actual"), 0)} actual of ${r.o("limits").optInt("rolling_hour")}")
+        P("DWIE weighted calls on ${r.o("consumption").s("day")}: ${num(r.o("consumption").n("dwie_weighted"))} of ${rnum(.o("limits").n("standard_daily_weighted"), 0)}")
+        P("Rolling-hour peak: ${num(r.o("rolling_hour_peak").n("reserved"), 0)} reserved / ${num(r.o("rolling_hour_peak").n("actual"), 0)} actual of ${rnum(.o("limits").n("rolling_hour"), 0)}")
         P("Open reservations ${r.o("reservations").a("open").length()} · abandoned ${r.o("reservations").a("abandoned").length()} · halt ${r.s("halt") ?: "none"}")
-        P("Archive remaining ${num(r.o("archive").n("remaining_bytes")?.div(1e9), 2, "GB")} of 20 GB · gridded allowance ${r.o("limits").optInt("gridded_daily_weighted")}")
+        P("Archive remaining ${num(r.o("archive").n("remaining_bytes")?.div(1e9), 2, "GB")} of 20 GB · gridded allowance ${rnum(.o("limits").n("gridded_daily_weighted"), 0)}")
         P(r.o("consumption").o("shared_provider_ip").s("note") ?: "", true) }
 }
 

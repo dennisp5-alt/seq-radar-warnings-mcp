@@ -5,7 +5,7 @@
 import { envelope, CONTRACTS_VERSION } from './contracts.js';
 import { overviewScreen, synopticScreen, modelsScreen, ensembleScreen, triggersScreen, severeScreen, confidenceScreen, mapLayers, evolutionScreen, resourcesScreen, sourcesScreen, accuracyScreen, soundingsScreen } from './screens.js';
 import { observationsScreen, tropicalScreen, claimsScreen, bomScreen } from './evidence-ui.js';
-import { buildReport } from './report15.js';
+import { buildReport2 } from './report15v2.js';
 import { rollingHourAudit } from './ledgeraudit.js';
 import { APPROVALS } from './approvals.js';
 import { periodOf } from './periods.js';
@@ -47,8 +47,12 @@ export function createApi(repo, { nowUtc = () => new Date().toISOString() } = {}
     get_claims: ({ target, version, place }) => { const { inv, frozen } = load(target, version); const pl = firstPlace(inv, place);
       return envelope('investigation.claims', claimsScreen(repo.claims(target), inv, { place: pl, day: inv.target, nowUtc: nowUtc() }), { source: src(target, frozen) }); },
     get_bom_comparison: ({ target, version }) => { const { inv, frozen, version: v } = load(target, version); return envelope('investigation.bom', bomScreen(inv, repo.bom(target, v)), { source: src(target, frozen) }); },
-    get_report: ({ target, version, place }) => { const { inv, frozen } = load(target, version); const pl = firstPlace(inv, place); const r = buildReport(inv, { target: repo.target(target), place: pl, bom: repo.bom(target, inv.version) });
-      return bounded(envelope('investigation.report', { parts: r.parts, text: r.text, header: r.header, spec_note: r.spec_note }, { source: src(target, frozen) })); },
+    // Phase 7B: report15-2 (presentation corrections; report15-1 stays in report15.js for reproduction). Evolution uses only
+    // versions up to and including the one requested, so an earlier report never shows later information.
+    get_report: ({ target, version, place }) => { const { inv, frozen } = load(target, version); const pl = firstPlace(inv, place), t = repo.target(target);
+      const order = repo.versions(target).map(v => v.version), upTo = order.slice(0, order.indexOf(inv.version) + 1).map(v => repo.record(target, v).inv);
+      const r = buildReport2(inv, { target: t, place: pl, bom: repo.bom(target, inv.version), evolution: upTo.length > 1 ? evolutionScreen(t, upTo, { place: pl }) : null, annotations: repo.annotations?.(target, inv.version) ?? null });
+      return bounded(envelope('investigation.report', { parts: r.parts, appendices: r.appendices, text: r.text, header: r.header, spec_note: r.spec_note, report_version: r.version }, { source: src(target, frozen) })); },
     get_source_status: ({ target, version }) => { const { inv, frozen } = load(target, version); return envelope('status.sources', sourcesScreen(inv, { approvals: APPROVALS, nowUtc: nowUtc() }), { source: src(target, frozen) }); },
     get_resource_status: () => { const L = repo.ledger(); if (!L) return envelope('status.resources', { limits: null, consumption: null, reservations: null, halt: null, archive: null, rolling_hour_peak: null }, { missing: ['ledger snapshot not available locally'] });
       const rs = Object.entries(L.reservations).map(([run_id, v]) => ({ ...v, run_id })); return envelope('status.resources', resourcesScreen(L, rollingHourAudit(rs), { nowUtc: nowUtc() }), { source: { ledger: 'stored snapshot' } }); },

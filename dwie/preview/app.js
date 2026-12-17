@@ -41,7 +41,7 @@ function render() {
 }
 function copy(kind) {
   const ov = OV().data, rep = V('report').data;
-  const text = kind === 'summary' ? ['EXPERIMENTAL — independent investigation, not an official forecast. Official BOM warnings are authoritative.', `${ov.location.name}, ${ov.target.focus_day} (${ov.version.selected}, issued ${ov.issue_utc}):`, ov.summary.statement,
+  const text = kind === 'summary' ? ['EXPERIMENTAL — independent investigation, not an official forecast. Official BOM warnings are authoritative.', `${ov.location.name}, ${ov.target.focus_day} (${ov.version.selected}, issued ${ov.issue_utc}):`, ov.summary.labelled_statement ?? ov.summary.statement,
     `Confidence: ${ov.summary.confidence ?? 'not assessed'}.`, 'Probabilities are raw ensemble fractions (uncalibrated). Accuracy: awaiting Phase 7 validation.'].join('\n') : rep.text;
   navigator.clipboard?.writeText(text).then(() => toast('Copied'), () => toast('Copy blocked by the browser'));
 }
@@ -94,7 +94,7 @@ const VIEWS = {
   investigate() {
     const ov = OV(), d = ov.data;
     return `${banner(ov)}<p class="screen-title">${esc(d.location.name)} · ${esc(d.target.focus_day)} · version ${esc(d.version.selected)} (issued ${esc(d.issue_utc)})</p>
-      <p class="conclusion">${esc(d.summary.statement)}</p>
+      <p class="conclusion">${esc(d.summary.labelled_statement ?? d.summary.statement)}</p>${d.summary.labelled_statement ? `<p class="note">Frozen wording: ${esc(d.summary.statement)}</p>` : ''}
       <p class="meta">Lead ${num(d.summary.lead_days, 1)} days (${esc(d.summary.lead_band ?? '–')}) · confidence ${esc(d.summary.confidence ?? 'not assessed')} · ${d.freshness.mixed_cycles ? 'models from different cycles' : 'all models from one cycle'} · status: ${esc(d.status.text)}</p>
       <div class="ledger"><div class="for"><h3>Supporting evidence</h3>${list(d.supporting)}</div><div class="against"><h3>Limiting evidence</h3>${list(d.limiting)}</div></div>
       <div class="block"><h2>Alternative scenarios</h2>${list(d.alternatives)}</div>
@@ -210,7 +210,7 @@ const VIEWS = {
   },
   report() {
     const r = V('report');
-    return `${banner(r)}<h1 class="screen-title">Full investigation report (15 parts)</h1><p class="note">${esc(r.data.spec_note)}</p><div class="actions"><button data-copy="full">Copy full investigation</button></div><pre class="report">${esc(r.data.text)}</pre>`;
+    return `${banner(r)}<h1 class="screen-title">Full investigation report (15 parts)</h1><p class="note">${esc(r.data.spec_note)} Renderer ${esc(r.data.report_version ?? 'report15-1')}: presentation corrections only; frozen records unchanged.</p><div class="actions"><button data-copy="full">Copy full investigation</button></div><pre class="report">${esc(r.data.text)}</pre>`;
   },
   accuracy() {
     const a = B.accuracy.data;

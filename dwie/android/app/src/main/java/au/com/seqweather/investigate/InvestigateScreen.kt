@@ -130,10 +130,11 @@ private fun LazyListScope.overview(ctx: Context, env: JSONObject?, rep: JSONObje
     envBanner(env)
     card {
         Text("${d.o("location").s("name")} · ${d.o("target").s("focus_day")} · ${d.o("version").s("selected")} (issued ${d.s("issue_utc")})", color = TextMuted, fontSize = 12.sp)
-        Text(s.s("statement") ?: "–", color = TextMain, fontSize = 19.sp, lineHeight = 26.sp)
+        Text(s.s("labelled_statement") ?: s.s("statement") ?: "–", color = TextMain, fontSize = 19.sp, lineHeight = 26.sp)
+        if (s.s("labelled_statement") != null) P("Frozen wording: ${s.s("statement")}", true)
         P("Lead ${num(s.n("lead_days"))} days (${s.s("lead_band") ?: "–"}) · confidence ${s.s("confidence") ?: "not assessed"} · ${if (d.o("freshness")?.optBoolean("mixed_cycles") == true) "models from different cycles" else "one model cycle"}", true)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = { copy(ctx, listOf(HEAD, "${d.o("location").s("name")}, ${d.o("target").s("focus_day")} (${d.o("version").s("selected")}, issued ${d.s("issue_utc")}):", s.s("statement"), "Confidence: ${s.s("confidence") ?: "not assessed"}.", "Probabilities are raw ensemble fractions (uncalibrated). Accuracy: awaiting Phase 7 validation.").joinToString("\n")) }) { Text("Copy forecast summary") }
+            TextButton(onClick = { copy(ctx, listOf(HEAD, "${d.o("location").s("name")}, ${d.o("target").s("focus_day")} (${d.o("version").s("selected")}, issued ${d.s("issue_utc")}):", s.s("labelled_statement") ?: s.s("statement"), "Confidence: ${s.s("confidence") ?: "not assessed"}.", "Probabilities are raw ensemble fractions (uncalibrated). Accuracy: awaiting Phase 7 validation.").joinToString("\n")) }) { Text("Copy forecast summary") }
             TextButton(onClick = { copy(ctx, rep.o("data").s("text") ?: "") }) { Text("Copy full investigation") }
         }
     }
@@ -196,7 +197,7 @@ private fun LazyListScope.evolution(ctx: Context, env: JSONObject?) {
     envBanner(env)
     card { H("Raw chance of 5 mm or more"); VersionLineChart(d.a("series").objs().firstOrNull { it.optString("variable") == "rain_ge5_pct" }.a("lines").objs(), xs, "% of members (raw, uncalibrated)") }
     card { H("Ensemble median maximum temperature"); VersionLineChart(d.a("series").objs().firstOrNull { it.optString("variable") == "tmax_median_c" }.a("lines").objs(), xs, "°C"); P("Gaps mean the model was not in that version. ${d.s("method")}.", true) }
-    d.a("versions").objs().forEach { v -> card { H("${v.optString("version")} — ${v.optString("created_utc")}"); P(v.s("statement") ?: "–") } }
+    d.a("versions").objs().forEach { v -> card { H("${v.optString("version")} — ${v.optString("created_utc")}"); P("Frozen wording: ${v.s("statement") ?: "–"}") } }
     d.a("changes").objs().forEach { c -> card {
         H("${c.optString("from")} → ${c.optString("to")}"); Bullets(c.o("explained").a("lines").strs(), "No material change")
         c.a("newly_available").strs().takeIf { it.isNotEmpty() }?.let { P("Newly available (not a forecast change): ${it.joinToString(", ")}", true) }
@@ -287,5 +288,7 @@ private fun LazyListScope.report(ctx: Context, env: JSONObject?) {
     envBanner(env)
     card { P(d.s("spec_note") ?: "", true)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { TextButton(onClick = { copy(ctx, d.s("text") ?: "") }) { Text("Copy full investigation") }; TextButton(onClick = { share(ctx, "DWIE investigation report", d.s("text") ?: "") }) { Text("Export") } } }
-    d.a("parts").objs().forEach { p -> card { H("${p.optInt("n")}. ${p.optString("title")}"); p.a("lines").strs().forEach { Text(it, color = TextMain, fontSize = 13.sp, fontFamily = if (it.length > 160) FontFamily.Default else FontFamily.Default) } } }
+    d.a("parts").objs().forEach { p -> card { H("${p.optInt("n")}. ${p.optString("title")}"); p.a("lines").strs().forEach { Text(it, color = TextMain, fontSize = 13.sp, fontFamily = FontFamily.Default) } } }
+    d.a("appendices").objs().forEach { p -> card { H("Appendix ${p.optString("id")}. ${p.optString("title")}"); p.a("lines").strs().forEach { Text(it, color = TextMain, fontSize = 13.sp) } } }
+    card { P("Renderer ${d.s("report_version") ?: "report15-1"}: presentation corrections only; frozen records unchanged.", true) }
 }

@@ -20,6 +20,8 @@ export function fileRepo(root, { observations = [], claims = {}, profiles = [], 
       return { inv: JSON.parse(text), frozen: f };
     },
     ledger: () => ledgerFile && existsSync(ledgerFile) ? JSON.parse(readFileSync(ledgerFile, 'utf8')) : null,
+    // Phase 7B: report15-2 presentation annotations (derived from manifest-verified raw files; null when not recorded)
+    annotations: (id, version) => { const p = join(root, 'docs/dwie/phase7b/annotations', `${id}-${version}.json`); return /^tgt-[a-z0-9-]+$/.test(id) && /^v\d+$/.test(version) && existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : null; },
     observations: () => observations, claims: (id) => claims[id] ?? [], profiles: () => profiles, bom: (id, version) => bom[`${id}:${version}`] ?? null,
   };
 }

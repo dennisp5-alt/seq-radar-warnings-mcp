@@ -13,6 +13,7 @@ import { evolutionSeries, persistenceChain, compareVersions, explainChanges } fr
 import { droppedAlternatives } from './narrative.js';
 import { THRESHOLDS, levelLabel } from './severe-thresholds.js';
 import { OFFSHORE_POINTS } from './targets.js';
+import { labelledStatement } from './summarystats.js';
 
 const RAW = 'raw ensemble probability (uncalibrated member fraction; Phase 7 calibration has not been done)';
 const notAvail = (reason) => ({ status: 'not available', reason });
@@ -48,7 +49,7 @@ export function overviewScreen(inv, { place, target = null, versions = null, off
     model_cycles: cycles,
     freshness: { inputs_cutoff_utc: inv.inputs_cutoff_utc ?? null, oldest_cycle_utc: Object.values(cycles).sort()[0] ?? null, cycle_ages_h: ages,
       mixed_cycles: new Set(Object.values(cycles)).size > 1, note: nowUtc ? null : 'age not shown: no reference time supplied' },
-    summary: { statement: s.lead_statement ?? s.leading, detail: s.leading, lead_days: val(s.lead_days), lead_band: s.lead_days !== undefined ? leadBand(s.lead_days * 24).band : null, confidence: s.confidence ?? null },
+    summary: { statement: s.lead_statement ?? s.leading, labelled_statement: labelledStatement(inv, { place }), statement_note: 'statement = frozen wording; labelled_statement = same values with corrected derivation labels (report15-2)', detail: s.leading, lead_days: val(s.lead_days), lead_band: s.lead_days !== undefined ? leadBand(s.lead_days * 24).band : null, confidence: s.confidence ?? null },
     supporting: s.supporting?.length ? s.supporting : [],
     limiting: [...(s.limiting || []), ...(inv.warnings || []).filter(w => /lead|cycle|lacks|not reaching/i.test(w))],
     alternatives: s.alternatives || [],

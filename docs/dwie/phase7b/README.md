@@ -10,12 +10,12 @@ Phase 7C has not started. Nothing below claims that DWIE is better than anything
 | --- | --- |
 | Project | `dwie/android`, a separate Gradle project. The production `android-app` is untouched. |
 | App id | `au.com.seqweather.intelligence.investigate.experimental` (production is `au.com.seqweather.intelligence`) |
-| Version | 0.2.0-experimental (versionCode 2) |
-| Commit | `9bd9a39c7cd0913c0ccf9c42418debabca982835` |
-| Build | GitHub Actions run 49939173463, finished 2026-12-17 00:14:48 UTC (10:14 AEST) |
-| APK | `app-debug.apk`, about 10.6 MB zipped, SHA-256 `e1e5d7f3a9a7da040c23e07e514be5a5187f2fc205f9eaf6be4609680e5b4926` |
+| Version | 0.2.1-experimental (versionCode 3), with the report15-2 corrected report |
+| Commit | `c5faf647b3b488ef5a7dad3588e3a3e8c30c5a4f` |
+| Build | GitHub Actions run 49943192266, finished 2026-12-17 00:40:12 UTC (10:40 AEST) |
+| APK | `app-debug.apk`, about 10.7 MB zipped, SHA-256 `79156ce087afeea570472f7ca78c669b891229fd90be8b1f05302e1604698d80` |
 | Signing | The CI runner's temporary debug key, never stored. No production signing credentials were used or exposed. |
-| Distribution | A workflow artifact kept for 1 day (expires 2026-12-18 00:14 UTC). Uploaded only for commits marked `[package-apk]`. Never a GitHub release. |
+| Distribution | A workflow artifact kept for 1 day (expires 2026-12-18 00:40 UTC). The superseded 0.2.0 artifacts were deleted. Uploaded only for commits marked `[package-apk]`. Never a GitHub release. |
 | Delivery | **Not yet delivered.** This session's network allowlist blocks GitHub's artifact storage host, so the APK could not be downloaded here to send privately. The owner can download it from the run page, or allow the host so it can be sent in chat. The artifact is deleted once the owner has it. |
 
 Earlier phases never produced an APK: the Phase 6 workflow only compiled the code. That is why no app reached you.
@@ -284,3 +284,12 @@ The Phase 6 workflow assertion was changed, not weakened. It used to forbid any 
 gated, 1-day upload, and still forbids releases, schedules, production paths, weather hosts and the ledger. The
 Android unit tests gained 3 tests for source configuration, bundle completeness and missing values. The full
 regression results are in the readiness report.
+
+## 14. Report quality audit
+
+See [REPORT-AUDIT.md](REPORT-AUDIT.md). In summary:
+
+- 13 presentation defects were confirmed and corrected in the new renderer report15-2.
+- report15-1 and the frozen v1 to v4 records are unchanged.
+- 7 methodology changes are proposed and await approval; none is implemented.
+- 16 regression tests cover the corrections.

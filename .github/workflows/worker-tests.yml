@@ -33,6 +33,7 @@ jobs:
         run: for f in *.js; do node --check "$f"; done
       - name: Unit and integration tests (no network; every test must run, none skipped)
         run: |
+          set -o pipefail
           node --test test/*.test.js | tee test-output.txt
           grep -q '^# skipped 0$' test-output.txt || { echo "A test was skipped; the full suite must run"; exit 1; }
       - name: Live smoke run against real providers (informational)

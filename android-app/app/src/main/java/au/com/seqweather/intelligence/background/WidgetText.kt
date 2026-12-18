@@ -42,6 +42,17 @@ data class WidgetContent(
     val stale: Boolean
 )
 
+/** Warning data older than this is shown as unknown on the widget, never as "No matched warnings". */
+const val WARNINGS_CURRENT_MS = 90 * 60_000L
+
+/**
+ * Whether the widget may state a warning count: the feed was checked successfully (status not unavailable,
+ * feed_ok not false) and recently. Anything else is "Warnings unknown".
+ */
+fun warningsCurrent(status: String?, feedOk: Boolean?, receivedMs: Long, nowMs: Long): Boolean =
+    status != null && status !in setOf("", "error") && !status.startsWith("unavailable") && feedOk != false &&
+        receivedMs > 0 && nowMs - receivedMs in 0 until WARNINGS_CURRENT_MS
+
 /** An observation older than this is shown as old, not current. */
 const val OBSERVATION_OLD_MS = 90 * 60_000L
 

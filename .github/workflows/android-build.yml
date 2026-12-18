@@ -1,4 +1,4 @@
-name: Android — SEQ Weather Intelligence
+name: Android — DWIE Weather (formerly SEQ Weather Intelligence)
 on:
   workflow_dispatch:
   push:
@@ -40,6 +40,29 @@ jobs:
         run: gradle :app:testDebugUnitTest --no-daemon --stacktrace
       - name: Compile Android debug APK
         run: gradle :app:assembleDebug --no-daemon --stacktrace
+      - name: Update compatibility with the published stable APK (signing certificate, package, version)
+        # Read-only: downloads the newest stable release APK and compares it with this build. An installed app
+        # updates in place only if the package and signing certificate match and the version code does not go down.
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          NEW=$(ls android-app/app/build/outputs/apk/debug/*.apk | head -n 1)
+          TAG=$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq '[.[]|select(.tag_name|test("^seq-weather-android-v[0-9.]+$"))][0].tag_name')
+          mkdir -p /tmp/stable && gh release download "$TAG" -D /tmp/stable -p '*-debug.apk' --clobber
+          OLD=$(ls /tmp/stable/*.apk | head -n 1)
+          cert() { "$BT/apksigner" verify --print-certs "$1" | sed -n 's/.*certificate SHA-256 digest: //p' | head -n 1; }
+          badge() { "$BT/aapt2" dump badging "$1" | head -n 1; }
+          echo "stable release: $TAG ($(basename "$OLD"))"; echo "  $(badge "$OLD")"; echo "  cert $(cert "$OLD")"
+          echo "this build:"; echo "  $(badge "$NEW")"; echo "  cert $(cert "$NEW")"
+          test "$(cert "$OLD")" = "$(cert "$NEW")" || { echo "FAIL: signing certificate differs; installed apps would not update"; exit 1; }
+          pkg() { badge "$1" | sed -n "s/.*name='\([^']*\)'.*/\1/p"; }
+          vc() { badge "$1" | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p"; }
+          test "$(pkg "$OLD")" = "$(pkg "$NEW")" || { echo "FAIL: package name differs"; exit 1; }
+          test "$(vc "$NEW")" -ge "$(vc "$OLD")" || { echo "FAIL: version code goes down"; exit 1; }
+          echo "PASS: same package and certificate; version code $(vc "$OLD") -> $(vc "$NEW")"
       - name: Publish test APK to GitHub Releases (no Actions artifact quota)
         # Branches build and test only, so a work-in-progress branch never replaces a published APK.
         if: success() && github.ref == 'refs/heads/main'
@@ -71,7 +94,7 @@ jobs:
             gh release edit "$TAG" --prerelease
           else
             gh release create "$TAG" "$ASSET" --prerelease \
-              --title "SEQ Weather Intelligence Android v$VERSION — Test APK" \
+              --title "DWIE Weather Android v$VERSION — Test APK" \
               --notes "Test build v$VERSION for personal use. From v0.1.5, every build is signed with the same test key, so it installs over the previous one. Model guidance, not an official warning service."
           fi
           echo "Published GitHub release: $TAG"
@@ -93,7 +116,7 @@ jobs:
             gh release upload "$TAG" "$ASSET"
           else
             gh release create "$TAG" "$ASSET" --prerelease --target "$GITHUB_SHA" \
-              --title "SEQ Weather Intelligence Android v$VERSION beta — under review" \
+              --title "DWIE Weather Android v$VERSION beta — under review" \
               --notes "Beta from ${GITHUB_REF_NAME} for review. Adds the experimental Severe Weather section. Same test signing key, installs over v0.1.9. Not an official warning service."
           fi
           # Rendered screens from the Robolectric tests, for review alongside the APK.

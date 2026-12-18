@@ -64,7 +64,7 @@ fun BriefingScreen(place: WeatherPlace, generate: suspend (String) -> FeedData) 
                 Choice("Period", listOf("today" to "Today", "tomorrow" to "Tomorrow", "next48" to "Next 48 h", "week" to "7 days"), period) { period = it }
                 Choice("Forecast", listOf("independent" to "Independent", "bom" to "Include BOM"), mode) { mode = it }
                 Choice("Format", listOf("short" to "Short", "detailed" to "Detailed", "bulletin" to "Bulletin", "comparison" to "Independent vs BOM", "technical" to "Technical"), format) { format = it }
-                Choice("Branding", listOf("seq" to "SEQ Weather Intelligence", "stormdesk" to "StormDesk", "none" to "None"), brand) { brand = it }
+                Choice("Branding", listOf("seq" to "DWIE Weather", "stormdesk" to "StormDesk", "none" to "None"), brand) { brand = it }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(selected = emoji, onClick = { emoji = !emoji }, label = { Text("Emojis") })
                     FilterChip(selected = hashtags, onClick = { hashtags = !hashtags }, label = { Text("Hashtags") })

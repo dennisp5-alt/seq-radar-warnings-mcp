@@ -1,4 +1,6 @@
-# SEQ Weather Intelligence — Native Android
+# DWIE Weather — Native Android
+
+_DWIE Weather · Independent Weather Intelligence. Formerly SEQ Weather Intelligence: the app id (`au.com.seqweather.intelligence`), signing key, icon, colours and data are unchanged, so existing installations update in place. Production forecasts come from the established forecasting system; DWIE (Deep Weather Investigation Engine) investigations are experimental, run separately in shadow mode, and are labelled wherever they appear._
 
 **v0.1.9 (development build)** · Kotlin + Jetpack Compose · Android 16 target / API 36 · min Android 8 / API 26
 
@@ -27,7 +29,7 @@ Future weather notifications are **not implemented**. Adding alerts requires run
 
 ### GitHub Actions (recommended)
 
-At the repository root, open **Actions → Android — SEQ Weather Intelligence** and select **Run workflow**. The workflow builds a debug APK with JDK 17, Gradle 8.13, AGP 8.13.2 and Android API 36. Download `SEQ-Weather-Intelligence-v0.1.4-debug.apk` from the repository's GitHub Release tagged `seq-weather-android-v0.1.4` after a successful build. This route avoids the exhausted Actions artifact-storage quota. A fresh build can use a different debug signing key; a new debug build may require uninstalling the old one first.
+At the repository root, open **Actions → Android — DWIE Weather (formerly SEQ Weather Intelligence)** and select **Run workflow**. The workflow builds a debug APK with JDK 17, Gradle 8.13, AGP 8.13.2 and Android API 36. Download `SEQ-Weather-Intelligence-v0.1.4-debug.apk` from the repository's GitHub Release tagged `seq-weather-android-v0.1.4` after a successful build. This route avoids the exhausted Actions artifact-storage quota. A fresh build can use a different debug signing key; a new debug build may require uninstalling the old one first.
 
 ### Android Studio
 

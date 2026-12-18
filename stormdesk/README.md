@@ -1,4 +1,6 @@
-# StormDesk Pro: SEQ Weather Intelligence website
+# StormDesk Pro: DWIE Weather website
+
+_DWIE Weather was formerly SEQ Weather Intelligence (proposed name, pending owner confirmation). The Worker name, D1 database, routes and visual identity are unchanged._
 
 The public website at https://seq-weather-stormdesk.dennisp5.workers.dev/, served by the Cloudflare Worker `seq-weather-stormdesk`. It is a separate Worker from the weather engine (`seq-radar-warnings-mcp`, in the repository root), and it only reads the engine's public read-only API.
 

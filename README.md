@@ -1,4 +1,6 @@
-# SEQ Radar & Warnings — Cloudflare Workers MCP
+# DWIE Weather — Cloudflare Workers MCP
+
+_Independent Weather Intelligence. DWIE Weather (proposed name, pending owner confirmation) was formerly SEQ Weather Intelligence; the repository, Worker names and addresses, database identifiers, API endpoints, app id, signing keys, logo, icons and colours are unchanged. Historical reports and records keep their original names. Production forecasts come from the established forecasting system; DWIE (Deep Weather Investigation Engine) investigations are experimental, run separately in shadow mode, and are labelled wherever they appear._
 
 Cloudflare-native read-only prototype. **The GitHub repository is source code: it does not mean the MCP is deployed or connected to ChatGPT yet.**
 
@@ -53,6 +55,15 @@ Cloudflare-native read-only prototype. **The GitHub repository is source code: i
 - [Cloudflare MCP handler documentation](https://developers.cloudflare.com/agents/model-context-protocol/apis/handler-api/)
 - [Cloudflare Workers Git integration](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/)
 
+
+## Android v0.10.0 — DWIE Weather (for review; not released until approved)
+
+- Product name: DWIE Weather (formerly SEQ Weather Intelligence). Original icon, colours, layouts and widgets unchanged.
+- Warning safety: the widget shows "Warnings unknown" when the warning feed failed or its data is over 90 minutes old; the Now
+  screen says a saved "none found" over 90 minutes old is not current. Never an all-clear.
+- Same app id and signing key: installs over v0.9.2 and keeps settings. Version code 29.
+- Backend (same release): StormDesk shows "Warning status not current" instead of "No warning issued" when the check is over
+  30 minutes old or the page is a stale fallback copy; get_app_status reports Android 0.10.0 as the latest release.
 
 ## v0.20.2 — post-release audit corrections (for review)
 - Independent briefings take nothing from BOM (model-only explanation; tested against changed BOM inputs).
@@ -272,7 +283,7 @@ We retain the existing `/mcp`, RainViewer radar, Queensland CAP-AU/BOM warning f
 
 ## v0.5 — free accuracy, reliability and dashboard upgrade
 
-**Main dashboard:** [SEQ Weather Intelligence](https://seq-radar-warnings-mcp.dennisp5.workers.dev/dashboard) — mobile-friendly, no paid third-party frontend packages.
+**Main dashboard:** [DWIE Weather](https://seq-radar-warnings-mcp.dennisp5.workers.dev/dashboard) — mobile-friendly, no paid third-party frontend packages.
 
 - **Model charts:** ECMWF, NOAA GFS and DWD ICON are compared hourly for CAPE, rainfall, pressure-layer vector wind difference and environmental gust estimates. Missing models and missing forecast fields remain visibly unavailable; no zero substitution.
 - **Live observations:** select any of nine BOM weather stations, display measurement age and direct station source.

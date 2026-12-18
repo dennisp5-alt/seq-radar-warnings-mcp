@@ -118,9 +118,9 @@ export function shell({title,body,description='Independent experimental weather 
  const navLinks=nav.map(([h,t])=>`<a href="${esc(h)}">${t}</a>`).join('');
  return `<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0A1726"><meta name="color-scheme" content="dark"><meta name="description" content="${esc(description)}">
-<title>${esc(title)}</title>${FONTS}<style>${CSS}</style></head><body>${sprite()}
+<title>${esc(title)}</title><meta name="application-name" content="DWIE Weather"><meta property="og:site_name" content="DWIE Weather">${FONTS}<style>${CSS}</style></head><body>${sprite()}
 <header class="top"><div class="wrap bar">
-<a class="brand" href="/?area=${esc(area)}" aria-label="SEQ Weather Intelligence home">${LOGO}<span><b>SEQ WEATHER <span class="l2">INTELLIGENCE</span></b><small>Independent forecasts for South East Queensland</small></span></a>
+<a class="brand" href="/?area=${esc(area)}" aria-label="DWIE Weather home">${LOGO}<span><b>DWIE <span class="l2">WEATHER</span></b><small>Independent Weather Intelligence</small></span></a>
 <nav class="inline-nav" aria-label="Main">${navLinks}</nav>
 <a class="bom" href="${BOM_WARNINGS}" rel="noopener" target="_blank" aria-label="Official BOM warnings (opens the Bureau of Meteorology website)">${glyph('ext',13)}BOM warnings</a>
 <details class="menu"><summary aria-label="Menu">${'<svg width="20" height="20" aria-hidden="true"><use href="#i-menu"/></svg>'}</summary>
@@ -128,7 +128,7 @@ export function shell({title,body,description='Independent experimental weather 
 </div></header>
 <main class="wrap">${body}</main>
 <footer class="wrap foot">
-<p><b>SEQ Weather Intelligence</b> is an independent, experimental forecasting service. It is not affiliated with the Bureau of Meteorology. Official forecasts and warnings come from the <a href="https://www.bom.gov.au/" rel="noopener" target="_blank">Bureau of Meteorology</a>; follow them and emergency services in any emergency.</p>
+<p><b>DWIE Weather</b> (formerly SEQ Weather Intelligence) is an independent, experimental forecasting service. Production forecasts come from the established forecasting system; DWIE (Deep Weather Investigation Engine) investigations are experimental, run separately in shadow mode, and are labelled wherever they appear. It is not affiliated with the Bureau of Meteorology. Official forecasts and warnings come from the <a href="https://www.bom.gov.au/" rel="noopener" target="_blank">Bureau of Meteorology</a>; follow them and emergency services in any emergency.</p>
 <p>Observations, official forecasts and warnings © Commonwealth of Australia, Bureau of Meteorology. Model data © <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo.com</a> (CC BY 4.0) from ECMWF, NOAA, DWD and the UK Met Office. Radar imagery via RainViewer. Map tiles © OpenStreetMap contributors.</p>
 <p>Automated bulletins are written by fixed rules from the data above, not by an AI writer. Times are Australian Eastern Standard Time (AEST, Brisbane).</p>
 </footer>
@@ -150,6 +150,7 @@ function officialBlock(v){
  if(w.local.length)return `<section class="official active" id="warnings" aria-label="Official BOM warnings"><span class="tag">Official BOM</span><b>${w.local.length===1?'Warning':w.local.length+' warnings'} for ${esc(v.place)}</b>
 <ul>${w.local.map(x=>`<li>${x.url?`<a href="${esc(x.url)}" rel="noopener" target="_blank">${esc(x.title)}</a>`:esc(x.title)}<small>${esc(x.basis)}${x.issued?'. Issued '+esc(x.issued):''}</small></li>`).join('')}</ul>
 <p>Follow the official warning. Our storm assessments below are experimental and do not replace it.</p></section>`;
+ if(!w.current)return `<section class="official" id="warnings" aria-label="Official BOM warnings"><span class="tag">Official BOM</span><b>Warning status not current</b><p>${w.checked?`The last successful check was ${esc(w.checked)} AEST. `:''}This is not an all-clear. Open the <a href="${BOM_WARNINGS}" rel="noopener" target="_blank">BOM warnings page</a> for current warnings.</p></section>`;
  return `<section class="official" id="warnings" aria-label="Official BOM warnings"><span class="tag">Official BOM</span><b>No warning issued for ${esc(v.place)}</b>
 <p>${w.regional_count?`${w.regional_count} warning${w.regional_count>1?'s':''} for the wider district may apply: ${w.regional.map(x=>x.url?`<a href="${esc(x.url)}" rel="noopener" target="_blank">${esc(x.title)}</a>`:esc(x.title)).join('; ')}. `:''}Checked ${esc(w.checked||'recently')} AEST in the BOM and Queensland feeds. Warnings can be issued at any time.</p></section>`;
 }
@@ -236,7 +237,7 @@ ${mapsPanel(v)}
 <section aria-label="Latest reports"><div class="head"><h2>Latest reports</h2><a class="src" href="/reports">All reports</a></div><div class="reports">${reportItems(rows.slice(0,4),nowMs)}</div></section>
 ${accuracyPanel(v)}
 </div></div>`;
- return shell({title:`${v.place} weather | SEQ Weather Intelligence`,body,area:v.area});
+ return shell({title:`${v.place} weather | DWIE Weather`,body,area:v.area});
 }
 const paragraphs=t=>String(t||'').split(/\n\s*\n/).filter(Boolean).map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join('');
 export function articlePage(r,{nowMs=Date.now()}={}){
@@ -249,14 +250,14 @@ export function articlePage(r,{nowMs=Date.now()}={}){
 <div style="font-size:16px;line-height:1.65;color:var(--ink);border-top:1px solid var(--line);margin-top:12px;padding-top:6px">${paragraphs(r.body_text)}</div>
 <p class="fine">Sources: ${esc(r.source_notes||'not recorded')}</p>
 <p class="notice">Independent reporting, not an official warning. For current warnings see the <a href="${BOM_WARNINGS}" rel="noopener" target="_blank">Bureau of Meteorology</a>.</p></article>`;
- return shell({title:`${r.title} | SEQ Weather Intelligence`,body,description:r.summary,area:AREAS[r.area]?r.area:'toowoomba'});
+ return shell({title:`${r.title} | DWIE Weather`,body,description:r.summary,area:AREAS[r.area]?r.area:'toowoomba'});
 }
 export function reportsPage(rows,{nowMs=Date.now(),log=[]}={}){
  const body=`<div style="max-width:760px;margin:16px auto 0"><div class="head"><h2 style="font-size:24px;color:var(--ink)">Reports</h2><span class="src">Newest first</span></div>
 <p class="fine" style="margin-bottom:10px">Automated bulletins are written by fixed rules at 7:00 am, 12:30 pm and 5:30 pm AEST from the BOM forecast (official) and the forecast models (independent). Storm reviews are written from reports we receive and say what they rely on.</p>
 <div class="reports">${reportItems(rows,nowMs)}</div></div>`;
- return shell({title:'Reports | SEQ Weather Intelligence',body});
+ return shell({title:'Reports | DWIE Weather',body});
 }
 export function errorPage(status,text){
- return shell({title:status+' | SEQ Weather Intelligence',body:`<div style="max-width:620px;margin:40px auto"><h2 style="font-size:24px;color:var(--ink)">${esc(text)}</h2><p class="fine"><a href="/">Go to the forecast</a></p></div>`});
+ return shell({title:status+' | DWIE Weather',body:`<div style="max-width:620px;margin:40px auto"><h2 style="font-size:24px;color:var(--ink)">${esc(text)}</h2><p class="fine"><a href="/">Go to the forecast</a></p></div>`});
 }

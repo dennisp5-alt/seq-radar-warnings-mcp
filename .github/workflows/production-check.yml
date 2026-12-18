@@ -43,3 +43,6 @@ jobs:
           ARGS=""
           if [ -n "$EXPECT_VERSION" ]; then ARGS="--expect-version=$EXPECT_VERSION"; fi
           node tools/e2e/check-mcp.mjs https://seq-radar-warnings-mcp.dennisp5.workers.dev $ARGS
+      - name: Live feeds (forecasts, observations, radar, official warnings, StormDesk)
+        if: ${{ !cancelled() }}
+        run: node tools/prodcheck/feeds.mjs https://seq-radar-warnings-mcp.dennisp5.workers.dev https://seq-weather-stormdesk.dennisp5.workers.dev

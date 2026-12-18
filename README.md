@@ -56,6 +56,15 @@ Cloudflare-native read-only prototype. **The GitHub repository is source code: i
 - [Cloudflare Workers Git integration](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/)
 
 
+## Android v0.10.0 — DWIE Weather (for review; not released until approved)
+
+- Product name: DWIE Weather (formerly SEQ Weather Intelligence). Original icon, colours, layouts and widgets unchanged.
+- Warning safety: the widget shows "Warnings unknown" when the warning feed failed or its data is over 90 minutes old; the Now
+  screen says a saved "none found" over 90 minutes old is not current. Never an all-clear.
+- Same app id and signing key: installs over v0.9.2 and keeps settings. Version code 29.
+- Backend (same release): StormDesk shows "Warning status not current" instead of "No warning issued" when the check is over
+  30 minutes old or the page is a stale fallback copy; get_app_status reports Android 0.10.0 as the latest release.
+
 ## v0.20.2 — post-release audit corrections (for review)
 - Independent briefings take nothing from BOM (model-only explanation; tested against changed BOM inputs).
 - Full technical briefings (independent, standard, comparison) from cached data; new read-only connector tool `get_daily_briefing`.

@@ -12,6 +12,13 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Full history: the DWIE frozen-record and protocol tests compare files with the commits they were frozen at.
+          fetch-depth: 0
+      - name: Require full Git history (fail closed)
+        run: |
+          test "$(git rev-parse --is-shallow-repository)" = "false" || { echo "Shallow clone: frozen-record checks cannot run"; exit 1; }
+          echo "Full history: $(git rev-list --count HEAD) commits"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

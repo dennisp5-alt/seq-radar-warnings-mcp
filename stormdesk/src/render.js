@@ -150,6 +150,7 @@ function officialBlock(v){
  if(w.local.length)return `<section class="official active" id="warnings" aria-label="Official BOM warnings"><span class="tag">Official BOM</span><b>${w.local.length===1?'Warning':w.local.length+' warnings'} for ${esc(v.place)}</b>
 <ul>${w.local.map(x=>`<li>${x.url?`<a href="${esc(x.url)}" rel="noopener" target="_blank">${esc(x.title)}</a>`:esc(x.title)}<small>${esc(x.basis)}${x.issued?'. Issued '+esc(x.issued):''}</small></li>`).join('')}</ul>
 <p>Follow the official warning. Our storm assessments below are experimental and do not replace it.</p></section>`;
+ if(!w.current)return `<section class="official" id="warnings" aria-label="Official BOM warnings"><span class="tag">Official BOM</span><b>Warning status not current</b><p>${w.checked?`The last successful check was ${esc(w.checked)} AEST. `:''}This is not an all-clear. Open the <a href="${BOM_WARNINGS}" rel="noopener" target="_blank">BOM warnings page</a> for current warnings.</p></section>`;
  return `<section class="official" id="warnings" aria-label="Official BOM warnings"><span class="tag">Official BOM</span><b>No warning issued for ${esc(v.place)}</b>
 <p>${w.regional_count?`${w.regional_count} warning${w.regional_count>1?'s':''} for the wider district may apply: ${w.regional.map(x=>x.url?`<a href="${esc(x.url)}" rel="noopener" target="_blank">${esc(x.title)}</a>`:esc(x.title)).join('; ')}. `:''}Checked ${esc(w.checked||'recently')} AEST in the BOM and Queensland feeds. Warnings can be issued at any time.</p></section>`;
 }

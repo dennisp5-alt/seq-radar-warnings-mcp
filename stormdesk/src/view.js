@@ -4,6 +4,8 @@
 import { AREAS } from './data.js';
 
 export const OBS_FRESH_MIN=90;
+// A "no warning" result older than this (or from a stale fallback snapshot) is not shown as current.
+export const WARN_CURRENT_MIN=30;
 const MS_H=3600000;
 const aest=ms=>new Date(ms+10*MS_H);
 export function clockAest(iso){
@@ -75,7 +77,9 @@ export function buildView(snap,{nowMs=Date.now()}={}){
  const list=(w?.warnings||[]).filter(x=>x.active);
  const local=list.filter(x=>['inside_official_polygon','council_area_includes_place','town_named'].includes(x.relevance));
  const regional=list.filter(x=>['district_includes_place','possible_regional'].includes(x.relevance));
- v.warnings={feed_ok:!!w?.feed_ok,checked:w?.checked_utc?whenAest(w.checked_utc,nowMs):null,
+ const wAge=w?.checked_utc&&Number.isFinite(Date.parse(w.checked_utc))?Math.round((nowMs-Date.parse(w.checked_utc))/60000):null;
+ v.warnings={feed_ok:!!w?.feed_ok,checked:w?.checked_utc?whenAest(w.checked_utc,nowMs):null,age_min:wAge,
+  current:!!w?.feed_ok&&wAge!==null&&wAge>=-5&&wAge<=WARN_CURRENT_MIN&&snap.cache!=='stale',
   local:local.slice(0,4).map(x=>({title:x.title,issued:x.issued_utc?whenAest(x.issued_utc,nowMs):null,url:safeUrl(x.url),basis:x.relevance==='inside_official_polygon'?'Inside the official warning area':x.relevance==='town_named'?'Names '+a.label:'Council area includes '+a.label})),
   regional:regional.slice(0,3).map(x=>({title:x.title,issued:x.issued_utc?whenAest(x.issued_utc,nowMs):null,url:safeUrl(x.url)})),
   regional_count:regional.length};

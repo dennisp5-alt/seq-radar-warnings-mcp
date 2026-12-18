@@ -1,0 +1,35 @@
+// Read-only live feed check for the release-readiness review (GET only, no credentials, a few requests).
+// Checks that forecasts, observations, radar and official warnings are live and fresh in production, and that
+// the public StormDesk site renders. Usage: node tools/prodcheck/feeds.mjs <engine-url> <stormdesk-url>
+const [engine = 'https://seq-radar-warnings-mcp.dennisp5.workers.dev', site = 'https://seq-weather-stormdesk.dennisp5.workers.dev'] = process.argv.slice(2);
+const fails = [], ok = (c, m) => { if (!c) fails.push(m); console.log((c ? 'PASS ' : 'FAIL ') + m); }, info = (m) => console.log('INFO ' + m);
+const UA = { 'user-agent': 'seq-weather production check' };
+const get = async (p) => { const t = Date.now(); try { const r = await fetch(engine + p, { headers: UA }); let j = null; try { j = await r.json(); } catch {} return { status: r.status, json: j, ms: Date.now() - t }; } catch (e) { return { status: 0, error: String(e), ms: Date.now() - t }; } };
+const ageMin = (iso) => iso ? Math.round((Date.now() - Date.parse(iso)) / 60000) : null;
+const h = await get('/health'); ok(h.status === 200 && h.json?.status === 'online', 'engine health online'); info('engine version ' + h.json?.version);
+for (const area of ['toowoomba', 'brisbane']) {
+  const f = await get('/api/bom-forecast?area=' + area);
+  ok(f.status === 200 && Array.isArray(f.json?.days) && f.json.days.length > 0, `BOM forecast ${area}: ${f.json?.status}, ${f.json?.days?.length ?? 0} days`);
+  info(`BOM forecast ${area}: issued ${f.json?.issued_utc ?? f.json?.issue_time_utc ?? '?'}; first day ${f.json?.days?.[0]?.date_aest}`);
+  const g = await get('/api/glance?area=' + area + '&v=' + Date.now());
+  ok(g.status === 200 && g.json?.today && (g.json?.models || []).length >= 3, `model forecast (At a Glance) ${area}: ${g.json?.status}, models ${(g.json?.models || []).map((m) => m.label).join('/')}`);
+  const o = await get('/api/outlook?area=' + area); ok(o.status === 200 && (o.json?.days || []).length > 0, `7-day outlook ${area}: ${o.json?.status}`);
+  const w = await get('/api/warnings?area=' + area);
+  const wAge = ageMin(w.json?.checked_utc);
+  ok(w.status === 200 && w.json?.feed_ok === true && wAge !== null && wAge <= 5, `official warnings ${area}: ${w.json?.status}, feed_ok ${w.json?.feed_ok}, checked ${wAge} min ago, sources ${(w.json?.sources_retrieved || []).length}, errors ${(w.json?.errors || []).length}`);
+  info(`warnings ${area}: local active ${w.json?.local_active}, regional active ${w.json?.regional_active}, entries ${(w.json?.warnings || []).length}`);
+}
+for (const st of ['toowoomba', 'brisbane', 'oakey']) {
+  const o = await get('/api/observations?station=' + st);
+  ok(o.status === 200 && o.json?.status === 'ok' && o.json?.observation_age_minutes <= 90, `observations ${st}: ${o.json?.status}, ${o.json?.observation_age_minutes} min old, ${o.json?.latest?.temperature_c}°C`);
+}
+const r = await get('/api/radar');
+ok(r.status === 200 && r.json?.status === 'ok' && r.json?.newest_frame_age_minutes <= 30, `radar: ${r.json?.status}, newest frame ${r.json?.newest_frame_age_minutes} min old, ${(r.json?.frames || []).length} frames`);
+const sh = await get('/api/system-health'); info('system health: ' + JSON.stringify(sh.json?.summary ?? sh.json?.status ?? sh.status).slice(0, 300));
+try {
+  const s = await fetch(site + '/?area=toowoomba', { headers: UA }); const html = await s.text();
+  ok(s.status === 200 && /Official BOM/.test(html), 'StormDesk home renders with the official-warning block (' + s.status + ')');
+  const m = html.match(/<b>(No warning issued[^<]*|Warning feed unavailable|Warning status not current|\d* ?[Ww]arnings? for [^<]*)<\/b>/); info('StormDesk warning block: ' + (m ? m[1] : 'not found'));
+  const u = html.match(/Updated ([^<]+) AEST/); info('StormDesk updated: ' + (u ? u[1] : '?'));
+} catch (e) { ok(false, 'StormDesk reachable: ' + e); }
+console.log(fails.length ? `\n${fails.length} check(s) failed` : '\nAll live feed checks passed'); process.exit(fails.length ? 1 : 0);

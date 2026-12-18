@@ -147,4 +147,15 @@ class SevereTextTest {
         val local = SevereText.warningStatusLine(listOf(SevereText.WarningItem("Severe Thunderstorm Warning", "", false, "current", "2026-11-21T04:00:00Z", "town_named", true)), true, "Toowoomba", "2:40 pm", false)
         assertTrue(local.contains("includes Toowoomba"))
     }
+
+    @Test fun anOldNoneFoundIsNotCurrentAndNeverAnAllClear() {
+        val old = SevereText.warningStatusLine(emptyList(), true, "Toowoomba", "1:05 pm", true, 240)
+        assertTrue(old.startsWith("Official warnings: not current; last checked at 1:05 pm (saved data)"))
+        assertTrue(old.contains("This is not an all-clear"))
+        assertFalse(old.contains("none found"))
+        val recent = SevereText.warningStatusLine(emptyList(), true, "Toowoomba", "2:40 pm", false, 10)
+        assertTrue(recent.contains("none found for Toowoomba"))
+        val oldWithWarning = SevereText.warningStatusLine(listOf(SevereText.WarningItem("Severe Thunderstorm Warning", "", false, "current", "2026-11-21T04:00:00Z", "town_named", true)), true, "Toowoomba", "1:05 pm", true, 240)
+        assertFalse(oldWithWarning.contains("not current"))
+    }
 }

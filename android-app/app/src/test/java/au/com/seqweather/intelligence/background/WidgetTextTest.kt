@@ -47,4 +47,17 @@ class WidgetTextTest {
         assertEquals(RefreshInterval.HOUR, RefreshInterval.fromName("HOUR"))
         assertEquals(30L, RefreshInterval.HALF_HOUR.minutes)
     }
+
+    @Test fun warningsAreUnknownWhenTheFeedFailedOrTheCheckIsOld() {
+        val now = 1_800_000_000_000L
+        assertTrue(warningsCurrent("feed_retrieved", true, now - 10 * 60_000, now))
+        assertTrue(warningsCurrent("partial_feed_failure", true, now - 10 * 60_000, now))
+        assertFalse(warningsCurrent("unavailable_not_all_clear", false, now - 60_000, now))
+        assertFalse(warningsCurrent("unavailable", null, now - 60_000, now))
+        assertFalse(warningsCurrent("feed_retrieved", false, now - 60_000, now))
+        assertFalse(warningsCurrent("feed_retrieved", true, now - 91 * 60_000, now))
+        assertFalse(warningsCurrent("feed_retrieved", true, 0, now))
+        assertFalse(warningsCurrent(null, true, now - 60_000, now))
+        assertEquals("Warnings unknown · check BOM", widgetContent(inputs(warningsKnown = warningsCurrent("unavailable_not_all_clear", false, now - 60_000, now))).warnings)
+    }
 }

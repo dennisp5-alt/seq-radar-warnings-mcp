@@ -122,8 +122,9 @@ object Widgets {
             java.time.Instant.parse(state.observations.payload?.optString("observed_utc")).toEpochMilli()
         }.getOrNull()
         val warnings = state.warnings.payload
-        val warningsKnown = warnings != null && warnings.optString("status") !in setOf("unavailable", "error", "") &&
-            System.currentTimeMillis() - state.warnings.receivedMs < 3 * 3_600_000L
+        val warningsKnown = warnings != null && warningsCurrent(warnings.optString("status"),
+            if (warnings.has("feed_ok") && !warnings.isNull("feed_ok")) warnings.optBoolean("feed_ok") else null,
+            state.warnings.receivedMs, System.currentTimeMillis())
         val matches = WarningAlerts.matched(state.warnings).size
         val now = ZonedDateTime.now(ForecastRules.ZONE)
         val day = ForecastRules.forecastDay(now)

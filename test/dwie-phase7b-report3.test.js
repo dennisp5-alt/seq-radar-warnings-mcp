@@ -17,7 +17,7 @@ const t4 = rep('v4', 'toowoomba').text;
 test('versioning: report15-3 served; report15-1 and report15-2 preserved verbatim', () => {
   assert.equal(REPORT_VERSION, 'report15-3'); assert.equal(REFINEMENTS.length, 7);
   for (const f of ['dwie/report15.js', 'dwie/report15v2.js']) assert.equal(execSync(`git show fe4bedb:${f}`).toString(), readFileSync(f, 'utf8'), f);
-  for (const [, , d] of ALL) { assert.equal(d.report_version, 'report15-3'); assert.match(d.text, /Appendix C\. Presentation refinements in report15-3/); }
+  for (const [, , d] of ALL) { assert.equal(d.report_version, 'report15-4'); /* served since the 18 Dec rebrand; report15-3 content inside */ assert.match(d.text, /Appendix C\. Presentation refinements in report15-3/); }
   const inv = repo.record(T, 'v4').inv;
   assert.deepEqual(summaryStats(inv, { place: 'toowoomba' }), buildReport3(inv, { place: 'toowoomba' }).summary_stats);
   const p1v2 = buildReport2(inv, { place: 'toowoomba' }).parts[0].lines.join('\n');

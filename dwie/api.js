@@ -7,6 +7,7 @@ import { overviewScreen, synopticScreen, modelsScreen, ensembleScreen, triggersS
 import { observationsScreen, tropicalScreen, claimsScreen, bomScreen } from './evidence-ui.js';
 import { buildReport2 } from './report15v2.js';
 import { buildReport3 } from './report15v3.js';
+import { buildReport4 } from './report15v4.js';
 import { rollingHourAudit } from './ledgeraudit.js';
 import { APPROVALS } from './approvals.js';
 import { periodOf } from './periods.js';
@@ -53,7 +54,8 @@ export function createApi(repo, { nowUtc = () => new Date().toISOString() } = {}
     get_report: ({ target, version, place }) => { const { inv, frozen } = load(target, version); const pl = firstPlace(inv, place), t = repo.target(target);
       const order = repo.versions(target).map(v => v.version), upTo = order.slice(0, order.indexOf(inv.version) + 1).map(v => repo.record(target, v).inv);
       // Phase 7B (17 Dec evening): report15-3 refinements on the accepted report15-2 baseline (both renderers kept).
-      const r = buildReport3(inv, { target: t, place: pl, bom: repo.bom(target, inv.version), evolution: upTo.length > 1 ? evolutionScreen(t, upTo, { place: pl }) : null, history: upTo, annotations: repo.annotations?.(target, inv.version) ?? null });
+      // Weather Recon Australia branding (18 Dec): report15-4 = report15-3 + product identity line (report15-3 kept).
+      const r = buildReport4(inv, { target: t, place: pl, bom: repo.bom(target, inv.version), evolution: upTo.length > 1 ? evolutionScreen(t, upTo, { place: pl }) : null, history: upTo, annotations: repo.annotations?.(target, inv.version) ?? null });
       return bounded(envelope('investigation.report', { parts: r.parts, appendices: r.appendices, text: r.text, header: r.header, spec_note: r.spec_note, report_version: r.version }, { source: src(target, frozen) })); },
     get_source_status: ({ target, version }) => { const { inv, frozen } = load(target, version); return envelope('status.sources', sourcesScreen(inv, { approvals: APPROVALS, nowUtc: nowUtc() }), { source: src(target, frozen) }); },
     get_resource_status: () => { const L = repo.ledger(); if (!L) return envelope('status.resources', { limits: null, consumption: null, reservations: null, halt: null, archive: null, rolling_hour_peak: null }, { missing: ['ledger snapshot not available locally'] });

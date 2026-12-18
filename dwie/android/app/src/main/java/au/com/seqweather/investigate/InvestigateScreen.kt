@@ -393,9 +393,10 @@ private fun LazyListScope.confidence(env: JSONObject?) {
 private fun LazyListScope.sources(src: JSONObject?, res: JSONObject?, b: JSONObject) {
     val s = src.o("data"); val r = res.o("data")
     card { H("This app")
-        P("DWIE Investigate — SEQ Weather Intelligence — Deep Weather Investigation Engine")
+        P("DWIE Investigate — Weather Recon Australia")
+        P("Independent Weather Intelligence · Powered by DWIE (Deep Weather Investigation Engine). Formerly SEQ Weather Intelligence.", true)
         P("Version ${BuildConfig.VERSION_NAME} (code ${BuildConfig.VERSION_CODE}) · commit ${BuildConfig.GIT_COMMIT.take(7)} · app id ${BuildConfig.APPLICATION_ID}", true)
-        P("Experimental, separate from the production SEQ Weather app. Signed with a temporary CI debug key (not persistent): uninstall before installing a later build.", true)
+        P("Experimental, separate from the production Weather Recon app. Signed with a temporary CI debug key (not persistent): uninstall before installing a later build.", true)
         P("Bundled records built from commit ${b.o("build").s("commit")?.take(7) ?: "?"} for reference time ${b.s("built_for") ?: "?"}.", true) }
     item { InvCard { H("Information labels"); Prov.values().forEach { p -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { ProvChip(p); Text(p.meaning, color = TextMuted, fontSize = 12.sp) } } } }
     envBanner(src, scientific = false)

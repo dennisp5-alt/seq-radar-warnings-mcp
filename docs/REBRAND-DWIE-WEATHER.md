@@ -45,7 +45,7 @@ Historical reports and records are not rewritten.
 |---|---|---|
 | Worker (`npm test`) | 388/388 | main 382 + 6 new rebrand tests |
 | StormDesk | 16/16 | 16 |
-| Production Android CI (build + unit tests; release steps skip on `rebrand/` branches) | see owner package | |
+| Production Android CI run 50292538371 (build + unit tests) | passed; both release steps skipped, no release published | passed (50287702380) |
 | DWIE suite | not affected: no DWIE file changed (580/580 on `dwie/rebrand-weather-recon`, 577 on `dwie/phase7b`) | |
 
 **Forecast equivalence** (`tools/rebrand/equivalence.mjs`, identical recorded inputs in `main` and the candidate): 199 outputs,

@@ -116,8 +116,12 @@ object SevereText {
      * One line on official warnings for the Now screen's storm section. No warning found is stated with the
      * time the feeds were checked and is never an all-clear; feeds that could not be checked say so.
      */
-    fun warningStatusLine(items: List<WarningItem>, feedOk: Boolean, place: String, checkedAest: String?, cached: Boolean): String {
+    fun warningStatusLine(items: List<WarningItem>, feedOk: Boolean, place: String, checkedAest: String?, cached: Boolean,
+                          ageMinutes: Long? = null): String {
         val b = banner(items, feedOk, place)
+        if (b == null && feedOk && ageMinutes != null && ageMinutes > WARNINGS_CURRENT_MIN)
+            return "Official warnings: not current" + (checkedAest?.let { "; last checked at $it" } ?: "") +
+                (if (cached) " (saved data)" else "") + ". This is not an all-clear; check BOM warnings directly."
         return when (b?.kind) {
             BannerKind.FEED_DOWN -> "Official warnings: could not be checked. This is not an all-clear; check BOM warnings directly."
             BannerKind.LOCAL -> "Official warnings: a BOM warning includes $place (see the banner above). It takes precedence."
@@ -126,6 +130,9 @@ object SevereText {
                 (if (cached) " (saved data)" else "") + ". A general chance of thunderstorms is not a warning, and no warning does not mean storms cannot develop."
         }
     }
+
+    /** A "none found" older than this is said to be not current. */
+    const val WARNINGS_CURRENT_MIN = 90L
 
     /** Warnings that screen to the area and are not marked final, cancelled, test or past expiry. */
     fun activeLocal(items: List<WarningItem>): List<WarningItem> = items.filter { w ->

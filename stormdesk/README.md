@@ -1,4 +1,6 @@
-# StormDesk Pro: SEQ Weather Intelligence website
+# StormDesk Pro: Weather Recon Australia website
+
+_Weather Recon Australia was formerly SEQ Weather Intelligence. The Worker name, D1 database and routes are unchanged._
 
 The public website at https://seq-weather-stormdesk.dennisp5.workers.dev/, served by the Cloudflare Worker `seq-weather-stormdesk`. It is a separate Worker from the weather engine (`seq-radar-warnings-mcp`, in the repository root), and it only reads the engine's public read-only API.
 

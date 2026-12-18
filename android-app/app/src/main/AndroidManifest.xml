@@ -26,12 +26,12 @@
             </intent-filter>
         </activity>
         <receiver android:name=".background.SmallWeatherWidget" android:exported="false"
-            android:label="SEQ Weather · small">
+            android:label="Weather Recon · small">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_small_info" />
         </receiver>
         <receiver android:name=".background.MediumWeatherWidget" android:exported="false"
-            android:label="SEQ Weather · forecast">
+            android:label="Weather Recon · forecast">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_medium_info" />
         </receiver>

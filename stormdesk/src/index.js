@@ -1,4 +1,4 @@
-// StormDesk Pro: public website for SEQ Weather Intelligence. Read-only: every route is GET/HEAD.
+// StormDesk Pro: public website for Weather Recon Australia (formerly SEQ Weather Intelligence). Read-only: every route is GET/HEAD.
 // Forecast data comes from the weather engine (seq-radar-warnings-mcp) through the ENGINE service binding;
 // reports come from the PUBLICATIONS D1 database. Bulletins are published only by the scheduled handler.
 import { AREAS, getSnapshot, engineJson, ENGINE_URL, CACHE_FRESH_S } from './data.js';

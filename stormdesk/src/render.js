@@ -111,16 +111,16 @@ background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 `;
 const FONTS='<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Public+Sans:wght@400;600;700&display=swap">';
-const LOGO='<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x=".5" y=".5" width="27" height="27" rx="7" fill="#102236" stroke="#2B4663"/><path d="M6 18.5c3.5-5 7-6 10-3s5 2.5 6.5-1" fill="none" stroke="#4DA8F0" stroke-width="1.8" stroke-linecap="round"/><path d="M6 22.5c3.5-5 7-6 10-3s5 2.5 6.5-1" fill="none" stroke="#2F7DC0" stroke-width="1.8" stroke-linecap="round"/><circle cx="11" cy="9" r="3" fill="#E3A63B"/></svg>';
+const LOGO='<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x=".5" y=".5" width="27" height="27" rx="7" fill="#0A1930" stroke="#1F3F66"/><circle cx="14" cy="14" r="9.5" fill="none" stroke="#3A86E0" stroke-width="1.8"/><circle cx="14" cy="14" r="5" fill="none" stroke="#3A86E0" stroke-width="1.4" stroke-opacity=".75"/><path d="M14 14 L21.2 7.6" stroke="#7CF4FF" stroke-width="1.9" stroke-linecap="round"/><circle cx="18.3" cy="7" r="1.6" fill="#E8FBFF"/><circle cx="14" cy="14" r="1.6" fill="#7CF4FF"/></svg>';
 
 export function shell({title,body,description='Independent experimental weather analysis for South East Queensland, with official BOM warnings shown separately.',area='toowoomba'}){
  const nav=[['/?area='+encodeURIComponent(area)+'#forecast','Forecast'],['/?area='+encodeURIComponent(area)+'#maps','Radar / Maps'],['/reports','Reports'],['/accuracy','Accuracy']];
  const navLinks=nav.map(([h,t])=>`<a href="${esc(h)}">${t}</a>`).join('');
  return `<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0A1726"><meta name="color-scheme" content="dark"><meta name="description" content="${esc(description)}">
-<title>${esc(title)}</title>${FONTS}<style>${CSS}</style></head><body>${sprite()}
+<title>${esc(title)}</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${encodeURIComponent(LOGO.replace(' aria-hidden="true"',' xmlns="http://www.w3.org/2000/svg"'))}"><meta name="application-name" content="Weather Recon"><meta name="apple-mobile-web-app-title" content="Weather Recon"><meta property="og:site_name" content="Weather Recon Australia">${FONTS}<style>${CSS}</style></head><body>${sprite()}
 <header class="top"><div class="wrap bar">
-<a class="brand" href="/?area=${esc(area)}" aria-label="SEQ Weather Intelligence home">${LOGO}<span><b>SEQ WEATHER <span class="l2">INTELLIGENCE</span></b><small>Independent forecasts for South East Queensland</small></span></a>
+<a class="brand" href="/?area=${esc(area)}" aria-label="Weather Recon Australia home">${LOGO}<span><b>WEATHER RECON <span class="l2">AUSTRALIA</span></b><small>Independent Weather Intelligence</small></span></a>
 <nav class="inline-nav" aria-label="Main">${navLinks}</nav>
 <a class="bom" href="${BOM_WARNINGS}" rel="noopener" target="_blank" aria-label="Official BOM warnings (opens the Bureau of Meteorology website)">${glyph('ext',13)}BOM warnings</a>
 <details class="menu"><summary aria-label="Menu">${'<svg width="20" height="20" aria-hidden="true"><use href="#i-menu"/></svg>'}</summary>
@@ -128,7 +128,7 @@ export function shell({title,body,description='Independent experimental weather 
 </div></header>
 <main class="wrap">${body}</main>
 <footer class="wrap foot">
-<p><b>SEQ Weather Intelligence</b> is an independent, experimental forecasting service. It is not affiliated with the Bureau of Meteorology. Official forecasts and warnings come from the <a href="https://www.bom.gov.au/" rel="noopener" target="_blank">Bureau of Meteorology</a>; follow them and emergency services in any emergency.</p>
+<p><b>Weather Recon Australia</b> (formerly SEQ Weather Intelligence) is an independent, experimental forecasting service. It is not affiliated with the Bureau of Meteorology. Official forecasts and warnings come from the <a href="https://www.bom.gov.au/" rel="noopener" target="_blank">Bureau of Meteorology</a>; follow them and emergency services in any emergency.</p>
 <p>Observations, official forecasts and warnings © Commonwealth of Australia, Bureau of Meteorology. Model data © <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo.com</a> (CC BY 4.0) from ECMWF, NOAA, DWD and the UK Met Office. Radar imagery via RainViewer. Map tiles © OpenStreetMap contributors.</p>
 <p>Automated bulletins are written by fixed rules from the data above, not by an AI writer. Times are Australian Eastern Standard Time (AEST, Brisbane).</p>
 </footer>
@@ -236,7 +236,7 @@ ${mapsPanel(v)}
 <section aria-label="Latest reports"><div class="head"><h2>Latest reports</h2><a class="src" href="/reports">All reports</a></div><div class="reports">${reportItems(rows.slice(0,4),nowMs)}</div></section>
 ${accuracyPanel(v)}
 </div></div>`;
- return shell({title:`${v.place} weather | SEQ Weather Intelligence`,body,area:v.area});
+ return shell({title:`${v.place} weather | Weather Recon Australia`,body,area:v.area});
 }
 const paragraphs=t=>String(t||'').split(/\n\s*\n/).filter(Boolean).map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join('');
 export function articlePage(r,{nowMs=Date.now()}={}){
@@ -249,14 +249,14 @@ export function articlePage(r,{nowMs=Date.now()}={}){
 <div style="font-size:16px;line-height:1.65;color:var(--ink);border-top:1px solid var(--line);margin-top:12px;padding-top:6px">${paragraphs(r.body_text)}</div>
 <p class="fine">Sources: ${esc(r.source_notes||'not recorded')}</p>
 <p class="notice">Independent reporting, not an official warning. For current warnings see the <a href="${BOM_WARNINGS}" rel="noopener" target="_blank">Bureau of Meteorology</a>.</p></article>`;
- return shell({title:`${r.title} | SEQ Weather Intelligence`,body,description:r.summary,area:AREAS[r.area]?r.area:'toowoomba'});
+ return shell({title:`${r.title} | Weather Recon Australia`,body,description:r.summary,area:AREAS[r.area]?r.area:'toowoomba'});
 }
 export function reportsPage(rows,{nowMs=Date.now(),log=[]}={}){
  const body=`<div style="max-width:760px;margin:16px auto 0"><div class="head"><h2 style="font-size:24px;color:var(--ink)">Reports</h2><span class="src">Newest first</span></div>
 <p class="fine" style="margin-bottom:10px">Automated bulletins are written by fixed rules at 7:00 am, 12:30 pm and 5:30 pm AEST from the BOM forecast (official) and the forecast models (independent). Storm reviews are written from reports we receive and say what they rely on.</p>
 <div class="reports">${reportItems(rows,nowMs)}</div></div>`;
- return shell({title:'Reports | SEQ Weather Intelligence',body});
+ return shell({title:'Reports | Weather Recon Australia',body});
 }
 export function errorPage(status,text){
- return shell({title:status+' | SEQ Weather Intelligence',body:`<div style="max-width:620px;margin:40px auto"><h2 style="font-size:24px;color:var(--ink)">${esc(text)}</h2><p class="fine"><a href="/">Go to the forecast</a></p></div>`});
+ return shell({title:status+' | Weather Recon Australia',body:`<div style="max-width:620px;margin:40px auto"><h2 style="font-size:24px;color:var(--ink)">${esc(text)}</h2><p class="fine"><a href="/">Go to the forecast</a></p></div>`});
 }

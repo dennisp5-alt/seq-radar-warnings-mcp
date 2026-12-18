@@ -3,7 +3,7 @@
 export function dashboardHtml(){
 return String.raw`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1525"><title>SEQ Weather Intelligence | Dashboard</title>
+<meta name="theme-color" content="#0b1525"><title>Weather Recon Australia | Dashboard</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230A1930%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%233A86E0%27 stroke-width=%274%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2712%27 fill=%27none%27 stroke=%27%233A86E0%27 stroke-width=%273%27/%3E%3Cpath d=%27M32 32 L49 18%27 stroke=%27%237CF4FF%27 stroke-width=%274%27 stroke-linecap=%27round%27/%3E%3Ccircle cx=%2742%27 cy=%2716%27 r=%273.5%27 fill=%27%23E8FBFF%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%273.5%27 fill=%27%237CF4FF%27/%3E%3C/svg%3E"><meta name="application-name" content="Weather Recon"><meta name="apple-mobile-web-app-title" content="Weather Recon">
 <style>
 :root{color-scheme:dark;--bg:#08121f;--panel:#111f31;--panel2:#16283d;--line:#2c4058;--ink:#eaf3ff;--muted:#a9bfd6;--cyan:#64c5f5;--yellow:#f3bd62;--green:#68d3ab;--red:#f08482;font-family:system-ui,-apple-system,Roboto,Segoe UI,sans-serif}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink)}a{color:#a8dfff}
@@ -38,7 +38,7 @@ section[hidden]{display:none}.foot{font-size:12px;color:var(--muted);line-height
 button:hover{filter:brightness(1.12)}
 @media(min-width:800px){h1{font-size:27px}.dashboard-cols{display:grid;grid-template-columns:1.45fr 1fr;gap:12px}.panel{padding:18px}.chart{height:285px}}
 </style></head><body>
-<header><div><h1>SEQ Weather Intelligence</h1><div class="sub">Numerical models · BOM observations · official warning feeds · southeastern Queensland</div></div></header>
+<header><div><h1>Weather Recon Australia</h1><div class="sub">Numerical models · BOM observations · official warning feeds · southeastern Queensland</div></div></header>
 <main>
 <div class="topbar">
 <div><label for="area">Forecast region</label><select id="area"><option value="toowoomba">Toowoomba / Darling Downs</option><option value="brisbane">Brisbane</option><option value="mooloolah">Sunshine Coast / Mooloolah Valley</option><option value="kingaroy">Kingaroy / South Burnett</option><option value="warwick">Warwick / Southern Downs</option></select></div>

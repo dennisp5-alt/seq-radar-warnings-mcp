@@ -1,4 +1,6 @@
-# SEQ Radar & Warnings — Cloudflare Workers MCP
+# Weather Recon Australia — Cloudflare Workers MCP
+
+_Independent Weather Intelligence. Weather Recon Australia (short name Weather Recon, WRA) was formerly SEQ Weather Intelligence; the repository, Worker names and addresses, database identifiers, API endpoints, app id and signing keys are unchanged. Historical reports and records keep their original names. The experimental investigation engine is DWIE (Deep Weather Investigation Engine)._
 
 Cloudflare-native read-only prototype. **The GitHub repository is source code: it does not mean the MCP is deployed or connected to ChatGPT yet.**
 
@@ -272,7 +274,7 @@ We retain the existing `/mcp`, RainViewer radar, Queensland CAP-AU/BOM warning f
 
 ## v0.5 — free accuracy, reliability and dashboard upgrade
 
-**Main dashboard:** [SEQ Weather Intelligence](https://seq-radar-warnings-mcp.dennisp5.workers.dev/dashboard) — mobile-friendly, no paid third-party frontend packages.
+**Main dashboard:** [Weather Recon Australia](https://seq-radar-warnings-mcp.dennisp5.workers.dev/dashboard) — mobile-friendly, no paid third-party frontend packages.
 
 - **Model charts:** ECMWF, NOAA GFS and DWD ICON are compared hourly for CAPE, rainfall, pressure-layer vector wind difference and environmental gust estimates. Missing models and missing forecast fields remain visibly unavailable; no zero substitution.
 - **Live observations:** select any of nine BOM weather stations, display measurement age and direct station source.

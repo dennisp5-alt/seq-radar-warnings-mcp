@@ -1,4 +1,4 @@
-name: Android — SEQ Weather Intelligence
+name: Android — Weather Recon (formerly SEQ Weather Intelligence)
 on:
   workflow_dispatch:
   push:
@@ -52,7 +52,7 @@ jobs:
           VERSION=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' android-app/app/build.gradle.kts)
           test -n "$VERSION"
           TAG="seq-weather-android-v$VERSION"
-          ASSET="SEQ-Weather-Intelligence-v$VERSION-debug.apk"
+          ASSET="Weather-Recon-v$VERSION-debug.apk"
           test -s "$APK"
           cp "$APK" "$ASSET"
           if gh release view "$TAG" >/dev/null 2>&1; then
@@ -71,7 +71,7 @@ jobs:
             gh release edit "$TAG" --prerelease
           else
             gh release create "$TAG" "$ASSET" --prerelease \
-              --title "SEQ Weather Intelligence Android v$VERSION — Test APK" \
+              --title "Weather Recon Android v$VERSION — Test APK" \
               --notes "Test build v$VERSION for personal use. From v0.1.5, every build is signed with the same test key, so it installs over the previous one. Model guidance, not an official warning service."
           fi
           echo "Published GitHub release: $TAG"
@@ -85,7 +85,7 @@ jobs:
           APK="android-app/app/build/outputs/apk/debug/app-debug.apk"
           VERSION=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' android-app/app/build.gradle.kts)
           TAG="seq-weather-android-v$VERSION-beta"
-          ASSET="SEQ-Weather-Intelligence-v$VERSION-beta-debug.apk"
+          ASSET="Weather-Recon-v$VERSION-beta-debug.apk"
           test -s "$APK"
           cp "$APK" "$ASSET"
           if gh release view "$TAG" >/dev/null 2>&1; then
@@ -93,7 +93,7 @@ jobs:
             gh release upload "$TAG" "$ASSET"
           else
             gh release create "$TAG" "$ASSET" --prerelease --target "$GITHUB_SHA" \
-              --title "SEQ Weather Intelligence Android v$VERSION beta — under review" \
+              --title "Weather Recon Android v$VERSION beta — under review" \
               --notes "Beta from ${GITHUB_REF_NAME} for review. Adds the experimental Severe Weather section. Same test signing key, installs over v0.1.9. Not an official warning service."
           fi
           # Rendered screens from the Robolectric tests, for review alongside the APK.

@@ -7,7 +7,7 @@ return /* html */ `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<title>SEQ Weather Radar | Radar &amp; Warnings</title>
+<title>Weather Recon | Radar &amp; Warnings</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230A1930%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2722%27 fill=%27none%27 stroke=%27%233A86E0%27 stroke-width=%274%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2712%27 fill=%27none%27 stroke=%27%233A86E0%27 stroke-width=%273%27/%3E%3Cpath d=%27M32 32 L49 18%27 stroke=%27%237CF4FF%27 stroke-width=%274%27 stroke-linecap=%27round%27/%3E%3Ccircle cx=%2742%27 cy=%2716%27 r=%273.5%27 fill=%27%23E8FBFF%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%273.5%27 fill=%27%237CF4FF%27/%3E%3C/svg%3E"><meta name="application-name" content="Weather Recon"><meta name="apple-mobile-web-app-title" content="Weather Recon">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;color-scheme:dark;--ink:#e9f1fd;--muted:#aabbd0;--navy:#0b1524;--line:#34445a;--bg:#07111f}
@@ -38,7 +38,7 @@ section h2{font-size:15px;margin:0 0 7px}
 </style>
 </head>
 <body>
-<header><strong>SEQ Weather Radar</strong><span>Observed radar history · Queensland official warning feeds · Times in AEST (Brisbane)</span></header>
+<header><strong>Weather Recon · Radar</strong><span>Observed radar history · Queensland official warning feeds · Times in AEST (Brisbane)</span></header>
 <div class="controls">
 <label for="place" style="font-size:12px">Area</label>
 <select id="place">

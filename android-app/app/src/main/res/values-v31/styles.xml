@@ -1,0 +1,12 @@
+<resources>
+    <!-- Same theme (identifier unchanged) plus the Android 12+ system launch screen in the Weather Recon identity. -->
+    <style name="Theme.SEQWeather" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">#07101C</item>
+        <item name="android:navigationBarColor">#07101C</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowSplashScreenBackground">#0A1930</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">#0A1930</item>
+    </style>
+</resources>

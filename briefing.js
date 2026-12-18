@@ -8,7 +8,8 @@
 //   - independent guidance is labelled as operational model guidance, never as the private shadow engine;
 //   - experimental assessments are never called warnings; official warnings are attributed to BOM.
 import { technicalText } from './technical-briefing.js';
-const BRANDS=Object.freeze({seq:'SEQ Weather Intelligence',stormdesk:'StormDesk',none:null});
+// Brand option key 'seq' is kept for compatibility with existing app settings; its label is the new product name.
+const BRANDS=Object.freeze({seq:'Weather Recon Australia',stormdesk:'StormDesk',none:null});
 export const FORMATS=Object.freeze(['short','detailed','bulletin','comparison','technical','technical_comparison']);
 export const PERIODS=Object.freeze(['today','tomorrow','next48','week']);
 export const GRAPHIC_SIZES=Object.freeze([[1080,1080],[1080,1350],[1080,1920]]); // drawn on the phone (BriefingCard.kt)

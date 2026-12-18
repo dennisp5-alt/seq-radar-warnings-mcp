@@ -12,7 +12,7 @@ import { recordUsage, usageReport } from './usage.js';
 // Every Open-Meteo attempt is counted (after the response, never delaying it); a failed count is ignored.
 setUpstreamRecorder(a=>{try{if(workerEnv?.WEATHER_DB)waitUntil(recordUsage(workerEnv.WEATHER_DB,a).catch(()=>{}));}catch{}});
 import { modelApiHealth } from './resilience.js';
-// SEQ Weather Intelligence 0.4: read-only forecasts, radar, observations, warnings and verification.
+// Weather Recon Australia (formerly SEQ Weather Intelligence) 0.4: read-only forecasts, radar, observations, warnings and verification.
 // Uses openly accessible feeds only. No user secrets, payments or background paid APIs.
 import { McpServer } from '@modelcontextprotocol/server';
 import { createMcpHandler } from 'agents/mcp/server';
@@ -130,7 +130,7 @@ function createServer(){
   inputSchema:{station:z.enum(STATIONS).optional(),day:z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional()}
  },async(args)=>asText(await verificationSummary(args)));
  mcp.registerTool('open_weather_dashboard',{
-  description:'Get the link to the mobile-friendly SEQ weather dashboard showing model graphs, observed station readings, Queensland warning feeds and manual forecast skill reports.',
+  description:'Get the link to the mobile-friendly Weather Recon Australia dashboard (south-east Queensland) showing model graphs, observed station readings, Queensland warning feeds and manual forecast skill reports.',
   inputSchema:{}
  },async()=>asText({status:'available',url:MAP_BASE+'/dashboard',version:VERSION,
    note:'Read-only dashboard. Accuracy reports saved locally in the browser only. Not an official warning system.'}));
@@ -180,7 +180,7 @@ function createServer(){
  const APP_AREA=AREA_ARG.optional().describe('Place as the app selects it: toowoomba (default), brisbane, mooloolah, kingaroy, warwick, or q:<town id> such as q:roma');
  mcp.registerTool('get_app_status',{
   title:'App status',
-  description:'SEQ Weather Intelligence app: backend and Android versions, the selected place as the app sets it up (station, warning area, coverage), source health with timestamps, and the read-only tools available. Start here.',
+  description:'Weather Recon (formerly SEQ Weather Intelligence) app: backend and Android versions, the selected place as the app sets it up (station, warning area, coverage), source health with timestamps, and the read-only tools available. Start here.',
   inputSchema:{area:APP_AREA},annotations:RO
  },async({area})=>asText({...await appStatus({area:area||'toowoomba',health:deepHealth}),service_version:VERSION}));
  mcp.registerTool('get_app_snapshot',{

@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFFFFF" android:pathData="M48,17 L32,58 L51,58 L44,90 L77,45 L57,45 L67,17 Z" />
-    <path android:fillColor="#FFFFFF" android:fillAlpha="0.7" android:pathData="M54,9 A45,45 0,1 0,54.01,9"/>
+<!-- Weather Recon Australia launcher symbol (radar scope, sweep and echoes). Navy, atmospheric blue, cyan. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+  <path android:pathData="M23.00,54.00 a31,31 0 1,0 62,0 a31,31 0 1,0 -62,0" android:strokeColor="#FFFFFF" android:strokeWidth="3.2"/>
+  <path android:pathData="M33.50,54.00 a20.5,20.5 0 1,0 41.0,0 a20.5,20.5 0 1,0 -41.0,0" android:strokeColor="#FFFFFF" android:strokeWidth="2.2"/>
+  <path android:pathData="M54,54 L48.62,23.47 A31,31 0 0,1 79.39,36.22 Z" android:fillColor="#FFFFFF" android:fillAlpha="0.45"/>
+  <path android:pathData="M54,54 L79.39,36.22" android:strokeColor="#FFFFFF" android:strokeWidth="3" android:strokeLineCap="round"/>
+  <path android:pathData="M64.56,35.88 a3.6,3.6 0 1,0 7.2,0 a3.6,3.6 0 1,0 -7.2,0" android:fillColor="#FFFFFF"/>
+  <path android:pathData="M50.60,54.00 a3.4,3.4 0 1,0 6.8,0 a3.4,3.4 0 1,0 -6.8,0" android:fillColor="#FFFFFF"/>
 </vector>

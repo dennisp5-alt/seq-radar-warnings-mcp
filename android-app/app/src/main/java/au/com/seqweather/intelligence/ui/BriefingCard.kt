@@ -129,13 +129,13 @@ object BriefingCard {
         context.startActivity(Intent.createChooser(send, "Share forecast image"))
     }
 
-    /** Saves to Photos (Pictures/SEQ Weather) so it can be picked inside TikTok. Android 10+ needs no permission. */
+    /** Saves to Photos (Pictures/Weather Recon; images saved earlier stay in Pictures/SEQ Weather) so it can be picked inside TikTok. Android 10+ needs no permission. */
     fun saveToPhotos(context: Context, bmp: Bitmap): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
         val values = ContentValues().apply {
             put(MediaStore.Images.Media.DISPLAY_NAME, "SEQ-forecast-${System.currentTimeMillis()}.png")
             put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-            put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/SEQ Weather")
+            put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Weather Recon")
         }
         val uri = context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return false
         return context.contentResolver.openOutputStream(uri)?.use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) } ?: false

@@ -57,7 +57,7 @@ fun BackgroundCard(openAppSettings: () -> Unit) {
         Text("On Samsung phones, set this app's battery use to Unrestricted, or the phone may stop background updates.",
             fontSize = 12.sp, color = TextMuted, lineHeight = 17.sp)
         OutlinedButton(onClick = openAppSettings) { Text("Open app battery settings", color = Cyan) }
-        Text("Widgets: touch and hold your home screen, choose Widgets, then SEQ Weather. Small shows temperature, rain and warnings; forecast adds BOM's outlook.",
+        Text("Widgets: touch and hold your home screen, choose Widgets, then DWIE Weather. Small shows temperature, rain and warnings; forecast adds BOM's outlook.",
             fontSize = 12.sp, color = TextMuted, lineHeight = 17.sp)
         TextButton(onClick = { Widgets.updateAll(context) }) { Text("Refresh widgets now", color = Amber) }
     }

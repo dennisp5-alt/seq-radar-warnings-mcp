@@ -3,7 +3,7 @@
 export function dashboardHtml(){
 return String.raw`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1525"><title>SEQ Weather Intelligence | Dashboard</title>
+<meta name="theme-color" content="#0b1525"><title>DWIE Weather | Dashboard</title>
 <style>
 :root{color-scheme:dark;--bg:#08121f;--panel:#111f31;--panel2:#16283d;--line:#2c4058;--ink:#eaf3ff;--muted:#a9bfd6;--cyan:#64c5f5;--yellow:#f3bd62;--green:#68d3ab;--red:#f08482;font-family:system-ui,-apple-system,Roboto,Segoe UI,sans-serif}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink)}a{color:#a8dfff}
@@ -38,7 +38,7 @@ section[hidden]{display:none}.foot{font-size:12px;color:var(--muted);line-height
 button:hover{filter:brightness(1.12)}
 @media(min-width:800px){h1{font-size:27px}.dashboard-cols{display:grid;grid-template-columns:1.45fr 1fr;gap:12px}.panel{padding:18px}.chart{height:285px}}
 </style></head><body>
-<header><div><h1>SEQ Weather Intelligence</h1><div class="sub">Numerical models · BOM observations · official warning feeds · southeastern Queensland</div></div></header>
+<header><div><h1>DWIE Weather</h1><div class="sub">Numerical models · BOM observations · official warning feeds · southeastern Queensland</div></div></header>
 <main>
 <div class="topbar">
 <div><label for="area">Forecast region</label><select id="area"><option value="toowoomba">Toowoomba / Darling Downs</option><option value="brisbane">Brisbane</option><option value="mooloolah">Sunshine Coast / Mooloolah Valley</option><option value="kingaroy">Kingaroy / South Burnett</option><option value="warwick">Warwick / Southern Downs</option></select></div>

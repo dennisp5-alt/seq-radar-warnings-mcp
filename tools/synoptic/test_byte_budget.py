@@ -1,6 +1,6 @@
 # Local test of the byte budget against a fake HTTP server: honoured ranges, ignored ranges, partial and oversize responses.
 import os, sys, threading, http.server, json
-sys.path.insert(0, '/home/claude/seq-radar-warnings-mcp/tools/synoptic')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # the script's own folder (python3 -I leaves it off the path)
 os.environ['SYN_MAX_GB'] = str(3000 / 1e9)       # 3,000-byte allowance
 import preserve as p
 DATA = bytes(range(256)) * 40                    # 10,240 bytes

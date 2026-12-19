@@ -1,0 +1,44 @@
+name: DWIE — full test suite (full Git history)
+# The complete Worker/DWIE suite for pull requests into dwie/** branches. Full history is required: the frozen-record,
+# protocol and versioning tests compare files with the commits they were frozen at, and the production-isolation test
+# compares with main. Fails closed on a shallow clone, any failed test or any skipped test. No network, no schedule.
+on:
+  pull_request:
+    branches: ['dwie/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Require full Git history (fail closed)
+        run: |
+          test "$(git rev-parse --is-shallow-repository)" = "false" || { echo "Shallow clone: frozen-record checks cannot run"; exit 1; }
+          echo "Full history: $(git rev-list --count HEAD) commits"
+      - name: Local main ref, so the production-isolation test runs instead of skipping
+        run: |
+          git rev-parse --verify --quiet origin/main >/dev/null || { echo "origin/main not fetched"; exit 1; }
+          git branch -f main origin/main
+          echo "main = $(git rev-parse --short main)"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Dependencies (XML parser; numpy for the offline downloader self-test)
+        run: |
+          npm install --no-save --no-audit --no-fund fast-xml-parser@5
+          python3 -m pip install --quiet numpy
+      - name: Entire test suite (every test must run and pass)
+        run: |
+          set -o pipefail
+          node --test test/*.test.js | tee test-output.txt
+          grep -q '^# fail 0$' test-output.txt || { echo "A test failed"; exit 1; }
+          grep -q '^# skipped 0$' test-output.txt || { echo "A test was skipped; the full suite must run"; exit 1; }
+          grep -E '^# (tests|pass|fail|skipped|todo) ' test-output.txt

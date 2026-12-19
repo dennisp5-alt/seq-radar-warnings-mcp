@@ -16,7 +16,7 @@ const screen = read(join(KT, 'InvestigateScreen.kt'));
 test('identity: launcher name, full name, unchanged experimental app id, version 0.3.0', () => {
   const strings = read(join(RES, 'values/strings.xml'));
   assert.match(strings, /<string name="app_name">DWIE Investigate<\/string>/);
-  assert.match(strings, /SEQ Weather Intelligence — Deep Weather Investigation Engine/);
+  assert.match(strings, /DWIE Weather — Deep Weather Investigation Engine/);
   const g = read(join(APP, 'build.gradle.kts'));
   assert.match(g, /applicationId = "au\.com\.seqweather\.intelligence\.investigate\.experimental"/);
   assert.match(g, /versionName = "0\.3\.0-experimental"/);

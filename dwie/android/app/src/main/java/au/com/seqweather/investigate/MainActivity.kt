@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.ui.Modifier
 
 /**
- * DWIE Investigate — SEQ Weather Intelligence — Deep Weather Investigation Engine (experimental, not an official forecast).
+ * DWIE Investigate — DWIE Weather (formerly SEQ Weather Intelligence) — Deep Weather Investigation Engine (experimental, not an official forecast).
  * The manifest starts this activity with the splash (launch) theme; the app theme is applied before drawing.
  */
 class MainActivity : ComponentActivity() {

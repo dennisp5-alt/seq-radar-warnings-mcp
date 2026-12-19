@@ -2,7 +2,7 @@
 // are disclosed in the summary text. Combined levels, thresholds and archived records are unchanged.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { disagreementNotes, disclosureOfficialText, severeAssessment } from '../severe.js';
+import { disagreementNotes, disclosureOfficialText, severeAssessment, stormRainCaveat, STORM_RAIN_CAVEAT } from '../severe.js';
 import { THRESHOLDS } from '../severe-core.js';
 
 const L={a:'ECMWF IFS',b:'NOAA GFS',c:'DWD ICON'};
@@ -88,4 +88,21 @@ test('district and other local BOM warnings are named in the official-warning po
  assert.match(disclosureOfficialText({active:true,regional:true}),/current for this place and takes precedence/);
  assert.match(disclosureOfficialText({feed_ok:false,regional:true}),/could not be checked/);
  for(const s of [reg,disclosureOfficialText({local:true})]) assert.doesNotMatch(s,/no warning|all clear|all-clear|safe/i);
+});
+
+test('storm rain caveat: only when the combined storm development level is 2 or higher; no numbers change',()=>{
+ assert.equal(stormRainCaveat({development:2,rain:1}),true);
+ assert.equal(stormRainCaveat({development:3,rain:2}),true);
+ for(const d of [0,1,null,undefined]) assert.equal(stormRainCaveat({development:d,rain:1}),false);
+ assert.equal(stormRainCaveat(null),false);
+ assert.match(STORM_RAIN_CAVEAT,/^Storm rain: models often underestimate it, so local falls could be much heavier than the forecast rain amounts\.$/);
+ assert.doesNotMatch(STORM_RAIN_CAVEAT,/\d/);
+});
+test('end to end: storm rain caveat follows the combined development level',async()=>{
+ mock({ecmwf_ifs025:{from:2,to:6},ncep_gfs_seamless:{from:2,to:6}});
+ const r=await severeAssessment({area:'toowoomba',nowMs:NOW,useCache:false});
+ const dev=r.assessments.development.level;
+ assert.equal(r.simple.storm_rain_caveat,dev!==null&&dev>=2);
+ assert.equal(r.simple.main_hazards.includes(STORM_RAIN_CAVEAT),dev!==null&&dev>=2,'development '+dev);
+ assert.ok(dev>=2,'the mocked storm environment reaches development 2, so the caveat path is exercised: '+dev);
 });

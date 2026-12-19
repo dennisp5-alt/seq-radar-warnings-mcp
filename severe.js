@@ -71,6 +71,13 @@ export function disclosureOfficialText(state={}){
  if(state.regional)return 'Official warnings: a BOM warning is current for this district, but its area is not confirmed for this place. Check it; it takes precedence over this model guidance.';
  return 'Official warnings: this model guidance is not a BOM warning. Follow BOM warnings.';
 }
+// Storm rain caveat (wording only; levels, thresholds and rain amounts unchanged). Development-period check,
+// Toowoomba region, 16 Nov - 9 Dec: on days the combined storm development level was 2 or higher, rain of 10 mm or
+// more fell somewhere in the region on 5 of 6 days, and at Toowoomba and Warwick the measured rain averaged
+// 17 mm against a 3.6 mm model median (3 of 6 station-days above the wettest model). On other days it averaged
+// 2.6 mm against 1.5 mm. Global models smooth out storm rain, so the caveat applies on storm days only.
+export const STORM_RAIN_CAVEAT='Storm rain: models often underestimate it, so local falls could be much heavier than the forecast rain amounts.';
+export const stormRainCaveat=final=>!!final&&final.development!==null&&final.development!==undefined&&final.development>=2;
 function simpleText(final,where,period,conf,official,notes=[],officialState={}){
  const dev=final.development,org=final.organised;
  let what;
@@ -82,7 +89,9 @@ function simpleText(final,where,period,conf,official,notes=[],officialState={}){
  const hazards=['hail','wind','rain'].filter(h=>final[h]!==null&&final[h]>=2).map(h=>HAZARD_TEXT[h]);
  return {what_could_happen:what,
   main_hazards:(hazards.length?'If storms form, the environment supports: '+hazards.join('; ')+'.':'No hazard stands out above "some supportive ingredients".')+
+   (stormRainCaveat(final)?' '+STORM_RAIN_CAVEAT:'')+
    (notes.length?' Model disagreement (guidance beyond the levels above): '+notes.map(n=>n.text).join(' ')+' '+disclosureOfficialText(officialState):''),
+  storm_rain_caveat:stormRainCaveat(final),
   model_disagreement:notes.map(({hazard,basis,models,kind,combined_level})=>({hazard,basis,models,kind,combined_level,official_warning:false})),
   period_that_matters:period?period.label:null,
   where:where,confidence:conf.label,

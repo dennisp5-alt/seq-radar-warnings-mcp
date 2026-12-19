@@ -35,6 +35,7 @@ for (const area of ['toowoomba', 'mooloolah']) {
   if (Array.isArray(dis) && dis.length && ((ow.local_warnings || []).length || (ow.possible_regional_warnings || []).length)) ok(/takes precedence over this model guidance/.test(simple.main_hazards), `severe ${area}: a current BOM warning (local or district) is named as taking precedence over the model notes`);
   if (Array.isArray(dis) && dis.length) ok(!/other models do not|Outlier/.test(simple.main_hazards), `severe ${area}: one-model notes say the other models rate it lower, not that they show nothing`);
   ok(sv.json?.assessments && ['development', 'hail', 'wind', 'rain'].every((h) => h in sv.json.assessments), `severe ${area}: combined levels present (development ${sv.json?.assessments?.development?.level}, wind ${sv.json?.assessments?.wind?.level}, rain ${sv.json?.assessments?.rain?.level})`);
+  { const dev = sv.json?.assessments?.development?.level; const want = typeof dev === 'number' && dev >= 2; ok(simple?.storm_rain_caveat === want && /Storm rain: models often underestimate it/.test(simple?.main_hazards || '') === want, `severe ${area}: storm-rain caveat ${want ? 'shown' : 'not shown'} at development level ${dev}`); }
   info(`severe ${area} main_hazards: ${String(simple?.main_hazards || '').slice(0, 400)}`);
 }
 const sh = await get('/api/system-health'); info('system health: ' + JSON.stringify(sh.json?.summary ?? sh.json?.status ?? sh.status).slice(0, 300));

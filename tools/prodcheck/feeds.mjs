@@ -36,6 +36,9 @@ for (const area of ['toowoomba', 'mooloolah']) {
   if (Array.isArray(dis) && dis.length) ok(!/other models do not|Outlier/.test(simple.main_hazards), `severe ${area}: one-model notes say the other models rate it lower, not that they show nothing`);
   ok(sv.json?.assessments && ['development', 'hail', 'wind', 'rain'].every((h) => h in sv.json.assessments), `severe ${area}: combined levels present (development ${sv.json?.assessments?.development?.level}, wind ${sv.json?.assessments?.wind?.level}, rain ${sv.json?.assessments?.rain?.level})`);
   { const dev = sv.json?.assessments?.development?.level; const want = typeof dev === 'number' && dev >= 2; ok(simple?.storm_rain_caveat === want && /Storm rain: models often underestimate it/.test(simple?.main_hazards || '') === want, `severe ${area}: storm-rain caveat ${want ? 'shown' : 'not shown'} at development level ${dev}`); }
+  { const ow = sv.json?.official_warnings || {}; const age = ow.checked_utc ? (Date.now() - Date.parse(ow.checked_utc)) / 60000 : null;
+    ok(age !== null && age <= 3, `severe ${area}: official warnings checked ${age === null ? 'at an unknown time' : age.toFixed(1) + ' min ago'} (the cached model assessment is ${sv.json?.checked_utc ? ((Date.now() - Date.parse(sv.json.checked_utc)) / 60000).toFixed(1) + ' min' : 'of unknown'} old)`);
+    if (ow.status === 'partial_feed_failure' && !(ow.local_warnings || []).length && !(ow.possible_regional_warnings || []).length) ok(!/No active BOM warning matched/.test(ow.text || ''), `severe ${area}: a partial feed failure is not reported as a completed check`); }
   info(`severe ${area} main_hazards: ${String(simple?.main_hazards || '').slice(0, 400)}`);
 }
 const sh = await get('/api/system-health'); info('system health: ' + JSON.stringify(sh.json?.summary ?? sh.json?.status ?? sh.status).slice(0, 300));

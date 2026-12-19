@@ -44,24 +44,30 @@ export function disagreementNotes(final,perModel,labels={}){
  const out=[];
  if((devFinal===null||devFinal<2)&&devModels.length){
   const names=devModels.map(m=>labels[m]||m);
-  out.push({hazard:'development',models:devModels,kind:devModels.length>=2?'timing_or_place':'single_model',combined_level:devFinal,
+  out.push({hazard:'development',basis:'model_guidance',models:devModels,kind:devModels.length>=2?'timing_or_place':'single_model',combined_level:devFinal,
    text:devModels.length>=2
-    ?listNames(names)+' each show thunderstorms forming, but not at the same hour and town. Treat storms as possible.'
-    :'Only '+names[0]+' shows thunderstorms forming; the other models do not. An outlier worth watching.'});
+    ?'Possible storms. Model support: '+listNames(names)+' show thunderstorms forming. Timing: they disagree on the hour or place, so this is not in the storm level above. Uncertainty: storms may not form.'
+    :'Outlier: storms. Model support: only '+names[0]+' shows thunderstorms forming; the other models do not. Uncertainty: low confidence.'});
  }
  for(const h of ['hail','wind','rain']){
   if(final[h]!==null&&final[h]!==undefined&&final[h]>=2)continue;
   const models=strong(h);
   if(!models.length)continue;
   const names=models.map(m=>labels[m]||m);
-  out.push({hazard:h,models,kind:models.length>=2?'timing_or_place':'single_model',combined_level:final[h]??null,
+  out.push({hazard:h,basis:'model_guidance',models,kind:models.length>=2?'timing_or_place':'single_model',combined_level:final[h]??null,
    text:models.length>=2
-    ?listNames(names)+' each show potential for '+HAZARD_SHORT[h]+', but not at the same hour and town, so it is not in the combined level. Treat '+HAZARD_SHORT[h]+' as possible.'
-    :'Only '+names[0]+' shows potential for '+HAZARD_SHORT[h]+'; the other models do not. An outlier worth watching, not the expected outcome.'});
+    ?'Possible '+HAZARD_SHORT[h]+'. Model support: '+listNames(names)+' show potential for it. Timing: they disagree on the hour or place, so it is not in the levels above. Uncertainty: it may not happen.'
+    :'Outlier: '+HAZARD_SHORT[h]+'. Model support: only '+names[0]+' shows potential for it; the other models do not. Uncertainty: low confidence, not the expected outcome.'});
  }
  return out;
 }
-function simpleText(final,where,period,conf,official,notes=[]){
+// The official-warning position, stated apart from the model notes so they can't be read as a warning or an all-clear.
+export function disclosureOfficialText(state={}){
+ if(state.active)return 'Official warnings: a BOM warning is current for this place and takes precedence over this model guidance.';
+ if(state.feed_ok===false)return 'Official warnings: BOM warnings could not be checked, so check BOM directly. This model guidance is not a warning.';
+ return 'Official warnings: this model guidance is not a BOM warning. Follow BOM warnings.';
+}
+function simpleText(final,where,period,conf,official,notes=[],officialState={}){
  const dev=final.development,org=final.organised;
  let what;
  if(dev===null)what='There is not enough model information to judge the storm environment. Check BOM forecasts and warnings.';
@@ -72,8 +78,8 @@ function simpleText(final,where,period,conf,official,notes=[]){
  const hazards=['hail','wind','rain'].filter(h=>final[h]!==null&&final[h]>=2).map(h=>HAZARD_TEXT[h]);
  return {what_could_happen:what,
   main_hazards:(hazards.length?'If storms form, the environment supports: '+hazards.join('; ')+'.':'No hazard stands out above "some supportive ingredients".')+
-   (notes.length?' Models disagree: '+notes.map(n=>n.text).join(' '):''),
-  model_disagreement:notes.map(({hazard,models,kind,combined_level})=>({hazard,models,kind,combined_level})),
+   (notes.length?' Model disagreement (guidance beyond the levels above): '+notes.map(n=>n.text).join(' ')+' '+disclosureOfficialText(officialState):''),
+  model_disagreement:notes.map(({hazard,basis,models,kind,combined_level})=>({hazard,basis,models,kind,combined_level,official_warning:false})),
   period_that_matters:period?period.label:null,
   where:where,confidence:conf.label,
   official_warnings:official,
@@ -290,7 +296,7 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
   checked_utc,timezone:'Australia/Brisbane',
   window_aest:{from:fromAest,to:toAest},phase,
   official_warnings:warn,
-  simple:simpleText(final,where,period,conf,warn.text,disagreementNotes(final,perModel,Object.fromEntries(ok.map(m=>[m.model,MODELS[m.model]?.label||m.model])))),
+  simple:simpleText(final,where,period,conf,warn.text,disagreementNotes(final,perModel,Object.fromEntries(ok.map(m=>[m.model,MODELS[m.model]?.label||m.model]))),{active:officialActive,feed_ok:warn.feed_ok!==false}),
   assessments,
   timing:{most_important_period:period?{label:period.label,block_start_aest:period.block_start_aest,blocks_spanned:period.blocks_spanned,horizon:period.horizon,hours_ahead:period.hours_ahead,
    also_possible:period.also_supportive,tie_break:period.tie_break}:null,

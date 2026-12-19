@@ -2,7 +2,7 @@
 // are disclosed in the summary text. Combined levels, thresholds and archived records are unchanged.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { disagreementNotes, severeAssessment } from '../severe.js';
+import { disagreementNotes, disclosureOfficialText, severeAssessment } from '../severe.js';
 import { THRESHOLDS } from '../severe-core.js';
 
 const L={a:'ECMWF IFS',b:'NOAA GFS',c:'DWD ICON'};
@@ -10,11 +10,12 @@ test('two models each show a hazard the combined level misses: disclosed as poss
  const n=disagreementNotes({development:2,organised:1,hail:0,wind:1,rain:1},{development:{a:2,b:2},hail:{a:0,b:0},wind:{a:1,b:1},rain:{a:2,b:2}},L);
  assert.equal(n.length,1); assert.equal(n[0].hazard,'rain'); assert.equal(n[0].kind,'timing_or_place');
  assert.deepEqual(n[0].models,['a','b']); assert.equal(n[0].combined_level,1);
- assert.match(n[0].text,/ECMWF IFS and NOAA GFS each show potential for heavy rain.*Treat heavy rain as possible/);
+ assert.match(n[0].text,/^Possible heavy rain\. Model support: ECMWF IFS and NOAA GFS show potential for it\. Timing: they disagree on the hour or place, so it is not in the levels above\. Uncertainty: it may not happen\.$/);
+ assert.equal(n[0].basis,'model_guidance');
 });
 test('one model alone: disclosed as an outlier, never as the expected outcome',()=>{
  const n=disagreementNotes({development:2,organised:1,hail:0,wind:1,rain:1},{wind:{a:2,b:1,c:1}},L);
- assert.equal(n.length,1); assert.equal(n[0].kind,'single_model'); assert.match(n[0].text,/Only ECMWF IFS shows potential for damaging wind gusts.*outlier/);
+ assert.equal(n.length,1); assert.equal(n[0].kind,'single_model'); assert.match(n[0].text,/^Outlier: damaging wind gusts\. Model support: only ECMWF IFS shows potential for it; the other models do not\. Uncertainty: low confidence/);
 });
 test('nothing disclosed when the combined level already covers the hazard, or no model reaches it',()=>{
  assert.deepEqual(disagreementNotes({development:2,hail:0,wind:2,rain:1},{wind:{a:3,b:2},rain:{a:1,b:1}},L),[]);
@@ -26,7 +27,7 @@ test('no hazard notes when storms are not possible in any model; missing values 
 });
 test('storm development itself is disclosed when models disagree on timing',()=>{
  const n=disagreementNotes({development:1,hail:0,wind:0,rain:0},{development:{a:2,b:2,c:0}},L);
- assert.equal(n[0].hazard,'development'); assert.match(n[0].text,/each show thunderstorms forming, but not at the same hour and town/);
+ assert.equal(n[0].hazard,'development'); assert.match(n[0].text,/^Possible storms\. Model support: ECMWF IFS and NOAA GFS show thunderstorms forming\. Timing: they disagree/);
 });
 test('the disclosure does not change thresholds (they stay a frozen table)',()=>{
  assert.ok(Object.isFrozen(THRESHOLDS));
@@ -54,11 +55,21 @@ test('end to end: same storm environment four hours apart in two models is discl
  const combined=r.assessments.rain.level;
  assert.ok(r.simple.model_disagreement.length>=1,'a disagreement is recorded: '+JSON.stringify(r.assessments.development));
  for(const d of r.simple.model_disagreement){ assert.ok(d.combined_level===null||d.combined_level<2); assert.ok(d.models.length>=1); }
- assert.match(r.simple.main_hazards,/Models disagree:/);
+ assert.match(r.simple.main_hazards,/Model disagreement \(guidance beyond the levels above\): /);
+ assert.match(r.simple.main_hazards,/Official warnings: /);
+ for(const d of r.simple.model_disagreement){assert.equal(d.basis,'model_guidance'); assert.equal(d.official_warning,false);}
  assert.ok(byModelRain.length===2,'per-model labels still present'); assert.equal(typeof combined==='number'||combined===null,true);
 });
 test('end to end: models agreeing on timing produce no disagreement note',async()=>{
  mock({ecmwf_ifs025:{from:2,to:6},ncep_gfs_seamless:{from:2,to:6}});
  const r=await severeAssessment({area:'toowoomba',nowMs:NOW,useCache:false});
- assert.deepEqual(r.simple.model_disagreement,[]); assert.doesNotMatch(r.simple.main_hazards,/Models disagree/);
+ assert.deepEqual(r.simple.model_disagreement,[]); assert.doesNotMatch(r.simple.main_hazards,/Model disagreement|Official warnings:/);
+});
+
+test('official-warning position is stated separately and never reads as an all-clear',()=>{
+ assert.match(disclosureOfficialText({active:true}),/a BOM warning is current for this place and takes precedence/);
+ assert.match(disclosureOfficialText({feed_ok:false}),/could not be checked, so check BOM directly/);
+ const none=disclosureOfficialText({active:false,feed_ok:true});
+ assert.match(none,/not a BOM warning\. Follow BOM warnings\./);
+ for(const s of [none,disclosureOfficialText({feed_ok:false}),disclosureOfficialText({active:true})]) assert.doesNotMatch(s,/no warning|all clear|all-clear|safe/i);
 });

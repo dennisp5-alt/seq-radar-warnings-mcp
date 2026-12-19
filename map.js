@@ -7,7 +7,7 @@ return /* html */ `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<title>SEQ Weather Radar | Radar &amp; Warnings</title>
+<title>DWIE Weather Radar | Radar &amp; Warnings</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;color-scheme:dark;--ink:#e9f1fd;--muted:#aabbd0;--navy:#0b1524;--line:#34445a;--bg:#07111f}
@@ -38,7 +38,7 @@ section h2{font-size:15px;margin:0 0 7px}
 </style>
 </head>
 <body>
-<header><strong>SEQ Weather Radar</strong><span>Observed radar history · Queensland official warning feeds · Times in AEST (Brisbane)</span></header>
+<header><strong>DWIE Weather Radar</strong><span>Observed radar history · Queensland official warning feeds · Times in AEST (Brisbane)</span></header>
 <div class="controls">
 <label for="place" style="font-size:12px">Area</label>
 <select id="place">

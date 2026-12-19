@@ -9,4 +9,9 @@ local.properties
 *.apk
 *.aab
 .DS_Store
-!signing/seq-weather-test.jks
+# Signing material never belongs in this repository (the production key is held by the owner, outside it).
+*.p12
+*.pfx
+*.pem
+*.b64
+keystore.properties

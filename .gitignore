@@ -2,3 +2,9 @@ node_modules/
 .wrangler/
 .dev.vars
 /data/
+# Signing material never belongs in this repository.
+*.jks
+*.keystore
+*.p12
+*.pfx
+android-app/signing/*.b64

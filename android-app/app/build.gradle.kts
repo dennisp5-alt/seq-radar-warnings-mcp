@@ -11,29 +11,37 @@ android {
         applicationId = "au.com.seqweather.intelligence"
         minSdk = 26
         targetSdk = 36
-        versionCode = 28
-        versionName = "0.9.2"
+        // 1.0.0 is the first release signed with the production key (a clean install over v0.9.2 and earlier).
+        // versionCodeOverride exists only for the CI install test, which builds a second, higher version.
+        versionCode = (project.findProperty("versionCodeOverride") as String?)?.toInt() ?: 100
+        versionName = "1.0.0"
         // The service the app reads. Production unless a staging build overrides it.
         buildConfigField("String", "API_BASE", "\"https://seq-radar-warnings-mcp.dennisp5.workers.dev\"")
     }
-    // One fixed key for test builds, so each new APK installs over the last. See signing/README.md.
+    // Production signing comes only from the protected release job (GitHub environment "android-release").
+    // The production keystore and its passwords are never in this repository. Without them, release builds are
+    // unsigned and tools/android/release-gate.sh refuses to publish. Debug and staging builds use each machine's own
+    // debug key and are never published. The old test key is compromised: see signing/README.md.
+    val releaseKeystore: String? = System.getenv("DWIE_RELEASE_KEYSTORE")
     signingConfigs {
-        create("test") {
-            storeFile = rootProject.file("signing/seq-weather-test.jks")
-            storePassword = "seqweather-test"
-            keyAlias = "seqweather"
-            keyPassword = "seqweather-test"
+        if (!releaseKeystore.isNullOrBlank()) create("release") {
+            storeFile = file(releaseKeystore)
+            storeType = "pkcs12"
+            storePassword = System.getenv("DWIE_RELEASE_STORE_PASSWORD")
+            keyAlias = System.getenv("DWIE_RELEASE_KEY_ALIAS")
+            keyPassword = System.getenv("DWIE_RELEASE_KEY_PASSWORD")
         }
     }
     buildTypes {
         release {
+            isDebuggable = false
+            if (!releaseKeystore.isNullOrBlank()) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
         debug {
             isDebuggable = true
-            signingConfig = signingConfigs.getByName("test")
         }
         // Test-only build pointed at a temporary local staging Worker (CI emulator). Separate app id.
         create("staging") {

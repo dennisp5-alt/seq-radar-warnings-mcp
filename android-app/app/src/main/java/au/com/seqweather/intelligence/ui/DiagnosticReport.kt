@@ -37,7 +37,7 @@ object DiagnosticReport {
         val nowMs = ForecastRules.nowAest().toInstant().toEpochMilli()
         val g = data.glance.payload
         return JSONObject().apply {
-            put("report", "SEQ Weather Intelligence diagnostic report (user-initiated)")
+            put("report", "DWIE Weather diagnostic report (user-initiated)")
             put("app_version", versionName); put("app_version_code", versionCode)
             put("generated_utc", java.time.Instant.ofEpochMilli(nowMs).toString())
             put("place", JSONObject().put("id", data.place.id).put("label", data.place.label).put("station", data.place.stationLabel))
@@ -85,7 +85,7 @@ fun DiagnosticCard(data: WeatherUiState) {
             val text = DiagnosticReport.build(data, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE, warningStatus(data)).toString(2)
             val send = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
-                putExtra(Intent.EXTRA_SUBJECT, "SEQ Weather Intelligence diagnostic report")
+                putExtra(Intent.EXTRA_SUBJECT, "DWIE Weather diagnostic report")
                 putExtra(Intent.EXTRA_TEXT, text)
             }
             context.startActivity(Intent.createChooser(send, "Share diagnostic report"))

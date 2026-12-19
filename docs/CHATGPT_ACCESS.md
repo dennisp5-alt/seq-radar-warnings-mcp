@@ -1,6 +1,6 @@
 # Read-only app access for ChatGPT (service 0.19.0, Android 0.9.0)
 
-These five MCP tools let ChatGPT (or any MCP client) see what the SEQ Weather Intelligence app sees, without screenshots. They are on the existing MCP server at `https://seq-radar-warnings-mcp.dennisp5.workers.dev/mcp`, next to the 22 existing tools. The same connector picks them up.
+These five MCP tools let ChatGPT (or any MCP client) see what the DWIE Weather app (formerly SEQ Weather Intelligence) sees, without screenshots. They are on the existing MCP server at `https://seq-radar-warnings-mcp.dennisp5.workers.dev/mcp`, next to the 22 existing tools. The same connector picks them up.
 
 ## Tools
 | Tool | What it returns |

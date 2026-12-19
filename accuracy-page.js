@@ -7,7 +7,7 @@ return /* html */ `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<title>Forecast Accuracy | SEQ Weather</title>
+<title>Forecast Accuracy | DWIE Weather</title>
 <style>
 :root{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color-scheme:dark;
 --ink:#07111f;--panel:#0d2133;--raised:#142b40;--edge:#294358;--text:#eaf4fa;--muted:#94adbf;--cyan:#5ce0e9;--teal:#4ee3b6;--amber:#ffc36a;--red:#ff7c8a}

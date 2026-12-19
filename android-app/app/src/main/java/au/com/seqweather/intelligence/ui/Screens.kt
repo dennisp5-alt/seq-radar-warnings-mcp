@@ -62,7 +62,7 @@ fun HeaderBar(section: String, isRefreshing: Boolean, place: WeatherPlace,
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("SEQ WEATHER", fontSize = 16.sp, fontWeight = FontWeight.Bold,
+                    Text("DWIE WEATHER", fontSize = 16.sp, fontWeight = FontWeight.Bold,
                         color = TextMain, letterSpacing = 1.3.sp)
                     Text("INTELLIGENCE  /  $section", fontSize = 10.sp,
                         color = Cyan, letterSpacing = 1.2.sp)

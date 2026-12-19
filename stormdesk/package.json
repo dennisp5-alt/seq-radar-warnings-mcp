@@ -3,7 +3,7 @@
   "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "StormDesk Pro: public website for SEQ Weather Intelligence (Cloudflare Worker).",
+  "description": "StormDesk Pro: public website for DWIE Weather, formerly SEQ Weather Intelligence (Cloudflare Worker).",
   "scripts": {
     "test": "node --test test/*.test.js",
     "dev": "wrangler dev",

@@ -1,4 +1,6 @@
-# SEQ Weather Intelligence — Native Android
+# DWIE Weather — Native Android
+
+_DWIE Weather · Independent Weather Intelligence. Formerly SEQ Weather Intelligence: the app id (`au.com.seqweather.intelligence`), signing key, icon, colours and data are unchanged, so existing installations update in place. Production forecasts come from the established forecasting system; DWIE (Deep Weather Investigation Engine) investigations are experimental, run separately in shadow mode, and are labelled wherever they appear._
 
 **v0.1.9 (development build)** · Kotlin + Jetpack Compose · Android 16 target / API 36 · min Android 8 / API 26
 
@@ -27,7 +29,7 @@ Future weather notifications are **not implemented**. Adding alerts requires run
 
 ### GitHub Actions (recommended)
 
-At the repository root, open **Actions → Android — SEQ Weather Intelligence** and select **Run workflow**. The workflow builds a debug APK with JDK 17, Gradle 8.13, AGP 8.13.2 and Android API 36. Download `SEQ-Weather-Intelligence-v0.1.4-debug.apk` from the repository's GitHub Release tagged `seq-weather-android-v0.1.4` after a successful build. This route avoids the exhausted Actions artifact-storage quota. A fresh build can use a different debug signing key; a new debug build may require uninstalling the old one first.
+At the repository root, open **Actions → Android — DWIE Weather (formerly SEQ Weather Intelligence)** and select **Run workflow**. The workflow builds a debug APK with JDK 17, Gradle 8.13, AGP 8.13.2 and Android API 36. Download `SEQ-Weather-Intelligence-v0.1.4-debug.apk` from the repository's GitHub Release tagged `seq-weather-android-v0.1.4` after a successful build. This route avoids the exhausted Actions artifact-storage quota. A fresh build can use a different debug signing key; a new debug build may require uninstalling the old one first.
 
 ### Android Studio
 
@@ -89,3 +91,17 @@ The v0.1.4 code is kept on branch `fallback/v0.1.4`, and its APK stays on the v0
 - **Battery settings button.** On Samsung phones, set the app's battery use to Unrestricted, or background updates may stop.
 
 The v0.1.8 code is kept on branch `fallback/v0.1.8`, and its APK stays on its release.
+
+## Installing v1.0.0 (one-time clean install)
+
+v1.0.0 is signed with the new DWIE Weather production key. Android will not install it over v0.9.2 or earlier, which
+used a retired test key, so:
+
+1. Open the GitHub release for v1.0.0 and download the APK. Check its SHA-256 against the release notes.
+2. On the phone: Settings → Apps → DWIE Weather (or SEQ Weather Intelligence) → Uninstall.
+3. Open the downloaded APK and install it. Allow "install unknown apps" for your browser or Files app if asked.
+4. Open the app, choose your place, and allow location and notifications again if you use them.
+5. Add the widgets back to the home screen, and set warning alerts and refresh options again.
+
+Saved briefing images stay in Pictures/SEQ Weather. Later releases signed with the same production key install over
+v1.0.0 and keep everything.

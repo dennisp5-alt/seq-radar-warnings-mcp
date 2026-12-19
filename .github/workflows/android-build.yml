@@ -1,4 +1,12 @@
-name: Android — SEQ Weather Intelligence
+name: Android — DWIE Weather (formerly SEQ Weather Intelligence)
+# Two jobs:
+#   build-test  runs on every push: unit tests, debug build, unsigned release build, release-gate self-test.
+#               It has no access to signing secrets.
+#   publish     runs only for pushes to main (stable) or feature/ and fix/ (beta). It uses the protected GitHub
+#               environment "android-release", so the owner must approve each run before it starts, and only this
+#               job can read the production signing secrets. It refuses to run unless the environment is protected,
+#               and it publishes only an APK that passes tools/android/release-gate.sh (pinned production
+#               certificate, never a compromised one, not debuggable, v2/v3 signature, version above every release).
 on:
   workflow_dispatch:
   push:
@@ -11,15 +19,15 @@ on:
       - 'android-app/gradle/wrapper/**'
       - '.github/workflows/android-build.yml'
 permissions:
-  contents: write
+  contents: read
 # Only one workflow can publish the same versioned APK at a time.
 concurrency:
   group: seq-weather-android-${{ github.ref }}
   cancel-in-progress: false
 jobs:
-  debug-apk:
+  build-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     defaults:
       run:
         working-directory: android-app
@@ -34,80 +42,116 @@ jobs:
           gradle-version: '8.13'
       - name: Install Android SDK 36
         run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
           SDKMGR=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)
           test -n "$SDKMGR"
           "$SDKMGR" --install 'platforms;android-36' 'build-tools;36.0.0'
-      - name: Test plain-language forecast
+      - name: Unit tests
         run: gradle :app:testDebugUnitTest --no-daemon --stacktrace
-      - name: Compile Android debug APK
+      - name: Debug APK (this runner's own debug key; never published)
         run: gradle :app:assembleDebug --no-daemon --stacktrace
-      - name: Release signing gate self-test (the compromised test key must always be refused)
-        working-directory: .
-        run: tools/android/release-gate.test.sh android-app/app/build/outputs/apk/debug/app-debug.apk
-      - name: Release signing gate (fail closed; refuses the compromised certificate and any unpinned or debuggable APK)
-        if: success() && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/feature/') || startsWith(github.ref, 'refs/heads/fix/'))
-        id: release_gate
+      - name: Release APK, unsigned (R8-minified, not debuggable; no signing secret in this job)
+        run: |
+          gradle :app:assembleRelease --no-daemon --stacktrace
+          ls -l app/build/outputs/apk/release/
+      - name: Release signing gate self-test (compromised, unsigned and unpinned APKs refused; a correct one accepted)
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
-        run: tools/android/release-gate.sh android-app/app/build/outputs/apk/debug/app-debug.apk
-      - name: Publish test APK to GitHub Releases (no Actions artifact quota)
-        # Branches build and test only, so a work-in-progress branch never replaces a published APK.
-        if: success() && steps.release_gate.outcome == 'success' && github.ref == 'refs/heads/main'
+        run: tools/android/release-gate.test.sh android-app/app/build/outputs/apk/release/app-release-unsigned.apk
+
+  publish:
+    needs: build-test
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/feature/') || startsWith(github.ref, 'refs/heads/fix/'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment: android-release
+    permissions:
+      contents: write
+      actions: read
+    defaults:
+      run:
+        working-directory: android-app
+    steps:
+      - name: Require a protected android-release environment (fail closed)
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          APK="android-app/app/build/outputs/apk/debug/app-debug.apk"
+          ENV=$(gh api "repos/${GITHUB_REPOSITORY}/environments/android-release") || { echo "Cannot read the android-release environment"; exit 1; }
+          echo "$ENV" | jq '{protection_rules: [.protection_rules[] | {type, reviewers: ((.reviewers // []) | map(.reviewer.login // .reviewer.slug)), prevent_self_review}], can_admins_bypass, deployment_branch_policy}'
+          echo "$ENV" | jq -e '[.protection_rules[] | select(.type == "required_reviewers") | (.reviewers // []) | length] | add // 0 | . >= 1' >/dev/null || { echo "REFUSED: android-release has no required reviewer"; exit 1; }
+          echo "$ENV" | jq -e '.can_admins_bypass == false' >/dev/null || { echo "REFUSED: administrators can bypass android-release protection"; exit 1; }
+          echo "$ENV" | jq -e '.deployment_branch_policy.custom_branch_policies == true' >/dev/null || { echo "REFUSED: android-release is not limited to selected branches"; exit 1; }
+          POLICIES=$(gh api "repos/${GITHUB_REPOSITORY}/environments/android-release/deployment-branch-policies" --jq '[.branch_policies[].name] | sort | join(" ")')
+          echo "Deployment branches: $POLICIES"
+          for p in $POLICIES; do case "$p" in main|feature/\*|fix/\*) ;; *) echo "REFUSED: unexpected deployment branch policy '$p'"; exit 1;; esac; done
+          echo "android-release environment is protected"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+          cache-disabled: true
+      - name: Install Android SDK 36
+        run: |
+          SDKMGR=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)
+          test -n "$SDKMGR"
+          "$SDKMGR" --install 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Production keystore to a private temporary file (removed at the end of the job)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_B64" || { echo "REFUSED: the production keystore secret is missing"; exit 1; }
+          umask 077
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
+          test -s "$RUNNER_TEMP/release.p12"
+          echo "DWIE_RELEASE_KEYSTORE=$RUNNER_TEMP/release.p12" >> "$GITHUB_ENV"
+      - name: Signed release APK
+        env:
+          DWIE_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          DWIE_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          DWIE_RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: gradle :app:assembleRelease --no-daemon
+      - name: Remove the keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.p12"
+      - name: Release signing gate (fail closed)
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/android/release-gate.sh android-app/app/build/outputs/apk/release/app-release.apk
+      - name: Publish to GitHub Releases (stable from main, beta from feature/ or fix/)
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          APK="android-app/app/build/outputs/apk/release/app-release.apk"
           VERSION=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' android-app/app/build.gradle.kts)
           test -n "$VERSION"
-          TAG="seq-weather-android-v$VERSION"
-          ASSET="SEQ-Weather-Intelligence-v$VERSION-debug.apk"
-          test -s "$APK"
-          cp "$APK" "$ASSET"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            # Explicit deletion avoids transient HTTP 422 duplicate-asset failures
-            # encountered with --clobber when a release is rebuilt.
-            published=0
-            for attempt in 1 2 3; do
-              gh release delete-asset "$TAG" "$ASSET" --yes 2>/dev/null || true
-              if gh release upload "$TAG" "$ASSET"; then
-                published=1
-                break
-              fi
-              sleep "$((attempt * 3))"
-            done
-            test "$published" -eq 1
-            gh release edit "$TAG" --prerelease
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          CERT=$("$BT/apksigner" verify --print-certs "$APK" | sed -n 's/.*certificate SHA-256 digest: //p' | head -n 1)
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            TAG="seq-weather-android-v$VERSION"; ASSET="SEQ-Weather-Intelligence-v$VERSION.apk"; KIND="release"; PRE=""
           else
-            gh release create "$TAG" "$ASSET" --prerelease \
-              --title "SEQ Weather Intelligence Android v$VERSION — Test APK" \
-              --notes "Test build v$VERSION for personal use. From v0.1.5, every build is signed with the same test key, so it installs over the previous one. Model guidance, not an official warning service."
+            TAG="seq-weather-android-v$VERSION-beta"; ASSET="SEQ-Weather-Intelligence-v$VERSION-beta.apk"; KIND="beta from ${GITHUB_REF_NAME}"; PRE="--prerelease"
           fi
-          echo "Published GitHub release: $TAG"
-      - name: Publish beta APK from a feature branch (separate pre-release; never replaces the stable APK)
-        if: success() && steps.release_gate.outcome == 'success' && (startsWith(github.ref, 'refs/heads/feature/') || startsWith(github.ref, 'refs/heads/fix/'))
-        working-directory: .
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          APK="android-app/app/build/outputs/apk/debug/app-debug.apk"
-          VERSION=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' android-app/app/build.gradle.kts)
-          TAG="seq-weather-android-v$VERSION-beta"
-          ASSET="SEQ-Weather-Intelligence-v$VERSION-beta-debug.apk"
-          test -s "$APK"
-          cp "$APK" "$ASSET"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release delete-asset "$TAG" "$ASSET" --yes 2>/dev/null || true
-            gh release upload "$TAG" "$ASSET"
-          else
-            gh release create "$TAG" "$ASSET" --prerelease --target "$GITHUB_SHA" \
-              --title "SEQ Weather Intelligence Android v$VERSION beta — under review" \
-              --notes "Beta from ${GITHUB_REF_NAME} for review. Adds the experimental Severe Weather section. Same test signing key, installs over v0.1.9. Not an official warning service."
+            echo "REFUSED: release $TAG already exists; raise the version instead of replacing a published APK"; exit 1
           fi
-          # Rendered screens from the Robolectric tests, for review alongside the APK.
-          for f in android-app/app/build/screenshots/*.png; do [ -f "$f" ] && gh release upload "$TAG" "$f" --clobber; done
-          echo "Published beta release: $TAG"
+          cp "$APK" "$ASSET"
+          SHA=$(sha256sum "$ASSET" | cut -d' ' -f1)
+          printf '%s\n' \
+            "DWIE Weather Android v$VERSION ($KIND)." "" \
+            "APK SHA-256: $SHA" \
+            "Signing certificate SHA-256: $CERT" "" \
+            "Signed with the DWIE Weather production key. Install only from this repository's Releases page and check the SHA-256 above." \
+            "v1.0.0 and later do not install over v0.9.2 or earlier, which used a retired, compromised test key: uninstall the old app first, then install this one and set your place again." "" \
+            "Model guidance, not an official warning service." > notes.md
+          gh release create "$TAG" "$ASSET" $PRE --target "$GITHUB_SHA" --title "DWIE Weather Android v$VERSION" --notes-file notes.md
+          echo "Published $TAG ($ASSET, SHA-256 $SHA)"

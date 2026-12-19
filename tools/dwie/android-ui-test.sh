@@ -27,19 +27,20 @@ for d in Overview Investigate Regional Tropical Reports; do
   done
 done
 echo "== place and version pickers"
-tap "Overview" --last; tap "Summary"
+adb shell input keyevent 4 >/dev/null 2>&1; tap "Overview" --last; tap "Summary"; adb shell input swipe 540 700 540 1800 300; sleep 1
 dump; PLACE=$(python3 - <<'PY'
 import xml.etree.ElementTree as ET
 for n in ET.parse('/tmp/ui.xml').iter('node'):
     t = n.get('text') or ''
-    if t.endswith('▾') and 'issued' not in t: print(t); break
+    if t.endswith('▾') and ('Mooloolah' in t or 'Toowoomba' in t): print(t); break
 PY
 )
 echo "place chip: $PLACE"
 if [ -n "$PLACE" ] && tap "$PLACE"; then
-  if tap "Toowoomba"; then alive && pass "switched place to Toowoomba" || fail "crash switching place"; shot place-toowoomba; else adb shell input keyevent 4; echo "INFO Toowoomba already selected"; tap "$PLACE"; tap "Mooloolah Valley" && pass "switched place to Mooloolah Valley"; shot place-switched; fi
+  case "$PLACE" in *Toowoomba*) OTHER="Mooloolah Valley";; *) OTHER="Toowoomba";; esac
+  if tap "$OTHER" --last; then alive && pass "switched place to $OTHER" || fail "crash switching place"; shot "place-$(echo $OTHER | tr ' ' '_')"; else fail "place $OTHER not in menu"; adb shell input keyevent 4; fi
 else fail "place picker not found"; fi
-dump; VER=$(python3 - <<'PY'
+sleep 1; dump; VER=$(python3 - <<'PY'
 import xml.etree.ElementTree as ET
 for n in ET.parse('/tmp/ui.xml').iter('node'):
     t = n.get('text') or ''

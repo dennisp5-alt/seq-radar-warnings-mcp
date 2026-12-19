@@ -65,6 +65,6 @@ jobs:
                   im.save(os.path.join(d, f[:-4] + '.jpg'), quality=70); os.remove(os.path.join(d, f))
           PY
           ls -l "$RUNNER_TEMP/shots"
-          cd "$RUNNER_TEMP" && tar czf shots.tgz shots && echo "SHOTS-BEGIN" && base64 -w 0 shots.tgz && echo && echo "SHOTS-END"
+          cd "$RUNNER_TEMP" && tar czf shots.tgz shots && echo "SHOTS-BEGIN" && base64 -w 100 shots.tgz && echo && echo "SHOTS-END"
       - name: Result
         run: test "$(cat "$RUNNER_TEMP/ui-ok" 2>/dev/null)" = "1"

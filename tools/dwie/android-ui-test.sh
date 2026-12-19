@@ -27,7 +27,7 @@ for d in Overview Investigate Regional Tropical Reports; do
   done
 done
 echo "== place and version pickers"
-adb shell input keyevent 4 >/dev/null 2>&1; tap "Overview" --last; tap "Summary"; adb shell input swipe 540 700 540 1800 300; sleep 1
+adb shell input keyevent 4 >/dev/null 2>&1; tap "Overview" --last; tap "Summary"; sleep 1
 dump; PLACE=$(python3 - <<'PY'
 import xml.etree.ElementTree as ET
 for n in ET.parse('/tmp/ui.xml').iter('node'):

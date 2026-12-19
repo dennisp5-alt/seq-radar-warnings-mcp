@@ -1,0 +1,3 @@
+# SHA-256 of the DWIE Weather production signing certificate (public information, safe to commit).
+# Empty = no production key exists yet, so every stable and beta publication is refused by tools/android/release-gate.sh.
+# The owner creates the key offline and provides only this fingerprint; the key and its passwords never enter the repo.

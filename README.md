@@ -56,14 +56,18 @@ Cloudflare-native read-only prototype. **The GitHub repository is source code: i
 - [Cloudflare Workers Git integration](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/)
 
 
-## Android v0.10.0 — DWIE Weather (for review; not released until approved)
+## Android v1.0.0 — DWIE Weather, production signing (for review; not released until the owner approves at Gate C)
 
+- First release signed with the DWIE Weather production key, held by the owner outside this repository. The old test key
+  is compromised and retired; v1.0.0 does not install over v0.9.2 or earlier. Uninstall the old app first, install
+  v1.0.0, then set your place, alerts and widgets again.
+- Production builds are release builds (not debuggable). Every publication passes tools/android/release-gate.sh and
+  needs the owner's approval in the protected android-release environment.
 - Product name: DWIE Weather (formerly SEQ Weather Intelligence). Original icon, colours, layouts and widgets unchanged.
-- Warning safety: the widget shows "Warnings unknown" when the warning feed failed or its data is over 90 minutes old; the Now
-  screen says a saved "none found" over 90 minutes old is not current. Never an all-clear.
-- Same app id and signing key: installs over v0.9.2 and keeps settings. Version code 29.
-- Backend (same release): StormDesk shows "Warning status not current" instead of "No warning issued" when the check is over
-  30 minutes old or the page is a stale fallback copy; get_app_status reports Android 0.10.0 as the latest release.
+- Warning safety: the widget shows "Warnings unknown" when the warning feed failed or its data is over 90 minutes old;
+  the Now screen says a saved "none found" over 90 minutes old is not current. Never an all-clear.
+- Same app id (au.com.seqweather.intelligence). Version code 100. The version number marks the secure distribution
+  milestone only; it is not a scientific production approval for DWIE.
 
 ## v0.20.2 — post-release audit corrections (for review)
 - Independent briefings take nothing from BOM (model-only explanation; tested against changed BOM inputs).

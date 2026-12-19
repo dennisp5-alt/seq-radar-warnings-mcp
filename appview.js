@@ -32,7 +32,7 @@ export const APP_PLACES=Object.freeze({
 export const SECTIONS=Object.freeze(['place','now','hourly','severe','models','warnings','radar','accuracy','health']);
 // Latest Android release published from main (a test keeps this equal to versionName in build.gradle.kts).
 // The installed version on a phone is not known here: the app does not send it; its diagnostic report shows it.
-export const ANDROID_LATEST_RELEASE='0.10.0';
+export const ANDROID_LATEST_RELEASE='1.0.0';
 export const ANDROID_VERSION=ANDROID_LATEST_RELEASE; // kept for existing callers; means the latest release
 export const androidInfo=()=>({latest_release:ANDROID_LATEST_RELEASE,
  latest_release_url:'https://github.com/dennisp5-alt/seq-radar-warnings-mcp/releases/tag/seq-weather-android-v'+ANDROID_LATEST_RELEASE,

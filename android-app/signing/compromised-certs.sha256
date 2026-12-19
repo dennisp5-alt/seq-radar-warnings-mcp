@@ -1,0 +1,7 @@
+# Signing certificates that must NEVER sign a published DWIE Weather APK (SHA-256 of the certificate).
+# A certificate whose private key has been exposed stays on this list permanently. Restoring the same key from backup
+# does not make it trustworthy again: create a new key, pin it, and add the exposed one here.
+#
+# 2026-12-18: the test key in android-app/signing/seq-weather-test.jks. Its keystore and passwords are in this public
+# repository's history (since v0.1.5, 15 Nov 2026). It signed every release from v0.1.5 to v0.9.2.
+934d7fb0bb217fc0be150f9bfa43f501149fc3754aa47c292e57998f39c29f90

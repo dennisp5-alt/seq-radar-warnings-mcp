@@ -1,0 +1,70 @@
+name: DWIE Investigate — emulator install and walk-through
+# Installs the experimental DWIE Investigate debug build on an Android 14 emulator, opens every screen, switches place
+# and version, rotates, and checks for crashes. Screenshots (stored public records only) are printed to the log as
+# base64 for review. No signing secret, no weather API request, no artifact, no schedule. dwie/** branches only.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['dwie/**']
+    paths: ['dwie/android/**', 'tools/dwie/android-ui-*', '.github/workflows/dwie-android-emulator.yml']
+permissions:
+  contents: read
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Install Android SDK 36
+        run: |
+          SDKMGR=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)
+          "$SDKMGR" --install 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Build the debug APK
+        working-directory: dwie/android
+        run: |
+          gradle :app:assembleDebug --no-daemon
+          mkdir -p "$RUNNER_TEMP/shots"; cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/dwie.apk"
+          sha256sum "$RUNNER_TEMP/dwie.apk"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulator walk-through (Android 14)
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          APK: ${{ runner.temp }}/dwie.apk
+          SHOTS: ${{ runner.temp }}/shots
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          cores: 4
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -timezone Australia/Brisbane
+          script: bash tools/dwie/android-ui-test.sh
+      - name: Screenshots to the log (JPEG, base64)
+        if: always()
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 - "$RUNNER_TEMP/shots" <<'PY'
+          import sys, os, io
+          from PIL import Image
+          d = sys.argv[1]
+          for f in sorted(os.listdir(d)):
+              if f.endswith('.png'):
+                  im = Image.open(os.path.join(d, f)).convert('RGB'); im.thumbnail((540, 1200))
+                  im.save(os.path.join(d, f[:-4] + '.jpg'), quality=70); os.remove(os.path.join(d, f))
+          PY
+          ls -l "$RUNNER_TEMP/shots"
+          cd "$RUNNER_TEMP" && tar czf shots.tgz shots && echo "SHOTS-BEGIN" && base64 -w 0 shots.tgz && echo && echo "SHOTS-END"
+      - name: Result
+        run: test "$(cat "$RUNNER_TEMP/ui-ok" 2>/dev/null)" = "1"

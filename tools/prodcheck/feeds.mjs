@@ -31,6 +31,9 @@ for (const area of ['toowoomba', 'mooloolah']) {
   ok(sv.status === 200 && typeof simple?.main_hazards === 'string' && Array.isArray(dis), `severe ${area}: ${sv.json?.status}, summary present, model_disagreement array (${Array.isArray(dis) ? dis.length : 'missing'})`);
   ok(Array.isArray(dis) && dis.every((d) => d.basis === 'model_guidance' && d.official_warning === false && Array.isArray(d.models) && d.models.length >= 1 && (d.combined_level === null || d.combined_level < 2)), `severe ${area}: every disclosure is model guidance, not an official warning, and above the combined level only`);
   if (Array.isArray(dis) && dis.length) ok(/Official warnings: /.test(simple.main_hazards) && /Model support: /.test(simple.main_hazards), `severe ${area}: disclosure states model support and the official-warning position`);
+  const ow = sv.json?.official_warnings || {};
+  if (Array.isArray(dis) && dis.length && ((ow.local_warnings || []).length || (ow.possible_regional_warnings || []).length)) ok(/takes precedence over this model guidance/.test(simple.main_hazards), `severe ${area}: a current BOM warning (local or district) is named as taking precedence over the model notes`);
+  if (Array.isArray(dis) && dis.length) ok(!/other models do not|Outlier/.test(simple.main_hazards), `severe ${area}: one-model notes say the other models rate it lower, not that they show nothing`);
   ok(sv.json?.assessments && ['development', 'hail', 'wind', 'rain'].every((h) => h in sv.json.assessments), `severe ${area}: combined levels present (development ${sv.json?.assessments?.development?.level}, wind ${sv.json?.assessments?.wind?.level}, rain ${sv.json?.assessments?.rain?.level})`);
   info(`severe ${area} main_hazards: ${String(simple?.main_hazards || '').slice(0, 400)}`);
 }

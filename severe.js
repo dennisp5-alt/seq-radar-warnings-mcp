@@ -46,8 +46,8 @@ export function disagreementNotes(final,perModel,labels={}){
   const names=devModels.map(m=>labels[m]||m);
   out.push({hazard:'development',basis:'model_guidance',models:devModels,kind:devModels.length>=2?'timing_or_place':'single_model',combined_level:devFinal,
    text:devModels.length>=2
-    ?'Possible storms. Model support: '+listNames(names)+' show thunderstorms forming. Timing: they disagree on the hour or place, so this is not in the storm level above. Uncertainty: storms may not form.'
-    :'Outlier: storms. Model support: only '+names[0]+' shows thunderstorms forming; the other models do not. Uncertainty: low confidence.'});
+    ?'Possible storms. Model support: '+listNames(names)+' rate storm potential as elevated. Timing: they disagree on the hour or place, so this is not in the storm level above. Uncertainty: storms may not form.'
+    :'One model only: storms. Model support: only '+names[0]+' rates storm potential as elevated; the other models rate it lower. Uncertainty: low confidence.'});
  }
  for(const h of ['hail','wind','rain']){
   if(final[h]!==null&&final[h]!==undefined&&final[h]>=2)continue;
@@ -57,14 +57,18 @@ export function disagreementNotes(final,perModel,labels={}){
   out.push({hazard:h,basis:'model_guidance',models,kind:models.length>=2?'timing_or_place':'single_model',combined_level:final[h]??null,
    text:models.length>=2
     ?'Possible '+HAZARD_SHORT[h]+'. Model support: '+listNames(names)+' show potential for it. Timing: they disagree on the hour or place, so it is not in the levels above. Uncertainty: it may not happen.'
-    :'Outlier: '+HAZARD_SHORT[h]+'. Model support: only '+names[0]+' shows potential for it; the other models do not. Uncertainty: low confidence, not the expected outcome.'});
+    :'One model only: '+HAZARD_SHORT[h]+'. Model support: only '+names[0]+' shows potential for it; the other models rate it lower. Uncertainty: low confidence, not the expected outcome.'});
  }
  return out;
 }
 // The official-warning position, stated apart from the model notes so they can't be read as a warning or an all-clear.
+// active: a thunderstorm or severe weather warning covers or names the place. local: another BOM warning covers or
+// names it. regional: a warning is current for the district, but its area is not confirmed for this place.
 export function disclosureOfficialText(state={}){
  if(state.active)return 'Official warnings: a BOM warning is current for this place and takes precedence over this model guidance.';
  if(state.feed_ok===false)return 'Official warnings: BOM warnings could not be checked, so check BOM directly. This model guidance is not a warning.';
+ if(state.local)return 'Official warnings: a BOM warning covers or names this place. Check it first; it takes precedence over this model guidance.';
+ if(state.regional)return 'Official warnings: a BOM warning is current for this district, but its area is not confirmed for this place. Check it; it takes precedence over this model guidance.';
  return 'Official warnings: this model guidance is not a BOM warning. Follow BOM warnings.';
 }
 function simpleText(final,where,period,conf,official,notes=[],officialState={}){
@@ -296,7 +300,7 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
   checked_utc,timezone:'Australia/Brisbane',
   window_aest:{from:fromAest,to:toAest},phase,
   official_warnings:warn,
-  simple:simpleText(final,where,period,conf,warn.text,disagreementNotes(final,perModel,Object.fromEntries(ok.map(m=>[m.model,MODELS[m.model]?.label||m.model]))),{active:officialActive,feed_ok:warn.feed_ok!==false}),
+  simple:simpleText(final,where,period,conf,warn.text,disagreementNotes(final,perModel,Object.fromEntries(ok.map(m=>[m.model,MODELS[m.model]?.label||m.model]))),{active:officialActive,local:(warn.local_warnings||[]).length>0,regional:(warn.possible_regional_warnings||[]).length>0,feed_ok:warn.feed_ok!==false}),
   assessments,
   timing:{most_important_period:period?{label:period.label,block_start_aest:period.block_start_aest,blocks_spanned:period.blocks_spanned,horizon:period.horizon,hours_ahead:period.hours_ahead,
    also_possible:period.also_supportive,tie_break:period.tie_break}:null,

@@ -13,9 +13,9 @@ test('two models each show a hazard the combined level misses: disclosed as poss
  assert.match(n[0].text,/^Possible heavy rain\. Model support: ECMWF IFS and NOAA GFS show potential for it\. Timing: they disagree on the hour or place, so it is not in the levels above\. Uncertainty: it may not happen\.$/);
  assert.equal(n[0].basis,'model_guidance');
 });
-test('one model alone: disclosed as an outlier, never as the expected outcome',()=>{
+test('one model alone: disclosed as one model only, never as the expected outcome',()=>{
  const n=disagreementNotes({development:2,organised:1,hail:0,wind:1,rain:1},{wind:{a:2,b:1,c:1}},L);
- assert.equal(n.length,1); assert.equal(n[0].kind,'single_model'); assert.match(n[0].text,/^Outlier: damaging wind gusts\. Model support: only ECMWF IFS shows potential for it; the other models do not\. Uncertainty: low confidence/);
+ assert.equal(n.length,1); assert.equal(n[0].kind,'single_model'); assert.match(n[0].text,/^One model only: damaging wind gusts\. Model support: only ECMWF IFS shows potential for it; the other models rate it lower\. Uncertainty: low confidence/);
 });
 test('nothing disclosed when the combined level already covers the hazard, or no model reaches it',()=>{
  assert.deepEqual(disagreementNotes({development:2,hail:0,wind:2,rain:1},{wind:{a:3,b:2},rain:{a:1,b:1}},L),[]);
@@ -27,7 +27,7 @@ test('no hazard notes when storms are not possible in any model; missing values 
 });
 test('storm development itself is disclosed when models disagree on timing',()=>{
  const n=disagreementNotes({development:1,hail:0,wind:0,rain:0},{development:{a:2,b:2,c:0}},L);
- assert.equal(n[0].hazard,'development'); assert.match(n[0].text,/^Possible storms\. Model support: ECMWF IFS and NOAA GFS show thunderstorms forming\. Timing: they disagree/);
+ assert.equal(n[0].hazard,'development'); assert.match(n[0].text,/^Possible storms\. Model support: ECMWF IFS and NOAA GFS rate storm potential as elevated\. Timing: they disagree/);
 });
 test('the disclosure does not change thresholds (they stay a frozen table)',()=>{
  assert.ok(Object.isFrozen(THRESHOLDS));
@@ -72,4 +72,20 @@ test('official-warning position is stated separately and never reads as an all-c
  const none=disclosureOfficialText({active:false,feed_ok:true});
  assert.match(none,/not a BOM warning\. Follow BOM warnings\./);
  for(const s of [none,disclosureOfficialText({feed_ok:false}),disclosureOfficialText({active:true})]) assert.doesNotMatch(s,/no warning|all clear|all-clear|safe/i);
+});
+
+test('a single model above the others is not described as the only model with storm ingredients',()=>{
+ // Live case 19 Dec: one model at elevated potential, two at some supportive ingredients, combined level 1.
+ const n=disagreementNotes({development:1,hail:0,wind:0,rain:0},{development:{a:1,b:0,c:2}},L);
+ assert.equal(n.length,1); assert.equal(n[0].kind,'single_model');
+ assert.match(n[0].text,/^One model only: storms\. Model support: only DWD ICON rates storm potential as elevated; the other models rate it lower\./);
+ assert.doesNotMatch(n[0].text,/other models do not|Outlier|forming/);
+});
+test('district and other local BOM warnings are named in the official-warning position',()=>{
+ const reg=disclosureOfficialText({regional:true,feed_ok:true});
+ assert.match(reg,/current for this district, but its area is not confirmed for this place\. Check it; it takes precedence/);
+ assert.match(disclosureOfficialText({local:true,feed_ok:true}),/covers or names this place\. Check it first; it takes precedence/);
+ assert.match(disclosureOfficialText({active:true,regional:true}),/current for this place and takes precedence/);
+ assert.match(disclosureOfficialText({feed_ok:false,regional:true}),/could not be checked/);
+ for(const s of [reg,disclosureOfficialText({local:true})]) assert.doesNotMatch(s,/no warning|all clear|all-clear|safe/i);
 });

@@ -1,3 +1,4 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package au.com.seqweather.investigate
 
 import android.content.ClipData
@@ -36,7 +37,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
- * DWIE Investigate (experimental), 0.3.0. Renders the stored dwie-contracts-1 bundle from the APK (offline) or from the
+ * DWIE Investigate (experimental), 0.4.0. Renders the stored dwie-contracts-1 bundle from the APK (offline) or from the
  * local experimental server. It computes no forecast and never fetches weather data.
  * Five principal destinations; every earlier screen is kept as a secondary tab.
  */
@@ -91,7 +92,8 @@ fun InvestigateScreen() {
                 b == null -> Column(Modifier.padding(16.dp)) { Notice(loaded?.error ?: "Unavailable", warning = true) }
                 else -> Column {
                     val d = DESTS.first { it.id == dest }
-                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    // 0.4.0: sub-tabs wrap onto a second line instead of scrolling off screen, so every screen is visible.
+                    FlowRow(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         d.subs.forEach { (id, t) -> FilterChip(selected = section == id, onClick = { section = id }, label = { Text(t, fontSize = 13.sp) }) }
                     }
                     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 16.dp, top = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

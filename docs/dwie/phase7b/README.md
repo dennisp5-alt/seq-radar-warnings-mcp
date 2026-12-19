@@ -448,3 +448,28 @@ is still 0. See [smoke/SMOKE-TEST-REPORT.md](smoke/SMOKE-TEST-REPORT.md).
   - narr-2 proposal;
   - signing options for an owner who mainly uses Android.
 - **Tests:** 577 Node tests pass.
+
+## 18. DWIE Investigate 0.4.0-experimental (19 Dec 2026)
+
+| Item | Value |
+| --- | --- |
+| Version | 0.4.0-experimental (versionCode 5); app id unchanged (`au.com.seqweather.intelligence.investigate.experimental`) |
+| Source commit | `b299e60` (app source unchanged after it; later commits change only the emulator test) |
+| Delivered APK | `DWIE-Investigate-0.4.0-experimental.apk`, SHA-256 `7e8a2ad867abd0824e913d3d381913815b0447e6023248111fd38f906bf1bd72`, build run 50431739426 |
+| Signing | CI runner's temporary debug key, certificate SHA-256 `e33f30db9668f11b4b33304f2ce904026f66f879c18b36f9145f6c87f5189029` (v2). Not persistent: uninstall 0.3.0 first. No production key involved. |
+| Delivery | Encrypted in CI to a new single-use transport key (public half in `dwie/android/delivery/transport-pub.pem`), ciphertext only in the job log (ciphertext SHA-256 `c1502597…9320f`), decrypted in the owner's private session, checksum matched, sent in the private chat. Never uploaded in plaintext, never a release. |
+
+**Change:** sub-tabs wrap onto a second line, so every screen is visible (Investigate and Reports previously hid
+Evolution and New investigation off the right edge). Everything else is unchanged: stored records, frozen v1–v4,
+information labels, the official-warnings card, and the separation from production.
+
+**Verification (first run on a device image):** emulator walk-through on Android 14 (Pixel 7 profile, 1080×2400,
+420 dpi), workflow `dwie-android-emulator.yml`, run 50432402838: installed, launched, all 5 destinations and all 17
+sub-tabs opened, place switched (Mooloolah Valley → Toowoomba), version switched (v4 → v1), rotated to landscape, no
+crash or ANR in logcat. Screenshots reviewed. The emulator build (run 50431739421, same source) is signed by a
+different temporary key, so its checksum differs from the delivered APK.
+
+**Known limitations:** stored Christmas Day records only (two places, v1–v4) — it cannot run a new investigation
+until live retrieval is authorised; soundings, station observations and screenshot intake remain synthetic
+fixtures; landscape works but the fixed header leaves little room, so portrait is recommended; uninstall 0.3.0
+before installing (temporary signing key).

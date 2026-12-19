@@ -16,7 +16,7 @@ tap() { # tap element with exact text; scroll the chip row / page if needed
   done; return 1; }
 adb wait-for-device; echo "Android $(adb shell getprop ro.build.version.release | tr -d '\r'), $(adb shell wm size | tr -d '\r'), $(adb shell wm density | tr -d '\r')"
 adb install -r "$APK" >/dev/null && pass "installed" || { fail "install"; exit 1; }
-adb logcat -c; adb shell am start -W -n "$P/.MainActivity" >/dev/null; sleep 8
+adb logcat -c; adb shell monkey -p "$P" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 10
 alive && pass "launched" || fail "not running after launch"; shot launch
 declare -A SUBS=( [Overview]="Summary|Confidence|Accuracy" [Investigate]="Atmosphere|Soundings|Models|Ensembles|Evolution" [Regional]="Map|Observations" [Tropical]="Scenarios|Evolution" [Reports]="Full report|External forecasts|Independent vs BOM|Sources & usage|New investigation" )
 for d in Overview Investigate Regional Tropical Reports; do

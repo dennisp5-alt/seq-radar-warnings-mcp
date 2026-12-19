@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   push:
     paths:
+      - 'tools/android/**'
+      - 'android-app/signing/**'
       - 'android-app/app/**'
       - 'android-app/*.gradle.kts'
       - 'android-app/gradle.properties'
@@ -40,9 +42,19 @@ jobs:
         run: gradle :app:testDebugUnitTest --no-daemon --stacktrace
       - name: Compile Android debug APK
         run: gradle :app:assembleDebug --no-daemon --stacktrace
+      - name: Release signing gate self-test (the compromised test key must always be refused)
+        working-directory: .
+        run: tools/android/release-gate.test.sh android-app/app/build/outputs/apk/debug/app-debug.apk
+      - name: Release signing gate (fail closed; refuses the compromised certificate and any unpinned or debuggable APK)
+        if: success() && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/feature/') || startsWith(github.ref, 'refs/heads/fix/'))
+        id: release_gate
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/android/release-gate.sh android-app/app/build/outputs/apk/debug/app-debug.apk
       - name: Publish test APK to GitHub Releases (no Actions artifact quota)
         # Branches build and test only, so a work-in-progress branch never replaces a published APK.
-        if: success() && github.ref == 'refs/heads/main'
+        if: success() && steps.release_gate.outcome == 'success' && github.ref == 'refs/heads/main'
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
@@ -76,7 +88,7 @@ jobs:
           fi
           echo "Published GitHub release: $TAG"
       - name: Publish beta APK from a feature branch (separate pre-release; never replaces the stable APK)
-        if: success() && (startsWith(github.ref, 'refs/heads/feature/') || startsWith(github.ref, 'refs/heads/fix/'))
+        if: success() && steps.release_gate.outcome == 'success' && (startsWith(github.ref, 'refs/heads/feature/') || startsWith(github.ref, 'refs/heads/fix/'))
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}

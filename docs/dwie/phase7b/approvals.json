@@ -1,7 +1,7 @@
 {
   "register": "DWIE approval register, Phase 7B",
-  "updated_utc": "2026-12-17T10:05:00Z",
-  "source": "owner answers in chat, 17 Dec 2026 (AskUserQuestion)",
+  "updated_utc": "2026-12-19T03:30:00Z",
+  "source": "owner answers in chat, 17 Dec 2026 (AskUserQuestion); owner instructions in chat, 19 Dec 2026",
   "approved": [
     {
       "item": "experimental APK 0.2.x: CI build, private delivery (16\u201317 Dec answer)",
@@ -18,6 +18,15 @@
     {
       "item": "one-off gridded smoke test (owner approval 17 Dec 2026 19:33 AEST)",
       "state": "used once and closed: run 50022811525, 104.4 of 110 reserved, gridded allowance remains 0"
+    },
+    {
+      "item": "APK 0.4.0-experimental private delivery (owner instructions 19 Dec 2026, section 5)",
+      "state": "delivered privately in chat 19 Dec; source b299e60, run 50431739426, SHA-256 7e8a2ad8\u2026f1bd72; emulator-verified (run 50432402838); encrypted transfer"
+    },
+    {
+      "item": "P1 prospective programme, LOW-COST option only (owner approval 19 Dec 2026 13:00 AEST: parallel research, must not delay the production app)",
+      "key": "p1_low_cost",
+      "state": "approved, not started: P1 cohort from 25 Dec AEST; deterministic daily, ensemble set 1 on Mon and Thu (fixed in advance); 82.9 weighted/day, peak 230; each run dispatched manually (no automatic schedule); limits unchanged (1,500/day, 300/rolling hour); gridded 0; no paid services; outcomes classified only with the registered classes"
     }
   ],
   "not_approved_prepared_only": [
@@ -31,10 +40,6 @@
       "state": "procedure ready from about 10:30 AEST 24 Dec"
     },
     {
-      "item": "P1 prospective programme (low / standard / expanded)",
-      "state": "proposal only; no schedule"
-    },
-    {
       "item": "Holm adjustment for ablation",
       "state": "proposed in Supplement 1"
     },
@@ -42,6 +47,10 @@
       "item": "full gridded pilot",
       "key": "gridded_pilot",
       "state": "disabled; smoke-test weaknesses W1\u2013W7 to address first"
+    },
+    {
+      "item": "P1 standard or expanded options",
+      "state": "proposal only"
     }
   ],
   "not_authorised": [

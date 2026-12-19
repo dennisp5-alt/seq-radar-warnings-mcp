@@ -39,7 +39,9 @@ F2=$(adb shell dumpsys package "$P" | sed -n 's/.*firstInstallTime=//p' | head -
 adb shell dumpsys package "$P" | grep -q "android.permission.ACCESS_COARSE_LOCATION: granted=true" && pass "location permission still granted after update" || fail "permission lost on update"
 adb shell dumpsys appwidget | grep -q "SmallWeatherWidget" && pass "widget providers still registered after update" || fail "widget providers missing after update"
 launch "update"
-echo "== 5. Downgrade to versionCode 100 refused"
-OUT=$(adb install -r -d "$W/new100.apk" 2>&1); echo "    $OUT" | tail -1
-echo "$OUT" | grep -q "INSTALL_FAILED_VERSION_DOWNGRADE" && pass "downgrade refused (release build is not debuggable)" || fail "expected INSTALL_FAILED_VERSION_DOWNGRADE"
+echo "== 5. Downgrade to versionCode 100 refused by a normal install"
+OUT=$(adb install -r "$W/new100.apk" 2>&1); echo "$OUT" | sed 's/^/    /' | tail -2
+echo "$OUT" | grep -q "INSTALL_FAILED_VERSION_DOWNGRADE" && pass "normal install of a lower version refused" || fail "expected INSTALL_FAILED_VERSION_DOWNGRADE"
+V=$(adb shell dumpsys package "$P" | sed -n 's/.*versionCode=\([0-9]*\).*/\1/p' | head -1); [ "$V" = 101 ] && pass "still versionCode 101" || fail "versionCode now $V"
+echo "INFO emulator build type: $(adb shell getprop ro.build.type | tr -d '\r') (a forced 'adb install -d' downgrade is possible on userdebug emulator images, not on consumer phones with a non-debuggable app)"
 [ $ok -eq 1 ] && echo "INSTALL TEST: PASSED" || { echo "INSTALL TEST: FAILED"; exit 1; }

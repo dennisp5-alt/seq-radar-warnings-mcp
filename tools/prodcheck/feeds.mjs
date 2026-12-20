@@ -19,9 +19,10 @@ for (const area of ['toowoomba', 'brisbane']) {
   ok(w.status === 200 && w.json?.feed_ok === true && wAge !== null && wAge <= 5, `official warnings ${area}: ${w.json?.status}, feed_ok ${w.json?.feed_ok}, checked ${wAge} min ago, sources ${(w.json?.sources_retrieved || []).length}, errors ${(w.json?.errors || []).length}`);
   info(`warnings ${area}: local active ${w.json?.local_active}, regional active ${w.json?.regional_active}, entries ${(w.json?.warnings || []).length}`);
 }
-for (const st of ['toowoomba', 'brisbane', 'oakey']) {
-  const o = await get('/api/observations?station=' + st);
-  ok(o.status === 200 && o.json?.status === 'ok' && o.json?.observation_age_minutes <= 90, `observations ${st}: ${o.json?.status}, ${o.json?.observation_age_minutes} min old, ${o.json?.latest?.temperature_c}°C`);
+for (const st of ['toowoomba', 'brisbane', 'oakey', 'kingaroy', 'warwick']) {
+  const o = await get('/api/observations?station=' + st); const j = o.json || {}; const fb = j.fallback?.active === true;
+  ok(o.status === 200 && j.status === 'ok' && j.observation_age_minutes <= 90 && j.reporting_station?.wmo && (!fb || /standing in for/.test(j.latest?.station_name || '')),
+    `observations ${st}: ${j.status}, reported by ${j.reporting_station?.label} (${j.reporting_station?.wmo})${fb ? ' standing in: ' + (j.fallback.requested_problems || []).join('; ') : ''}, ${j.observation_age_minutes} min old, ${j.latest?.temperature_c}°C`);
 }
 // Mooloolah Valley's current conditions (station=sunshine, as the installed app asks): a usable reading from the
 // station that actually reported, named in the response; Nambour stands in when Sunshine Coast Airport is unusable.

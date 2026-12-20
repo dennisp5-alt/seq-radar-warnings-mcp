@@ -112,10 +112,21 @@ export async function regionalObservations(){
 // the same checks, and the response names the station that actually reported. Used only by the current-conditions
 // views (/api/observations, the app view, the technical briefing). The archive and verification read each station
 // directly through stationObservations, so every station's history stays its own.
+// Suitability rule for an alternative (paired half-hourly readings, 15 Nov - 10 Dec 2026, about 1,300 pairs each):
+// mean absolute temperature difference at most 1.5 °C, mean temperature difference within ±1 °C and mean absolute
+// dew-point difference at most 1.5 °C. Readings are shown as measured, never adjusted toward the other station.
+//   sunshine -> nambour       T 1.35 (bias -0.67), Td 0.72  suitable (owner's choice for Mooloolah Valley)
+//   brisbane -> brisbanecity  T 0.95 (bias +0.48), Td 1.06  suitable
+//   brisbane -> archerfield   T 1.12 (bias +0.14), Td 1.23  suitable
+//   toowoomba -> wellcamp     T 2.00 (bias +1.81)           not suitable (lower, warmer site); oakey T 2.15
+//   warwick -> toowoomba      T 1.59 (bias -1.07)           not suitable; applethorpe T 2.66
+//   kingaroy -> dalby         T 2.15 (bias +1.89)           not suitable
 export const STATION_FALLBACKS=Object.freeze({
   // Mooloolah Valley's station. Nambour (BOM 95572) is the hinterland alternative: 13.6 km from the valley,
   // where Sunshine Coast Airport (94569) is 22.6 km away on the coast, and 16 km from the airport.
-  sunshine:Object.freeze({use:Object.freeze(['nambour']),reason:'hinterland alternative for Mooloolah Valley'})
+  sunshine:Object.freeze({use:Object.freeze(['nambour']),reason:'hinterland alternative for Mooloolah Valley'}),
+  // Brisbane's station is Brisbane Airport (94578). Brisbane (city, 94576) about 11 km south-west, then Archerfield (94575).
+  brisbane:Object.freeze({use:Object.freeze(['brisbanecity','archerfield']),reason:'nearest Brisbane stations that read like the airport'})
 });
 const PLAUSIBLE=Object.freeze({temperature_c:[-10,50],dew_point_c:[-30,35],relative_humidity_percent:[1,100],
   wind_kmh:[0,250],gust_kmh:[0,300],pressure_msl_hpa:[940,1060],rain_since_9am_mm:[0,1000]});
@@ -139,14 +150,14 @@ export function observationQuality(r){
 }
 const reporting=(key,r)=>{const s=STATIONS[key]||stationFor(key);return s?{key,wmo:s.station,label:r?.station_label||s.label}:{key,wmo:null,label:r?.station_label||key};};
 /** Current conditions for a station, falling back to its preferred alternative when its own reading is unusable. */
-export async function currentObservations(key='toowoomba',maxHistory=0,{fetchStation=stationObservations}={}){
+export async function currentObservations(key='toowoomba',maxHistory=0,{fetchStation=stationObservations,maxAlternatives=Infinity}={}){
   const primary=await fetchStation(key,maxHistory);
   if(primary?.status==='invalid_station')return primary;
   const q=observationQuality(primary);
   if(q.usable)return {...primary,reporting_station:reporting(key,primary)};
   const plan=STATION_FALLBACKS[key];
   const tried=[];
-  for(const alt of plan?.use||[]){
+  for(const alt of (plan?.use||[]).slice(0,maxAlternatives)){
     const r=await fetchStation(alt,maxHistory).catch(e=>({status:'unavailable_not_zero',errors:[String(e?.message||e).slice(0,120)]}));
     const aq=observationQuality(r);
     tried.push({station:alt,status:r?.status??null,problems:aq.problems});

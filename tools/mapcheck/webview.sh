@@ -22,6 +22,19 @@ run(){
   python3 tools/e2e/ui.py dump $E/$name.xml >/dev/null 2>&1
   adb logcat -d | grep -iE "chromium|console" | tail -60 > $E/$name-console.txt
   adb shell am force-stop $pkg
+  # The page's own words as the WebView exposes them (accessibility tree), and its console, into the job log.
+  echo "---- $name: on-screen text"
+  python3 - "$E/$name.xml" <<'PYX'
+import sys, xml.etree.ElementTree as ET
+try: root = ET.parse(sys.argv[1]).getroot()
+except Exception as e: print('no UI dump', e); sys.exit(0)
+seen = []
+for n in root.iter('node'):
+    t = (n.get('text') or n.get('content-desc') or '').strip()
+    if t and t not in seen and any(k in t for k in ('AEST', 'frame', 'Frame', 'map', 'Map', 'radar', 'Radar', 'OpenStreetMap', 'Leaflet', 'Latest', 'unavailable', 'BOM')):
+        seen.append(t); print('   ', t[:200])
+PYX
+  echo "---- $name: WebView console"; sed 's/^/    /' $E/$name-console.txt | tail -25
 }
 run au.com.seqweather.intelligence webview-before-production
 run au.com.seqweather.intelligence.staging webview-after-branch

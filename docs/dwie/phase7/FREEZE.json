@@ -1,6 +1,6 @@
 {
  "rule": "The supplement freezes only on owner approval. Until then this records the draft hashes; after approval, status becomes 'frozen' with the approval record, and later changes are dated amendments.",
- "status": "draft (awaiting owner approval)",
+ "status": "frozen",
  "protocol": {
   "file": "docs/dwie/validation-protocol.md",
   "sha256": "4c4f1e6bca0cd1e6df3562249811474cd1775f096ceab7050383fb82e52ff17b",
@@ -19,5 +19,22 @@
   "file": "docs/dwie/phase7/candidates/CATALOGUE.json",
   "sha256": "e0edb6ab45a8a361b71d4c612d6aa4a615e86977d41043bd4ae3b0fc67cffa55"
  },
- "approval": null
+ "approval": {
+  "by": "owner (Dennis Perren)",
+  "aest": "2026-12-21 08:24",
+  "utc": "2026-12-20T22:24:00Z",
+  "source": "owner decisions in chat, 21 Dec 2026, item 5",
+  "decision": "Approve and freeze Protocol Supplement 1 and Amendment A, including the recommended A2 disclosure.",
+  "scope": "The supplement, its matrices, the candidate catalogue and amendment A are frozen exactly as drafted (hashes unchanged since they were recorded). The PROPOSED wording inside them is historical; this record governs their status. Later changes are dated amendments.",
+  "phase7c": "not authorised: holdout_opening stays disabled until a separate explicit owner authorisation (owner decision 21 Dec, item 6)"
+ },
+ "amendment_a": {
+  "file": "docs/dwie/phase7b/SUPPLEMENT-1-AMENDMENT-A-PROPOSED.md",
+  "sha256": "065a18f53dd0a13209b37cf53c5147cd50957f151f8bc8df2a4089821373267e",
+  "note": "frozen as drafted; the file name and its PROPOSED heading are historical, this record governs its status"
+ },
+ "a2_disclosure": {
+  "file": "docs/dwie/phase7b/SUPPLEMENT-1-AMENDMENT-A2-DISCLOSURE-20261221.md",
+  "sha256": "9051af6893c785c22b0140c43fcc70d63a3caff24b0f06bac0f3fdaee0cf2e15"
+ }
 }

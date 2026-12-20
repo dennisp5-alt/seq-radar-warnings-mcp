@@ -37,8 +37,9 @@ test('protocol: the registered text is preserved verbatim; registration-commit t
   const body = orig.replace(/\(none\)\s*$/, '').trimEnd();
   assert.ok(now.startsWith(body), 'original protocol text must be a verbatim prefix (amendments are appended)');
   for (const f of ['dwie/investigation.js', 'tools/synoptic/parcels.mjs', 'candidate/v2/profile.js']) assert.equal(execSync(`git show f35789e:${f}`, { cwd: ROOT }).toString(), readFileSync(join(ROOT, f), 'utf8'), `${f} changed since registration`);
-  const fz = J('docs/dwie/phase7/FREEZE.json'); assert.equal(fz.status, 'draft (awaiting owner approval)'); assert.equal(fz.approval, null);
-  for (const k of ['protocol', 'supplement', 'matrices', 'candidates']) assert.equal(sha(fz[k].file), fz[k].sha256, `${k} changed without updating the freeze record`);
+  // Frozen on the owner's approval of 21 Dec 2026 (FREEZE.json rule: draft until approval, then frozen with the record).
+  const fz = J('docs/dwie/phase7/FREEZE.json'); assert.equal(fz.status, 'frozen'); assert.equal(fz.approval.aest, '2026-12-21 08:24'); assert.match(fz.approval.phase7c, /not authorised/);
+  for (const k of ['protocol', 'supplement', 'matrices', 'candidates', 'amendment_a', 'a2_disclosure']) assert.equal(sha(fz[k].file), fz[k].sha256, `${k} changed without updating the freeze record`);
   const s = readFileSync(join(ROOT, 'docs/dwie/phase7/PROTOCOL-SUPPLEMENT-1.md'), 'utf8'); assert.match(s, /PROPOSED/); assert.match(s, /\[P\]/); assert.match(s, /original protocol governs/);
 });
 

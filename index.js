@@ -19,6 +19,7 @@ import { createMcpHandler } from 'agents/mcp/server';
 import { z } from 'zod';
 import { radarFrames,radarTile,queenslandWarnings } from './feeds.js';
 import { radarMapHtml } from './map.js';
+import { basemapConfig, MAP_PAGE_HEADERS } from './basemap.js';
 import { dashboardHtml } from './dashboard.js';
 import { stationObservations,regionalObservations, currentObservations } from './observations.js';
 import { stormDiagnostics } from './diagnostics.js';
@@ -234,14 +235,10 @@ export default {
    headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store',
      'x-content-type-options':'nosniff','referrer-policy':'no-referrer'}
   });
-  if(isGet(request)&&path==='/storm-map')return new Response(stormMapHtml(),{
-   headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store',
-     'x-content-type-options':'nosniff','referrer-policy':'no-referrer'}
-  });
-  if(isGet(request)&&path==='/map')return new Response(radarMapHtml(),{
-   headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store',
-     'x-content-type-options':'nosniff','referrer-policy':'no-referrer'}
-  });
+  // Map pages send their origin as the Referer: the OSMF tile policy requires it (see basemap.js). Other pages keep
+  // no-referrer, and outbound links on every page carry rel="noreferrer".
+  if(isGet(request)&&path==='/storm-map')return new Response(stormMapHtml(basemapConfig(env)),{headers:{...MAP_PAGE_HEADERS}});
+  if(isGet(request)&&path==='/map')return new Response(radarMapHtml(basemapConfig(env)),{headers:{...MAP_PAGE_HEADERS}});
   // One visitor can't run the free upstream sources out of their limits for everyone else.
   if((path.startsWith('/api/')||path==='/mcp')&&env?.LIMITER){
     const who=request.headers.get('cf-connecting-ip')||'unknown';

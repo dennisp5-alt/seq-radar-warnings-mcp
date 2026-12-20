@@ -88,7 +88,7 @@ async function load(area,env,{need=SECTIONS,technical=false}={}){
  const severeP=(want('now')||want('severe')||want('models'))?settle(severeAssessment({area})):null;
  const warnP=(want('now')||want('warnings'))?settle(warningRelevance(place.warning_area)):null;
  const [obs,bom,glance,outlook,severe,warnings,radar]=await Promise.all([
-  want('now')&&place.station?settle(currentObservations(place.station,0)):null,
+  want('now')&&place.station?settle(currentObservations(place.station,0,{maxAlternatives:1})):null,
   want('now')?settle(bomForecast({area})):null,
   glanceP,
   want('now')?settle(dailyOutlook({area,days:7})):null,

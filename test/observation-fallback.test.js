@@ -14,9 +14,30 @@ const SUNSHINE_STALE={status:'stale_observations',station:'sunshine',station_lab
   relative_humidity_percent:null,wind_kmh:null,gust_kmh:null,rain_since_9am_mm:null,pressure_msl_hpa:null},history:[]};
 const fetcher=map=>{const calls=[];const f=async(k)=>{calls.push(k);return structuredClone(map[k]??{status:'unavailable_not_zero',station:k});};f.calls=calls;return f;};
 
-test('Nambour is the configured fallback for Sunshine Coast Airport only',()=>{
+test('configured alternatives: Nambour for Sunshine Coast Airport; Brisbane city then Archerfield for Brisbane Airport; no others',()=>{
   assert.deepEqual([...STATION_FALLBACKS.sunshine.use],['nambour']);
-  assert.deepEqual(Object.keys(STATION_FALLBACKS),['sunshine']);
+  assert.deepEqual([...STATION_FALLBACKS.brisbane.use],['brisbanecity','archerfield']);
+  assert.deepEqual(Object.keys(STATION_FALLBACKS).sort(),['brisbane','sunshine']);
+  for(const k of ['toowoomba','warwick','kingaroy']) assert.equal(STATION_FALLBACKS[k],undefined,k+' has no alternative that reads like it');
+});
+
+test('Brisbane: tries Brisbane city first, then Archerfield; the reporting station is named',async()=>{
+  const stale={...ok('brisbane','Brisbane Airport'),status:'stale_observations',observation_age_minutes:300};
+  let f=fetcher({brisbane:stale,brisbanecity:ok('brisbanecity','Brisbane'),archerfield:ok('archerfield','Archerfield')});
+  let r=await currentObservations('brisbane',0,{fetchStation:f});
+  assert.deepEqual(f.calls,['brisbane','brisbanecity']); assert.equal(r.station,'brisbanecity');
+  assert.equal(r.latest.station_name,'Brisbane (standing in for Brisbane Airport)'); assert.equal(r.reporting_station.wmo,'94576');
+  f=fetcher({brisbane:stale,brisbanecity:{status:'unavailable_not_zero',station:'brisbanecity'},archerfield:ok('archerfield','Archerfield')});
+  r=await currentObservations('brisbane',0,{fetchStation:f});
+  assert.deepEqual(f.calls,['brisbane','brisbanecity','archerfield']); assert.equal(r.station,'archerfield');
+  assert.equal(r.reporting_station.wmo,'94575'); assert.equal(r.fallback.requested_wmo,'94578');
+});
+
+test('a fallback always carries the reporting station\'s own measured reading and time, never a model value',async()=>{
+  const nambour={...ok('nambour','Nambour'),data_type:'BOM automatic weather station readings (not a numerical model)'};
+  const r=await currentObservations('sunshine',0,{fetchStation:fetcher({sunshine:SUNSHINE_STALE,nambour})});
+  assert.equal(r.data_type,nambour.data_type); assert.equal(r.observed_utc,nambour.observed_utc); assert.equal(r.latest.time_utc,nambour.latest.time_utc);
+  for(const k of ['temperature_c','dew_point_c','relative_humidity_percent','wind_kmh','gust_kmh','rain_since_9am_mm','pressure_msl_hpa']) assert.equal(r.latest[k],nambour.latest[k],k);
 });
 
 test('quality checks: freshness, core values and plausibility',()=>{
@@ -81,4 +102,28 @@ test('archive, verification and history read stations directly, never through th
     assert.doesNotMatch(readFileSync(new URL('../'+f,import.meta.url),'utf8'),/currentObservations|STATION_FALLBACKS/,f);
   const idx=readFileSync(new URL('../index.js',import.meta.url),'utf8');
   assert.match(idx,/fallback'\)==='0'\?await stationObservations\(station,0\):await currentObservations\(station,0\)/);
+});
+
+test('maxAlternatives caps the stations tried in one request (the app snapshot uses 1)',async()=>{
+  const stale={...ok('brisbane','Brisbane Airport'),status:'stale_observations',observation_age_minutes:300};
+  const f=fetcher({brisbane:stale,brisbanecity:{status:'unavailable_not_zero'},archerfield:ok('archerfield','Archerfield')});
+  const r=await currentObservations('brisbane',0,{fetchStation:f,maxAlternatives:1});
+  assert.deepEqual(f.calls,['brisbane','brisbanecity']); assert.equal(r.station,'brisbane'); assert.equal(r.fallback.active,false);
+});
+
+// The installed app (v0.9.2) reads, in Screens.kt: status == "ok" for the MEASURED pill, latest.temperature_c,
+// relative_humidity_percent, dew_point_c, wind_kmh, wind_direction, gust_kmh, rain_since_9am_mm, pressure_msl_hpa,
+// apparent_temp_c (optDouble), latest.station_name (optString, "Measured at …"), observed_utc and
+// observation_age_minutes (optInt). This mirrors those reads on a fallback response.
+const optString=(o,k,fb='—')=>{const v=o?.[k];const s=v===undefined||v===null?fb:String(v);return s.trim()&&s!=='null'?s:fb;};
+const optDouble=(o,k)=>{const v=Number(o?.[k]);return o?.[k]!==null&&o?.[k]!==undefined&&Number.isFinite(v)?v:null;};
+test('compatibility: the installed app reads a fallback response as a measured reading from the named station',async()=>{
+  const r=JSON.parse(JSON.stringify(await currentObservations('sunshine',0,{fetchStation:fetcher({sunshine:SUNSHINE_STALE,nambour:ok('nambour','Nambour')})})));
+  assert.equal(r.status,'ok','MEASURED pill');
+  assert.equal(optDouble(r.latest,'temperature_c'),21.3);
+  for(const k of ['relative_humidity_percent','dew_point_c','wind_kmh','gust_kmh','rain_since_9am_mm','pressure_msl_hpa']) assert.notEqual(optDouble(r.latest,k),null,k);
+  const line='Measured at '+optString(r.latest,'station_name','Sunshine Coast Airport BOM station (regional)')+' · '+r.observed_utc+' · '+r.observation_age_minutes+' min ago';
+  assert.equal(line,'Measured at Nambour (standing in for Sunshine Coast Airport) · 2026-12-20T01:30:00Z · 34 min ago');
+  assert.ok(Number.isInteger(r.observation_age_minutes));
+  assert.ok(JSON.stringify(r).length<20000,'well under the app response limit');
 });

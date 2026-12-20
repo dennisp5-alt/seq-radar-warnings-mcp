@@ -4,7 +4,7 @@
 // /api/skill-history, /api/engine/skill public view, /api/system-health). No forecast is computed here, and
 // the wording the phone builds itself comes from presentation.js, held to the same test vectors as the app.
 // Nothing here writes to the database, reads a credential, or reaches the private engine routes.
-import { stationObservations, stationFor } from './observations.js';
+import { stationObservations, stationFor, currentObservations } from './observations.js';
 import { bomForecast } from './bomforecast.js';
 import { forecastGlance, glanceModels, GLANCE_MODELS } from './glance.js';
 import { dailyOutlook } from './outlook.js';
@@ -88,7 +88,7 @@ async function load(area,env,{need=SECTIONS,technical=false}={}){
  const severeP=(want('now')||want('severe')||want('models'))?settle(severeAssessment({area})):null;
  const warnP=(want('now')||want('warnings'))?settle(warningRelevance(place.warning_area)):null;
  const [obs,bom,glance,outlook,severe,warnings,radar]=await Promise.all([
-  want('now')&&place.station?settle(stationObservations(place.station,0)):null,
+  want('now')&&place.station?settle(currentObservations(place.station,0)):null,
   want('now')?settle(bomForecast({area})):null,
   glanceP,
   want('now')?settle(dailyOutlook({area,days:7})):null,

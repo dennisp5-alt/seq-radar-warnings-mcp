@@ -159,7 +159,7 @@ async function loadObservations(){
  const parent=el('observed');parent.textContent='Checking BOM station feed…';
  const station=el('station').value;
  try{
-  const d=await getJson('/api/observations?station='+encodeURIComponent(station));
+  const d=await getJson('/api/observations?fallback=0&station='+encodeURIComponent(station));
   parent.textContent='';
   if(!['ok','stale_observations'].includes(d.status)){
    addLine(parent,'Station measurements unavailable — not zero or no rain.');

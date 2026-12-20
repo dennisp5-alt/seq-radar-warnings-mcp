@@ -1,4 +1,5 @@
-// Storm-environment outlook map page (Phase 6). Leaflet on the same OpenStreetMap base as the radar map.
+// Storm-environment outlook map page (Phase 6). Leaflet on the same base map as the radar map (basemap.js).
+import { OSM_BASEMAP, basemapClientScript } from './basemap.js';
 // The shading is drawn from /api/storm-map; the interpolation below is exported so it can be tested and is
 // the exact code the page runs.
 
@@ -24,7 +25,7 @@ export function valueAt(levels,g,lat,lon){
 // Band edges sit halfway between classes, so a band boundary falls midway between differing grid points.
 export function bandOf(v){return v===null?null:v>=2.5?3:v>=1.5?2:v>=0.5?1:0;}
 
-export function stormMapHtml(){
+export function stormMapHtml(basemap = OSM_BASEMAP){
 return /* html */ `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -78,6 +79,7 @@ details p{margin:7px 0}
  <div class="hazards" id="hazards" role="group" aria-label="Hazard"></div>
  <div class="periods" id="periods" role="group" aria-label="Period"></div>
 </div>
+<div id="mapNotice" role="alert" style="display:none;padding:8px 12px;background:#3a2a10;color:#fbe7c2;font-size:13px"></div>
 <div id="map" aria-label="Map of thunderstorm-environment classes"></div>
 <div class="legend" id="legend"></div>
 <div id="status">Loading…</div>
@@ -100,7 +102,9 @@ let hazard=HAZARDS[qs.get('hazard')]?qs.get('hazard'):'organised',periodId=null,
 const el=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const map=L.map('map',{center:CENTRES[area],zoom:7,minZoom:6,maxZoom:10,zoomControl:true});
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · Model data &copy; Open-Meteo.com'}).addTo(map);
+map.attributionControl.addAttribution('Model data &copy; Open-Meteo.com');
+function baseMapFailed(reason){const n=el('mapNotice');n.textContent='Background map unavailable: '+reason+'. The storm shading still shows; towns and coastlines are not drawn.';n.style.display='block';}
+${basemapClientScript(basemap)}
 const towns=L.layerGroup().addTo(map),warnLayer=L.layerGroup().addTo(map);
 const aest=iso=>new Date(iso).toLocaleString('en-AU',{timeZone:'Australia/Brisbane',weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true});
 const mercY=lat=>Math.log(Math.tan(Math.PI/4+lat*Math.PI/360));
@@ -196,7 +200,7 @@ async function load(){
  chips();legend();drawTowns();render();
  if(!qs.get('zoom')){const g=data.grid;map.fitBounds([[g.lat0-g.step/2,g.lon0-g.step/2],[g.lat0+(g.nlat-0.5)*g.step,g.lon0+(g.nlon-0.5)*g.step]],{padding:[6,6]});}
 }
-warnings();load();
+addBaseMap();warnings();load();
 })();
 </script>
 </body>

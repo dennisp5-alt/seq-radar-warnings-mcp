@@ -1,0 +1,103 @@
+name: Radar map check (base map and radar overlay, before and after)
+# Manual, or on pushes to the repair branch. Read-only: production is never changed. Results are kept as this run's artifacts
+# (screenshots and reports); nothing is released or published.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['radar-basemap-repair']
+    paths: ['map.js', 'basemap.js', 'stormmap-page.js', 'index.js', 'tools/mapcheck/**', '.github/workflows/radar-map-check.yml']
+permissions:
+  contents: read
+concurrency:
+  group: radar-map-check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    name: Chrome - desktop, Android Chrome, Android WebView profile, slow 3G
+    # Skipped for a commit marked [webview-only], so the tile providers aren't asked twice for the same check.
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[webview-only]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright-core@1.49.1
+      - name: Before (live production) and after (this branch), real provider tiles
+        run: |
+          set -o pipefail
+          mkdir -p mapcheck
+          node tools/mapcheck/browser.mjs mapcheck | tee mapcheck/browser-report.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: radar-map-browser
+          path: mapcheck/
+          retention-days: 30
+  webview:
+    name: Real Android System WebView (emulator), app Radar tab
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Worker dependencies
+        run: npm install --no-audit --no-fund
+      - name: Prefer IPv4
+        run: sudo sysctl -w net.ipv6.conf.all.disable_ipv6=1 net.ipv6.conf.default.disable_ipv6=1
+      - name: Start this branch's Worker locally (no production access)
+        run: |
+          nohup npx wrangler dev --local --port 8787 --ip 0.0.0.0 --persist-to .wrangler-mapcheck > worker.log 2>&1 &
+          for i in $(seq 1 90); do curl -sf http://localhost:8787/health >/dev/null && break; sleep 2; done
+          curl -sf http://localhost:8787/health >/dev/null
+          curl -s -o /dev/null -D - http://localhost:8787/map | grep -i referrer-policy
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Install Android SDK 36
+        run: |
+          SDKMGR=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)
+          "$SDKMGR" --install 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Build test APKs (debug -> production, staging -> local Worker)
+        working-directory: android-app
+        run: gradle :app:assembleDebug :app:assembleStaging -PstagingApi=http://10.0.2.2:8787 --no-daemon
+      - name: Image analysis library for the screenshot check
+        run: python3 -m pip install --quiet pillow
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: App Radar tab in the WebView, before and after
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -timezone Australia/Brisbane
+          script: bash tools/mapcheck/webview.sh mapcheck
+      - name: Requests the local Worker served
+        if: always()
+        run: mkdir -p mapcheck; grep -E "GET /(map|api/radar)" worker.log | sed 's/\x1b\[[0-9;]*m//g' | tail -20 | tee mapcheck/worker-requests.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: radar-map-webview
+          path: |
+            mapcheck/*.png
+            mapcheck/*.txt
+            mapcheck/*.xml
+          retention-days: 30

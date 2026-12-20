@@ -71,6 +71,8 @@ jobs:
       - name: Build test APKs (debug -> production, staging -> local Worker)
         working-directory: android-app
         run: gradle :app:assembleDebug :app:assembleStaging -PstagingApi=http://10.0.2.2:8787 --no-daemon
+      - name: Image analysis library for the screenshot check
+        run: python3 -m pip install --quiet pillow
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

@@ -34,7 +34,21 @@ for n in root.iter('node'):
     if t and t not in seen and any(k in t for k in ('AEST', 'frame', 'Frame', 'map', 'Map', 'radar', 'Radar', 'OpenStreetMap', 'Leaflet', 'Latest', 'unavailable', 'BOM')):
         seen.append(t); print('   ', t[:200])
 PYX
-  echo "---- $name: WebView console"; sed 's/^/    /' $E/$name-console.txt | tail -25
+  echo "---- $name: WebView console (page messages)"; grep -iE "CONSOLE|Uncaught|leaflet" $E/$name-console.txt | sed 's/^/    /' | tail -15 || true
+  # Did the base map draw? Share of the screen in OpenStreetMap's standard land (#f2efe9) and water (#aad3df)
+  # colours, and in RainViewer's radar blues/greens. An "Access blocked" tile or a blank map has almost no OSM colours.
+  echo "---- $name: rendered colours"
+  python3 - "$E/$name.png" <<'PYX'
+import sys
+from PIL import Image
+im = Image.open(sys.argv[1]).convert('RGB'); w, h = im.size
+box = im.crop((0, int(h * .18), w, int(h * .80))).resize((270, 372)); px = list(box.getdata()); n = len(px)
+near = lambda c, t, d=10: all(abs(a - b) <= d for a, b in zip(c, t))
+land = sum(near(c, (242, 239, 233)) for c in px); water = sum(near(c, (170, 211, 223)) for c in px)
+roads = sum(near(c, (255, 255, 255), 6) for c in px)
+print(f'    map area: OSM land {100*land/n:.1f}%  OSM water {100*water/n:.1f}%  white {100*roads/n:.1f}%  distinct colours {len(set(px))}')
+print('    base map drawn' if (land + water) / n > .05 else '    base map NOT drawn')
+PYX
 }
 run au.com.seqweather.intelligence webview-before-production
 run au.com.seqweather.intelligence.staging webview-after-branch

@@ -106,3 +106,65 @@ export async function regionalObservations(){
       latest:x.latest||null,station_page:x.station_page,errors:x.errors||[]})),
     note:'Station readings may be missing. No station measurement implies anything about an unobserved location.'};
 }
+
+// Display fallback for a place's current conditions (20 Dec 2026). When a station's latest reading is stale, missing
+// its core values or implausible, the reading of a preferred alternative station is shown instead, if that one passes
+// the same checks, and the response names the station that actually reported. Used only by the current-conditions
+// views (/api/observations, the app view, the technical briefing). The archive and verification read each station
+// directly through stationObservations, so every station's history stays its own.
+export const STATION_FALLBACKS=Object.freeze({
+  // Mooloolah Valley's station. Nambour (BOM 95572) is the hinterland alternative: 13.6 km from the valley,
+  // where Sunshine Coast Airport (94569) is 22.6 km away on the coast, and 16 km from the airport.
+  sunshine:Object.freeze({use:Object.freeze(['nambour']),reason:'hinterland alternative for Mooloolah Valley'})
+});
+const PLAUSIBLE=Object.freeze({temperature_c:[-10,50],dew_point_c:[-30,35],relative_humidity_percent:[1,100],
+  wind_kmh:[0,250],gust_kmh:[0,300],pressure_msl_hpa:[940,1060],rain_since_9am_mm:[0,1000]});
+/** Whether a station response can be shown as current conditions. Pure. */
+export function observationQuality(r){
+  const problems=[];
+  if(!r||r.status!=='ok'){
+    problems.push(r?.status==='stale_observations'?'stale: last reading '+r.observation_age_minutes+' min old'
+      :r?.status==='unavailable_not_zero'?'unavailable: feed could not be read':'not usable: '+(r?.status||'no response'));
+  }
+  const l=r?.latest||null;
+  if(!l)problems.push('no latest reading');
+  else{
+    if(l.temperature_c===null||l.temperature_c===undefined)problems.push('missing temperature');
+    if((l.relative_humidity_percent??null)===null&&(l.dew_point_c??null)===null)problems.push('missing humidity and dew point');
+    for(const [k,[lo,hi]] of Object.entries(PLAUSIBLE)){
+      const v=l[k];if(v!==null&&v!==undefined&&(v<lo||v>hi))problems.push('implausible '+k+' '+v);
+    }
+  }
+  return {usable:problems.length===0,problems};
+}
+const reporting=(key,r)=>{const s=STATIONS[key]||stationFor(key);return s?{key,wmo:s.station,label:r?.station_label||s.label}:{key,wmo:null,label:r?.station_label||key};};
+/** Current conditions for a station, falling back to its preferred alternative when its own reading is unusable. */
+export async function currentObservations(key='toowoomba',maxHistory=0,{fetchStation=stationObservations}={}){
+  const primary=await fetchStation(key,maxHistory);
+  if(primary?.status==='invalid_station')return primary;
+  const q=observationQuality(primary);
+  if(q.usable)return {...primary,reporting_station:reporting(key,primary)};
+  const plan=STATION_FALLBACKS[key];
+  const tried=[];
+  for(const alt of plan?.use||[]){
+    const r=await fetchStation(alt,maxHistory).catch(e=>({status:'unavailable_not_zero',errors:[String(e?.message||e).slice(0,120)]}));
+    const aq=observationQuality(r);
+    tried.push({station:alt,status:r?.status??null,problems:aq.problems});
+    if(!aq.usable)continue;
+    const want=reporting(key,primary),got=reporting(alt,r);
+    return {...r,
+      station:alt,station_label:got.label,requested_station:key,requested_station_label:want.label,
+      reporting_station:got,
+      latest:{...r.latest,station_name:got.label+' (standing in for '+want.label+')'},
+      fallback:{active:true,requested_station:key,requested_wmo:want.wmo,requested_label:want.label,
+        reporting_station:alt,reporting_wmo:got.wmo,reporting_label:got.label,reason:plan.reason,
+        requested_problems:q.problems,requested_status:primary?.status??null,
+        requested_observed_utc:primary?.observed_utc??null,requested_observation_age_minutes:primary?.observation_age_minutes??null,
+        note:'These readings are from '+got.label+' (BOM '+got.wmo+'), because '+want.label+' (BOM '+want.wmo+') is '+q.problems.join('; ')+
+          '. Each station keeps its own history; nothing is recorded under the other station.'}};
+  }
+  // No usable alternative: the station's own response, marked so a reading with no values is never shown as current.
+  const missing=primary?.status==='ok'&&!q.usable;
+  return {...primary,...(missing?{status:'missing_observations'}:{}),reporting_station:reporting(key,primary),
+    quality:q,...(plan?{fallback:{active:false,requested_station:key,tried}}:{})};
+}

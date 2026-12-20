@@ -23,6 +23,13 @@ for (const st of ['toowoomba', 'brisbane', 'oakey']) {
   const o = await get('/api/observations?station=' + st);
   ok(o.status === 200 && o.json?.status === 'ok' && o.json?.observation_age_minutes <= 90, `observations ${st}: ${o.json?.status}, ${o.json?.observation_age_minutes} min old, ${o.json?.latest?.temperature_c}°C`);
 }
+// Mooloolah Valley's current conditions (station=sunshine, as the installed app asks): a usable reading from the
+// station that actually reported, named in the response; Nambour stands in when Sunshine Coast Airport is unusable.
+{ const o = await get('/api/observations?station=sunshine'); const j = o.json || {}; const fb = j.fallback?.active === true;
+  ok(o.status === 200 && j.status === 'ok' && j.observation_age_minutes <= 90 && typeof j.latest?.temperature_c === 'number' && j.reporting_station?.wmo && (!fb || /standing in for Sunshine Coast Airport/.test(j.latest?.station_name || '')),
+    `observations Mooloolah Valley: ${j.status}, reported by ${j.reporting_station?.label} (${j.reporting_station?.wmo})${fb ? ', standing in for Sunshine Coast Airport: ' + (j.fallback.requested_problems || []).join('; ') : ''}, ${j.observation_age_minutes} min old, ${j.latest?.temperature_c}°C`);
+  const raw = await get('/api/observations?fallback=0&station=sunshine');
+  ok(raw.status === 200 && raw.json?.station === 'sunshine' && raw.json?.fallback === undefined, `observations sunshine raw (fallback=0): own station only, ${raw.json?.status}, ${raw.json?.observation_age_minutes} min old`); }
 const r = await get('/api/radar');
 ok(r.status === 200 && r.json?.status === 'ok' && r.json?.newest_frame_age_minutes <= 30, `radar: ${r.json?.status}, newest frame ${r.json?.newest_frame_age_minutes} min old, ${(r.json?.frames || []).length} frames`);
 for (const area of ['toowoomba', 'mooloolah']) {

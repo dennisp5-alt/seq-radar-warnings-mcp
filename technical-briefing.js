@@ -13,7 +13,7 @@ import { modelComparison } from './appview.js';
 import { severeAssessment, severeRawLists } from './severe.js';
 import { fetchDeterministic, SAMPLING, MODELS } from './severe-models.js';
 import { samplingFor } from './places.js';
-import { stationObservations, regionalObservations } from './observations.js';
+import { stationObservations, regionalObservations, currentObservations } from './observations.js';
 import { radarFrames } from './feeds.js';
 import { accuracyReport } from './accuracy.js';
 
@@ -126,7 +126,7 @@ export async function technicalData({area,place,env,warnings,outlook=null,period
  const cfg=SAMPLING[area]??samplingFor(area);
  const [cmp,sev,obs,regional,radar,acc]=await Promise.all([
   settle(()=>modelComparison({area,hours:HOURLY_LIMIT_HOURS})),settle(()=>severeAssessment({area})),
-  place?.station?settle(()=>stationObservations(place.station,12)):Promise.resolve(null),
+  place?.station?settle(()=>currentObservations(place.station,12)):Promise.resolve(null),
   settle(()=>regionalObservations()),settle(()=>radarFrames()),
   env?.WEATHER_DB?settle(()=>accuracyReport(env,{area:'toowoomba',days:90,readOnly:true})):Promise.resolve(null)]);
  const inWin=r=>r.time_aest>=win.hourly_from&&r.time_aest<win.hourly_to;

@@ -20,7 +20,7 @@ import { z } from 'zod';
 import { radarFrames,radarTile,queenslandWarnings } from './feeds.js';
 import { radarMapHtml } from './map.js';
 import { dashboardHtml } from './dashboard.js';
-import { stationObservations,regionalObservations } from './observations.js';
+import { stationObservations,regionalObservations, currentObservations } from './observations.js';
 import { stormDiagnostics } from './diagnostics.js';
 import { verifyModelRun } from './verification.js';
 import { verificationSummary } from './verification-summary.js';
@@ -261,7 +261,9 @@ export default {
   }
   if(isGet(request)&&path==='/api/observations'){
     const station=url.searchParams.get('station')||'toowoomba';
-    return json(station==='all'?await regionalObservations():await stationObservations(station,0));
+    // Current conditions: a stale or empty station falls back to its preferred alternative (observations.js), named in
+    // the response. fallback=0 returns the station's own reading unchanged (station pickers, diagnostics).
+    return json(station==='all'?await regionalObservations():url.searchParams.get('fallback')==='0'?await stationObservations(station,0):await currentObservations(station,0));
   }
   // Raw experimental engine forecasts and per-day records: private (engine-access.js). Checked before any work.
   if(isGet(request)&&RESTRICTED_PATHS.includes(path)&&!(await engineAuthorised(request,env)))return restrictedResponse();

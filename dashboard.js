@@ -200,7 +200,7 @@ async function loadForecast(){
 }
 async function loadObs(){
  status('obsState','Loading BOM station…');
- try{state.observed=await getJson('/api/observations?station='+encodeURIComponent($('station').value),30000);renderObs();}
+ try{state.observed=await getJson('/api/observations?fallback=0&station='+encodeURIComponent($('station').value),30000);renderObs();}
  catch(e){state.observed=null;status('obsState','Station feed failed','bad');$('observationDetails').textContent='Measured observations unavailable: '+e.message;}
 }
 async function loadWarnings(){

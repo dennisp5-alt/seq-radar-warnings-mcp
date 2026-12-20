@@ -14,6 +14,8 @@ concurrency:
 jobs:
   browser:
     name: Chrome - desktop, Android Chrome, Android WebView profile, slow 3G
+    # Skipped for a commit marked [webview-only], so the tile providers aren't asked twice for the same check.
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[webview-only]')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -24,7 +26,10 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright-core@1.49.1
       - name: Before (live production) and after (this branch), real provider tiles
-        run: node tools/mapcheck/browser.mjs mapcheck | tee mapcheck/browser-report.txt
+        run: |
+          set -o pipefail
+          mkdir -p mapcheck
+          node tools/mapcheck/browser.mjs mapcheck | tee mapcheck/browser-report.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -51,7 +56,7 @@ jobs:
           nohup npx wrangler dev --local --port 8787 --ip 0.0.0.0 --persist-to .wrangler-mapcheck > worker.log 2>&1 &
           for i in $(seq 1 90); do curl -sf http://localhost:8787/health >/dev/null && break; sleep 2; done
           curl -sf http://localhost:8787/health >/dev/null
-          curl -sI http://localhost:8787/map | grep -i referrer-policy
+          curl -s -o /dev/null -D - http://localhost:8787/map | grep -i referrer-policy
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -84,7 +89,7 @@ jobs:
           script: bash tools/mapcheck/webview.sh mapcheck
       - name: Requests the local Worker served
         if: always()
-        run: grep -E "GET /(map|api/radar)" worker.log | sed 's/\x1b\[[0-9;]*m//g' | tail -20 | tee mapcheck/worker-requests.txt || true
+        run: mkdir -p mapcheck; grep -E "GET /(map|api/radar)" worker.log | sed 's/\x1b\[[0-9;]*m//g' | tail -20 | tee mapcheck/worker-requests.txt || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,10 +1,10 @@
 {
   "register": "DWIE approval register, Phase 7B",
-  "updated_utc": "2026-12-19T03:30:00Z",
-  "source": "owner answers in chat, 17 Dec 2026 (AskUserQuestion); owner instructions in chat, 19 Dec 2026",
+  "updated_utc": "2026-12-20T22:30:00Z",
+  "source": "owner answers in chat, 17 Dec 2026 (AskUserQuestion); owner instructions in chat, 19 Dec 2026; owner decisions in chat, 21 Dec 2026 08:24 AEST",
   "approved": [
     {
-      "item": "experimental APK 0.2.x: CI build, private delivery (16\u201317 Dec answer)",
+      "item": "experimental APK 0.2.x: CI build, private delivery (16–17 Dec answer)",
       "state": "0.2.0 built (run 49939173463) and installed by the owner from a 1-day artifact; 0.2.1 built (run 49943192266), 1-day artifact expires 2026-12-18 00:40 UTC"
     },
     {
@@ -13,7 +13,7 @@
     },
     {
       "item": "APK 0.3.0-experimental private delivery (owner approval 17 Dec 2026 19:33 AEST)",
-      "state": "delivered privately in chat 17 Dec; commit 21f9e66, run 50022384890, SHA-256 b7770db1\u20260a44e0; plaintext APK never uploaded (encrypted transfer)"
+      "state": "delivered privately in chat 17 Dec; commit 21f9e66, run 50022384890, SHA-256 b7770db1…0a44e0; plaintext APK never uploaded (encrypted transfer)"
     },
     {
       "item": "one-off gridded smoke test (owner approval 17 Dec 2026 19:33 AEST)",
@@ -21,24 +21,28 @@
     },
     {
       "item": "APK 0.4.0-experimental private delivery (owner instructions 19 Dec 2026, section 5)",
-      "state": "delivered privately in chat 19 Dec; source b299e60, run 50431739426, SHA-256 7e8a2ad8\u2026f1bd72; emulator-verified (run 50432402838); encrypted transfer"
+      "state": "delivered privately in chat 19 Dec; source b299e60, run 50431739426, SHA-256 7e8a2ad8…f1bd72; emulator-verified (run 50432402838); encrypted transfer"
     },
     {
       "item": "P1 prospective programme, LOW-COST option only (owner approval 19 Dec 2026 13:00 AEST: parallel research, must not delay the production app)",
       "key": "p1_low_cost",
       "state": "approved, not started: P1 cohort from 25 Dec AEST; deterministic daily, ensemble set 1 on Mon and Thu (fixed in advance); 82.9 weighted/day, peak 230; each run dispatched manually (no automatic schedule); limits unchanged (1,500/day, 300/rolling hour); gridded 0; no paid services; outcomes classified only with the registered classes"
+    },
+    {
+      "item": "freeze Supplement 1 and amendment A, with the A2 disclosure dated 21 Dec (owner decision 21 Dec 2026, item 5)",
+      "state": "frozen: docs/dwie/phase7/FREEZE.json records the hashes and the approval"
+    },
+    {
+      "item": "final archive batch on 24 Dec under the approved 20 GB cap (owner decision 21 Dec 2026, item 4)",
+      "key": "final_archive_batch",
+      "state": "approved, not yet run. After about 10:30 AEST 24 Dec: retention check, then dry run, then the real batch; stop if the approved limits would be exceeded. The dwie/approvals.js switch is turned on in a reviewed commit on 24 Dec, immediately before the run."
+    },
+    {
+      "item": "Christmas checkpoints (owner decision 21 Dec 2026, item 3)",
+      "state": "20 Dec: skipped (missed; not reconstructed retrospectively). 22 Dec: run. 24 Dec: run. Manual, within the existing limits."
     }
   ],
   "not_approved_prepared_only": [
-    {
-      "item": "freeze Supplement 1 (and proposed amendment A)",
-      "state": "draft; FREEZE.json approval null"
-    },
-    {
-      "item": "final archive batch",
-      "key": "final_archive_batch",
-      "state": "procedure ready from about 10:30 AEST 24 Dec"
-    },
     {
       "item": "Holm adjustment for ablation",
       "state": "proposed in Supplement 1"
@@ -46,7 +50,7 @@
     {
       "item": "full gridded pilot",
       "key": "gridded_pilot",
-      "state": "disabled; smoke-test weaknesses W1\u2013W7 to address first"
+      "state": "disabled; smoke-test weaknesses W1–W7 to address first"
     },
     {
       "item": "P1 standard or expanded options",
@@ -66,5 +70,11 @@
     "MCP tool registration in production",
     "public experimental web interface",
     "public APK release"
+  ],
+  "held": [
+    {
+      "item": "housekeeping deletions (CI run 50022384890 logs; temporary transport keys)",
+      "state": "held by owner decision 21 Dec 2026, item 9: preserve CI evidence; no key deleted until its purpose and dependencies are confirmed"
+    }
   ]
 }

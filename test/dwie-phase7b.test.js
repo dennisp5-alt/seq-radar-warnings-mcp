@@ -80,15 +80,17 @@ test('Bundled records: every version and place, no fetches triggered, no private
   assert.equal(b.accuracy.data.dwie.status, 'Awaiting Phase 7 validation');
 });
 
-test('Protocol freezing: Supplement 1 stays a draft; registered protocol and hashes unchanged', () => {
+test('Protocol freezing: Supplement 1 and amendment A frozen on owner approval (21 Dec 2026), exactly as drafted; registered protocol and hashes unchanged; hold-out still sealed', () => {
   const f = JSON.parse(read('docs/dwie/phase7/FREEZE.json'));
-  assert.match(f.status, /draft/); assert.equal(f.approval, null);
+  assert.equal(f.status, 'frozen'); assert.equal(f.approval.by, 'owner (Dennis Perren)'); assert.match(f.approval.decision, /Amendment A, including the recommended A2 disclosure/);
+  for (const k of ['amendment_a', 'a2_disclosure']) assert.equal(sha(f[k].file), f[k].sha256, `${f[k].file} changed after freezing`);
   const s = JSON.parse(read('docs/dwie/phase7/supplement-1.json'));
   assert.match(s.status, /PROPOSED|draft/i);
   const reg = execSync('git show f35789e:docs/dwie/validation-protocol.md').toString().replace(/\(none\)\s*$/, '').trimEnd();
   assert.ok(read('docs/dwie/validation-protocol.md').startsWith(reg), 'registered protocol must stay a verbatim prefix');
   const hashed = ['protocol', 'supplement', 'matrices', 'candidates'].map(k => [f[k].file, f[k].sha256]);
   for (const [p, h] of hashed) assert.equal(sha(p), h, `${p} changed after the draft freeze record`);
+  assert.equal(APPROVALS.holdout_opening.enabled, false, 'freezing the supplement does not open the hold-out');
 });
 
 test('Prospective collection: cohort by issue AND target time; Christmas kept separate; no reclassification', () => {

@@ -69,6 +69,7 @@ export function disclosureOfficialText(state={}){
  if(state.feed_ok===false)return 'Official warnings: BOM warnings could not be checked, so check BOM directly. This model guidance is not a warning.';
  if(state.local)return 'Official warnings: a BOM warning covers or names this place. Check it first; it takes precedence over this model guidance.';
  if(state.regional)return 'Official warnings: a BOM warning is current for this district, but its area is not confirmed for this place. Check it; it takes precedence over this model guidance.';
+ if(state.partial)return 'Official warnings: one of the two BOM warning feeds could not be read, so a warning may be missing. Check BOM directly. This model guidance is not a warning.';
  return 'Official warnings: this model guidance is not a BOM warning. Follow BOM warnings.';
 }
 // Storm rain caveat (wording only; levels, thresholds and rain amounts unchanged). Development-period check,
@@ -121,13 +122,15 @@ async function officialWarnings(area){
   const local=live.filter(w=>LOCAL_RELEVANCE.includes(w.relevance));
   const regional=live.filter(w=>POSSIBLE_RELEVANCE.includes(w.relevance));
   const stormy=w=>['severe_thunderstorm','thunderstorm','severe_weather'].includes(warningType(w));
-  return {status:r.status,feed_ok:true,checked_utc:r.checked_utc,
+  const partial=r.status==='partial_feed_failure';
+  return {status:r.status,feed_ok:true,partial,checked_utc:r.checked_utc,
    local_warnings:local.map(view),possible_regional_warnings:regional.map(view),
    // Kept for older app versions: only warnings that name or contain the place.
    possible_local_thunderstorm_warnings:local.filter(stormy).map(view),
    text:local.some(stormy)?'A BOM warning covers or names this place. It takes precedence over this assessment.':
     local.length?'A BOM warning covers or names this place. Check it first.':
-    regional.length?'Possible regional BOM warning nearby; its exact area is not verified for this place.':'No active BOM warning matched this area in the feed.',
+    regional.length?'Possible regional BOM warning nearby; its exact area is not verified for this place.':
+    partial?'One of the two BOM warning feeds could not be read, so a warning may be missing. Check BOM directly.':'No active BOM warning matched this area in the feed.',
    coverage_note:'Official polygons are used when the feed supplies them; otherwise the warning text. Open the BOM warning to confirm the area and current status.',
    official_page:'https://www.bom.gov.au/qld/warnings/'};
  }catch(e){return {status:'unavailable',feed_ok:false,error:msg(e),text:'Warning feeds could not be checked. Check BOM directly.',official_page:'https://www.bom.gov.au/qld/warnings/'};}
@@ -159,11 +162,32 @@ const rawLists=new Map();
 function keepRaw(area,model,v){let m=rawLists.get(area);if(!m){m=new Map();rawLists.set(area,m);}m.set(model,v);}
 /** The deterministic lists behind the last severe assessment for an area in this isolate (or null per model). */
 export function severeRawLists(area){const m=rawLists.get(area);return m?Object.fromEntries(m):{};}
+// Everything that depends on the official warnings: the during-event phase, the confidence note and the summary text.
+function officialParts(warn,ctx){
+ const officialActive=(warn.possible_local_thunderstorm_warnings||[]).length>0;
+ const phase=officialActive||ctx.recentGust>=90?'during_event':ctx.period&&ctx.period.hours_ahead<12?'0–12 h':'12–48 h';
+ const conf=confidence({...ctx.confArgs,official:officialActive});
+ const simple=simpleText(ctx.final,ctx.where,ctx.period,conf,warn.text,ctx.notes,
+  {active:officialActive,local:(warn.local_warnings||[]).length>0,regional:(warn.possible_regional_warnings||[]).length>0,
+   partial:!!warn.partial,feed_ok:warn.feed_ok!==false});
+ return {officialActive,phase,conf,simple};
+}
+export function withOfficial(result,warn,ctx){
+ if(!ctx)return {...result,official_warnings:warn};
+ const {phase,conf,simple}=officialParts(warn,ctx);
+ return {...result,official_warnings:warn,phase,confidence:conf,simple};
+}
 export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCache=true,fetchOpts={},withDiagnostics=false}={}){
  const cfg=SAMPLING[area]??samplingFor(area);
  if(!cfg)return {status:'invalid_area',valid_areas:Object.keys(SAMPLING),note:'Any Queensland BOM forecast town is also accepted as q:<town id>.'};
  const key=area+':'+Math.floor(nowMs/600000);
- if(useCache&&memo.has(key))return memo.get(key);
+ if(useCache&&memo.has(key)){
+  // The model assessment is reused for 10 minutes, but the official-warning part is refreshed on every request
+  // (the warnings feed itself is reused for at most a minute), so a new, cancelled or unreadable warning shows promptly.
+  const hit=memo.get(key);
+  const warn=await officialWarnings(hit.warningArea);
+  return withOfficial(hit.result,warn,hit.ctx);
+ }
  const checked_utc=new Date(nowMs).toISOString();
  const fromAest=aestHour(nowMs),toAest=aestHour(nowMs+48*3600000);
  rawLists.set(area,new Map()); // only this computation's deterministic lists are kept
@@ -286,14 +310,15 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
 
  const missingCore=[...new Set(deterministic.flatMap(m=>CORE.filter(f=>m.coverage[f]==='unavailable')))];
  const shearTrue=ok.some(m=>m.shear_basis.includes('0-6km'));
- const officialActive=(warn.possible_local_thunderstorm_warnings||[]).length>0;
  const recentGust=Math.max(0,...obs.map(o=>o.max_recent_gust_kmh??0));
- const phase=officialActive||recentGust>=90?'during_event':period&&period.hours_ahead<12?'0–12 h':'12–48 h';
- const conf=confidence({models:ok.length,deterministic:deterministic.length,
+ const officialCtx={final,where,period,recentGust,
+  notes:disagreementNotes(final,perModel,Object.fromEntries(ok.map(m=>[m.model,MODELS[m.model]?.label||m.model]))),
+  confArgs:{models:ok.length,deterministic:deterministic.length,
   fallbacks:ok.length-deterministic.length,spread:modelSpread(ok.map(m=>regionLevel(m,'organised'))),
   hoursAhead:period?period.hours_ahead:null,
   missingCore:[...missingCore,...(shearTrue?[]:['0–6 km shear (approximation used)'])],
-  stale:ok.some(m=>m.run?.stale),runUnknown:ok.some(m=>!m.run?.run_init_utc),official:officialActive});
+  stale:ok.some(m=>m.run?.stale),runUnknown:ok.some(m=>!m.run?.run_init_utc)}};
+ const {phase,conf,simple}=officialParts(warn,officialCtx);
  const insufficient=!ok.length||final.development===null;
  const assessments=Object.fromEntries([['development','Thunderstorm development'],['organised','Organised severe thunderstorms'],
   ['hail','Large hail environment'],['wind','Damaging wind environment'],['rain','Heavy rain / flash flooding']].map(([h,name])=>
@@ -309,7 +334,7 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
   checked_utc,timezone:'Australia/Brisbane',
   window_aest:{from:fromAest,to:toAest},phase,
   official_warnings:warn,
-  simple:simpleText(final,where,period,conf,warn.text,disagreementNotes(final,perModel,Object.fromEntries(ok.map(m=>[m.model,MODELS[m.model]?.label||m.model]))),{active:officialActive,local:(warn.local_warnings||[]).length>0,regional:(warn.possible_regional_warnings||[]).length>0,feed_ok:warn.feed_ok!==false}),
+  simple,
   assessments,
   timing:{most_important_period:period?{label:period.label,block_start_aest:period.block_start_aest,blocks_spanned:period.blocks_spanned,horizon:period.horizon,hours_ahead:period.hours_ahead,
    also_possible:period.also_supportive,tie_break:period.tie_break}:null,
@@ -351,6 +376,6 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
   disclaimer:'Experimental assessment of the forecast environment. It is not a warning or a probability, and it does not say storms will occur. BOM warnings always take precedence.',
   attribution:'Model data © Open-Meteo.com (CC BY 4.0) from ECMWF, NOAA and DWD. Observations, forecasts and warnings © Bureau of Meteorology. Radar frames: RainViewer.'
  };
- if(useCache){memo.clear();memo.set(key,result);}
+ if(useCache){memo.clear();memo.set(key,{result,ctx:officialCtx,warningArea:cfg.warning_area});}
  return result;
 }

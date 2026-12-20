@@ -47,7 +47,7 @@ async function dailyBriefing(area,opts,env){
  const place=APP_PLACES[area];
  if(!place)return {status:'invalid_area',areas:Object.keys(APP_PLACES)};
  return briefingFor(opts,{place,glance:()=>forecastGlance({area}),severe:()=>severeAssessment({area}),
-  warnings:()=>warningRelevance(place.warning_area),outlook:()=>dailyOutlook({area,days:7}),bom:()=>bomForecast({area}),
+  warnings:()=>warningRelevance(place.warning_area),outlook:()=>dailyOutlook({area,days:7,db:env?.WEATHER_DB}),bom:()=>bomForecast({area}),
   technical:({warnings,outlook,period})=>technicalData({area,place,env,warnings,outlook,period})});
 }
 
@@ -251,7 +251,7 @@ export default {
   if(isGet(request)&&path==='/api/bom-forecast')
     return json(await bomForecast({area:url.searchParams.get('area')||'toowoomba'}));
   if(isGet(request)&&path==='/api/outlook')
-    return json(await dailyOutlook({area:url.searchParams.get('area')||'toowoomba',days:url.searchParams.get('days')||7}));
+    return json(await dailyOutlook({area:url.searchParams.get('area')||'toowoomba',days:url.searchParams.get('days')||7,db:env?.WEATHER_DB,save:true}));
   if(isGet(request)&&path==='/api/warnings'){
     const area=url.searchParams.get('area');
     return json(area?await warningRelevance(area):await queenslandWarnings());

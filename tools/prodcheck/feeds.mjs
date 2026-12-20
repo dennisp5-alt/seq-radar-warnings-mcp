@@ -13,7 +13,9 @@ for (const area of ['toowoomba', 'brisbane']) {
   info(`BOM forecast ${area}: issued ${f.json?.issued_utc ?? f.json?.issue_time_utc ?? '?'}; first day ${f.json?.days?.[0]?.date_aest}`);
   const g = await get('/api/glance?area=' + area + '&v=' + Date.now());
   ok(g.status === 200 && g.json?.today && (g.json?.models || []).length >= 3, `model forecast (At a Glance) ${area}: ${g.json?.status}, models ${(g.json?.models || []).map((m) => m.label).join('/')}`);
-  const o = await get('/api/outlook?area=' + area); ok(o.status === 200 && (o.json?.days || []).length > 0, `7-day outlook ${area}: ${o.json?.status}`);
+  const o = await get('/api/outlook?area=' + area); ok(o.status === 200 && (o.json?.days || []).length > 0, `7-day outlook ${area}: ${o.json?.status}${o.json?.reason ? ' (' + o.json.reason + ')' : ''}${o.json?.last_good ? '; last good copy offered: ' + o.json.last_good.label : ''}`);
+  // A saved copy is never presented as live: only under last_good, labelled, with the top-level status unavailable.
+  if (o.json?.last_good) ok(o.json.status === 'unavailable' && o.json.last_good.status === 'cached_not_live' && /^Saved model outlook retrieved .* ago\)\. Not live/.test(o.json.last_good.label) && !o.json.days, `7-day outlook ${area}: saved copy labelled with its time and age, not shown as live`);
   const w = await get('/api/warnings?area=' + area);
   const wAge = ageMin(w.json?.checked_utc);
   ok(w.status === 200 && w.json?.feed_ok === true && wAge !== null && wAge <= 5, `official warnings ${area}: ${w.json?.status}, feed_ok ${w.json?.feed_ok}, checked ${wAge} min ago, sources ${(w.json?.sources_retrieved || []).length}, errors ${(w.json?.errors || []).length}`);

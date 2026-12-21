@@ -6,8 +6,8 @@ const PROD = 'https://seq-radar-warnings-mcp.dennisp5.workers.dev';
 const PORT = Number(process.argv[2] || 8788);
 let scenario = { sunshine: 'field', brisbane: 'own' };
 const iso = m => new Date(Date.now() - m * 60e3).toISOString().replace(/\.\d+Z$/, 'Z');
-const base = (station, label, wmo, wind, rain) => ({ status: 'ok', station, station_label: label, observed_utc: iso(9), observation_age_minutes: 9,
-  latest: { time_utc: iso(9), station_name: label, temperature_c: 23.2, relative_humidity_percent: 85, dew_point_c: 20.5, wind_kmh: 9, gust_kmh: 15,
+const base = (station, label, wmo, wind, rain) => ({ status: 'ok', station, station_label: label, observed_utc: iso(3), observation_age_minutes: 3,
+  latest: { time_utc: iso(3), station_name: label, temperature_c: 23.2, relative_humidity_percent: 85, dew_point_c: 20.5, wind_kmh: 9, gust_kmh: 15,
     wind_direction: wind, pressure_msl_hpa: 1012.1, rain_since_9am_mm: rain }, history: [], reporting_station: { key: station, wmo, label },
   data_type: 'BOM automatic weather station readings (not a numerical model)', test_fixture: true });
 const alt = (station, label, wmo, value, mins) => ({ rain_since_9am_mm: { status: 'alternative_station', value_mm: value, station, station_label: label, wmo,
@@ -15,16 +15,16 @@ const alt = (station, label, wmo, value, mins) => ({ rain_since_9am_mm: { status
 function observations(station) {
   if (station === 'sunshine') {
     const s = scenario.sunshine;
-    if (s === 'field') return { ...base('sunshine', 'Sunshine Coast Airport', '94569', 'E', null), field_fallbacks: alt('nambour', 'Nambour', '95572', 8.4, 25) };
+    if (s === 'field') return { ...base('sunshine', 'Sunshine Coast Airport', '94569', 'E', null), field_fallbacks: alt('nambour', 'Nambour', '95572', 8.4, 5) };
     if (s === 'stale-alt') return { ...base('sunshine', 'Sunshine Coast Airport', '94569', 'E', null), field_fallbacks: alt('nambour', 'Nambour', '95572', 8.4, 120) };
-    if (s === 'zero') return { ...base('sunshine', 'Sunshine Coast Airport', '94569', 'E', 0), field_fallbacks: alt('nambour', 'Nambour', '95572', 8.4, 25) };
+    if (s === 'zero') return { ...base('sunshine', 'Sunshine Coast Airport', '94569', 'E', 0), field_fallbacks: alt('nambour', 'Nambour', '95572', 8.4, 5) };
     if (s === 'station') { const r = base('nambour', 'Nambour', '95572', 'SE', 11.2);
       r.latest.station_name = 'Nambour (standing in for Sunshine Coast Airport)'; r.requested_station = 'sunshine';
       r.fallback = { active: true, requested_station: 'sunshine', requested_label: 'Sunshine Coast Airport', requested_wmo: '94569', reporting_station: 'nambour', reporting_label: 'Nambour', reporting_wmo: '95572' };
       return r; }
   }
   if (station === 'brisbane') {
-    if (scenario.brisbane === 'field') return { ...base('brisbane', 'Brisbane Airport', '94578', 'NE', null), field_fallbacks: alt('archerfield', 'Archerfield', '94575', 2.6, 20) };
+    if (scenario.brisbane === 'field') return { ...base('brisbane', 'Brisbane Airport', '94578', 'NE', null), field_fallbacks: alt('archerfield', 'Archerfield', '94575', 2.6, 5) };
     return base('brisbane', 'Brisbane Airport', '94578', 'NE', 0.6);
   }
   return null;

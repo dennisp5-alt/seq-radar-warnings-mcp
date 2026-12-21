@@ -10,6 +10,8 @@ PKG=au.com.seqweather.intelligence; STG=$PKG.staging; ACT=$PKG.MainActivity; MOC
 FAIL=0
 calm(){ adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1; }
 tap(){ python3 tools/e2e/ui.py tap "$1" $E/tmp.xml >/dev/null; }
+# The Refresh button is shown only when no refresh is running (a tap during one is ignored by the app).
+idle(){ for i in $(seq 1 45); do python3 tools/e2e/ui.py dump $E/idle.xml >/dev/null 2>&1; grep -q 'content-desc="Refresh weather for selected location"' $E/idle.xml && return 0; sleep 2; done; echo "note: still refreshing after 90 s"; }
 texts(){ # visible text of the screen, one per line (scrolls a little if the card's lower lines are off screen)
   python3 tools/e2e/ui.py dump $E/$1.xml >/dev/null 2>&1
   python3 - "$E/$1.xml" > $E/$1.txt <<'PY'
@@ -27,10 +29,10 @@ expect(){ # name, file, mode (has|not), text
 }
 open_place(){ # pkg, place label
   adb shell am start -W -n $1/$ACT >/dev/null; sleep 6; calm
-  tap "Choose location"; sleep 2; tap "$2"; sleep 12; calm
+  idle; tap "Choose location"; sleep 2; tap "$2"; sleep 3; idle; sleep 2; calm
 }
-shot(){ adb exec-out screencap -p > $E/$1.png; texts $1; }
-refresh(){ tap "Refresh weather for selected location"; sleep 10; calm; }
+shot(){ adb exec-out screencap -p > $E/$1.png; texts $1; echo "   [$1] $(grep -E 'RAIN SINCE|Measured at|BOM station|°C$|^[0-9.]+$' $E/$1.txt | tr '\n' '|' | cut -c1-400)"; }
+refresh(){ idle; tap "Refresh weather for selected location"; sleep 3; idle; sleep 2; calm; }
 
 sleep 30; calm
 echo "== 1. In-place update over the published v0.9.2"
@@ -50,6 +52,8 @@ expect "live Brisbane screen opens" live-brisbane has "BRISBANE"
 adb shell am force-stop $PKG
 
 echo "== 3. Controlled cases (staging build, mock observations)"
+# Keep clear of the 9 am rain reset: the mock's readings are 3-5 minutes old.
+m=$(TZ=Australia/Brisbane date +%H%M); if [ "$m" -ge 0900 ] && [ "$m" -lt 0907 ]; then echo "waiting past the 9 am rain reset"; sleep 420; fi
 adb install -r candidate/app-staging.apk >/dev/null
 curl -s "$MOCK/__scenario?sunshine=field&brisbane=own" >/dev/null; open_place $STG "Mooloolah Valley"; shot case-mooloolah-field
 expect "Mooloolah: primary temperature kept" case-mooloolah-field has "23.2"
@@ -72,5 +76,6 @@ curl -s "$MOCK/__scenario?brisbane=field" >/dev/null; refresh; shot case-brisban
 expect "Brisbane: rain tile names Archerfield" case-brisbane-field has "RAIN SINCE 9 AM · ARCHERFIELD"
 expect "Brisbane: caption with station" case-brisbane-field has "· Measured at Archerfield · "
 for t in Radar Severe Models Accuracy; do tap "$t" && sleep 6 && calm && shot tab-$t && echo "PASS tab $t opens"; done
+echo "-- test proxy requests:"; grep -c "^mock" rc/mock.log 2>/dev/null; grep "^mock" rc/mock.log 2>/dev/null | tail -12
 adb logcat -d -b crash > $E/crash-log.txt; [ -s $E/crash-log.txt ] && { echo "FAIL app crash logged"; FAIL=1; } || echo "PASS no crash"
 exit $FAIL

@@ -91,7 +91,7 @@ async function load(area,env,{need=SECTIONS,technical=false}={}){
   want('now')&&place.station?settle(currentObservations(place.station,0,{maxAlternatives:1})):null,
   want('now')?settle(bomForecast({area})):null,
   glanceP,
-  want('now')?settle(dailyOutlook({area,days:7})):null,
+  want('now')?settle(dailyOutlook({area,days:7,db:env?.WEATHER_DB})):null,
   severeP,warnP,
   want('radar')?settle(radarFrames()):null]);
  return {place,nowMs,obs,bom,glance,outlook,severe,warnings,radar};
@@ -135,7 +135,8 @@ function sectionNow(d){
    today:g.today?{title:g.today.title,headline:g.today.headline,explanation:g.today.explanation,bom:g.today.bom??null,storms:g.today.storms??null,agreement:g.today.agreement??null,parts:(g.today.parts||[]).map(compactPart)}:null,
    tomorrow:g.tomorrow?{title:g.tomorrow.title,headline:g.tomorrow.headline,explanation:g.tomorrow.explanation,bom:g.tomorrow.bom??null,storms:g.tomorrow.storms??null,agreement:g.tomorrow.agreement??null,parts:(g.tomorrow.parts||[]).map(compactPart)}:null,
    next_hours:g.next_hours?{summary:g.next_hours.summary,rows:(g.next_hours.rows||[]).slice(0,12)}:null,notes:g.notes??[]},
-  outlook:d.outlook?{status:d.outlook.status,days:(d.outlook.days||[]).slice(0,7),note:'Seven-day outlook from ECMWF, GFS and ICON side by side (three models).'}:null,
+  outlook:d.outlook?{status:d.outlook.status,days:(d.outlook.days||[]).slice(0,7),note:'Seven-day outlook from ECMWF, GFS and ICON side by side (three models).',
+   ...(d.outlook.last_good?{last_good:d.outlook.last_good}:{})}:null,
   presentation:{today:nowPresentation(d,'today'),tomorrow:nowPresentation(d,'tomorrow')}
  };
 }

@@ -8,12 +8,61 @@ const numeric=x=>x!==null&&x!==undefined&&Number.isFinite(Number(x))?Number(x):n
 const round=x=>x===null?null:Number(x.toFixed(1));
 const ENSEMBLE=Object.freeze({ecmwf_ifs025:'ecmwf_ifs025_ensemble',ncep_gfs_seamless:'ncep_gefs_seamless',dwd_icon_global:'icon_global_eps'});
 
-async function daily(place,count,models){
+// Rate-limit handling and last good copy (owner request 21 Dec 2026). Open-Meteo answered HTTP 429 to Brisbane's
+// outlook on 20 Dec. After a 429 this isolate waits before asking again (Retry-After, clamped to 1-10 minutes), and
+// the per-model and ensemble fallbacks are skipped, since they go to the same rate-limited service. Instead, the
+// response carries the last good outlook under `last_good`, labelled with when it was retrieved and its age. The
+// top-level status stays 'unavailable', so no client mistakes it for a live forecast (the installed app then shows
+// its own saved copy, labelled "Models saved <time>").
+const LAST_GOOD_SQL='CREATE TABLE IF NOT EXISTS outlook_last_good (area TEXT NOT NULL, days INTEGER NOT NULL, retrieved_utc TEXT NOT NULL, saved_utc TEXT NOT NULL, payload_json TEXT NOT NULL, PRIMARY KEY(area,days))';
+export const LAST_GOOD_MAX_AGE_MS=36*3600e3, LAST_GOOD_SAVE_EVERY_MS=60*60e3;
+const memLastGood=new Map();
+let coolUntil=0;
+export function _resetOutlookState(){memLastGood.clear();coolUntil=0;}
+const cooldownMs=e=>{const ra=Number(e?.retry_after);return Math.min(600e3,Math.max(60e3,Number.isFinite(ra)&&ra>0?ra*1000:60e3));};
+async function saveLastGood(db,area,count,result,nowMs){
+ const key=area+'|'+count,prev=memLastGood.get(key);
+ memLastGood.set(key,{retrieved_utc:result.checked_utc,payload:result});
+ if(!db||(prev&&nowMs-Date.parse(prev.saved_utc||0)<LAST_GOOD_SAVE_EVERY_MS))return;
+ try{
+  await db.prepare(LAST_GOOD_SQL).run();
+  await db.prepare('INSERT OR REPLACE INTO outlook_last_good(area,days,retrieved_utc,saved_utc,payload_json) VALUES(?,?,?,?,?)')
+   .bind(area,count,result.checked_utc,new Date(nowMs).toISOString(),JSON.stringify(result)).run();
+  memLastGood.get(key).saved_utc=new Date(nowMs).toISOString();
+ }catch{}
+}
+async function readLastGood(db,area,count){
+ const key=area+'|'+count;
+ if(memLastGood.has(key))return memLastGood.get(key);
+ if(!db)return null;
+ try{
+  // SELECT only (connector tools are read-only); a missing table just means no saved copy yet.
+  const r=await db.prepare('SELECT retrieved_utc,saved_utc,payload_json FROM outlook_last_good WHERE area=? AND days=?').bind(area,count).first();
+  return r?{retrieved_utc:r.retrieved_utc,saved_utc:r.saved_utc,payload:JSON.parse(r.payload_json)}:null;
+ }catch{return null;}
+}
+const aestTime=iso=>new Date(iso).toLocaleString('en-AU',{timeZone:'Australia/Brisbane',weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true});
+/** The last good outlook as a clearly labelled block: only days from today on, only if under 36 hours old. Pure. */
+export function lastGoodBlock(saved,nowMs,today=dateAest()){
+ if(!saved?.payload||!saved.retrieved_utc)return null;
+ const ageMin=Math.round((nowMs-Date.parse(saved.retrieved_utc))/60000);
+ if(!(ageMin>=0)||ageMin*60000>LAST_GOOD_MAX_AGE_MS)return null;
+ const days=(saved.payload.days||[]).filter(d=>d.date_aest>=today);
+ if(days.length<2)return null;
+ const age=ageMin<90?ageMin+' min':(Math.round(ageMin/6)/10)+' h';
+ return {status:'cached_not_live',retrieved_utc:saved.retrieved_utc,age_minutes:ageMin,
+  label:'Saved model outlook retrieved '+aestTime(saved.retrieved_utc)+' AEST ('+age+' ago). Not live: the model service could not be reached just now. Newer model runs may differ.',
+  source_status:saved.payload.status,models_with_data:saved.payload.models_with_data||[],
+  ensemble_fallback_models:saved.payload.ensemble_fallback_models||[],first_day_aest:days[0].date_aest,days,
+  attribution:saved.payload.attribution};
+}
+
+async function daily(place,count,models,{noRetryOn429=false}={}){
  const url=new URL('https://api.open-meteo.com/v1/forecast');
  const params={latitude:String(place.latitude),longitude:String(place.longitude),timezone:'Australia/Brisbane',
   forecast_days:String(count),models:models.join(','),daily:DAILY.join(','),wind_speed_unit:'kmh'};
  for(const [k,v] of Object.entries(params))url.searchParams.set(k,v);
- const r=await resilientJson(url.toString(),{timeoutMs:models.length>1?12000:9000,retries:models.length>1?1:0,cacheTtl:1800,maxBytes:400000});
+ const r=await resilientJson(url.toString(),{timeoutMs:models.length>1?12000:9000,retries:models.length>1?1:0,cacheTtl:1800,maxBytes:400000,noRetryOn429});
  if(r.data?.error)throw new Error('Open-Meteo: '+String(r.data.reason||'API error').slice(0,120));
  return r;
 }
@@ -61,15 +110,27 @@ async function ensembleDaily(place,count,model){
  return out;
 }
 
-export async function dailyOutlook({area='toowoomba',days=7}={}){
- const checked_utc=new Date().toISOString(),place=regionOf(area);
+// db: read the saved copy (SELECT only). save: also keep a complete outlook as the saved copy (the /api/outlook route).
+export async function dailyOutlook({area='toowoomba',days=7,db=null,save=false,nowMs=Date.now()}={}){
+ const checked_utc=new Date(nowMs).toISOString(),place=regionOf(area);
  if(!place)return {status:'invalid_area',valid_areas:Object.keys(REGIONS)};
  const count=Math.max(2,Math.min(7,Number(days)||7));
  const names=Object.keys(FORECAST_MODELS);
+ const today=new Date(nowMs+10*3600e3).toISOString().slice(0,10);
+ const unavailable=async(reason,extra={})=>({status:'unavailable',checked_utc,location:place.name,first_day_aest:today,
+   reason:String(reason).slice(0,180),...extra,last_good:lastGoodBlock(await readLastGood(db,area,count),nowMs,today),
+   note:'No live outlook. Do not read missing data as fine weather. Any last_good block is a saved copy, labelled with its age, not a live forecast.'});
+ // Recently rate-limited: don't ask again yet.
+ if(nowMs<coolUntil)return unavailable('Model service rate limit (HTTP 429): waiting before asking again',{rate_limited:true,retry_after_utc:new Date(coolUntil).toISOString()});
  // One request for all three models first; if it fails, each model on its own, and for any still
  // missing, the daily figures from that model's ensemble median, labelled as a fallback.
  let combined=null,firstError=null,meta={};
- try{({data:combined,...meta}=await daily(place,count,names));}catch(e){firstError=e;}
+ try{({data:combined,...meta}=await daily(place,count,names,{noRetryOn429:true}));}catch(e){firstError=e;}
+ // A 429 means the shared service is refusing this Worker: the separate requests would be refused too.
+ if(!combined&&firstError?.upstream_status===429){
+  coolUntil=nowMs+cooldownMs(firstError);
+  return unavailable('Model service rate limit (HTTP 429)',{rate_limited:true,retry_after_utc:new Date(coolUntil).toISOString()});
+ }
  const series={};
  if(combined)for(const m of names)series[m]={kind:'deterministic',daily:pick(combined.daily,m,names.length)};
  else{
@@ -80,8 +141,7 @@ export async function dailyOutlook({area='toowoomba',days=7}={}){
   for(const s of single)series[s.m]={kind:s.kind,daily:s.daily};
  }
  const times=[...new Set(names.flatMap(m=>series[m].daily?.time||[]))].sort().slice(0,count);
- if(!times.length)return {status:'unavailable',checked_utc,location:place.name,first_day_aest:dateAest(),
-   reason:String(firstError?.message||firstError||'No daily data').slice(0,180),note:'No outlook. Do not read missing data as fine weather.'};
+ if(!times.length)return unavailable(firstError?.message||firstError||'No daily data');
  const out=times.map(date=>({
   date_aest:date,
   models:names.map(model=>{
@@ -95,7 +155,7 @@ export async function dailyOutlook({area='toowoomba',days=7}={}){
  }));
  const working=names.filter(m=>out.some(day=>day.models.find(x=>x.model===m)?.status==='ok'));
  const fallbacks=names.filter(m=>series[m].kind==='ensemble_median_fallback'&&working.includes(m));
- return {
+ const result={
   status:!working.length?'unavailable':working.length===names.length&&!fallbacks.length?'ok':'partial',
   ensemble_fallback_models:fallbacks,
   checked_utc,location:place.name,first_day_aest:times[0]||null,days:out,
@@ -103,4 +163,8 @@ export async function dailyOutlook({area='toowoomba',days=7}={}){
   note:'Daily model guidance for a grid cell, not an official BOM forecast. Rain totals are model amounts, not chances of rain.',
   attribution:'Weather data © Open-Meteo.com, CC BY 4.0; inputs ECMWF/NOAA/DWD per model.'
  };
+ // Only a complete, all-deterministic outlook becomes the saved copy.
+ if(result.status==='ok')await saveLastGood(save?db:null,area,count,result,nowMs);
+ else if(result.status==='unavailable')return unavailable(firstError?.message||'No model returned data');
+ return result;
 }

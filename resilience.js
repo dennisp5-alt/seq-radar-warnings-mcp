@@ -69,7 +69,7 @@ export function retryPause(e,attempt,{maxPauseMs=950,jitter=false,random=Math.ra
 let recorder=null;
 export function setUpstreamRecorder(fn){recorder=typeof fn==='function'?fn:null;}
 const record=x=>{try{recorder?.(x);}catch{}};
-export async function resilientJson(url,{timeoutMs=9500,retries=1,cacheTtl=180,maxBytes=1800000,skipIfSlow=false,markSlowOnTimeout=false,slowKey=null,maxPauseMs=950,jitter=false,usageTag=null}={}){
+export async function resilientJson(url,{timeoutMs=9500,retries=1,cacheTtl=180,maxBytes=1800000,skipIfSlow=false,markSlowOnTimeout=false,slowKey=null,maxPauseMs=950,jitter=false,usageTag=null,noRetryOn429=false}={}){
  const start=Date.now();let last;
  if(skipIfSlow&&hostSlow(url,Date.now(),slowKey)){
   const err=new Error('Weather upstream skipped: recently slow ('+hostOf(url)+(slowKey?' '+slowKey:'')+' timed out in the last '+SLOW_HOLD_MS/60000+' min)');
@@ -87,7 +87,8 @@ export async function resilientJson(url,{timeoutMs=9500,retries=1,cacheTtl=180,m
    if(!response.ok){
      const err=new Error('Upstream HTTP '+response.status);
      err.retryable=RETRYABLE.has(response.status);
-     if(response.status===429)err.retryAfter=response.headers.get('retry-after');
+     err.status=response.status;
+     if(response.status===429){err.retryAfter=response.headers.get('retry-after');if(noRetryOn429)err.retryable=false;}
      throw err;
    }
    const length=Number(response.headers.get('content-length')||0);
@@ -108,6 +109,7 @@ export async function resilientJson(url,{timeoutMs=9500,retries=1,cacheTtl=180,m
  if(markSlowOnTimeout&&isTimeout(last))markSlow(url,Date.now(),slowKey);
  const err=new Error('Weather upstream unavailable after '+(retries+1)+' attempts: '+safeError(last));
  err.source_url=new URL(url).origin;err.kind=failureKind(last);err.elapsed_ms=Date.now()-start;
+ err.upstream_status=last?.status??null;err.retry_after=last?.retryAfter??null;
  throw err;
 }
 

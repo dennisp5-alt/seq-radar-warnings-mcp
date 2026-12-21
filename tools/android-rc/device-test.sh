@@ -33,6 +33,9 @@ open_place(){ # pkg, place label
 }
 shot(){ adb exec-out screencap -p > $E/$1.png; texts $1; echo "   [$1] $(grep -E 'RAIN SINCE|Measured at|BOM station|°C$|^[0-9.]+$' $E/$1.txt | tr '\n' '|' | cut -c1-400)"; }
 refresh(){ idle; tap "Refresh weather for selected location"; sleep 3; idle; sleep 2; calm; }
+# Each controlled case starts from a cleared test app, so the screen always shows a fresh fetch of that case.
+fresh(){ adb shell am force-stop $STG; adb shell pm clear $STG >/dev/null; open_place $STG "$1"; }
+mockcount(){ grep -c "^mock ?station=$1 " rc/mock.log 2>/dev/null || echo 0; }
 
 sleep 30; calm
 echo "== 1. In-place update over the published v0.9.2"
@@ -55,26 +58,34 @@ echo "== 3. Controlled cases (staging build, mock observations)"
 # Keep clear of the 9 am rain reset: the mock's readings are 3-5 minutes old.
 m=$(TZ=Australia/Brisbane date +%H%M); if [ "$m" -ge 0900 ] && [ "$m" -lt 0907 ]; then echo "waiting past the 9 am rain reset"; sleep 420; fi
 adb install -r candidate/app-staging.apk >/dev/null
-curl -s "$MOCK/__scenario?sunshine=field&brisbane=own" >/dev/null; open_place $STG "Mooloolah Valley"; shot case-mooloolah-field
+adb shell am start -W -n $STG/$ACT >/dev/null; sleep 8; adb shell am force-stop $STG
+curl -s "$MOCK/__scenario?sunshine=field&brisbane=own" >/dev/null; fresh "Mooloolah Valley"; shot case-mooloolah-field
 expect "Mooloolah: primary temperature kept" case-mooloolah-field has "23.2"
 expect "Mooloolah: rain tile names Nambour" case-mooloolah-field has "RAIN SINCE 9 AM · NAMBOUR"
 expect "Mooloolah: caption with station and time" case-mooloolah-field has "· Measured at Nambour · "
 expect "Mooloolah: caption says the main station has no rain" case-mooloolah-field has "Sunshine Coast Airport has no rain reading right now."
 expect "Mooloolah: built-in station label kept (no whole-station fallback)" case-mooloolah-field has "Sunshine Coast Airport BOM station (regional)"
-curl -s "$MOCK/__scenario?sunshine=stale-alt" >/dev/null; refresh; shot case-mooloolah-stale-alt
+before=$(mockcount sunshine); refresh; after=$(mockcount sunshine)
+echo "INFO Refresh button re-requested observations: $before -> $after requests"
+curl -s "$MOCK/__scenario?sunshine=stale-alt" >/dev/null; fresh "Mooloolah Valley"; shot case-mooloolah-stale-alt
 expect "Mooloolah: 2-hour-old alternative not shown" case-mooloolah-stale-alt not "Measured at Nambour"
 expect "Mooloolah: rain tile plain when unavailable" case-mooloolah-stale-alt not "NAMBOUR"
-curl -s "$MOCK/__scenario?sunshine=zero" >/dev/null; refresh; shot case-mooloolah-zero
+expect "Mooloolah: stale case did load (primary shown)" case-mooloolah-stale-alt has "23.2"
+curl -s "$MOCK/__scenario?sunshine=zero" >/dev/null; fresh "Mooloolah Valley"; shot case-mooloolah-zero
 expect "Mooloolah: genuine zero kept, no alternative" case-mooloolah-zero not "Measured at Nambour"
-curl -s "$MOCK/__scenario?sunshine=station" >/dev/null; refresh; shot case-mooloolah-station
+expect "Mooloolah: zero shown" case-mooloolah-zero has "0.0"
+curl -s "$MOCK/__scenario?sunshine=station" >/dev/null; fresh "Mooloolah Valley"; shot case-mooloolah-station
 expect "Mooloolah: whole-station fallback names Nambour" case-mooloolah-station has "Nambour BOM station (standing in for Sunshine Coast Airport)"
 expect "Mooloolah: built-in label replaced" case-mooloolah-station not "Sunshine Coast Airport BOM station (regional)"
-open_place $STG "Brisbane"; shot case-brisbane-own
+expect "Mooloolah: Measured-at line names Nambour" case-mooloolah-station has "Measured at Nambour (standing in for Sunshine Coast Airport)"
+curl -s "$MOCK/__scenario?brisbane=own" >/dev/null; fresh "Brisbane"; shot case-brisbane-own
 expect "Brisbane: own rain, no alternative" case-brisbane-own not "Measured at Archerfield"
 expect "Brisbane: built-in label" case-brisbane-own has "Brisbane Airport BOM station"
-curl -s "$MOCK/__scenario?brisbane=field" >/dev/null; refresh; shot case-brisbane-field
+expect "Brisbane: own rain value" case-brisbane-own has "0.6"
+curl -s "$MOCK/__scenario?brisbane=field" >/dev/null; fresh "Brisbane"; shot case-brisbane-field
 expect "Brisbane: rain tile names Archerfield" case-brisbane-field has "RAIN SINCE 9 AM · ARCHERFIELD"
 expect "Brisbane: caption with station" case-brisbane-field has "· Measured at Archerfield · "
+expect "Brisbane: caption says the main station has no rain" case-brisbane-field has "Brisbane Airport has no rain reading right now."
 for t in Radar Severe Models Accuracy; do tap "$t" && sleep 6 && calm && shot tab-$t && echo "PASS tab $t opens"; done
 echo "-- test proxy requests:"; grep -c "^mock" rc/mock.log 2>/dev/null; grep "^mock" rc/mock.log 2>/dev/null | tail -12
 adb logcat -d -b crash > $E/crash-log.txt; [ -s $E/crash-log.txt ] && { echo "FAIL app crash logged"; FAIL=1; } || echo "PASS no crash"

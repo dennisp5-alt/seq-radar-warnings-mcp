@@ -125,6 +125,8 @@ function sectionNow(d){
   observations:o?{status:o.status,station:o.station_label||d.place.station_label,station_id:d.place.station||null,
    position:st?{latitude:st.latitude??null,longitude:st.longitude??null}:null,observed_utc:o.observed_utc??null,
    observation_age_minutes:o.observation_age_minutes??ageMin(o.observed_utc,d.nowMs),latest:o.latest??null,error:o.error??o.reason??null,
+   ...(o.field_fallbacks?{field_fallbacks:o.field_fallbacks,
+     rain_display:o.field_fallbacks.rain_since_9am_mm?.display??null}:{}),
    note:'A nearby BOM station, not the user\'s exact location; missing readings are reported, never zero.'}:{status:'no_station',note:'No BOM station is configured for this place.'},
   bom:d.bom?{status:d.bom.status,town:d.bom.town??null,district:d.bom.district??null,issued_local:d.bom.issued_local??null,district_issued_local:d.bom.district_issued_local??null,
    district_status:d.bom.district_status??null,days:(d.bom.days||[]).slice(0,3).map(x=>({date_aest:x.date_aest,precis:x.precis,min_c:x.min_c??null,max_c:x.max_c??null,

@@ -156,7 +156,8 @@ export async function technicalData({area,place,env,warnings,outlook=null,period
  const sevDaily=(sev.daily||[]).filter(d=>d.date_aest>=win.from.slice(0,10)&&d.date_aest<win.to.slice(0,10)||d.date_aest===win.from.slice(0,10));
  return {
   window_aest:win,
-  observations:obs?{status:obs.status,station:obs.station_label,observed_utc:obs.observed_utc??null,age_minutes:obs.observation_age_minutes??null,latest:obs.latest??null,trend_3h:stationTrend(obs.history),error:obs.error??obs.reason??null}:null,
+  observations:obs?{status:obs.status,station:obs.station_label,observed_utc:obs.observed_utc??null,age_minutes:obs.observation_age_minutes??null,latest:obs.latest??null,trend_3h:stationTrend(obs.history),error:obs.error??obs.reason??null,
+   ...(obs.field_fallbacks?{field_fallbacks:obs.field_fallbacks}:{})}:null,
   regional_observations:(regional.station_status||[]).map(s=>({station:s.label,status:s.status,age_minutes:s.observation_age_minutes,temperature_c:s.latest?.temperature_c??null,dew_point_c:s.latest?.dew_point_c??null,
    wind:s.latest?.wind_direction?s.latest.wind_direction+' '+(s.latest.wind_kmh??'?')+' km/h':null,gust_kmh:s.latest?.gust_kmh??null,rain_since_9am_mm:s.latest?.rain_since_9am_mm??null,pressure_msl_hpa:s.latest?.pressure_msl_hpa??null})),
   // Two sources, each with its own provenance: surface hourly (At a Glance) and ingredients (severe assessment).
@@ -185,6 +186,16 @@ export async function technicalData({area,place,env,warnings,outlook=null,period
  };
 }
 
+// Pure: the station's own reading, then any rain from another station on its own attributed line.
+// A missing rain value stays missing (—); it is never filled, zeroed or combined with another station's total.
+export function observationLines(o){
+ const fmt=(v,u='')=>v===null||v===undefined?'—':v+u,x=o.latest,L=[];
+ L.push('• '+o.station+' ('+fmt(o.age_minutes,' min old')+'): '+fmt(x.temperature_c,'°C')+', dew point '+fmt(x.dew_point_c,'°C')+', RH '+fmt(x.relative_humidity_percent,'%')+', '+(x.wind_direction||'—')+' '+fmt(x.wind_kmh,' km/h')+' gusting '+fmt(x.gust_kmh,' km/h')+', MSLP '+fmt(x.pressure_msl_hpa,' hPa')+', rain since 9 am '+fmt(x.rain_since_9am_mm,' mm'));
+ const rf=o.field_fallbacks?.rain_since_9am_mm;
+ if(rf)L.push('• '+(rf.status==='alternative_station'?rf.display+' ('+rf.observation_age_minutes+' min old; '+o.station+' rain missing)':o.station+': rain since 9 am unavailable; no suitable alternative station')+'.');
+ return L;
+}
+
 // Pure: the technical text. detail 'compact' = every 3 hours; 'full' = every hour with every field.
 export function technicalText(t,{mode='independent',bomDays=[],comparison=false,warningLine=null,detail='compact'}={}){
  const L=[];const fmt=(v,u='')=>v===null||v===undefined?'—':v+u;
@@ -193,7 +204,7 @@ export function technicalText(t,{mode='independent',bomDays=[],comparison=false,
  if(w.hourly_limited)L.push('LIMITATION: '+w.note);
  L.push('');L.push('OBSERVATIONS');
  const o=t.observations;
- if(o?.latest){const x=o.latest;L.push('• '+o.station+' ('+fmt(o.age_minutes,' min old')+'): '+fmt(x.temperature_c,'°C')+', dew point '+fmt(x.dew_point_c,'°C')+', RH '+fmt(x.relative_humidity_percent,'%')+', '+(x.wind_direction||'—')+' '+fmt(x.wind_kmh,' km/h')+' gusting '+fmt(x.gust_kmh,' km/h')+', MSLP '+fmt(x.pressure_msl_hpa,' hPa')+', rain since 9 am '+fmt(x.rain_since_9am_mm,' mm'));
+ if(o?.latest){L.push(...observationLines(o));
   const tr=o.trend_3h;if(tr)L.push('• Trend over '+tr.hours+' h: temperature '+fmt(tr.temperature_change_c,'°')+', dew point '+fmt(tr.dew_point_change_c,'°')+', pressure '+fmt(tr.pressure_change_hpa,' hPa')+', wind '+(tr.wind_then||'—')+' → '+(tr.wind_now||'—'));}
  else L.push('• Station observation unavailable'+(o?.error?' ('+o.error+')':'')+'.');
  for(const s of t.regional_observations)if(s.status==='ok')L.push('  '+s.station+': '+fmt(s.temperature_c,'°C')+', Td '+fmt(s.dew_point_c,'°C')+', '+(s.wind||'—')+', gust '+fmt(s.gust_kmh,' km/h')+', rain '+fmt(s.rain_since_9am_mm,' mm')+', MSLP '+fmt(s.pressure_msl_hpa,' hPa')+' ('+fmt(s.age_minutes,' min')+')');

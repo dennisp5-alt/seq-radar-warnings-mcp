@@ -29,6 +29,11 @@ for (const st of ['toowoomba', 'brisbane', 'oakey', 'kingaroy', 'warwick']) {
 { const o = await get('/api/observations?station=sunshine'); const j = o.json || {}; const fb = j.fallback?.active === true;
   ok(o.status === 200 && j.status === 'ok' && j.observation_age_minutes <= 90 && typeof j.latest?.temperature_c === 'number' && j.reporting_station?.wmo && (!fb || /standing in for Sunshine Coast Airport/.test(j.latest?.station_name || '')),
     `observations Mooloolah Valley: ${j.status}, reported by ${j.reporting_station?.label} (${j.reporting_station?.wmo})${fb ? ', standing in for Sunshine Coast Airport: ' + (j.fallback.requested_problems || []).join('; ') : ''}, ${j.observation_age_minutes} min old, ${j.latest?.temperature_c}°C`);
+  // Field-level rain: the station's own rain value is never filled from elsewhere; another station's rain is offered
+  // separately, attributed, and only when the station's own value is missing.
+  if (j.status === 'ok' && !fb) { const rf = j.field_fallbacks?.rain_since_9am_mm, own = j.latest?.rain_since_9am_mm;
+    ok(own !== null && own !== undefined ? !rf : !!rf && (rf.status === 'unavailable' || (rf.status === 'alternative_station' && rf.station !== 'sunshine' && rf.observation_age_minutes <= 90 && /^Rain since 9 am( yesterday)?: [\d.]+ mm · Measured at .+ · .+ AEST$/.test(rf.display))),
+      `observations Mooloolah Valley rain: ${own !== null && own !== undefined ? own + ' mm measured at ' + j.reporting_station?.label : rf ? (rf.display || rf.status) + (rf.observation_age_minutes != null ? ' (' + rf.observation_age_minutes + ' min old)' : '') : 'missing, no fallback block'}`); }
   const raw = await get('/api/observations?fallback=0&station=sunshine');
   ok(raw.status === 200 && raw.json?.station === 'sunshine' && raw.json?.fallback === undefined, `observations sunshine raw (fallback=0): own station only, ${raw.json?.status}, ${raw.json?.observation_age_minutes} min old`); }
 const r = await get('/api/radar');

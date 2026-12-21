@@ -149,12 +149,71 @@ export function observationQuality(r){
   return {usable:problems.length===0,problems};
 }
 const reporting=(key,r)=>{const s=STATIONS[key]||stationFor(key);return s?{key,wmo:s.station,label:r?.station_label||s.label}:{key,wmo:null,label:r?.station_label||key};};
+// Field-level rainfall fallback (owner request 21 Dec 2026). A station whose reading is otherwise usable can be missing
+// its rain-since-9-am value (Sunshine Coast Airport, 21 Dec: ten readings in a row). The station's own values are kept
+// as they are, and its own rain value stays missing. A configured alternative station's rain is offered separately,
+// under field_fallbacks.rain_since_9am_mm, with that station's name, BOM number, reading time, age and source. It is
+// never written into `latest`, never combined with another station's total, never a forecast and never zero-filled.
+// The installed app reads only latest.rain_since_9am_mm, so it keeps showing rain as unavailable: it has no way to
+// show the other station beside that one value.
+const AEST_MS=10*3600e3;
+/** Start of the 9 am-to-9 am rain period a reading belongs to, as 'YYYY-MM-DD' (AEST). A 9:00 reading closes the
+ *  previous period: BOM's rain since 9 am resets after it. Pure. */
+export function rainPeriodStart(ms){
+  const t=new Date(ms+AEST_MS),mins=t.getUTCHours()*60+t.getUTCMinutes()+(t.getUTCSeconds()||t.getUTCMilliseconds()?1:0);
+  const day=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate())-(mins<=540?86400e3:0));
+  return day.toISOString().slice(0,10);
+}
+const aestClock=ms=>new Date(ms).toLocaleString('en-AU',{timeZone:'Australia/Brisbane',hour:'numeric',minute:'2-digit',hour12:true});
+/** Whether another station's rain-since-9-am can stand in for a missing value, now. Pure. */
+export function alternativeRainCheck(r,nowMs,primaryTimeUtc=null){
+  const problems=[],l=r?.latest||null,v=l?.rain_since_9am_mm;
+  if(!r||r.status!=='ok')problems.push(r?.status==='stale_observations'?'stale: last reading '+r.observation_age_minutes+' min old':'not usable: '+(r?.status||'no response'));
+  if(v===null||v===undefined)problems.push('rain since 9 am missing');
+  else if(!(Number.isFinite(v)&&v>=0&&v<=1000))problems.push('implausible rain since 9 am '+v);
+  const t=Date.parse(l?.time_utc||r?.observed_utc||'');
+  if(!Number.isFinite(t))problems.push('no reading time');
+  else{
+    if(nowMs-t>90*60e3)problems.push('reading '+Math.round((nowMs-t)/60e3)+' min old');
+    if(t-nowMs>5*60e3)problems.push('reading time in the future');
+    if(rainPeriodStart(t)!==rainPeriodStart(nowMs))problems.push('reading belongs to the previous 9 am rain period');
+    const pt=Date.parse(primaryTimeUtc||'');
+    if(Number.isFinite(pt)&&rainPeriodStart(pt)!==rainPeriodStart(t))problems.push('different 9 am rain period from the main station reading');
+  }
+  return {usable:problems.length===0,problems,time_ms:t};
+}
+async function rainFieldFallback(key,primary,maxHistory,fetchStation,maxAlternatives,nowMs){
+  const plan=STATION_FALLBACKS[key],want=reporting(key,primary),tried=[];
+  for(const alt of (plan?.use||[]).slice(0,maxAlternatives)){
+    const r=await fetchStation(alt,maxHistory).catch(e=>({status:'unavailable_not_zero',errors:[String(e?.message||e).slice(0,120)]}));
+    const c=alternativeRainCheck(r,nowMs,primary?.latest?.time_utc||primary?.observed_utc);
+    tried.push({station:alt,status:r?.status??null,problems:c.problems});
+    if(!c.usable)continue;
+    const got=reporting(alt,r),v=r.latest.rain_since_9am_mm,age=Math.round((nowMs-c.time_ms)/60e3);
+    const label=new Date(nowMs+AEST_MS).getUTCHours()<9?'Rain since 9 am yesterday':'Rain since 9 am';
+    return {status:'alternative_station',value_mm:v,period_start_aest:rainPeriodStart(c.time_ms)+' 09:00',period_label:label,
+      station:alt,station_label:got.label,wmo:got.wmo,observed_utc:new Date(c.time_ms).toISOString(),observation_age_minutes:age,
+      source:'BOM automatic weather station '+got.label+' ('+got.wmo+'), measured',
+      reason:want.label+' ('+want.wmo+') reports no rain since 9 am in its latest reading',
+      display:label+': '+v.toFixed(1)+' mm · Measured at '+got.label+' · '+aestClock(c.time_ms)+' AEST',
+      note:'Measured at '+got.label+', not at '+want.label+' or the place itself. Not combined with any other station, and not a forecast. '+
+        want.label+"'s own rain value stays missing and is used again as soon as it reports.",tried};
+  }
+  return {status:'unavailable',value_mm:null,reason:want.label+' ('+want.wmo+') reports no rain since 9 am'+(tried.length?'; no alternative station passed the checks':'; no alternative station is configured'),
+    display:'Rain since 9 am: unavailable',tried};
+}
 /** Current conditions for a station, falling back to its preferred alternative when its own reading is unusable. */
-export async function currentObservations(key='toowoomba',maxHistory=0,{fetchStation=stationObservations,maxAlternatives=Infinity}={}){
+export async function currentObservations(key='toowoomba',maxHistory=0,{fetchStation=stationObservations,maxAlternatives=Infinity,nowMs=Date.now()}={}){
   const primary=await fetchStation(key,maxHistory);
   if(primary?.status==='invalid_station')return primary;
   const q=observationQuality(primary);
-  if(q.usable)return {...primary,reporting_station:reporting(key,primary)};
+  if(q.usable){
+    const out={...primary,reporting_station:reporting(key,primary)};
+    const rain=primary.latest?.rain_since_9am_mm;
+    // Only a missing value is filled from elsewhere; a reported 0.0 is a real measurement and stays.
+    if(rain===null||rain===undefined)out.field_fallbacks={rain_since_9am_mm:await rainFieldFallback(key,primary,maxHistory,fetchStation,maxAlternatives,nowMs)};
+    return out;
+  }
   const plan=STATION_FALLBACKS[key];
   const tried=[];
   for(const alt of (plan?.use||[]).slice(0,maxAlternatives)){

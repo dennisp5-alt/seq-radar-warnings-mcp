@@ -1,0 +1,14 @@
+name: Gauge table probe (structure only, no values)
+on:
+  push:
+    branches: [gauge-probe]
+    paths: ['tools/gauges/probe.py', '.github/workflows/gauge-probe.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/gauges/probe.py

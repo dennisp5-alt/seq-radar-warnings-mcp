@@ -206,7 +206,9 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
                                 modifier = Modifier.padding(bottom = 12.dp))
                         }
                         // During a whole-station fallback the readings come from another station: name that one.
-                        Text("${au.com.seqweather.intelligence.data.ObservationRules.stationLine(obs, data.place.stationLabel)}  ·  ${latest?.text("wind_direction", "Wind direction unavailable") ?: "No live observation"}",
+                        // Where the reporting station is, relative to the selected place (e.g. "23 km away, coastal").
+                        val stationWhere = au.com.seqweather.intelligence.data.ObservationRules.stationContext(obs, data.place)
+                        Text("${au.com.seqweather.intelligence.data.ObservationRules.stationLine(obs, data.place.stationLabel)}${stationWhere?.let { " — $it" } ?: ""}  ·  ${latest?.text("wind_direction", "Wind direction unavailable") ?: "No live observation"}",
                             fontSize = 12.sp, color = TextMuted)
                         HorizontalDivider(color = Color.White.copy(alpha = .1f))
                         val feels = GlanceText.feelsLike(latest?.number("apparent_temp_c"))

@@ -105,4 +105,12 @@ class NowRainAttributionTest {
         assertHas("Rain since 9 am: 2.6 mm · Measured at Archerfield")
         assertHas("Brisbane Airport has no rain reading right now.")
     }
+
+    // Station distance and setting (owner request 22 Dec 2026): shown after the station name when the response gives
+    // the reporting station; the other tests' responses carry no position, and then nothing is added.
+    @Test fun stationLineShowsDistanceAndSetting() {
+        val where = ""","reporting_station":{"key":"sunshine","wmo":"94569","label":"Sunshine Coast Airport"},"station_location":{"latitude":-26.6,"longitude":153.09}"""
+        render(WeatherPlace.MOOLOOLAH, obs("sunshine", "Sunshine Coast Airport", "E", "3.4", where), "station-context")
+        assertHas("Sunshine Coast Airport BOM station (regional) — 23 km away, coastal  ·  E")
+    }
 }

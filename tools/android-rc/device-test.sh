@@ -39,11 +39,24 @@ mockcount(){ grep -c "^mock ?station=$1 " rc/mock.log 2>/dev/null || echo 0; }
 
 sleep 30; calm
 echo "== 1. In-place update over the published v0.9.2"
-adb install old/*.apk && adb shell am start -W -n $PKG/$ACT >/dev/null && sleep 12
+adb install old/*.apk >/dev/null
+open_place $PKG "Brisbane"; shot upgrade-before
+adb shell am force-stop $PKG
 adb shell dumpsys package $PKG | grep -m1 versionName | tee $E/version-before.txt
+adb shell run-as $PKG ls shared_prefs | sort | tee $E/prefs-before.txt
+prefkeys(){ adb shell run-as $PKG cat shared_prefs/seq_readonly_weather_cache.xml 2>/dev/null | grep -oE 'name="(place|selected_place)[^"]*"' | sort; }
+prefkeys > $E/prefkeys-before.txt; echo "   saved place keys: $(tr '\n' ' ' < $E/prefkeys-before.txt)"
 if adb install -r candidate/app-debug.apk | tee $E/update-install.txt | grep -q Success; then echo "PASS installs over v0.9.2 (same signing key, version code 29 > 28)"; else echo "FAIL update install"; FAIL=1; fi
 adb shell dumpsys package $PKG | grep -m1 versionName | tee $E/version-after.txt
 grep -q "versionName=0.9.3" $E/version-after.txt && echo "PASS version is 0.9.3 after update" || { echo "FAIL version after update"; FAIL=1; }
+adb shell run-as $PKG ls shared_prefs | sort > $E/prefs-after.txt
+prefkeys > $E/prefkeys-after.txt
+lost=$(comm -23 $E/prefs-before.txt $E/prefs-after.txt | tr '\n' ' ')
+[ -s $E/prefs-before.txt ] && [ -z "$lost" ] && echo "PASS app settings files kept: $(tr '\n' ' ' < $E/prefs-after.txt)" || { echo "FAIL settings files lost or unreadable: $lost"; FAIL=1; }
+diff -q $E/prefkeys-before.txt $E/prefkeys-after.txt >/dev/null && echo "PASS saved place keys kept" || { echo "FAIL saved place keys changed"; FAIL=1; }
+adb shell am start -W -n $PKG/$ACT >/dev/null; sleep 6; idle; shot upgrade-after
+expect "chosen place (Brisbane) survives the upgrade" upgrade-after has "BRISBANE"
+adb shell am force-stop $PKG
 
 echo "== 2. Live production (candidate build)"
 open_place $PKG "Mooloolah Valley"; shot live-mooloolah
@@ -65,8 +78,18 @@ expect "Mooloolah: rain tile names Nambour" case-mooloolah-field has "RAIN SINCE
 expect "Mooloolah: caption with station and time" case-mooloolah-field has "· Measured at Nambour · "
 expect "Mooloolah: caption says the main station has no rain" case-mooloolah-field has "Sunshine Coast Airport has no rain reading right now."
 expect "Mooloolah: built-in station label kept (no whole-station fallback)" case-mooloolah-field has "Sunshine Coast Airport BOM station (regional)"
-before=$(mockcount sunshine); refresh; after=$(mockcount sunshine)
-echo "INFO Refresh button re-requested observations: $before -> $after requests"
+# Refresh, without restarting or clearing the app: the header button must start a new request and update the screen.
+python3 tools/android-rc/bounds.py "$E/idle.xml"
+adb shell dumpsys window | grep -m2 -oE "statusBars[^,]*frame=\[[0-9,]+\]\[[0-9,]+\]" | sed 's/^/   status bar /'
+curl -s "$MOCK/__scenario?sunshine=recover" >/dev/null
+before=$(mockcount sunshine); refresh; after=$(mockcount sunshine); shot case-refresh-recover
+[ "$after" -gt "$before" ] && echo "PASS Refresh button requests observations again ($before -> $after)" || { echo "FAIL Refresh button did not request observations ($before -> $after)"; FAIL=1; }
+expect "Refresh: primary rain recovered and shown (9.0)" case-refresh-recover has "9.0"
+expect "Refresh: alternative no longer shown once primary rain returns" case-refresh-recover not "Measured at Nambour"
+curl -s "$MOCK/__scenario?sunshine=field" >/dev/null
+before=$(mockcount sunshine); refresh; after=$(mockcount sunshine); shot case-refresh-fallback-again
+[ "$after" -gt "$before" ] && echo "PASS second Refresh requests again ($before -> $after)" || { echo "FAIL second Refresh did not request ($before -> $after)"; FAIL=1; }
+expect "Refresh: Nambour rain attributed again when primary rain is missing" case-refresh-fallback-again has "RAIN SINCE 9 AM · NAMBOUR"
 curl -s "$MOCK/__scenario?sunshine=stale-alt" >/dev/null; fresh "Mooloolah Valley"; shot case-mooloolah-stale-alt
 expect "Mooloolah: 2-hour-old alternative not shown" case-mooloolah-stale-alt not "Measured at Nambour"
 expect "Mooloolah: rain tile plain when unavailable" case-mooloolah-stale-alt not "NAMBOUR"
@@ -86,7 +109,7 @@ curl -s "$MOCK/__scenario?brisbane=field" >/dev/null; fresh "Brisbane"; shot cas
 expect "Brisbane: rain tile names Archerfield" case-brisbane-field has "RAIN SINCE 9 AM · ARCHERFIELD"
 expect "Brisbane: caption with station" case-brisbane-field has "· Measured at Archerfield · "
 expect "Brisbane: caption says the main station has no rain" case-brisbane-field has "Brisbane Airport has no rain reading right now."
-for t in Radar Severe Models Accuracy; do tap "$t" && sleep 6 && calm && shot tab-$t && echo "PASS tab $t opens"; done
+for t in Radar Severe Models Accuracy Alerts; do if tap "$t"; then sleep 8; calm; shot tab-$t; echo "PASS tab $t opens"; else echo "FAIL tab $t not found"; FAIL=1; fi; done
 echo "-- test proxy requests:"; grep -c "^mock" rc/mock.log 2>/dev/null; grep "^mock" rc/mock.log 2>/dev/null | tail -12
 adb logcat -d -b crash > $E/crash-log.txt; [ -s $E/crash-log.txt ] && { echo "FAIL app crash logged"; FAIL=1; } || echo "PASS no crash"
 exit $FAIL

@@ -17,6 +17,7 @@ function observations(station) {
     const s = scenario.sunshine;
     if (s === 'field') return { ...base('sunshine', 'Sunshine Coast Airport', '94569', 'E', null), field_fallbacks: alt('nambour', 'Nambour', '95572', 8.4, 5) };
     if (s === 'stale-alt') return { ...base('sunshine', 'Sunshine Coast Airport', '94569', 'E', null), field_fallbacks: alt('nambour', 'Nambour', '95572', 8.4, 120) };
+    if (s === 'recover') return base('sunshine', 'Sunshine Coast Airport', '94569', 'E', 9.0);
     if (s === 'zero') return { ...base('sunshine', 'Sunshine Coast Airport', '94569', 'E', 0), field_fallbacks: alt('nambour', 'Nambour', '95572', 8.4, 5) };
     if (s === 'station') { const r = base('nambour', 'Nambour', '95572', 'SE', 11.2);
       r.latest.station_name = 'Nambour (standing in for Sunshine Coast Airport)'; r.requested_station = 'sunshine';

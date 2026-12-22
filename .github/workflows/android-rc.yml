@@ -71,11 +71,11 @@ jobs:
           script: bash -c 'bash tools/android-rc/device-test.sh rc 2>&1 | tee rc/device-report.txt; exit ${PIPESTATUS[0]}'
       - name: Name the release candidate
         if: success()
-        run: cp candidate/app-debug.apk "rc/SEQ-Weather-Intelligence-v0.9.3-rc1.apk"
+        run: cp candidate/app-debug.apk "rc/SEQ-Weather-Intelligence-v0.9.3-rc2.apk"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: seq-weather-android-v0.9.3-rc1
+          name: seq-weather-android-v0.9.3-rc2
           path: |
             rc/
             android-app/app/build/screenshots/

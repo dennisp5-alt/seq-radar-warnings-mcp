@@ -53,7 +53,10 @@ fun HeaderBar(section: String, isRefreshing: Boolean, place: WeatherPlace,
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted -> if (granted) onUseLocation() }
     val context = androidx.compose.ui.platform.LocalContext.current
     Surface(color = Ink, tonalElevation = 0.dp) {
-        Column {
+        // The app draws edge to edge (enableEdgeToEdge, target SDK 36), so this custom header must keep clear of the
+        // status bar itself; without it the top row, with Refresh and Briefing, sat under the status bar, where taps
+        // go to the system instead of the app.
+        Column(Modifier.statusBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Surface(color = Cyan.copy(alpha = .13f), shape = RoundedCornerShape(13.dp)) {

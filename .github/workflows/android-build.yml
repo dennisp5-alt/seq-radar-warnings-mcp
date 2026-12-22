@@ -1,4 +1,16 @@
 name: Android — SEQ Weather Intelligence
+# Three jobs:
+#   build-test        every push: unit tests, debug build, unsigned release build, release-gate self-test.
+#                     No access to any signing secret.
+#   signed-candidate  only when started by hand (Actions → this workflow → Run workflow) from main or a release/
+#                     branch. It uses the protected GitHub environment "android-release", so the owner must approve
+#                     each run, and only this job can read the release signing secrets. It refuses to run unless the
+#                     environment is protected. It signs a release build, checks it with tools/android/release-gate.sh
+#                     (pinned certificate, never a compromised one, not debuggable, v2/v3 signature, version above every
+#                     published release) and keeps it as a private Actions download. It never publishes a release.
+#   candidate-check   the signed APK on an emulator: refused as an update over the published v0.9.2 (different key),
+#                     clean install, launch, the Now screen with live data, the other tabs, no crash. No secrets.
+# Publishing a release is a separate, owner-approved step.
 on:
   workflow_dispatch:
   push:
@@ -11,15 +23,14 @@ on:
       - 'android-app/gradle/wrapper/**'
       - '.github/workflows/android-build.yml'
 permissions:
-  contents: write
-# Only one workflow can publish the same versioned APK at a time.
+  contents: read
 concurrency:
   group: seq-weather-android-${{ github.ref }}
   cancel-in-progress: false
 jobs:
-  debug-apk:
+  build-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     defaults:
       run:
         working-directory: android-app
@@ -34,80 +45,148 @@ jobs:
           gradle-version: '8.13'
       - name: Install Android SDK 36
         run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
           SDKMGR=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)
           test -n "$SDKMGR"
           "$SDKMGR" --install 'platforms;android-36' 'build-tools;36.0.0'
-      - name: Test plain-language forecast
+      - name: Unit and screen tests
         run: gradle :app:testDebugUnitTest --no-daemon --stacktrace
-      - name: Compile Android debug APK
+      - name: Debug APK (this runner's own debug key; never published)
         run: gradle :app:assembleDebug --no-daemon --stacktrace
-      - name: Release signing gate self-test (the compromised test key must always be refused)
-        working-directory: .
-        run: tools/android/release-gate.test.sh android-app/app/build/outputs/apk/debug/app-debug.apk
-      - name: Release signing gate (fail closed; refuses the compromised certificate and any unpinned or debuggable APK)
-        if: success() && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/feature/') || startsWith(github.ref, 'refs/heads/fix/'))
-        id: release_gate
+      - name: Release APK, unsigned (R8-minified, not debuggable; no signing secret in this job)
+        run: |
+          gradle :app:assembleRelease --no-daemon --stacktrace
+          ls -l app/build/outputs/apk/release/
+      - name: Release signing gate self-test (compromised, unsigned and unpinned APKs refused; a correct one accepted)
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
-        run: tools/android/release-gate.sh android-app/app/build/outputs/apk/debug/app-debug.apk
-      - name: Publish test APK to GitHub Releases (no Actions artifact quota)
-        # Branches build and test only, so a work-in-progress branch never replaces a published APK.
-        if: success() && steps.release_gate.outcome == 'success' && github.ref == 'refs/heads/main'
+        run: tools/android/release-gate.test.sh android-app/app/build/outputs/apk/release/app-release-unsigned.apk
+
+  signed-candidate:
+    needs: build-test
+    if: github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment: android-release
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      apk: ${{ steps.name.outputs.apk }}
+    defaults:
+      run:
+        working-directory: android-app
+    steps:
+      - name: Require a protected android-release environment (fail closed)
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          APK="android-app/app/build/outputs/apk/debug/app-debug.apk"
-          VERSION=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' android-app/app/build.gradle.kts)
-          test -n "$VERSION"
-          TAG="seq-weather-android-v$VERSION"
-          ASSET="SEQ-Weather-Intelligence-v$VERSION-debug.apk"
-          test -s "$APK"
-          cp "$APK" "$ASSET"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            # Explicit deletion avoids transient HTTP 422 duplicate-asset failures
-            # encountered with --clobber when a release is rebuilt.
-            published=0
-            for attempt in 1 2 3; do
-              gh release delete-asset "$TAG" "$ASSET" --yes 2>/dev/null || true
-              if gh release upload "$TAG" "$ASSET"; then
-                published=1
-                break
-              fi
-              sleep "$((attempt * 3))"
-            done
-            test "$published" -eq 1
-            gh release edit "$TAG" --prerelease
-          else
-            gh release create "$TAG" "$ASSET" --prerelease \
-              --title "SEQ Weather Intelligence Android v$VERSION — Test APK" \
-              --notes "Test build v$VERSION for personal use. From v0.1.5, every build is signed with the same test key, so it installs over the previous one. Model guidance, not an official warning service."
-          fi
-          echo "Published GitHub release: $TAG"
-      - name: Publish beta APK from a feature branch (separate pre-release; never replaces the stable APK)
-        if: success() && steps.release_gate.outcome == 'success' && (startsWith(github.ref, 'refs/heads/feature/') || startsWith(github.ref, 'refs/heads/fix/'))
+          ENV=$(gh api "repos/${GITHUB_REPOSITORY}/environments/android-release") || { echo "Cannot read the android-release environment"; exit 1; }
+          echo "$ENV" | jq '{protection_rules: [.protection_rules[] | {type, reviewers: ((.reviewers // []) | map(.reviewer.login // .reviewer.slug)), prevent_self_review}], can_admins_bypass, deployment_branch_policy}'
+          echo "$ENV" | jq -e '[.protection_rules[] | select(.type == "required_reviewers") | (.reviewers // []) | length] | add // 0 | . >= 1' >/dev/null || { echo "REFUSED: android-release has no required reviewer"; exit 1; }
+          echo "$ENV" | jq -e '.can_admins_bypass == false' >/dev/null || { echo "REFUSED: administrators can bypass android-release protection"; exit 1; }
+          echo "$ENV" | jq -e '.deployment_branch_policy.custom_branch_policies == true' >/dev/null || { echo "REFUSED: android-release is not limited to selected branches"; exit 1; }
+          POLICIES=$(gh api "repos/${GITHUB_REPOSITORY}/environments/android-release/deployment-branch-policies" --jq '[.branch_policies[].name] | sort | join(" ")')
+          echo "Deployment branches: $POLICIES"
+          for p in $POLICIES; do case "$p" in main|release/\*) ;; *) echo "REFUSED: unexpected deployment branch policy '$p'"; exit 1;; esac; done
+          echo "android-release environment is protected"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+          cache-disabled: true
+      - name: Install Android SDK 36
+        run: |
+          SDKMGR=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)
+          test -n "$SDKMGR"
+          "$SDKMGR" --install 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Release keystore to a private temporary file (removed at the end of the job)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_B64" || { echo "REFUSED: the release keystore secret is missing"; exit 1; }
+          umask 077
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
+          test -s "$RUNNER_TEMP/release.p12"
+          echo "SEQ_RELEASE_KEYSTORE=$RUNNER_TEMP/release.p12" >> "$GITHUB_ENV"
+      - name: Signed release APK
+        env:
+          SEQ_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          SEQ_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          SEQ_RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: gradle :app:assembleRelease --no-daemon
+      - name: Remove the keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.p12"
+      - name: Release signing gate (fail closed)
         working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/android/release-gate.sh android-app/app/build/outputs/apk/release/app-release.apk
+      - name: Name the candidate; checksum and certificate
+        id: name
+        working-directory: .
+        run: |
+          set -euo pipefail
+          VERSION=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' android-app/app/build.gradle.kts)
+          APK="SEQ-Weather-Intelligence-v$VERSION-signed-candidate.apk"
+          mkdir -p out && cp android-app/app/build/outputs/apk/release/app-release.apk "out/$APK"
+          sha256sum "out/$APK"; stat -c "APK size %s bytes" "out/$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "out/$APK" | grep -E "certificate DN|SHA-256 digest"
+          echo "apk=$APK" >> "$GITHUB_OUTPUT"
+      - name: Owner download (the APK on its own, unzipped)
+        uses: actions/upload-artifact@v7
+        with:
+          path: out/${{ steps.name.outputs.apk }}
+          archive: false
+          retention-days: 14
+      - name: Hand-over to the emulator check (one day)
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-for-check
+          path: out/${{ steps.name.outputs.apk }}
+          retention-days: 1
+
+  candidate-check:
+    needs: signed-candidate
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate-for-check
+          path: candidate
+      - name: Published v0.9.2 APK (old key) for the refusal test
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          APK="android-app/app/build/outputs/apk/debug/app-debug.apk"
-          VERSION=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' android-app/app/build.gradle.kts)
-          TAG="seq-weather-android-v$VERSION-beta"
-          ASSET="SEQ-Weather-Intelligence-v$VERSION-beta-debug.apk"
-          test -s "$APK"
-          cp "$APK" "$ASSET"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release delete-asset "$TAG" "$ASSET" --yes 2>/dev/null || true
-            gh release upload "$TAG" "$ASSET"
-          else
-            gh release create "$TAG" "$ASSET" --prerelease --target "$GITHUB_SHA" \
-              --title "SEQ Weather Intelligence Android v$VERSION beta — under review" \
-              --notes "Beta from ${GITHUB_REF_NAME} for review. Adds the experimental Severe Weather section. Same test signing key, installs over v0.1.9. Not an official warning service."
-          fi
-          # Rendered screens from the Robolectric tests, for review alongside the APK.
-          for f in android-app/app/build/screenshots/*.png; do [ -f "$f" ] && gh release upload "$TAG" "$f" --clobber; done
-          echo "Published beta release: $TAG"
+          gh release download seq-weather-android-v0.9.2 -D old -p '*.apk'
+          ls -l candidate old
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulator check of the signed candidate
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -timezone Australia/Brisbane
+          script: bash -c 'bash tools/android/candidate-check.sh "candidate/$(ls candidate | head -1)" "old/$(ls old | head -1)"; exit ${PIPESTATUS[0]}'

@@ -1,9 +1,16 @@
 # Signing: the test key is COMPROMISED
 
 **The test key in this folder (`seq-weather-test.jks`, certificate SHA-256 `934d7fb0…c29f90`) is permanently
-compromised.** Its keystore and passwords are public in this repository's history. Deleting the file would not undo
-that, so the certificate is listed in `compromised-certs.sha256`, and `tools/android/release-gate.sh` refuses to publish
-any APK signed with it, on every stable and beta publication path.
+compromised.** Its keystore and passwords are public in this repository's history. The file has been removed from the
+working tree and no build uses it any more (signing migration, owner-approved 22 Dec 2026), but that does not undo
+the exposure, so the certificate stays listed in `compromised-certs.sha256`, and `tools/android/release-gate.sh` refuses
+to publish any APK signed with it, on every publication path.
+
+Release signing (from 22 Dec 2026): the owner creates the release key on his phone with
+`tools/android/new-release-key.sh` (guide: `docs/signing/NEW-KEY-ON-PHONE.md`). The key lives only in the protected
+GitHub environment `android-release` (owner approval for every run; `main` and `release/*` only) and in the owner's
+encrypted backup. Only its certificate fingerprint is committed, in `production-cert.sha256`. Debug and staging builds
+use each machine's own debug key and are never published. Moving to the new key is a one-time clean install.
 
 Publication rules (enforced by the gate, which fails closed):
 - An APK is published only if it is signed with the production certificate pinned in `production-cert.sha256`.

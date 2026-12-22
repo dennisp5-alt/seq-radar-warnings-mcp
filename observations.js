@@ -132,6 +132,9 @@ export const STATION_FALLBACKS=Object.freeze({
   // Brisbane Airport is kept as its fallback (owner's choice), then Archerfield. Against the city, 15 Nov - 10 Dec:
   //   brisbanecity -> brisbane     T 0.96 (bias -0.47), Td 1.06  suitable
   //   brisbanecity -> archerfield  T 0.62 (bias -0.35), Td 0.53  suitable
+  // Research note (owner, 22 Dec 2026): Archerfield agrees more closely with the city station than the airport does
+  // for temperature and dew point. Recorded for future station-specific research; the order stays airport first.
+  // No further station-selection changes until rainfall and wind representativeness have also been assessed.
   brisbanecity:Object.freeze({use:Object.freeze(['brisbane','archerfield']),reason:'Brisbane Airport (kept as fallback), then Archerfield'})
 });
 const PLAUSIBLE=Object.freeze({temperature_c:[-10,50],dew_point_c:[-30,35],relative_humidity_percent:[1,100],

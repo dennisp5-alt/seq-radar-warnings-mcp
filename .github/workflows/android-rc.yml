@@ -47,6 +47,7 @@ jobs:
           "$AAPT" dump badging candidate/app-debug.apk | head -1 | tee rc/badging.txt
           "$APKSIGNER" verify --print-certs candidate/app-debug.apk | grep -E "SHA-256 digest|DN" | tee rc/signer.txt
           sha256sum candidate/app-debug.apk | tee rc/apk-sha256.txt
+          stat -c "APK size %s bytes" candidate/app-debug.apk | tee rc/apk-size.txt
       - name: Published v0.9.2 APK (to test the in-place update)
         env:
           GH_TOKEN: ${{ github.token }}

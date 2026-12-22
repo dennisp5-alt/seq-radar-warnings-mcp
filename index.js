@@ -28,6 +28,7 @@ import { verificationSummary } from './verification-summary.js';
 import { scheduledDailyArchive,persistentSkillHistory,persistentReliabilityHistory } from './history.js';
 import { warningRelevance } from './localwarnings.js';
 import { dailyOutlook } from './outlook.js';
+import { recordGaugeStudy } from './gauges.js';
 import { bomForecast } from './bomforecast.js';
 import { severeAssessment,SAMPLING } from './severe.js';
 import { severeVerification,logWarnings,recordSevere,verifyOutcomes,RECOVERY_SLOTS } from './severe-history.js';
@@ -396,6 +397,9 @@ export default {
    // Database work only (no external requests); on staging it also runs on any half hour.
    if(engineMode(env).mode==='shadow'&&(slot===5||env.ENGINE_TEST_ANY_SLOT==='1'))jobs.push(['engine_scoring',scoreEngine(env,{nowMs:t.getTime()})]);
    if(slot===27)jobs.push(['observations',captureObservations(env).then(o=>({status:'stored',stations:o.length}))]); // 13:30 UTC = 23:30 AEST
+   // Mooloolah Valley rain-gauge study (owner request 22 Dec 2026): only in half-hours where the warning log is the
+   // only other job, so busy runs keep their request budget. Two public BOM pages; stops by itself after 4 weeks.
+   if(jobs.length===1)jobs.push(['gauge_study',recordGaugeStudy(env,t.getTime())]);
    ctx.waitUntil(Promise.allSettled(jobs.map(j=>j[1])).then(results=>{
      console.log('seq_weather_scheduled',JSON.stringify(results.map((r,i)=>({job:jobs[i][0],status:r.status,
        value:r.status==='fulfilled'?(Array.isArray(r.value?.results)&&jobs[i][0]==='engine'

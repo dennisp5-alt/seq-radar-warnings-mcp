@@ -19,19 +19,19 @@ for n in r.iter('node'):
 PY
 }
 has(){ grep -qF -- "$2" "$E/$1.txt"; }
-idle(){ for i in $(seq 1 45); do python3 tools/e2e/ui.py dump "$E/idle.xml" >/dev/null 2>&1; grep -q 'content-desc="Refresh weather for selected location"' "$E/idle.xml" && return 0; sleep 2; done; echo "note: still refreshing after 90 s"; }
+idle(){ for _ in $(seq 1 45); do python3 tools/e2e/ui.py dump "$E/idle.xml" >/dev/null 2>&1; grep -q 'content-desc="Refresh weather for selected location"' "$E/idle.xml" && return 0; sleep 2; done; echo "note: still refreshing after 90 s"; }
 calm(){ adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1; }
 open_place(){ adb shell am start -W -n "$ACT" >/dev/null; sleep 6; calm; idle; tap "Choose location"; sleep 2; tap "$1"; sleep 3; idle; sleep 2; calm; }
 adb wait-for-device; adb logcat -c
 echo "== 1. Update over the published v0.9.2 (old key)"
 adb install "$OLD" >/dev/null && pass "v0.9.2 installed" || fail "v0.9.2 install"
 OUT=$(adb install -r "$NEW" 2>&1); echo "    $(echo "$OUT" | tail -1)"
-echo "$OUT" | grep -q INSTALL_FAILED_UPDATE_INCOMPATIBLE && pass "candidate refused as an update over the old key (clean install required)" || fail "expected INSTALL_FAILED_UPDATE_INCOMPATIBLE"
+grep -q INSTALL_FAILED_UPDATE_INCOMPATIBLE <<<"$OUT" && pass "candidate refused as an update over the old key (clean install required)" || fail "expected INSTALL_FAILED_UPDATE_INCOMPATIBLE"
 echo "== 2. Clean install"
 adb uninstall "$P" >/dev/null && pass "old app uninstalled"
 adb install "$NEW" >/dev/null && pass "candidate installed" || fail "candidate install"
 adb shell dumpsys package "$P" | grep -m2 -E "versionName|versionCode" | sed 's/^ */    /'
-adb shell dumpsys package "$P" | grep -q "DEBUGGABLE" && fail "installed app is debuggable" || pass "not debuggable"
+DUMP=$(adb shell dumpsys package "$P"); grep -q "DEBUGGABLE" <<<"$DUMP" && fail "installed app is debuggable" || pass "not debuggable"
 adb shell pm grant "$P" android.permission.ACCESS_COARSE_LOCATION 2>/dev/null; adb shell pm grant "$P" android.permission.POST_NOTIFICATIONS 2>/dev/null
 echo "== 3. Live data"
 open_place "Mooloolah Valley"; screen mooloolah; adb exec-out screencap -p > "$E/mooloolah.png"

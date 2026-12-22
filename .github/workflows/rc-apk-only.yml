@@ -1,0 +1,56 @@
+name: Android release candidate — APK only (no rebuild)
+# Copies the APK out of an existing, already-tested release-candidate run and uploads it on its own, unzipped
+# (upload-artifact v7, archive: false), so it downloads as a plain .apk. Nothing is built or signed here, and nothing
+# is published: the run fails unless the copied file has exactly the checksum recorded for the tested candidate.
+# Screenshots, logs and reports stay in the original run's evidence artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Tested android-rc run to copy from'
+        default: '50936607963'
+      artifact:
+        description: 'Evidence artifact in that run'
+        default: 'seq-weather-android-v0.9.3-rc2'
+      apk:
+        description: 'APK file name inside it'
+        default: 'SEQ-Weather-Intelligence-v0.9.3-rc2.apk'
+      sha256:
+        description: 'Checksum the APK must have'
+        default: '7bbc3cfd69fa1895c9731e102743bc1b4a63ed5daae25ede8a99ec0a67b87bef'
+  push:
+    branches: [rc-apk-delivery]
+    paths: ['.github/workflows/rc-apk-only.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  apk-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      RUN_ID: ${{ inputs.run_id || '50936607963' }}
+      ARTIFACT: ${{ inputs.artifact || 'seq-weather-android-v0.9.3-rc2' }}
+      APK: ${{ inputs.apk || 'SEQ-Weather-Intelligence-v0.9.3-rc2.apk' }}
+      SHA256: ${{ inputs.sha256 || '7bbc3cfd69fa1895c9731e102743bc1b4a63ed5daae25ede8a99ec0a67b87bef' }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.ARTIFACT }}
+          run-id: ${{ env.RUN_ID }}
+          github-token: ${{ github.token }}
+          path: evidence
+      - name: Take only the APK and check its checksum
+        run: |
+          set -euo pipefail
+          found=$(find evidence -type f -name "$APK")
+          [ "$(printf '%s\n' "$found" | grep -c .)" = 1 ] || { echo "expected exactly one $APK, found: $found"; exit 1; }
+          mkdir out && cp "$found" "out/$APK"
+          echo "$SHA256  out/$APK" | sha256sum -c -
+          stat -c "APK size %s bytes" "out/$APK"
+          ls -la out
+      - uses: actions/upload-artifact@v7
+        with:
+          path: out/${{ env.APK }}
+          archive: false
+          retention-days: 14

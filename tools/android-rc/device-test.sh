@@ -9,7 +9,7 @@ E=${1:-rc}; mkdir -p $E
 PKG=au.com.seqweather.intelligence; STG=$PKG.staging; ACT=$PKG.MainActivity; MOCK=http://localhost:8788
 FAIL=0
 calm(){ adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1; }
-tap(){ python3 tools/e2e/ui.py tap "$1" $E/tmp.xml >/dev/null; }
+tap(){ python3 tools/e2e/ui.py tap "$1" $E/tmp.xml; }
 # The Refresh button is shown only when no refresh is running (a tap during one is ignored by the app).
 idle(){ for i in $(seq 1 45); do python3 tools/e2e/ui.py dump $E/idle.xml >/dev/null 2>&1; grep -q 'content-desc="Refresh weather for selected location"' $E/idle.xml && return 0; sleep 2; done; echo "note: still refreshing after 90 s"; }
 texts(){ # visible text of the screen, one per line (scrolls a little if the card's lower lines are off screen)

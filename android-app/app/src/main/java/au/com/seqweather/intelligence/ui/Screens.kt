@@ -56,7 +56,7 @@ fun HeaderBar(section: String, isRefreshing: Boolean, place: WeatherPlace,
         // The app draws edge to edge (enableEdgeToEdge, target SDK 36), so this custom header must keep clear of the
         // status bar itself; without it the top row, with Refresh and Briefing, sat under the status bar, where taps
         // go to the system instead of the app.
-        Column(Modifier.statusBarsPadding()) {
+        Column {
             Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Surface(color = Cyan.copy(alpha = .13f), shape = RoundedCornerShape(13.dp)) {

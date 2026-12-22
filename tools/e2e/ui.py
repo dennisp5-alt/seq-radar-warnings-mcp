@@ -31,6 +31,7 @@ def tap(label, path):
     for n in root.iter('node'):
         if label in (n.get('text'), n.get('content-desc')):
             x1, y1, x2, y2 = map(int, re.findall(r'\d+', n.get('bounds')))
+            print('   tapped', label, 'at', (x1 + x2) // 2, (y1 + y2) // 2, 'bounds', n.get('bounds'), 'clickable', n.get('clickable'))
             subprocess.run(['adb', 'shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2)])
             return True
     print('tap: not found', label)

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Temporary test build only (branch test-build/v0.9.4-staging): a different launcher name so it is not mistaken for the real app. -->
+<resources>
+    <string name="app_name">SEQ Weather TEST</string>
+</resources>

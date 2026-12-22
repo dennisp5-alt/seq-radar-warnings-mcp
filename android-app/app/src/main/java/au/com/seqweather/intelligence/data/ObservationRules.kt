@@ -59,6 +59,50 @@ object ObservationRules {
     }
 
     /** The card's station line: the reporting station during a whole-station fallback, else the place's own label. */
+    // Centres of the curated areas (the Worker's places.js REGIONS); town places carry their own coordinates.
+    private val CURATED_CENTRES = mapOf(
+        "toowoomba" to (-27.56056 to 151.95386), "brisbane" to (-27.47 to 153.03),
+        "mooloolah" to (-26.76551 to 152.95871), "kingaroy" to (-26.54 to 151.84), "warwick" to (-28.21 to 152.10))
+    /** A station used by the curated areas: exact position (BOM station list, as in the Worker's places-data.js) and setting. */
+    data class StationSite(val latitude: Double, val longitude: Double, val setting: String)
+    val STATION_SITES = mapOf(
+        "94569" to StationSite(-26.5990, 153.0912, "coastal"),        // Sunshine Coast Airport, Marcoola
+        "95572" to StationSite(-26.6442, 152.9383, "hinterland"),     // Nambour
+        "94578" to StationSite(-27.3917, 153.1292, "coastal"),        // Brisbane Airport, on Moreton Bay
+        "94576" to StationSite(-27.4808, 153.0389, "inner city"),     // Brisbane
+        "94575" to StationSite(-27.5715, 153.0071, "suburban"),       // Archerfield
+        "95551" to StationSite(-27.5425, 151.9134, "on the range"),   // Toowoomba
+        "94549" to StationSite(-26.5737, 151.8398, "inland"),         // Kingaroy
+        "94555" to StationSite(-28.2061, 152.1003, "inland"))         // Warwick
+
+    /** Great-circle distance in km. Pure. */
+    fun distanceKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+        val r = Math.PI / 180
+        val a = Math.sin((lat2 - lat1) * r / 2).let { it * it } +
+            Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin((lon2 - lon1) * r / 2).let { it * it }
+        return 6371.0 * 2 * Math.asin(Math.sqrt(a))
+    }
+
+    /**
+     * How far the reporting station is from the selected place, and its setting, e.g. "23 km away, coastal".
+     * Uses the station that actually reported (during a whole-station fallback, the stand-in). Null when either
+     * position is unknown, so nothing is guessed.
+     */
+    fun stationContext(obs: JSONObject?, place: WeatherPlace): String? {
+        obs ?: return null
+        val wmo = obs.optJSONObject("reporting_station")?.optString("wmo")?.takeIf { it.isNotBlank() && it != "null" }
+        val site = wmo?.let { STATION_SITES[it] }
+        val loc = obs.optJSONObject("station_location")
+        val sLat = site?.latitude ?: loc?.optDouble("latitude") ?: Double.NaN
+        val sLon = site?.longitude ?: loc?.optDouble("longitude") ?: Double.NaN
+        if (sLat.isNaN() || sLon.isNaN()) return null
+        val centre = if (place.latitude != null && place.longitude != null) place.latitude to place.longitude else CURATED_CENTRES[place.id]
+        centre ?: return null
+        val km = distanceKm(centre.first, centre.second, sLat, sLon)
+        val distance = if (km < 1) "under 1 km away" else "${Math.round(km)} km away"
+        return listOfNotNull(distance, site?.setting).joinToString(", ")
+    }
+
     fun stationLine(obs: JSONObject?, placeLabel: String): String {
         val fb = obs?.optJSONObject("fallback") ?: return placeLabel
         if (!fb.optBoolean("active", false)) return placeLabel

@@ -38,24 +38,15 @@ fresh(){ adb shell am force-stop $STG; adb shell pm clear $STG >/dev/null; open_
 mockcount(){ grep -c "^mock ?station=$1 " rc/mock.log 2>/dev/null || echo 0; }
 
 sleep 30; calm
-echo "== 1. In-place update over the published v0.9.2"
-adb install old/*.apk >/dev/null
-open_place $PKG "Brisbane"; shot upgrade-before
-adb shell am force-stop $PKG
-adb shell dumpsys package $PKG | grep -m1 versionName | tee $E/version-before.txt
-adb shell run-as $PKG ls shared_prefs | sort | tee $E/prefs-before.txt
-prefkeys(){ adb shell run-as $PKG cat shared_prefs/seq_readonly_weather_cache.xml 2>/dev/null | grep -oE 'name="(place|selected_place)[^"]*"' | sort; }
-prefkeys > $E/prefkeys-before.txt; echo "   saved place keys: $(tr '\n' ' ' < $E/prefkeys-before.txt)"
-if adb install -r candidate/app-debug.apk | tee $E/update-install.txt | grep -q Success; then echo "PASS installs over v0.9.2 (same signing key, version code 29 > 28)"; else echo "FAIL update install"; FAIL=1; fi
+echo "== 1. Clean install (signing migration: builds are no longer signed with the old v0.9.2 key)"
+adb install old/*.apk >/dev/null && echo "   v0.9.2 installed"
+if adb install -r candidate/app-debug.apk 2>&1 | tee $E/update-install.txt | grep -q INSTALL_FAILED_UPDATE_INCOMPATIBLE; then echo "PASS build refused as an update over v0.9.2 (different key; clean install required)"; else echo "FAIL expected INSTALL_FAILED_UPDATE_INCOMPATIBLE"; FAIL=1; fi
+adb uninstall $PKG >/dev/null
+adb install candidate/app-debug.apk >/dev/null && echo "PASS clean install" || { echo "FAIL clean install"; FAIL=1; }
 adb shell dumpsys package $PKG | grep -m1 versionName | tee $E/version-after.txt
-grep -q "versionName=0.9.3" $E/version-after.txt && echo "PASS version is 0.9.3 after update" || { echo "FAIL version after update"; FAIL=1; }
-adb shell run-as $PKG ls shared_prefs | sort > $E/prefs-after.txt
-prefkeys > $E/prefkeys-after.txt
-lost=$(comm -23 $E/prefs-before.txt $E/prefs-after.txt | tr '\n' ' ')
-[ -s $E/prefs-before.txt ] && [ -z "$lost" ] && echo "PASS app settings files kept: $(tr '\n' ' ' < $E/prefs-after.txt)" || { echo "FAIL settings files lost or unreadable: $lost"; FAIL=1; }
-diff -q $E/prefkeys-before.txt $E/prefkeys-after.txt >/dev/null && echo "PASS saved place keys kept" || { echo "FAIL saved place keys changed"; FAIL=1; }
-adb shell am start -W -n $PKG/$ACT >/dev/null; sleep 6; idle; shot upgrade-after
-expect "chosen place (Brisbane) survives the upgrade" upgrade-after has "BRISBANE"
+open_place $PKG "Brisbane"; adb shell am force-stop $PKG
+adb shell am start -W -n $PKG/$ACT >/dev/null; sleep 6; idle; shot reopen
+expect "chosen place (Brisbane) kept after closing and reopening" reopen has "BRISBANE"
 adb shell am force-stop $PKG
 
 echo "== 2. Live production (candidate build)"

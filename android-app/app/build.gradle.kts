@@ -13,27 +13,35 @@ android {
         targetSdk = 36
         versionCode = 29
         versionName = "0.9.3"
+        // versionCodeOverride exists only for the CI install test, which builds a second, higher version.
+        (project.findProperty("versionCodeOverride") as String?)?.toInt()?.let { versionCode = it }
         // The service the app reads. Production unless a staging build overrides it.
         buildConfigField("String", "API_BASE", "\"https://seq-radar-warnings-mcp.dennisp5.workers.dev\"")
     }
-    // One fixed key for test builds, so each new APK installs over the last. See signing/README.md.
+    // Release signing comes only from the protected release job (GitHub environment "android-release"), which reads
+    // the owner's keystore from environment secrets. The keystore and its passwords are never in this repository.
+    // Without them a release build is unsigned and tools/android/release-gate.sh refuses it. Debug and staging builds
+    // use each machine's own debug key and are never published. The old test key is compromised: see signing/README.md.
+    val releaseKeystore: String? = System.getenv("SEQ_RELEASE_KEYSTORE")
     signingConfigs {
-        create("test") {
-            storeFile = rootProject.file("signing/seq-weather-test.jks")
-            storePassword = "seqweather-test"
-            keyAlias = "seqweather"
-            keyPassword = "seqweather-test"
+        if (!releaseKeystore.isNullOrBlank()) create("release") {
+            storeFile = file(releaseKeystore)
+            storeType = "pkcs12"
+            storePassword = System.getenv("SEQ_RELEASE_STORE_PASSWORD")
+            keyAlias = System.getenv("SEQ_RELEASE_KEY_ALIAS")
+            keyPassword = System.getenv("SEQ_RELEASE_KEY_PASSWORD")
         }
     }
     buildTypes {
         release {
+            isDebuggable = false
+            if (!releaseKeystore.isNullOrBlank()) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
         debug {
             isDebuggable = true
-            signingConfig = signingConfigs.getByName("test")
         }
         // Test-only build pointed at a temporary local staging Worker (CI emulator). Separate app id.
         create("staging") {

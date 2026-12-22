@@ -9,7 +9,7 @@ class WeatherPlaceTest {
             WeatherPlace.entries.map { it.id })
     }
     @Test fun stationAndWarningKeysAreAllowlisted() {
-        val stations=setOf("toowoomba","brisbane","sunshine","kingaroy","warwick")
+        val stations=setOf("toowoomba","brisbanecity","sunshine","kingaroy","warwick")
         val warningAreas=setOf("toowoomba","warwick","brisbane","sunshine","kingaroy")
         val radarAreas=setOf("toowoomba","brisbane","sunshine","kingaroy")
         for(place in WeatherPlace.entries) {

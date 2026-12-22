@@ -24,7 +24,7 @@ import { issuedLine, checkedAest, warningKind, warningStatusLine, scalesLine, pe
 // The app's curated places, as WeatherPlace.kt defines them (a test checks the two lists match).
 export const APP_PLACES=Object.freeze({
  toowoomba:{id:'toowoomba',label:'Toowoomba',region:'Darling Downs',station:'toowoomba',station_label:'Toowoomba BOM station',warning_area:'toowoomba',skill_station:'toowoomba'},
- brisbane:{id:'brisbane',label:'Brisbane',region:'Greater Brisbane',station:'brisbane',station_label:'Brisbane Airport BOM station',warning_area:'brisbane',skill_station:'brisbane'},
+ brisbane:{id:'brisbane',label:'Brisbane',region:'Greater Brisbane',station:'brisbanecity',station_label:'Brisbane BOM station (city)',warning_area:'brisbane',skill_station:'brisbane'},
  mooloolah:{id:'mooloolah',label:'Mooloolah Valley',region:'Sunshine Coast hinterland',station:'sunshine',station_label:'Sunshine Coast Airport BOM station (regional)',warning_area:'sunshine',skill_station:'sunshine'},
  kingaroy:{id:'kingaroy',label:'Kingaroy',region:'South Burnett',station:'kingaroy',station_label:'Kingaroy BOM station',warning_area:'kingaroy',skill_station:'kingaroy'},
  warwick:{id:'warwick',label:'Warwick',region:'Southern Downs',station:'warwick',station_label:'Warwick BOM station',warning_area:'warwick',skill_station:'warwick'}

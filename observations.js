@@ -126,7 +126,13 @@ export const STATION_FALLBACKS=Object.freeze({
   // where Sunshine Coast Airport (94569) is 22.6 km away on the coast, and 16 km from the airport.
   sunshine:Object.freeze({use:Object.freeze(['nambour']),reason:'hinterland alternative for Mooloolah Valley'}),
   // Brisbane's station is Brisbane Airport (94578). Brisbane (city, 94576) about 11 km south-west, then Archerfield (94575).
-  brisbane:Object.freeze({use:Object.freeze(['brisbanecity','archerfield']),reason:'nearest Brisbane stations that read like the airport'})
+  brisbane:Object.freeze({use:Object.freeze(['brisbanecity','archerfield']),reason:'nearest Brisbane stations that read like the airport'}),
+  // Brisbane city (BOM 94576) became the Brisbane place's station on the owner's approval (22 Dec 2026), as the better
+  // match for central Brisbane's temperature and humidity (1.5 km from the CBD; the airport is 13 km away on the bay).
+  // Brisbane Airport is kept as its fallback (owner's choice), then Archerfield. Against the city, 15 Nov - 10 Dec:
+  //   brisbanecity -> brisbane     T 0.96 (bias -0.47), Td 1.06  suitable
+  //   brisbanecity -> archerfield  T 0.62 (bias -0.35), Td 0.53  suitable
+  brisbanecity:Object.freeze({use:Object.freeze(['brisbane','archerfield']),reason:'Brisbane Airport (kept as fallback), then Archerfield'})
 });
 const PLAUSIBLE=Object.freeze({temperature_c:[-10,50],dew_point_c:[-30,35],relative_humidity_percent:[1,100],
   wind_kmh:[0,250],gust_kmh:[0,300],pressure_msl_hpa:[940,1060],rain_since_9am_mm:[0,1000]});

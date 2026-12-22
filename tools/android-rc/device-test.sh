@@ -102,13 +102,13 @@ expect "Mooloolah: whole-station fallback names Nambour" case-mooloolah-station 
 expect "Mooloolah: built-in label replaced" case-mooloolah-station not "Sunshine Coast Airport BOM station (regional)"
 expect "Mooloolah: Measured-at line names Nambour" case-mooloolah-station has "Measured at Nambour (standing in for Sunshine Coast Airport)"
 curl -s "$MOCK/__scenario?brisbane=own" >/dev/null; fresh "Brisbane"; shot case-brisbane-own
-expect "Brisbane: own rain, no alternative" case-brisbane-own not "Measured at Archerfield"
-expect "Brisbane: built-in label" case-brisbane-own has "Brisbane Airport BOM station"
+expect "Brisbane: own rain, no alternative" case-brisbane-own not "Measured at Brisbane Airport"
+expect "Brisbane: built-in label (Brisbane city)" case-brisbane-own has "Brisbane BOM station (city)"
 expect "Brisbane: own rain value" case-brisbane-own has "0.6"
 curl -s "$MOCK/__scenario?brisbane=field" >/dev/null; fresh "Brisbane"; shot case-brisbane-field
-expect "Brisbane: rain tile names Archerfield" case-brisbane-field has "RAIN SINCE 9 AM · ARCHERFIELD"
-expect "Brisbane: caption with station" case-brisbane-field has "· Measured at Archerfield · "
-expect "Brisbane: caption says the main station has no rain" case-brisbane-field has "Brisbane Airport has no rain reading right now."
+expect "Brisbane: rain tile names Brisbane Airport" case-brisbane-field has "RAIN SINCE 9 AM · BRISBANE AIRPORT"
+expect "Brisbane: caption with station" case-brisbane-field has "· Measured at Brisbane Airport · "
+expect "Brisbane: caption says the main station has no rain" case-brisbane-field has "Brisbane has no rain reading right now."
 for t in Radar Severe Models Accuracy Alerts; do if tap "$t"; then sleep 8; calm; shot tab-$t; echo "PASS tab $t opens"; else echo "FAIL tab $t not found"; FAIL=1; fi; done
 echo "-- test proxy requests:"; grep -c "^mock" rc/mock.log 2>/dev/null; grep "^mock" rc/mock.log 2>/dev/null | tail -12
 adb logcat -d -b crash > $E/crash-log.txt; [ -s $E/crash-log.txt ] && { echo "FAIL app crash logged"; FAIL=1; } || echo "PASS no crash"

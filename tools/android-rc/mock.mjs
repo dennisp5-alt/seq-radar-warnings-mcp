@@ -24,9 +24,10 @@ function observations(station) {
       r.fallback = { active: true, requested_station: 'sunshine', requested_label: 'Sunshine Coast Airport', requested_wmo: '94569', reporting_station: 'nambour', reporting_label: 'Nambour', reporting_wmo: '95572' };
       return r; }
   }
-  if (station === 'brisbane') {
-    if (scenario.brisbane === 'field') return { ...base('brisbane', 'Brisbane Airport', '94578', 'NE', null), field_fallbacks: alt('archerfield', 'Archerfield', '94575', 2.6, 5) };
-    return base('brisbane', 'Brisbane Airport', '94578', 'NE', 0.6);
+  // Brisbane's station is Brisbane city from 22 Dec 2026; Brisbane Airport is its first alternative.
+  if (station === 'brisbanecity') {
+    if (scenario.brisbane === 'field') return { ...base('brisbanecity', 'Brisbane', '94576', 'NE', null), field_fallbacks: alt('brisbane', 'Brisbane Airport', '94578', 2.6, 5) };
+    return base('brisbanecity', 'Brisbane', '94576', 'NE', 0.6);
   }
   return null;
 }

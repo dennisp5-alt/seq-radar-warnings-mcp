@@ -94,16 +94,17 @@ class NowRainAttributionTest {
         assertHas("Measured at Nambour (standing in for Sunshine Coast Airport)")
     }
 
+    // Brisbane's station is Brisbane city from 22 Dec 2026; Brisbane Airport is its first alternative.
     @Test fun brisbanePrimaryOperational() {
-        render(WeatherPlace.BRISBANE, obs("brisbane", "Brisbane Airport", "NE", "0.6"), "brisbane-primary")
-        assertHas("Brisbane Airport BOM station  ·  NE"); assertHas("0.6"); assertNot("Measured at Archerfield"); assertNot("·  NE  ·")
+        render(WeatherPlace.BRISBANE, obs("brisbanecity", "Brisbane", "NE", "0.6"), "brisbane-primary")
+        assertHas("Brisbane BOM station (city)  ·  NE"); assertHas("0.6"); assertNot("Measured at Brisbane Airport"); assertNot("·  NE  ·")
     }
 
-    @Test fun brisbaneRainFromArcherfield() {
-        render(WeatherPlace.BRISBANE, obs("brisbane", "Brisbane Airport", "NE", "null", alt("archerfield", "Archerfield", "94575", value = "2.6")), "brisbane-field-fallback")
-        assertHas("RAIN SINCE 9 AM · ARCHERFIELD")
-        assertHas("Rain since 9 am: 2.6 mm · Measured at Archerfield")
-        assertHas("Brisbane Airport has no rain reading right now.")
+    @Test fun brisbaneRainFromBrisbaneAirport() {
+        render(WeatherPlace.BRISBANE, obs("brisbanecity", "Brisbane", "NE", "null", alt("brisbane", "Brisbane Airport", "94578", value = "2.6")), "brisbane-field-fallback")
+        assertHas("RAIN SINCE 9 AM · BRISBANE AIRPORT")
+        assertHas("Rain since 9 am: 2.6 mm · Measured at Brisbane Airport")
+        assertHas("Brisbane has no rain reading right now.")
     }
 
     // Station distance and setting (owner request 22 Dec 2026): shown after the station name when the response gives

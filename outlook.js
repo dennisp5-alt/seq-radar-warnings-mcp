@@ -16,9 +16,15 @@ const ENSEMBLE=Object.freeze({ecmwf_ifs025:'ecmwf_ifs025_ensemble',ncep_gfs_seam
 // its own saved copy, labelled "Models saved <time>").
 const LAST_GOOD_SQL='CREATE TABLE IF NOT EXISTS outlook_last_good (area TEXT NOT NULL, days INTEGER NOT NULL, retrieved_utc TEXT NOT NULL, saved_utc TEXT NOT NULL, payload_json TEXT NOT NULL, PRIMARY KEY(area,days))';
 export const LAST_GOOD_MAX_AGE_MS=36*3600e3, LAST_GOOD_SAVE_EVERY_MS=60*60e3;
-const memLastGood=new Map();
+// One-hour cache (owner request 22 Dec 2026). A complete outlook retrieved less than an hour ago, for today's date,
+// is served again instead of asking Open-Meteo, with its original retrieval time (checked_utc) and a `cache` block
+// saying so. Model runs arrive about every six hours, so an hour-old copy is still the latest guidance. Concurrent
+// requests for the same place in one isolate share a single upstream request. Partial or unavailable outlooks are
+// never served from this cache. Other routes (warnings, radar, observations) do not use it.
+export const FRESH_CACHE_MS=60*60e3;
+const memLastGood=new Map(), inflight=new Map();
 let coolUntil=0;
-export function _resetOutlookState(){memLastGood.clear();coolUntil=0;}
+export function _resetOutlookState(){memLastGood.clear();inflight.clear();coolUntil=0;}
 const cooldownMs=e=>{const ra=Number(e?.retry_after);return Math.min(600e3,Math.max(60e3,Number.isFinite(ra)&&ra>0?ra*1000:60e3));};
 async function saveLastGood(db,area,count,result,nowMs){
  const key=area+'|'+count,prev=memLastGood.get(key);
@@ -31,9 +37,9 @@ async function saveLastGood(db,area,count,result,nowMs){
   memLastGood.get(key).saved_utc=new Date(nowMs).toISOString();
  }catch{}
 }
-async function readLastGood(db,area,count){
+async function readLastGood(db,area,count,{skipMemory=false}={}){
  const key=area+'|'+count;
- if(memLastGood.has(key))return memLastGood.get(key);
+ if(!skipMemory&&memLastGood.has(key))return memLastGood.get(key);
  if(!db)return null;
  try{
   // SELECT only (connector tools are read-only); a missing table just means no saved copy yet.
@@ -55,6 +61,25 @@ export function lastGoodBlock(saved,nowMs,today=dateAest()){
   source_status:saved.payload.status,models_with_data:saved.payload.models_with_data||[],
   ensemble_fallback_models:saved.payload.ensemble_fallback_models||[],first_day_aest:days[0].date_aest,days,
   attribution:saved.payload.attribution};
+}
+
+/** A saved copy that may be served as the current outlook: complete, retrieved under an hour ago, for today. Pure. */
+export function freshCopy(saved,nowMs,today=dateAest()){
+ const p=saved?.payload;
+ if(!p||p.status!=='ok'||!saved.retrieved_utc||p.first_day_aest!==today)return null;
+ const ageMs=nowMs-Date.parse(saved.retrieved_utc);
+ if(!(ageMs>=0&&ageMs<FRESH_CACHE_MS))return null;
+ const ageMin=Math.round(ageMs/60000);
+ return {...p,checked_utc:saved.retrieved_utc,cache:{served_from_cache:true,retrieved_utc:saved.retrieved_utc,age_minutes:ageMin,
+  max_age_minutes:FRESH_CACHE_MS/60000,label:'Model outlook retrieved '+aestTime(saved.retrieved_utc)+' AEST ('+ageMin+' min ago); reused for up to an hour to stay within the free model service\'s limits.'}};
+}
+// This isolate's copy first; if it is not fresh, the database copy (another isolate may have a newer one).
+async function readFresh(db,area,count,nowMs,today){
+ const key=area+'|'+count,mem=freshCopy(memLastGood.get(key),nowMs,today);
+ if(mem)return mem;
+ const saved=await readLastGood(db,area,count,{skipMemory:true}),fromDb=freshCopy(saved,nowMs,today);
+ if(fromDb)memLastGood.set(key,saved);      // keep it in this isolate too (its saved_utc stays the database's)
+ return fromDb;
 }
 
 async function daily(place,count,models,{noRetryOn429=false}={}){
@@ -112,11 +137,21 @@ async function ensembleDaily(place,count,model){
 
 // db: read the saved copy (SELECT only). save: also keep a complete outlook as the saved copy (the /api/outlook route).
 export async function dailyOutlook({area='toowoomba',days=7,db=null,save=false,nowMs=Date.now()}={}){
- const checked_utc=new Date(nowMs).toISOString(),place=regionOf(area);
+ const place=regionOf(area);
  if(!place)return {status:'invalid_area',valid_areas:Object.keys(REGIONS)};
  const count=Math.max(2,Math.min(7,Number(days)||7));
- const names=Object.keys(FORECAST_MODELS);
  const today=new Date(nowMs+10*3600e3).toISOString().slice(0,10);
+ const fresh=await readFresh(db,area,count,nowMs,today);
+ if(fresh)return fresh;
+ const key=area+'|'+count;
+ if(inflight.has(key))return inflight.get(key);
+ const pending=fetchOutlook({area,place,count,today,db,save,nowMs}).finally(()=>{if(inflight.get(key)===pending)inflight.delete(key);});
+ inflight.set(key,pending);
+ return pending;
+}
+async function fetchOutlook({area,place,count,today,db,save,nowMs}){
+ const checked_utc=new Date(nowMs).toISOString();
+ const names=Object.keys(FORECAST_MODELS);
  const unavailable=async(reason,extra={})=>({status:'unavailable',checked_utc,location:place.name,first_day_aest:today,
    reason:String(reason).slice(0,180),...extra,last_good:lastGoodBlock(await readLastGood(db,area,count),nowMs,today),
    note:'No live outlook. Do not read missing data as fine weather. Any last_good block is a saved copy, labelled with its age, not a live forecast.'});

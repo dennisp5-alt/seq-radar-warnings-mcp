@@ -11,8 +11,8 @@ android {
         applicationId = "au.com.seqweather.intelligence"
         minSdk = 26
         targetSdk = 36
-        versionCode = 29
-        versionName = "0.9.3"
+        versionCode = 30
+        versionName = "0.9.4"
         // versionCodeOverride exists only for the CI install test, which builds a second, higher version.
         (project.findProperty("versionCodeOverride") as String?)?.toInt()?.let { versionCode = it }
         // The service the app reads. Production unless a staging build overrides it.

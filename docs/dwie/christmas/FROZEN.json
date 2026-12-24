@@ -77,6 +77,29 @@
    "previous_version": "v3",
    "bom_retrieved_before_freeze": false,
    "external_claims_read_before_freeze": false
+  },
+  {
+   "version": "v5",
+   "target_id": "tgt-christmas-day-2026-5d7403fc",
+   "frozen_utc": "2026-12-24T11:12:12Z",
+   "json_sha256": "b7dd1cc36191a469bd77b0766d23b0590fb85c6d36e46e8f31f3ffd7b45ad0a0",
+   "md_sha256": "7911fa0d07b9ea4b62bfda6d73237768218aa0f83b0f9e72ad4cd625cb7cdbd9",
+   "model_cycles": {
+    "ecmwf_ifs025": "2026-12-24T00:00Z",
+    "gfs_seamless": "2026-12-24T00:00Z",
+    "ecmwf_aifs025_single": "2026-12-24T00:00Z",
+    "ncep_aigfs025": "2026-12-24T00:00Z",
+    "ecmwf_ifs025_ensemble": "2026-12-23T18:00Z",
+    "ncep_gefs05": "2026-12-24T00:00Z",
+    "cmc_gem_global_ensemble": "2026-12-24T00:00Z",
+    "ecmwf_aifs025_ensemble": "2026-12-24T00:00Z",
+    "ncep_aigefs025": "2026-12-23T12:00Z",
+    "google_weathernext2_ensemble": "2026-12-24T00:00Z"
+   },
+   "builder_sha256": "1a4f3b15e563e30b56f7c271c374815817b4a17ed447133baecf51bf01aefc85",
+   "previous_version": "v4",
+   "bom_retrieved_before_freeze": false,
+   "external_claims_read_before_freeze": false
   }
  ]
 }

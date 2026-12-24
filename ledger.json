@@ -605,10 +605,11 @@
     "cooldown_until": null
    },
    "2026-12-24": {
-    "used_weighted": 230,
+    "used_weighted": 522,
     "runs": [
      "actions:51561185512:target_det:1",
-     "actions:51562153825:target_ens1:1"
+     "actions:51562153825:target_ens1:1",
+     "actions:51572621615:target_ens2:1"
     ],
     "observations": [
      {
@@ -718,6 +719,38 @@
      {
       "utc": "2026-12-24T10:07:26.134Z",
       "env": "actions:51562153825",
+      "weighted": 4425.9,
+      "http_429": 10,
+      "errors": 25,
+      "note": "check"
+     },
+     {
+      "utc": "2026-12-24T11:11:11.286Z",
+      "env": "actions:51572621615",
+      "weighted": 4425.9,
+      "http_429": 10,
+      "errors": 25,
+      "note": "start"
+     },
+     {
+      "utc": "2026-12-24T11:11:12.400Z",
+      "env": "actions:51572621615",
+      "weighted": 4425.9,
+      "http_429": 10,
+      "errors": 25,
+      "note": "check"
+     },
+     {
+      "utc": "2026-12-24T11:11:13.416Z",
+      "env": "actions:51572621615",
+      "weighted": 4425.9,
+      "http_429": 10,
+      "errors": 25,
+      "note": "check"
+     },
+     {
+      "utc": "2026-12-24T11:11:14.333Z",
+      "env": "actions:51572621615",
       "weighted": 4425.9,
       "http_429": 10,
       "errors": 25,
@@ -1314,7 +1347,29 @@
    "pool": "standard",
    "day_aest": "2026-12-24",
    "created_utc": "2026-12-24T11:11:07.692Z",
-   "status": "open"
+   "status": "settled",
+   "actual": 292,
+   "settled_utc": "2026-12-24T11:11:14.894Z",
+   "requests": [
+    {
+     "id": "actions:51572621615:target_ens2:1:1",
+     "url_sha256": "21a2cbfdbaba49c7",
+     "weighted": 102,
+     "status": 200
+    },
+    {
+     "id": "actions:51572621615:target_ens2:1:2",
+     "url_sha256": "4c05c7d29e86dd18",
+     "weighted": 62,
+     "status": 200
+    },
+    {
+     "id": "actions:51572621615:target_ens2:1:3",
+     "url_sha256": "2d20642b6a2ac391",
+     "weighted": 128,
+     "status": 200
+    }
+   ]
   }
  }
 }

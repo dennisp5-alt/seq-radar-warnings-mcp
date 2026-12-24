@@ -1,0 +1,3170 @@
+{
+ "task": "target_ens1",
+ "env": "actions:51562153825",
+ "target": {
+  "id": "tgt-christmas-day-2026-5d7403fc",
+  "name": "Christmas Day 2026",
+  "file": "docs/dwie/targets/tgt-christmas-day-2026-5d7403fc.json"
+ },
+ "note": "Owner-approved Christmas checkpoint 24 Dec 2026 (24 Dec 00Z cycles): target_ens1",
+ "started_utc": "2026-12-24T10:07:22.364Z",
+ "guard_start": {
+  "ok": true
+ },
+ "items": {
+  "ecmwf_ifs025_ensemble": {
+   "status": "ok",
+   "kind": "ensemble",
+   "research_only": false,
+   "family": "ecmwf",
+   "init_utc": "2026-12-23T18:00Z",
+   "available_utc": "2026-12-24T02:45Z",
+   "budgeted_weighted": 102,
+   "places": {
+    "mooloolah_valley": {
+     "members_returned": 51,
+     "members_expected": 51,
+     "windows": {
+      "calendar 2026-12-24": {
+       "available": true,
+       "kind": "calendar_day",
+       "label": "2026-12-24 midnight to midnight AEST",
+       "requested": {
+        "start_utc": "2026-12-23T15:00Z",
+        "end_utc": "2026-12-24T15:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-23T15:00Z",
+        "end_utc": "2026-12-24T15:00Z",
+        "start_aest": "2026-12-24 01:00",
+        "end_aest": "2026-12-25 01:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-24 01:00 to 2026-12-25 01:00 AEST (24 h), not exactly the requested window",
+       "members": 51,
+       "median_mm": 5.8,
+       "p10_mm": 2.6,
+       "p90_mm": 13.6,
+       "max_mm": 20.8,
+       "raw_exceedance_percent": {
+        "ge_1mm": 100,
+        "ge_5mm": 60.8,
+        "ge_10mm": 21.6,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "bom to 2026-12-24": {
+       "available": true,
+       "kind": "bom_day",
+       "label": "24 h to 9 am AEST 2026-12-24",
+       "requested": {
+        "start_utc": "2026-12-23T00:00Z",
+        "end_utc": "2026-12-24T00:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-23T00:00Z",
+        "end_utc": "2026-12-24T00:00Z",
+        "start_aest": "2026-12-23 10:00",
+        "end_aest": "2026-12-24 10:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-23 10:00 to 2026-12-24 10:00 AEST (24 h), not exactly the requested window",
+       "members": 51,
+       "median_mm": 8,
+       "p10_mm": 4.6,
+       "p90_mm": 17,
+       "max_mm": 29.3,
+       "raw_exceedance_percent": {
+        "ge_1mm": 100,
+        "ge_5mm": 86.3,
+        "ge_10mm": 37.3,
+        "ge_25mm": 2,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "calendar 2026-12-25": {
+       "available": true,
+       "kind": "calendar_day",
+       "label": "2026-12-25 midnight to midnight AEST",
+       "requested": {
+        "start_utc": "2026-12-24T15:00Z",
+        "end_utc": "2026-12-25T15:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-24T15:00Z",
+        "end_utc": "2026-12-25T15:00Z",
+        "start_aest": "2026-12-25 01:00",
+        "end_aest": "2026-12-26 01:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-25 01:00 to 2026-12-26 01:00 AEST (24 h), not exactly the requested window",
+       "members": 51,
+       "median_mm": 0.2,
+       "p10_mm": 0,
+       "p90_mm": 1.5,
+       "max_mm": 5.1,
+       "raw_exceedance_percent": {
+        "ge_1mm": 23.5,
+        "ge_5mm": 2,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "bom to 2026-12-25": {
+       "available": true,
+       "kind": "bom_day",
+       "label": "24 h to 9 am AEST 2026-12-25",
+       "requested": {
+        "start_utc": "2026-12-24T00:00Z",
+        "end_utc": "2026-12-25T00:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-24T00:00Z",
+        "end_utc": "2026-12-25T00:00Z",
+        "start_aest": "2026-12-24 10:00",
+        "end_aest": "2026-12-25 10:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-24 10:00 to 2026-12-25 10:00 AEST (24 h), not exactly the requested window",
+       "members": 51,
+       "median_mm": 3.8,
+       "p10_mm": 1.7,
+       "p90_mm": 10.5,
+       "max_mm": 17.6,
+       "raw_exceedance_percent": {
+        "ge_1mm": 96.1,
+        "ge_5mm": 43.1,
+        "ge_10mm": 13.7,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "calendar 2026-12-26": {
+       "available": true,
+       "kind": "calendar_day",
+       "label": "2026-12-26 midnight to midnight AEST",
+       "requested": {
+        "start_utc": "2026-12-25T15:00Z",
+        "end_utc": "2026-12-26T15:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-25T15:00Z",
+        "end_utc": "2026-12-26T15:00Z",
+        "start_aest": "2026-12-26 01:00",
+        "end_aest": "2026-12-27 01:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-26 01:00 to 2026-12-27 01:00 AEST (24 h), not exactly the requested window",
+       "members": 51,
+       "median_mm": 0,
+       "p10_mm": 0,
+       "p90_mm": 0.6,
+       "max_mm": 1.4,
+       "raw_exceedance_percent": {
+        "ge_1mm": 7.8,
+        "ge_5mm": 0,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "bom to 2026-12-26": {
+       "available": true,
+       "kind": "bom_day",
+       "label": "24 h to 9 am AEST 2026-12-26",
+       "requested": {
+        "start_utc": "2026-12-25T00:00Z",
+        "end_utc": "2026-12-26T00:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-25T00:00Z",
+        "end_utc": "2026-12-26T00:00Z",
+        "start_aest": "2026-12-25 10:00",
+        "end_aest": "2026-12-26 10:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-25 10:00 to 2026-12-26 10:00 AEST (24 h), not exactly the requested window",
+       "members": 51,
+       "median_mm": 0.2,
+       "p10_mm": 0,
+       "p90_mm": 1.2,
+       "max_mm": 5,
+       "raw_exceedance_percent": {
+        "ge_1mm": 15.7,
+        "ge_5mm": 2,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "calendar 2026-12-27": {
+       "available": true,
+       "kind": "calendar_day",
+       "label": "2026-12-27 midnight to midnight AEST",
+       "requested": {
+        "start_utc": "2026-12-26T15:00Z",
+        "end_utc": "2026-12-27T15:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-26T15:00Z",
+        "end_utc": "2026-12-27T15:00Z",
+        "start_aest": "2026-12-27 01:00",
+        "end_aest": "2026-12-28 01:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-27 01:00 to 2026-12-28 01:00 AEST (24 h), not exactly the requested window",
+       "members": 51,
+       "median_mm": 0.7,
+       "p10_mm": 0,
+       "p90_mm": 4.2,
+       "max_mm": 6.9,
+       "raw_exceedance_percent": {
+        "ge_1mm": 43.1,
+        "ge_5mm": 7.8,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "bom to 2026-12-27": {
+       "available": true,
+       "kind": "bom_day",
+       "label": "24 h to 9 am AEST 2026-12-27",
+       "requested": {
+        "start_utc": "2026-12-26T00:00Z",
+        "end_utc": "2026-12-27T00:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-26T00:00Z",
+        "end_utc": "2026-12-27T00:00Z",
+        "start_aest": "2026-12-26 10:00",
+        "end_aest": "2026-12-27 10:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-26 10:00 to 2026-12-27 10:00 AEST (24 h), not exactly the requested window",
+       "members": 51,
+       "median_mm": 0,
+       "p10_mm": 0,
+       "p90_mm": 0.6,
+       "max_mm": 1.6,
+       "raw_exceedance_percent": {
+        "ge_1mm": 5.9,
+        "ge_5mm": 0,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "multi-day 2026-12-24 to 2026-12-27": {
+       "available": true,
+       "kind": "custom",
+       "label": "2026-12-24 to 2026-12-27 AEST",
+       "requested": {
+        "start_utc": "2026-12-23T15:00Z",
+        "end_utc": "2026-12-27T15:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-23T15:00Z",
+        "end_utc": "2026-12-27T15:00Z",
+        "start_aest": "2026-12-24 01:00",
+        "end_aest": "2026-12-28 01:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-24 01:00 to 2026-12-28 01:00 AEST (96 h), not exactly the requested window",
+       "members": 51,
+       "median_mm": 8.2,
+       "p10_mm": 3.3,
+       "p90_mm": 15.6,
+       "max_mm": 22.5,
+       "raw_exceedance_percent": {
+        "ge_1mm": 100,
+        "ge_5mm": 80.4,
+        "ge_10mm": 43.1,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      }
+     },
+     "days": {
+      "2026-12-24": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax_p10": 30.4,
+       "tmax_median": 32.4,
+       "tmax_p90": 33.5,
+       "tmin_p10": 20,
+       "tmin_median": 20.9,
+       "tmin_p90": 21.9,
+       "rh_afternoon_median": 84,
+       "wind_afternoon_median_kmh": 5,
+       "wind_afternoon_dirs": [
+        [
+         "N",
+         15
+        ],
+        [
+         "NW",
+         12
+        ],
+        [
+         "SW",
+         8
+        ]
+       ],
+       "msl_min_median": 1004,
+       "msl_min_p10": 1003.5,
+       "members_msl_below_1000": 0,
+       "clusters_rain_tmax": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 35,
+          "centre": [
+           5.2,
+           32.7
+          ]
+         },
+         {
+          "size": 16,
+          "centre": [
+           11.6,
+           30.7
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 20.8,
+        "driest": 1.9,
+        "members_ge_high": 0,
+        "members": 51,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      },
+      "2026-12-25": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax_p10": 26.6,
+       "tmax_median": 27.7,
+       "tmax_p90": 28.4,
+       "tmin_p10": 16.2,
+       "tmin_median": 16.9,
+       "tmin_p90": 17.8,
+       "rh_afternoon_median": 52,
+       "wind_afternoon_median_kmh": 9.8,
+       "wind_afternoon_dirs": [
+        [
+         "E",
+         37
+        ],
+        [
+         "NE",
+         11
+        ],
+        [
+         "W",
+         2
+        ]
+       ],
+       "msl_min_median": 1005.2,
+       "msl_min_p10": 1004.7,
+       "members_msl_below_1000": 0,
+       "clusters_rain_tmax": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 49,
+          "centre": [
+           0.5,
+           27.6
+          ]
+         },
+         {
+          "size": 2,
+          "centre": [
+           4,
+           27.9
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 5.1,
+        "driest": -0.1,
+        "members_ge_high": 0,
+        "members": 51,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      },
+      "2026-12-26": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax_p10": 28.5,
+       "tmax_median": 29.1,
+       "tmax_p90": 29.8,
+       "tmin_p10": 16,
+       "tmin_median": 17.3,
+       "tmin_p90": 17.8,
+       "rh_afternoon_median": 56,
+       "wind_afternoon_median_kmh": 14.5,
+       "wind_afternoon_dirs": [
+        [
+         "NE",
+         51
+        ]
+       ],
+       "msl_min_median": 1008.6,
+       "msl_min_p10": 1008,
+       "members_msl_below_1000": 0,
+       "clusters_rain_tmax": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 45,
+          "centre": [
+           0,
+           29.2
+          ]
+         },
+         {
+          "size": 6,
+          "centre": [
+           1.1,
+           28.8
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 1.4,
+        "driest": -0.2,
+        "members_ge_high": 0,
+        "members": 51,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      },
+      "2026-12-27": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax_p10": 28.5,
+       "tmax_median": 29.7,
+       "tmax_p90": 30.9,
+       "tmin_p10": 17.5,
+       "tmin_median": 18.2,
+       "tmin_p90": 19.5,
+       "rh_afternoon_median": 71,
+       "wind_afternoon_median_kmh": 10.2,
+       "wind_afternoon_dirs": [
+        [
+         "E",
+         31
+        ],
+        [
+         "NE",
+         18
+        ],
+        [
+         "S",
+         1
+        ]
+       ],
+       "msl_min_median": 1013.6,
+       "msl_min_p10": 1013.2,
+       "members_msl_below_1000": 0,
+       "clusters_rain_tmax": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 34,
+          "centre": [
+           0.5,
+           30.1
+          ]
+         },
+         {
+          "size": 17,
+          "centre": [
+           3.6,
+           28.9
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 6.9,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 51,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      }
+     }
+    },
+    "toowoomba": {
+     "members_returned": 51,
+     "members_expected": 51,
+     "windows": {
+      "calendar 2026-12-24": {
+       "available": true,
+       "kind": "calendar_day",
+       "label": "2026-12-24 midnight to midnight AEST",
+       "requested": {
+        "start_utc": "2026-12-23T15:00Z",
+        "end_utc": "2026-12-24T15:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-23T15:00Z",
+        "end_utc": "2026-12-24T15:00Z",
+        "start_aest": "2026-12-24 01:00",
+        "end_aest": "2026-12-25 01:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-24 01:00 to 2026-12-25 01:00 AEST (24 h), not exactly the requested window",
+       "members": 51,
+       "median_mm": 0.7,
+       "p10_mm": 0.1,
+       "p90_mm": 2.2,
+       "max_mm": 5.7,
+       "raw_exceedance_percent": {
+        "ge_1mm": 27.5,
+        "ge_5mm": 3.9,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "bom to 2026-12-24": {
+       "available": true,
+       "kind": "bom_day",
+       "label": "24 h to 9 am AEST 2026-12-24",
+       "requested": {
+        "start_utc": "2026-12-23T00:00Z",
+        "end_utc": "2026-12-24T00:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-23T00:00Z",
+        "end_utc": "2026-12-24T00:00Z",
+        "start_aest": "2026-12-23 10:00",
+        "end_aest": "2026-12-24 10:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-23 10:00 to 2026-12-24 10:00 AEST (24 h), not exactly the requested window",
+       "members": 51,
+       "median_mm": 12.3,
+       "p10_mm": 7.1,
+       "p90_mm": 18.5,
+       "max_mm": 28.4,
+       "raw_exceedance_percent": {
+        "ge_1mm": 100,
+        "ge_5mm": 96.1,
+        "ge_10mm": 66.7,
+        "ge_25mm": 2,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "calendar 2026-12-25": {
+       "available": true,
+       "kind": "calendar_day",
+       "label": "2026-12-25 midnight to midnight AEST",
+       "requested": {
+        "start_utc": "2026-12-24T15:00Z",
+        "end_utc": "2026-12-25T15:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-24T15:00Z",
+        "end_utc": "2026-12-25T15:00Z",
+        "start_aest": "2026-12-25 01:00",
+        "end_aest": "2026-12-26 01:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-25 01:00 to 2026-12-26 01:00 AEST (24 h), not exactly the requested window",
+       "members": 51,
+       "median_mm": 0,
+       "p10_mm": -0.1,
+       "p90_mm": 0.2,
+       "max_mm": 2.9,
+       "raw_exceedance_percent": {
+        "ge_1mm": 2,
+        "ge_5mm": 0,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "bom to 2026-12-25": {
+       "available": true,
+       "kind": "bom_day",
+       "label": "24 h to 9 am AEST 2026-12-25",
+       "requested": {
+        "start_utc": "2026-12-24T00:00Z",
+        "end_utc": "2026-12-25T00:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-24T00:00Z",
+        "end_utc": "2026-12-25T00:00Z",
+        "start_aest": "2026-12-24 10:00",
+        "end_aest": "2026-12-25 10:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-24 10:00 to 2026-12-25 10:00 AEST (24 h), not exactly the requested window",
+       "members": 51,
+       "median_mm": 0.2,
+       "p10_mm": 0,
+       "p90_mm": 1.3,
+       "max_mm": 4.7,
+       "raw_exceedance_percent": {
+        "ge_1mm": 13.7,
+        "ge_5mm": 0,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "calendar 2026-12-26": {
+       "available": true,
+       "kind": "calendar_day",
+       "label": "2026-12-26 midnight to midnight AEST",
+       "requested": {
+        "start_utc": "2026-12-25T15:00Z",
+        "end_utc": "2026-12-26T15:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-25T15:00Z",
+        "end_utc": "2026-12-26T15:00Z",
+        "start_aest": "2026-12-26 01:00",
+        "end_aest": "2026-12-27 01:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-26 01:00 to 2026-12-27 01:00 AEST (24 h), not exactly the requested window",
+       "members": 51,
+       "median_mm": 0,
+       "p10_mm": 0,
+       "p90_mm": 0,
+       "max_mm": 0.2,
+       "raw_exceedance_percent": {
+        "ge_1mm": 0,
+        "ge_5mm": 0,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "bom to 2026-12-26": {
+       "available": true,
+       "kind": "bom_day",
+       "label": "24 h to 9 am AEST 2026-12-26",
+       "requested": {
+        "start_utc": "2026-12-25T00:00Z",
+        "end_utc": "2026-12-26T00:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-25T00:00Z",
+        "end_utc": "2026-12-26T00:00Z",
+        "start_aest": "2026-12-25 10:00",
+        "end_aest": "2026-12-26 10:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-25 10:00 to 2026-12-26 10:00 AEST (24 h), not exactly the requested window",
+       "members": 51,
+       "median_mm": 0,
+       "p10_mm": 0,
+       "p90_mm": 0.2,
+       "max_mm": 0.7,
+       "raw_exceedance_percent": {
+        "ge_1mm": 0,
+        "ge_5mm": 0,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "calendar 2026-12-27": {
+       "available": true,
+       "kind": "calendar_day",
+       "label": "2026-12-27 midnight to midnight AEST",
+       "requested": {
+        "start_utc": "2026-12-26T15:00Z",
+        "end_utc": "2026-12-27T15:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-26T15:00Z",
+        "end_utc": "2026-12-27T15:00Z",
+        "start_aest": "2026-12-27 01:00",
+        "end_aest": "2026-12-28 01:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-27 01:00 to 2026-12-28 01:00 AEST (24 h), not exactly the requested window",
+       "members": 51,
+       "median_mm": 0,
+       "p10_mm": 0,
+       "p90_mm": 0.5,
+       "max_mm": 4.3,
+       "raw_exceedance_percent": {
+        "ge_1mm": 3.9,
+        "ge_5mm": 0,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "bom to 2026-12-27": {
+       "available": true,
+       "kind": "bom_day",
+       "label": "24 h to 9 am AEST 2026-12-27",
+       "requested": {
+        "start_utc": "2026-12-26T00:00Z",
+        "end_utc": "2026-12-27T00:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-26T00:00Z",
+        "end_utc": "2026-12-27T00:00Z",
+        "start_aest": "2026-12-26 10:00",
+        "end_aest": "2026-12-27 10:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-26 10:00 to 2026-12-27 10:00 AEST (24 h), not exactly the requested window",
+       "members": 51,
+       "median_mm": 0,
+       "p10_mm": 0,
+       "p90_mm": 0,
+       "max_mm": 0.2,
+       "raw_exceedance_percent": {
+        "ge_1mm": 0,
+        "ge_5mm": 0,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "multi-day 2026-12-24 to 2026-12-27": {
+       "available": true,
+       "kind": "custom",
+       "label": "2026-12-24 to 2026-12-27 AEST",
+       "requested": {
+        "start_utc": "2026-12-23T15:00Z",
+        "end_utc": "2026-12-27T15:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-23T15:00Z",
+        "end_utc": "2026-12-27T15:00Z",
+        "start_aest": "2026-12-24 01:00",
+        "end_aest": "2026-12-28 01:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-24 01:00 to 2026-12-28 01:00 AEST (96 h), not exactly the requested window",
+       "members": 51,
+       "median_mm": 0.9,
+       "p10_mm": 0.1,
+       "p90_mm": 2.7,
+       "max_mm": 6,
+       "raw_exceedance_percent": {
+        "ge_1mm": 47.1,
+        "ge_5mm": 5.9,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      }
+     },
+     "days": {
+      "2026-12-24": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax_p10": 25.2,
+       "tmax_median": 26,
+       "tmax_p90": 26.5,
+       "tmin_p10": 14.9,
+       "tmin_median": 15.6,
+       "tmin_p90": 16.3,
+       "rh_afternoon_median": 48,
+       "wind_afternoon_median_kmh": 18.8,
+       "wind_afternoon_dirs": [
+        [
+         "SW",
+         35
+        ],
+        [
+         "W",
+         16
+        ]
+       ],
+       "msl_min_median": 1005.2,
+       "msl_min_p10": 1004.9,
+       "members_msl_below_1000": 0,
+       "clusters_rain_tmax": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 48,
+          "centre": [
+           0.7,
+           25.9
+          ]
+         },
+         {
+          "size": 3,
+          "centre": [
+           4.6,
+           25.1
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 5.7,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 51,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      },
+      "2026-12-25": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax_p10": 23,
+       "tmax_median": 23.6,
+       "tmax_p90": 24.5,
+       "tmin_p10": 10.3,
+       "tmin_median": 10.9,
+       "tmin_p90": 12.1,
+       "rh_afternoon_median": 35,
+       "wind_afternoon_median_kmh": 11.7,
+       "wind_afternoon_dirs": [
+        [
+         "SW",
+         31
+        ],
+        [
+         "W",
+         20
+        ]
+       ],
+       "msl_min_median": 1005.7,
+       "msl_min_p10": 1005.1,
+       "members_msl_below_1000": 0,
+       "clusters_rain_tmax": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 50,
+          "centre": [
+           0,
+           23.6
+          ]
+         },
+         {
+          "size": 1,
+          "centre": [
+           2.9,
+           23.3
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 2.9,
+        "driest": -0.2,
+        "members_ge_high": 0,
+        "members": 51,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      },
+      "2026-12-26": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax_p10": 25.8,
+       "tmax_median": 26.5,
+       "tmax_p90": 27.8,
+       "tmin_p10": 11.4,
+       "tmin_median": 11.8,
+       "tmin_p90": 12.3,
+       "rh_afternoon_median": 34,
+       "wind_afternoon_median_kmh": 8.6,
+       "wind_afternoon_dirs": [
+        [
+         "W",
+         22
+        ],
+        [
+         "N",
+         13
+        ],
+        [
+         "NW",
+         9
+        ]
+       ],
+       "msl_min_median": 1009.2,
+       "msl_min_p10": 1008.7,
+       "members_msl_below_1000": 0,
+       "clusters_rain_tmax": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 48,
+          "centre": [
+           0,
+           26.7
+          ]
+         },
+         {
+          "size": 3,
+          "centre": [
+           0.2,
+           25.8
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 0.2,
+        "driest": -0.1,
+        "members_ge_high": 0,
+        "members": 51,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      },
+      "2026-12-27": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax_p10": 28.5,
+       "tmax_median": 29.4,
+       "tmax_p90": 30.1,
+       "tmin_p10": 14.2,
+       "tmin_median": 14.6,
+       "tmin_p90": 14.9,
+       "rh_afternoon_median": 38,
+       "wind_afternoon_median_kmh": 11.4,
+       "wind_afternoon_dirs": [
+        [
+         "E",
+         35
+        ],
+        [
+         "SE",
+         15
+        ],
+        [
+         "NE",
+         1
+        ]
+       ],
+       "msl_min_median": 1013.5,
+       "msl_min_p10": 1013.1,
+       "members_msl_below_1000": 0,
+       "clusters_rain_tmax": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 50,
+          "centre": [
+           0.2,
+           29.4
+          ]
+         },
+         {
+          "size": 1,
+          "centre": [
+           4.3,
+           29.9
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 4.3,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 51,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      }
+     }
+    }
+   }
+  },
+  "ncep_gefs05": {
+   "status": "ok",
+   "kind": "ensemble",
+   "research_only": false,
+   "family": "noaa",
+   "init_utc": "2026-12-24T00:00Z",
+   "available_utc": "2026-12-24T06:46Z",
+   "budgeted_weighted": 62,
+   "places": {
+    "mooloolah_valley": {
+     "members_returned": 31,
+     "members_expected": 31,
+     "windows": {
+      "calendar 2026-12-24": {
+       "available": true,
+       "kind": "calendar_day",
+       "label": "2026-12-24 midnight to midnight AEST",
+       "requested": {
+        "start_utc": "2026-12-23T15:00Z",
+        "end_utc": "2026-12-24T15:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-23T15:00Z",
+        "end_utc": "2026-12-24T15:00Z",
+        "start_aest": "2026-12-24 01:00",
+        "end_aest": "2026-12-25 01:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-24 01:00 to 2026-12-25 01:00 AEST (24 h), not exactly the requested window",
+       "members": 31,
+       "median_mm": 7.2,
+       "p10_mm": 3.1,
+       "p90_mm": 10.9,
+       "max_mm": 13.9,
+       "raw_exceedance_percent": {
+        "ge_1mm": 100,
+        "ge_5mm": 67.7,
+        "ge_10mm": 19.4,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "bom to 2026-12-24": {
+       "available": true,
+       "kind": "bom_day",
+       "label": "24 h to 9 am AEST 2026-12-24",
+       "requested": {
+        "start_utc": "2026-12-23T00:00Z",
+        "end_utc": "2026-12-24T00:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-23T00:00Z",
+        "end_utc": "2026-12-24T00:00Z",
+        "start_aest": "2026-12-23 10:00",
+        "end_aest": "2026-12-24 10:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-23 10:00 to 2026-12-24 10:00 AEST (24 h), not exactly the requested window",
+       "members": 31,
+       "median_mm": 8.7,
+       "p10_mm": 4.8,
+       "p90_mm": 11.5,
+       "max_mm": 14.2,
+       "raw_exceedance_percent": {
+        "ge_1mm": 100,
+        "ge_5mm": 87.1,
+        "ge_10mm": 25.8,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "calendar 2026-12-25": {
+       "available": true,
+       "kind": "calendar_day",
+       "label": "2026-12-25 midnight to midnight AEST",
+       "requested": {
+        "start_utc": "2026-12-24T15:00Z",
+        "end_utc": "2026-12-25T15:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-24T15:00Z",
+        "end_utc": "2026-12-25T15:00Z",
+        "start_aest": "2026-12-25 01:00",
+        "end_aest": "2026-12-26 01:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-25 01:00 to 2026-12-26 01:00 AEST (24 h), not exactly the requested window",
+       "members": 31,
+       "median_mm": 0.3,
+       "p10_mm": 0,
+       "p90_mm": 0.8,
+       "max_mm": 4.2,
+       "raw_exceedance_percent": {
+        "ge_1mm": 6.5,
+        "ge_5mm": 0,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "bom to 2026-12-25": {
+       "available": true,
+       "kind": "bom_day",
+       "label": "24 h to 9 am AEST 2026-12-25",
+       "requested": {
+        "start_utc": "2026-12-24T00:00Z",
+        "end_utc": "2026-12-25T00:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-24T00:00Z",
+        "end_utc": "2026-12-25T00:00Z",
+        "start_aest": "2026-12-24 10:00",
+        "end_aest": "2026-12-25 10:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-24 10:00 to 2026-12-25 10:00 AEST (24 h), not exactly the requested window",
+       "members": 31,
+       "median_mm": 6,
+       "p10_mm": 2,
+       "p90_mm": 9.3,
+       "max_mm": 13.1,
+       "raw_exceedance_percent": {
+        "ge_1mm": 100,
+        "ge_5mm": 61.3,
+        "ge_10mm": 6.5,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "calendar 2026-12-26": {
+       "available": true,
+       "kind": "calendar_day",
+       "label": "2026-12-26 midnight to midnight AEST",
+       "requested": {
+        "start_utc": "2026-12-25T15:00Z",
+        "end_utc": "2026-12-26T15:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-25T15:00Z",
+        "end_utc": "2026-12-26T15:00Z",
+        "start_aest": "2026-12-26 01:00",
+        "end_aest": "2026-12-27 01:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-26 01:00 to 2026-12-27 01:00 AEST (24 h), not exactly the requested window",
+       "members": 31,
+       "median_mm": 0.1,
+       "p10_mm": 0,
+       "p90_mm": 1,
+       "max_mm": 2.3,
+       "raw_exceedance_percent": {
+        "ge_1mm": 12.9,
+        "ge_5mm": 0,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "bom to 2026-12-26": {
+       "available": true,
+       "kind": "bom_day",
+       "label": "24 h to 9 am AEST 2026-12-26",
+       "requested": {
+        "start_utc": "2026-12-25T00:00Z",
+        "end_utc": "2026-12-26T00:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-25T00:00Z",
+        "end_utc": "2026-12-26T00:00Z",
+        "start_aest": "2026-12-25 10:00",
+        "end_aest": "2026-12-26 10:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-25 10:00 to 2026-12-26 10:00 AEST (24 h), not exactly the requested window",
+       "members": 31,
+       "median_mm": 0.3,
+       "p10_mm": 0,
+       "p90_mm": 0.8,
+       "max_mm": 5,
+       "raw_exceedance_percent": {
+        "ge_1mm": 6.5,
+        "ge_5mm": 0,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "calendar 2026-12-27": {
+       "available": true,
+       "kind": "calendar_day",
+       "label": "2026-12-27 midnight to midnight AEST",
+       "requested": {
+        "start_utc": "2026-12-26T15:00Z",
+        "end_utc": "2026-12-27T15:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-26T15:00Z",
+        "end_utc": "2026-12-27T15:00Z",
+        "start_aest": "2026-12-27 01:00",
+        "end_aest": "2026-12-28 01:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-27 01:00 to 2026-12-28 01:00 AEST (24 h), not exactly the requested window",
+       "members": 31,
+       "median_mm": 0.2,
+       "p10_mm": 0,
+       "p90_mm": 4.7,
+       "max_mm": 15.9,
+       "raw_exceedance_percent": {
+        "ge_1mm": 32.3,
+        "ge_5mm": 9.7,
+        "ge_10mm": 6.5,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "bom to 2026-12-27": {
+       "available": true,
+       "kind": "bom_day",
+       "label": "24 h to 9 am AEST 2026-12-27",
+       "requested": {
+        "start_utc": "2026-12-26T00:00Z",
+        "end_utc": "2026-12-27T00:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-26T00:00Z",
+        "end_utc": "2026-12-27T00:00Z",
+        "start_aest": "2026-12-26 10:00",
+        "end_aest": "2026-12-27 10:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-26 10:00 to 2026-12-27 10:00 AEST (24 h), not exactly the requested window",
+       "members": 31,
+       "median_mm": 0,
+       "p10_mm": 0,
+       "p90_mm": 1,
+       "max_mm": 2.3,
+       "raw_exceedance_percent": {
+        "ge_1mm": 9.7,
+        "ge_5mm": 0,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "multi-day 2026-12-24 to 2026-12-27": {
+       "available": true,
+       "kind": "custom",
+       "label": "2026-12-24 to 2026-12-27 AEST",
+       "requested": {
+        "start_utc": "2026-12-23T15:00Z",
+        "end_utc": "2026-12-27T15:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-23T15:00Z",
+        "end_utc": "2026-12-27T15:00Z",
+        "start_aest": "2026-12-24 01:00",
+        "end_aest": "2026-12-28 01:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-24 01:00 to 2026-12-28 01:00 AEST (96 h), not exactly the requested window",
+       "members": 31,
+       "median_mm": 9.3,
+       "p10_mm": 3.6,
+       "p90_mm": 18.9,
+       "max_mm": 22,
+       "raw_exceedance_percent": {
+        "ge_1mm": 100,
+        "ge_5mm": 71,
+        "ge_10mm": 41.9,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      }
+     },
+     "days": {
+      "2026-12-24": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax_p10": 28.2,
+       "tmax_median": 29.4,
+       "tmax_p90": 30.8,
+       "tmin_p10": 17.7,
+       "tmin_median": 19.6,
+       "tmin_p90": 21.1,
+       "rh_afternoon_median": 72,
+       "wind_afternoon_median_kmh": 9.2,
+       "wind_afternoon_dirs": [
+        [
+         "W",
+         17
+        ],
+        [
+         "SW",
+         8
+        ],
+        [
+         "NW",
+         3
+        ]
+       ],
+       "msl_min_median": 1003.2,
+       "msl_min_p10": 1002.2,
+       "members_msl_below_1000": 0,
+       "clusters_rain_tmax": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 16,
+          "centre": [
+           9.3,
+           28.8
+          ]
+         },
+         {
+          "size": 15,
+          "centre": [
+           4.6,
+           30.2
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 13.9,
+        "driest": 1.9,
+        "members_ge_high": 0,
+        "members": 31,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      },
+      "2026-12-25": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax_p10": 23.9,
+       "tmax_median": 25,
+       "tmax_p90": 26.8,
+       "tmin_p10": 15.2,
+       "tmin_median": 15.7,
+       "tmin_p90": 16.9,
+       "rh_afternoon_median": 61,
+       "wind_afternoon_median_kmh": 12.3,
+       "wind_afternoon_dirs": [
+        [
+         "E",
+         21
+        ],
+        [
+         "NE",
+         7
+        ],
+        [
+         "SE",
+         2
+        ]
+       ],
+       "msl_min_median": 1005.4,
+       "msl_min_p10": 1004.5,
+       "members_msl_below_1000": 0,
+       "clusters_rain_tmax": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 29,
+          "centre": [
+           0.3,
+           25.4
+          ]
+         },
+         {
+          "size": 2,
+          "centre": [
+           3.4,
+           24.5
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 4.2,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 31,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      },
+      "2026-12-26": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax_p10": 25.9,
+       "tmax_median": 27.1,
+       "tmax_p90": 28.4,
+       "tmin_p10": 16.1,
+       "tmin_median": 17,
+       "tmin_p90": 18.5,
+       "rh_afternoon_median": 60,
+       "wind_afternoon_median_kmh": 15.1,
+       "wind_afternoon_dirs": [
+        [
+         "NE",
+         20
+        ],
+        [
+         "E",
+         11
+        ]
+       ],
+       "msl_min_median": 1008.8,
+       "msl_min_p10": 1008.2,
+       "members_msl_below_1000": 0,
+       "clusters_rain_tmax": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 28,
+          "centre": [
+           0.2,
+           27.2
+          ]
+         },
+         {
+          "size": 3,
+          "centre": [
+           2,
+           27
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 2.3,
+        "driest": -0.1,
+        "members_ge_high": 0,
+        "members": 31,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      },
+      "2026-12-27": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax_p10": 27.4,
+       "tmax_median": 28.7,
+       "tmax_p90": 29.8,
+       "tmin_p10": 17.4,
+       "tmin_median": 19,
+       "tmin_p90": 21.8,
+       "rh_afternoon_median": 73,
+       "wind_afternoon_median_kmh": 12.4,
+       "wind_afternoon_dirs": [
+        [
+         "E",
+         20
+        ],
+        [
+         "NE",
+         10
+        ],
+        [
+         "SE",
+         1
+        ]
+       ],
+       "msl_min_median": 1013.6,
+       "msl_min_p10": 1012.7,
+       "members_msl_below_1000": 0,
+       "clusters_rain_tmax": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 27,
+          "centre": [
+           0.7,
+           28.9
+          ]
+         },
+         {
+          "size": 4,
+          "centre": [
+           9.3,
+           26.7
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 15.9,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 31,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      }
+     }
+    },
+    "toowoomba": {
+     "members_returned": 31,
+     "members_expected": 31,
+     "windows": {
+      "calendar 2026-12-24": {
+       "available": true,
+       "kind": "calendar_day",
+       "label": "2026-12-24 midnight to midnight AEST",
+       "requested": {
+        "start_utc": "2026-12-23T15:00Z",
+        "end_utc": "2026-12-24T15:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-23T15:00Z",
+        "end_utc": "2026-12-24T15:00Z",
+        "start_aest": "2026-12-24 01:00",
+        "end_aest": "2026-12-25 01:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-24 01:00 to 2026-12-25 01:00 AEST (24 h), not exactly the requested window",
+       "members": 31,
+       "median_mm": 2.1,
+       "p10_mm": 0.5,
+       "p90_mm": 3.7,
+       "max_mm": 8.6,
+       "raw_exceedance_percent": {
+        "ge_1mm": 74.2,
+        "ge_5mm": 3.2,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "bom to 2026-12-24": {
+       "available": true,
+       "kind": "bom_day",
+       "label": "24 h to 9 am AEST 2026-12-24",
+       "requested": {
+        "start_utc": "2026-12-23T00:00Z",
+        "end_utc": "2026-12-24T00:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-23T00:00Z",
+        "end_utc": "2026-12-24T00:00Z",
+        "start_aest": "2026-12-23 10:00",
+        "end_aest": "2026-12-24 10:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-23 10:00 to 2026-12-24 10:00 AEST (24 h), not exactly the requested window",
+       "members": 31,
+       "median_mm": 14.3,
+       "p10_mm": 10.3,
+       "p90_mm": 19.8,
+       "max_mm": 20.6,
+       "raw_exceedance_percent": {
+        "ge_1mm": 100,
+        "ge_5mm": 100,
+        "ge_10mm": 93.5,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "calendar 2026-12-25": {
+       "available": true,
+       "kind": "calendar_day",
+       "label": "2026-12-25 midnight to midnight AEST",
+       "requested": {
+        "start_utc": "2026-12-24T15:00Z",
+        "end_utc": "2026-12-25T15:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-24T15:00Z",
+        "end_utc": "2026-12-25T15:00Z",
+        "start_aest": "2026-12-25 01:00",
+        "end_aest": "2026-12-26 01:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-25 01:00 to 2026-12-26 01:00 AEST (24 h), not exactly the requested window",
+       "members": 31,
+       "median_mm": 0,
+       "p10_mm": 0,
+       "p90_mm": 0.7,
+       "max_mm": 3.8,
+       "raw_exceedance_percent": {
+        "ge_1mm": 6.5,
+        "ge_5mm": 0,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "bom to 2026-12-25": {
+       "available": true,
+       "kind": "bom_day",
+       "label": "24 h to 9 am AEST 2026-12-25",
+       "requested": {
+        "start_utc": "2026-12-24T00:00Z",
+        "end_utc": "2026-12-25T00:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-24T00:00Z",
+        "end_utc": "2026-12-25T00:00Z",
+        "start_aest": "2026-12-24 10:00",
+        "end_aest": "2026-12-25 10:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-24 10:00 to 2026-12-25 10:00 AEST (24 h), not exactly the requested window",
+       "members": 31,
+       "median_mm": 0.3,
+       "p10_mm": 0,
+       "p90_mm": 1.5,
+       "max_mm": 2.6,
+       "raw_exceedance_percent": {
+        "ge_1mm": 29,
+        "ge_5mm": 0,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "calendar 2026-12-26": {
+       "available": true,
+       "kind": "calendar_day",
+       "label": "2026-12-26 midnight to midnight AEST",
+       "requested": {
+        "start_utc": "2026-12-25T15:00Z",
+        "end_utc": "2026-12-26T15:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-25T15:00Z",
+        "end_utc": "2026-12-26T15:00Z",
+        "start_aest": "2026-12-26 01:00",
+        "end_aest": "2026-12-27 01:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-26 01:00 to 2026-12-27 01:00 AEST (24 h), not exactly the requested window",
+       "members": 31,
+       "median_mm": 0,
+       "p10_mm": 0,
+       "p90_mm": 0.5,
+       "max_mm": 1.6,
+       "raw_exceedance_percent": {
+        "ge_1mm": 3.2,
+        "ge_5mm": 0,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "bom to 2026-12-26": {
+       "available": true,
+       "kind": "bom_day",
+       "label": "24 h to 9 am AEST 2026-12-26",
+       "requested": {
+        "start_utc": "2026-12-25T00:00Z",
+        "end_utc": "2026-12-26T00:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-25T00:00Z",
+        "end_utc": "2026-12-26T00:00Z",
+        "start_aest": "2026-12-25 10:00",
+        "end_aest": "2026-12-26 10:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-25 10:00 to 2026-12-26 10:00 AEST (24 h), not exactly the requested window",
+       "members": 31,
+       "median_mm": 0,
+       "p10_mm": 0,
+       "p90_mm": 0.7,
+       "max_mm": 3.5,
+       "raw_exceedance_percent": {
+        "ge_1mm": 6.5,
+        "ge_5mm": 0,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "calendar 2026-12-27": {
+       "available": true,
+       "kind": "calendar_day",
+       "label": "2026-12-27 midnight to midnight AEST",
+       "requested": {
+        "start_utc": "2026-12-26T15:00Z",
+        "end_utc": "2026-12-27T15:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-26T15:00Z",
+        "end_utc": "2026-12-27T15:00Z",
+        "start_aest": "2026-12-27 01:00",
+        "end_aest": "2026-12-28 01:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-27 01:00 to 2026-12-28 01:00 AEST (24 h), not exactly the requested window",
+       "members": 31,
+       "median_mm": 0,
+       "p10_mm": 0,
+       "p90_mm": 1.8,
+       "max_mm": 16.5,
+       "raw_exceedance_percent": {
+        "ge_1mm": 12.9,
+        "ge_5mm": 3.2,
+        "ge_10mm": 3.2,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "bom to 2026-12-27": {
+       "available": true,
+       "kind": "bom_day",
+       "label": "24 h to 9 am AEST 2026-12-27",
+       "requested": {
+        "start_utc": "2026-12-26T00:00Z",
+        "end_utc": "2026-12-27T00:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-26T00:00Z",
+        "end_utc": "2026-12-27T00:00Z",
+        "start_aest": "2026-12-26 10:00",
+        "end_aest": "2026-12-27 10:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-26 10:00 to 2026-12-27 10:00 AEST (24 h), not exactly the requested window",
+       "members": 31,
+       "median_mm": 0,
+       "p10_mm": 0,
+       "p90_mm": 0.2,
+       "max_mm": 1.3,
+       "raw_exceedance_percent": {
+        "ge_1mm": 3.2,
+        "ge_5mm": 0,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "multi-day 2026-12-24 to 2026-12-27": {
+       "available": true,
+       "kind": "custom",
+       "label": "2026-12-24 to 2026-12-27 AEST",
+       "requested": {
+        "start_utc": "2026-12-23T15:00Z",
+        "end_utc": "2026-12-27T15:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-23T15:00Z",
+        "end_utc": "2026-12-27T15:00Z",
+        "start_aest": "2026-12-24 01:00",
+        "end_aest": "2026-12-28 01:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-24 01:00 to 2026-12-28 01:00 AEST (96 h), not exactly the requested window",
+       "members": 31,
+       "median_mm": 2.6,
+       "p10_mm": 1.1,
+       "p90_mm": 7.5,
+       "max_mm": 18.9,
+       "raw_exceedance_percent": {
+        "ge_1mm": 90.3,
+        "ge_5mm": 16.1,
+        "ge_10mm": 3.2,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      }
+     },
+     "days": {
+      "2026-12-24": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax_p10": 24.6,
+       "tmax_median": 25.4,
+       "tmax_p90": 27.1,
+       "tmin_p10": 14.5,
+       "tmin_median": 15.3,
+       "tmin_p90": 16.5,
+       "rh_afternoon_median": 42,
+       "wind_afternoon_median_kmh": 25.5,
+       "wind_afternoon_dirs": [
+        [
+         "SW",
+         22
+        ],
+        [
+         "W",
+         9
+        ]
+       ],
+       "msl_min_median": 1004.3,
+       "msl_min_p10": 1003.1,
+       "members_msl_below_1000": 0,
+       "clusters_rain_tmax": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 30,
+          "centre": [
+           2,
+           25.6
+          ]
+         },
+         {
+          "size": 1,
+          "centre": [
+           8.6,
+           26.2
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 8.6,
+        "driest": 0.4,
+        "members_ge_high": 0,
+        "members": 31,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      },
+      "2026-12-25": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax_p10": 23.2,
+       "tmax_median": 24.6,
+       "tmax_p90": 25.6,
+       "tmin_p10": 10.6,
+       "tmin_median": 11.5,
+       "tmin_p90": 12.1,
+       "rh_afternoon_median": 31,
+       "wind_afternoon_median_kmh": 12.6,
+       "wind_afternoon_dirs": [
+        [
+         "W",
+         18
+        ],
+        [
+         "SW",
+         6
+        ],
+        [
+         "E",
+         2
+        ]
+       ],
+       "msl_min_median": 1004.2,
+       "msl_min_p10": 1003.2,
+       "members_msl_below_1000": 0,
+       "clusters_rain_tmax": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 29,
+          "centre": [
+           0.1,
+           24.5
+          ]
+         },
+         {
+          "size": 2,
+          "centre": [
+           3.5,
+           24.8
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 3.8,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 31,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      },
+      "2026-12-26": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax_p10": 24.8,
+       "tmax_median": 27.8,
+       "tmax_p90": 29.4,
+       "tmin_p10": 12,
+       "tmin_median": 12.6,
+       "tmin_p90": 13.8,
+       "rh_afternoon_median": 27,
+       "wind_afternoon_median_kmh": 15.2,
+       "wind_afternoon_dirs": [
+        [
+         "NW",
+         17
+        ],
+        [
+         "NE",
+         6
+        ],
+        [
+         "N",
+         6
+        ]
+       ],
+       "msl_min_median": 1008.4,
+       "msl_min_p10": 1007.1,
+       "members_msl_below_1000": 0,
+       "clusters_rain_tmax": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 30,
+          "centre": [
+           0.1,
+           27.5
+          ]
+         },
+         {
+          "size": 1,
+          "centre": [
+           1.6,
+           28.9
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 1.6,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 31,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      },
+      "2026-12-27": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax_p10": 28.5,
+       "tmax_median": 30.8,
+       "tmax_p90": 32.3,
+       "tmin_p10": 13.7,
+       "tmin_median": 14.7,
+       "tmin_p90": 16.4,
+       "rh_afternoon_median": 33,
+       "wind_afternoon_median_kmh": 13.8,
+       "wind_afternoon_dirs": [
+        [
+         "E",
+         18
+        ],
+        [
+         "NE",
+         11
+        ],
+        [
+         "N",
+         1
+        ]
+       ],
+       "msl_min_median": 1011.7,
+       "msl_min_p10": 1010,
+       "members_msl_below_1000": 0,
+       "clusters_rain_tmax": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 30,
+          "centre": [
+           0.3,
+           30.6
+          ]
+         },
+         {
+          "size": 1,
+          "centre": [
+           16.5,
+           29
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 16.5,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 31,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      }
+     }
+    }
+   }
+  },
+  "cmc_gem_global_ensemble": {
+   "status": "ok",
+   "kind": "ensemble",
+   "research_only": false,
+   "family": "cmc",
+   "init_utc": "2026-12-24T00:00Z",
+   "available_utc": "2026-12-24T08:30Z",
+   "budgeted_weighted": 42,
+   "places": {
+    "mooloolah_valley": {
+     "members_returned": 21,
+     "members_expected": 21,
+     "windows": {
+      "calendar 2026-12-24": {
+       "available": true,
+       "kind": "calendar_day",
+       "label": "2026-12-24 midnight to midnight AEST",
+       "requested": {
+        "start_utc": "2026-12-23T15:00Z",
+        "end_utc": "2026-12-24T15:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-23T15:00Z",
+        "end_utc": "2026-12-24T15:00Z",
+        "start_aest": "2026-12-24 01:00",
+        "end_aest": "2026-12-25 01:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-24 01:00 to 2026-12-25 01:00 AEST (24 h), not exactly the requested window",
+       "members": 21,
+       "median_mm": 7.9,
+       "p10_mm": 2.2,
+       "p90_mm": 16,
+       "max_mm": 26.2,
+       "raw_exceedance_percent": {
+        "ge_1mm": 100,
+        "ge_5mm": 61.9,
+        "ge_10mm": 38.1,
+        "ge_25mm": 4.8,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "bom to 2026-12-24": {
+       "available": true,
+       "kind": "bom_day",
+       "label": "24 h to 9 am AEST 2026-12-24",
+       "requested": {
+        "start_utc": "2026-12-23T00:00Z",
+        "end_utc": "2026-12-24T00:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-23T00:00Z",
+        "end_utc": "2026-12-24T00:00Z",
+        "start_aest": "2026-12-23 10:00",
+        "end_aest": "2026-12-24 10:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-23 10:00 to 2026-12-24 10:00 AEST (24 h), not exactly the requested window",
+       "members": 21,
+       "median_mm": 0.4,
+       "p10_mm": 0,
+       "p90_mm": 3.4,
+       "max_mm": 15.6,
+       "raw_exceedance_percent": {
+        "ge_1mm": 42.9,
+        "ge_5mm": 9.5,
+        "ge_10mm": 9.5,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "calendar 2026-12-25": {
+       "available": true,
+       "kind": "calendar_day",
+       "label": "2026-12-25 midnight to midnight AEST",
+       "requested": {
+        "start_utc": "2026-12-24T15:00Z",
+        "end_utc": "2026-12-25T15:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-24T15:00Z",
+        "end_utc": "2026-12-25T15:00Z",
+        "start_aest": "2026-12-25 01:00",
+        "end_aest": "2026-12-26 01:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-25 01:00 to 2026-12-26 01:00 AEST (24 h), not exactly the requested window",
+       "members": 21,
+       "median_mm": 0.4,
+       "p10_mm": 0,
+       "p90_mm": 2.9,
+       "max_mm": 3.4,
+       "raw_exceedance_percent": {
+        "ge_1mm": 38.1,
+        "ge_5mm": 0,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "bom to 2026-12-25": {
+       "available": true,
+       "kind": "bom_day",
+       "label": "24 h to 9 am AEST 2026-12-25",
+       "requested": {
+        "start_utc": "2026-12-24T00:00Z",
+        "end_utc": "2026-12-25T00:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-24T00:00Z",
+        "end_utc": "2026-12-25T00:00Z",
+        "start_aest": "2026-12-24 10:00",
+        "end_aest": "2026-12-25 10:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-24 10:00 to 2026-12-25 10:00 AEST (24 h), not exactly the requested window",
+       "members": 21,
+       "median_mm": 6.9,
+       "p10_mm": 3.7,
+       "p90_mm": 16.4,
+       "max_mm": 26.2,
+       "raw_exceedance_percent": {
+        "ge_1mm": 100,
+        "ge_5mm": 61.9,
+        "ge_10mm": 38.1,
+        "ge_25mm": 4.8,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "calendar 2026-12-26": {
+       "available": true,
+       "kind": "calendar_day",
+       "label": "2026-12-26 midnight to midnight AEST",
+       "requested": {
+        "start_utc": "2026-12-25T15:00Z",
+        "end_utc": "2026-12-26T15:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-25T15:00Z",
+        "end_utc": "2026-12-26T15:00Z",
+        "start_aest": "2026-12-26 01:00",
+        "end_aest": "2026-12-27 01:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-26 01:00 to 2026-12-27 01:00 AEST (24 h), not exactly the requested window",
+       "members": 21,
+       "median_mm": 0,
+       "p10_mm": 0,
+       "p90_mm": 0,
+       "max_mm": 0,
+       "raw_exceedance_percent": {
+        "ge_1mm": 0,
+        "ge_5mm": 0,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "bom to 2026-12-26": {
+       "available": true,
+       "kind": "bom_day",
+       "label": "24 h to 9 am AEST 2026-12-26",
+       "requested": {
+        "start_utc": "2026-12-25T00:00Z",
+        "end_utc": "2026-12-26T00:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-25T00:00Z",
+        "end_utc": "2026-12-26T00:00Z",
+        "start_aest": "2026-12-25 10:00",
+        "end_aest": "2026-12-26 10:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-25 10:00 to 2026-12-26 10:00 AEST (24 h), not exactly the requested window",
+       "members": 21,
+       "median_mm": 0,
+       "p10_mm": 0,
+       "p90_mm": 0,
+       "max_mm": 0.9,
+       "raw_exceedance_percent": {
+        "ge_1mm": 0,
+        "ge_5mm": 0,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "calendar 2026-12-27": {
+       "available": true,
+       "kind": "calendar_day",
+       "label": "2026-12-27 midnight to midnight AEST",
+       "requested": {
+        "start_utc": "2026-12-26T15:00Z",
+        "end_utc": "2026-12-27T15:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-26T15:00Z",
+        "end_utc": "2026-12-27T15:00Z",
+        "start_aest": "2026-12-27 01:00",
+        "end_aest": "2026-12-28 01:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-27 01:00 to 2026-12-28 01:00 AEST (24 h), not exactly the requested window",
+       "members": 21,
+       "median_mm": 0,
+       "p10_mm": 0,
+       "p90_mm": 3.8,
+       "max_mm": 29.7,
+       "raw_exceedance_percent": {
+        "ge_1mm": 14.3,
+        "ge_5mm": 9.5,
+        "ge_10mm": 4.8,
+        "ge_25mm": 4.8,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "bom to 2026-12-27": {
+       "available": true,
+       "kind": "bom_day",
+       "label": "24 h to 9 am AEST 2026-12-27",
+       "requested": {
+        "start_utc": "2026-12-26T00:00Z",
+        "end_utc": "2026-12-27T00:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-26T00:00Z",
+        "end_utc": "2026-12-27T00:00Z",
+        "start_aest": "2026-12-26 10:00",
+        "end_aest": "2026-12-27 10:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-26 10:00 to 2026-12-27 10:00 AEST (24 h), not exactly the requested window",
+       "members": 21,
+       "median_mm": 0,
+       "p10_mm": 0,
+       "p90_mm": 0.1,
+       "max_mm": 11.3,
+       "raw_exceedance_percent": {
+        "ge_1mm": 4.8,
+        "ge_5mm": 4.8,
+        "ge_10mm": 4.8,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "multi-day 2026-12-24 to 2026-12-27": {
+       "available": true,
+       "kind": "custom",
+       "label": "2026-12-24 to 2026-12-27 AEST",
+       "requested": {
+        "start_utc": "2026-12-23T15:00Z",
+        "end_utc": "2026-12-27T15:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-23T15:00Z",
+        "end_utc": "2026-12-27T15:00Z",
+        "start_aest": "2026-12-24 01:00",
+        "end_aest": "2026-12-28 01:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-24 01:00 to 2026-12-28 01:00 AEST (96 h), not exactly the requested window",
+       "members": 21,
+       "median_mm": 7.9,
+       "p10_mm": 3.7,
+       "p90_mm": 22.5,
+       "max_mm": 40.2,
+       "raw_exceedance_percent": {
+        "ge_1mm": 100,
+        "ge_5mm": 61.9,
+        "ge_10mm": 42.9,
+        "ge_25mm": 9.5,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      }
+     },
+     "days": {
+      "2026-12-24": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax_p10": 29,
+       "tmax_median": 30.6,
+       "tmax_p90": 31.9,
+       "tmin_p10": 20.2,
+       "tmin_median": 20.8,
+       "tmin_p90": 21.6,
+       "rh_afternoon_median": 91,
+       "wind_afternoon_median_kmh": 7.9,
+       "wind_afternoon_dirs": [
+        [
+         "W",
+         10
+        ],
+        [
+         "SW",
+         7
+        ],
+        [
+         "NW",
+         3
+        ]
+       ],
+       "msl_min_median": 1003.7,
+       "msl_min_p10": 1002.6,
+       "members_msl_below_1000": 0,
+       "clusters_rain_tmax": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 14,
+          "centre": [
+           5.7,
+           31.3
+          ]
+         },
+         {
+          "size": 7,
+          "centre": [
+           14.9,
+           29.4
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 26.2,
+        "driest": 2,
+        "members_ge_high": 0,
+        "members": 21,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      },
+      "2026-12-25": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax_p10": 23.8,
+       "tmax_median": 26,
+       "tmax_p90": 28.1,
+       "tmin_p10": 16.9,
+       "tmin_median": 17.5,
+       "tmin_p90": 18.1,
+       "rh_afternoon_median": 51,
+       "wind_afternoon_median_kmh": 5.8,
+       "wind_afternoon_dirs": [
+        [
+         "E",
+         6
+        ],
+        [
+         "S",
+         3
+        ],
+        [
+         "NE",
+         3
+        ]
+       ],
+       "msl_min_median": 1005.5,
+       "msl_min_p10": 1004.1,
+       "members_msl_below_1000": 0,
+       "clusters_rain_tmax": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 17,
+          "centre": [
+           0.6,
+           26.3
+          ]
+         },
+         {
+          "size": 4,
+          "centre": [
+           3.1,
+           23.7
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 3.4,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 21,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      },
+      "2026-12-26": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax_p10": 26.8,
+       "tmax_median": 29.2,
+       "tmax_p90": 30.2,
+       "tmin_p10": 17.5,
+       "tmin_median": 19,
+       "tmin_p90": 20.1,
+       "rh_afternoon_median": 59,
+       "wind_afternoon_median_kmh": 15.1,
+       "wind_afternoon_dirs": [
+        [
+         "NE",
+         16
+        ],
+        [
+         "E",
+         5
+        ]
+       ],
+       "msl_min_median": 1008.9,
+       "msl_min_p10": 1007.6,
+       "members_msl_below_1000": 0,
+       "clusters_rain_tmax": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 12,
+          "centre": [
+           0,
+           29.8
+          ]
+         },
+         {
+          "size": 9,
+          "centre": [
+           0,
+           27.2
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 0,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 21,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      },
+      "2026-12-27": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax_p10": 28.1,
+       "tmax_median": 29.2,
+       "tmax_p90": 31.1,
+       "tmin_p10": 19.3,
+       "tmin_median": 21,
+       "tmin_p90": 22.3,
+       "rh_afternoon_median": 73,
+       "wind_afternoon_median_kmh": 11.5,
+       "wind_afternoon_dirs": [
+        [
+         "NE",
+         13
+        ],
+        [
+         "E",
+         7
+        ],
+        [
+         "SE",
+         1
+        ]
+       ],
+       "msl_min_median": 1014.1,
+       "msl_min_p10": 1013.1,
+       "members_msl_below_1000": 0,
+       "clusters_rain_tmax": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 20,
+          "centre": [
+           0.6,
+           29.5
+          ]
+         },
+         {
+          "size": 1,
+          "centre": [
+           29.7,
+           24.5
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 29.7,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 21,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      }
+     }
+    },
+    "toowoomba": {
+     "members_returned": 21,
+     "members_expected": 21,
+     "windows": {
+      "calendar 2026-12-24": {
+       "available": true,
+       "kind": "calendar_day",
+       "label": "2026-12-24 midnight to midnight AEST",
+       "requested": {
+        "start_utc": "2026-12-23T15:00Z",
+        "end_utc": "2026-12-24T15:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-23T15:00Z",
+        "end_utc": "2026-12-24T15:00Z",
+        "start_aest": "2026-12-24 01:00",
+        "end_aest": "2026-12-25 01:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-24 01:00 to 2026-12-25 01:00 AEST (24 h), not exactly the requested window",
+       "members": 21,
+       "median_mm": 0.3,
+       "p10_mm": 0.1,
+       "p90_mm": 0.9,
+       "max_mm": 7.4,
+       "raw_exceedance_percent": {
+        "ge_1mm": 9.5,
+        "ge_5mm": 4.8,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "bom to 2026-12-24": {
+       "available": true,
+       "kind": "bom_day",
+       "label": "24 h to 9 am AEST 2026-12-24",
+       "requested": {
+        "start_utc": "2026-12-23T00:00Z",
+        "end_utc": "2026-12-24T00:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-23T00:00Z",
+        "end_utc": "2026-12-24T00:00Z",
+        "start_aest": "2026-12-23 10:00",
+        "end_aest": "2026-12-24 10:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-23 10:00 to 2026-12-24 10:00 AEST (24 h), not exactly the requested window",
+       "members": 21,
+       "median_mm": 10.3,
+       "p10_mm": 2.4,
+       "p90_mm": 20.1,
+       "max_mm": 26,
+       "raw_exceedance_percent": {
+        "ge_1mm": 90.5,
+        "ge_5mm": 85.7,
+        "ge_10mm": 52.4,
+        "ge_25mm": 4.8,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "calendar 2026-12-25": {
+       "available": true,
+       "kind": "calendar_day",
+       "label": "2026-12-25 midnight to midnight AEST",
+       "requested": {
+        "start_utc": "2026-12-24T15:00Z",
+        "end_utc": "2026-12-25T15:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-24T15:00Z",
+        "end_utc": "2026-12-25T15:00Z",
+        "start_aest": "2026-12-25 01:00",
+        "end_aest": "2026-12-26 01:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-25 01:00 to 2026-12-26 01:00 AEST (24 h), not exactly the requested window",
+       "members": 21,
+       "median_mm": 0.7,
+       "p10_mm": 0,
+       "p90_mm": 1.5,
+       "max_mm": 1.8,
+       "raw_exceedance_percent": {
+        "ge_1mm": 38.1,
+        "ge_5mm": 0,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "bom to 2026-12-25": {
+       "available": true,
+       "kind": "bom_day",
+       "label": "24 h to 9 am AEST 2026-12-25",
+       "requested": {
+        "start_utc": "2026-12-24T00:00Z",
+        "end_utc": "2026-12-25T00:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-24T00:00Z",
+        "end_utc": "2026-12-25T00:00Z",
+        "start_aest": "2026-12-24 10:00",
+        "end_aest": "2026-12-25 10:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-24 10:00 to 2026-12-25 10:00 AEST (24 h), not exactly the requested window",
+       "members": 21,
+       "median_mm": 0.7,
+       "p10_mm": 0.1,
+       "p90_mm": 2.1,
+       "max_mm": 2.3,
+       "raw_exceedance_percent": {
+        "ge_1mm": 42.9,
+        "ge_5mm": 0,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "calendar 2026-12-26": {
+       "available": true,
+       "kind": "calendar_day",
+       "label": "2026-12-26 midnight to midnight AEST",
+       "requested": {
+        "start_utc": "2026-12-25T15:00Z",
+        "end_utc": "2026-12-26T15:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-25T15:00Z",
+        "end_utc": "2026-12-26T15:00Z",
+        "start_aest": "2026-12-26 01:00",
+        "end_aest": "2026-12-27 01:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-26 01:00 to 2026-12-27 01:00 AEST (24 h), not exactly the requested window",
+       "members": 21,
+       "median_mm": 0,
+       "p10_mm": 0,
+       "p90_mm": 0,
+       "max_mm": 0.6,
+       "raw_exceedance_percent": {
+        "ge_1mm": 0,
+        "ge_5mm": 0,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "bom to 2026-12-26": {
+       "available": true,
+       "kind": "bom_day",
+       "label": "24 h to 9 am AEST 2026-12-26",
+       "requested": {
+        "start_utc": "2026-12-25T00:00Z",
+        "end_utc": "2026-12-26T00:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-25T00:00Z",
+        "end_utc": "2026-12-26T00:00Z",
+        "start_aest": "2026-12-25 10:00",
+        "end_aest": "2026-12-26 10:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-25 10:00 to 2026-12-26 10:00 AEST (24 h), not exactly the requested window",
+       "members": 21,
+       "median_mm": 0,
+       "p10_mm": 0,
+       "p90_mm": 0.3,
+       "max_mm": 0.5,
+       "raw_exceedance_percent": {
+        "ge_1mm": 0,
+        "ge_5mm": 0,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "calendar 2026-12-27": {
+       "available": true,
+       "kind": "calendar_day",
+       "label": "2026-12-27 midnight to midnight AEST",
+       "requested": {
+        "start_utc": "2026-12-26T15:00Z",
+        "end_utc": "2026-12-27T15:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-26T15:00Z",
+        "end_utc": "2026-12-27T15:00Z",
+        "start_aest": "2026-12-27 01:00",
+        "end_aest": "2026-12-28 01:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-27 01:00 to 2026-12-28 01:00 AEST (24 h), not exactly the requested window",
+       "members": 21,
+       "median_mm": 0,
+       "p10_mm": 0,
+       "p90_mm": 0.6,
+       "max_mm": 11.3,
+       "raw_exceedance_percent": {
+        "ge_1mm": 9.5,
+        "ge_5mm": 4.8,
+        "ge_10mm": 4.8,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "bom to 2026-12-27": {
+       "available": true,
+       "kind": "bom_day",
+       "label": "24 h to 9 am AEST 2026-12-27",
+       "requested": {
+        "start_utc": "2026-12-26T00:00Z",
+        "end_utc": "2026-12-27T00:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-26T00:00Z",
+        "end_utc": "2026-12-27T00:00Z",
+        "start_aest": "2026-12-26 10:00",
+        "end_aest": "2026-12-27 10:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-26 10:00 to 2026-12-27 10:00 AEST (24 h), not exactly the requested window",
+       "members": 21,
+       "median_mm": 0,
+       "p10_mm": 0,
+       "p90_mm": 0.4,
+       "max_mm": 2.3,
+       "raw_exceedance_percent": {
+        "ge_1mm": 4.8,
+        "ge_5mm": 0,
+        "ge_10mm": 0,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      },
+      "multi-day 2026-12-24 to 2026-12-27": {
+       "available": true,
+       "kind": "custom",
+       "label": "2026-12-24 to 2026-12-27 AEST",
+       "requested": {
+        "start_utc": "2026-12-23T15:00Z",
+        "end_utc": "2026-12-27T15:00Z"
+       },
+       "actual": {
+        "start_utc": "2026-12-23T15:00Z",
+        "end_utc": "2026-12-27T15:00Z",
+        "start_aest": "2026-12-24 01:00",
+        "end_aest": "2026-12-28 01:00"
+       },
+       "exact": false,
+       "limitation": "native 3-hourly steps: the totals cover 2026-12-24 01:00 to 2026-12-28 01:00 AEST (96 h), not exactly the requested window",
+       "members": 21,
+       "median_mm": 1.2,
+       "p10_mm": 0.4,
+       "p90_mm": 7.3,
+       "max_mm": 11.8,
+       "raw_exceedance_percent": {
+        "ge_1mm": 61.9,
+        "ge_5mm": 14.3,
+        "ge_10mm": 4.8,
+        "ge_25mm": 0,
+        "ge_50mm": 0,
+        "ge_100mm": 0
+       },
+       "probability_type": "raw member fraction (uncalibrated)"
+      }
+     },
+     "days": {
+      "2026-12-24": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax_p10": 21.4,
+       "tmax_median": 22.1,
+       "tmax_p90": 22.8,
+       "tmin_p10": 12.9,
+       "tmin_median": 13.6,
+       "tmin_p90": 14.1,
+       "rh_afternoon_median": 83,
+       "wind_afternoon_median_kmh": 18,
+       "wind_afternoon_dirs": [
+        [
+         "SW",
+         18
+        ],
+        [
+         "W",
+         3
+        ]
+       ],
+       "msl_min_median": 1005.7,
+       "msl_min_p10": 1005,
+       "members_msl_below_1000": 0,
+       "clusters_rain_tmax": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 20,
+          "centre": [
+           0.6,
+           22.1
+          ]
+         },
+         {
+          "size": 1,
+          "centre": [
+           7.4,
+           23.9
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 7.4,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 21,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      },
+      "2026-12-25": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax_p10": 19.4,
+       "tmax_median": 20.6,
+       "tmax_p90": 22.5,
+       "tmin_p10": 10.9,
+       "tmin_median": 11.3,
+       "tmin_p90": 11.8,
+       "rh_afternoon_median": 53,
+       "wind_afternoon_median_kmh": 11.5,
+       "wind_afternoon_dirs": [
+        [
+         "SW",
+         19
+        ],
+        [
+         "W",
+         1
+        ],
+        [
+         "S",
+         1
+        ]
+       ],
+       "msl_min_median": 1005.8,
+       "msl_min_p10": 1004.9,
+       "members_msl_below_1000": 0,
+       "clusters_rain_tmax": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 14,
+          "centre": [
+           0.4,
+           21.2
+          ]
+         },
+         {
+          "size": 7,
+          "centre": [
+           1.5,
+           19.9
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 1.8,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 21,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      },
+      "2026-12-26": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax_p10": 23.4,
+       "tmax_median": 25.5,
+       "tmax_p90": 26.7,
+       "tmin_p10": 9.7,
+       "tmin_median": 10.2,
+       "tmin_p90": 11.4,
+       "rh_afternoon_median": 42,
+       "wind_afternoon_median_kmh": 4.3,
+       "wind_afternoon_dirs": [
+        [
+         "NW",
+         8
+        ],
+        [
+         "NE",
+         5
+        ],
+        [
+         "E",
+         4
+        ]
+       ],
+       "msl_min_median": 1008.8,
+       "msl_min_p10": 1008.3,
+       "members_msl_below_1000": 0,
+       "clusters_rain_tmax": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 19,
+          "centre": [
+           0,
+           25
+          ]
+         },
+         {
+          "size": 2,
+          "centre": [
+           0.5,
+           26.5
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 0.6,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 21,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      },
+      "2026-12-27": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax_p10": 26.1,
+       "tmax_median": 27.9,
+       "tmax_p90": 29.2,
+       "tmin_p10": 12.8,
+       "tmin_median": 13.9,
+       "tmin_p90": 15.9,
+       "rh_afternoon_median": 48,
+       "wind_afternoon_median_kmh": 9.7,
+       "wind_afternoon_dirs": [
+        [
+         "E",
+         18
+        ],
+        [
+         "NE",
+         3
+        ]
+       ],
+       "msl_min_median": 1013.5,
+       "msl_min_p10": 1012.5,
+       "members_msl_below_1000": 0,
+       "clusters_rain_tmax": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 20,
+          "centre": [
+           0.1,
+           27.8
+          ]
+         },
+         {
+          "size": 1,
+          "centre": [
+           11.3,
+           20.7
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 11.3,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 21,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      }
+     }
+    }
+   }
+  }
+ },
+ "ended_utc": "2026-12-24T10:07:26.401Z",
+ "guard": {
+  "suspended": null,
+  "run": {
+   "env": "actions:51562153825",
+   "started_utc": "2026-12-24T10:07:21.361Z",
+   "weighted": 206,
+   "requests": 3,
+   "http_429": 0,
+   "suspended": null,
+   "ended_utc": "2026-12-24T10:07:26.401Z"
+  }
+ },
+ "accounting": {
+  "run_id": "actions:51562153825:target_ens1:1",
+  "reserved": 210,
+  "actual": 206,
+  "requests": 3
+ }
+}

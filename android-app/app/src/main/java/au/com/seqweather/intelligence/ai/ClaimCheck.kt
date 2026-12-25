@@ -169,8 +169,8 @@ object ClaimCheck {
 
     private fun short(label: String) = label.substringBefore(" IFS").substringBefore(" 0.").trim()
 
-    private fun tolerance(d: Dim, value: Double, step: Double): Double {
-        val base = when (d) {
+    private fun tolerance(p: Param, value: Double, step: Double): Double {
+        val base = if (p == Param.CIN) maxOf(3.0, Math.abs(value) * 0.05) else when (p.dim) {
             Dim.SPEED -> 1.0; Dim.ENERGY -> maxOf(10.0, Math.abs(value) * 0.02); Dim.DEPTH_MM -> 1.0
             Dim.HEIGHT_M -> maxOf(50.0, Math.abs(value) * 0.01); Dim.TEMP_C -> 0.15; Dim.LAPSE -> 0.1
         }
@@ -178,7 +178,7 @@ object ClaimCheck {
     }
 
     private fun matches(f: Fact, v: Double, step: Double): Boolean {
-        val tol = tolerance(f.param.dim, f.value, step)
+        val tol = tolerance(f.param, f.value, step)
         // CIN sign conventions differ between sources, so a CIN quoted with the other sign still matches its magnitude.
         return Math.abs(f.value - v) <= tol || (f.param == Param.CIN && Math.abs(Math.abs(f.value) - Math.abs(v)) <= tol)
     }
@@ -232,7 +232,7 @@ object ClaimCheck {
                 val g = kw.group
                 val label = sentence.substring(kw.start, kw.end)
                 if (g.notSupplied) {
-                    val looksLike = facts.filter { it.param.dim in g.dims && matches(it, v, step) }.map { "${it.param.label} ${it.shown} (${it.source})" }.distinct()
+                    val looksLike = facts.filter { dim != null && it.param.dim == dim && matches(it, v, step) }.map { "${it.param.label} ${it.shown} (${it.source})" }.distinct()
                     checks += NumberCheck(shownNum, label, "parameter not supplied")
                     review(if (g == Group.TRUE_01) "NO_TRUE_0_1KM" else "UNSUPPORTED_PARAMETER", sentence,
                         (if (g == Group.TRUE_01) "Quotes \"$shownNum\" as 0-1 km shear. The data has no true 0-1 km bulk shear; the approximate 10 m-850 hPa value must not be substituted for it."

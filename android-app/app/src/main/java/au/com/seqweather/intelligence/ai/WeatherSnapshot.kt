@@ -218,7 +218,7 @@ object SnapshotBuilder {
         val align = alignment(models, placeLabel)
         val keyPeriod = severe?.optJSONObject("timing")?.optJSONObject("most_important_period")?.optString("label")?.ifBlank { null }
         if (models.isNotEmpty()) {
-            lines += "Each model's values are from its most supportive hour and point" + (keyPeriod?.let { " in the key period ($it)" } ?: "") + ", as selected by the app."
+            lines += "Each model's values are from its most supportive hour and point" + (keyPeriod?.let { " in the key period, $it" } ?: "") + ", as selected by the app."
             align?.let { lines += "Comparison: ${it.text}" }
         }
         for (m in models) {

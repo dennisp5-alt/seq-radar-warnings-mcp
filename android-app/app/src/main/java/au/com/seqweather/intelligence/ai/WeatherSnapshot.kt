@@ -110,8 +110,8 @@ data class WeatherSnapshot(
 )
 
 object SnapshotBuilder {
-    /** Core allows 8000 characters; this stays well inside its 2048-token context with a 256-token reply. */
-    const val MAX_PROMPT = 3400
+    /** Core allows 8000 characters; about 1,000 tokens, inside Core's 2048-token context with a 256- or 512-token reply. */
+    const val MAX_PROMPT = 3600
     const val WORD_LIMIT = 120
     /** Initial, configurable maximum time between the observation and a model's valid time for a direct comparison. */
     const val OBS_MATCH_HOURS = 3.0
@@ -303,7 +303,7 @@ object SnapshotBuilder {
             }
         }
         lines += "Not supplied: radar, lightning, satellite, true 0-1 km bulk shear, storm-relative helicity."
-        if (excluded.isNotEmpty()) lines += "Not included: ${excluded.joinToString(", ")}."
+        // Models not sent are listed in the app's evidence section, not in the prompt.
 
         // Typed calculator input only when all eight values are compatible. The app's low-level shear is 10 m to 850 hPa
         // (about 0-1.5 km), not 0-1 km bulk shear, and CAPE/CIN parcel definitions and the CIN sign are not established

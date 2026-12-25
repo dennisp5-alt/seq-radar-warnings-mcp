@@ -328,7 +328,7 @@ object ClaimCheck {
                         val mentions = if (after != null) listOf(after) else MODEL_TOKENS.mapNotNull { t -> head.lastIndexOf(t).takeIf { it >= 0 }?.let { t to it } }.sortedByDescending { it.second }
                         val nearest = mentions.firstOrNull()
                         val ambiguous = mentions.size > 1 && nearest != null && nearest.second - mentions[1].second < 20
-                        if (nearest != null && !ambiguous && snapshot.models.any { it.label.contains(nearest.first, true) } &&
+                        if (nearest != null && !ambiguous && (snapshot.models + snapshot.regional).any { it.label.contains(nearest.first, true) } &&
                             good.none { it.source.contains(nearest.first, true) || it.source == "observation" }) {
                             review("MISATTRIBUTED", sentence, "\"$shownNum\" is attributed to ${nearest.first.uppercase()}, but that ${good.first().param.label} value belongs to ${good.joinToString { it.source }}.")
                         }

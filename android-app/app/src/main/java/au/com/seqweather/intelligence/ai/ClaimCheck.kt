@@ -342,7 +342,7 @@ object ClaimCheck {
             note("OBSERVATION_NOT_COMPARED", "", "Does not compare the measured observation with the models' 2 m values, as the prompt asked.")
         if (snapshot.alignment?.let { !it.aligned } == true && !Regex("\\b\\d+ ?h(?:ours?)?\\b|earlier|later|valid times?|timing|different times").containsMatchIn(lowerAll))
             note("TIME_DIFFERENCE_NOT_MENTIONED", "", "Does not mention that the models' valid times differ.")
-        val missingHeadings = SnapshotBuilder.HEADINGS.filter { h -> !Regex("(?im)^\\s*-?\\s*" + Regex.escape(h).replace("organisation", "organi[sz]ation") + "\\s*:").containsMatchIn(text) }
+        val missingHeadings = SnapshotBuilder.HEADINGS.filter { h -> !Regex("(?im)^\\s*-?\\s*" + h.replace(" ", "\\s+").replace("organisation", "organi[sz]ation") + "\\s*:").containsMatchIn(text) }
         if (missingHeadings.isNotEmpty() && snapshot.scenario != CORE_FIXTURE) note("SECTIONS", "", "Missing section heading(s): ${missingHeadings.joinToString(", ")}.")
         val words = Regex("[A-Za-z0-9°%][^\\s]*").findAll(shown).count()
         if (words > snapshot.wordLimit) note("LENGTH", "", "$words words; the limit was ${snapshot.wordLimit}.")

@@ -29,8 +29,8 @@ class ScenarioTest {
         val t = s.obsTiming!!
         assertFalse(t.comparable); assertEquals(41.0, t.hoursToValid!!, 0.01)
         assertTrue(s.prompt.contains("Observation timing: CURRENT conditions only: the observation is 41 h before the local forecast valid time (Mon 28 Dec 02:00 AEST)."))
-        assertTrue(s.prompt.contains("Use the measured observation only as current conditions; do not use it to judge whether a forecast is accurate."))
-        assertTrue(s.prompt.contains("never present them as local model agreement"))
+        assertTrue(s.prompt.contains("Treat the observation as current conditions only; never use it to judge a forecast."))
+        assertTrue(s.prompt.contains("never treat them as local model agreement"))
         assertTrue(s.summary.contains("1 local model") && s.summary.contains("1 regional"))
         assertTrue(s.prompt.length <= SnapshotBuilder.MAX_PROMPT)
         val ev = Evidence.text(s)
@@ -45,8 +45,8 @@ class ScenarioTest {
         println(s.prompt)
         assertEquals(listOf("ECMWF IFS 0.25°"), s.models.map { it.label })
         assertEquals(listOf("Caboolture"), s.regional.map { it.point })
-        assertTrue(s.prompt.contains("DEEP-LAYER SHEAR, 0-6 km bulk = 20 kt (38 km/h, calculated)"))
-        assertTrue(s.prompt.contains("LOW-LEVEL SHEAR, approx. 10 m-850 hPa (about 0-1.5 km, not 0-1 km) = 3 kt (6 km/h, approximation)"))
+        assertTrue(s.prompt.contains("DEEP-LAYER SHEAR (0-6 km bulk) 20 kt (38 km/h, calculated)"))
+        assertTrue(s.prompt.contains("LOW-LEVEL SHEAR (approx. 10 m-850 hPa, not 0-1 km) 3 kt (6 km/h, approximation)"))
         assertTrue(s.prompt.contains("NOAA GFS at Caboolture, 40 km away"))
         assertFalse(s.obsTiming!!.comparable); assertEquals(36.0, s.obsTiming!!.hoursToValid!!, 0.01)
         assertTrue(s.prompt.startsWith("TEST SCENARIO \"Frozen replay of snapshot ff98c4b6 (26 Dec 2026 data)\" (not live data)"))
@@ -131,13 +131,13 @@ class ScenarioTest {
 
     @Test fun promptAsksForInterpretationNotRepetition() {
         val p = AiScenarios.STRONG_DEEP_WEAK_LOW.snapshot().prompt
-        assertTrue(p.contains("Interpret what the values mean for storms; do not just list them, and do not repeat every number."))
-        assertTrue(p.contains("headings: Supporting factors: Limiting factors: Conditional organisation: Conditional hazards: Uncertainty:"))
-        assertTrue(p.contains("what could prevent storms from starting"))
-        assertTrue(p.contains("important missing information and any conflicting guidance"))
-        assertTrue(p.contains("never as a decisive threshold"))
+        assertTrue(p.contains("Interpret what the values mean for storms; do not just list or repeat them."))
+        assertTrue(p.contains("five sections: Supporting factors: Limiting factors: Conditional organisation: Conditional hazards: Uncertainty:"))
+        assertTrue(p.contains("what could prevent initiation"))
+        assertTrue(p.contains("missing information and conflicting guidance"))
+        assertTrue(p.contains("never a decisive threshold"))
         assertTrue(p.contains("at most 120 words"))
-        assertTrue(p.contains("DEEP-LAYER SHEAR, 0-6 km bulk = 54 kt (100 km/h, calculated)"))
+        assertTrue(p.contains("DEEP-LAYER SHEAR (0-6 km bulk) 54 kt (100 km/h, calculated)"))
     }
 
     @Test fun stableScenarioShowsTheWarningAndKeepsTheRidgeRegional() {

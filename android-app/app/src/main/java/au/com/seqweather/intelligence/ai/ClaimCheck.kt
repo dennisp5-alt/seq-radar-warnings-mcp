@@ -205,7 +205,7 @@ object ClaimCheck {
 
     private fun tolerance(p: Param, value: Double, step: Double): Double {
         val base = if (p == Param.CIN) maxOf(3.0, Math.abs(value) * 0.05) else when (p.dim) {
-            Dim.SPEED -> 1.0; Dim.ENERGY -> maxOf(10.0, Math.abs(value) * 0.02); Dim.DEPTH_MM -> 1.0
+            Dim.SPEED -> 1.0; Dim.ENERGY -> maxOf(5.0, Math.abs(value) * 0.01); Dim.DEPTH_MM -> 1.0
             Dim.HEIGHT_M -> maxOf(50.0, Math.abs(value) * 0.01); Dim.TEMP_C -> 0.15; Dim.LAPSE -> 0.1
         }
         return maxOf(base, step * 0.6)

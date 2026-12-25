@@ -172,3 +172,11 @@ Scores are labelled `insufficient_sample` below 30 days or 5 events. No success 
   - the hail-growth class is gated by the 700–500 hPa lapse rate even when the freezing level is low;
   - the heavy-rain class rests on two models because ICON has no precipitable water.
 - A candidate hail rule is under evaluation on archived cases. No threshold has been changed. See docs/VERIFICATION.md and docs/CASE_2026-11-16_TOOWOOMBA.md.
+
+## Local model evidence (`local_evidence`, proposed 26 Dec 2026)
+- **What:** every model at the requested place (the area's centre point), at one common valid hour.
+- **How the hour is chosen:** the hour in the key period (or the whole window when no period stands out) with output from the most models. Ties go to the strongest mean support (organised class, then development class, then CAPE).
+- **No filling:** a model without output at that hour is listed with `aligned: null` and a note. It is never filled from another hour or point.
+- **`evidence[]` is unchanged:** it still holds each model's own maximum-support hour and point across the sampled area.
+- **Purpose:** local comparison and regional maximum support stay separate. The Android AI snapshot uses `local_evidence` for local model comparison when present, and shows `evidence[]` entries from other places only as regional supporting evidence.
+- **Not changed:** the comparison hour is not a storm-timing forecast or a probability. Classes, thresholds and weights are unchanged.

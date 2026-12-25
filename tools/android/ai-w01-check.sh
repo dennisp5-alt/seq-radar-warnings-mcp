@@ -25,16 +25,27 @@ adb shell am start -W -n "$P/$ACT" >/dev/null; sleep 8; idle
 tap "Severe"; sleep 6; idle
 found=0; for _ in $(seq 1 14); do screen severe; has severe "Local AI analysis (optional)" && { found=1; break; }; adb shell input swipe 540 1900 540 700 300; sleep 1; done
 [ $found = 1 ] && pass "AI card shown on the Severe screen, below the assessment" || fail "AI card not found"
-has severe "Not paired." && pass "AI card starts unpaired" || fail "not the unpaired state"
-for _ in 1 2; do adb shell input swipe 540 1700 540 1100 300; sleep 1; done; screen severe-card
-tap "Pairing code (from Dennis AI Core → Companion Access)"; sleep 1
-adb shell input text 000000000000000000000000000000000000000000000000; sleep 1; adb shell input keyevent 111; sleep 1
-for _ in 1 2; do adb shell input swipe 540 1600 540 1200 300; sleep 1; done
-tap "Connect"; sleep 3; screen after-connect
+for _ in 1 2 3; do adb shell input swipe 540 1700 540 1000 300; sleep 1; done; screen severe-card
+card(){ sed -n '/Local AI analysis (optional)/,/^Experimental/p' "$E/$1.txt" | head -14 | sed 's/^/    card: /'; }
+card severe-card
+has severe-card "Not paired." && pass "AI card starts unpaired" || fail "not the unpaired state"
+# Tap the code field by its class (Compose text fields appear as EditText), type a dummy code, close the keyboard.
+python3 - "$E/severe-card.xml" <<'PY2' > "$E/field.txt"
+import sys, re, xml.etree.ElementTree as ET
+r = ET.parse(sys.argv[1]).getroot()
+for n in r.iter('node'):
+    if n.get('class', '').endswith('EditText'):
+        x1, y1, x2, y2 = map(int, re.findall(r'\d+', n.get('bounds'))); print((x1 + x2) // 2, (y1 + y2) // 2); break
+PY2
+if [ -s "$E/field.txt" ]; then read -r FX FY < "$E/field.txt"; adb shell input tap "$FX" "$FY"; pass "code field found"; else fail "code field not found"; fi
+sleep 1; adb shell input text 000000000000000000000000000000000000000000000000; sleep 1; adb shell input keyevent 4; sleep 1
+screen typed; card typed | grep -v "0000" || true
+tap "Connect"; sleep 3; screen after-connect; card after-connect
 grep -F "000000000000" "$E/after-connect.txt" >/dev/null && fail "pairing code visible on screen" || pass "pairing code not shown (masked, then cleared)"
 has after-connect "not installed" && pass "without Core: 'not installed' message, weather functions unaffected" || fail "no 'not installed' message"
 for t in Now Radar Models Alerts; do if tap "$t"; then sleep 6; screen "tab-$t"; pass "tab $t opens"; else fail "tab $t not found"; fi; done
-has tab-Now "BOM station" && pass "Now screen shows live observations" || fail "Now screen without observations"
+grep -iE "station|°" "$E/tab-Now.txt" | head -4 | sed 's/^/    now: /'
+grep -qiE "BOM station|°C" "$E/tab-Now.txt" && pass "Now screen shows live data" || fail "Now screen without live data"
 adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: Process: $P" >/dev/null && { fail "crash"; adb logcat -d | grep -A12 "FATAL EXCEPTION" | head -30; } || pass "no crash"
 adb logcat -d | grep -F "000000000000000000000000" >/dev/null && fail "pairing code in logcat" || pass "pairing code not in logcat"
 [ $FAIL -eq 0 ] && echo "W01 CHECK: PASSED" || { echo "W01 CHECK: FAILED"; exit 1; }

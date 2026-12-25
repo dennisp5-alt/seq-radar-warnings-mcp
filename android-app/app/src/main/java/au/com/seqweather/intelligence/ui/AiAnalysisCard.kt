@@ -141,6 +141,12 @@ fun AiAnalysisCard(ai: AiCoreViewModel, data: WeatherUiState) {
                 OutlinedButton(enabled = !ai.busy && ai.ready?.e2b == true, onClick = ai::runTestAdvisory) { Text("TEST advisory") }
             }
             if (tools) {
+                Text("Output allowance for snapshot and scenario runs:", color = TextMuted, fontSize = 11.sp)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(256, 512).forEach { n ->
+                        if (ai.outputAllowance == n) Button(onClick = {}) { Text("$n tokens") } else OutlinedButton(enabled = !ai.busy, onClick = { ai.setOutput(n) }) { Text("$n tokens") }
+                    }
+                }
                 Text("TEST scenarios (not live data): each sends a frozen or hypothetical snapshot and checks the reply.", color = TextMuted, fontSize = 11.sp, lineHeight = 15.sp)
                 AiScenarios.ALL.forEach { sc ->
                     OutlinedButton(enabled = !ai.busy && ai.ready?.e2b == true, onClick = { ai.runScenario(sc.snapshot()) }, modifier = Modifier.fillMaxWidth()) {
@@ -167,9 +173,12 @@ private fun EvidenceBlock(s: WeatherSnapshot) {
 /** The app's deterministic checks first, then the AI text, with conflicting sentences marked and nothing presented as reliable. */
 @Composable
 private fun ClaimsBlock(c: ClaimReport) {
-    Text(c.headline(), color = if (c.needsReview) Red else Teal, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 17.sp)
-    c.findings.forEach { f ->
-        Text((if (f.severity == Severity.REVIEW) "Review: " else "Note: ") + f.message, color = if (f.severity == Severity.REVIEW) Amber else TextMuted, fontSize = 11.sp, lineHeight = 15.sp)
+    Text(c.headline(), color = when { c.needsReview -> Red; c.interpretationLimited -> Amber; else -> Teal }, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 17.sp)
+    c.summary().forEach { (cat, line) ->
+        Text("${cat.title}: $line", color = TextMain, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, lineHeight = 15.sp)
+        c.findings.filter { it.category == cat }.forEach { f ->
+            Text("  " + (if (f.severity == Severity.REVIEW) "Review: " else "Note: ") + f.message, color = if (f.severity == Severity.REVIEW) Amber else TextMuted, fontSize = 11.sp, lineHeight = 15.sp)
+        }
     }
     Text(if (c.needsReview) "Unverified AI text (sentences with conflicts marked ⚠):" else "AI text (numbers checked; reasoning not verified):",
         color = TextMuted, fontSize = 11.sp)

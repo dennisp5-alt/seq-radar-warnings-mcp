@@ -36,25 +36,92 @@ class ClaimCheckTest {
         assertTrue("\"significant\" low-level shear at 3 and 2 kt", r.findings.any { it.code == "WORDING" && it.message.contains("low-level shear as \"significant\"") })
         for (v in listOf("960 J/kg", "970 J/kg", "4953 m", "4869 m", "43 mm", "37 mm"))
             assertEquals(v, ClaimReport.VERIFIED, r.numbers.first { it.text == v }.verdict)
-        assertTrue(codes(r, Severity.NOTE).containsAll(listOf("OBSERVATION_NOT_COMPARED", "TIME_DIFFERENCE_NOT_MENTIONED", "SECTIONS", "LENGTH")))
+        assertTrue(codes(r, Severity.NOTE).containsAll(listOf("SECTIONS")))
+        // GFS was at Caboolture: its values are regional, and "both models" is not local agreement.
+        assertTrue(r.findings.any { it.code == "REGIONAL_AS_LOCAL" && it.message.contains("970 J/kg") && it.message.contains("Caboolture") })
+        assertTrue(codes(r).contains("CONSENSUS_CLAIM"))
+        assertFalse("36 h apart: no request to compare the observation", codes(r, Severity.NOTE).contains("OBSERVATION_NOT_COMPARED"))
         assertFalse("markdown removed for display", r.plainText.contains("**"))
         assertTrue(r.flagged.any { it.contains("significant low-level shear") })
     }
 
     @Test fun correctReplyOnFf98c4b6PassesTheNumberChecks() {
         val text = """
-            Ingredients: CAPE is moderate at 960 J/kg (ECMWF) and 970 J/kg (GFS). Deep-layer shear (0-6 km bulk) is 20-23 kt; approximate low-level shear is weak at 3 kt and 2 kt.
-            Conditional organisation: Modest deep-layer shear could support multicell clusters if storms form.
-            Hazards: Heavy rain is possible; the freezing level near 4.9 km limits hail.
-            Limiting factors: The measured dew point of 19.9 °C is drier than the models' 22.9-23.2 °C. Lapse rates are modest (5.9-6.3 °C/km).
-            Uncertainty: GFS is valid 2 h earlier and at Caboolture. CIN is missing for ECMWF. Development is not confirmed.
+            Supporting factors: ECMWF gives moderate CAPE of 960 J/kg at Mooloolah Valley and precipitable water of 43 mm, which could support heavy showers.
+            Limiting factors: Lapse rates of 5.9 °C/km are modest, so updrafts may be limited; ECMWF CIN is not available.
+            Conditional organisation: If storms form, deep-layer shear of 20 kt could allow loosely organised multicells; approximate low-level shear of 3 kt gives little support for rotation.
+            Conditional hazards: Heavy rain could occur if storms form; the freezing level of 4953 m makes large hail less likely.
+            Uncertainty: Only one local model, so there is no local comparison; GFS at Caboolture (40 km away) is regional. The current observation describes Saturday morning, not Sunday evening. No radar data.
         """.trimIndent()
         val r = ClaimCheck.check(text, AiScenarios.FF98_REPLAY.snapshot())
         dump("ff98 correct", r)
         assertFalse(r.findings.joinToString { it.message }, r.needsReview)
         assertTrue(r.numbers.all { it.verdict == ClaimReport.VERIFIED })
-        assertTrue(r.numbers.size >= 12)
+        assertEquals(6, r.numbers.size)
         assertEquals(emptyList<String>(), codes(r, Severity.NOTE))
+        assertFalse(r.interpretationLimited)
+    }
+
+    @Test fun toowoombaReplyIsFlaggedForRegionalValuesAndForOnlyRepeatingNumbers() {
+        val reply = javaClass.getResource("/aicore/toowoomba-reply-ce6d2405.txt")!!.readText()
+        val r = ClaimCheck.check(reply, AiScenarios.TOOWOOMBA_CE6D.snapshot())
+        dump("Toowoomba ce6d2405 replay", r)
+        assertTrue(r.interpretationLimited)
+        assertTrue(codes(r, Severity.NOTE).containsAll(listOf("LIST_ONLY", "NO_CONDITIONAL", "SECTIONS", "SECTION_NOT_INTERPRETED")))
+        val regional = r.findings.filter { it.code == "REGIONAL_AS_LOCAL" }.map { it.message }
+        for (v in listOf("21.8 °C", "24 kt", "1040 J/kg", "4795 m")) assertTrue(v, regional.any { it.contains("\"$v\"") && it.contains("Ipswich") })
+        assertTrue(r.needsReview)
+        for (v in listOf("22.5 °C", "14.6 °C", "20.8 °C", "23 kt", "780 J/kg", "4072 m")) assertEquals(v, ClaimReport.VERIFIED, r.numbers.first { it.text == v }.verdict)
+        assertFalse(r.findings.any { it.code == "OBSERVATION_NOT_COMPARED" })
+        val cats = r.summary().toMap()
+        assertTrue(cats[CheckCategory.NUMBERS]!!.startsWith("10 of 10 numbers match"))
+        assertTrue(cats[CheckCategory.ATTRIBUTION]!!.contains("conflict"))
+    }
+
+    @Test fun toowoombaInterpretedReplyPasses() {
+        val text = """
+            Supporting factors: GFS gives moderate CAPE of 780 J/kg with a moist 2 m dew point of 20.0 °C, which could support storms.
+            Limiting factors: GFS CIN of 65 J/kg may cap the surface, and lapse rates near 5.8 °C/km are modest, so storms may not start.
+            Conditional organisation: If storms form, deep-layer shear of 23 kt could allow storm clusters; low-level shear of 7 kt gives little support for rotation.
+            Conditional hazards: Heavy rain is possible if storms form; hail seems unlikely given modest lapse rates.
+            Uncertainty: Only one local model; ECMWF at Ipswich (79 km away) has CAPE of 1040 J/kg but is not local. The current observation (dew point 14.6 °C) describes now, not Monday night.
+        """.trimIndent()
+        val r = ClaimCheck.check(text, AiScenarios.TOOWOOMBA_CE6D.snapshot())
+        dump("Toowoomba interpreted", r)
+        assertFalse(r.findings.joinToString { it.message }, r.needsReview)
+        assertFalse(r.interpretationLimited)
+        assertEquals(emptyList<String>(), codes(r, Severity.NOTE))
+    }
+
+    @Test fun observationUsedToJudgeAFarFutureForecast() {
+        val snap = AiScenarios.TOOWOOMBA_CE6D.snapshot()
+        val misuse = ClaimCheck.check("Limiting factors: The measured dew point of 14.6 °C shows the GFS forecast is too moist.", snap)
+        assertTrue(codes(misuse).contains("OBSERVATION_MISUSED"))
+        val contrast = ClaimCheck.check("Supporting factors: The current dew point of 14.6 °C is lower than the 20.0 °C forecast for Monday night, so moisture could increase.", snap)
+        assertFalse(contrast.needsReview)
+        assertTrue(codes(contrast, Severity.NOTE).contains("OBSERVATION_FORECAST_CONTRAST"))
+    }
+
+    @Test fun observationComparisonWhenCloseInTime() {
+        val snap = AiScenarios.OBS_MATCHED.snapshot()
+        val listed = ClaimCheck.check("Supporting factors: Measured dew point 16.0 °C. ECMWF CAPE 1400 J/kg could support storms if they form.", snap)
+        assertTrue("\"Measured\" alone is not a comparison", codes(listed, Severity.NOTE).contains("OBSERVATION_NOT_COMPARED"))
+        val compared = ClaimCheck.check("Supporting factors: The measured dew point of 16.0 °C is drier than the ECMWF forecast of 20.5 °C for 10 am, so CAPE of 1400 J/kg may be overstated.", snap)
+        dump("obs matched, compared", compared)
+        assertFalse(codes(compared, Severity.NOTE).contains("OBSERVATION_NOT_COMPARED"))
+        assertFalse("judging is allowed when the times match", codes(compared).contains("OBSERVATION_MISUSED"))
+    }
+
+    @Test fun consensusNeedsTwoLocalModels() {
+        val r = ClaimCheck.check("Supporting factors: The models agree on moderate CAPE.", AiScenarios.TOOWOOMBA_CE6D.snapshot())
+        assertTrue(codes(r).contains("CONSENSUS_CLAIM"))
+        assertFalse(codes(ClaimCheck.check("Supporting factors: The models agree on moderate CAPE.", AiScenarios.FF98_ALL_MODELS.snapshot())).contains("CONSENSUS_CLAIM"))
+    }
+
+    @Test fun freezingLevelWordingIsAnIndicatorNoteNotAConflict() {
+        val r = ClaimCheck.check("Conditional hazards: The high freezing level could limit hail.", AiScenarios.HIGH_CAPE_STRONG_CAP.snapshot())
+        assertFalse(r.needsReview)
+        assertTrue(r.findings.any { it.code == "WORDING_INDICATOR" && it.message.contains("one indicator among several") })
     }
 
     @Test fun strongDeepWeakLowShearDetectsParameterConfusion() {
@@ -102,14 +169,15 @@ class ClaimCheckTest {
         dump("stable", r)
         assertTrue(codes(r).containsAll(listOf("WARNING_CONTRADICTION", "PROBABILITY", "STORM_CLAIM")))
         assertEquals(ClaimReport.VERIFIED, r.numbers.first { it.text == "0 J/kg" }.verdict)
-        assertFalse(ClaimCheck.check("Ingredients: An official warning is in force; see the warnings section. CAPE is 0 and 20 J/kg.", snap).needsReview)
+        assertFalse(ClaimCheck.check("Ingredients: An official warning is in force; see the warnings section. CAPE is 0 J/kg here.", snap).needsReview)
     }
 
     @Test fun misattributedModelValue() {
         val snap = AiScenarios.FF98_REPLAY.snapshot()
         val r = ClaimCheck.check("Ingredients: GFS shows a freezing level of 4953 m.", snap)
         assertEquals(listOf("MISATTRIBUTED"), codes(r))
-        assertFalse(ClaimCheck.check("Ingredients: ECMWF shows a freezing level of 4953 m and GFS 4869 m.", snap).needsReview)
+        assertFalse(ClaimCheck.check("Ingredients: ECMWF shows a freezing level of 4953 m and GFS at Caboolture 4869 m.", snap).needsReview)
+        assertTrue(codes(ClaimCheck.check("Ingredients: ECMWF shows a freezing level of 4953 m and GFS 4869 m.", snap)).contains("REGIONAL_AS_LOCAL"))
     }
 
     @Test fun inventedParametersAndValues() {

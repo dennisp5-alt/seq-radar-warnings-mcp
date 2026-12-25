@@ -48,7 +48,7 @@ private fun Bundle.toMap(): Map<String, Any?> = keySet().associateWith { get(it)
 enum class AiPhase { UNPAIRED, CONNECTING, AUTHORISING, READY, UNAVAILABLE, AUTH_FAILED }
 enum class AiKind { TEST_CALCULATION, TEST_ADVISORY, TEST_SCENARIO, LIVE_ADVISORY }
 
-data class AiRequest(val id: Int, val kind: AiKind, val snapshotId: String, val placeLabel: String, val startedMs: Long, val status: String = "Sent")
+data class AiRequest(val id: Int, val kind: AiKind, val snapshotId: String, val placeLabel: String, val startedMs: Long, val status: String = "Sent", val output: Int = 256)
 
 data class AiOutcome(
     val kind: AiKind,
@@ -87,6 +87,9 @@ class AiCoreViewModel(app: Application) : AndroidViewModel(app), GatewayListener
     var outcome by mutableStateOf<AiOutcome?>(null); private set
     var currentSnapshotId by mutableStateOf<String?>(null); private set
     var ignoredReplies = 0; private set
+    /** Output allowance for snapshot and scenario runs: 256 (default) or 512, to compare the same evidence. */
+    var outputAllowance by mutableStateOf(256); private set
+    fun setOutput(n: Int) { outputAllowance = CompanionContract.output(n) }
 
     private var code: String? = null
     private var gateway: CoreGateway? = null
@@ -188,10 +191,10 @@ class AiCoreViewModel(app: Application) : AndroidViewModel(app), GatewayListener
             when (kind) {
                 AiKind.TEST_CALCULATION -> { check(Diagnostics.validate(AiFixture.INPUT).ok); g.calculate(Diagnostics.OPERATION, AiFixture.INPUT) }
                 AiKind.TEST_ADVISORY -> g.run("weather", "e2b", AiFixture.PROMPT, 256, AiFixture.INPUT)
-                AiKind.LIVE_ADVISORY, AiKind.TEST_SCENARIO -> g.run("weather", "e2b", snapshot!!.prompt, 256, snapshot.typedJson?.takeIf { Diagnostics.validate(it).ok })
+                AiKind.LIVE_ADVISORY, AiKind.TEST_SCENARIO -> g.run("weather", "e2b", snapshot!!.prompt, outputAllowance, snapshot.typedJson?.takeIf { Diagnostics.validate(it).ok })
             }
         } catch (e: Exception) { message = "Could not send to Dennis AI Core (${e.javaClass.simpleName})."; return }
-        val req = AiRequest(id, kind, snapId, label, clock())
+        val req = AiRequest(id, kind, snapId, label, clock(), output = if (kind == AiKind.LIVE_ADVISORY || kind == AiKind.TEST_SCENARIO) outputAllowance else 256)
         active = req; pending = req to snapshot
         handler.postDelayed(requestTimeout, 485_000)
     }
@@ -224,7 +227,7 @@ class AiCoreViewModel(app: Application) : AndroidViewModel(app), GatewayListener
             else -> emptyList()
         }
         outcome = AiOutcome(a.kind, a.snapshotId, snapshot?.summary ?: AiFixture.LABEL, a.placeLabel,
-            when (a.kind) { AiKind.TEST_CALCULATION -> "CALCULATE weather_diagnostics (TEST)"; else -> "RUN weather / e2b / 256" },
+            when (a.kind) { AiKind.TEST_CALCULATION -> "CALCULATE weather_diagnostics (TEST)"; else -> "RUN weather / e2b / ${a.output}" },
             result, error, clock() - a.startedMs, checks, mismatch,
             prompt = when (a.kind) { AiKind.LIVE_ADVISORY, AiKind.TEST_SCENARIO -> snapshot?.prompt; AiKind.TEST_ADVISORY -> AiFixture.PROMPT; else -> null },
             typedSent = when (a.kind) { AiKind.LIVE_ADVISORY, AiKind.TEST_SCENARIO -> snapshot?.typedJson; else -> AiFixture.INPUT },
@@ -281,8 +284,9 @@ class AiCoreViewModel(app: Application) : AndroidViewModel(app), GatewayListener
                     o.snapshot?.let { appendLine(Evidence.text(it)) }
                     o.claims?.let { c ->
                         appendLine("App checks of the AI text (deterministic, not AI): ${c.headline()}")
+                        c.summary().forEach { (cat, line) -> appendLine("  ${cat.title}: $line") }
                         c.numbers.forEach { appendLine("  number ${it.text}${it.label?.let { l -> " [$l]" } ?: ""}: ${it.verdict}") }
-                        c.findings.forEach { appendLine("  ${it.severity} ${it.code}: ${it.message}${if (it.quote.isNotEmpty()) " — \"${it.quote}\"" else ""}") }
+                        c.findings.forEach { appendLine("  ${it.severity} [${it.category.name}] ${it.code}: ${it.message}${if (it.quote.isNotEmpty()) " — \"${it.quote}\"" else ""}") }
                     }
                     appendLine("AI interpretation (${r.advisoryLabels().joinToString(" · ")}), verbatim:\n${r.raw}")
                     o.prompt?.let { appendLine("Prompt sent:\n$it") }

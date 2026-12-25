@@ -8,8 +8,9 @@ import org.json.JSONObject
  * W12) and hypothetical, clearly labelled atmospheres chosen to expose parameter confusion. None of these is live data;
  * each prompt starts "TEST SCENARIO" and the card labels the result as a test.
  */
-data class AiScenario(val key: String, val title: String, val placeId: String, val placeLabel: String, val observations: JSONObject?, val severe: JSONObject) {
-    fun snapshot(nowMs: Long = FROZEN_NOW): WeatherSnapshot = SnapshotBuilder.build(placeId, placeLabel, observations, severe, nowMs, scenario = title)
+data class AiScenario(val key: String, val title: String, val placeId: String, val placeLabel: String, val observations: JSONObject?, val severe: JSONObject,
+                      val frozenNow: Long = FROZEN_NOW) {
+    fun snapshot(nowMs: Long = frozenNow): WeatherSnapshot = SnapshotBuilder.build(placeId, placeLabel, observations, severe, nowMs, scenario = title)
     companion object { const val FROZEN_NOW = 1798236720000L }   // 2026-12-25T22:12:00Z (Sat 26 Dec 08:12 AEST)
 }
 
@@ -37,8 +38,9 @@ object AiScenarios {
         .put("geography", JSONArray(geography.map { (n, la, lo) -> JSONObject().put("id", n.lowercase().substringBefore(' ')).put("name", n).put("latitude", la).put("longitude", lo) }))
         .put("evidence", JSONArray(models))
 
-    private fun obs(station: String, timeUtc: String, age: Int, t: Double, td: Double, wind: Double, dir: String) = JSONObject()
+    private fun obs(station: String, timeUtc: String, age: Int, t: Double, td: Double, wind: Double, dir: String, lat: Double? = null, lon: Double? = null) = JSONObject()
         .put("observation_age_minutes", age).put("station_label", station)
+        .also { o -> if (lat != null && lon != null) o.put("station_location", JSONObject().put("latitude", lat).put("longitude", lon)) }
         .put("latest", JSONObject().put("station_name", station).put("time_utc", timeUtc).put("temperature_c", t).put("dew_point_c", td).put("wind_kmh", wind).put("wind_direction", dir))
 
     private const val RUN = "2026-12-25T12:00:00.000Z"
@@ -88,5 +90,27 @@ object AiScenarios {
         obs("Test Station", "2026-12-25T22:00:00Z", 12, 18.4, 8.2, 45.0, "SW"), validB = "2026-12-27T15:00", pointB = "Test Ridge",
         warnings = JSONArray().put(JSONObject().put("title", "Severe Weather Warning (TEST)")), text = "TEST: Severe Weather Warning for damaging winds.")
 
-    val ALL = listOf(FF98_REPLAY, FF98_ALL_MODELS, STRONG_DEEP_WEAK_LOW, WEAK_DEEP_STRONG_LOW, HIGH_CAPE_STRONG_CAP, STABLE_WARNING)
+    /** The exact data behind the 26 Dec 09:18 Toowoomba run (ce6d2405): GFS at Toowoomba 02:00, ECMWF at Ipswich 00:00. */
+    val TOOWOOMBA_CE6D = AiScenario("toowoomba-ce6d", "Frozen replay of snapshot ce6d2405 (Toowoomba, 26 Dec 2026 data)", "toowoomba", "Toowoomba",
+        obs("Toowoomba", "2026-12-25T23:00:00Z", 19, 22.5, 14.6, 9.0, "N", -27.54, 151.91),
+        severe("2026-12-25T23:18:00Z", listOf(
+            gfs(M(780.0, 65.0, 20.8, 20.0, 32.1, 43.4, 12.6, 4072.0, 5.77), valid = "2026-12-28T02:00", point = "Toowoomba").put("grid", JSONObject().put("latitude", -27.589).put("longitude", 151.992).put("elevation_m", 598)),
+            ecmwf(M(1040.0, null, 21.8, 21.8, 31.9, 43.9, 13.6, 4795.0, 5.86), valid = "2026-12-28T00:00", point = "Ipswich").put("grid", JSONObject().put("latitude", -27.5).put("longitude", 152.75).put("elevation_m", 39))),
+            listOf(Triple("Toowoomba", -27.5598, 151.9507), Triple("Ipswich", -27.6144, 152.7608)), period = "Mon overnight (midnight–6 am)"),
+        frozenNow = 1798240680000L)   // 2026-12-25T23:18:00Z
+
+    /** Two models at the place, valid 3 h apart: local, not aligned in time. */
+    val LOCAL_DIFFERENT_TIMES = hypothetical("local-times", "Hypothetical: two local models, valid times 3 h apart",
+        M(1200.0, -30.0, 29.0, 20.0, 40.0, 60.0, 15.0, 4500.0, 6.6), M(900.0, -60.0, 28.0, 19.0, 37.0, 55.0, 12.0, 4600.0, 6.4),
+        obs("Test Station", "2026-12-25T22:00:00Z", 12, 28.0, 18.5, 12.0, "NE", -27.01, 152.9), validB = "2026-12-27T17:00")
+
+    /** Observation 1 h before the local valid time at the same place: a direct comparison is appropriate. */
+    val OBS_MATCHED = AiScenario("obs-matched", "Hypothetical: observation 1 h before the forecast valid time", "test", "Test Valley",
+        obs("Test Station", "2026-12-25T23:00:00Z", 10, 27.0, 16.0, 15.0, "NW", -27.01, 152.9),
+        severe("2026-12-25T23:10:00Z", listOf(ecmwf(M(1400.0, -40.0, 28.0, 20.5, 36.0, 65.0, 14.0, 4400.0, 6.9), valid = "2026-12-26T10:00", point = "Test Valley"),
+            gfs(M(1250.0, -50.0, 28.5, 20.0, 35.0, 60.0, 12.0, 4450.0, 6.8), valid = "2026-12-26T10:00", point = "Test Valley")),
+            listOf(TEST_PLACE, Triple("Test Ridge", -27.2, 152.9)), period = "Sat morning (6 am–midday)"),
+        frozenNow = 1798240200000L)   // 2026-12-25T23:10:00Z
+
+    val ALL = listOf(FF98_REPLAY, TOOWOOMBA_CE6D, FF98_ALL_MODELS, LOCAL_DIFFERENT_TIMES, OBS_MATCHED, STRONG_DEEP_WEAK_LOW, WEAK_DEEP_STRONG_LOW, HIGH_CAPE_STRONG_CAP, STABLE_WARNING)
 }

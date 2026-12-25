@@ -1,0 +1,89 @@
+name: Android AI Core TEST build (staging app ID, production backend; NOT a release) + W01 emulator check
+# Owner request 26 Dec 2026: Dennis AI Core v0.4.0 integration test APK, installable alongside the existing app.
+# - Staging build type: separate application ID au.com.seqweather.intelligence.staging, version "0.9.4-staging",
+#   launcher name "SEQ Weather AI TEST", debuggable. Then W01 on an emulator without Core (tools/android/ai-w01-check.sh).
+# - Points at the LIVE production backend (https://seq-radar-warnings-mcp.dennisp5.workers.dev).
+# - Signed with a FRESH debug key made on this runner (any existing debug keystore is deleted first); never the
+#   compromised test key (checked), never the release key. No secrets. Nothing is published.
+# - Artifacts of this public repository can be downloaded by any signed-in GitHub user; this test APK holds no secret.
+on:
+  push:
+    branches: ['ai-core/v0.4.0-integration']
+    paths: ['.github/workflows/android-ai-test-build.yml', 'android-app/app/**', 'tools/android/ai-w01-check.sh']
+permissions:
+  contents: read
+jobs:
+  test-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    defaults:
+      run:
+        working-directory: android-app
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+        with:
+          gradle-version: '8.13'
+      - name: Install Android SDK 36
+        run: |
+          SDKMGR=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)
+          "$SDKMGR" --install 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Fresh debug key (delete any existing one; Gradle makes a new one)
+        run: rm -f "$HOME/.android/debug.keystore"
+      - name: Staging build pointed at the production backend
+        run: gradle :app:assembleStaging -PstagingApi=https://seq-radar-warnings-mcp.dennisp5.workers.dev --no-daemon
+      - name: Check, name and checksum
+        id: apk
+        working-directory: .
+        run: |
+          set -euo pipefail
+          BT="$ANDROID_HOME/build-tools/36.0.0"; SRC=android-app/app/build/outputs/apk/staging/app-staging.apk
+          "$BT/aapt2" dump badging "$SRC" | grep -E "^package:|^application-label:" | tee badging.txt
+          grep -q "name='au.com.seqweather.intelligence.staging'" badging.txt || { echo "wrong application ID"; exit 1; }
+          grep -q "versionName='0.9.4-staging'" badging.txt || { echo "wrong version"; exit 1; }
+          grep -q "application-label:'SEQ Weather AI TEST'" badging.txt || { echo "wrong label"; exit 1; }
+          CERT=$("$BT/apksigner" verify --print-certs "$SRC" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)
+          echo "Signing certificate SHA-256 (fresh debug key): $CERT"
+          grep -qix "$CERT" <(grep -E '^[0-9a-f]{64}$' android-app/signing/compromised-certs.sha256) && { echo "REFUSED: compromised key"; exit 1; }
+          unzip -p "$SRC" 'classes*.dex' | strings | grep -q 'https://seq-radar-warnings-mcp.dennisp5.workers.dev' && echo "Backend: production (found in the app)" || { echo "production backend address not found"; exit 1; }
+          unzip -p "$SRC" 'classes*.dex' | strings | grep -q '10.0.2.2:8787' && { echo "local test backend still present"; exit 1; } || true
+          unzip -p "$SRC" 'classes*.dex' | strings | grep -q 'com.dennis.aicore.CompanionService' && echo "Core companion client present" || { echo "Core client missing"; exit 1; }
+          unzip -l "$SRC" | grep -iE '\.(litertlm|tflite|task|bin)$|liblitert' && { echo "unexpected model or runtime file in the APK"; exit 1; } || echo "No model files or AI runtime in the APK"
+          mkdir -p out; APK="SEQ-Weather-AI-TEST-v0.9.4-staging-NOT-A-RELEASE.apk"; cp "$SRC" "out/$APK"
+          (cd out && sha256sum "$APK"); stat -c "APK size %s bytes" "out/$APK"
+          echo "apk=$APK" >> "$GITHUB_OUTPUT"
+      - name: Enable KVM
+        working-directory: .
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: W01 emulator check without Dennis AI Core
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          working-directory: .
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -timezone Australia/Brisbane
+          script: bash -c 'bash tools/android/ai-w01-check.sh "out/${{ steps.apk.outputs.apk }}" au.com.seqweather.intelligence.staging; exit ${PIPESTATUS[0]}'
+      - name: W01 evidence (screenshots and screen text; no APK)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ai-w01-evidence
+          path: ai-evidence/
+          retention-days: 14
+      - name: Test APK only (unzipped)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          path: out/${{ steps.apk.outputs.apk }}
+          archive: false
+          retention-days: 14

@@ -107,6 +107,8 @@ data class WeatherSnapshot(
     val obsTiming: ObservationTiming? = null,
     /** "local_evidence" (every model at the place, one common hour) or "evidence" (models whose best point is the place). */
     val localSource: String = "evidence",
+    /** How many of [regional] (nearest first) fit in the prompt; the rest are shown in the evidence only. */
+    val regionalInPrompt: Int = regional.size,
 )
 
 object SnapshotBuilder {
@@ -247,7 +249,7 @@ object SnapshotBuilder {
         val localRest = localAll.drop(1).sortedBy { if (it.validAest == anchor?.validAest) 0 else 1 }
         val models = listOfNotNull(anchor) + localRest.take(maxOf(0, maxModels - 1))
         val regionalAll = all.filter { it.point != placeLabel }.sortedBy { it.distanceKm ?: Double.MAX_VALUE }
-        val regional = regionalAll.take(maxRegional)
+        val regional = regionalAll.take(maxRegional)   // in the prompt; all of regionalAll stays in the evidence
         fun label(m: ModelEvidence) = "${shortName(m.label)} (valid ${clock(m.validAest) ?: "?"} AEST at ${m.point ?: "?"})"
         val excluded = (localRest.drop(maxOf(0, maxModels - 1)) + regionalAll.drop(maxRegional)).map(::label)
         val align = alignment(models, placeLabel)
@@ -341,10 +343,10 @@ object SnapshotBuilder {
         val summary = "$placeLabel · data ${aest(sourceTime) ?: "time unknown"} · ${models.size} local model${if (models.size == 1) "" else "s"}" +
             (anchor?.validAest?.let { " · valid ${validLabel(it)}" } ?: "") +
             (align?.takeIf { models.size > 1 }?.let { if (it.aligned) " · times aligned" else " · times differ${it.hoursApart?.let { h -> " by ${fmt(Math.abs(h))} h" } ?: ""}" } ?: "") +
-            (if (regional.isNotEmpty()) " · ${regional.size} regional" else "")
+            (if (regionalAll.isNotEmpty()) " · ${regionalAll.size} regional" else "")
         return WeatherSnapshot(id, placeId, placeLabel, created, sourceTime, summary, prompt, typed, typedReason, missing.distinct(),
             warnings, observation, models, excluded, align, keyPeriod, Thresholds.from(severe?.optJSONObject("thresholds")), scenario,
-            regional = regional, obsTiming = obsTiming, localSource = localSource)
+            regional = regionalAll, obsTiming = obsTiming, localSource = localSource, regionalInPrompt = regional.size)
     }
 }
 
@@ -384,7 +386,7 @@ object Evidence {
         for (m in s.models) out += modelBlock(s, m, "Local · ")
         if (s.regional.isNotEmpty()) {
             out += Block("Regional supporting evidence (other places; not local values, not local model agreement)", emptyList())
-            for (m in s.regional) out += modelBlock(s, m, "Regional · ")
+            s.regional.forEachIndexed { i, m -> out += modelBlock(s, m, if (i < s.regionalInPrompt) "Regional · " else "Regional (shown here only, not sent to the AI) · ") }
         }
         if (s.excluded.isNotEmpty()) out += Block("Not sent to the AI", listOf("Models" to s.excluded.joinToString(", ")))
         out += Block("Typed calculator input", listOf("Status" to s.typedReason))

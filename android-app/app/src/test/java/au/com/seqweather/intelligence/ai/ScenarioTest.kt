@@ -59,6 +59,9 @@ class ScenarioTest {
         assertTrue(s.alignment!!.aligned)
         assertTrue(s.prompt.contains("Comparison: Valid times aligned: ECMWF and DWD ICON Global both valid Sun 27 Dec 20:00 AEST at Mooloolah Valley."))
         assertEquals(setOf("NOAA GFS", "UK Met Office Global 10 km"), s.regional.map { it.label }.toSet())
+        assertEquals("two full local models fill the prompt; regional models stay in the evidence", 0, s.regionalInPrompt)
+        assertFalse(s.prompt.contains("REGIONAL SUPPORTING EVIDENCE"))
+        assertTrue(Evidence.text(s).contains("Regional (shown here only, not sent to the AI) · NOAA GFS"))
         assertTrue(s.prompt.contains("Precipitable water not available"))
         assertTrue(s.prompt.length <= SnapshotBuilder.MAX_PROMPT)
     }

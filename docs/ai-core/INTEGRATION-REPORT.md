@@ -115,3 +115,80 @@ About the test APK:
 - No streaming text (protocol 1). Progress is from STATUS replies.
 - The test APK uses the staging configuration: debuggable, and allows plain unencrypted connections, though the app only uses HTTPS to production. It is not for distribution.
 - Publishing a release with this feature waits for the owner's review and for the signing migration (PR #59).
+
+---
+
+# Revision 2 (26 Dec 2026): refinements after the first on-phone run (W12)
+
+W12 on the S23 Ultra (snapshot ff98c4b6) worked end to end, but the AI called the 0–6 km bulk shear (20/23 kt) "significant low-level shear"; the approximate low-level shear was 3/2 kt. Branch `ai-core/v0.4.0-integration` (draft PR #60), commits cf77571, dde2d04, 7be84a7. Dennis AI Core v0.4.0 is unchanged.
+
+## Changes, by request item
+1. **Separate shear layers, with definitions and units.** The snapshot now holds structured evidence (`Param`, `EvidenceValue`, `ModelEvidence`). Each value carries its label, layer definition, unit, how it was obtained (direct / calculated / approximation) and the provider's method note.
+   - Deep-layer bulk shear: "0-6 km above ground: 10 m wind vs wind at 6 km", km/h plus kt.
+   - Approximate low-level shear: "10 m to 850 hPa, about 0-1.5 km above ground; NOT 0-1 km bulk shear", km/h plus kt.
+   - In the prompt: `DEEP-LAYER SHEAR, 0-6 km bulk = 20 kt (38 km/h, calculated)` and `LOW-LEVEL SHEAR, approx. 10 m-850 hPa (about 0-1.5 km, not 0-1 km) = 3 kt (6 km/h, approximation)`.
+2. **Deterministic checks of the AI text** (`ClaimCheck`). Every number is read with its unit and matched to the parameter it is attached to, then compared with the snapshot's values for that parameter (unit conversion, rounding tolerance). Findings:
+   - `MISLABELLED`: the value belongs to another parameter;
+   - `UNSUPPORTED`: the value is not in the data;
+   - `UNSUPPORTED_PARAMETER`: SRH, lifted index and similar were never supplied;
+   - `NO_TRUE_0_1KM`: any value given as 0–1 km shear;
+   - `MISATTRIBUTED`: a model named for another model's value;
+   - `WORDING`: "strong", "weak" and similar against the app's own class thresholds;
+   - `PROBABILITY`, `WARNING_CLAIM` / `WARNING_CONTRADICTION`, `STORM_CLAIM`, `DEVELOPMENT_CLAIM`, `NOT_SUPPLIED_REFERENCE`.
+   - Notes (not conflicts): layer not named, observation not compared, time difference not mentioned, missing sections, over length.
+   - Any REVIEW finding marks the reply "Needs review … Not a reliable conclusion". The text is then shown below the findings as "Unverified AI text", with conflicting sentences marked ⚠. The AI text itself is never edited.
+   - One extra band is a validation heuristic, not a forecast threshold: approximate low-level shear under 10 kt is treated as weak.
+3. **Valid-time alignment.** The first model is the one at the selected place. The second is the one with the same valid time and point, if any. Otherwise the prompt, the evidence and the summary state the difference explicitly, for example: "Valid times NOT aligned: ECMWF valid Sun 27 Dec 20:00 AEST, NOAA GFS valid Sun 27 Dec 18:00 AEST (2 h earlier) … Points differ: … NOAA GFS at Caboolture (grid 40 km from Mooloolah Valley)". Models left out are listed under "Not included".
+4. **Typed measurements still rejected.** `typedJson` is always null for live data and scenarios. Tests assert that no scenario prompt gives a 0–1 km value, and the checker flags any AI value given as 0–1 km shear.
+5. **Prompt.**
+   - "Plain text, at most 100 words, five short sections with these headings: Ingredients: Conditional organisation: Hazards: Limiting factors: Uncertainty:".
+   - Rules: "Quote each number only with its own label and model. Deep-layer shear and low-level shear are different quantities; never call one the other. Compare the measured observation with the models' 2 m values."
+   - The prompt cap is 3,200 characters; Core allows 8,000. The ff98c4b6 replay prompt is about 2,600.
+6. **Non-AI evidence section.** "Evidence used (app data, not AI)" is rendered from the structured values, never from AI text:
+   - warnings, observation, the comparison/alignment line;
+   - per model: run, valid time, lead, point, grid, elevation, distance from the place, then every value with its layer, unit and method;
+   - models not sent, and the typed-input status.
+   - It appears in the card above the AI section, behind "Show the evidence the AI will get" before a run, and in the copied report.
+7. **Completeness.**
+   - Core v0.4.0 documents optional token counts but does not name the keys. The app accepts `outputTokens`, `generatedTokens`, `completionTokens`, `tokensGenerated`, `decodeTokens`, `outputTokenCount` and `tokens`.
+   - The outcomes:
+     - Count ≥ max: "Incomplete: output reached the token limit".
+     - Count < max with no truncation flag: "Not cut off by the output limit".
+     - Count < max but flagged: conservative.
+     - No count: "May be incomplete: Core did not report token statistics, so truncation can be neither confirmed nor ruled out", plus whether the text ends mid-sentence.
+   - The report lists every reply key name, so the next on-phone report shows what Core 0.4.0 actually sends. W12 had no token count.
+8. **Retests.** The TEST tools include six scenarios, each sent to Core like a live snapshot and checked the same way:
+   - frozen replay of ff98c4b6 (ECMWF + GFS, exact W12 data);
+   - the same data with all four models (alignment);
+   - strong deep-layer / weak low-level shear;
+   - weak deep-layer / strong low-level shear;
+   - high CAPE with a strong cap and a drier observation;
+   - stable, warning in force, models not aligned.
+   - The AI text is shown as plain text (markdown removed). The report keeps it verbatim.
+
+## Results
+- **Android CI run 51860135502:** 173/173 unit tests pass, 41 of them for the local AI.
+  - The W12 reply on ff98c4b6 gives "Needs review: 3 conflict(s)":
+    - MISLABELLED "20 kt" (it is ECMWF's deep-layer bulk shear; low-level is 3/2 kt);
+    - MISLABELLED "23 kt" (GFS);
+    - WORDING "significant" for 3/2 kt.
+  - CAPE 960/970, freezing levels 4953/4869 m and PWAT 43/37 mm verify.
+  - Notes: shear layer not named, observation not compared, time difference not mentioned, sections missing, 114 words.
+  - A correct five-section reply on the same data verifies 12 of 12 numbers with no notes.
+  - Strong deep / weak low: "strong low-level shear of 54 kt" gives MISLABELLED plus WORDING. Swapped values give two MISLABELLED. "0-1 km shear of 4 kt" gives NO_TRUE_0_1KM. The correct reply verifies 4 of 4.
+  - The other scenarios behave as listed in `ClaimCheckTest`.
+- **AI TEST build run 51860135425:** W01 emulator check PASSED (14/14). The APK is `SEQ-Weather-AI-TEST-v0.9.4-staging-NOT-A-RELEASE.apk`, artifact 17877477677, 18,955,053 bytes.
+  - SHA-256 d030430641b5ef6f4f83b67d350fc03ec6f5827d0009f55d8926cbcabd87f09f.
+  - Fresh debug certificate 93c56bc1a0bba43670e18fa66bfb7f926121dc07a49e347cf07a9a2e3c02df79. This differs from the previous TEST APK, so uninstall "SEQ Weather AI TEST" first. The real app is unaffected.
+- **Not yet run:** device runs of the new prompt and scenarios (needs the S23 Ultra and Core).
+
+## GFS point for Mooloolah Valley (read-only finding, no change made)
+`/api/severe` evidence picks, per model, the hour and point with the strongest support in the key period, across the area's sampled points (`severe.js`, "Valid-time aligned evidence"). For ff98c4b6 that was Caboolture 18:00 for GFS and UKMO, and Mooloolah Valley 20:00 for ECMWF and ICON. GFS does have a Mooloolah grid point (−26.769, 152.930). The 40 km point came from the "most supportive point" design, not a grid error. The app now labels the point and distance and prefers aligned models.
+
+A Worker change could supply every model's values at one common hour and place, which would give full alignment. It is proposed only: it needs a Worker PR and a deploy approval.
+
+## Device steps for this revision
+1. Uninstall the previous "SEQ Weather AI TEST", then install the new APK.
+2. Pair as before.
+3. Severe tab → Local AI analysis → **Show the evidence the AI will get** → **Analyse this snapshot**. Copy the report.
+4. Test tools → run **TEST: Frozen replay of snapshot ff98c4b6** and **TEST: Hypothetical: strong deep-layer shear, weak low-level shear**, plus any others. Copy each report.

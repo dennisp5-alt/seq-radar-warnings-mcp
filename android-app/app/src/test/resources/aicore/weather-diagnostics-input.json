@@ -1,0 +1,10 @@
+{
+  "surface_temp_c": 31,
+  "dewpoint_c": 23,
+  "cape_j_kg": 2400,
+  "cin_j_kg": -25,
+  "shear_0_6km_kt": 45,
+  "shear_0_1km_kt": 20,
+  "pwat_mm": 48,
+  "freezing_level_m": 4200
+}

@@ -1,0 +1,20 @@
+{
+  "operation": "weather_diagnostics",
+  "input": {
+    "surface_temp_c": 31,
+    "dewpoint_c": 23,
+    "cape_j_kg": 2400,
+    "cin_j_kg": -25,
+    "shear_0_6km_kt": 45,
+    "shear_0_1km_kt": 20,
+    "pwat_mm": 48,
+    "freezing_level_m": 4200
+  },
+  "dewpoint_depression_c": 8,
+  "approx_surface_parcel_lcl_agl_m": 1000,
+  "shear_0_6km_m_s": 23.15,
+  "shear_0_1km_m_s": 10.29,
+  "potential_only": true,
+  "storm_development_confirmed": false,
+  "limitations": "LCL is a rough surface-parcel approximation, not actual cloud base. Bulk shear alone does not establish storm-relative helicity. High freezing level may increase hail melting, not limit updraft height. PWAT measures column moisture, not rainfall totals. No live observations or warnings inferred."
+}

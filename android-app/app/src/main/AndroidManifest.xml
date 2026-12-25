@@ -8,6 +8,11 @@
     <!-- Approximate location only, asked for when the person taps "Use my location" (Phase 9); used once,
          rounded to about 10 km, never in the background. No storage, camera or microphone permissions. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Optional local AI (Dennis AI Core v0.4.0, protocol 1): lets the app see and bind Core's exported companion
+         service on Android 11+. Nothing else of Core is used; no model files, no inference runtime in this app. -->
+    <queries>
+        <package android:name="com.dennis.aicore" />
+    </queries>
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"

@@ -1370,6 +1370,17 @@
      "status": 200
     }
    ]
+  },
+  "actions:51767740765:target_det:1": {
+   "run_id": "actions:51767740765:target_det:1",
+   "kind": "api",
+   "amount": 26,
+   "env": "actions:51767740765",
+   "purpose": "live check target_det",
+   "pool": "standard",
+   "day_aest": "2026-12-25",
+   "created_utc": "2026-12-25T10:06:26.791Z",
+   "status": "open"
   }
  }
 }

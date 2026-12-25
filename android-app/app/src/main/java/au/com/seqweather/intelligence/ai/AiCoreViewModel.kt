@@ -46,7 +46,7 @@ class CoreClientGateway(context: Context, pairingCode: String, listener: Gateway
 private fun Bundle.toMap(): Map<String, Any?> = keySet().associateWith { get(it) }
 
 enum class AiPhase { UNPAIRED, CONNECTING, AUTHORISING, READY, UNAVAILABLE, AUTH_FAILED }
-enum class AiKind { TEST_CALCULATION, TEST_ADVISORY, LIVE_ADVISORY }
+enum class AiKind { TEST_CALCULATION, TEST_ADVISORY, TEST_SCENARIO, LIVE_ADVISORY }
 
 data class AiRequest(val id: Int, val kind: AiKind, val snapshotId: String, val placeLabel: String, val startedMs: Long, val status: String = "Sent")
 
@@ -64,6 +64,11 @@ data class AiOutcome(
     val prompt: String? = null,
     val typedSent: String? = null,
     val typedReason: String? = null,
+    /** The snapshot the request was built from: the non-AI evidence shown beside the AI text. */
+    val snapshot: WeatherSnapshot? = null,
+    /** Deterministic checks of the AI text against that snapshot. */
+    val claims: ClaimReport? = null,
+    val completeness: CompletenessInfo? = null,
 )
 
 /**
@@ -169,6 +174,8 @@ class AiCoreViewModel(app: Application) : AndroidViewModel(app), GatewayListener
     fun runTestCalculation() = submit(AiKind.TEST_CALCULATION, null)
     fun runTestAdvisory() = submit(AiKind.TEST_ADVISORY, null)
     fun analyse(snapshot: WeatherSnapshot) = submit(AiKind.LIVE_ADVISORY, snapshot)
+    /** A TEST scenario or frozen replay (never live data), checked the same way as a live snapshot. */
+    fun runScenario(snapshot: WeatherSnapshot) { if (snapshot.scenario != null) submit(AiKind.TEST_SCENARIO, snapshot) }
 
     private fun submit(kind: AiKind, snapshot: WeatherSnapshot?) {
         val g = gateway; val info = ready
@@ -181,7 +188,7 @@ class AiCoreViewModel(app: Application) : AndroidViewModel(app), GatewayListener
             when (kind) {
                 AiKind.TEST_CALCULATION -> { check(Diagnostics.validate(AiFixture.INPUT).ok); g.calculate(Diagnostics.OPERATION, AiFixture.INPUT) }
                 AiKind.TEST_ADVISORY -> g.run("weather", "e2b", AiFixture.PROMPT, 256, AiFixture.INPUT)
-                AiKind.LIVE_ADVISORY -> g.run("weather", "e2b", snapshot!!.prompt, 256, snapshot.typedJson?.takeIf { Diagnostics.validate(it).ok })
+                AiKind.LIVE_ADVISORY, AiKind.TEST_SCENARIO -> g.run("weather", "e2b", snapshot!!.prompt, 256, snapshot.typedJson?.takeIf { Diagnostics.validate(it).ok })
             }
         } catch (e: Exception) { message = "Could not send to Dennis AI Core (${e.javaClass.simpleName})."; return }
         val req = AiRequest(id, kind, snapId, label, clock())
@@ -219,9 +226,12 @@ class AiCoreViewModel(app: Application) : AndroidViewModel(app), GatewayListener
         outcome = AiOutcome(a.kind, a.snapshotId, snapshot?.summary ?: AiFixture.LABEL, a.placeLabel,
             when (a.kind) { AiKind.TEST_CALCULATION -> "CALCULATE weather_diagnostics (TEST)"; else -> "RUN weather / e2b / 256" },
             result, error, clock() - a.startedMs, checks, mismatch,
-            prompt = when (a.kind) { AiKind.LIVE_ADVISORY -> snapshot?.prompt; AiKind.TEST_ADVISORY -> AiFixture.PROMPT; else -> null },
-            typedSent = when (a.kind) { AiKind.LIVE_ADVISORY -> snapshot?.typedJson; else -> AiFixture.INPUT },
-            typedReason = snapshot?.typedReason)
+            prompt = when (a.kind) { AiKind.LIVE_ADVISORY, AiKind.TEST_SCENARIO -> snapshot?.prompt; AiKind.TEST_ADVISORY -> AiFixture.PROMPT; else -> null },
+            typedSent = when (a.kind) { AiKind.LIVE_ADVISORY, AiKind.TEST_SCENARIO -> snapshot?.typedJson; else -> AiFixture.INPUT },
+            typedReason = snapshot?.typedReason,
+            snapshot = snapshot,
+            claims = if (result != null && snapshot != null && a.kind != AiKind.TEST_CALCULATION) ClaimCheck.check(result.raw, snapshot) else null,
+            completeness = result?.takeIf { a.kind != AiKind.TEST_CALCULATION }?.let { CompletenessInfo.assess(it) })
         active = null; pending = null
     }
 
@@ -251,20 +261,30 @@ class AiCoreViewModel(app: Application) : AndroidViewModel(app), GatewayListener
         val stale = o.kind == AiKind.LIVE_ADVISORY && o.snapshotId != currentSnapshotId
         return buildString {
             appendLine("SEQ Weather $appVersion · local AI report (Dennis AI Core ${ready?.coreVersion ?: "?"}, protocol 1)")
+            if (o.kind == AiKind.TEST_SCENARIO) appendLine("TEST SCENARIO, not live data: ${o.snapshot?.scenario}")
             appendLine("Snapshot: ${o.snapshotId} · ${o.snapshotSummary}${if (stale) " · SUPERSEDED (the screen now shows newer data)" else ""}")
             appendLine("Request: ${o.requested} · client wall time ${o.clientWallMs} ms")
             if (o.error != null) appendLine("Error: ${o.error}")
             if (r != null) {
                 appendLine("Reply: profile ${r.profile} · model ${r.model} · backend ${r.backend} · validated ${r.validated} · possiblyTruncated ${r.possiblyTruncated} · fallbackUsed ${r.fallbackUsed}")
-                appendLine("Timing: load ${r.loadMs} ms · generation ${r.generationMs} ms · total ${r.totalMs} ms · reused ${r.reused} · context ${r.context} · max ${r.max}")
+                appendLine("Timing: load ${r.loadMs} ms · generation ${r.generationMs} ms · total ${r.totalMs} ms · reused ${r.reused} · context ${r.context} · max ${r.max}" +
+                    " · output tokens ${r.outputTokens?.let { "$it (key ${r.outputTokensKey})" } ?: "not reported"} · chars ${r.chars}")
+                appendLine("Reply keys: ${r.keys.joinToString(", ")}")
+                o.completeness?.let { appendLine("Completeness: ${it.label} [${it.state}]") }
                 o.profileMismatch?.let { appendLine("Mismatch: $it") }
                 if (o.checkProblems.isNotEmpty()) appendLine("Check against expected fixture: FAIL (${o.checkProblems.joinToString("; ")})")
-                else if (o.kind != AiKind.LIVE_ADVISORY) appendLine("Check against expected fixture: PASS")
+                else if (o.kind == AiKind.TEST_CALCULATION || o.kind == AiKind.TEST_ADVISORY) appendLine("Check against expected fixture: PASS")
                 if (o.kind == AiKind.TEST_CALCULATION) appendLine("Independent calculation (CPU maths):\n${r.raw}")
                 else {
                     appendLine("Typed measurements sent: ${o.typedSent ?: "none — ${o.typedReason ?: ""}"}")
                     appendLine("Independent calculations: ${r.verifiedCalculations ?: "none"}")
-                    appendLine("AI interpretation (${r.advisoryLabels().joinToString(" · ")}):\n${r.raw}")
+                    o.snapshot?.let { appendLine(Evidence.text(it)) }
+                    o.claims?.let { c ->
+                        appendLine("App checks of the AI text (deterministic, not AI): ${c.headline()}")
+                        c.numbers.forEach { appendLine("  number ${it.text}${it.label?.let { l -> " [$l]" } ?: ""}: ${it.verdict}") }
+                        c.findings.forEach { appendLine("  ${it.severity} ${it.code}: ${it.message}${if (it.quote.isNotEmpty()) " — \"${it.quote}\"" else ""}") }
+                    }
+                    appendLine("AI interpretation (${r.advisoryLabels().joinToString(" · ")}), verbatim:\n${r.raw}")
                     o.prompt?.let { appendLine("Prompt sent:\n$it") }
                 }
             }

@@ -154,4 +154,31 @@ class AiCoreViewModelTest {
         ready(); vm.runTestAdvisory(); vm.unpair()
         assertEquals(AiPhase.UNPAIRED, vm.phase); assertFalse(vm.hasCode); assertTrue(fake.closed); assertNull(vm.active)
     }
+
+    @Test fun scenarioRunIsCheckedAndReportedWithItsEvidence() {
+        ready()
+        val snap = AiScenarios.FF98_REPLAY.snapshot()
+        val w12 = javaClass.getResource("/aicore/w12-reply-ff98c4b6.txt")!!.readText()
+        vm.runScenario(snap)
+        assertEquals("RUN weather e2b 256 -", fake.sent.last())
+        vm.onReply(2, RESULT, mapOf("profile" to "weather", "model" to "e2b", "backend" to "GPU", "raw" to w12, "validated" to false, "possiblyTruncated" to true, "max" to 256))
+        val o = vm.outcome!!
+        assertEquals(AiKind.TEST_SCENARIO, o.kind)
+        assertTrue(o.claims!!.needsReview)
+        assertEquals(Completeness.UNKNOWN_NO_STATS, o.completeness!!.state)
+        val r = vm.report("0.9.4")
+        println(r)
+        assertTrue(r.contains("TEST SCENARIO, not live data: Frozen replay of snapshot ff98c4b6"))
+        assertTrue(r.contains("Evidence used (app data, not AI)"))
+        assertTrue(r.contains("App checks of the AI text (deterministic, not AI): Needs review"))
+        assertTrue(r.contains("REVIEW MISLABELLED"))
+        assertTrue(r.contains("output tokens not reported"))
+        assertTrue(r.contains("Reply keys: backend, max, model, possiblyTruncated, profile, raw, validated"))
+        assertTrue(r.contains("Completeness: May be incomplete: Core did not report token statistics"))
+        assertTrue("verbatim AI text kept in the report", r.contains("**Ingredients and Conditional Storm Organisation:**"))
+        assertFalse(r.contains(CODE))
+        // A live snapshot is never sent through the TEST path.
+        val sent = fake.sent.size
+        vm.runScenario(SnapshotBuilder.build("mooloolah", "Mooloolah Valley", null, null, 0L)); assertEquals(sent, fake.sent.size)
+    }
 }

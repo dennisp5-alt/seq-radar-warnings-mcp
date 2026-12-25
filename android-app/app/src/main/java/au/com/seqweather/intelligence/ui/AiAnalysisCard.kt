@@ -33,6 +33,11 @@ import au.com.seqweather.intelligence.ai.AiCoreViewModel
 import au.com.seqweather.intelligence.ai.AiKind
 import au.com.seqweather.intelligence.ai.AiPhase
 import au.com.seqweather.intelligence.ai.SnapshotBuilder
+import au.com.seqweather.intelligence.ai.AiScenarios
+import au.com.seqweather.intelligence.ai.ClaimReport
+import au.com.seqweather.intelligence.ai.Evidence
+import au.com.seqweather.intelligence.ai.Severity
+import au.com.seqweather.intelligence.ai.WeatherSnapshot
 import au.com.seqweather.intelligence.data.WeatherUiState
 
 /**
@@ -49,6 +54,7 @@ fun AiAnalysisCard(ai: AiCoreViewModel, data: WeatherUiState) {
     LaunchedEffect(snapshot?.id) { ai.onSnapshot(snapshot?.id) }
     var code by remember { mutableStateOf("") }
     var tools by remember { mutableStateOf(false) }
+    var showEvidence by remember { mutableStateOf(false) }
 
     WeatherCard {
         Text("Local AI analysis (optional)", color = TextMain, fontWeight = FontWeight.Bold, fontSize = 16.sp)
@@ -80,6 +86,8 @@ fun AiAnalysisCard(ai: AiCoreViewModel, data: WeatherUiState) {
                 if (snapshot != null) {
                     Text("Snapshot ${snapshot.id}: ${snapshot.summary}", color = TextMuted, fontSize = 11.sp, lineHeight = 15.sp)
                     Text("Typed calculator input: ${snapshot.typedReason}", color = TextMuted, fontSize = 11.sp, lineHeight = 15.sp)
+                    TextButton(onClick = { showEvidence = !showEvidence }) { Text(if (showEvidence) "Hide evidence" else "Show the evidence the AI will get", color = TextMuted) }
+                    if (showEvidence) EvidenceBlock(snapshot)
                 } else Text("The severe weather data has not loaded, so there is nothing to analyse yet.", color = Amber, fontSize = 12.sp)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(enabled = !ai.busy && snapshot != null && ai.ready?.e2b == true, onClick = { snapshot?.let(ai::analyse) }) { Text("Analyse this snapshot") }
@@ -97,23 +105,30 @@ fun AiAnalysisCard(ai: AiCoreViewModel, data: WeatherUiState) {
         ai.outcome?.let { o ->
             val superseded = o.kind == AiKind.LIVE_ADVISORY && o.snapshotId != ai.currentSnapshotId
             if (superseded) Notice("This result belongs to an earlier snapshot (${o.snapshotSummary}). The screen now shows newer data; run the analysis again.", warning = true)
-            if (o.kind != AiKind.LIVE_ADVISORY) Text(au.com.seqweather.intelligence.ai.AiFixture.LABEL.uppercase(), color = Amber, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            if (o.kind == AiKind.TEST_SCENARIO) Text("TEST SCENARIO, NOT LIVE DATA: ${o.snapshot?.scenario}", color = Amber, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            else if (o.kind != AiKind.LIVE_ADVISORY) Text(au.com.seqweather.intelligence.ai.AiFixture.LABEL.uppercase(), color = Amber, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             o.error?.let { Text(it, color = Amber, fontSize = 12.sp) }
             o.result?.let { r ->
                 Text("Reply: ${r.profile} · model ${r.model} · ${r.backend} · ${o.clientWallMs} ms on this phone" +
                     (r.totalMs?.let { " (Core engine $it ms${if (r.reused == true) ", reused" else ""})" } ?: ""), color = TextMuted, fontSize = 11.sp)
                 o.profileMismatch?.let { Text("Check: $it", color = Amber, fontSize = 11.sp) }
-                if (o.kind != AiKind.LIVE_ADVISORY) Text(if (o.checkProblems.isEmpty()) "Independent values match the expected fixture: PASS" else "Fixture check: FAIL (${o.checkProblems.joinToString("; ")})",
+                if (o.kind == AiKind.TEST_CALCULATION || o.kind == AiKind.TEST_ADVISORY) Text(if (o.checkProblems.isEmpty()) "Independent values match the expected fixture: PASS" else "Fixture check: FAIL (${o.checkProblems.joinToString("; ")})",
                     color = if (o.checkProblems.isEmpty()) Teal else Red, fontSize = 12.sp)
                 if (o.kind == AiKind.TEST_CALCULATION) {
                     Text("Independent calculation (CPU maths, no AI)", color = TextMain, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                     SelectionContainer { Text(r.raw ?: "—", color = TextMain, fontSize = 11.sp, lineHeight = 15.sp) }
                 } else {
+                    o.snapshot?.let {
+                        Text("Evidence used (app data, not AI)", color = TextMain, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                        EvidenceBlock(it)
+                    }
                     Text("Independent calculations", color = TextMain, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                     Text(r.verifiedCalculations ?: "None: ${o.typedReason ?: "no typed values were sent"}", color = TextMuted, fontSize = 11.sp, lineHeight = 15.sp)
                     Text("AI interpretation", color = TextMain, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                    r.advisoryLabels().forEach { Text(it, color = Amber, fontSize = 11.sp) }
-                    SelectionContainer { Text(r.raw ?: "—", color = TextMain, fontSize = 13.sp, lineHeight = 19.sp) }
+                    r.advisoryLabels().forEach { Text(it, color = Amber, fontSize = 11.sp, lineHeight = 15.sp) }
+                    val claims = o.claims
+                    if (claims != null) ClaimsBlock(claims)
+                    else SelectionContainer { Text(au.com.seqweather.intelligence.ai.ClaimCheck.plain(r.raw ?: "—"), color = TextMain, fontSize = 13.sp, lineHeight = 19.sp) }
                 }
             }
             OutlinedButton(onClick = { copy(context, ai.report(BuildConfig.VERSION_NAME)) }) { Text("Copy report") }
@@ -125,8 +140,41 @@ fun AiAnalysisCard(ai: AiCoreViewModel, data: WeatherUiState) {
                 OutlinedButton(enabled = !ai.busy, onClick = ai::runTestCalculation) { Text("TEST calculator") }
                 OutlinedButton(enabled = !ai.busy && ai.ready?.e2b == true, onClick = ai::runTestAdvisory) { Text("TEST advisory") }
             }
+            if (tools) {
+                Text("TEST scenarios (not live data): each sends a frozen or hypothetical snapshot and checks the reply.", color = TextMuted, fontSize = 11.sp, lineHeight = 15.sp)
+                AiScenarios.ALL.forEach { sc ->
+                    OutlinedButton(enabled = !ai.busy && ai.ready?.e2b == true, onClick = { ai.runScenario(sc.snapshot()) }, modifier = Modifier.fillMaxWidth()) {
+                        Text("TEST: ${sc.title}", fontSize = 12.sp)
+                    }
+                }
+            }
         }
     }
+}
+
+/** Authoritative values and model metadata from the snapshot itself, rendered without any AI text. */
+@Composable
+private fun EvidenceBlock(s: WeatherSnapshot) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (s.scenario != null) Text("TEST SCENARIO: ${s.scenario}", color = Amber, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Evidence.blocks(s).forEach { b ->
+            Text(b.title, color = TextMain, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, lineHeight = 16.sp)
+            b.rows.forEach { (k, v) -> Text("$k: $v", color = TextMuted, fontSize = 11.sp, lineHeight = 15.sp) }
+        }
+    }
+}
+
+/** The app's deterministic checks first, then the AI text, with conflicting sentences marked and nothing presented as reliable. */
+@Composable
+private fun ClaimsBlock(c: ClaimReport) {
+    Text(c.headline(), color = if (c.needsReview) Red else Teal, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 17.sp)
+    c.findings.forEach { f ->
+        Text((if (f.severity == Severity.REVIEW) "Review: " else "Note: ") + f.message, color = if (f.severity == Severity.REVIEW) Amber else TextMuted, fontSize = 11.sp, lineHeight = 15.sp)
+    }
+    Text(if (c.needsReview) "Unverified AI text (sentences with conflicts marked ⚠):" else "AI text (numbers checked; reasoning not verified):",
+        color = TextMuted, fontSize = 11.sp)
+    val marked = c.plainText.lines().joinToString("\n") { line -> if (line.isNotBlank() && c.flagged.any { line.contains(it) }) "⚠ $line" else line }
+    SelectionContainer { Text(marked, color = if (c.needsReview) TextMuted else TextMain, fontSize = 13.sp, lineHeight = 19.sp) }
 }
 
 private fun copy(context: Context, text: String) {

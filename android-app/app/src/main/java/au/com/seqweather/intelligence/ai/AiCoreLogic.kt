@@ -141,8 +141,13 @@ data class CoreResult(
     val possiblyTruncated: Boolean?, val verifiedCalculations: String?,
     val loadMs: Long?, val generationMs: Long?, val totalMs: Long?, val reused: Boolean?, val ttftMs: Long?,
     val context: Int?, val max: Int?, val chars: Int?,
+    /** Output token count, when Core reports one (the key name is not fixed in the v0.4.0 contract). */
+    val outputTokens: Int? = null, val outputTokensKey: String? = null,
+    /** Every key in the reply (names only, no values), so a report shows what Core actually sent. */
+    val keys: List<String> = emptyList(),
 ) {
     companion object {
+        val TOKEN_KEYS = listOf("outputTokens", "generatedTokens", "completionTokens", "tokensGenerated", "decodeTokens", "outputTokenCount", "tokens")
         fun from(m: Map<String, Any?>): CoreResult {
             fun s(k: String) = m[k] as? String
             fun b(k: String) = m[k] as? Boolean
@@ -150,14 +155,16 @@ data class CoreResult(
             fun i(k: String) = (m[k] as? Number)?.toInt()
             return CoreResult(s("profile"), s("model"), s("backend"), s("raw"), s("text"), b("validated"), s("validation"),
                 s("proposal"), b("fallbackUsed"), b("possiblyTruncated"), s("verified_calculations"),
-                l("loadMs"), l("generationMs"), l("totalMs"), b("reused"), l("ttftMs"), i("context"), i("max"), i("chars"))
+                l("loadMs"), l("generationMs"), l("totalMs"), b("reused"), l("ttftMs"), i("context"), i("max"), i("chars"),
+                TOKEN_KEYS.firstNotNullOfOrNull { i(it) }, TOKEN_KEYS.firstOrNull { i(it) != null }, m.keys.sorted())
         }
     }
 
     /** Labels that must accompany advisory text. validated=false is expected for weather and is not an error. */
     fun advisoryLabels(): List<String> = buildList {
         add("Advisory • factual validation not performed")
-        if (possiblyTruncated != false) add("May be incomplete (possibly truncated or statistics unavailable)")
+        val c = CompletenessInfo.assess(this@CoreResult)
+        add(c.label)
         if (fallbackUsed == true) add("Core used a model fallback")
     }
 }

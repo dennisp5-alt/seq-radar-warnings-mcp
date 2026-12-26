@@ -39,6 +39,7 @@ enum class Screen(val title: String, val icon: ImageVector, val inBottomBar: Boo
 
 class MainActivity : ComponentActivity() {
     private val vm: WeatherViewModel by viewModels()
+    private val ai: au.com.seqweather.intelligence.ai.AiCoreViewModel by viewModels()
 
     override fun onResume() {
         super.onResume()
@@ -96,7 +97,8 @@ class MainActivity : ComponentActivity() {
                                 onRefresh = vm::refresh)
                             Screen.RADAR -> key(data.place.id) { RadarScreen(data.place, openExternal = ::openExternal) }
                             Screen.SEVERE -> SevereScreen(data, openExternal = ::openExternal,
-                                openWarnings = { screen = Screen.ALERTS })
+                                openWarnings = { screen = Screen.ALERTS },
+                                aiSection = { au.com.seqweather.intelligence.ui.AiAnalysisCard(ai, data) })
                             Screen.MODELS -> ModelsScreen(data, openExternal = ::openExternal, onRetryAtmosphere = vm::retryAtmosphere, atmosphereRetrying = vm.atmosphereRetrying)
                             Screen.ALERTS -> AlertsScreen(data, openExternal = ::openExternal)
                             Screen.INSIGHTS -> InsightsScreen(data, openExternal = ::openExternal, openAppSettings = ::openAppSettings)
@@ -106,6 +108,13 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    /** Memory pressure: stop an optional AI request so maps, radar and warnings keep working. */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        @Suppress("DEPRECATION")
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) ai.onLowMemory()
     }
 
     /** App info, where Samsung keeps the battery setting that lets background updates run. */

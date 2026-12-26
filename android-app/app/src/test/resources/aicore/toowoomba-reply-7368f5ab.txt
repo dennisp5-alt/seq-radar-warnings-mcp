@@ -1,0 +1,15 @@
+**Supporting factors:**
+*   CAPE 1160 J/kg (NOAA GFS at Gatton) suggests potential for convection.
+*   High CAPE values indicate sufficient buoyancy.
+
+**Limiting factors:**
+*   Deep-layer shear of 21 kt (NOAA GFS at Gatton) and 20 kt (UK Met Office Global at Ipswich) may inhibit storm development.
+
+**Conditional organisation:**
+*   Low-level shear of 4 kt (NOAA GFS at Gatton) and 8 kt (UK Met Office Global at Ipswich) are relatively low, which may allow for some organization if initiation occurs.
+
+**Conditional hazards:**
+*   High freezing level may increase hail melting.
+
+**Uncertainty:**
+*   Local model values are missing, limiting the assessment of local initiation and precise storm structure.

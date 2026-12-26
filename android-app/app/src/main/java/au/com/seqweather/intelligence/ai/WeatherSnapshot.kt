@@ -234,8 +234,8 @@ object SnapshotBuilder {
         m.value(Param.TD2M)?.let { "2 m dew point ${fmt(it.value, 1)} °C" },
         m.value(Param.PWAT)?.let { "precipitable water ${fmt(it.value)} mm" },
         m.value(Param.DEEP_SHEAR)?.let { "DEEP-LAYER SHEAR (0-6 km) ${fmt(it.knots ?: it.value)} kt" },
-        m.value(Param.LOW_SHEAR)?.let { "LOW-LEVEL SHEAR (approx. 10 m-850 hPa) ${fmt(it.knots ?: it.value)} kt" },
-        m.value(Param.FREEZING)?.let { "freezing level ${fmt(it.value)} m above ground" },
+        m.value(Param.LOW_SHEAR)?.let { "LOW-LEVEL SHEAR (approx.) ${fmt(it.knots ?: it.value)} kt" },
+        m.value(Param.FREEZING)?.let { "freezing level ${fmt(it.value)} m" },
         m.value(Param.LAPSE)?.let { "700-500 hPa lapse rate ${fmt(it.value, 1)} °C/km" },
     ).mapIndexed { i, v -> v ?: MODEL_PARAMS[i].let { p -> missing?.add("${p.label} (${m.label})"); "${p.label} not available" } }.joinToString("; ")
 
@@ -316,13 +316,16 @@ object SnapshotBuilder {
                 (if (regionalAll.isNotEmpty()) "; the place's own elevation is not in the data, and the regional points are at ${regionalAll.mapNotNull { it.gridElevation }.let { e -> if (e.isEmpty()) "unknown elevations" else "${fmt(e.min())}-${fmt(e.max())} m elevation" }}." else ".")
             missing += "local model values"
         }
+        val shared = models.size > 1 && models.all { it.point == models[0].point && it.validAest == models[0].validAest }
+        if (shared) lines += "All local models below: point ${models[0].point}, valid ${validLabel(models[0].validAest)}."
         for (m in models) {
+            if (shared) { lines += "MODEL ${m.label} (${m.sourceKind}), run ${aest(m.runUtc) ?: "unknown"}${m.leadHours?.let { " (lead $it h)" } ?: ""}, grid ${m.gridLat?.let { fmt(it, 2) }},${m.gridLon?.let { fmt(it, 2) }}, elevation ${m.gridElevation?.let { fmt(it) } ?: "?"} m:\n  " + valuesLine(m, missing); continue }
             lines += "MODEL ${m.label} (${m.sourceKind}), run ${aest(m.runUtc) ?: m.runUtc ?: "unknown"}, valid ${validLabel(m.validAest) ?: "unknown"}" +
                 (m.leadHours?.let { " (lead $it h)" } ?: "") + ", point ${m.point ?: "unnamed"}, grid ${m.gridLat?.let { fmt(it, 2) }},${m.gridLon?.let { fmt(it, 2) }}, " +
                 "elevation ${m.gridElevation?.let { fmt(it) } ?: "?"} m:\n  " + valuesLine(m, missing)
         }
         if (models.isNotEmpty() || regional.isNotEmpty()) lines += "Definitions: CAPE as supplied (parcel type not stated); CIN sign as supplied; precipitable water is the whole column, not rainfall; " +
-            "deep-layer shear = 10 m wind vs wind at 6 km above ground (calculated); low-level shear = 10 m to 850 hPa wind difference, about 0-1.5 km (approximation), not 0-1 km bulk shear; " +
+            "deep-layer shear = 10 m wind vs wind at 6 km above ground (calculated); low-level shear (approx.) = 10 m to 850 hPa wind difference, about 0-1.5 km, not 0-1 km bulk shear; " +
             "freezing level is above ground; elevations are the provider's terrain height at each sampled point, not the model's own orography."
         if (regional.isNotEmpty()) {
             lines += "REGIONAL SUPPORTING EVIDENCE (other places; NOT values for $placeLabel and NOT local model agreement):"

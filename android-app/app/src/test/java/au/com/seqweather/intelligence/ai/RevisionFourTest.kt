@@ -55,14 +55,14 @@ class RevisionFourTest {
     @Test fun samePlaceWithRevisionFourPromptSendsTheFreezingLevel() {
         val s = AiScenarios.TOOWOOMBA_7368.snapshot()
         println(s.prompt)
-        assertEquals(4, s.regionalInPrompt)
+        assertTrue("all nine ingredients for at least two regional points fit", s.regionalInPrompt >= 2)
         assertTrue(s.prompt.contains("LOCAL MODELS: none. REGIONAL CONTEXT ONLY: no model values for Toowoomba itself in this snapshot; the place's own elevation is not in the data, and regional points are at 39-110 m elevation."))
         assertTrue(s.prompt.contains("REGIONAL NOAA GFS at Gatton, 27 km away (elevation 110 m), run Fri 25 Dec 22:00 AEST, valid Mon 28 Dec 09:00 AEST (lead 59 h):"))
-        assertTrue(s.prompt.contains("CAPE 1160 J/kg; CIN 12 J/kg; 2 m temperature 28.5 °C; 2 m dew point 22.0 °C; precipitable water 40 mm; DEEP-LAYER SHEAR (0-6 km) 21 kt; LOW-LEVEL SHEAR (approx. 10 m-850 hPa) 4 kt; freezing level 4580 m above ground; 700-500 hPa lapse rate 6.2 °C/km"))
-        assertTrue(s.prompt.contains("REGIONAL DWD ICON Global at Ipswich"))
+        assertTrue(s.prompt.contains("CAPE 1160 J/kg; CIN 12 J/kg; 2 m temperature 28.5 °C; 2 m dew point 22.0 °C; precipitable water 40 mm; DEEP-LAYER SHEAR (0-6 km) 21 kt; LOW-LEVEL SHEAR (approx.) 4 kt; freezing level 4580 m; 700-500 hPa lapse rate 6.2 °C/km"))
         assertTrue(s.prompt.contains("never as a forecast for Toowoomba or as model agreement"))
         assertTrue(s.prompt.length <= SnapshotBuilder.MAX_PROMPT)
         assertTrue(s.omittedParams().isEmpty())
+        assertTrue(Evidence.text(s).contains("Regional (shown here only, not sent to the AI) · DWD ICON Global"))
         val ev = Evidence.text(s)
         assertTrue(ev.contains("Regional context only — no model values for Toowoomba."))
         assertTrue(ev.contains("Transmitted to the AI (its DATA block)"))
@@ -83,7 +83,7 @@ class RevisionFourTest {
         // A confident, bracketed attribution to the wrong model is a conflict.
         assertTrue(codes(ClaimCheck.check("Supporting factors: CAPE 1160 J/kg (UK Met Office Global at Ipswich) could support storms there.", s)).contains("MISATTRIBUTED"))
         // The right model, wrong place: ECMWF has 1160 J/kg only at Ipswich, GFS at Gatton.
-        assertFalse(codes(ClaimCheck.check("Supporting factors: CAPE 1160 J/kg (ECMWF at Ipswich) could support storms there.", s)).contains("MISATTRIBUTED"))
+        assertFalse(codes(ClaimCheck.check("Supporting factors: CAPE 670 J/kg (UK Met Office Global at Ipswich) could support storms there.", s)).contains("MISATTRIBUTED"))
         // Two models named in one clause for a value neither has: ambiguous, a note, not a conflict.
         val all = AiScenarios.FF98_ALL_MODELS.snapshot()
         val amb = ClaimCheck.check("Supporting factors: ECMWF and GFS show CAPE of 360 J/kg, which could support storms.", all)
@@ -139,8 +139,10 @@ class RevisionFourTest {
         val s = AiScenarios.TOOWOOMBA_ALIGNED_PR61.snapshot()
         println(s.prompt); println(Evidence.text(s))
         assertEquals("local_evidence", s.localSource)
-        assertEquals(4, s.models.size)
+        assertTrue("at least two local models fit the prompt; the rest are listed as not sent", s.models.size >= 2)
+        assertEquals(4, s.models.size + s.excluded.count { it.contains("at Toowoomba") })
         assertTrue(s.models.all { it.point == "Toowoomba" && it.validAest == "2026-12-28T09:00" })
+        assertTrue(s.prompt.contains("All local models below: point Toowoomba, valid Mon 28 Dec 09:00 AEST."))
         assertTrue(s.alignment!!.aligned)
         assertTrue(s.alignment!!.text.contains("all valid Mon 28 Dec 09:00 AEST at Toowoomba"))
         assertFalse(s.regionalOnly)

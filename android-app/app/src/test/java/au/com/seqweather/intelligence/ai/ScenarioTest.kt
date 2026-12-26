@@ -25,7 +25,7 @@ class ScenarioTest {
         assertTrue(s.prompt.contains("Comparison: Only one local model (NOAA GFS) at Toowoomba: no local multi-model comparison."))
         assertTrue(s.prompt.contains("REGIONAL SUPPORTING EVIDENCE (other places; NOT values for Toowoomba and NOT local model agreement):"))
         assertTrue(s.prompt.contains("REGIONAL ECMWF IFS 0.25° at Ipswich, 79 km away (elevation 39 m vs local 598 m), run Fri 25 Dec 22:00 AEST, valid Mon 28 Dec 00:00 AEST (lead 50 h):"))
-        assertTrue(s.prompt.contains("CAPE 1040 J/kg; CIN not available; 2 m temperature 21.8 °C; 2 m dew point 21.8 °C; precipitable water 32 mm; DEEP-LAYER SHEAR (0-6 km) 24 kt; LOW-LEVEL SHEAR (approx. 10 m-850 hPa) 7 kt; freezing level 4795 m above ground; 700-500 hPa lapse rate 5.9 °C/km"))
+        assertTrue(s.prompt.contains("CAPE 1040 J/kg; CIN not available; 2 m temperature 21.8 °C; 2 m dew point 21.8 °C; precipitable water 32 mm; DEEP-LAYER SHEAR (0-6 km) 24 kt; LOW-LEVEL SHEAR (approx.) 7 kt; freezing level 4795 m; 700-500 hPa lapse rate 5.9 °C/km"))
         assertFalse("no full Ipswich model block", s.prompt.contains("MODEL ECMWF"))
         val t = s.obsTiming!!
         assertFalse(t.comparable); assertEquals(41.0, t.hoursToValid!!, 0.01)
@@ -47,7 +47,7 @@ class ScenarioTest {
         assertEquals(listOf("ECMWF IFS 0.25°"), s.models.map { it.label })
         assertEquals(listOf("Caboolture"), s.regional.map { it.point })
         assertTrue(s.prompt.contains("DEEP-LAYER SHEAR (0-6 km) 20 kt"))
-        assertTrue(s.prompt.contains("LOW-LEVEL SHEAR (approx. 10 m-850 hPa) 3 kt"))
+        assertTrue(s.prompt.contains("LOW-LEVEL SHEAR (approx.) 3 kt"))
         assertTrue(s.prompt.contains("NOAA GFS at Caboolture, 40 km away"))
         assertFalse(s.obsTiming!!.comparable); assertEquals(36.0, s.obsTiming!!.hoursToValid!!, 0.01)
         assertTrue(s.prompt.startsWith("TEST SCENARIO \"Frozen replay of snapshot ff98c4b6 (26 Dec 2026 data)\" (not live data)"))

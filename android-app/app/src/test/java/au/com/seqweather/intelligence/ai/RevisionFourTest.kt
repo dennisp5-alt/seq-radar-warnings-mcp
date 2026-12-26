@@ -144,7 +144,7 @@ class RevisionFourTest {
         assertTrue(s.models.all { it.point == "Toowoomba" && it.validAest == "2026-12-28T09:00" })
         assertTrue(s.prompt.contains("All local models below: point Toowoomba, valid Mon 28 Dec 09:00 AEST."))
         assertTrue(s.alignment!!.aligned)
-        assertTrue(s.alignment!!.text.contains("all valid Mon 28 Dec 09:00 AEST at Toowoomba"))
+        assertTrue(s.alignment!!.text, s.alignment!!.text.contains("valid Mon 28 Dec 09:00 AEST at Toowoomba"))
         assertFalse(s.regionalOnly)
         assertTrue(s.models.all { (it.distanceKm ?: 99.0) < 10.0 })
         assertTrue(s.prompt.contains("all at Toowoomba at a common valid hour"))

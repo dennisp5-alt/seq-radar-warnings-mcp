@@ -340,8 +340,14 @@ object ClaimCheck {
         }
 
         /** A number that matched nothing sent to the AI: in the complete data but not transmitted, or not in the data at all. */
-        val sectionBodies = sectionsOf(text)
-        fun sectionFor(sentence: String): String? = sectionBodies.entries.firstOrNull { it.value.contains(sentence) }?.key
+        // Section of a sentence by position: from its heading to the next heading (a heading may share the sentence's line).
+        val sectionStarts = SnapshotBuilder.HEADINGS.mapNotNull { h ->
+            Regex("(?im)^\\s*-?\\s*" + h.replace(" ", "\\s+").replace("organisation", "organi[sz]ation") + "\\s*:").find(text)?.let { h to it.range.first }
+        }.sortedBy { it.second }
+        fun sectionFor(sentence: String): String? {
+            val at = text.indexOf(sentence).takeIf { it >= 0 } ?: return null
+            return sectionStarts.lastOrNull { it.second <= at }?.first
+        }
 
         val up = Regex("\\b(higher|greater|larger|more|stronger|steeper|deeper|wetter|moister|warmer)\\b", RegexOption.IGNORE_CASE)
         val down = Regex("\\b(lower|smaller|less|weaker|shallower|drier|cooler|colder)\\b", RegexOption.IGNORE_CASE)

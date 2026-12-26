@@ -7,7 +7,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -16,4 +16,7 @@ jobs:
         with: { node-version: '22' }
       - run: npm install --no-save --no-audit --no-fund fast-xml-parser@5
       - run: node --test test/*.test.js
-      - run: node tools/review/pr61-live-check.mjs
+      - name: Equivalence with main on mocked providers (everything except local_evidence identical)
+        run: node tools/review/pr61-equivalence.mjs "$PWD/main-src"
+      - name: Live providers, local_evidence contents
+        run: node tools/review/pr61-live-check.mjs

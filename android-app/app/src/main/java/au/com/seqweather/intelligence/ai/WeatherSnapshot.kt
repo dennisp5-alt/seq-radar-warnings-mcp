@@ -131,6 +131,8 @@ object SnapshotBuilder {
     /** Maximum station-to-place distance for a direct comparison, when the station location is known. */
     const val OBS_MAX_KM = 25.0
     const val MAX_REGIONAL = 2
+    /** Local models sent when they fit (compact lines); regional evidence is dropped first, then local models, never values. */
+    const val MAX_LOCAL = 4
     /** With no local model, more regional points can be shown (still never as local values). */
     const val MAX_REGIONAL_ONLY = 4
     val MODEL_PARAMS = listOf(Param.CAPE, Param.CIN, Param.T2M, Param.TD2M, Param.PWAT, Param.DEEP_SHEAR, Param.LOW_SHEAR, Param.FREEZING, Param.LAPSE)
@@ -187,6 +189,14 @@ object SnapshotBuilder {
         if (models.isEmpty()) return null
         val a = models[0]
         if (models.size == 1) return Alignment(true, true, null, "Only one local model (${shortName(a.label)}) at $placeLabel: no local multi-model comparison.")
+        if (models.size > 2) {
+            val names = models.map { shortName(it.label) }.let { n -> n.dropLast(1).joinToString(", ") + " and " + n.last() }
+            val secs = models.mapNotNull { validInstant(it.validAest)?.epochSecond }
+            val spread = if (secs.size == models.size) (secs.max() - secs.min()) / 3600.0 else null
+            return if (models.map { it.validAest }.distinct().size == 1) Alignment(true, true, 0.0, "Valid times aligned: $names all valid ${validLabel(a.validAest)} at $placeLabel.")
+                else Alignment(false, true, spread, "Valid times NOT aligned at $placeLabel: " + models.joinToString("; ") { "${shortName(it.label)} ${validLabel(it.validAest)}" } +
+                    (spread?.let { " (spread ${fmt(it)} h)" } ?: "") + "; differences may partly reflect timing.")
+        }
         val b = models[1]
         val hours = runCatching { (validInstant(a.validAest)!!.epochSecond - validInstant(b.validAest)!!.epochSecond) / 3600.0 }.getOrNull()
         val sameTime = a.validAest == b.validAest
@@ -229,7 +239,7 @@ object SnapshotBuilder {
         m.value(Param.LAPSE)?.let { "700-500 hPa lapse rate ${fmt(it.value, 1)} °C/km" },
     ).mapIndexed { i, v -> v ?: MODEL_PARAMS[i].let { p -> missing?.add("${p.label} (${m.label})"); "${p.label} not available" } }.joinToString("; ")
 
-    fun build(placeId: String, placeLabel: String, observations: JSONObject?, severe: JSONObject?, nowMs: Long, maxModels: Int = 2, scenario: String? = null,
+    fun build(placeId: String, placeLabel: String, observations: JSONObject?, severe: JSONObject?, nowMs: Long, maxModels: Int = MAX_LOCAL, scenario: String? = null,
               maxRegional: Int = -1, obsMatchHours: Double = OBS_MATCH_HOURS): WeatherSnapshot {
         val created = Instant.ofEpochMilli(nowMs).toString()
         val missing = mutableListOf<String>()
@@ -303,21 +313,21 @@ object SnapshotBuilder {
             align?.let { lines += "Comparison: ${it.text}" }
         } else {
             lines += "LOCAL MODELS: none. REGIONAL CONTEXT ONLY: no model values for $placeLabel itself in this snapshot" +
-                (if (regionalAll.isNotEmpty()) "; the place's own elevation is not in the data, and regional grids are at ${regionalAll.mapNotNull { it.gridElevation }.let { e -> if (e.isEmpty()) "unknown heights" else "${fmt(e.min())}-${fmt(e.max())} m" }}." else ".")
+                (if (regionalAll.isNotEmpty()) "; the place's own elevation is not in the data, and the regional points are at ${regionalAll.mapNotNull { it.gridElevation }.let { e -> if (e.isEmpty()) "unknown elevations" else "${fmt(e.min())}-${fmt(e.max())} m elevation" }}." else ".")
             missing += "local model values"
         }
         for (m in models) {
             lines += "MODEL ${m.label} (${m.sourceKind}), run ${aest(m.runUtc) ?: m.runUtc ?: "unknown"}, valid ${validLabel(m.validAest) ?: "unknown"}" +
-                (m.leadHours?.let { " (lead $it h)" } ?: "") + ", point ${m.point ?: "unnamed"}, grid ${m.gridLat?.let { fmt(it, 2) }},${m.gridLon?.let { fmt(it, 2) }} " +
-                "${m.gridElevation?.let { fmt(it) } ?: "?"} m:\n  " + valuesLine(m, missing)
+                (m.leadHours?.let { " (lead $it h)" } ?: "") + ", point ${m.point ?: "unnamed"}, grid ${m.gridLat?.let { fmt(it, 2) }},${m.gridLon?.let { fmt(it, 2) }}, " +
+                "elevation ${m.gridElevation?.let { fmt(it) } ?: "?"} m:\n  " + valuesLine(m, missing)
         }
         if (models.isNotEmpty() || regional.isNotEmpty()) lines += "Definitions: CAPE as supplied (parcel type not stated); CIN sign as supplied; precipitable water is the whole column, not rainfall; " +
             "deep-layer shear = 10 m wind vs wind at 6 km above ground (calculated); low-level shear = 10 m to 850 hPa wind difference, about 0-1.5 km (approximation), not 0-1 km bulk shear; " +
-            "freezing level and heights are above the model's ground."
+            "freezing level is above ground; elevations are the provider's terrain height at each sampled point, not the model's own orography."
         if (regional.isNotEmpty()) {
             lines += "REGIONAL SUPPORTING EVIDENCE (other places; NOT values for $placeLabel and NOT local model agreement):"
             for (r in regional) {
-                val elev = r.gridElevation?.let { e -> "grid ${fmt(e)} m" + (models.firstOrNull()?.gridElevation?.let { l -> " vs local grid ${fmt(l)} m" } ?: "") } ?: "grid height unknown"
+                val elev = r.gridElevation?.let { e -> "elevation ${fmt(e)} m" + (models.firstOrNull()?.gridElevation?.let { l -> " vs local ${fmt(l)} m" } ?: "") } ?: "elevation unknown"
                 lines += "  REGIONAL ${r.label} at ${r.point ?: "?"}${r.distanceKm?.let { ", ${fmt(it)} km away" } ?: ""} ($elev), run ${aest(r.runUtc) ?: "unknown"}, valid ${validLabel(r.validAest) ?: "?"}" +
                     (r.leadHours?.let { " (lead $it h)" } ?: "") + ":\n    " + valuesLine(r, null)
             }
@@ -386,7 +396,7 @@ object Evidence {
     private fun modelBlock(s: WeatherSnapshot, m: ModelEvidence, prefix: String): Block {
         val head = "$prefix${m.label} (${m.sourceKind}) · run ${SnapshotBuilder.aest(m.runUtc) ?: m.runUtc ?: "?"} · valid ${SnapshotBuilder.validLabel(m.validAest) ?: "?"}" +
             (m.leadHours?.let { " · lead $it h" } ?: "") + " · point ${m.point ?: "?"} · grid ${m.gridLat?.let { SnapshotBuilder.fmt(it, 3) }},${m.gridLon?.let { SnapshotBuilder.fmt(it, 3) }}" +
-            (m.gridElevation?.let { " (${SnapshotBuilder.fmt(it)} m)" } ?: "") + (m.distanceKm?.let { " · ${SnapshotBuilder.fmt(it)} km from ${s.placeLabel}" } ?: "")
+            (m.gridElevation?.let { " · elevation ${SnapshotBuilder.fmt(it)} m" } ?: "") + (m.distanceKm?.let { " · ${SnapshotBuilder.fmt(it)} km from ${s.placeLabel}" } ?: "")
         return Block(head, listOf(Param.CAPE, Param.CIN, Param.T2M, Param.TD2M, Param.PWAT, Param.DEEP_SHEAR, Param.LOW_SHEAR, Param.FREEZING, Param.LAPSE).map { p ->
             "${p.label} [${p.layer}]" to (m.value(p)?.let(::value) ?: "not available")
         })

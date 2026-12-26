@@ -24,7 +24,7 @@ class ScenarioTest {
         assertTrue(s.prompt.contains("LOCAL MODEL for Toowoomba"))
         assertTrue(s.prompt.contains("Comparison: Only one local model (NOAA GFS) at Toowoomba: no local multi-model comparison."))
         assertTrue(s.prompt.contains("REGIONAL SUPPORTING EVIDENCE (other places; NOT values for Toowoomba and NOT local model agreement):"))
-        assertTrue(s.prompt.contains("REGIONAL ECMWF IFS 0.25° at Ipswich, 79 km away (grid 39 m vs local grid 598 m), run Fri 25 Dec 22:00 AEST, valid Mon 28 Dec 00:00 AEST (lead 50 h):"))
+        assertTrue(s.prompt.contains("REGIONAL ECMWF IFS 0.25° at Ipswich, 79 km away (elevation 39 m vs local 598 m), run Fri 25 Dec 22:00 AEST, valid Mon 28 Dec 00:00 AEST (lead 50 h):"))
         assertTrue(s.prompt.contains("CAPE 1040 J/kg; CIN not available; 2 m temperature 21.8 °C; 2 m dew point 21.8 °C; precipitable water 32 mm; DEEP-LAYER SHEAR (0-6 km) 24 kt; LOW-LEVEL SHEAR (approx. 10 m-850 hPa) 7 kt; freezing level 4795 m above ground; 700-500 hPa lapse rate 5.9 °C/km"))
         assertFalse("no full Ipswich model block", s.prompt.contains("MODEL ECMWF"))
         val t = s.obsTiming!!
@@ -35,9 +35,9 @@ class ScenarioTest {
         assertTrue(s.summary.contains("1 local model") && s.summary.contains("1 regional"))
         assertTrue(s.prompt.length <= SnapshotBuilder.MAX_PROMPT)
         val ev = Evidence.text(s)
-        assertTrue(ev.contains("Local · NOAA GFS (deterministic)") && ev.contains("grid -27.589,151.992 (598 m)"))
+        assertTrue(ev.contains("Local · NOAA GFS (deterministic)") && ev.contains("grid -27.589,151.992 · elevation 598 m"))
         assertTrue(ev.contains("Regional supporting evidence (other places; not local values, not local model agreement)"))
-        assertTrue(ev.contains("Regional · ECMWF IFS 0.25° (deterministic) · run Fri 25 Dec 22:00 AEST · valid Mon 28 Dec 00:00 AEST · lead 50 h · point Ipswich · grid -27.500,152.750 (39 m) · 79 km from Toowoomba"))
+        assertTrue(ev.contains("Regional · ECMWF IFS 0.25° (deterministic) · run Fri 25 Dec 22:00 AEST · valid Mon 28 Dec 00:00 AEST · lead 50 h · point Ipswich · grid -27.500,152.750 · elevation 39 m · 79 km from Toowoomba"))
         assertTrue(ev.contains("Timing: CURRENT conditions only"))
     }
 

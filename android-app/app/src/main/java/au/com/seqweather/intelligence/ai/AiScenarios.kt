@@ -123,5 +123,10 @@ object AiScenarios {
             listOf(Triple("Toowoomba", -27.56056, 151.95386), Triple("Gatton", -27.55873, 152.27618), Triple("Ipswich", -27.62343, 152.76067)), period = "Mon morning (6 am–midday)"),
         frozenNow = 1798243740000L)   // 2026-12-26T00:09:00Z
 
-    val ALL = listOf(FF98_REPLAY, TOOWOOMBA_CE6D, TOOWOOMBA_7368, FF98_ALL_MODELS, LOCAL_DIFFERENT_TIMES, OBS_MATCHED, STRONG_DEEP_WEAK_LOW, WEAK_DEEP_STRONG_LOW, HIGH_CAPE_STRONG_CAP, STABLE_WARNING)
+    /** Aligned local investigation: every model at Toowoomba at one common hour (Worker PR #61 output, captured before deployment). */
+    val TOOWOOMBA_ALIGNED_PR61 = AiScenario("toowoomba-aligned", "Frozen aligned local evidence for Toowoomba (Worker PR #61, pre-deployment capture 26 Dec)", "toowoomba", "Toowoomba",
+        obs("Toowoomba", "2026-12-26T00:00:00Z", 26, 23.3, 10.0, 17.0, "N", -27.54, 151.91),
+        JSONObject(AiScenarioData.TOOWOOMBA_LOCAL_EVIDENCE_PR61), frozenNow = 1798244760000L)   // 2026-12-26T00:26:00Z
+
+    val ALL = listOf(FF98_REPLAY, TOOWOOMBA_CE6D, TOOWOOMBA_7368, TOOWOOMBA_ALIGNED_PR61, FF98_ALL_MODELS, LOCAL_DIFFERENT_TIMES, OBS_MATCHED, STRONG_DEEP_WEAK_LOW, WEAK_DEEP_STRONG_LOW, HIGH_CAPE_STRONG_CAP, STABLE_WARNING)
 }

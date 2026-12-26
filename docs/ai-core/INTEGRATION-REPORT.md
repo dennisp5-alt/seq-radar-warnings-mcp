@@ -289,3 +289,112 @@ With these, the app could replace `UNKNOWN_NO_STATS` with a confirmed state.
 - **Heuristics.** Reasoning and interpretation checks are keyword and structure heuristics. They can miss poor reasoning or flag good phrasing; they are not scientific validation.
 - **Completeness.** Core 0.4.0 has no token statistics, so completeness stays "may be incomplete" unless Core changes.
 - **Release.** Nothing is merged, deployed or published. The release work stays paused for the signing keys.
+
+---
+
+# Revision 4 (26 Dec 2026): attribution, evidence support, regional-only mode, comparisons
+
+Requested by Dennis on 26 Dec at 10:16. App: branch `ai-core/v0.4.0-integration` (draft PR #60), commits 8e7789d to 0caa175. Worker: PR #61, reviewed separately in `Worker-PR61-pre-deployment-review.md`. Dennis AI Core 0.4.0 is unchanged, and `UNKNOWN_NO_STATS` stays.
+
+## Changes
+**A. Attribution.**
+- Models are identified by model id with whole-word aliases:
+  - ECMWF: "ecmwf ifs", "ecmwf", "ifs";
+  - GFS: "noaa gfs", "gfs";
+  - ICON: "dwd icon global", "dwd icon", "icon global", "icon";
+  - UKMO: "uk met office global", "uk met office", "met office", "ukmo", "uk met".
+- Models without an entry are recognised by their full label only.
+- "gfs" never matches GEFS, AIGFS or AIGEFS, and a bare "NOAA" is not GFS.
+- A model named next to an ensemble word (ensemble, EPS, GEFS, member, control, mean, spread) is not the deterministic model.
+- How a number is attributed: a model and/or place anywhere inside the brackets right after the number, or else named earlier in the same clause (clauses split at `;`, while, whereas, but) with no other number in between.
+- Each number is checked against that model, at that place, for that measurement.
+- A confident mismatch is `MISATTRIBUTED` (conflict). Two models named, or a model not in the data, gives `ATTRIBUTION_AMBIGUOUS` (note).
+
+**B. Reasoning review notes** (heuristics, never conflicts or validated conclusions):
+- `SHEAR_INITIATION`: shear said to inhibit or prevent development. Initiation and organisation/longevity are kept distinct.
+- `LOW_SHEAR_ORGANISATION`: organisation tied to low-level shear alone ("weak … may allow organisation", "will organise").
+- `STORM_MODE_FROM_SHEAR`: storm type inferred from shear without any other ingredient in the clause.
+- No numeric thresholds were added for these.
+- New interpretation vocabulary: suggest*, indicat*, sufficient, buoyan*. Matching words is not taken as proof of meaningful reasoning.
+
+**C. Regional-only mode.**
+- With no local model, the card, the evidence section and the report all show "Regional context only — no model values for <place>.".
+- The prompt says regional values describe their own places, never a forecast for the place or model agreement.
+- Checks: `LOCAL_FORECAST_CLAIM` (for example "Toowoomba will see storms"), `REGIONAL_AS_LOCAL` (a regional value applied to the place) and `CONSENSUS_CLAIM`.
+- Regional investigation stays available: up to 4 regional points when there is no local model, as many as fit.
+
+**D. Evidence actually transmitted.** The checker now separates four things:
+- the app's complete dataset (evidence section);
+- what was transmitted to the AI (a new "Transmitted to the AI (its DATA block)" block, per model);
+- omitted parameters;
+- the AI's claims.
+
+Numbers are checked only against transmitted values. A value found only in the complete data is `NOT_TRANSMITTED` (conflict). Level words (high, low, strong, weak …) and trend words (increasing, rising, falling …) need transmitted evidence:
+- `UNSUPPORTED_CHARACTERISATION`: no value for that parameter was sent.
+- `UNSUPPORTED_TREND`: one valid time per model gives no trend. The one supported trend is the current observation followed by a local forecast of the same quantity.
+
+These are reported under a new group, "Support in the evidence sent to the AI".
+
+**E. Evidence selection.**
+- One compact line per model, in a fixed order: CAPE, CIN, 2 m temperature, 2 m dew point, precipitable water, deep-layer shear (0–6 km), low-level shear (approx.), freezing level, 700–500 hPa lapse rate.
+- Each line also carries run, valid time, lead, point, grid, elevation and distance.
+- Regional lines now carry all nine ingredients, not four.
+- Definitions and limitations are stated once: CAPE parcel not stated, CIN sign as supplied, precipitable water is not rainfall, shear layers, approximation, not 0–1 km, heights above ground, elevation = the provider's terrain height.
+- Missing values are named, never estimated.
+- Aligned local models share one "point, valid time" line.
+- Priority when space is short: regional lines are dropped first, then local models, never values.
+- **Budget finding:**
+  - Prompts are 3,067–3,547 characters (about 900–1,000 tokens at about 3.5 characters per token; 3,600-character cap).
+  - That fits all nine ingredients for 2 models (3 when aligned at one place and time), not 4.
+  - Core's context is 2048 tokens and its own system prompt size is not reported, so a 512-token reply leaves an unknown margin.
+  - More models would need a terser table format, which risks the label confusion we are guarding against, or a larger Core context, which would be a Core change.
+
+**G. Controlled comparisons.**
+- Test tools have an E2B/E4B choice and a 256/512 choice.
+- "Compare runs" sends the same frozen snapshot through E2B/256, E2B/512 and E4B/512 (if E4B is imported), one request at a time.
+- "Copy comparison report" then gives: model, output allowance, wall time, load and generation time, reuse, characters, words, completeness, every check group, the findings, each reply verbatim, and the identical prompt.
+
+## Frozen evidence packages (TEST scenarios in the app)
+1. **Toowoomba snapshot 7368f5ab:** regional only, the exact 10:09 data, sent with the revision 4 prompt. The unit tests also replay the exact revision 3 transmission (2 regional lines; CAPE, shears and dew point only).
+2. **Toowoomba overnight ce6d2405:** GFS local, Ipswich regional.
+3. **W12 Mooloolah Valley ff98c4b6.**
+4. **Aligned local Toowoomba:** real Worker PR #61 output captured before deployment (26 Dec 00:25 UTC). All four models at Toowoomba, Mon 09:00; 3 fit in the prompt.
+
+Plus the hypothetical scenarios from revisions 2 and 3.
+
+## Tests run
+- **Android unit tests:** 194/194 (run 51871902469), 62 of them local-AI.
+- **7368f5ab regression** (exact reply, exact transmitted evidence):
+  - no `MISATTRIBUTED` (the revision 3 false positives are gone);
+  - all 5 numbers verified with model and place;
+  - `UNSUPPORTED_CHARACTERISATION` for "High freezing level" (no freezing level was sent; the complete data had 4580–4766 m);
+  - review notes `SHEAR_INITIATION` and `LOW_SHEAR_ORGANISATION`;
+  - Supporting factors now count as interpreted.
+- **Attribution:**
+  - a bracketed wrong model is a conflict;
+  - two models named for a value neither has is an ambiguity note;
+  - GEFS, AIGFS, bare NOAA and "ECMWF ensemble mean" are not treated as GFS or ECMWF;
+  - "NOAA GFS" is.
+- **Evidence:** a value only in the complete data gives `NOT_TRANSMITTED`. "CAPE is increasing" gives `UNSUPPORTED_TREND`. "Forecast to rise from 14.6 °C now to 20.0 °C" (observation + local GFS) is supported.
+- **Reasoning notes:**
+  - shear "will suppress initiation" gives a note; CIN inhibiting initiation does not;
+  - "weak low-level shear will allow storms to organise" gives a note; "little support for rotation" does not;
+  - "54 kt means supercells" gives a note; with CAPE in the clause it does not.
+- **Regional-only:** "Toowoomba will see storms" gives `LOCAL_FORECAST_CLAIM`. "Toowoomba has CAPE of 1160 J/kg" gives `REGIONAL_AS_LOCAL`. "The models agree" gives `CONSENSUS_CLAIM`. A correctly placed regional statement passes.
+- **Comparison:** E2B/256, E2B/512 and E4B/512 sent in order with identical evidence; the report contains all three and the banner.
+- **Budgets:** every scenario prompt is within the cap; per-scenario sizes are in the CI log.
+- **Earlier regressions** (revisions 2 and 3) still pass.
+- **AI TEST build** (run 51871902458): W01 emulator check PASSED 14/14 on re-run. The first attempt's UI dumps returned nothing (an emulator problem, with no crash and no app change between attempts).
+  - APK artifact 17882524326, 19,020,589 bytes.
+  - SHA-256 44b1b2ee9c8cb742a91d395b9abc5ef6b5614b98acc72f12c9ee55be492d6616.
+  - New debug certificate 56c89893af386f5fff88717baad9402b2c711e11e76aa2e88edf268f7d885d3c. Uninstall the previous "SEQ Weather AI TEST" first.
+- **Not run (needs the S23 Ultra with Core):** the on-device comparisons (E2B/256, E2B/512, E4B/512) on the four frozen packages.
+
+## Remaining limitations
+- **Heuristics.** Reasoning and interpretation checks are keyword and clause heuristics. A one-sentence reply always counts as "mostly repeats values". Vocabulary is not proof of reasoning.
+- **Attribution.** Only names in brackets or earlier in the same clause are used. "Respectively" lists are not attributed. Models without an alias entry are recognised by their full label only.
+- **Trends.** A trend counts as supported only for dew point and temperature (current observation plus a local forecast). The app supplies one valid time per model.
+- **Elevation.** The feed's elevation is the provider's terrain height at the sampled point, not model orography. The place's own elevation is not in the data when there is no local model.
+- **Prompt budget.** It limits how many models carry all nine ingredients (see E).
+- **Until PR #61 is deployed:** live snapshots often have no local model (as at 10:09). The aligned package is a pre-deployment capture.
+- **Completeness.** Core 0.4.0 reports no token counts, so completeness stays `UNKNOWN_NO_STATS`.

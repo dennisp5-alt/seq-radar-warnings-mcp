@@ -192,3 +192,100 @@ A Worker change could supply every model's values at one common hour and place, 
 2. Pair as before.
 3. Severe tab → Local AI analysis → **Show the evidence the AI will get** → **Analyse this snapshot**. Copy the report.
 4. Test tools → run **TEST: Frozen replay of snapshot ff98c4b6** and **TEST: Hypothetical: strong deep-layer shear, weak low-level shear**, plus any others. Copy each report.
+
+---
+
+# Revision 3 (26 Dec 2026): corrective fixes after the Toowoomba run (ce6d2405)
+
+Requested by Dennis on 26 Dec at 09:30. App: branch `ai-core/v0.4.0-integration`, draft PR #60, commits 33f19c0 to 97b1802. Worker: separate draft PR #61. Dennis AI Core 0.4.0 is unchanged.
+
+## What changed
+1. **Observation comparison.** A direct observation-to-model comparison is requested only when the observation is within 3 h of a local model's valid time. 3 h is a configurable starting value (`OBS_MATCH_HOURS`, or `obsMatchHours` per build), not proof of equivalence. The station must also be within 25 km of the place when its location is known; it comes from `station_location`.
+   - Otherwise the prompt says, for example, "CURRENT conditions only: the observation is 41 h before the local forecast valid time …".
+   - The rule given is "Treat the observation as current conditions only; never use it to judge a forecast. You may describe how conditions are forecast to change."
+   - The checker flags a judgement such as "the forecast is too moist" (`OBSERVATION_MISUSED`, conflict). A plain contrast is only a note (`OBSERVATION_FORECAST_CONTRAST`).
+2. **Geographical model selection.**
+   - Local models are only models whose values are for the place itself. Those come from the Worker's `local_evidence` when it exists (PR #61, not deployed); until then, from `evidence[]` entries whose point is the place.
+   - With one local model, one model is sent, and the prompt says there is no local multi-model comparison.
+   - Models at other places go into a separately labelled "REGIONAL SUPPORTING EVIDENCE (other places; NOT values for <place> and NOT local model agreement)" section. Each keeps its distance, grid, elevation and valid time.
+   - Every regional model stays in the app's evidence section. Only those that fit go into the prompt (nearest first), dropped before any local model.
+   - Toowoomba: GFS (Toowoomba) is local; ECMWF (Ipswich, 79 km away, 39 m against 598 m) is regional.
+   - W12: ECMWF (Mooloolah Valley) is local; GFS (Caboolture, 40 km) is regional.
+3. **Prompt.**
+   - "Interpret what the values mean for storms; do not just list or repeat them. Quote only numbers that support a point …"
+   - Sections: Supporting factors, Limiting factors, Conditional organisation, Conditional hazards, Uncertainty. The Uncertainty section must cover missing information and conflicting guidance.
+   - "Treat each indicator (e.g. freezing level) as one factor, never a decisive threshold."
+   - Layer definitions are given once. Each value keeps its short layer label, units and method.
+   - At most 120 words. The prompt is capped at 3,600 characters, about 1,000 tokens.
+4. **Output checks**, in four separately reported groups plus content rules:
+   - **Numbers and labels:** as in revision 2.
+   - **Evidence attribution:** `REGIONAL_AS_LOCAL` (a regional value given without its place), `CONSENSUS_CLAIM` ("models agree" with fewer than two local models), `MISATTRIBUTED`, `OBSERVATION_MISUSED`.
+   - **Interpretation completeness:**
+     - missing sections;
+     - sections without interpretation;
+     - an Uncertainty section without missing information or conflicting guidance;
+     - observation not compared (only when a comparison was requested; the word "Measured" alone no longer counts);
+     - length.
+   - **Reasoning quality (heuristic, not scientific validation):**
+     - `LIST_ONLY`: mostly repeats numbers. Fewer than two statements say what the values mean, or most numeric statements only restate them;
+     - `NO_CONDITIONAL`: no if / could / may / unless;
+     - `WORDING` against the app's classes;
+     - freezing-level wording is a note only ("one indicator among several").
+5. **Dennis AI Core:** not modified. `UNKNOWN_NO_STATS` and the cautious completeness label stay. The Toowoomba report confirmed that Core 0.4.0's reply has no token count, stop reason or context status.
+6. **Worker:** PR #61 (below).
+7. **256/512 output option:** in the test tools, for snapshot and scenario runs. The report shows `RUN weather / e2b / 512`.
+
+## Future requirement for Dennis AI Core (documented only)
+The RESULT reply should carry:
+- the input (prompt) token count;
+- the output token count;
+- the generation stop reason (end of text, token limit, cancelled, error);
+- context-limit status (whether the prompt and output fitted in the context, and whether anything was cut).
+
+With these, the app could replace `UNKNOWN_NO_STATS` with a confirmed state.
+
+## Worker PR #61 (draft, not deployed)
+- **What it adds:** `local_evidence` in `/api/severe`, holding every model at the requested place (the area's centre point) at one common valid hour:
+  - the hour in the key period with output from the most models, ties to the strongest mean support;
+  - per model: run, grid and elevation, valid time and the usual `aligned` fields;
+  - `aligned: null` and a note when a model has no output at that hour, never filled.
+- **Not changed:** `evidence[]` (each model's own maximum-support hour and point); classes, thresholds and weights.
+- **Tests:** 450/450, 3 unit tests and 1 integration test new. Worker CI run 51864899215 passed.
+- **Deploy:** merging deploys production. **Waiting for Dennis's explicit approval.**
+- When deployed, the app picks it up automatically (`localSource = local_evidence`). That is covered by the unit test `localEvidenceFromTheWorkerIsPreferredWhenPresent`.
+
+## Tests run
+- **Android unit tests:** 184/184 pass (run 51867007362; the first attempt hit a Maven Central rate limit and was re-run). 52 of them are local-AI tests.
+  - **Toowoomba ce6d2405 replay** (identical frozen GFS/ECMWF evidence and observation; ICON and UKMO values were not in the report, so they are omitted):
+    - one local model (GFS), Ipswich regional;
+    - the observation, 41 h before the valid time, is current context only.
+    - The actual Toowoomba reply gives "Needs review": `REGIONAL_AS_LOCAL` for 21.8 °C, 24 kt, 1040 J/kg and 4795 m (all ECMWF at Ipswich); `LIST_ONLY` (0 of 9 statements interpret); `NO_CONDITIONAL`; two sections not interpreted; two headings missing.
+    - All 10 numbers match their labels.
+  - **W12 ff98c4b6 replay:**
+    - ECMWF is local; GFS at Caboolture is regional; the observation, 36 h before, is context only.
+    - The W12 reply gives 7 conflicts: two shear mislabels, "significant", "both models" (consensus), and three regional values given as local.
+  - **Single local model:** Toowoomba and W12.
+  - **Several aligned local models:** ff98c4b6 with all four models gives ECMWF + ICON, both at Mooloolah Valley 20:00. GFS and UKMO are regional, kept in the evidence; there was no room in the prompt.
+  - **Different valid times:** two local models 3 h apart; stated in the prompt and the summary.
+  - **Unsuitable fallback:** Ipswich for Toowoomba is regional only. With Ipswich alone, no local model is sent and "none of the models has values for Toowoomba itself" is stated.
+  - **Observation matching the valid time:** 1 h apart at the same place, so a comparison is requested. "Measured dew point 16.0 °C." alone gives `OBSERVATION_NOT_COMPARED`; a real comparison passes. With a tolerance of 0.5 h, or a station 66 km away, no comparison is requested.
+  - **Observation well before the valid time:** "shows the GFS forecast is too moist" gives `OBSERVATION_MISUSED`. A contrast is a note only.
+  - **Reply that only repeats numbers:** the Toowoomba reply gives `LIST_ONLY`.
+  - **Reply with real conditional interpretation:** an interpreted Toowoomba reply verifies 8 of 8 numbers with no conflicts or notes. The same holds for an interpreted W12 reply (6 of 6).
+  - **Earlier cases:** strong deep / weak low shear, weak deep / strong low, high CAPE with a strong cap, stable with a warning, invented parameters, completeness states, typed rejection for every scenario.
+- **AI TEST build** (run 51867007403): W01 emulator check PASSED (14/14).
+  - APK `SEQ-Weather-AI-TEST-v0.9.4-staging-NOT-A-RELEASE.apk`, artifact 17880421683, 18,987,821 bytes.
+  - SHA-256 152401bf07df59ac8305707c8dfe115f6264a3a966e3291210bbde7a03c44646.
+  - New debug certificate d741f769156dda078d3f79f645c81558c7d3a0d413cfd0f264c0b47bc7074384. Uninstall the previous "SEQ Weather AI TEST" first.
+- **Not run (needs the S23 Ultra with Core):**
+  - on-device replies to the new prompt;
+  - the 256 vs 512 comparison on the same evidence (the option and scenarios are ready).
+
+## Remaining limitations
+- **Local means the same named point.** A model is local only if its evidence point is the place. Until PR #61 is deployed, local values are each model's own most supportive hour at the place, so local models can differ in time; this is stated.
+- **Regional models can drop out of the prompt.** Two full local models plus regional lines can exceed the cap. Regional lines go first; they stay in the evidence.
+- **Prompt size.** About 1,000 tokens at most. With a 512-token reply, the margin inside Core's 2048-token context depends on Core's own system prompt, which isn't reported.
+- **Station checks.** Station representativeness uses distance only. Elevation isn't in the observation feed.
+- **Heuristics.** Reasoning and interpretation checks are keyword and structure heuristics. They can miss poor reasoning or flag good phrasing; they are not scientific validation.
+- **Completeness.** Core 0.4.0 has no token statistics, so completeness stays "may be incomplete" unless Core changes.
+- **Release.** Nothing is merged, deployed or published. The release work stays paused for the signing keys.

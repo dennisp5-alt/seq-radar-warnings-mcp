@@ -56,7 +56,7 @@ class RevisionFourTest {
         val s = AiScenarios.TOOWOOMBA_7368.snapshot()
         println(s.prompt)
         assertTrue("all nine ingredients for at least two regional points fit", s.regionalInPrompt >= 2)
-        assertTrue(s.prompt.contains("LOCAL MODELS: none. REGIONAL CONTEXT ONLY: no model values for Toowoomba itself in this snapshot; the place's own elevation is not in the data, and regional points are at 39-110 m elevation."))
+        assertTrue(s.prompt.contains("LOCAL MODELS: none. REGIONAL CONTEXT ONLY: no model values for Toowoomba itself in this snapshot; the place's own elevation is not in the data, and the regional points are at 39-110 m elevation."))
         assertTrue(s.prompt.contains("REGIONAL NOAA GFS at Gatton, 27 km away (elevation 110 m), run Fri 25 Dec 22:00 AEST, valid Mon 28 Dec 09:00 AEST (lead 59 h):"))
         assertTrue(s.prompt.contains("CAPE 1160 J/kg; CIN 12 J/kg; 2 m temperature 28.5 °C; 2 m dew point 22.0 °C; precipitable water 40 mm; DEEP-LAYER SHEAR (0-6 km) 21 kt; LOW-LEVEL SHEAR (approx.) 4 kt; freezing level 4580 m; 700-500 hPa lapse rate 6.2 °C/km"))
         assertTrue(s.prompt.contains("never as a forecast for Toowoomba or as model agreement"))

@@ -1,7 +1,7 @@
 name: Android AI Core TEST build (staging app ID, production backend; NOT a release) + W01 emulator check
 # Owner request 26 Dec 2026: Dennis AI Core v0.4.0 integration test APK, installable alongside the existing app.
 # - Staging build type: separate application ID au.com.seqweather.intelligence.staging, version "0.9.4-staging",
-#   launcher name "SEQ Weather AI TEST", debuggable. Then W01 on an emulator without Core (tools/android/ai-w01-check.sh).
+#   launcher name "SEQ Weather AI TEST r5", debuggable. Then W01 on an emulator without Core (tools/android/ai-w01-check.sh).
 # - Points at the LIVE production backend (https://seq-radar-warnings-mcp.dennisp5.workers.dev).
 # - Signed with a FRESH debug key made on this runner (any existing debug keystore is deleted first); never the
 #   compromised test key (checked), never the release key. No secrets. Nothing is published.
@@ -45,7 +45,7 @@ jobs:
           "$BT/aapt2" dump badging "$SRC" | grep -E "^package:|^application-label:" | tee badging.txt
           grep -q "name='au.com.seqweather.intelligence.staging'" badging.txt || { echo "wrong application ID"; exit 1; }
           grep -q "versionName='0.9.4-staging'" badging.txt || { echo "wrong version"; exit 1; }
-          grep -q "application-label:'SEQ Weather AI TEST'" badging.txt || { echo "wrong label"; exit 1; }
+          grep -q "application-label:'SEQ Weather AI TEST r5'" badging.txt || { echo "wrong label"; exit 1; }
           CERT=$("$BT/apksigner" verify --print-certs "$SRC" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)
           echo "Signing certificate SHA-256 (fresh debug key): $CERT"
           grep -qix "$CERT" <(grep -E '^[0-9a-f]{64}$' android-app/signing/compromised-certs.sha256) && { echo "REFUSED: compromised key"; exit 1; }

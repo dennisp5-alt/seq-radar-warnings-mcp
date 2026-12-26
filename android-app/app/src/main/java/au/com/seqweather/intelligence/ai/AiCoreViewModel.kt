@@ -46,6 +46,9 @@ class CoreClientGateway(context: Context, pairingCode: String, listener: Gateway
 private fun Bundle.toMap(): Map<String, Any?> = keySet().associateWith { get(it) }
 
 enum class AiPhase { UNPAIRED, CONNECTING, AUTHORISING, READY, UNAVAILABLE, AUTH_FAILED }
+/** The local-AI integration revision, shown in every report so test results can be matched to the build. */
+const val AI_REVISION = 5
+
 enum class AiKind { TEST_CALCULATION, TEST_ADVISORY, TEST_SCENARIO, LIVE_ADVISORY }
 
 data class AiRequest(val id: Int, val kind: AiKind, val snapshotId: String, val placeLabel: String, val startedMs: Long, val status: String = "Sent", val output: Int = 256, val model: String = "e2b")
@@ -272,7 +275,7 @@ class AiCoreViewModel(app: Application) : AndroidViewModel(app), GatewayListener
         if (comparison.isEmpty()) return "No comparison yet."
         val s = comparison.first().snapshot
         return buildString {
-            appendLine("SEQ Weather $appVersion · controlled comparison (Dennis AI Core ${ready?.coreVersion ?: "?"}), identical evidence for every run")
+            appendLine("SEQ Weather $appVersion · AI revision $AI_REVISION · controlled comparison (Dennis AI Core ${ready?.coreVersion ?: "?"}), identical evidence for every run")
             appendLine("Snapshot: ${comparison.first().snapshotId} · ${comparison.first().snapshotSummary}${s?.scenario?.let { " · TEST SCENARIO: $it" } ?: ""}")
             if (s?.regionalOnly == true) appendLine(Evidence.regionalOnlyBanner(s))
             for (o in comparison) {
@@ -313,7 +316,7 @@ class AiCoreViewModel(app: Application) : AndroidViewModel(app), GatewayListener
         val r = o.result
         val stale = o.kind == AiKind.LIVE_ADVISORY && o.snapshotId != currentSnapshotId
         return buildString {
-            appendLine("SEQ Weather $appVersion · local AI report (Dennis AI Core ${ready?.coreVersion ?: "?"}, protocol 1)")
+            appendLine("SEQ Weather $appVersion · AI revision $AI_REVISION · local AI report (Dennis AI Core ${ready?.coreVersion ?: "?"}, protocol 1)")
             if (o.kind == AiKind.TEST_SCENARIO) appendLine("TEST SCENARIO, not live data: ${o.snapshot?.scenario}")
             o.snapshot?.takeIf { it.regionalOnly }?.let { appendLine(Evidence.regionalOnlyBanner(it)) }
             appendLine("Snapshot: ${o.snapshotId} · ${o.snapshotSummary}${if (stale) " · SUPERSEDED (the screen now shows newer data)" else ""}")

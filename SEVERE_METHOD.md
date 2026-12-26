@@ -175,8 +175,10 @@ Scores are labelled `insufficient_sample` below 30 days or 5 events. No success 
 
 ## Local model evidence (`local_evidence`, proposed 26 Dec 2026)
 - **What:** every model at the requested place (the area's centre point), at one common valid hour.
-- **How the hour is chosen:** the hour in the key period (or the whole window when no period stands out) with output from the most models. Ties go to the strongest mean support (organised class, then development class, then CAPE).
+- **How the hour is chosen:** the hour in the key period (or the whole window when no period stands out) with output from the most models. Ties go to the strongest mean support (organised class, then development class, then CAPE). A complete tie goes to the earliest hour, so the choice is deterministic.
 - **No filling:** a model without output at that hour is listed with `aligned: null` and a note. It is never filled from another hour or point.
 - **`evidence[]` is unchanged:** it still holds each model's own maximum-support hour and point across the sampled area.
 - **Purpose:** local comparison and regional maximum support stay separate. The Android AI snapshot uses `local_evidence` for local model comparison when present, and shows `evidence[]` entries from other places only as regional supporting evidence.
 - **Not changed:** the comparison hour is not a storm-timing forecast or a probability. Classes, thresholds and weights are unchanged.
+- **Cost:** no extra provider requests. The field reuses the centre-point rows already fetched for each model. It adds about 9 KB to an `/api/severe` response (about 50 KB today). It is not written to D1: archives keep their own fields.
+- **Rollback:** use Cloudflare dashboard → Workers → seq-radar-warnings-mcp → Deployments → roll back to the previous version, or `wrangler rollback`. Alternatively, `git revert -m 1 <merge commit>` on main redeploys without the field. Apps that read `local_evidence` fall back to `evidence[]` when it is absent.

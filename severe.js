@@ -184,7 +184,7 @@ export function withOfficial(result,warn,ctx){
  * that hour is listed with a null value, never filled from another hour. The comparison hour is not a probability or a
  * forecast of storm timing.
  */
-export function localEvidence(ok,period,centre){
+export function localEvidence(ok,period,centre){ // ties: most models, then mean organised, development, CAPE; then earliest hour
  if(!centre)return null;
  const inPeriod=r=>!period||blockOf(r.time_aest)===period.block_start_aest;
  const byModel=ok.map(m=>new Map((m.perPoint?.[0]?.rows||[]).filter(inPeriod).map(r=>[r.time_aest,r])));

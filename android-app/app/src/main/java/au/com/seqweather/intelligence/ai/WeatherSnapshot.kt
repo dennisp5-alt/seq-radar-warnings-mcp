@@ -109,7 +109,18 @@ data class WeatherSnapshot(
     val localSource: String = "evidence",
     /** How many of [regional] (nearest first) fit in the prompt; the rest are shown in the evidence only. */
     val regionalInPrompt: Int = regional.size,
-)
+    /** Which parameters regional lines carried in the prompt (revision 4: all; revision 3 sent CAPE, shears and dew point only). */
+    val regionalPromptParams: Set<Param> = SnapshotBuilder.MODEL_PARAMS.toSet(),
+) {
+    /** No model values for the place itself: regional context only, never a local forecast or local consensus. */
+    val regionalOnly: Boolean get() = models.isEmpty() && regional.isNotEmpty()
+    /** Exactly what was transmitted to the AI, per model: the values in the prompt (the complete dataset is larger). */
+    fun transmitted(): List<Pair<ModelEvidence, Set<Param>>> =
+        models.map { m -> m to m.values.map { it.param }.toSet() } +
+            regional.take(regionalInPrompt).map { m -> m to m.values.map { it.param }.filter { it in regionalPromptParams }.toSet() }
+    /** Model parameters that no transmitted model carried (absent from the AI's DATA block). */
+    fun omittedParams(): List<Param> = SnapshotBuilder.MODEL_PARAMS.filter { p -> transmitted().none { p in it.second } }
+}
 
 object SnapshotBuilder {
     /** Core allows 8000 characters; about 1,000 tokens, inside Core's 2048-token context with a 256- or 512-token reply. */
@@ -120,6 +131,9 @@ object SnapshotBuilder {
     /** Maximum station-to-place distance for a direct comparison, when the station location is known. */
     const val OBS_MAX_KM = 25.0
     const val MAX_REGIONAL = 2
+    /** With no local model, more regional points can be shown (still never as local values). */
+    const val MAX_REGIONAL_ONLY = 4
+    val MODEL_PARAMS = listOf(Param.CAPE, Param.CIN, Param.T2M, Param.TD2M, Param.PWAT, Param.DEEP_SHEAR, Param.LOW_SHEAR, Param.FREEZING, Param.LAPSE)
     val HEADINGS = listOf("Supporting factors", "Limiting factors", "Conditional organisation", "Conditional hazards", "Uncertainty")
     private val AEST: ZoneId = ZoneId.of("Australia/Brisbane")
     private val HM = DateTimeFormatter.ofPattern("EEE d MMM HH:mm", Locale.ENGLISH)
@@ -202,8 +216,21 @@ object SnapshotBuilder {
         }
     }
 
+    /** One model's values, compact, in a fixed order; a missing value is named, never filled. */
+    private fun valuesLine(m: ModelEvidence, missing: MutableList<String>?): String = listOf(
+        m.value(Param.CAPE)?.let { "CAPE ${fmt(it.value)} J/kg" },
+        m.value(Param.CIN)?.let { "CIN ${fmt(it.value)} J/kg" },
+        m.value(Param.T2M)?.let { "2 m temperature ${fmt(it.value, 1)} °C" },
+        m.value(Param.TD2M)?.let { "2 m dew point ${fmt(it.value, 1)} °C" },
+        m.value(Param.PWAT)?.let { "precipitable water ${fmt(it.value)} mm" },
+        m.value(Param.DEEP_SHEAR)?.let { "DEEP-LAYER SHEAR (0-6 km) ${fmt(it.knots ?: it.value)} kt" },
+        m.value(Param.LOW_SHEAR)?.let { "LOW-LEVEL SHEAR (approx. 10 m-850 hPa) ${fmt(it.knots ?: it.value)} kt" },
+        m.value(Param.FREEZING)?.let { "freezing level ${fmt(it.value)} m above ground" },
+        m.value(Param.LAPSE)?.let { "700-500 hPa lapse rate ${fmt(it.value, 1)} °C/km" },
+    ).mapIndexed { i, v -> v ?: MODEL_PARAMS[i].let { p -> missing?.add("${p.label} (${m.label})"); "${p.label} not available" } }.joinToString("; ")
+
     fun build(placeId: String, placeLabel: String, observations: JSONObject?, severe: JSONObject?, nowMs: Long, maxModels: Int = 2, scenario: String? = null,
-              maxRegional: Int = MAX_REGIONAL, obsMatchHours: Double = OBS_MATCH_HOURS): WeatherSnapshot {
+              maxRegional: Int = -1, obsMatchHours: Double = OBS_MATCH_HOURS): WeatherSnapshot {
         val created = Instant.ofEpochMilli(nowMs).toString()
         val missing = mutableListOf<String>()
         val lines = mutableListOf<String>()
@@ -249,9 +276,10 @@ object SnapshotBuilder {
         val localRest = localAll.drop(1).sortedBy { if (it.validAest == anchor?.validAest) 0 else 1 }
         val models = listOfNotNull(anchor) + localRest.take(maxOf(0, maxModels - 1))
         val regionalAll = all.filter { it.point != placeLabel }.sortedBy { it.distanceKm ?: Double.MAX_VALUE }
-        val regional = regionalAll.take(maxRegional)   // in the prompt; all of regionalAll stays in the evidence
+        val regionalCap = if (maxRegional >= 0) maxRegional else if (models.isEmpty()) MAX_REGIONAL_ONLY else MAX_REGIONAL
+        val regional = regionalAll.take(regionalCap)   // in the prompt; all of regionalAll stays in the evidence
         fun label(m: ModelEvidence) = "${shortName(m.label)} (valid ${clock(m.validAest) ?: "?"} AEST at ${m.point ?: "?"})"
-        val excluded = (localRest.drop(maxOf(0, maxModels - 1)) + regionalAll.drop(maxRegional)).map(::label)
+        val excluded = (localRest.drop(maxOf(0, maxModels - 1)) + regionalAll.drop(regionalCap)).map(::label)
         val align = alignment(models, placeLabel)
         val obsTiming = observationTiming(observation, models, obsMatchHours)
         val keyPeriod = severe?.optJSONObject("timing")?.optJSONObject("most_important_period")?.optString("label")?.ifBlank { null }
@@ -273,35 +301,25 @@ object SnapshotBuilder {
             lines += "LOCAL MODEL${if (models.size > 1) "S" else ""} for $placeLabel: " + (if (localSource == "local_evidence") "all at $placeLabel at a common valid hour." else
                 "values at each model's most supportive hour" + (keyPeriod?.let { " in the key period, $it" } ?: "") + ".")
             align?.let { lines += "Comparison: ${it.text}" }
-        } else { lines += "LOCAL MODELS: none of the models has values for $placeLabel itself in this snapshot."; missing += "local model values" }
+        } else {
+            lines += "LOCAL MODELS: none. REGIONAL CONTEXT ONLY: no model values for $placeLabel itself in this snapshot" +
+                (if (regionalAll.isNotEmpty()) "; the place's own elevation is not in the data, and regional grids are at ${regionalAll.mapNotNull { it.gridElevation }.let { e -> if (e.isEmpty()) "unknown heights" else "${fmt(e.min())}-${fmt(e.max())} m" }}." else ".")
+            missing += "local model values"
+        }
         for (m in models) {
-            fun v(p: Param, render: (EvidenceValue) -> String): String = m.value(p)?.let(render) ?: run { missing += "${p.label} (${m.label})"; "${p.label} not available" }
-            val body = listOf(
-                v(Param.CAPE) { "CAPE ${fmt(it.value)} J/kg" },
-                v(Param.CIN) { "CIN ${fmt(it.value)} J/kg" },
-                v(Param.T2M) { "2 m temperature ${fmt(it.value, 1)} °C" },
-                v(Param.TD2M) { "2 m dew point ${fmt(it.value, 1)} °C" },
-                v(Param.PWAT) { "precipitable water ${fmt(it.value)} mm" },
-                v(Param.DEEP_SHEAR) { "DEEP-LAYER SHEAR (0-6 km bulk) ${fmt(it.knots ?: it.value)} kt (${fmt(it.value)} km/h, ${it.kind})" },
-                v(Param.LOW_SHEAR) { "LOW-LEVEL SHEAR (approx. 10 m-850 hPa, not 0-1 km) ${fmt(it.knots ?: it.value)} kt (${fmt(it.value)} km/h, ${it.kind})" },
-                v(Param.FREEZING) { "freezing level ${fmt(it.value)} m above ground" },
-                v(Param.LAPSE) { "700-500 hPa lapse rate ${fmt(it.value, 1)} °C/km" },
-            )
             lines += "MODEL ${m.label} (${m.sourceKind}), run ${aest(m.runUtc) ?: m.runUtc ?: "unknown"}, valid ${validLabel(m.validAest) ?: "unknown"}" +
                 (m.leadHours?.let { " (lead $it h)" } ?: "") + ", point ${m.point ?: "unnamed"}, grid ${m.gridLat?.let { fmt(it, 2) }},${m.gridLon?.let { fmt(it, 2) }} " +
-                "${m.gridElevation?.let { fmt(it) } ?: "?"} m:\n  " + body.joinToString("; ")
+                "${m.gridElevation?.let { fmt(it) } ?: "?"} m:\n  " + valuesLine(m, missing)
         }
-        if (models.isNotEmpty()) lines += "Definitions: CAPE as supplied (parcel type not stated); CIN sign as supplied; precipitable water is the whole column, not rainfall; " +
-            "deep-layer shear = 10 m wind vs wind at 6 km above ground; low-level shear = 10 m to 850 hPa wind difference (about 0-1.5 km), not 0-1 km bulk shear."
+        if (models.isNotEmpty() || regional.isNotEmpty()) lines += "Definitions: CAPE as supplied (parcel type not stated); CIN sign as supplied; precipitable water is the whole column, not rainfall; " +
+            "deep-layer shear = 10 m wind vs wind at 6 km above ground (calculated); low-level shear = 10 m to 850 hPa wind difference, about 0-1.5 km (approximation), not 0-1 km bulk shear; " +
+            "freezing level and heights are above the model's ground."
         if (regional.isNotEmpty()) {
             lines += "REGIONAL SUPPORTING EVIDENCE (other places; NOT values for $placeLabel and NOT local model agreement):"
             for (r in regional) {
-                val elev = r.gridElevation?.let { e -> " (grid ${fmt(e)} m" + (models.firstOrNull()?.gridElevation?.let { l -> " vs local ${fmt(l)} m" } ?: "") + ")" } ?: ""
-                val vals = listOfNotNull(r.value(Param.CAPE)?.let { "CAPE ${fmt(it.value)} J/kg" },
-                    r.value(Param.DEEP_SHEAR)?.let { "deep-layer shear ${fmt(it.knots ?: it.value)} kt" },
-                    r.value(Param.LOW_SHEAR)?.let { "approx. low-level shear ${fmt(it.knots ?: it.value)} kt" },
-                    r.value(Param.TD2M)?.let { "2 m dew point ${fmt(it.value, 1)} °C" })
-                lines += "  ${r.label} at ${r.point ?: "?"}${r.distanceKm?.let { ", ${fmt(it)} km away" } ?: ""}$elev, valid ${validLabel(r.validAest) ?: "?"}: ${vals.joinToString("; ")}"
+                val elev = r.gridElevation?.let { e -> "grid ${fmt(e)} m" + (models.firstOrNull()?.gridElevation?.let { l -> " vs local grid ${fmt(l)} m" } ?: "") } ?: "grid height unknown"
+                lines += "  REGIONAL ${r.label} at ${r.point ?: "?"}${r.distanceKm?.let { ", ${fmt(it)} km away" } ?: ""} ($elev), run ${aest(r.runUtc) ?: "unknown"}, valid ${validLabel(r.validAest) ?: "?"}" +
+                    (r.leadHours?.let { " (lead $it h)" } ?: "") + ":\n    " + valuesLine(r, null)
             }
         }
         lines += "Not supplied: radar, lightning, satellite, true 0-1 km bulk shear, storm-relative helicity."
@@ -325,7 +343,11 @@ object SnapshotBuilder {
             obsTiming?.comparable == true -> " Compare the measured observation with ${shortName(obsTiming!!.model ?: "the local model")}'s 2 m values."
             else -> " Treat the observation as current conditions only; never use it to judge a forecast. You may describe how conditions are forecast to change."
         }
-        val regionalRule = if (regional.isNotEmpty()) " Regional values are other places: name the place, and never treat them as local model agreement." else ""
+        val regionalRule = when {
+            models.isEmpty() && regional.isNotEmpty() -> " There are NO local model values: describe regional values only as conditions at their own places, never as a forecast for $placeLabel or as model agreement."
+            regional.isNotEmpty() -> " Regional values are other places: name the place, and never treat them as local model agreement."
+            else -> ""
+        }
         val rules = "RULES: Interpret what the values mean for storms; do not just list or repeat them. Quote only numbers that support a point, each with its own label and model. " +
             "Deep-layer and low-level shear are different; never call one the other.$obsRule$regionalRule " +
             "Treat each indicator (e.g. freezing level) as one factor, never a decisive threshold. " +
@@ -337,7 +359,7 @@ object SnapshotBuilder {
             (if (missing.isEmpty()) "" else "\n- Missing: ${missing.distinct().joinToString(", ")}") + "\n$rules\n$task"
         var prompt = compose()
         // Keep the prompt short: drop regional evidence first, then the second local model, before ever cutting a value.
-        if (prompt.length > MAX_PROMPT && regional.isNotEmpty()) return build(placeId, placeLabel, observations, severe, nowMs, maxModels, scenario, maxRegional - 1, obsMatchHours)
+        if (prompt.length > MAX_PROMPT && regional.isNotEmpty()) return build(placeId, placeLabel, observations, severe, nowMs, maxModels, scenario, regional.size - 1, obsMatchHours)
         if (prompt.length > MAX_PROMPT && models.size > 1) return build(placeId, placeLabel, observations, severe, nowMs, maxModels - 1, scenario, 0, obsMatchHours)
         if (prompt.length > MAX_PROMPT) prompt = prompt.take(MAX_PROMPT)
         val summary = "$placeLabel · data ${aest(sourceTime) ?: "time unknown"} · ${models.size} local model${if (models.size == 1) "" else "s"}" +
@@ -370,8 +392,11 @@ object Evidence {
         })
     }
 
+    fun regionalOnlyBanner(s: WeatherSnapshot) = "Regional context only — no model values for ${s.placeLabel}."
+
     fun blocks(s: WeatherSnapshot): List<Block> {
         val out = mutableListOf<Block>()
+        if (s.regionalOnly) out += Block(regionalOnlyBanner(s), listOf("Meaning" to "Regional values describe their own places. They are not a forecast for ${s.placeLabel} and not local model agreement."))
         val w = s.warnings
         out += Block("Official BOM warnings", listOf((if (w.available) "${w.matched} matched" else "Not available") to
             (if (w.available) "feed checked ${SnapshotBuilder.aest(w.checkedUtc) ?: "time unknown"}${if (w.feedOk) "" else ", feed NOT read"}: ${w.text}" else "see the warnings section")))
@@ -389,6 +414,11 @@ object Evidence {
             s.regional.forEachIndexed { i, m -> out += modelBlock(s, m, if (i < s.regionalInPrompt) "Regional · " else "Regional (shown here only, not sent to the AI) · ") }
         }
         if (s.excluded.isNotEmpty()) out += Block("Not sent to the AI", listOf("Models" to s.excluded.joinToString(", ")))
+        // What the AI actually received, as opposed to the complete dataset above.
+        out += Block("Transmitted to the AI (its DATA block)", s.transmitted().map { (m, ps) ->
+            "${m.label} at ${m.point ?: "?"}${if (m in s.models) " (local)" else " (regional)"}" to SnapshotBuilder.MODEL_PARAMS.filter { it in ps }.joinToString(", ") { it.label }
+        } + listOfNotNull(s.observation?.let { o -> "Observation" to o.values.joinToString(", ") { it.param.label } },
+            "Omitted (no transmitted model had it)" to s.omittedParams().joinToString(", ") { it.label }.ifEmpty { "none" }))
         out += Block("Typed calculator input", listOf("Status" to s.typedReason))
         return out
     }

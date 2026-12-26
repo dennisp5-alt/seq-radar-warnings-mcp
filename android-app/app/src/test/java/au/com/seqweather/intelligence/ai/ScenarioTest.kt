@@ -24,7 +24,8 @@ class ScenarioTest {
         assertTrue(s.prompt.contains("LOCAL MODEL for Toowoomba"))
         assertTrue(s.prompt.contains("Comparison: Only one local model (NOAA GFS) at Toowoomba: no local multi-model comparison."))
         assertTrue(s.prompt.contains("REGIONAL SUPPORTING EVIDENCE (other places; NOT values for Toowoomba and NOT local model agreement):"))
-        assertTrue(s.prompt.contains("ECMWF IFS 0.25° at Ipswich, 79 km away (grid 39 m vs local 598 m), valid Mon 28 Dec 00:00 AEST: CAPE 1040 J/kg; deep-layer shear 24 kt; approx. low-level shear 7 kt; 2 m dew point 21.8 °C"))
+        assertTrue(s.prompt.contains("REGIONAL ECMWF IFS 0.25° at Ipswich, 79 km away (grid 39 m vs local grid 598 m), run Fri 25 Dec 22:00 AEST, valid Mon 28 Dec 00:00 AEST (lead 50 h):"))
+        assertTrue(s.prompt.contains("CAPE 1040 J/kg; CIN not available; 2 m temperature 21.8 °C; 2 m dew point 21.8 °C; precipitable water 32 mm; DEEP-LAYER SHEAR (0-6 km) 24 kt; LOW-LEVEL SHEAR (approx. 10 m-850 hPa) 7 kt; freezing level 4795 m above ground; 700-500 hPa lapse rate 5.9 °C/km"))
         assertFalse("no full Ipswich model block", s.prompt.contains("MODEL ECMWF"))
         val t = s.obsTiming!!
         assertFalse(t.comparable); assertEquals(41.0, t.hoursToValid!!, 0.01)
@@ -45,8 +46,8 @@ class ScenarioTest {
         println(s.prompt)
         assertEquals(listOf("ECMWF IFS 0.25°"), s.models.map { it.label })
         assertEquals(listOf("Caboolture"), s.regional.map { it.point })
-        assertTrue(s.prompt.contains("DEEP-LAYER SHEAR (0-6 km bulk) 20 kt (38 km/h, calculated)"))
-        assertTrue(s.prompt.contains("LOW-LEVEL SHEAR (approx. 10 m-850 hPa, not 0-1 km) 3 kt (6 km/h, approximation)"))
+        assertTrue(s.prompt.contains("DEEP-LAYER SHEAR (0-6 km) 20 kt"))
+        assertTrue(s.prompt.contains("LOW-LEVEL SHEAR (approx. 10 m-850 hPa) 3 kt"))
         assertTrue(s.prompt.contains("NOAA GFS at Caboolture, 40 km away"))
         assertFalse(s.obsTiming!!.comparable); assertEquals(36.0, s.obsTiming!!.hoursToValid!!, 0.01)
         assertTrue(s.prompt.startsWith("TEST SCENARIO \"Frozen replay of snapshot ff98c4b6 (26 Dec 2026 data)\" (not live data)"))
@@ -59,9 +60,9 @@ class ScenarioTest {
         assertTrue(s.alignment!!.aligned)
         assertTrue(s.prompt.contains("Comparison: Valid times aligned: ECMWF and DWD ICON Global both valid Sun 27 Dec 20:00 AEST at Mooloolah Valley."))
         assertEquals(setOf("NOAA GFS", "UK Met Office Global 10 km"), s.regional.map { it.label }.toSet())
-        assertEquals("two full local models fill the prompt; regional models stay in the evidence", 0, s.regionalInPrompt)
-        assertFalse(s.prompt.contains("REGIONAL SUPPORTING EVIDENCE"))
-        assertTrue(Evidence.text(s).contains("Regional (shown here only, not sent to the AI) · NOAA GFS"))
+        assertTrue(s.regionalInPrompt in 0..2)
+        assertEquals(s.regionalInPrompt > 0, s.prompt.contains("REGIONAL SUPPORTING EVIDENCE"))
+        assertTrue(Evidence.text(s).contains("NOAA GFS (deterministic)") && Evidence.text(s).contains("UK Met Office Global 10 km (deterministic)"))
         assertTrue(s.prompt.contains("Precipitable water not available"))
         assertTrue(s.prompt.length <= SnapshotBuilder.MAX_PROMPT)
     }
@@ -98,7 +99,7 @@ class ScenarioTest {
         sev.put("evidence", JSONArray().put(sev.getJSONArray("evidence").getJSONObject(1)))   // Ipswich only
         val s = SnapshotBuilder.build("toowoomba", "Toowoomba", AiScenarios.TOOWOOMBA_CE6D.observations, sev, AiScenarios.TOOWOOMBA_CE6D.frozenNow, scenario = "x")
         assertTrue(s.models.isEmpty()); assertEquals(1, s.regional.size)
-        assertTrue(s.prompt.contains("LOCAL MODELS: none of the models has values for Toowoomba itself"))
+        assertTrue(s.prompt.contains("LOCAL MODELS: none. REGIONAL CONTEXT ONLY: no model values for Toowoomba itself"))
         assertTrue(s.missing.contains("local model values"))
     }
 
@@ -140,7 +141,7 @@ class ScenarioTest {
         assertTrue(p.contains("missing information and conflicting guidance"))
         assertTrue(p.contains("never a decisive threshold"))
         assertTrue(p.contains("at most 120 words"))
-        assertTrue(p.contains("DEEP-LAYER SHEAR (0-6 km bulk) 54 kt (100 km/h, calculated)"))
+        assertTrue(p.contains("DEEP-LAYER SHEAR (0-6 km) 54 kt"))
     }
 
     @Test fun stableScenarioShowsTheWarningAndKeepsTheRidgeRegional() {

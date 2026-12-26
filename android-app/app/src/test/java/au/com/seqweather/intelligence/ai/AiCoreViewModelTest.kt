@@ -183,4 +183,26 @@ class AiCoreViewModelTest {
         val sent = fake.sent.size
         vm.runScenario(SnapshotBuilder.build("mooloolah", "Mooloolah Valley", null, null, 0L)); assertEquals(sent, fake.sent.size)
     }
+
+    @Test fun comparisonRunsTheSameEvidenceThroughEachSetting() {
+        ready()
+        val snap = AiScenarios.TOOWOOMBA_7368.snapshot()
+        vm.runComparison(snap)
+        assertEquals("RUN weather e2b 256 -", fake.sent.last())
+        val reply = mapOf<String, Any?>("profile" to "weather", "model" to "e2b", "backend" to "GPU", "validated" to false, "possiblyTruncated" to true, "max" to 256,
+            "raw" to "Supporting factors: GFS at Gatton has CAPE of 1160 J/kg, which could support storms there.")
+        vm.onReply(2, RESULT, reply); org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+        assertEquals("RUN weather e2b 512 -", fake.sent.last())
+        vm.onReply(3, RESULT, reply + ("max" to 512)); org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+        assertEquals("RUN weather e4b 512 -", fake.sent.last())
+        vm.onReply(4, RESULT, reply + mapOf("model" to "e4b", "max" to 512)); org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+        assertEquals(3, vm.comparison.size); assertTrue(vm.comparisonPending.isEmpty())
+        assertTrue(vm.comparison.all { it.profileMismatch == null })
+        val r = vm.comparisonReport("0.9.4")
+        println(r)
+        assertTrue(r.contains("RUN weather / e2b / 256") && r.contains("RUN weather / e2b / 512") && r.contains("RUN weather / e4b / 512"))
+        assertTrue(r.contains("Regional context only — no model values for Toowoomba."))
+        assertTrue(r.contains("Prompt sent (identical for every run)"))
+        assertFalse(r.contains(CODE))
+    }
 }

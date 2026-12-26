@@ -48,7 +48,7 @@ private fun Bundle.toMap(): Map<String, Any?> = keySet().associateWith { get(it)
 enum class AiPhase { UNPAIRED, CONNECTING, AUTHORISING, READY, UNAVAILABLE, AUTH_FAILED }
 enum class AiKind { TEST_CALCULATION, TEST_ADVISORY, TEST_SCENARIO, LIVE_ADVISORY }
 
-data class AiRequest(val id: Int, val kind: AiKind, val snapshotId: String, val placeLabel: String, val startedMs: Long, val status: String = "Sent", val output: Int = 256)
+data class AiRequest(val id: Int, val kind: AiKind, val snapshotId: String, val placeLabel: String, val startedMs: Long, val status: String = "Sent", val output: Int = 256, val model: String = "e2b")
 
 data class AiOutcome(
     val kind: AiKind,
@@ -90,6 +90,28 @@ class AiCoreViewModel(app: Application) : AndroidViewModel(app), GatewayListener
     /** Output allowance for snapshot and scenario runs: 256 (default) or 512, to compare the same evidence. */
     var outputAllowance by mutableStateOf(256); private set
     fun setOutput(n: Int) { outputAllowance = CompanionContract.output(n) }
+    /** Model slot for snapshot and scenario runs: "e2b" (default) or "e4b" for controlled comparisons. */
+    var modelChoice by mutableStateOf("e2b"); private set
+    fun setModel(m: String) { if (CompanionContract.validModel(m) && m != "auto") modelChoice = m }
+    /** A controlled comparison: the same frozen evidence through several model/output settings, one request at a time. */
+    var comparison by mutableStateOf<List<AiOutcome>>(emptyList()); private set
+    var comparisonPending by mutableStateOf<List<Pair<String, Int>>>(emptyList()); private set
+    private var comparisonSnapshot: WeatherSnapshot? = null
+    fun runComparison(snapshot: WeatherSnapshot) {
+        val info = ready ?: return
+        if (active != null) return
+        comparison = emptyList(); comparisonSnapshot = snapshot
+        comparisonPending = listOfNotNull("e2b" to 256, "e2b" to 512, if (info.e4b) "e4b" to 512 else null)
+        nextComparison()
+    }
+    private fun nextComparison() {
+        val snap = comparisonSnapshot ?: return
+        val next = comparisonPending.firstOrNull() ?: run { comparisonSnapshot = null; return }
+        comparisonPending = comparisonPending.drop(1)
+        modelChoice = next.first; outputAllowance = next.second
+        submit(if (snap.scenario != null) AiKind.TEST_SCENARIO else AiKind.LIVE_ADVISORY, snap)
+        if (active == null) { comparisonPending = emptyList(); comparisonSnapshot = null }
+    }
 
     private var code: String? = null
     private var gateway: CoreGateway? = null
@@ -184,22 +206,24 @@ class AiCoreViewModel(app: Application) : AndroidViewModel(app), GatewayListener
         val g = gateway; val info = ready
         if (active != null) return                                   // one request at a time; repeated taps ignored
         if (g == null || phase != AiPhase.READY || info == null) { message = "Not ready: pair with Dennis AI Core first."; return }
-        if (kind != AiKind.TEST_CALCULATION && !info.e2b) { message = "Gemma E2B is not imported in Dennis AI Core. This version does not switch to E4B automatically."; return }
+        val slot = if (kind == AiKind.LIVE_ADVISORY || kind == AiKind.TEST_SCENARIO) modelChoice else "e2b"
+        if (kind != AiKind.TEST_CALCULATION && slot == "e2b" && !info.e2b) { message = "Gemma E2B is not imported in Dennis AI Core. This version does not switch to E4B automatically."; return }
+        if (kind != AiKind.TEST_CALCULATION && slot == "e4b" && !info.e4b) { message = "Gemma E4B is not imported in Dennis AI Core."; return }
         val snapId = snapshot?.id ?: "TEST-FIXTURE"
         val label = snapshot?.placeLabel ?: AiFixture.LABEL
         val id = try {
             when (kind) {
                 AiKind.TEST_CALCULATION -> { check(Diagnostics.validate(AiFixture.INPUT).ok); g.calculate(Diagnostics.OPERATION, AiFixture.INPUT) }
                 AiKind.TEST_ADVISORY -> g.run("weather", "e2b", AiFixture.PROMPT, 256, AiFixture.INPUT)
-                AiKind.LIVE_ADVISORY, AiKind.TEST_SCENARIO -> g.run("weather", "e2b", snapshot!!.prompt, outputAllowance, snapshot.typedJson?.takeIf { Diagnostics.validate(it).ok })
+                AiKind.LIVE_ADVISORY, AiKind.TEST_SCENARIO -> g.run("weather", slot, snapshot!!.prompt, outputAllowance, snapshot.typedJson?.takeIf { Diagnostics.validate(it).ok })
             }
         } catch (e: Exception) { message = "Could not send to Dennis AI Core (${e.javaClass.simpleName})."; return }
-        val req = AiRequest(id, kind, snapId, label, clock(), output = if (kind == AiKind.LIVE_ADVISORY || kind == AiKind.TEST_SCENARIO) outputAllowance else 256)
+        val req = AiRequest(id, kind, snapId, label, clock(), output = if (kind == AiKind.LIVE_ADVISORY || kind == AiKind.TEST_SCENARIO) outputAllowance else 256, model = slot)
         active = req; pending = req to snapshot
         handler.postDelayed(requestTimeout, 485_000)
     }
 
-    fun cancel() = cancelActive(quiet = false)
+    fun cancel() { comparisonPending = emptyList(); comparisonSnapshot = null; cancelActive(quiet = false) }
 
     private fun cancelActive(quiet: Boolean) {
         val a = active ?: return
@@ -217,7 +241,7 @@ class AiCoreViewModel(app: Application) : AndroidViewModel(app), GatewayListener
         val mismatch = result?.let {
             listOfNotNull(
                 if (it.profile != expectedProfile) "profile ${it.profile} (expected $expectedProfile)" else null,
-                if (a.kind != AiKind.TEST_CALCULATION && it.model != "e2b") "model ${it.model} (requested e2b)" else null,
+                if (a.kind != AiKind.TEST_CALCULATION && it.model != a.model) "model ${it.model} (requested ${a.model})" else null,
             ).joinToString("; ").ifEmpty { null }
         }
         val checks = when {
@@ -227,7 +251,7 @@ class AiCoreViewModel(app: Application) : AndroidViewModel(app), GatewayListener
             else -> emptyList()
         }
         outcome = AiOutcome(a.kind, a.snapshotId, snapshot?.summary ?: AiFixture.LABEL, a.placeLabel,
-            when (a.kind) { AiKind.TEST_CALCULATION -> "CALCULATE weather_diagnostics (TEST)"; else -> "RUN weather / e2b / ${a.output}" },
+            when (a.kind) { AiKind.TEST_CALCULATION -> "CALCULATE weather_diagnostics (TEST)"; else -> "RUN weather / ${a.model} / ${a.output}" },
             result, error, clock() - a.startedMs, checks, mismatch,
             prompt = when (a.kind) { AiKind.LIVE_ADVISORY, AiKind.TEST_SCENARIO -> snapshot?.prompt; AiKind.TEST_ADVISORY -> AiFixture.PROMPT; else -> null },
             typedSent = when (a.kind) { AiKind.LIVE_ADVISORY, AiKind.TEST_SCENARIO -> snapshot?.typedJson; else -> AiFixture.INPUT },
@@ -236,6 +260,32 @@ class AiCoreViewModel(app: Application) : AndroidViewModel(app), GatewayListener
             claims = if (result != null && snapshot != null && a.kind != AiKind.TEST_CALCULATION) ClaimCheck.check(result.raw, snapshot) else null,
             completeness = result?.takeIf { a.kind != AiKind.TEST_CALCULATION }?.let { CompletenessInfo.assess(it) })
         active = null; pending = null
+        if (comparisonSnapshot != null && snapshot === comparisonSnapshot) {
+            comparison = comparison + outcome!!
+            if (error != null) { comparisonPending = emptyList(); comparisonSnapshot = null }
+            else handler.post { nextComparison() }
+        }
+    }
+
+    /** One line per run of a comparison, then each reply verbatim. Never includes the pairing code. */
+    fun comparisonReport(appVersion: String): String {
+        if (comparison.isEmpty()) return "No comparison yet."
+        val s = comparison.first().snapshot
+        return buildString {
+            appendLine("SEQ Weather $appVersion · controlled comparison (Dennis AI Core ${ready?.coreVersion ?: "?"}), identical evidence for every run")
+            appendLine("Snapshot: ${comparison.first().snapshotId} · ${comparison.first().snapshotSummary}${s?.scenario?.let { " · TEST SCENARIO: $it" } ?: ""}")
+            if (s?.regionalOnly == true) appendLine(Evidence.regionalOnlyBanner(s))
+            for (o in comparison) {
+                val r = o.result; val c = o.claims
+                appendLine("- ${o.requested}: " + (o.error?.let { "ERROR $it" } ?: "reply ${r?.model}/${r?.backend} · wall ${o.clientWallMs} ms · load ${r?.loadMs} ms · generation ${r?.generationMs} ms · reused ${r?.reused} · chars ${r?.chars}" +
+                    " · ${c?.words ?: 0} words · ${o.completeness?.state ?: "-"}"))
+                c?.let { appendLine("    ${it.headline()}"); it.summary().forEach { (cat, line) -> appendLine("    ${cat.title}: $line") } }
+                c?.findings?.forEach { appendLine("    ${it.severity} [${it.category.name}] ${it.code}: ${it.message}") }
+            }
+            for (o in comparison) appendLine("\n${o.requested} — AI text verbatim:\n${o.result?.raw ?: o.error}")
+            s?.let { appendLine("\nPrompt sent (identical for every run):\n${it.prompt}") }
+            append("Advisory only. Official BOM warnings and measured observations take precedence.")
+        }
     }
 
     private fun isAuth(text: String?) = text?.contains("AUTH", ignoreCase = true) == true || text?.contains("pair", ignoreCase = true) == true
@@ -265,6 +315,7 @@ class AiCoreViewModel(app: Application) : AndroidViewModel(app), GatewayListener
         return buildString {
             appendLine("SEQ Weather $appVersion · local AI report (Dennis AI Core ${ready?.coreVersion ?: "?"}, protocol 1)")
             if (o.kind == AiKind.TEST_SCENARIO) appendLine("TEST SCENARIO, not live data: ${o.snapshot?.scenario}")
+            o.snapshot?.takeIf { it.regionalOnly }?.let { appendLine(Evidence.regionalOnlyBanner(it)) }
             appendLine("Snapshot: ${o.snapshotId} · ${o.snapshotSummary}${if (stale) " · SUPERSEDED (the screen now shows newer data)" else ""}")
             appendLine("Request: ${o.requested} · client wall time ${o.clientWallMs} ms")
             if (o.error != null) appendLine("Error: ${o.error}")

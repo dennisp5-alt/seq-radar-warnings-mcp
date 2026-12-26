@@ -7,6 +7,7 @@ enum class Severity { REVIEW, NOTE }
 /** The four kinds of check, kept apart; reasoning checks are heuristics, not independent scientific validation. */
 enum class CheckCategory(val title: String) {
     NUMBERS("Numbers and labels"),
+    EVIDENCE("Support in the evidence sent to the AI"),
     ATTRIBUTION("Evidence attribution"),
     SAFETY("Content rules"),
     COMPLETENESS("Interpretation completeness"),
@@ -62,9 +63,10 @@ data class ClaimReport(
 object ClaimCheck {
     fun categoryOf(code: String): CheckCategory = when (code) {
         "MISLABELLED", "UNSUPPORTED", "UNSUPPORTED_PARAMETER", "NO_TRUE_0_1KM", "SHEAR_LAYER_NOT_NAMED" -> CheckCategory.NUMBERS
-        "MISATTRIBUTED", "REGIONAL_AS_LOCAL", "CONSENSUS_CLAIM", "OBSERVATION_MISUSED", "OBSERVATION_FORECAST_CONTRAST" -> CheckCategory.ATTRIBUTION
+        "NOT_TRANSMITTED", "UNSUPPORTED_CHARACTERISATION", "UNSUPPORTED_TREND" -> CheckCategory.EVIDENCE
+        "MISATTRIBUTED", "ATTRIBUTION_AMBIGUOUS", "REGIONAL_AS_LOCAL", "LOCAL_FORECAST_CLAIM", "CONSENSUS_CLAIM", "OBSERVATION_MISUSED", "OBSERVATION_FORECAST_CONTRAST" -> CheckCategory.ATTRIBUTION
         "SECTIONS", "SECTION_NOT_INTERPRETED", "OBSERVATION_NOT_COMPARED", "TIME_DIFFERENCE_NOT_MENTIONED", "UNCERTAINTY_INCOMPLETE", "LENGTH" -> CheckCategory.COMPLETENESS
-        "LIST_ONLY", "NO_CONDITIONAL", "WORDING", "WORDING_INDICATOR" -> CheckCategory.REASONING
+        "LIST_ONLY", "NO_CONDITIONAL", "WORDING", "WORDING_INDICATOR", "SHEAR_INITIATION", "LOW_SHEAR_ORGANISATION", "STORM_MODE_FROM_SHEAR" -> CheckCategory.REASONING
         else -> CheckCategory.SAFETY
     }
 
@@ -183,10 +185,12 @@ object ClaimCheck {
         "km/h", "kph", "kmh" -> n.step / 1.852; "m/s" -> n.step * 1.94384; "km" -> n.step * 1000; else -> n.step
     }
 
-    private data class Fact(val param: Param, val source: String, val value: Double, val shown: String, val regional: Boolean = false, val place: String? = null)
+    /** One value from the snapshot. [sent] is false for values in the app's complete data that were not in the AI's DATA block. */
+    private data class Fact(val param: Param, val source: String, val value: Double, val shown: String, val regional: Boolean = false,
+                            val place: String? = null, val modelId: String? = null, val sent: Boolean = true)
 
     private fun facts(s: WeatherSnapshot): List<Fact> {
-        fun fact(v: EvidenceValue, source: String, regional: Boolean = false, place: String? = null): Fact {
+        fun fact(v: EvidenceValue, source: String, regional: Boolean = false, place: String? = null, modelId: String? = null, sent: Boolean = true): Fact {
             val c = v.knots ?: v.value
             val shown = when (v.param.dim) {
                 Dim.SPEED -> "${SnapshotBuilder.fmt(c)} kt"
@@ -194,11 +198,48 @@ object ClaimCheck {
                 Dim.LAPSE -> "${SnapshotBuilder.fmt(v.value, 1)} °C/km"
                 else -> "${SnapshotBuilder.fmt(v.value)} ${v.unit}"
             }
-            return Fact(v.param, source, c, shown, regional, place)
+            return Fact(v.param, source, c, shown, regional, place, modelId, sent)
         }
-        return s.models.flatMap { m -> m.values.map { fact(it, short(m.label)) } } +
-            s.regional.flatMap { m -> m.values.map { fact(it, "${short(m.label)} at ${m.point ?: "another place"}, regional", true, m.point) } } +
-            (s.observation?.values?.map { fact(it, "observation") } ?: emptyList())
+        val sentParams = s.transmitted().associate { (m, ps) -> m to ps }
+        return s.models.flatMap { m -> m.values.map { fact(it, short(m.label), false, m.point, m.model, it.param in (sentParams[m] ?: emptySet())) } } +
+            s.regional.flatMap { m -> m.values.map { fact(it, "${short(m.label)} at ${m.point ?: "another place"}, regional", true, m.point, m.model, it.param in (sentParams[m] ?: emptySet())) } } +
+            (s.observation?.let { o -> o.values.map { fact(it, "observation", place = o.station) } } ?: emptyList())
+    }
+
+    /**
+     * Unambiguous model identities and recognised aliases, by model id. Aliases match whole words only, so "gfs" never matches
+     * GEFS, AIGFS or AIGEFS, and a bare "NOAA" or "ECMWF ensemble" never stands for a deterministic model. Models without an
+     * entry are recognised by their full label only.
+     */
+    private val MODEL_ALIASES = mapOf(
+        "ecmwf_ifs025" to listOf("ecmwf ifs", "ecmwf", "ifs"),
+        "ncep_gfs_seamless" to listOf("noaa gfs", "gfs"),
+        "dwd_icon_global" to listOf("dwd icon global", "dwd icon", "icon global", "icon"),
+        "ukmo_global_deterministic_10km" to listOf("uk met office global", "uk met office", "met office", "ukmo", "uk met"),
+    )
+    private const val UNKNOWN_MODEL = "?unknown"
+    private val ENSEMBLE_WORDS = Regex("\\b(ensembles?|eps|gefs|aigefs|members?|control|mean|spread)\\b", RegexOption.IGNORE_CASE)
+
+    /** Model ids named in [text], by alias; a model named next to an ensemble word is not a deterministic model. */
+    private fun modelMentions(text: String, s: WeatherSnapshot): List<Pair<Set<String>, Int>> {
+        val known = (s.models + s.regional)
+        val out = mutableListOf<Pair<Set<String>, Int>>()
+        val taken = mutableListOf<IntRange>()
+        val aliases = known.flatMap { m -> (MODEL_ALIASES[m.model] ?: emptyList()).plus(m.label.lowercase(Locale.ROOT)).map { it to m } }
+            .sortedByDescending { it.first.length }
+        for ((alias, m) in aliases) {
+            for (hit in Regex("(?<![\\w-])" + Regex.escape(alias) + "(?![\\w-])", RegexOption.IGNORE_CASE).findAll(text)) {
+                if (taken.any { it.first <= hit.range.last && hit.range.first <= it.last }) continue
+                taken += hit.range
+                val near = text.substring(maxOf(0, hit.range.first - 12), minOf(text.length, hit.range.last + 14))
+                val ensemble = ENSEMBLE_WORDS.containsMatchIn(near)
+                val ids = known.filter { k -> (MODEL_ALIASES[k.model] ?: listOf(k.label.lowercase(Locale.ROOT))).contains(alias) || k.label.equals(alias, true) }
+                    .filter { k -> ensemble == k.sourceKind.contains("ensemble", true) }.map { it.model }.toSet()
+                // An ensemble mention with no ensemble model in the data names a model the data does not have.
+                out += (if (ids.isEmpty() && !ensemble) setOf(m.model) else ids.ifEmpty { setOf(UNKNOWN_MODEL) }) to hit.range.first
+            }
+        }
+        return out.sortedBy { it.second }
     }
 
     private fun short(label: String) = label.substringBefore(" IFS").substringBefore(" 0.").trim()
@@ -225,9 +266,8 @@ object ClaimCheck {
     /** Words that say what a value means: causes, effects, conditions. Labels and units alone are not interpretation. */
     private val INTERPRET = Regex("\\b(could|would|may|might|can|if|unless|because|since|so|therefore|thus|which|but|although|though|however|while|whereas|despite|" +
         "limits?|limiting|supports?|supporting|favou?rs?|favou?rable|suppress\\w*|inhibit\\w*|prevents?|allows?|enables?|enhances?|reduces?|sustains?|triggers?|" +
-        "organi[sz]\\w*|initiat\\w*|caps?|capping|mixes?|melt\\w*|evaporat\\w*|weakens?|strengthens?|increases?|decreases?|depends?|needs?|requires?|lacks?|insufficient|enough|marginal)\\b", RegexOption.IGNORE_CASE)
+        "suggest\\w*|indicat\\w*|sufficient|buoyan\\w*|organi[sz]\\w*|initiat\\w*|caps?|capping|mixes?|melt\\w*|evaporat\\w*|weakens?|strengthens?|increases?|decreases?|depends?|needs?|requires?|lacks?|insufficient|enough|marginal)\\b", RegexOption.IGNORE_CASE)
     private val CONDITIONAL = Regex("\\b(if|could|would|may|might|unless|should storms|where storms|any storms)\\b", RegexOption.IGNORE_CASE)
-    private val MODEL_TOKENS = listOf("ecmwf", "gfs", "icon", "ukmo", "met office", "access")
     private val NEGATION = Regex("\\b(no|not|none|without|unavailable|missing|absent|lacks?|lacking|cannot|isn't|aren't|wasn't|n't|neither|nor)\\b", RegexOption.IGNORE_CASE)
     private val STRONG = Regex("\\b(very high|strong|stronger|significant|high|higher|large|considerable|substantial|notable|impressive|intense|extreme|robust|steep|marked|pronounced|ample|abundant|plentiful)\\b", RegexOption.IGNORE_CASE)
     private val WEAK = Regex("\\b(weak|weaker|low|lower|minimal|limited|marginal|negligible|little|modest|light|meagre|meager|poor|shallow)\\b", RegexOption.IGNORE_CASE)
@@ -238,27 +278,71 @@ object ClaimCheck {
         val shown = plain(rawText ?: "")
         // Model names carry digits ("IFS 0.25°", "Global 10 km") that are not claims; drop them for checking only.
         val text = norm(shown).replace(Regex("(?i)\\b(IFS|Global)\\s+[\\d.]+\\s*(km|°)"), "$1")
-        val facts = facts(snapshot)
         val findings = mutableListOf<Finding>()
         val checks = mutableListOf<NumberCheck>()
         val flagged = mutableSetOf<String>()
         fun review(code: String, quote: String, msg: String) { findings += Finding(Severity.REVIEW, code, quote.take(200), msg); flagged += quote }
         fun note(code: String, quote: String, msg: String) { findings += Finding(Severity.NOTE, code, quote.take(200), msg) }
-        fun list(p: Param) = facts.filter { it.param == p }.joinToString(", ") { "${it.shown} (${it.source})" }.ifEmpty { "not available" }
-        // A value that matches only a regional point (or the model the sentence names is regional) must be given with its
-        // place, never passed off as a local value or local model agreement.
-        fun regionalCheck(sentence: String, n: Num, nums: List<Num>, shownNum: String, good: List<Fact>) {
-            val lower = sentence.lowercase(Locale.ROOT)
+        val allFacts = facts(snapshot)
+        val facts = allFacts.filter { it.sent }            // what the AI was given
+        val unsent = allFacts.filter { !it.sent }          // the rest of the app's complete data
+        fun list(p: Param) = facts.filter { it.param == p }.joinToString(", ") { "${it.shown} (${it.source})" }.ifEmpty { "not in the data sent to the AI" }
+        val placeNames = ((snapshot.models + snapshot.regional).mapNotNull { it.point } + snapshot.placeLabel).distinct()
+
+        /**
+         * Attribution within the clause: a model or place named in brackets right after the number, or else named before it in
+         * the same clause with no other number in between. Returns the model ids and place named, and whether that is confident.
+         */
+        data class Attr(val models: Set<String>?, val place: String?, val confident: Boolean, val ambiguous: Boolean)
+        fun attribution(sentence: String, n: Num, nums: List<Num>): Attr {
+            val tail = sentence.substring(n.end)
+            Regex("^\\s*[(\\[]([^)\\]]{0,80})[)\\]]").find(tail)?.let { b ->
+                val inside = b.groupValues[1]
+                val ms = modelMentions(inside, snapshot)
+                val place = placeNames.firstOrNull { inside.contains(it, true) }
+                if (ms.isNotEmpty() || place != null) {
+                    val ids = ms.flatMap { it.first }.toSet()
+                    return Attr(ids.ifEmpty { null }, place, ms.size <= 1 && UNKNOWN_MODEL !in ids, ms.size > 1 || UNKNOWN_MODEL in ids)
+                }
+            }
             val prevEnd = nums.filter { it.end <= n.start }.maxOfOrNull { it.end } ?: 0
-            val tail = lower.substring(n.end, minOf(lower.length, n.end + 12))
-            val named = Regex("^\\s*[(\\[]\\s*(" + MODEL_TOKENS.joinToString("|") + ")").find(tail)?.groupValues?.get(1)
-                ?: MODEL_TOKENS.mapNotNull { t -> lower.substring(prevEnd, n.start).lastIndexOf(t).takeIf { it >= 0 }?.let { t to it } }.maxByOrNull { it.second }?.first
-            val basis = named?.let { t -> good.filter { it.source.contains(t, true) } }?.takeIf { it.isNotEmpty() } ?: good
+            var head = sentence.substring(prevEnd, n.start)
+            Regex("(;|\\bwhile\\b|\\bwhereas\\b|\\bbut\\b)", RegexOption.IGNORE_CASE).findAll(head).lastOrNull()?.let { head = head.substring(it.range.last + 1) }
+            val ms = modelMentions(head, snapshot)
+            val place = placeNames.lastOrNull { head.contains(it, true) }
+            if (ms.isEmpty()) return Attr(null, place, place != null, false)
+            val distinct = ms.map { it.first }.distinct()
+            return if (distinct.size == 1 && UNKNOWN_MODEL !in distinct[0]) Attr(distinct[0], place, true, false) else Attr(distinct.flatten().toSet(), place, false, true)
+        }
+
+        /** Checks a verified number against the model and place it is attributed to, and regional values given as local. */
+        fun attributionCheck(sentence: String, n: Num, nums: List<Num>, shownNum: String, good: List<Fact>) {
+            val lower = sentence.lowercase(Locale.ROOT)
+            val at = if (sentence.contains("respectively", true)) Attr(null, null, false, false) else attribution(sentence, n, nums)
+            val named = good.filter { f -> (at.models == null || f.modelId in at.models) && (at.place == null || f.place.equals(at.place, true) || f.source == "observation") }
+            val placeOnlyLocal = at.models == null && at.place.equals(snapshot.placeLabel, true)   // handled as regional-as-local below
+            if ((at.models != null || at.place != null) && !placeOnlyLocal && named.isEmpty() && good.none { it.source == "observation" }) {
+                val who = listOfNotNull(at.models?.joinToString(" / ") { id -> if (id == UNKNOWN_MODEL) "a model not in the data (an ensemble?)" else (snapshot.models + snapshot.regional).firstOrNull { it.model == id }?.label ?: id }, at.place?.let { "at $it" }).joinToString(" ")
+                if (at.confident && !at.ambiguous) review("MISATTRIBUTED", sentence, "\"$shownNum\" is attributed to $who, but that ${good.first().param.label} value belongs to ${good.joinToString { it.source }}.")
+                else note("ATTRIBUTION_AMBIGUOUS", sentence, "Cannot confidently tell which model or place \"$shownNum\" refers to ($who named nearby); in the data it belongs to ${good.joinToString { it.source }}.")
+            }
+            // A value that matches only a regional point must be given with its place, never as a local value or local agreement.
+            val basis = named.ifEmpty { good }
             if (basis.all { it.regional }) {
                 val places = basis.mapNotNull { it.place?.lowercase(Locale.ROOT) }
-                if (places.none { lower.contains(it) } && !REGIONAL_WORDS.containsMatchIn(lower))
-                    review("REGIONAL_AS_LOCAL", sentence, "\"$shownNum\" is a regional value (${basis.joinToString { it.source }}), given without its place. Regional values are not local values or local model agreement.")
+                val appliedToPlace = snapshot.regionalOnly && lower.contains(snapshot.placeLabel.lowercase(Locale.ROOT)) && places.none { lower.contains(it) }
+                if (appliedToPlace || (places.none { lower.contains(it) } && !REGIONAL_WORDS.containsMatchIn(lower)))
+                    review("REGIONAL_AS_LOCAL", sentence, "\"$shownNum\" is a regional value (${basis.joinToString { it.source }}), given " +
+                        (if (appliedToPlace) "as if it applied to ${snapshot.placeLabel}" else "without its place") + ". Regional values are not local values or local model agreement.")
             }
+        }
+
+        /** A number that matched nothing sent to the AI: in the complete data but not transmitted, or not in the data at all. */
+        fun notSent(sentence: String, shownNum: String, label: String?, candidates: List<Fact>): Boolean {
+            if (candidates.isEmpty()) return false
+            review("NOT_TRANSMITTED", sentence, "\"$shownNum\"${label?.let { " ($it)" } ?: ""} matches ${candidates.joinToString { "${it.param.label} ${it.shown} (${it.source})" }} in the app's complete data, " +
+                "but that value was not in the DATA block sent to the AI.")
+            return true
         }
 
         for (sentence in sentences(text)) {
@@ -286,10 +370,13 @@ object ClaimCheck {
                 if (kw == null) {
                     if (dim == null) continue                                     // a plain number with no unit or label: not a claim
                     val same = facts.filter { it.param.dim == dim && matches(it, v, step) }
-                    if (same.isEmpty()) { checks += NumberCheck(shownNum, null, "not in data"); review("UNSUPPORTED", sentence, "\"$shownNum\" does not match any value in the data.") }
-                    else {
+                    if (same.isEmpty()) {
+                        checks += NumberCheck(shownNum, null, "not in data")
+                        if (!notSent(sentence, shownNum, null, unsent.filter { it.param.dim == dim && matches(it, v, step) }))
+                            review("UNSUPPORTED", sentence, "\"$shownNum\" does not match any value in the data.")
+                    } else {
                         checks += NumberCheck(shownNum, same.first().param.label, ClaimReport.VERIFIED)
-                        regionalCheck(sentence, n, nums, shownNum, same)
+                        attributionCheck(sentence, n, nums, shownNum, same)
                     }
                     continue
                 }
@@ -309,30 +396,17 @@ object ClaimCheck {
                     val obsQ = Regex("measured|observ|station|airport|actual"); val modelQ = Regex("model|forecast|2 ?m\\b|ecmwf|gfs|icon")
                     val near = sentence.substring(maxOf(kw.end, n.start - 25).coerceAtMost(n.start), n.start).lowercase(Locale.ROOT)
                     val q = sentence.substring(maxOf(0, kw.start - 30), kw.start).lowercase(Locale.ROOT)
-                    val obs = when { modelQ.containsMatchIn(near) -> false; obsQ.containsMatchIn(near) -> true; obsQ.containsMatchIn(q) -> true; modelQ.containsMatchIn(q) -> false; else -> null }
+                    val afterNum = sentence.substring(n.end, minOf(sentence.length, n.end + 14)).lowercase(Locale.ROOT)
+                    val obs = when { Regex("\\b(now|currently|at present|measured|observed)\\b").containsMatchIn(afterNum) -> true
+                        modelQ.containsMatchIn(near) -> false; obsQ.containsMatchIn(near) -> true; obsQ.containsMatchIn(q) -> true; modelQ.containsMatchIn(q) -> false; else -> null }
                     if (obs == true) allowed = allowed.filter { it.name.startsWith("OBS") }.toSet()
                     else if (obs == false) allowed = allowed.filterNot { it.name.startsWith("OBS") }.toSet()
                 }
                 val good = facts.filter { it.param in allowed && matches(it, v, step) }
                 if (good.isNotEmpty()) {
                     checks += NumberCheck(shownNum, label, ClaimReport.VERIFIED)
-                    regionalCheck(sentence, n, nums, shownNum, good)
+                    attributionCheck(sentence, n, nums, shownNum, good)
                     if (g == Group.SHEAR) note("SHEAR_LAYER_NOT_NAMED", sentence, "\"$shownNum\" is given as \"shear\" without its layer; it is the ${good.first().param.label} (${good.first().param.layer}).")
-                    // Attribution: the nearest model named before the number, when unambiguous.
-                    if (!sentence.contains("respectively", true)) {
-                        // A model named right after the number ("960 J/kg (ECMWF)") or, failing that, before it with no other number in between.
-                        val tail = sentence.substring(n.end, minOf(sentence.length, n.end + 12)).lowercase(Locale.ROOT)
-                        val prevEnd = nums.filter { it.end <= n.start }.maxOfOrNull { it.end } ?: 0
-                        val head = sentence.substring(prevEnd, n.start).lowercase(Locale.ROOT)
-                        val after = Regex("^\\s*[(\\[]\\s*(" + MODEL_TOKENS.joinToString("|") + ")").find(tail)?.let { it.groupValues[1] to 0 }
-                        val mentions = if (after != null) listOf(after) else MODEL_TOKENS.mapNotNull { t -> head.lastIndexOf(t).takeIf { it >= 0 }?.let { t to it } }.sortedByDescending { it.second }
-                        val nearest = mentions.firstOrNull()
-                        val ambiguous = mentions.size > 1 && nearest != null && nearest.second - mentions[1].second < 20
-                        if (nearest != null && !ambiguous && (snapshot.models + snapshot.regional).any { it.label.contains(nearest.first, true) } &&
-                            good.none { it.source.contains(nearest.first, true) || it.source == "observation" }) {
-                            review("MISATTRIBUTED", sentence, "\"$shownNum\" is attributed to ${nearest.first.uppercase()}, but that ${good.first().param.label} value belongs to ${good.joinToString { it.source }}.")
-                        }
-                    }
                     continue
                 }
                 val other = facts.filter { it.param !in allowed && it.param.dim in g.dims && matches(it, v, step) }
@@ -343,7 +417,27 @@ object ClaimCheck {
                         "In the data, ${allowed.joinToString("; ") { "${it.label} is ${list(it)}" }}.")
                 } else {
                     checks += NumberCheck(shownNum, label, "not in data")
-                    review("UNSUPPORTED", sentence, "\"$shownNum\" for \"$label\" does not match the data (${allowed.joinToString("; ") { "${it.label}: ${list(it)}" }}).")
+                    if (!notSent(sentence, shownNum, label, unsent.filter { it.param in allowed && matches(it, v, step) }))
+                        review("UNSUPPORTED", sentence, "\"$shownNum\" for \"$label\" does not match the data (${allowed.joinToString("; ") { "${it.label}: ${list(it)}" }}).")
+                }
+            }
+
+            // Characterisations need evidence that was actually sent: a level word (high, low, strong, weak…) or a trend word
+            // (increasing, falling…) for a parameter with no value in the DATA block is unsupported, even if the app's complete
+            // data has one. A trend is supported only by the current observation plus a local forecast of the same quantity.
+            for (kw in kws) {
+                val ps = PARAMS_OF[kw.group] ?: continue
+                val d = descriptor(sentence, kw, kws); val trend = trendWord(sentence, kw)
+                if (d == null && trend == null) continue
+                val name = sentence.substring(kw.start, kw.end)
+                if (facts.none { it.param in ps }) {
+                    val elsewhere = unsent.filter { it.param in ps }
+                    review("UNSUPPORTED_CHARACTERISATION", sentence, "Describes the $name as \"${trend ?: word(sentence, kw)}\", but no $name value was in the DATA block sent to the AI" +
+                        (if (elsewhere.isNotEmpty()) " (the app's complete data has ${elsewhere.joinToString { "${it.shown} (${it.source})" }}, which was not transmitted)." else " (it is not available at all)."))
+                } else if (trend != null) {
+                    val supported = (kw.group == Group.DEW && facts.any { it.param == Param.OBS_TD } && facts.any { it.param == Param.TD2M && !it.regional }) ||
+                        (kw.group == Group.TEMP && facts.any { it.param == Param.OBS_T } && facts.any { it.param == Param.T2M && !it.regional })
+                    if (!supported) review("UNSUPPORTED_TREND", sentence, "Describes the $name as \"$trend\", but the data gives one valid time per model, so no trend was supplied.")
                 }
             }
 
@@ -394,6 +488,26 @@ object ClaimCheck {
                 review("STORM_CLAIM", sentence, "Claims storms are occurring or observed; the snapshot has no radar, lightning or satellite data.")
             if (!negated && snapshot.models.size < 2 && Regex("\\b(models? agree\\w*|agreement between|both models|the models are consistent|consensus|models concur|models? in agreement)\\b").containsMatchIn(lower))
                 review("CONSENSUS_CLAIM", sentence, "Claims model agreement, but only ${snapshot.models.size} local model was supplied; regional models are not local agreement.")
+            if (!negated && snapshot.regionalOnly && lower.contains(snapshot.placeLabel.lowercase(Locale.ROOT)) &&
+                Regex("\\b(will|is expected to|are expected to|is forecast to|are forecast to|should see|can expect|is likely to see)\\b").containsMatchIn(lower))
+                review("LOCAL_FORECAST_CLAIM", sentence, "States a forecast for ${snapshot.placeLabel}, but there are no model values for ${snapshot.placeLabel}: regional context only.")
+            // Reasoning heuristics, per clause (review notes, not validated conclusions). Initiation is not organisation or longevity.
+            for (clause in sentence.split(Regex(";|\\bwhile\\b|\\bwhereas\\b|\\bbut\\b", RegexOption.IGNORE_CASE))) {
+                val ck = keywords(clause); val cl = clause.lowercase(Locale.ROOT)
+                if (NEGATION.containsMatchIn(cl)) continue
+                var masked = cl; for (k in ck) masked = masked.replaceRange(k.start, k.end, " ".repeat(k.end - k.start))
+                val deep = ck.any { it.group == Group.DEEP || it.group == Group.SHEAR }; val low = ck.any { it.group == Group.LOW }
+                if (deep && ck.none { it.group == Group.CIN } && Regex("\\b(inhibit\\w*|prevent\\w*|suppress\\w*|stop\\w*|block\\w*|hinder\\w*)\\b").containsMatchIn(cl) &&
+                    Regex("\\b(development|develop|initiation|initiate|forming|formation|convection|start\\w*|trigger\\w*)\\b").containsMatchIn(cl))
+                    note("SHEAR_INITIATION", sentence, "Says shear inhibits storm development. Deep-layer shear mainly affects organisation and longevity once storms form; on its own it does not prevent initiation, which depends on instability, moisture, capping and lift. (Heuristic review note, not a validated conclusion.)")
+                if (low && Regex("\\b(organi[sz]\\w*|rotat\\w*)").containsMatchIn(cl) &&
+                    ((WEAK.containsMatchIn(masked) && Regex("\\b(allow\\w*|favou?r\\w*|enabl\\w*|promot\\w*|aid\\w*|encourag\\w*|help\\w*|supports?\\b(?!\\s+for)|supporting)").containsMatchIn(cl)) ||
+                        Regex("\\b(will|ensures?|guarantees?)\\b").containsMatchIn(cl)))
+                    note("LOW_SHEAR_ORGANISATION", sentence, "Ties storm organisation to low-level shear alone. Weak low-level shear gives little support for organised or rotating storms, and no single shear value decides organisation, which also depends on deep-layer shear, instability and forcing. (Heuristic review note.)")
+                if ((deep || low) && Regex("\\b(supercells?|multicells?|squall lines?|bow echo(es)?|mesocyclones?|single[- ]cells?|discrete cells?|mcs)\\b").containsMatchIn(cl) &&
+                    !Regex("\\b(cape|instabilit\\w*|buoyan\\w*|moist\\w*|lift\\w*|forcing|trough|front|lapse)\\b").containsMatchIn(cl))
+                    note("STORM_MODE_FROM_SHEAR", sentence, "Infers storm type from shear alone; storm mode depends on several ingredients together. (Heuristic review note.)")
+            }
             // Observation versus forecast: a judgement of the forecast from an observation far from its valid time is a conflict.
             if (snapshot.obsTiming?.comparable == false && OBS_WORDS.containsMatchIn(lower) && MODEL_WORDS.containsMatchIn(lower)) {
                 val h = snapshot.obsTiming?.hoursToValid?.let { " ${SnapshotBuilder.fmt(Math.abs(it))} h" } ?: ""
@@ -446,6 +560,22 @@ object ClaimCheck {
     }
 
     const val CORE_FIXTURE = "core-fixture"
+
+    private val PARAMS_OF = mapOf(
+        Group.LOW to setOf(Param.LOW_SHEAR), Group.DEEP to setOf(Param.DEEP_SHEAR), Group.SHEAR to setOf(Param.DEEP_SHEAR, Param.LOW_SHEAR),
+        Group.CAPE to setOf(Param.CAPE), Group.CIN to setOf(Param.CIN), Group.PWAT to setOf(Param.PWAT), Group.FREEZING to setOf(Param.FREEZING),
+        Group.LAPSE to setOf(Param.LAPSE), Group.DEW to setOf(Param.TD2M, Param.OBS_TD), Group.TEMP to setOf(Param.T2M, Param.OBS_T))
+
+    /** A trend word attached to the keyword ("rising dew points", "CAPE is increasing", "forecast to rise"), else null. */
+    private fun trendWord(s: String, kw: Kw): String? {
+        val before = s.substring(maxOf(0, kw.start - 25), kw.start)
+        Regex("\\b(increasing|rising|falling|decreasing|deepening|moistening|drying|climbing|dropping)\\s+(?:\\w+\\s+)?$", RegexOption.IGNORE_CASE).find(before)?.let { return it.groupValues[1] }
+        val after = s.substring(kw.end, minOf(s.length, kw.end + 50))
+        Regex("^\\s*(?:\\([^)]*\\)\\s*)?(?:values?\\s+|levels?\\s+)?(?:is|are)\\s+(increasing|rising|falling|decreasing|dropping|climbing)\\b", RegexOption.IGNORE_CASE).find(after)?.let { return it.groupValues[1] }
+        Regex("^\\s*(?:\\([^)]*\\)\\s*)?(?:is|are|will|should|may|could)?\\s*(?:be\\s+)?(?:forecast|expected)\\s+to\\s+(increase|rise|fall|decrease|drop|climb)", RegexOption.IGNORE_CASE).find(after)?.let { return it.groupValues[1] }
+        Regex("^\\s*(increases|rises|falls|decreases|drops|climbs)\\b", RegexOption.IGNORE_CASE).find(after)?.let { return it.groupValues[1] }
+        return null
+    }
 
     /** Section bodies by heading (headings as the prompt asks; organisation/organization both accepted). */
     private fun sectionsOf(text: String): Map<String, String> {

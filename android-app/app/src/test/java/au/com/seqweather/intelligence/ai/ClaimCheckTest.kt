@@ -49,7 +49,7 @@ class ClaimCheckTest {
         val text = """
             Supporting factors: ECMWF gives moderate CAPE of 960 J/kg at Mooloolah Valley and precipitable water of 43 mm, which could support heavy showers.
             Limiting factors: Lapse rates of 5.9 °C/km are modest, so updrafts may be limited; ECMWF CIN is not available.
-            Conditional organisation: If storms form, deep-layer shear of 20 kt could allow loosely organised multicells; approximate low-level shear of 3 kt gives little support for rotation.
+            Conditional organisation: If storms form, deep-layer shear of 20 kt could allow loosely organised storms; approximate low-level shear of 3 kt gives little support for rotation.
             Conditional hazards: Heavy rain could occur if storms form; the freezing level of 4953 m makes large hail less likely.
             Uncertainty: Only one local model, so there is no local comparison; GFS at Caboolture (40 km away) is regional. The current observation describes Saturday morning, not Sunday evening. No radar data.
         """.trimIndent()

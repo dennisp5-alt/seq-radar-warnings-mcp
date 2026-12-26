@@ -112,5 +112,16 @@ object AiScenarios {
             listOf(TEST_PLACE, Triple("Test Ridge", -27.2, 152.9)), period = "Sat morning (6 am–midday)"),
         frozenNow = 1798240200000L)   // 2026-12-25T23:10:00Z
 
-    val ALL = listOf(FF98_REPLAY, TOOWOOMBA_CE6D, FF98_ALL_MODELS, LOCAL_DIFFERENT_TIMES, OBS_MATCHED, STRONG_DEEP_WEAK_LOW, WEAK_DEEP_STRONG_LOW, HIGH_CAPE_STRONG_CAP, STABLE_WARNING)
+    /** The exact data behind the 26 Dec 10:09 Toowoomba run (7368f5ab): no model's evidence point was Toowoomba (regional only). */
+    val TOOWOOMBA_7368 = AiScenario("toowoomba-7368", "Frozen replay of snapshot 7368f5ab (Toowoomba, regional only, 26 Dec 2026 data)", "toowoomba", "Toowoomba",
+        obs("Toowoomba", "2026-12-26T00:00:00Z", 9, 23.3, 10.0, 17.0, "N", -27.54, 151.91),
+        severe("2026-12-26T00:09:00Z", listOf(
+            gfs(M(1160.0, 12.0, 28.5, 22.0, 40.4, 38.9, 7.7, 4580.0, 6.22), valid = "2026-12-28T09:00", point = "Gatton").put("grid", JSONObject().put("latitude", -27.589).put("longitude", 152.227).put("elevation_m", 110)),
+            model("ukmo_global_deterministic_10km", "UK Met Office Global 10 km", RUN, "2026-12-28T06:00", "Ipswich", -27.656, 152.719, 39, M(670.0, 0.0, 23.5, 21.6, null, 37.2, 13.9, 4765.0, 5.25)),
+            ecmwf(M(1160.0, null, 28.1, 23.2, 41.4, 48.4, 8.8, 4766.0, 5.65), valid = "2026-12-28T09:00", point = "Ipswich").put("grid", JSONObject().put("latitude", -27.5).put("longitude", 152.75).put("elevation_m", 39)),
+            model("dwd_icon_global", "DWD ICON Global", "2026-12-25T18:00:00.000Z", "2026-12-28T09:00", "Ipswich", -27.55, 152.76, 39, M(900.0, null, 28.7, 23.4, null, 38.6, 7.9, 4631.0, 5.77))),
+            listOf(Triple("Toowoomba", -27.56056, 151.95386), Triple("Gatton", -27.55873, 152.27618), Triple("Ipswich", -27.62343, 152.76067)), period = "Mon morning (6 am–midday)"),
+        frozenNow = 1798243740000L)   // 2026-12-26T00:09:00Z
+
+    val ALL = listOf(FF98_REPLAY, TOOWOOMBA_CE6D, TOOWOOMBA_7368, FF98_ALL_MODELS, LOCAL_DIFFERENT_TIMES, OBS_MATCHED, STRONG_DEEP_WEAK_LOW, WEAK_DEEP_STRONG_LOW, HIGH_CAPE_STRONG_CAP, STABLE_WARNING)
 }

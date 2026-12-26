@@ -84,6 +84,7 @@ fun AiAnalysisCard(ai: AiCoreViewModel, data: WeatherUiState) {
             AiPhase.CONNECTING, AiPhase.AUTHORISING -> TextButton(onClick = ai::unpair) { Text("Stop", color = Amber) }
             AiPhase.READY -> {
                 if (snapshot != null) {
+                    if (snapshot.regionalOnly) Notice(Evidence.regionalOnlyBanner(snapshot), warning = true)
                     Text("Snapshot ${snapshot.id}: ${snapshot.summary}", color = TextMuted, fontSize = 11.sp, lineHeight = 15.sp)
                     Text("Typed calculator input: ${snapshot.typedReason}", color = TextMuted, fontSize = 11.sp, lineHeight = 15.sp)
                     TextButton(onClick = { showEvidence = !showEvidence }) { Text(if (showEvidence) "Hide evidence" else "Show the evidence the AI will get", color = TextMuted) }
@@ -91,6 +92,7 @@ fun AiAnalysisCard(ai: AiCoreViewModel, data: WeatherUiState) {
                 } else Text("The severe weather data has not loaded, so there is nothing to analyse yet.", color = Amber, fontSize = 12.sp)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(enabled = !ai.busy && snapshot != null && ai.ready?.e2b == true, onClick = { snapshot?.let(ai::analyse) }) { Text("Analyse this snapshot") }
+                    if (tools) OutlinedButton(enabled = !ai.busy && snapshot != null && ai.ready?.e2b == true, onClick = { snapshot?.let(ai::runComparison) }) { Text("Compare runs") }
                     if (ai.busy) OutlinedButton(onClick = ai::cancel) { Text("Cancel") }
                     TextButton(onClick = ai::unpair) { Text("Unpair", color = Amber) }
                 }
@@ -104,6 +106,7 @@ fun AiAnalysisCard(ai: AiCoreViewModel, data: WeatherUiState) {
 
         ai.outcome?.let { o ->
             val superseded = o.kind == AiKind.LIVE_ADVISORY && o.snapshotId != ai.currentSnapshotId
+            o.snapshot?.takeIf { it.regionalOnly }?.let { Notice(Evidence.regionalOnlyBanner(it), warning = true) }
             if (superseded) Notice("This result belongs to an earlier snapshot (${o.snapshotSummary}). The screen now shows newer data; run the analysis again.", warning = true)
             if (o.kind == AiKind.TEST_SCENARIO) Text("TEST SCENARIO, NOT LIVE DATA: ${o.snapshot?.scenario}", color = Amber, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             else if (o.kind != AiKind.LIVE_ADVISORY) Text(au.com.seqweather.intelligence.ai.AiFixture.LABEL.uppercase(), color = Amber, fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -141,6 +144,13 @@ fun AiAnalysisCard(ai: AiCoreViewModel, data: WeatherUiState) {
                 OutlinedButton(enabled = !ai.busy && ai.ready?.e2b == true, onClick = ai::runTestAdvisory) { Text("TEST advisory") }
             }
             if (tools) {
+                Text("Model for snapshot and scenario runs:", color = TextMuted, fontSize = 11.sp)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("e2b" to "E2B", "e4b" to "E4B").forEach { (id, name) ->
+                        val on = ai.ready?.let { if (id == "e4b") it.e4b else it.e2b } == true
+                        if (ai.modelChoice == id) Button(onClick = {}) { Text(name) } else OutlinedButton(enabled = !ai.busy && on, onClick = { ai.setModel(id) }) { Text(name) }
+                    }
+                }
                 Text("Output allowance for snapshot and scenario runs:", color = TextMuted, fontSize = 11.sp)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(256, 512).forEach { n ->
@@ -148,10 +158,17 @@ fun AiAnalysisCard(ai: AiCoreViewModel, data: WeatherUiState) {
                     }
                 }
                 Text("TEST scenarios (not live data): each sends a frozen or hypothetical snapshot and checks the reply.", color = TextMuted, fontSize = 11.sp, lineHeight = 15.sp)
+                Text("Compare runs = the same frozen evidence through E2B/256, E2B/512 and E4B/512 (if imported), one after another.", color = TextMuted, fontSize = 11.sp, lineHeight = 15.sp)
                 AiScenarios.ALL.forEach { sc ->
                     OutlinedButton(enabled = !ai.busy && ai.ready?.e2b == true, onClick = { ai.runScenario(sc.snapshot()) }, modifier = Modifier.fillMaxWidth()) {
                         Text("TEST: ${sc.title}", fontSize = 12.sp)
                     }
+                    TextButton(enabled = !ai.busy && ai.ready?.e2b == true, onClick = { ai.runComparison(sc.snapshot()) }) { Text("Compare runs on this scenario", fontSize = 11.sp, color = TextMuted) }
+                }
+                if (ai.comparison.isNotEmpty() || ai.comparisonPending.isNotEmpty()) {
+                    Text("Comparison: ${ai.comparison.size} done" + (if (ai.comparisonPending.isNotEmpty()) ", ${ai.comparisonPending.size} to go" else ""), color = Cyan, fontSize = 12.sp)
+                    ai.comparison.forEach { o -> Text("${o.requested}: ${o.error ?: "${o.clientWallMs} ms · ${o.claims?.headline() ?: "no checks"}"}", color = TextMuted, fontSize = 11.sp, lineHeight = 15.sp) }
+                    if (ai.comparison.isNotEmpty()) OutlinedButton(onClick = { copy(context, ai.comparisonReport(BuildConfig.VERSION_NAME)) }) { Text("Copy comparison report") }
                 }
             }
         }

@@ -177,6 +177,37 @@ export function withOfficial(result,warn,ctx){
  const {phase,conf,simple}=officialParts(warn,ctx);
  return {...result,official_warnings:warn,phase,confidence:conf,simple};
 }
+/**
+ * Every model at the centre point (the requested place), at one common valid hour: the hour in the key period (or the
+ * whole window when no period stands out) with output from the most models; ties go to the strongest mean support
+ * (organised, then development class, then CAPE), the same order the per-model evidence uses. A model without output at
+ * that hour is listed with a null value, never filled from another hour. The comparison hour is not a probability or a
+ * forecast of storm timing.
+ */
+export function localEvidence(ok,period,centre){ // ties: most models, then mean organised, development, CAPE; then earliest hour
+ if(!centre)return null;
+ const inPeriod=r=>!period||blockOf(r.time_aest)===period.block_start_aest;
+ const byModel=ok.map(m=>new Map((m.perPoint?.[0]?.rows||[]).filter(inPeriod).map(r=>[r.time_aest,r])));
+ const score=h=>{
+  const rs=byModel.map(x=>x.get(h)).filter(Boolean);
+  const mean=f=>rs.length?rs.reduce((s2,r)=>s2+(f(r)??-1),0)/rs.length:-1;
+  return [rs.length,mean(r=>r.hazards?.organised),mean(r=>r.hazards?.development),mean(r=>r.cape_jkg)];
+ };
+ const better=(a,b)=>{for(let i=0;i<a.length;i++){if(a[i]!==b[i])return a[i]>b[i];}return false;};
+ let common=null,best=null;
+ for(const h of [...new Set(byModel.flatMap(x=>[...x.keys()]))].sort()){const sc=score(h);if(!best||better(sc,best)){best=sc;common=h;}}
+ return {point:centre.name,id:centre.id,latitude:centre.latitude,longitude:centre.longitude,
+  common_valid_aest:common,models_with_output:best?best[0]:0,
+  selection:(period?'Hour in the key period ('+period.label+')':'Hour in the forecast window')+' with output from the most models at this place; ties go to the strongest mean support.',
+  note:"Comparison at one place and one valid hour. Each model's own maximum-support hour and point are in evidence[].",
+  models:ok.map((m,i)=>{
+   const p=m.perPoint?.[0];const r=common?byModel[i].get(common):null;
+   return {model:m.model,label:m.label,source_kind:m.source_kind,run_init_utc:m.run?.run_init_utc||null,
+    grid:p?{...p.grid,elevation_m:p.elevation_m}:null,valid_time_aest:r?common:null,
+    aligned:r?alignedEvidence(r,m.source_kind):null,note:r?null:'No output from this model at the common hour.'};
+  })};
+}
+
 export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCache=true,fetchOpts={},withDiagnostics=false}={}){
  const cfg=SAMPLING[area]??samplingFor(area);
  if(!cfg)return {status:'invalid_area',valid_areas:Object.keys(SAMPLING),note:'Any Queensland BOM forecast town is also accepted as q:<town id>.'};
@@ -308,6 +339,11 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
     t500_change_24h_c:{value:trend(c,'t500_c',24),type:'calculated',note:'Mid-level cooling steepens lapse rates'}}};
  });
 
+ // Local model evidence: every model at the requested location (the area's centre point), compared at one common
+ // valid hour where the models have output. Each model's own maximum-support hour and point stay in evidence[]
+ // (unchanged), so a local comparison and regional maximum support are never mixed.
+ const local_evidence=localEvidence(ok,period,cfg.points[0]);
+
  const missingCore=[...new Set(deterministic.flatMap(m=>CORE.filter(f=>m.coverage[f]==='unavailable')))];
  const shearTrue=ok.some(m=>m.shear_basis.includes('0-6km'));
  const recentGust=Math.max(0,...obs.map(o=>o.max_recent_gust_kmh??0));
@@ -343,6 +379,7 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
   geography,
   confidence:conf,
   evidence,
+  local_evidence,
   models:modelResults.map(m=>({model:m.model,label:m.label,status:m.status,source_kind:m.source_kind||null,
    ensemble_model:m.ensemble_model||null,run:m.run,fetched_utc:m.fetched_utc||null,latency_ms:m.latency_ms??null,
    points:m.perPoint?m.perPoint.length:0,shear_basis:m.shear_basis||[],field_coverage:m.coverage||null,

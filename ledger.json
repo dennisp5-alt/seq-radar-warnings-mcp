@@ -847,6 +847,95 @@
      }
     ],
     "cooldown_until": null
+   },
+   "2026-12-26": {
+    "used_weighted": 24,
+    "runs": [
+     "actions:51932346004:target_det:1"
+    ],
+    "observations": [
+     {
+      "utc": "2026-12-26T10:06:52.438Z",
+      "env": "actions:51932346004",
+      "weighted": 4654.2,
+      "http_429": 23,
+      "errors": 32,
+      "note": "start"
+     },
+     {
+      "utc": "2026-12-26T10:11:53.374Z",
+      "env": "actions:51932346004",
+      "weighted": 4654.2,
+      "http_429": 23,
+      "errors": 32,
+      "note": "settle"
+     },
+     {
+      "utc": "2026-12-26T10:11:54.137Z",
+      "env": "actions:51932346004",
+      "weighted": 4654.2,
+      "http_429": 23,
+      "errors": 32,
+      "note": "check"
+     },
+     {
+      "utc": "2026-12-26T10:11:54.846Z",
+      "env": "actions:51932346004",
+      "weighted": 4654.2,
+      "http_429": 23,
+      "errors": 32,
+      "note": "check"
+     },
+     {
+      "utc": "2026-12-26T10:11:55.617Z",
+      "env": "actions:51932346004",
+      "weighted": 4654.2,
+      "http_429": 23,
+      "errors": 32,
+      "note": "check"
+     },
+     {
+      "utc": "2026-12-26T10:11:57.384Z",
+      "env": "actions:51932346004",
+      "weighted": 4654.2,
+      "http_429": 23,
+      "errors": 32,
+      "note": "check"
+     },
+     {
+      "utc": "2026-12-26T10:11:59.867Z",
+      "env": "actions:51932346004",
+      "weighted": 4654.2,
+      "http_429": 23,
+      "errors": 32,
+      "note": "check"
+     },
+     {
+      "utc": "2026-12-26T10:12:01.716Z",
+      "env": "actions:51932346004",
+      "weighted": 4654.2,
+      "http_429": 23,
+      "errors": 32,
+      "note": "check"
+     },
+     {
+      "utc": "2026-12-26T10:12:02.440Z",
+      "env": "actions:51932346004",
+      "weighted": 4654.2,
+      "http_429": 23,
+      "errors": 32,
+      "note": "check"
+     },
+     {
+      "utc": "2026-12-26T10:12:04.887Z",
+      "env": "actions:51932346004",
+      "weighted": 4654.2,
+      "http_429": 23,
+      "errors": 32,
+      "note": "check"
+     }
+    ],
+    "cooldown_until": null
    }
   }
  },
@@ -1532,7 +1621,59 @@
    "pool": "standard",
    "day_aest": "2026-12-26",
    "created_utc": "2026-12-26T10:06:48.846Z",
-   "status": "open"
+   "status": "settled",
+   "actual": 24,
+   "settled_utc": "2026-12-26T10:12:05.640Z",
+   "requests": [
+    {
+     "id": "actions:51932346004:target_det:1:1",
+     "url_sha256": "f58d240e236e228d",
+     "weighted": 3,
+     "status": 200
+    },
+    {
+     "id": "actions:51932346004:target_det:1:2",
+     "url_sha256": "712972c00bfd8c0d",
+     "weighted": 3,
+     "status": 200
+    },
+    {
+     "id": "actions:51932346004:target_det:1:3",
+     "url_sha256": "a3d1248e531f20bf",
+     "weighted": 3,
+     "status": 200
+    },
+    {
+     "id": "actions:51932346004:target_det:1:4",
+     "url_sha256": "c2f6ac5a1851fdaa",
+     "weighted": 3,
+     "status": 200
+    },
+    {
+     "id": "actions:51932346004:target_det:1:5",
+     "url_sha256": "6fa2ff883767e712",
+     "weighted": 3,
+     "status": 200
+    },
+    {
+     "id": "actions:51932346004:target_det:1:6",
+     "url_sha256": "4337de9107b38366",
+     "weighted": 3,
+     "status": 200
+    },
+    {
+     "id": "actions:51932346004:target_det:1:7",
+     "url_sha256": "b052d389cf1a1440",
+     "weighted": 3,
+     "status": 200
+    },
+    {
+     "id": "actions:51932346004:target_det:1:8",
+     "url_sha256": "ac60b0f6cc0189ad",
+     "weighted": 3,
+     "status": 200
+    }
+   ]
   }
  }
 }

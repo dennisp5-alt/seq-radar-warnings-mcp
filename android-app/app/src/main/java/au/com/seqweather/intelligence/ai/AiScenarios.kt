@@ -128,5 +128,16 @@ object AiScenarios {
         obs("Toowoomba", "2026-12-26T00:00:00Z", 26, 23.3, 10.0, 17.0, "N", -27.54, 151.91),
         JSONObject(AiScenarioData.TOOWOOMBA_LOCAL_EVIDENCE_PR61), frozenNow = 1798244760000L)   // 2026-12-26T00:26:00Z
 
-    val ALL = listOf(FF98_REPLAY, TOOWOOMBA_CE6D, TOOWOOMBA_7368, TOOWOOMBA_ALIGNED_PR61, FF98_ALL_MODELS, LOCAL_DIFFERENT_TIMES, OBS_MATCHED, STRONG_DEEP_WEAK_LOW, WEAK_DEEP_STRONG_LOW, HIGH_CAPE_STRONG_CAP, STABLE_WARNING)
+    /** The exact data behind the 27 Dec 09:35 Toowoomba run (336a3fd0): GFS local, ECMWF/ICON/UKMO at Gatton. */
+    val TOOWOOMBA_336 = AiScenario("toowoomba-336", "Frozen replay of snapshot 336a3fd0 (Toowoomba, 27 Dec 2026 data)", "toowoomba", "Toowoomba",
+        obs("Toowoomba", "2026-12-26T23:30:00Z", 6, 24.2, 19.1, 15.0, "ENE", -27.54, 151.91),
+        severe("2026-12-26T23:35:00Z", listOf(
+            model("ncep_gfs_seamless", "NOAA GFS", "2026-12-26T12:00:00.000Z", "2026-12-28T19:00", "Toowoomba", -27.589, 151.992, 598, M(1280.0, 30.0, 24.3, 20.1, 44.8, 49.9, 3.4, 4102.0, 5.88)),
+            model("ecmwf_ifs025", "ECMWF IFS 0.25°", "2026-12-26T12:00:00.000Z", "2026-12-28T19:00", "Gatton", -27.5, 152.25, 110, M(1950.0, null, 27.6, 23.4, 46.8, 39.6, 14.1, 4597.0, 6.24)),
+            model("dwd_icon_global", "DWD ICON Global", "2026-12-26T18:00:00.000Z", "2026-12-28T18:00", "Gatton", -27.61, 152.281, 110, M(1300.0, null, 30.6, 22.5, null, 40.6, 6.0, 4540.0, 5.95)),
+            model("ukmo_global_deterministic_10km", "UK Met Office Global 10 km", "2026-12-26T12:00:00.000Z", "2026-12-28T19:00", "Gatton", -27.563, 152.297, 110, M(2700.0, -52.0, 29.4, 22.9, null, 49.1, 16.4, 4572.0, 6.14))),
+            listOf(Triple("Toowoomba", -27.56056, 151.95386), Triple("Gatton", -27.55873, 152.27618), Triple("Ipswich", -27.62343, 152.76067)), period = "Mon evening (6 pm–midnight)"),
+        frozenNow = 1798328100000L)   // 2026-12-26T23:35:00Z
+
+    val ALL = listOf(FF98_REPLAY, TOOWOOMBA_CE6D, TOOWOOMBA_7368, TOOWOOMBA_336, TOOWOOMBA_ALIGNED_PR61, FF98_ALL_MODELS, LOCAL_DIFFERENT_TIMES, OBS_MATCHED, STRONG_DEEP_WEAK_LOW, WEAK_DEEP_STRONG_LOW, HIGH_CAPE_STRONG_CAP, STABLE_WARNING)
 }

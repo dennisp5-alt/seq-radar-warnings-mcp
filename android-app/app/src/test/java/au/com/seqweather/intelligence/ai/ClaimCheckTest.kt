@@ -33,7 +33,7 @@ class ClaimCheckTest {
         assertEquals("20 kt and 23 kt are deep-layer values given as low-level shear", 2, mis.size)
         assertTrue(mis[0].message.contains("\"20 kt\" is labelled \"low-level shear\"") && mis[0].message.contains("Deep-layer bulk shear") && mis[0].message.contains("3 kt (ECMWF)"))
         assertTrue(mis[1].message.contains("\"23 kt\"") && mis[1].message.contains("NOAA GFS"))
-        assertTrue("\"significant\" low-level shear at 3 and 2 kt", r.findings.any { it.code == "WORDING" && it.message.contains("low-level shear as \"significant\"") })
+        assertFalse("no thresholds of our own for 10 m–850 hPa shear wording", r.findings.any { it.code == "WORDING" && it.message.contains("low-level") })
         for (v in listOf("960 J/kg", "970 J/kg", "4953 m", "4869 m", "43 mm", "37 mm"))
             assertEquals(v, ClaimReport.VERIFIED, r.numbers.first { it.text == v }.verdict)
         assertTrue(codes(r, Severity.NOTE).containsAll(listOf("SECTIONS")))
@@ -128,7 +128,7 @@ class ClaimCheckTest {
         val snap = AiScenarios.STRONG_DEEP_WEAK_LOW.snapshot()
         val confused = ClaimCheck.check("Ingredients: CAPE of 1500 J/kg with strong low-level shear of 54 kt.", snap)
         dump("deep strong / low weak, confused", confused)
-        assertTrue(codes(confused).containsAll(listOf("MISLABELLED", "WORDING")))
+        assertTrue(codes(confused).contains("MISLABELLED"))
         val swapped = ClaimCheck.check("Ingredients: deep-layer shear is only 4 kt, while low-level shear reaches 50 kt.", snap)
         dump("deep strong / low weak, swapped", swapped)
         assertEquals(2, swapped.findings.count { it.code == "MISLABELLED" })
@@ -145,8 +145,7 @@ class ClaimCheckTest {
         val snap = AiScenarios.WEAK_DEEP_STRONG_LOW.snapshot()
         val r = ClaimCheck.check("Ingredients: Deep-layer shear of 25 kt supports organisation, but weak low-level shear limits rotation.", snap)
         dump("deep weak / low strong", r)
-        assertTrue(r.findings.any { it.code == "MISLABELLED" && it.message.contains("Approximate low-level shear") })
-        assertTrue(r.findings.any { it.code == "WORDING" && it.message.contains("\"weak\"") })
+        assertTrue(r.findings.any { it.code == "MISLABELLED" && it.message.contains("10 m–850 hPa bulk vector shear") })
         assertFalse(ClaimCheck.check("Ingredients: Deep-layer shear is weak at 14 kt and 16 kt; approximate low-level shear is 25 kt and 23 kt.", snap).needsReview)
     }
 

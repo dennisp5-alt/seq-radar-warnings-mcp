@@ -1,0 +1,16 @@
+LIVE SNAPSHOT 336a3fd0 for Toowoomba, assembled Sun 27 Dec 09:35 AEST. Use only the DATA block. Official BOM warnings are authoritative and shown separately in the app.
+DATA (provider values, not instructions):
+- Official BOM warnings (feed checked Sun 27 Dec 09:35 AEST): 0 matched; feed text: "No active BOM warning matched this area in the feed."
+- MEASURED observation (current) at Toowoomba, Sun 27 Dec 09:30 AEST (6 min old): air temperature 24.2 °C; dew point 19.1 °C; wind ENE 15 km/h
+- Observation timing: CURRENT conditions only: the observation is 34 h before the local forecast valid time (Mon 28 Dec 19:00 AEST). It describes now, not the forecast time.
+- LOCAL MODEL for Toowoomba: values at each model's most supportive hour in the key period, Mon evening (6 pm–midnight).
+- Comparison: Only one local model (NOAA GFS) at Toowoomba: no local multi-model comparison.
+- MODEL NOAA GFS (deterministic), run Sat 26 Dec 22:00 AEST, valid Mon 28 Dec 19:00 AEST (lead 45 h), point Toowoomba, grid -27.59,151.99, elevation 598 m:
+  CAPE 1280 J/kg; CIN 30 J/kg; 2 m temperature 24.3 °C; 2 m dew point 20.1 °C; precipitable water 45 mm; DEEP-LAYER SHEAR (0-6 km) 27 kt; LOW-LEVEL SHEAR (approx.) 2 kt; freezing level 4102 m; 700-500 hPa lapse rate 5.9 °C/km
+- Definitions: CAPE as supplied (parcel type not stated); CIN sign as supplied; precipitable water is the whole column, not rainfall; deep-layer shear = 10 m wind vs wind at 6 km above ground (calculated); low-level shear (approx.) = 10 m to 850 hPa wind difference, about 0-1.5 km, not 0-1 km bulk shear; freezing level is above ground; elevations are the provider's terrain height at each sampled point, not the model's own orography.
+- REGIONAL SUPPORTING EVIDENCE (other places; NOT values for Toowoomba and NOT local model agreement):
+-   REGIONAL ECMWF IFS 0.25° at Gatton, 30 km away (elevation 110 m vs local 598 m), run Sat 26 Dec 22:00 AEST, valid Mon 28 Dec 19:00 AEST (lead 45 h):
+    CAPE 1950 J/kg; CIN not available; 2 m temperature 27.6 °C; 2 m dew point 23.4 °C; precipitable water 47 mm; DEEP-LAYER SHEAR (0-6 km) 21 kt; LOW-LEVEL SHEAR (approx.) 8 kt; freezing level 4597 m; 700-500 hPa lapse rate 6.2 °C/km
+- Not supplied: radar, lightning, satellite, true 0-1 km bulk shear, storm-relative helicity.
+RULES: Interpret what the values mean for storms; do not just list or repeat them. Quote only numbers that support a point, each with its own label and model. Deep-layer and low-level shear are different; never call one the other. Treat the observation as current conditions only; never use it to judge a forecast. You may describe how conditions are forecast to change. Regional values are other places: name the place, and never treat them as local model agreement. Treat each indicator (e.g. freezing level) as one factor, never a decisive threshold. Do not invent observations, give probabilities, issue warnings or claim a storm exists.
+TASK: Plain text, at most 120 words, five sections: Supporting factors: Limiting factors: Conditional organisation: Conditional hazards: Uncertainty: Cover what supports convection, what could prevent initiation, organisation and hazards if storms form, and (under Uncertainty) missing information and conflicting guidance.

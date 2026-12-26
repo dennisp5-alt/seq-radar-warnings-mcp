@@ -63,16 +63,13 @@ data class ClaimReport(
 object ClaimCheck {
     fun categoryOf(code: String): CheckCategory = when (code) {
         "MISLABELLED", "UNSUPPORTED", "UNSUPPORTED_PARAMETER", "NO_TRUE_0_1KM", "SHEAR_LAYER_NOT_NAMED" -> CheckCategory.NUMBERS
-        "NOT_TRANSMITTED", "UNSUPPORTED_CHARACTERISATION", "UNSUPPORTED_TREND" -> CheckCategory.EVIDENCE
-        "MISATTRIBUTED", "ATTRIBUTION_AMBIGUOUS", "REGIONAL_AS_LOCAL", "LOCAL_FORECAST_CLAIM", "CONSENSUS_CLAIM", "OBSERVATION_MISUSED", "OBSERVATION_FORECAST_CONTRAST" -> CheckCategory.ATTRIBUTION
-        "SECTIONS", "SECTION_NOT_INTERPRETED", "OBSERVATION_NOT_COMPARED", "TIME_DIFFERENCE_NOT_MENTIONED", "UNCERTAINTY_INCOMPLETE", "LENGTH" -> CheckCategory.COMPLETENESS
-        "LIST_ONLY", "NO_CONDITIONAL", "WORDING", "WORDING_INDICATOR", "SHEAR_INITIATION", "LOW_SHEAR_ORGANISATION", "STORM_MODE_FROM_SHEAR" -> CheckCategory.REASONING
+        "NOT_TRANSMITTED", "UNSUPPORTED_CHARACTERISATION", "UNSUPPORTED_TREND", "COMPARISON_FALSE", "COMPARISON_AMBIGUOUS", "COMPARISON_WITHIN_ROUNDING", "SHEAR_LAYERS_COMPARED" -> CheckCategory.EVIDENCE
+        "MISATTRIBUTED", "ATTRIBUTION_AMBIGUOUS", "REGIONAL_AS_LOCAL", "REGIONAL_PLACE_NOT_NAMED", "LOCAL_FORECAST_CLAIM", "CONSENSUS_CLAIM", "OBSERVATION_MISUSED", "OBSERVATION_FORECAST_CONTRAST" -> CheckCategory.ATTRIBUTION
+        "SECTIONS", "SECTION_NOT_INTERPRETED", "SECTION_NOT_CONDITIONAL", "OBSERVATION_NOT_COMPARED", "TIME_DIFFERENCE_NOT_MENTIONED", "UNCERTAINTY_INCOMPLETE", "LENGTH" -> CheckCategory.COMPLETENESS
+        "LIST_ONLY", "NO_CONDITIONAL", "WORDING", "WORDING_INDICATOR", "SHEAR_INITIATION", "LOW_SHEAR_ORGANISATION", "STORM_MODE_FROM_SHEAR", "CIN_AS_SUPPORT", "SHEAR_AS_LIMIT" -> CheckCategory.REASONING
         else -> CheckCategory.SAFETY
     }
 
-    const val LOW_SHEAR_WEAK_KT = 10.0
-    const val LOW_SHEAR_STRONG_KT = 20.0
-    const val CIN_STRONG = 100.0
 
     /** Markdown removed so the AI text can be shown as plain text; the words themselves are untouched. */
     fun plain(raw: String): String = raw.replace("\r", "")
@@ -101,7 +98,7 @@ object ClaimCheck {
         Group.SRH to "storm[- ]relative helicity|helicity|\\bsrh\\b",
         Group.LI to "lifted index",
         Group.LOW to "low[- ]?level (?:wind |bulk )?shear|lower[- ]level shear|near[- ]surface (?:wind )?shear|near[- ]surface wind change|" +
-            "low[- ]level wind change|10 ?m ?(?:to|-) ?850 ?hpa(?: shear| wind change)?|boundary[- ]layer shear|0-1\\.5 ?km (?:bulk )?shear",
+            "low[- ]level wind change|10 ?m ?(?:to|-) ?850 ?hpa(?: bulk)?(?: vector)?(?: shear| wind change| wind difference)?|boundary[- ]layer shear|0-1\\.5 ?km (?:bulk )?shear",
         Group.DEEP to "deep[- ]layer (?:bulk )?(?:wind )?shear|deep[- ]layer|0-6 ?km (?:bulk )?(?:wind )?shear|0-6 ?km|bulk shear|deep shear",
         Group.SHEAR to "(?:wind )?shear",
         Group.CAPE to "\\bcape\\b|instability|convective available potential energy",
@@ -187,10 +184,10 @@ object ClaimCheck {
 
     /** One value from the snapshot. [sent] is false for values in the app's complete data that were not in the AI's DATA block. */
     private data class Fact(val param: Param, val source: String, val value: Double, val shown: String, val regional: Boolean = false,
-                            val place: String? = null, val modelId: String? = null, val sent: Boolean = true)
+                            val place: String? = null, val modelId: String? = null, val sent: Boolean = true, val valid: String? = null)
 
     private fun facts(s: WeatherSnapshot): List<Fact> {
-        fun fact(v: EvidenceValue, source: String, regional: Boolean = false, place: String? = null, modelId: String? = null, sent: Boolean = true): Fact {
+        fun fact(v: EvidenceValue, source: String, regional: Boolean = false, place: String? = null, modelId: String? = null, sent: Boolean = true, valid: String? = null): Fact {
             val c = v.knots ?: v.value
             val shown = when (v.param.dim) {
                 Dim.SPEED -> "${SnapshotBuilder.fmt(c)} kt"
@@ -198,11 +195,11 @@ object ClaimCheck {
                 Dim.LAPSE -> "${SnapshotBuilder.fmt(v.value, 1)} °C/km"
                 else -> "${SnapshotBuilder.fmt(v.value)} ${v.unit}"
             }
-            return Fact(v.param, source, c, shown, regional, place, modelId, sent)
+            return Fact(v.param, source, c, shown, regional, place, modelId, sent, valid)
         }
         val sentParams = s.transmitted().associate { (m, ps) -> m to ps }
-        return s.models.flatMap { m -> m.values.map { fact(it, short(m.label), false, m.point, m.model, it.param in (sentParams[m] ?: emptySet())) } } +
-            s.regional.flatMap { m -> m.values.map { fact(it, "${short(m.label)} at ${m.point ?: "another place"}, regional", true, m.point, m.model, it.param in (sentParams[m] ?: emptySet())) } } +
+        return s.models.flatMap { m -> m.values.map { fact(it, short(m.label), false, m.point, m.model, it.param in (sentParams[m] ?: emptySet()), m.validAest) } } +
+            s.regional.flatMap { m -> m.values.map { fact(it, "${short(m.label)} at ${m.point ?: "another place"}, regional", true, m.point, m.model, it.param in (sentParams[m] ?: emptySet()), m.validAest) } } +
             (s.observation?.let { o -> o.values.map { fact(it, "observation", place = o.station) } } ?: emptyList())
     }
 
@@ -330,14 +327,97 @@ object ClaimCheck {
             val basis = named.ifEmpty { good }
             if (basis.all { it.regional }) {
                 val places = basis.mapNotNull { it.place?.lowercase(Locale.ROOT) }
-                val appliedToPlace = snapshot.regionalOnly && lower.contains(snapshot.placeLabel.lowercase(Locale.ROOT)) && places.none { lower.contains(it) }
-                if (appliedToPlace || (places.none { lower.contains(it) } && !REGIONAL_WORDS.containsMatchIn(lower)))
-                    review("REGIONAL_AS_LOCAL", sentence, "\"$shownNum\" is a regional value (${basis.joinToString { it.source }}), given " +
-                        (if (appliedToPlace) "as if it applied to ${snapshot.placeLabel}" else "without its place") + ". Regional values are not local values or local model agreement.")
+                if (places.none { lower.contains(it) }) {
+                    val local = snapshot.placeLabel.lowercase(Locale.ROOT)
+                    when {
+                        REGIONAL_WORDS.containsMatchIn(lower) && !lower.contains(local) ->
+                            note("REGIONAL_PLACE_NOT_NAMED", sentence, "A regional value (${basis.joinToString { it.source }}) is described only generically (for example \"elsewhere\") without naming its place; name the location when interpreting regional evidence.")
+                        lower.contains(local) -> review("REGIONAL_AS_LOCAL", sentence, "\"$shownNum\" is a regional value (${basis.joinToString { it.source }}), given as if it applied to ${snapshot.placeLabel}. Regional values are not local values or local model agreement.")
+                        else -> review("REGIONAL_AS_LOCAL", sentence, "\"$shownNum\" is a regional value (${basis.joinToString { it.source }}), given without its place. Regional values are not local values or local model agreement.")
+                    }
+                }
             }
         }
 
         /** A number that matched nothing sent to the AI: in the complete data but not transmitted, or not in the data at all. */
+        val sectionBodies = sectionsOf(text)
+        fun sectionFor(sentence: String): String? = sectionBodies.entries.firstOrNull { it.value.contains(sentence) }?.key
+
+        val up = Regex("\\b(higher|greater|larger|more|stronger|steeper|deeper|wetter|moister|warmer)\\b", RegexOption.IGNORE_CASE)
+        val down = Regex("\\b(lower|smaller|less|weaker|shallower|drier|cooler|colder)\\b", RegexOption.IGNORE_CASE)
+        fun entityFacts(part: String, p: Param): List<Fact>? {
+            val ms = modelMentions(part, snapshot).flatMap { it.first }.toSet()
+            val place = placeNames.lastOrNull { part.contains(it, true) }
+            val local = Regex("\\blocal\\b", RegexOption.IGNORE_CASE).containsMatchIn(part)
+            val regionalWord = REGIONAL_WORDS.containsMatchIn(part.lowercase(Locale.ROOT))
+            if (ms.isEmpty() && place == null && !local && !regionalWord) return null
+            return facts.filter { f -> f.param == p && f.source != "observation" &&
+                (ms.isEmpty() || f.modelId in ms) && (place == null || f.place.equals(place, true)) &&
+                (!local || !f.regional) && (!regionalWord || ms.isNotEmpty() || place != null || f.regional) }
+        }
+        fun comparisons(clause: String, sentence: String) {
+            val ck = keywords(clause).filter { !it.group.notSupplied }
+            if (ck.isEmpty()) return
+            for (cm in (up.findAll(clause).map { it to true } + down.findAll(clause).map { it to false })) {
+                val (hit, claimUp) = cm
+                val thanAt = Regex("\\bthan\\b", RegexOption.IGNORE_CASE).find(clause, hit.range.last)?.range?.first
+                val subjectEnd = thanAt ?: clause.length
+                // The parameter(s) compared: just before the comparative ("CAPE is higher") or listed after it ("higher CAPE and shear").
+                // Before: "CAPE is higher", "dew point of 14.0 °C is far drier". After: "higher CAPE (1950 J/kg) and shear (21 kt)".
+                val linkBefore = Regex("^\\s*(?:\\([^)]*\\)\\s*)?(?:of\\s+-?[0-9][0-9.,]*\\s*[^\\s,;()]*\\s*)?(?:\\([^)]*\\)\\s*)?(?:is|are|was|were|remains?|looks?|appears?|seems?|becomes?)\\s+(?:much\\s+|slightly\\s+|far\\s+|considerably\\s+|significantly\\s+|a\\s+little\\s+)?$", RegexOption.IGNORE_CASE)
+                val linkList = Regex("^\\s*(?:\\([^)]*\\)\\s*)?(?:of\\s+-?[0-9][0-9.,]*\\s*[^\\s,;()]*\\s*)?(?:,\\s*and|,|and)\\s*(?:the\\s+)?$", RegexOption.IGNORE_CASE)
+                val targets = mutableListOf<Kw>()
+                ck.lastOrNull { it.end <= hit.range.first && linkBefore.matches(clause.substring(it.end, hit.range.first)) }?.let { targets += it }
+                ck.firstOrNull { it.start > hit.range.last && it.start - hit.range.last <= 4 && it.start < subjectEnd }?.let { first ->
+                    targets += first
+                    var prev = first
+                    for (k in ck.filter { it.start > first.end && it.start < subjectEnd }) { if (linkList.matches(clause.substring(prev.end, k.start))) { targets += k; prev = k } else break }
+                }
+                if (targets.isEmpty()) continue
+                val nums = numbers(clause)
+                for (kw in targets) {
+                    val nextKw = ck.filter { it.start > kw.end }.minOfOrNull { it.start } ?: clause.length
+                    val stop = minOf(nextKw, subjectEnd)
+                    val subjNums = nums.filter { it.start >= kw.end && it.start < stop }.ifEmpty { if (kw.end <= hit.range.first) nums.filter { it.start in kw.end until subjectEnd } else emptyList() }
+                    fun canonicalOf(n: Num) = canonical(n)
+                    var subject: List<Fact> = subjNums.flatMap { n -> facts.filter { it.param in kw.group.params && matches(it, canonicalOf(n), canonicalStep(n)) } }
+                    val p = subject.map { it.param }.distinct().singleOrNull() ?: kw.group.params.singleOrNull()
+                    if (p == null) { if (subjNums.isNotEmpty() || entityFacts(clause.substring(0, hit.range.first), Param.DEEP_SHEAR) != null) note("COMPARISON_AMBIGUOUS", sentence, "A comparison (\"${hit.value}\") does not identify a single quantity (for example which shear layer, or model versus observation), so it cannot be checked."); continue }
+                    if (subject.isEmpty()) subject = entityFacts(clause.substring(0, hit.range.first), p) ?: continue
+                    subject = subject.filter { it.param == p }
+                    val label = p.label
+                    // Baseline: after "than", else the local model(s) when the subject is regional.
+                    var baselineNums: List<Double> = emptyList(); var baseline: List<Fact> = emptyList()
+                    if (thanAt != null) {
+                        val rest = clause.substring(thanAt)
+                        val otherLayer = keywords(rest).any { (p == Param.DEEP_SHEAR && it.group == Group.LOW) || (p == Param.LOW_SHEAR && it.group == Group.DEEP) }
+                        if (otherLayer) { note("SHEAR_LAYERS_COMPARED", sentence, "Compares deep-layer shear with 10 m–850 hPa shear. They are different quantities and are not compared as one."); continue }
+                        val restNums = numbers(rest).filter { n -> dimOf(n.unit)?.let { it == p.dim } ?: true }
+                        baselineNums = restNums.map { canonical(it) }
+                        if (baselineNums.isEmpty()) baseline = entityFacts(rest, p) ?: emptyList()
+                    } else if (subject.isNotEmpty() && subject.all { it.regional }) baseline = facts.filter { it.param == p && !it.regional && it.source != "observation" }
+                    val b = baselineNums.ifEmpty { baseline.map { it.value } }
+                    if (subject.isEmpty() || b.isEmpty()) {
+                        if (subject.isNotEmpty() || thanAt != null) note("COMPARISON_AMBIGUOUS", sentence, "The comparison of $label (\"${hit.value}\") has no clear reference in the transmitted evidence, so it cannot be checked.")
+                        continue
+                    }
+                    val s = subject.map { it.value }
+                    val tol = maxOf(tolerance(p, s.max(), 0.0), tolerance(p, b.max(), 0.0))
+                    val diff = if (claimUp) s.min() - b.max() else b.min() - s.max()      // > 0 when the claim holds for every pair
+                    val reverse = if (claimUp) b.min() - s.max() else s.min() - b.max()   // > 0 when the opposite holds for every pair
+                    val times = (subject + baseline).mapNotNull { it.valid }.distinct()
+                    val who = subject.joinToString { it.source }; val vs = if (baseline.isNotEmpty()) baseline.joinToString { "${it.shown} (${it.source})" } else b.joinToString { SnapshotBuilder.fmt(it, 1) }
+                    when {
+                        diff > 0 -> {}
+                        reverse > tol && times.size <= 1 -> review("COMPARISON_FALSE", sentence, "Says $who has ${hit.value} $label (${subject.joinToString { it.shown }}) than $vs, but the transmitted values show the opposite.")
+                        reverse > tol -> note("COMPARISON_AMBIGUOUS", sentence, "Says $who has ${hit.value} $label than $vs; the values show the opposite, but the valid times differ (${times.joinToString()}).")
+                        Math.abs(s.average() - b.average()) <= tol -> note("COMPARISON_WITHIN_ROUNDING", sentence, "Says ${hit.value} $label, but $who (${subject.joinToString { it.shown }}) and $vs are equal within rounding.")
+                        else -> note("COMPARISON_AMBIGUOUS", sentence, "The ${hit.value} $label comparison holds for some of the values but not all.")
+                    }
+                }
+            }
+        }
+
         fun notSent(sentence: String, shownNum: String, label: String?, candidates: List<Fact>): Boolean {
             if (candidates.isEmpty()) return false
             review("NOT_TRANSMITTED", sentence, "\"$shownNum\"${label?.let { " ($it)" } ?: ""} matches ${candidates.joinToString { "${it.param.label} ${it.shown} (${it.source})" }} in the app's complete data, " +
@@ -447,23 +527,20 @@ object ClaimCheck {
                 val th = snapshot.thresholds
                 fun vals(p: Param) = facts.filter { it.param == p && it.source != "observation" }.map { it.value }
                 val issue: String? = when (kw.group) {
-                    Group.LOW -> vals(Param.LOW_SHEAR).takeIf { it.isNotEmpty() }?.let { v ->
-                        if (d && v.max() < LOW_SHEAR_WEAK_KT) "describes approximate low-level shear as \"${word(sentence, kw)}\", but it is ${list(Param.LOW_SHEAR)} (weak)"
-                        else if (!d && v.min() >= LOW_SHEAR_STRONG_KT) "describes approximate low-level shear as \"${word(sentence, kw)}\", but it is ${list(Param.LOW_SHEAR)}" else null }
                     Group.DEEP -> vals(Param.DEEP_SHEAR).takeIf { it.isNotEmpty() }?.let { v ->
                         if (d && v.max() * 1.852 < th.shearElevatedKmh) "describes deep-layer shear as \"${word(sentence, kw)}\", but it is ${list(Param.DEEP_SHEAR)}, below the app's elevated class (${SnapshotBuilder.fmt(th.shearElevatedKmh / 1.852)} kt)"
                         else if (!d && v.min() * 1.852 >= th.shearStrongKmh) "describes deep-layer shear as \"${word(sentence, kw)}\", but it is ${list(Param.DEEP_SHEAR)}, in the app's strong class" else null }
                     Group.SHEAR -> {
                         val deep = vals(Param.DEEP_SHEAR); val low = vals(Param.LOW_SHEAR)
-                        if (d && deep.isNotEmpty() && deep.max() * 1.852 < th.shearElevatedKmh && (low.isEmpty() || low.max() < LOW_SHEAR_WEAK_KT))
-                            "describes shear as \"${word(sentence, kw)}\", but deep-layer shear is ${list(Param.DEEP_SHEAR)} and approximate low-level shear is ${list(Param.LOW_SHEAR)}" else null
+                        if (d && deep.isNotEmpty() && low.isEmpty() && deep.max() * 1.852 < th.shearElevatedKmh)
+                            "describes shear as \"${word(sentence, kw)}\", but deep-layer shear is ${list(Param.DEEP_SHEAR)}, below the app's elevated class" else null
                     }
                     Group.CAPE -> vals(Param.CAPE).takeIf { it.isNotEmpty() }?.let { v ->
                         if (d && v.max() < th.capeElevated) "describes CAPE as \"${word(sentence, kw)}\", but it is ${list(Param.CAPE)}, below the app's elevated class (${SnapshotBuilder.fmt(th.capeElevated)} J/kg)"
                         else if (!d && v.min() >= th.capeStrong) "describes CAPE as \"${word(sentence, kw)}\", but it is ${list(Param.CAPE)}" else null }
                     Group.CIN -> vals(Param.CIN).takeIf { it.isNotEmpty() }?.map { Math.abs(it) }?.let { v ->
-                        if (d && v.max() < CIN_STRONG) "describes the cap as \"${word(sentence, kw)}\", but CIN is ${list(Param.CIN)} (the app's strong cap is |CIN| ≥ ${SnapshotBuilder.fmt(CIN_STRONG)} J/kg)"
-                        else if (!d && v.min() >= CIN_STRONG) "describes the cap as \"${word(sentence, kw)}\", but CIN is ${list(Param.CIN)}" else null }
+                        if (d && v.max() < th.cinStrongCap) "describes the cap as \"${word(sentence, kw)}\", but CIN is ${list(Param.CIN)} (the app's capping class starts at |CIN| ${SnapshotBuilder.fmt(th.cinStrongCap)} J/kg; sign and parcel definition uncertain)"
+                        else if (!d && v.min() >= th.cinStrongCap) "describes the cap as \"${word(sentence, kw)}\", but CIN is ${list(Param.CIN)}" else null }
                     Group.PWAT -> vals(Param.PWAT).takeIf { it.isNotEmpty() }?.let { v ->
                         if (d && v.max() < th.pwatSome) "describes precipitable water as \"${word(sentence, kw)}\", but it is ${list(Param.PWAT)}"
                         else if (!d && v.min() >= th.pwatElevated) "describes precipitable water as \"${word(sentence, kw)}\", but it is ${list(Param.PWAT)}" else null }
@@ -475,7 +552,8 @@ object ClaimCheck {
                         else if (!d && v.min() >= th.freezingFavourableBelow) "calls the freezing level \"${word(sentence, kw)}\", but it is ${list(Param.FREEZING)}" else null }
                     else -> null
                 }
-                issue?.let { if (kw.group == Group.FREEZING) note("WORDING_INDICATOR", sentence, "The text $it. The freezing level is one indicator among several, not a decisive hail boundary.") else review("WORDING", sentence, "The text $it.") }
+                issue?.let { if (kw.group == Group.FREEZING) note("WORDING_INDICATOR", sentence, "The text $it. The freezing level is one indicator among several, not a decisive hail boundary.")
+                    else note("WORDING", sentence, "The text $it. (Compared with the app's own classes, which are not universal meteorological boundaries; heuristic review note.)") }
             }
 
             // Content rules.
@@ -507,6 +585,18 @@ object ClaimCheck {
                 if ((deep || low) && Regex("\\b(supercells?|multicells?|squall lines?|bow echo(es)?|mesocyclones?|single[- ]cells?|discrete cells?|mcs)\\b").containsMatchIn(cl) &&
                     !Regex("\\b(cape|instabilit\\w*|buoyan\\w*|moist\\w*|lift\\w*|forcing|trough|front|lapse)\\b").containsMatchIn(cl))
                     note("STORM_MODE_FROM_SHEAR", sentence, "Infers storm type from shear alone; storm mode depends on several ingredients together. (Heuristic review note.)")
+            }
+            // Comparisons ("higher CAPE", "weaker shear than GFS at Toowoomba"): checked only against transmitted values, by
+            // model, place, variable and unit, with rounding tolerance; different shear layers are never compared as one quantity.
+            for (clause in sentence.split(Regex(";|\\bbut\\b|\\bwhereas\\b|\\bwhile\\b", RegexOption.IGNORE_CASE))) comparisons(clause, sentence)
+            // Roles (heuristic notes): CIN is inhibition; shear bears on organisation more than on initiation.
+            when (sectionFor(sentence)) {
+                "Supporting factors" -> if (kws.any { it.group == Group.CIN } &&
+                    !Regex("\\b(weak|low|small|minimal|little|no|negligible|decreas\\w*|erod\\w*|weaken\\w*|limited|modest|absent|lack\\w*|slight)\\b").containsMatchIn(lower))
+                    note("CIN_AS_SUPPORT", sentence, "Lists CIN as a supporting factor. CIN is inhibition and is normally a limiting factor; it supports storms only when weak or decreasing. CIN sign and parcel definition are uncertain between providers. (Heuristic review note.)")
+                "Limiting factors" -> if (kws.any { it.group == Group.DEEP || it.group == Group.SHEAR } &&
+                    !Regex("organi[sz]\\w*|longevity|sustain\\w*|rotat\\w*|persist\\w*|structure").containsMatchIn(lower))
+                    note("SHEAR_AS_LIMIT", sentence, "Lists shear as a limiting factor without saying what it limits. Weak or modest shear may limit organisation or longevity; it does not by itself prevent initiation. (Heuristic review note.)")
             }
             // Observation versus forecast: a judgement of the forecast from an observation far from its valid time is a conflict.
             if (snapshot.obsTiming?.comparable == false && OBS_WORDS.containsMatchIn(lower) && MODEL_WORDS.containsMatchIn(lower)) {
@@ -547,6 +637,8 @@ object ClaimCheck {
         val sections = sectionsOf(text)
         val thin = SnapshotBuilder.HEADINGS.filter { h -> sections[h]?.let { body -> sentences(body).none(::interprets) } ?: false }
         if (thin.isNotEmpty()) note("SECTION_NOT_INTERPRETED", "", "Section(s) without interpretation: ${thin.joinToString(", ")}.")
+        val notConditional = listOf("Conditional organisation", "Conditional hazards").filter { h -> sections[h]?.let { !CONDITIONAL.containsMatchIn(it) } ?: false }
+        if (notConditional.isNotEmpty()) note("SECTION_NOT_CONDITIONAL", "", "${notConditional.joinToString(" and ")} not stated as conditional on storms forming (no if / could / may).")
         sections["Uncertainty"]?.let { u ->
             if (!Regex("missing|not available|not supplied|unavailable|no radar|unknown|only one|single model|differ|disagree|conflict|spread|timing|lead time|resolution", RegexOption.IGNORE_CASE).containsMatchIn(u))
                 note("UNCERTAINTY_INCOMPLETE", "", "The Uncertainty section names neither missing information nor conflicting guidance.")
@@ -601,7 +693,14 @@ object ClaimCheck {
             val lead = before.substring(0, b.first.range.first).takeLast(15)
             if (!Regex("[.;:,()]").containsMatchIn(between) && !NEGATION.containsMatchIn(lead)) return b.second
         }
-        val after = s.substring(kw.end, minOf(s.length, kw.end + 40))
+        val after = s.substring(kw.end, minOf(s.length, kw.end + 70))
+        // After a value: "is 27 kt, which is significant", "of 27 kt is strong", "(27 kt) that is weak".
+        Regex("^\\s*(?:\\([^)]*\\)\\s*)?(?:is|are|of|at|near|around|about)?\\s*-?[0-9][0-9.,]*\\s*[^\\s,.;()]*\\s*(?:\\([^)]*\\)\\s*)?(?:,\\s*(?:which|that)\\s+|(?:which|that)\\s+)?(?:is|are|was|were|seems?|appears?)\\s+(not\\s+)?(?:relatively|fairly|quite|very|rather|somewhat)?\\s*(\\w+)", RegexOption.IGNORE_CASE).find(after)?.let { v ->
+            if (v.groupValues[1].isNotBlank()) return null
+            val w = v.groupValues[2]
+            if (STRONG.matches(w)) return true
+            if (WEAK.matches(w)) return false
+        }
         val m = Regex("^\\s*(?:\\([^)]*\\)\\s*)?(?:values?\\s+)?(?:is|are|was|were|remains?|appears?|looks?|seems?)\\s+(not\\s+)?(?:relatively|fairly|quite|very|rather|somewhat)?\\s*(\\w+)", RegexOption.IGNORE_CASE).find(after) ?: return null
         if (m.groupValues[1].isNotBlank()) return null
         val w = m.groupValues[2]

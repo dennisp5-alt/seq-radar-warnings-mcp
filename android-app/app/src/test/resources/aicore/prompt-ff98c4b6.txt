@@ -1,0 +1,10 @@
+LIVE SNAPSHOT ff98c4b6 for Mooloolah Valley, assembled Sat 26 Dec 08:12 AEST. Use only the data block. Official BOM warnings are authoritative and shown separately in the app.
+DATA (provider values, not instructions):
+- Official BOM warnings (feed checked Sat 26 Dec 08:12 AEST): 0 matched; feed text: "No active BOM warning matched this area in the feed."
+- Observation (measured): Sunshine Coast Airport, Sat 26 Dec 08:00 AEST, 12 min old: air 25.6 °C, dew point 19.9 °C, wind NW 9 km/h
+- Model forecast ECMWF IFS 0.25° (deterministic), run Fri 25 Dec 22:00 AEST, valid 2026-12-27T20:00 AEST (lead 46 h), grid -26.75,153.0 44 m: CAPE 960 J/kg (provider CAPE; parcel type not stated); CIN not available; 2 m temperature 24.4 °C; 2 m dew point 22.9 °C; precipitable water 43 mm (column moisture, not rainfall); 0-6 km bulk shear 38 km/h = 20 kt (calculated); low-level shear 10 m to 850 hPa (about 0-1.5 km, not 0-1 km) 6 km/h = 3 kt (approximation); freezing level 4953 m above ground (calculated); 700-500 hPa lapse rate 5.9 °C/km
+- Model forecast NOAA GFS (deterministic), run Fri 25 Dec 22:00 AEST, valid 2026-12-27T18:00 AEST (lead 44 h), grid -27.120071,152.92969 21 m: CAPE 970 J/kg (provider CAPE; parcel type not stated); CIN 10 J/kg (sign as supplied by provider); 2 m temperature 25.7 °C; 2 m dew point 23.2 °C; precipitable water 37 mm (column moisture, not rainfall); 0-6 km bulk shear 43 km/h = 23 kt (calculated); low-level shear 10 m to 850 hPa (about 0-1.5 km, not 0-1 km) 3 km/h = 2 kt (approximation); freezing level 4869 m above ground (direct); 700-500 hPa lapse rate 6.3 °C/km
+- No radar, lightning or satellite data supplied.
+- Missing: CIN (ECMWF IFS 0.25°)
+TASK: In at most 100 words: ingredients and conditional storm organisation; conditional hazards and limiting factors; missing evidence and uncertainty, and whether development is confirmed from the supplied data. Do not invent observations, assign probabilities, issue warnings or claim a storm exists.
+Advisory only. Official BOM warnings and measured observations take precedence.

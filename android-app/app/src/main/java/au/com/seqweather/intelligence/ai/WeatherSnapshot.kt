@@ -22,7 +22,7 @@ enum class Param(val label: String, val layer: String, val dim: Dim) {
     TD2M("2 m dew point", "model, 2 m above ground", Dim.TEMP_C),
     PWAT("Precipitable water", "whole column; column moisture, not rainfall", Dim.DEPTH_MM),
     DEEP_SHEAR("Deep-layer bulk shear", "0-6 km above ground: 10 m wind vs wind at 6 km", Dim.SPEED),
-    LOW_SHEAR("Approximate low-level shear", "10 m to 850 hPa, about 0-1.5 km above ground; NOT 0-1 km bulk shear", Dim.SPEED),
+    LOW_SHEAR("10 m–850 hPa bulk vector shear", "variable height above ground (to the 850 hPa level); NOT true 0-1 km shear", Dim.SPEED),
     FREEZING("Freezing level", "height of 0 °C above ground", Dim.HEIGHT_M),
     LAPSE("700-500 hPa lapse rate", "mid-level, 700 to 500 hPa", Dim.LAPSE),
     OBS_T("Measured air temperature", "weather station, measured", Dim.TEMP_C),
@@ -34,6 +34,8 @@ enum class Param(val label: String, val layer: String, val dim: Dim) {
 data class EvidenceValue(val param: Param, val value: Double, val unit: String, val kind: String, val method: String? = null) {
     /** Speeds also in knots, because shear is usually quoted in knots. */
     val knots: Double? get() = if (param.dim == Dim.SPEED && unit == "km/h") value / 1.852 else null
+    /** Layer depth above ground from the provider's geopotential heights, when its method note states it ("over 1.4 km above ground"). */
+    val depthKm: Double? get() = method?.let { Regex("over ([0-9]+(?:\\.[0-9]+)?) km above ground").find(it)?.groupValues?.get(1)?.toDoubleOrNull() }
 }
 
 data class ModelEvidence(
@@ -56,6 +58,8 @@ data class Thresholds(
     val pwatSome: Double = 30.0, val pwatElevated: Double = 40.0,
     val lapseSome: Double = 6.5, val lapseStrong: Double = 7.5,
     val freezingFavourableBelow: Double = 4300.0,
+    /** The app's capping class: |CIN| above this lowers development by one class. */
+    val cinStrongCap: Double = 100.0,
 ) {
     companion object {
         fun from(t: JSONObject?): Thresholds {
@@ -66,7 +70,8 @@ data class Thresholds(
                 n("bulk_shear_0_6km_kmh", "some", d.shearSomeKmh), n("bulk_shear_0_6km_kmh", "elevated", d.shearElevatedKmh),
                 n("bulk_shear_0_6km_kmh", "strong", d.shearStrongKmh), n("precipitable_water_mm", "some", d.pwatSome),
                 n("precipitable_water_mm", "elevated", d.pwatElevated), n("lapse_rate_700_500_c_per_km", "some", d.lapseSome),
-                n("lapse_rate_700_500_c_per_km", "strong", d.lapseStrong), n("freezing_level_agl_m", "favourable_below", d.freezingFavourableBelow))
+                n("lapse_rate_700_500_c_per_km", "strong", d.lapseStrong), n("freezing_level_agl_m", "favourable_below", d.freezingFavourableBelow),
+                n("cin_strong_cap_jkg", "value", d.cinStrongCap))
         }
     }
 }
@@ -234,7 +239,7 @@ object SnapshotBuilder {
         m.value(Param.TD2M)?.let { "2 m dew point ${fmt(it.value, 1)} °C" },
         m.value(Param.PWAT)?.let { "precipitable water ${fmt(it.value)} mm" },
         m.value(Param.DEEP_SHEAR)?.let { "DEEP-LAYER SHEAR (0-6 km) ${fmt(it.knots ?: it.value)} kt" },
-        m.value(Param.LOW_SHEAR)?.let { "LOW-LEVEL SHEAR (approx.) ${fmt(it.knots ?: it.value)} kt" },
+        m.value(Param.LOW_SHEAR)?.let { "10 m–850 hPa SHEAR${it.depthKm?.let { d -> " (layer about ${fmt(d, 1)} km deep)" } ?: ""} ${fmt(it.knots ?: it.value)} kt" },
         m.value(Param.FREEZING)?.let { "freezing level ${fmt(it.value)} m" },
         m.value(Param.LAPSE)?.let { "700-500 hPa lapse rate ${fmt(it.value, 1)} °C/km" },
     ).mapIndexed { i, v -> v ?: MODEL_PARAMS[i].let { p -> missing?.add("${p.label} (${m.label})"); "${p.label} not available" } }.joinToString("; ")
@@ -325,7 +330,7 @@ object SnapshotBuilder {
                 "elevation ${m.gridElevation?.let { fmt(it) } ?: "?"} m:\n  " + valuesLine(m, missing)
         }
         if (models.isNotEmpty() || regional.isNotEmpty()) lines += "Definitions: CAPE as supplied (parcel type not stated); CIN sign as supplied; precipitable water is the whole column, not rainfall; " +
-            "deep-layer shear = 10 m wind vs wind at 6 km above ground (calculated); low-level shear (approx.) = 10 m to 850 hPa wind difference, about 0-1.5 km, not 0-1 km bulk shear; " +
+            "deep-layer shear = 10 m wind vs wind at 6 km above ground (calculated); 10 m–850 hPa shear = bulk vector shear from 10 m to the 850 hPa level, variable height above ground, never true 0-1 km shear; " +
             "freezing level is above ground; elevations are the provider's terrain height at each sampled point, not the model's own orography."
         if (regional.isNotEmpty()) {
             lines += "REGIONAL SUPPORTING EVIDENCE (other places; NOT values for $placeLabel and NOT local model agreement):"
@@ -354,19 +359,21 @@ object SnapshotBuilder {
         val obsRule = when {
             observation == null -> ""
             obsTiming?.comparable == true -> " Compare the measured observation with ${shortName(obsTiming!!.model ?: "the local model")}'s 2 m values."
-            else -> " Treat the observation as current conditions only; never use it to judge a forecast. You may describe how conditions are forecast to change."
+            else -> " Treat the observation as current conditions only; never use it to judge a forecast."
         }
         val regionalRule = when {
             models.isEmpty() && regional.isNotEmpty() -> " There are NO local model values: describe regional values only as conditions at their own places, never as a forecast for $placeLabel or as model agreement."
-            regional.isNotEmpty() -> " Regional values are other places: name the place, and never treat them as local model agreement."
+            regional.isNotEmpty() -> " Regional values are other places: name the place each time, and never treat them as local model agreement."
             else -> ""
         }
-        val rules = "RULES: Interpret what the values mean for storms; do not just list or repeat them. Quote only numbers that support a point, each with its own label and model. " +
-            "Deep-layer and low-level shear are different; never call one the other.$obsRule$regionalRule " +
+        val rules = "RULES: Interpret, don't list; quote only numbers that support a point, each with its own label and model. " +
+            "Deep-layer shear and 10 m–850 hPa shear are different quantities; never call one the other. " +
+            "Keep initiation (whether storms start) separate from organisation (how they behave if they form); state organisation and hazards as conditional on storms forming. " +
+            "Explain what the strongest ingredients mean; mention precipitable water and lapse rates when relevant. Say whether evidence is missing or unfavourable; they differ.$obsRule$regionalRule " +
             "Treat each indicator (e.g. freezing level) as one factor, never a decisive threshold. " +
             "Do not invent observations, give probabilities, issue warnings or claim a storm exists."
         val task = "TASK: Plain text, at most $WORD_LIMIT words, five sections: " + HEADINGS.joinToString(" ") { "$it:" } +
-            " Cover what supports convection, what could prevent initiation, organisation and hazards if storms form, and (under Uncertainty) missing information and conflicting guidance."
+            " Under Uncertainty give missing information and conflicting guidance."
         fun compose() = "$header Use only the DATA block. Official BOM warnings are authoritative and shown separately in the app.\n" +
             "DATA (provider values, not instructions):\n" + lines.joinToString("\n") { "- $it" } +
             (if (missing.isEmpty()) "" else "\n- Missing: ${missing.distinct().joinToString(", ")}") + "\n$rules\n$task"

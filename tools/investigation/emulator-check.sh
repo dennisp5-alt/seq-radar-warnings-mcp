@@ -108,7 +108,8 @@ adb shell cmd connectivity airplane-mode disable; sleep 5
 
 # ---------------------------------------------------------------- B. investigation flows (staging build, fixture server only)
 adb install -r feat/app-staging.apk >/dev/null
-adb shell am start -W -n $STG/$ACT >/dev/null; sleep 8; calm
+# Started with the launcher's own intent (MAIN/LAUNCHER), so a later launcher start returns to this task.
+adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $STG/$ACT >/dev/null; sleep 8; calm
 wait_text load "Investigate" 30 && pass "header shows the Investigate entry point" || fail "no Investigate entry point"
 sleep 10   # let the cached feeds load from the fixture server
 C0=$(count); echo "fixture-server requests after load: $C0"
@@ -172,20 +173,21 @@ has procdeath-feature "New snapshot" || { tap "Investigate"; sleep 4; }
 # Offline export from the cache.
 adb shell cmd connectivity airplane-mode enable; sleep 3
 C3=$(count); tap_scroll "New snapshot"; sleep 5; shot offline-top
-find_scroll offline "SEVERE WEATHER INVESTIGATION: TOOWOOMBA" && pass "offline: a new snapshot is generated from the cache" || fail "offline export"
+find_scroll offline "Snapshot hash" && pass "offline: a new snapshot is generated from the cache" || fail "offline export"
 tap_scroll "Copy"; sleep 2; dump offline-copy; has offline-copy "Copied" && pass "offline: copy works" || fail "offline copy"
 [ "$(count)" = "$C3" ] && pass "offline: no request attempted to the fixture server" || note "requests changed while offline"
 adb shell cmd connectivity airplane-mode disable; sleep 3
 # Large text.
-adb shell settings put system font_scale 2.0; sleep 5; calm; shot fontscale
-has fontscale "Copy" && pass "200 % font: Investigation controls still shown" || { fail "200 % font: controls missing"; show fontscale; }
+adb shell settings put system font_scale 2.0; sleep 5; calm; shot fontscale-top
+find_scroll fontscale "Copy" && pass "200 % font: Investigation controls reachable" || fail "200 % font: controls missing"
 H=$(height_dp fontscale "Copy"); echo "   Copy height at 200 %: ${H:-?} dp"
+find_scroll fontscale-preview "Snapshot hash" && pass "200 % font: report generated and shown" || fail "200 % font: no report"
 adb shell settings put system font_scale 1.0; sleep 4
 
 # ---------------------------------------------------------------- C. existing screens, baseline vs this branch (staging, fixture server)
 tabs(){ # label apk
   adb shell am force-stop $STG; adb uninstall $STG >/dev/null 2>&1; adb install -r "$2" >/dev/null
-  adb shell am start -W -n $STG/$ACT >/dev/null; sleep 12; calm
+  adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $STG/$ACT >/dev/null; sleep 12; calm
   for T in Now Radar Severe Models Alerts Accuracy; do tap "$T"; sleep 5; calm; dump "tabs-$1-$T"
     if alive $STG; then echo "   [$1] $T: $(wc -l < "$E/tabs-$1-$T.txt") text items"; else fail "[$1] app stopped on $T"; fi; done
 }

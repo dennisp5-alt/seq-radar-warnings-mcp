@@ -1,0 +1,40 @@
+package au.com.seqweather.intelligence.investigation
+
+import java.io.File
+import java.time.Instant
+
+/** Loads frozen captures into snapshots with fixed reference times, the way the app would supply them. */
+object Fixtures {
+    val ROOT: File = listOf(File("src/test/resources/captures"), File("investigation/src/test/resources/captures"),
+        File("android-app/investigation/src/test/resources/captures")).first { it.isDirectory }
+
+    /** The app's own rules (ForecastRules), copied as plain numbers the way the app adapter passes them. */
+    val STALE = mapOf(FeedKind.SEVERE to 180L, FeedKind.ATMOSPHERE to 180L, FeedKind.OUTLOOK to 720L, FeedKind.BOM_FORECAST to 1440L, FeedKind.GLANCE to 120L)
+
+    fun text(folder: String, name: String): String? = File(ROOT, "$folder/$name.json").takeIf { it.isFile }?.readText()
+
+    fun snapshot(folder: String, placeId: String, label: String, region: String, retrieved: Instant, reference: Instant,
+                 drop: Set<FeedKind> = emptySet(), saved: Set<FeedKind> = emptySet(), override: Map<FeedKind, String?> = emptyMap()): InvestigationInput {
+        val feeds = FeedKind.entries.mapNotNull { k ->
+            if (k in drop) return@mapNotNull null
+            val payload = if (k in override) override[k] else text(folder, k.id)
+            if (payload == null && k !in override) return@mapNotNull null
+            FeedSnapshot(k, payload, retrieved, k in saved, if (k in saved) "Live source unavailable; showing the last good copy" else null,
+                STALE[k], STALE[k]?.let { "the app shows a saved copy for at most $it minutes" })
+        }
+        return InvestigationInput(PlaceRef(placeId, label, region, false), "0.9.4-test", reference, feeds, observationOldMinutes = 90)
+    }
+
+    val T_RETRIEVED: Instant = Instant.parse("2026-12-27T04:02:00Z")
+    val T_REF: Instant = Instant.parse("2026-12-27T04:10:00Z")
+
+    fun toowoomba(reference: Instant = T_REF, drop: Set<FeedKind> = emptySet(), saved: Set<FeedKind> = emptySet(), override: Map<FeedKind, String?> = emptyMap()) =
+        snapshot("2026-12-27-toowoomba", "toowoomba", "Toowoomba", "Darling Downs", T_RETRIEVED, reference, drop, saved, override)
+
+    fun mooloolah(reference: Instant = T_REF) =
+        snapshot("2026-12-27-mooloolah", "mooloolah", "Mooloolah Valley", "Sunshine Coast hinterland", T_RETRIEVED, reference)
+
+    /** PR #61 capture: severe only (with local_evidence). */
+    fun pr61(): InvestigationInput = snapshot("2026-12-26-pr61-toowoomba", "toowoomba", "Toowoomba", "Darling Downs",
+        Instant.parse("2026-12-26T00:26:00Z"), Instant.parse("2026-12-26T00:30:00Z"))
+}

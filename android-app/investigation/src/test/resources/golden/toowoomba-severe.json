@@ -1,0 +1,2954 @@
+{
+  "schema": "inv-1",
+  "profile": "severe",
+  "title": "Severe Weather Investigation: Toowoomba",
+  "notice": "This report is an evidence snapshot assembled from data the SEQ Weather app had already retrieved. It is not a forecast, a warning or a probability, and it does not replace official Bureau of Meteorology warnings, which always take precedence. App classes are the app's own experimental categories, not universal meteorological boundaries. Missing information is not evidence for or against any weather event.",
+  "generator": {
+    "engine": "SEQ Weather Investigation Export Engine",
+    "engine_version": "1.0.0"
+  },
+  "app_version": "0.9.4-test",
+  "place": {
+    "id": "toowoomba",
+    "label": "Toowoomba",
+    "region": "Darling Downs",
+    "kind": "curated area"
+  },
+  "snapshot_reference_utc": "2026-12-27T04:10:00Z",
+  "snapshot_reference_aest": "Sun 27 Dec 2026 14:10 AEST",
+  "export_utc": "2026-12-27T04:11:00Z",
+  "evidence_hash": {
+    "algorithm": "SHA-256",
+    "canonical_form": "inv-1-input",
+    "value": "a09bae43423ace239482c71ccc146b2928d1f7aba38ee6ef46453158e1c69a9f"
+  },
+  "worker_methods": {
+    "severe": "1.0.0-experimental"
+  },
+  "sources": [
+    {
+      "feed": "warnings",
+      "label": "Official BOM warnings",
+      "status": "feed_retrieved",
+      "retrieved_utc": "2026-12-27T04:02:00Z",
+      "retrieved_aest": "Sun 27 Dec 2026 14:02 AEST",
+      "source_checked_utc": "2026-12-27T04:01:51.148Z",
+      "age_minutes": 8,
+      "freshness": "no app freshness rule",
+      "freshness_rule": null,
+      "saved_copy": false,
+      "note": null
+    },
+    {
+      "feed": "observations",
+      "label": "Station observations (BOM)",
+      "status": "ok",
+      "retrieved_utc": "2026-12-27T04:02:00Z",
+      "retrieved_aest": "Sun 27 Dec 2026 14:02 AEST",
+      "source_checked_utc": "2026-12-27T04:01:58.520Z",
+      "age_minutes": 8,
+      "freshness": "no app freshness rule",
+      "freshness_rule": null,
+      "saved_copy": false,
+      "note": null
+    },
+    {
+      "feed": "severe",
+      "label": "Severe weather ingredients (app assessment)",
+      "status": "ok",
+      "retrieved_utc": "2026-12-27T04:02:00Z",
+      "retrieved_aest": "Sun 27 Dec 2026 14:02 AEST",
+      "source_checked_utc": "2026-12-27T04:01:07.647Z",
+      "age_minutes": 8,
+      "freshness": "fresh",
+      "freshness_rule": "the app shows a saved copy for at most 180 minutes",
+      "saved_copy": false,
+      "note": null
+    },
+    {
+      "feed": "atmosphere",
+      "label": "Atmospheric parameters (models)",
+      "status": "ok",
+      "retrieved_utc": "2026-12-27T04:02:00Z",
+      "retrieved_aest": "Sun 27 Dec 2026 14:02 AEST",
+      "source_checked_utc": "2026-12-27T04:01:12.200Z",
+      "age_minutes": 8,
+      "freshness": "fresh",
+      "freshness_rule": "the app shows a saved copy for at most 180 minutes",
+      "saved_copy": false,
+      "note": null
+    },
+    {
+      "feed": "forecast",
+      "label": "Today's model forecast (app)",
+      "status": "ok",
+      "retrieved_utc": "2026-12-27T04:02:00Z",
+      "retrieved_aest": "Sun 27 Dec 2026 14:02 AEST",
+      "source_checked_utc": "2026-12-27T04:01:22.531Z",
+      "age_minutes": 8,
+      "freshness": "no app freshness rule",
+      "freshness_rule": null,
+      "saved_copy": false,
+      "note": null
+    },
+    {
+      "feed": "outlook",
+      "label": "7-day model outlook (app)",
+      "status": "ok",
+      "retrieved_utc": "2026-12-27T04:02:00Z",
+      "retrieved_aest": "Sun 27 Dec 2026 14:02 AEST",
+      "source_checked_utc": "2026-12-27T04:01:17.146Z",
+      "age_minutes": 8,
+      "freshness": "fresh",
+      "freshness_rule": "the app shows a saved copy for at most 720 minutes",
+      "saved_copy": false,
+      "note": null
+    },
+    {
+      "feed": "glance",
+      "label": "At-a-glance summary (app)",
+      "status": "ok",
+      "retrieved_utc": "2026-12-27T04:02:00Z",
+      "retrieved_aest": "Sun 27 Dec 2026 14:02 AEST",
+      "source_checked_utc": "2026-12-27T04:01:20.187Z",
+      "age_minutes": 8,
+      "freshness": "fresh",
+      "freshness_rule": "the app shows a saved copy for at most 120 minutes",
+      "saved_copy": false,
+      "note": null
+    },
+    {
+      "feed": "bom_forecast",
+      "label": "Official BOM forecast",
+      "status": "ok",
+      "retrieved_utc": "2026-12-27T04:02:00Z",
+      "retrieved_aest": "Sun 27 Dec 2026 14:02 AEST",
+      "source_checked_utc": "2026-12-27T04:01:14.746Z",
+      "age_minutes": 8,
+      "freshness": "fresh",
+      "freshness_rule": "the app shows a saved copy for at most 1440 minutes",
+      "saved_copy": false,
+      "note": null
+    }
+  ],
+  "completeness": {
+    "complete": true,
+    "required_feeds": [
+      "warnings",
+      "observations",
+      "severe"
+    ],
+    "missing_feeds": [],
+    "unreadable_feeds": [],
+    "stale_or_saved_feeds": [],
+    "summary": "All feeds this profile needs were in the app's cache and within the app's freshness rules."
+  },
+  "official_warnings": {
+    "source": "Bureau of Meteorology (official)",
+    "status": "feed_retrieved",
+    "feed_ok": true,
+    "checked_utc": "2026-12-27T04:01:51.148Z",
+    "summary": "No active BOM warning matched Toowoomba in the cached feed.",
+    "matched": [],
+    "possible": [],
+    "other_count": 8,
+    "other": [
+      {
+        "title": "27/13:58 EST Tropical Cyclone Forecast Track Map – Qld",
+        "relevance": "not_matched",
+        "relevance_basis": "No match for this area in the warning text.",
+        "issued_utc": "2026-12-27T03:58:31.000Z",
+        "expires": null,
+        "active": true,
+        "validity": "current_status_not_verified",
+        "url": "https://reg.bom.gov.au/products/IDQ65002.shtml"
+      },
+      {
+        "title": "27/13:55 EST Tropical Cyclone Advice",
+        "relevance": "not_matched",
+        "relevance_basis": "No match for this area in the warning text.",
+        "issued_utc": "2026-12-27T03:55:13.000Z",
+        "expires": null,
+        "active": true,
+        "validity": "current_status_not_verified",
+        "url": "https://reg.bom.gov.au/cgi-bin/wrap_fwo.pl?IDQ20023.html"
+      },
+      {
+        "title": "27/12:06 EST Flood Watch for parts of the Eastern Cape York Peninsula and North Tropical Coast",
+        "relevance": "not_matched",
+        "relevance_basis": "No match for this area in the warning text.",
+        "issued_utc": "2026-12-27T02:06:54.000Z",
+        "expires": null,
+        "active": true,
+        "validity": "current_status_not_verified",
+        "url": "https://reg.bom.gov.au/cgi-bin/wrap_fwo.pl?IDQ20900.html"
+      },
+      {
+        "title": "27/11:18 EST Marine Wind Warning Summary for Queensland",
+        "relevance": "not_matched",
+        "relevance_basis": "No match for this area in the warning text.",
+        "issued_utc": "2026-12-27T01:18:39.000Z",
+        "expires": null,
+        "active": true,
+        "validity": "current_status_not_verified",
+        "url": "https://reg.bom.gov.au/qld/warnings/marinewind.shtml"
+      },
+      {
+        "title": "26/13:10 EST Heatwave Warning (QLD)",
+        "relevance": "not_matched",
+        "relevance_basis": "No match for this area in the warning text.",
+        "issued_utc": "2026-12-26T03:10:33.000Z",
+        "expires": null,
+        "active": true,
+        "validity": "current_status_not_verified",
+        "url": "https://reg.bom.gov.au/qld/warnings/heatwave.shtml"
+      },
+      {
+        "title": "WATCH AND ACT - MONITOR CONDITIONS - Burdekin LGA - Flood - Issued at 5:00pm, Saturday 21 February 2026",
+        "relevance": "outside_official_polygon",
+        "relevance_basis": "The selected place is outside the official warning polygon.",
+        "issued_utc": "2026-02-21T07:00:00.000Z",
+        "expires": "2026-02-22T17:00:00+10:00",
+        "active": false,
+        "validity": "past_stated_expiry",
+        "url": "https://www.disaster.qld.gov.au/"
+      },
+      {
+        "title": "ADVICE - DO NOT ENTER FLOOD WATER - Croydon (LGA) - Flood - Issued at 9:45am, Thursday 19 February 2026",
+        "relevance": "outside_official_polygon",
+        "relevance_basis": "The selected place is outside the official warning polygon.",
+        "issued_utc": "2026-02-18T23:45:00.000Z",
+        "expires": "2026-02-20T09:45:00+10:00",
+        "active": false,
+        "validity": "past_stated_expiry",
+        "url": "https://www.disaster.qld.gov.au/"
+      },
+      {
+        "title": "26/10:24 EST Final Flood Warning for the Mary River",
+        "relevance": "not_matched",
+        "relevance_basis": "No match for this area in the warning text.",
+        "issued_utc": "2026-12-26T00:24:39.000Z",
+        "expires": null,
+        "active": false,
+        "validity": "final_or_cancellation_notice",
+        "url": "https://reg.bom.gov.au/qld/warnings/flood/mary-river.shtml"
+      }
+    ],
+    "official_page": "https://www.bom.gov.au/qld/warnings/",
+    "note": "Official warnings are reproduced from the BOM feed and are separate from the app's own classes."
+  },
+  "observations": {
+    "role": "Current conditions. Not conditions at a forecast valid time unless the timing rule below allows a comparison.",
+    "place_station": {
+      "station": "Toowoomba",
+      "station_id": "toowoomba",
+      "type": "measured (BOM automatic weather station)",
+      "observed_utc": "2026-12-27T03:30:00Z",
+      "observed_aest": "Sun 27 Dec 2026 13:30 AEST",
+      "age_minutes": 40,
+      "old": false,
+      "old_rule": "the app marks a reading older than 90 minutes as old",
+      "distance_from_place_km": 4.9,
+      "temperature_c": 28.9,
+      "dew_point_c": 17.4,
+      "relative_humidity_percent": 49,
+      "wind_direction": "ESE",
+      "wind_kmh": 4,
+      "gust_kmh": 9,
+      "rain_since_9am_mm": 0,
+      "pressure_msl_hpa": 1015.1,
+      "rain_note": "rain_since_9am_mm is a running 9 am local total, NOT a per-hour rain rate; resets daily at 9 am",
+      "caveat": "BOM automatic observations can contain errors and may be missing or delayed. Station reading is not representative of every neighbourhood."
+    },
+    "timing_rule": "Compared with model values only within 3 h of a local model valid time and with a station within 25 km.",
+    "timing": {
+      "comparable": false,
+      "text": "Current conditions only: the observation is 29.5 h before the local model valid time (Mon 28 Dec 2026 19:00 AEST). It describes now, not the forecast time."
+    },
+    "regional_stations": [
+      {
+        "station": "Toowoomba",
+        "status": "ok",
+        "observed_utc": "2026-12-27T03:30:00Z",
+        "age_minutes_at_source": 31,
+        "temperature_c": 28.9,
+        "dew_point_c": 17.4,
+        "wind": "ESE 4 km/h",
+        "gust_kmh": 9,
+        "max_recent_gust_kmh": 22,
+        "rain_since_9am_mm": 0,
+        "compared_with": "Toowoomba",
+        "model_comparison": [
+          {
+            "model": "ecmwf_ifs025",
+            "model_temp_c": 29.4,
+            "model_dew_point_c": 14,
+            "dew_point_obs_minus_model_c": 3.4
+          },
+          {
+            "model": "ncep_gfs_seamless",
+            "model_temp_c": 31.7,
+            "model_dew_point_c": 11,
+            "dew_point_obs_minus_model_c": 6.4
+          },
+          {
+            "model": "dwd_icon_global",
+            "model_temp_c": 29.7,
+            "model_dew_point_c": 15.4,
+            "dew_point_obs_minus_model_c": 2
+          },
+          {
+            "model": "ukmo_global_deterministic_10km",
+            "model_temp_c": 28,
+            "model_dew_point_c": 14.6,
+            "dew_point_obs_minus_model_c": 2.8
+          }
+        ]
+      },
+      {
+        "station": "Oakey Aero",
+        "status": "ok",
+        "observed_utc": "2026-12-27T03:30:00Z",
+        "age_minutes_at_source": 31,
+        "temperature_c": 31.5,
+        "dew_point_c": 13.7,
+        "wind": "ESE 13 km/h",
+        "gust_kmh": 20,
+        "max_recent_gust_kmh": 20,
+        "rain_since_9am_mm": 0,
+        "compared_with": "Toowoomba",
+        "model_comparison": [
+          {
+            "model": "ecmwf_ifs025",
+            "model_temp_c": 29.4,
+            "model_dew_point_c": 14,
+            "dew_point_obs_minus_model_c": -0.3
+          },
+          {
+            "model": "ncep_gfs_seamless",
+            "model_temp_c": 31.7,
+            "model_dew_point_c": 11,
+            "dew_point_obs_minus_model_c": 2.7
+          },
+          {
+            "model": "dwd_icon_global",
+            "model_temp_c": 29.7,
+            "model_dew_point_c": 15.4,
+            "dew_point_obs_minus_model_c": -1.7
+          },
+          {
+            "model": "ukmo_global_deterministic_10km",
+            "model_temp_c": 28,
+            "model_dew_point_c": 14.6,
+            "dew_point_obs_minus_model_c": -0.9
+          }
+        ]
+      },
+      {
+        "station": "Dalby Airport",
+        "status": "ok",
+        "observed_utc": "2026-12-27T03:30:00Z",
+        "age_minutes_at_source": 31,
+        "temperature_c": 32.7,
+        "dew_point_c": 13.8,
+        "wind": "N 15 km/h",
+        "gust_kmh": 24,
+        "max_recent_gust_kmh": 26,
+        "rain_since_9am_mm": 0,
+        "compared_with": "Dalby",
+        "model_comparison": [
+          {
+            "model": "ecmwf_ifs025",
+            "model_temp_c": 32.2,
+            "model_dew_point_c": 14.8,
+            "dew_point_obs_minus_model_c": -1
+          },
+          {
+            "model": "ncep_gfs_seamless",
+            "model_temp_c": 34.4,
+            "model_dew_point_c": 8.2,
+            "dew_point_obs_minus_model_c": 5.6
+          },
+          {
+            "model": "dwd_icon_global",
+            "model_temp_c": 34.3,
+            "model_dew_point_c": 14.2,
+            "dew_point_obs_minus_model_c": -0.4
+          },
+          {
+            "model": "ukmo_global_deterministic_10km",
+            "model_temp_c": 34.2,
+            "model_dew_point_c": 9.5,
+            "dew_point_obs_minus_model_c": 4.3
+          }
+        ]
+      },
+      {
+        "station": "Warwick",
+        "status": "ok",
+        "observed_utc": "2026-12-27T03:30:00Z",
+        "age_minutes_at_source": 31,
+        "temperature_c": 31,
+        "dew_point_c": 13.3,
+        "wind": "SW 6 km/h",
+        "gust_kmh": 20,
+        "max_recent_gust_kmh": 20,
+        "rain_since_9am_mm": 0,
+        "compared_with": "Warwick",
+        "model_comparison": [
+          {
+            "model": "ecmwf_ifs025",
+            "model_temp_c": 31.5,
+            "model_dew_point_c": 12.3,
+            "dew_point_obs_minus_model_c": 1
+          },
+          {
+            "model": "ncep_gfs_seamless",
+            "model_temp_c": 33.6,
+            "model_dew_point_c": 9.6,
+            "dew_point_obs_minus_model_c": 3.7
+          },
+          {
+            "model": "dwd_icon_global",
+            "model_temp_c": 31.9,
+            "model_dew_point_c": 13.1,
+            "dew_point_obs_minus_model_c": 0.2
+          },
+          {
+            "model": "ukmo_global_deterministic_10km",
+            "model_temp_c": 30.2,
+            "model_dew_point_c": 13.5,
+            "dew_point_obs_minus_model_c": -0.2
+          }
+        ]
+      },
+      {
+        "station": "Gatton",
+        "status": "ok",
+        "observed_utc": "2026-12-27T03:30:00Z",
+        "age_minutes_at_source": 31,
+        "temperature_c": 32.6,
+        "dew_point_c": 15.1,
+        "wind": "ESE 6 km/h",
+        "gust_kmh": 11,
+        "max_recent_gust_kmh": 15,
+        "rain_since_9am_mm": 0,
+        "compared_with": "Gatton",
+        "model_comparison": [
+          {
+            "model": "ecmwf_ifs025",
+            "model_temp_c": 32.6,
+            "model_dew_point_c": 14.7,
+            "dew_point_obs_minus_model_c": 0.4
+          },
+          {
+            "model": "ncep_gfs_seamless",
+            "model_temp_c": 33.5,
+            "model_dew_point_c": 14.5,
+            "dew_point_obs_minus_model_c": 0.6
+          },
+          {
+            "model": "dwd_icon_global",
+            "model_temp_c": 32.1,
+            "model_dew_point_c": 17.9,
+            "dew_point_obs_minus_model_c": -2.8
+          },
+          {
+            "model": "ukmo_global_deterministic_10km",
+            "model_temp_c": 32.4,
+            "model_dew_point_c": 15,
+            "dew_point_obs_minus_model_c": 0.1
+          }
+        ]
+      }
+    ],
+    "regional_note": "Station readings and the app's model comparison as supplied by the severe feed (model values at the comparison time the Worker chose)."
+  },
+  "app_assessment": {
+    "source": "SEQ Weather app (experimental, internally generated; not an official warning)",
+    "available": true,
+    "status": "ok",
+    "method_version": "1.0.0-experimental",
+    "checked_utc": "2026-12-27T04:01:07.647Z",
+    "window_aest": {
+      "from": "2026-12-27T14:00",
+      "to": "2026-12-29T14:00"
+    },
+    "phase": "12–48 h",
+    "what_could_happen": "A few storm ingredients are present, but storms may not form.",
+    "main_hazards": "No hazard stands out above \"some supportive ingredients\". Model disagreement (guidance beyond the levels above): One model only: storms. Model support: only NOAA GFS rates storm potential as elevated; the other models rate it lower. Uncertainty: low confidence. Official warnings: this model guidance is not a BOM warning. Follow BOM warnings.",
+    "period_that_matters": "Mon evening (6 pm–midnight)",
+    "where": "Similar across the sampled area",
+    "hazards": [
+      {
+        "id": "development",
+        "name": "Thunderstorm development",
+        "level": 1,
+        "label": "Some supportive ingredients",
+        "selected_place": "Some supportive ingredients",
+        "models_agreeing": 4,
+        "by_model": {
+          "ecmwf_ifs025": "Some supportive ingredients",
+          "ncep_gfs_seamless": "Elevated potential",
+          "dwd_icon_global": "Some supportive ingredients",
+          "ukmo_global_deterministic_10km": "Some supportive ingredients"
+        },
+        "basis": "Agreement at the same sampled town and hour; by_model shows each model on its own."
+      },
+      {
+        "id": "organised",
+        "name": "Organised severe thunderstorms",
+        "level": 1,
+        "label": "Some supportive ingredients",
+        "selected_place": "Some supportive ingredients",
+        "models_agreeing": 4,
+        "by_model": {
+          "ecmwf_ifs025": "Some supportive ingredients",
+          "ncep_gfs_seamless": "Some supportive ingredients",
+          "dwd_icon_global": "Some supportive ingredients",
+          "ukmo_global_deterministic_10km": "Some supportive ingredients"
+        },
+        "basis": "Agreement at the same sampled town and hour; by_model shows each model on its own."
+      },
+      {
+        "id": "hail",
+        "name": "Large hail environment",
+        "level": 0,
+        "label": "Limited evidence",
+        "selected_place": "Limited evidence",
+        "models_agreeing": 4,
+        "by_model": {
+          "ecmwf_ifs025": "Limited evidence",
+          "ncep_gfs_seamless": "Limited evidence",
+          "dwd_icon_global": "Limited evidence",
+          "ukmo_global_deterministic_10km": "Limited evidence"
+        },
+        "basis": "Agreement at the same sampled town and hour; by_model shows each model on its own."
+      },
+      {
+        "id": "wind",
+        "name": "Damaging wind environment",
+        "level": 1,
+        "label": "Some supportive ingredients",
+        "selected_place": "Some supportive ingredients",
+        "models_agreeing": 4,
+        "by_model": {
+          "ecmwf_ifs025": "Some supportive ingredients",
+          "ncep_gfs_seamless": "Some supportive ingredients",
+          "dwd_icon_global": "Some supportive ingredients",
+          "ukmo_global_deterministic_10km": "Some supportive ingredients"
+        },
+        "basis": "Agreement at the same sampled town and hour; by_model shows each model on its own."
+      },
+      {
+        "id": "rain",
+        "name": "Heavy rain / flash flooding",
+        "level": 1,
+        "label": "Some supportive ingredients",
+        "selected_place": "Some supportive ingredients",
+        "models_agreeing": 2,
+        "by_model": {
+          "ecmwf_ifs025": "Some supportive ingredients",
+          "ncep_gfs_seamless": "Some supportive ingredients",
+          "dwd_icon_global": "Insufficient information",
+          "ukmo_global_deterministic_10km": "Insufficient information"
+        },
+        "basis": "Agreement at the same sampled town and hour; by_model shows each model on its own."
+      }
+    ],
+    "app_confidence": {
+      "label": "Moderate",
+      "reasons": [
+        "4 models available",
+        "models broadly agree"
+      ],
+      "note": "Confidence describes how consistent and complete the evidence is, not the chance of storms."
+    },
+    "level_scale": [
+      "Limited evidence",
+      "Some supportive ingredients",
+      "Elevated potential",
+      "Strongly supportive environment",
+      "Insufficient information"
+    ],
+    "disclaimer": "Experimental assessment of the forecast environment. It is not a warning or a probability, and it does not say storms will occur. BOM warnings always take precedence.",
+    "note": "Classes and the confidence label are supplied by the app's Worker exactly as shown in the app. They are not probabilities and are not calibrated."
+  },
+  "severe_structure": {
+    "initiation": {
+      "title": "Potential storm initiation",
+      "items": [
+        {
+          "aspect": "initiation",
+          "role": "local",
+          "text": "CAPE 1180 J/kg — NOAA GFS (local, Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): at or above the app's 'elevated' class (1000) for instability.",
+          "refs": [
+            "local-1-ncep_gfs_seamless"
+          ],
+          "rule": "thresholds.cape_jkg: some 250, elevated 1000, strong 2000 — Model CAPE (provider definition varies: surface-based or most-unstable)."
+        },
+        {
+          "aspect": "initiation",
+          "role": "local",
+          "text": "700 hPa vertical velocity 0.17 m/s — NOAA GFS (local, Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): at or above the app's ascent value (0.05 m/s).",
+          "refs": [
+            "local-1-ncep_gfs_seamless"
+          ],
+          "rule": "thresholds.ascent_700hpa_ms: 0.05 — Upward vertical velocity at 700 hPa (positive = upward; checked against model rain) treated as ascent."
+        },
+        {
+          "aspect": "initiation",
+          "role": "local",
+          "text": "Model rain 2.3 mm/h at this hour — NOAA GFS (local, Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): at or above the app's model-rain signal (0.5 mm).",
+          "refs": [
+            "local-1-ncep_gfs_seamless"
+          ],
+          "rule": "thresholds.model_rain_signal_mm: 0.5 — Modelled hourly rain within ±1 h at the point: model has convection or lift."
+        },
+        {
+          "aspect": "initiation",
+          "role": "local",
+          "text": "CAPE 2400 J/kg — UK Met Office Global 10 km (local, Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): at or above the app's 'strong' class (2000) for instability.",
+          "refs": [
+            "local-2-ukmo_global_deterministic_10km"
+          ],
+          "rule": "thresholds.cape_jkg: some 250, elevated 1000, strong 2000 — Model CAPE (provider definition varies: surface-based or most-unstable)."
+        },
+        {
+          "aspect": "initiation",
+          "role": "regional",
+          "text": "CAPE 2030 J/kg — ECMWF IFS 0.25° (regional: Gatton, 30 km away, valid Mon 28 Dec 2026 20:00 AEST): at or above the app's 'strong' class (2000) for instability.",
+          "refs": [
+            "regional-1-ecmwf_ifs025"
+          ],
+          "rule": "thresholds.cape_jkg: some 250, elevated 1000, strong 2000 — Model CAPE (provider definition varies: surface-based or most-unstable)."
+        },
+        {
+          "aspect": "initiation",
+          "role": "regional",
+          "text": "CAPE 1300 J/kg — DWD ICON Global (regional: Gatton, 32.7 km away, valid Mon 28 Dec 2026 18:00 AEST): at or above the app's 'elevated' class (1000) for instability.",
+          "refs": [
+            "regional-2-dwd_icon_global"
+          ],
+          "rule": "thresholds.cape_jkg: some 250, elevated 1000, strong 2000 — Model CAPE (provider definition varies: surface-based or most-unstable)."
+        },
+        {
+          "aspect": "initiation",
+          "role": null,
+          "text": "CAPE parcel type is not stated by the provider (surface-based or most-unstable).",
+          "refs": [],
+          "rule": null
+        }
+      ],
+      "observation_timing": "Current conditions only: the observation is 29.5 h before the local model valid time (Mon 28 Dec 2026 19:00 AEST). It describes now, not the forecast time."
+    },
+    "organisation_if_initiation": {
+      "title": "Potential organisation if storms form",
+      "items": [
+        {
+          "aspect": "organisation",
+          "role": "local",
+          "text": "Deep-layer shear (0–6 km) 49.7 km/h — NOAA GFS (local, Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
+          "refs": [
+            "local-1-ncep_gfs_seamless"
+          ],
+          "rule": "thresholds.bulk_shear_0_6km_kmh: some 37, elevated 56, strong 74 — ≈20, 30, 40 knots: multicell, organised multicell/supercell-supportive, strongly supercell-supportive."
+        },
+        {
+          "aspect": "organisation",
+          "role": "local",
+          "text": "Deep-layer shear (0–6 km) 37.1 km/h — UK Met Office Global 10 km (local, Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
+          "refs": [
+            "local-2-ukmo_global_deterministic_10km"
+          ],
+          "rule": "thresholds.bulk_shear_0_6km_kmh: some 37, elevated 56, strong 74 — ≈20, 30, 40 knots: multicell, organised multicell/supercell-supportive, strongly supercell-supportive."
+        },
+        {
+          "aspect": "organisation",
+          "role": "regional",
+          "text": "Deep-layer shear (0–6 km) 38 km/h — ECMWF IFS 0.25° (regional: Gatton, 30 km away, valid Mon 28 Dec 2026 20:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
+          "refs": [
+            "regional-1-ecmwf_ifs025"
+          ],
+          "rule": "thresholds.bulk_shear_0_6km_kmh: some 37, elevated 56, strong 74 — ≈20, 30, 40 knots: multicell, organised multicell/supercell-supportive, strongly supercell-supportive."
+        },
+        {
+          "aspect": "organisation",
+          "role": "regional",
+          "text": "Deep-layer shear (0–6 km) 40.6 km/h — DWD ICON Global (regional: Gatton, 32.7 km away, valid Mon 28 Dec 2026 18:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
+          "refs": [
+            "regional-2-dwd_icon_global"
+          ],
+          "rule": "thresholds.bulk_shear_0_6km_kmh: some 37, elevated 56, strong 74 — ≈20, 30, 40 knots: multicell, organised multicell/supercell-supportive, strongly supercell-supportive."
+        },
+        {
+          "aspect": "organisation",
+          "role": null,
+          "text": "10 m–850 hPa bulk vector shear spans a variable height above ground and is not 0–1 km shear.",
+          "refs": [],
+          "rule": null
+        },
+        {
+          "aspect": "organisation",
+          "role": null,
+          "text": "The 10 m–500 hPa wind difference is not 0–6 km shear.",
+          "refs": [],
+          "rule": null
+        }
+      ],
+      "note": "Organisation applies only if storms form; it says nothing about whether they form."
+    },
+    "hazard_ingredients": {
+      "hail": [
+        {
+          "aspect": "hail",
+          "role": "local",
+          "text": "Freezing level 4102 m — NOAA GFS (local, Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): below the app's favourable level (4300 m).",
+          "refs": [
+            "local-1-ncep_gfs_seamless"
+          ],
+          "rule": "thresholds.freezing_level_agl_m: favourable below 4300 — Lower freezing level above ground helps hail reach the ground unmelted."
+        },
+        {
+          "aspect": "hail",
+          "role": "local",
+          "text": "Freezing level 4039 m — UK Met Office Global 10 km (local, Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): below the app's favourable level (4300 m).",
+          "refs": [
+            "local-2-ukmo_global_deterministic_10km"
+          ],
+          "rule": "thresholds.freezing_level_agl_m: favourable below 4300 — Lower freezing level above ground helps hail reach the ground unmelted."
+        },
+        {
+          "aspect": "hail",
+          "role": "local",
+          "text": "700–500 hPa lapse rate 6.03 °C/km — NOAA GFS (local, Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+          "refs": [
+            "local-1-ncep_gfs_seamless"
+          ],
+          "rule": "thresholds.lapse_rate_700_500_c_per_km: some 6.5, elevated 7, strong 7.5 — Steep mid-level lapse rates support hail growth."
+        },
+        {
+          "aspect": "hail",
+          "role": "local",
+          "text": "700–500 hPa lapse rate 5.96 °C/km — UK Met Office Global 10 km (local, Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+          "refs": [
+            "local-2-ukmo_global_deterministic_10km"
+          ],
+          "rule": "thresholds.lapse_rate_700_500_c_per_km: some 6.5, elevated 7, strong 7.5 — Steep mid-level lapse rates support hail growth."
+        },
+        {
+          "aspect": "hail",
+          "role": "regional",
+          "text": "700–500 hPa lapse rate 6.25 °C/km — ECMWF IFS 0.25° (regional: Gatton, 30 km away, valid Mon 28 Dec 2026 20:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+          "refs": [
+            "regional-1-ecmwf_ifs025"
+          ],
+          "rule": "thresholds.lapse_rate_700_500_c_per_km: some 6.5, elevated 7, strong 7.5 — Steep mid-level lapse rates support hail growth."
+        },
+        {
+          "aspect": "hail",
+          "role": "regional",
+          "text": "Freezing level 4573 m — ECMWF IFS 0.25° (regional: Gatton, 30 km away, valid Mon 28 Dec 2026 20:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.",
+          "refs": [
+            "regional-1-ecmwf_ifs025"
+          ],
+          "rule": "thresholds.freezing_level_agl_m: favourable below 4300 — Lower freezing level above ground helps hail reach the ground unmelted."
+        },
+        {
+          "aspect": "hail",
+          "role": "regional",
+          "text": "700–500 hPa lapse rate 5.95 °C/km — DWD ICON Global (regional: Gatton, 32.7 km away, valid Mon 28 Dec 2026 18:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+          "refs": [
+            "regional-2-dwd_icon_global"
+          ],
+          "rule": "thresholds.lapse_rate_700_500_c_per_km: some 6.5, elevated 7, strong 7.5 — Steep mid-level lapse rates support hail growth."
+        },
+        {
+          "aspect": "hail",
+          "role": "regional",
+          "text": "Freezing level 4540 m — DWD ICON Global (regional: Gatton, 32.7 km away, valid Mon 28 Dec 2026 18:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.",
+          "refs": [
+            "regional-2-dwd_icon_global"
+          ],
+          "rule": "thresholds.freezing_level_agl_m: favourable below 4300 — Lower freezing level above ground helps hail reach the ground unmelted."
+        },
+        {
+          "aspect": "hail",
+          "role": null,
+          "text": "Hail-growth-zone parameters: not supplied by the operational feeds in this snapshot.",
+          "refs": [],
+          "rule": null
+        }
+      ],
+      "heavy_rain": [
+        {
+          "aspect": "rain",
+          "role": "local",
+          "text": "Precipitable water 44.8 mm — NOAA GFS (local, Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): at or above the app's 'elevated' class (40) for heavy rain.",
+          "refs": [
+            "local-1-ncep_gfs_seamless"
+          ],
+          "rule": "thresholds.precipitable_water_mm: some 30, elevated 40, strong 50 — Column moisture for heavy rain."
+        },
+        {
+          "aspect": "rain",
+          "role": "regional",
+          "text": "Precipitable water 45.2 mm — ECMWF IFS 0.25° (regional: Gatton, 30 km away, valid Mon 28 Dec 2026 20:00 AEST): at or above the app's 'elevated' class (40) for heavy rain.",
+          "refs": [
+            "regional-1-ecmwf_ifs025"
+          ],
+          "rule": "thresholds.precipitable_water_mm: some 30, elevated 40, strong 50 — Column moisture for heavy rain."
+        }
+      ],
+      "wind": [
+        {
+          "aspect": "wind",
+          "role": "local",
+          "text": "700 hPa wind 13.4 km/h — NOAA GFS (local, Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.",
+          "refs": [
+            "local-1-ncep_gfs_seamless"
+          ],
+          "rule": "thresholds.wind_700hpa_kmh: some 40, elevated 55, strong 75 — Mid-level wind available to be mixed down in downdrafts."
+        },
+        {
+          "aspect": "wind",
+          "role": "local",
+          "text": "700 hPa wind 11.8 km/h — UK Met Office Global 10 km (local, Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.",
+          "refs": [
+            "local-2-ukmo_global_deterministic_10km"
+          ],
+          "rule": "thresholds.wind_700hpa_kmh: some 40, elevated 55, strong 75 — Mid-level wind available to be mixed down in downdrafts."
+        },
+        {
+          "aspect": "wind",
+          "role": "regional",
+          "text": "700 hPa wind 7.2 km/h — ECMWF IFS 0.25° (regional: Gatton, 30 km away, valid Mon 28 Dec 2026 20:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.",
+          "refs": [
+            "regional-1-ecmwf_ifs025"
+          ],
+          "rule": "thresholds.wind_700hpa_kmh: some 40, elevated 55, strong 75 — Mid-level wind available to be mixed down in downdrafts."
+        },
+        {
+          "aspect": "wind",
+          "role": "regional",
+          "text": "700 hPa wind 7.5 km/h — DWD ICON Global (regional: Gatton, 32.7 km away, valid Mon 28 Dec 2026 18:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.",
+          "refs": [
+            "regional-2-dwd_icon_global"
+          ],
+          "rule": "thresholds.wind_700hpa_kmh: some 40, elevated 55, strong 75 — Mid-level wind available to be mixed down in downdrafts."
+        }
+      ],
+      "note": "Ingredients only; not hazard predictions. Official warnings take precedence."
+    },
+    "limiting_factors": [
+      {
+        "aspect": "hail",
+        "role": "local",
+        "text": "700–500 hPa lapse rate 6.03 °C/km — NOAA GFS (local, Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+        "refs": [
+          "local-1-ncep_gfs_seamless"
+        ],
+        "rule": "thresholds.lapse_rate_700_500_c_per_km: some 6.5, elevated 7, strong 7.5 — Steep mid-level lapse rates support hail growth."
+      },
+      {
+        "aspect": "wind",
+        "role": "local",
+        "text": "700 hPa wind 13.4 km/h — NOAA GFS (local, Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.",
+        "refs": [
+          "local-1-ncep_gfs_seamless"
+        ],
+        "rule": "thresholds.wind_700hpa_kmh: some 40, elevated 55, strong 75 — Mid-level wind available to be mixed down in downdrafts."
+      },
+      {
+        "aspect": "hail",
+        "role": "local",
+        "text": "700–500 hPa lapse rate 5.96 °C/km — UK Met Office Global 10 km (local, Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+        "refs": [
+          "local-2-ukmo_global_deterministic_10km"
+        ],
+        "rule": "thresholds.lapse_rate_700_500_c_per_km: some 6.5, elevated 7, strong 7.5 — Steep mid-level lapse rates support hail growth."
+      },
+      {
+        "aspect": "wind",
+        "role": "local",
+        "text": "700 hPa wind 11.8 km/h — UK Met Office Global 10 km (local, Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.",
+        "refs": [
+          "local-2-ukmo_global_deterministic_10km"
+        ],
+        "rule": "thresholds.wind_700hpa_kmh: some 40, elevated 55, strong 75 — Mid-level wind available to be mixed down in downdrafts."
+      },
+      {
+        "aspect": "hail",
+        "role": "regional",
+        "text": "700–500 hPa lapse rate 6.25 °C/km — ECMWF IFS 0.25° (regional: Gatton, 30 km away, valid Mon 28 Dec 2026 20:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+        "refs": [
+          "regional-1-ecmwf_ifs025"
+        ],
+        "rule": "thresholds.lapse_rate_700_500_c_per_km: some 6.5, elevated 7, strong 7.5 — Steep mid-level lapse rates support hail growth."
+      },
+      {
+        "aspect": "wind",
+        "role": "regional",
+        "text": "700 hPa wind 7.2 km/h — ECMWF IFS 0.25° (regional: Gatton, 30 km away, valid Mon 28 Dec 2026 20:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.",
+        "refs": [
+          "regional-1-ecmwf_ifs025"
+        ],
+        "rule": "thresholds.wind_700hpa_kmh: some 40, elevated 55, strong 75 — Mid-level wind available to be mixed down in downdrafts."
+      },
+      {
+        "aspect": "hail",
+        "role": "regional",
+        "text": "Freezing level 4573 m — ECMWF IFS 0.25° (regional: Gatton, 30 km away, valid Mon 28 Dec 2026 20:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.",
+        "refs": [
+          "regional-1-ecmwf_ifs025"
+        ],
+        "rule": "thresholds.freezing_level_agl_m: favourable below 4300 — Lower freezing level above ground helps hail reach the ground unmelted."
+      },
+      {
+        "aspect": "hail",
+        "role": "regional",
+        "text": "700–500 hPa lapse rate 5.95 °C/km — DWD ICON Global (regional: Gatton, 32.7 km away, valid Mon 28 Dec 2026 18:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+        "refs": [
+          "regional-2-dwd_icon_global"
+        ],
+        "rule": "thresholds.lapse_rate_700_500_c_per_km: some 6.5, elevated 7, strong 7.5 — Steep mid-level lapse rates support hail growth."
+      },
+      {
+        "aspect": "wind",
+        "role": "regional",
+        "text": "700 hPa wind 7.5 km/h — DWD ICON Global (regional: Gatton, 32.7 km away, valid Mon 28 Dec 2026 18:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.",
+        "refs": [
+          "regional-2-dwd_icon_global"
+        ],
+        "rule": "thresholds.wind_700hpa_kmh: some 40, elevated 55, strong 75 — Mid-level wind available to be mixed down in downdrafts."
+      },
+      {
+        "aspect": "hail",
+        "role": "regional",
+        "text": "Freezing level 4540 m — DWD ICON Global (regional: Gatton, 32.7 km away, valid Mon 28 Dec 2026 18:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.",
+        "refs": [
+          "regional-2-dwd_icon_global"
+        ],
+        "rule": "thresholds.freezing_level_agl_m: favourable below 4300 — Lower freezing level above ground helps hail reach the ground unmelted."
+      }
+    ],
+    "unresolved_uncertainty": [
+      {
+        "aspect": "general",
+        "role": null,
+        "text": "The app reports model disagreement for development: single_model, models ncep_gfs_seamless.",
+        "refs": [],
+        "rule": "simple.model_disagreement (Worker)"
+      },
+      {
+        "aspect": "initiation",
+        "role": "local",
+        "text": "Local models valid at the same time fall in different app classes for CAPE: NOAA GFS 1180 (elevated); UK Met Office Global 10 km 2400 (strong).",
+        "refs": [
+          "local-1-ncep_gfs_seamless",
+          "local-2-ukmo_global_deterministic_10km"
+        ],
+        "rule": "thresholds.cape_jkg"
+      },
+      {
+        "aspect": "general",
+        "role": "local",
+        "text": "UK Met Office Global 10 km (local): unavailable — Lifted index, Precipitable water.",
+        "refs": [
+          "local-2-ukmo_global_deterministic_10km"
+        ],
+        "rule": null
+      },
+      {
+        "aspect": "general",
+        "role": null,
+        "text": "Storm-relative helicity: Needs a defensible storm motion and a finely resolved 0–3 km wind profile; pressure levels here are too coarse (only 850 and 700 hPa below 3 km).",
+        "refs": [],
+        "rule": "severe.unavailable (Worker)"
+      },
+      {
+        "aspect": "general",
+        "role": null,
+        "text": "Downdraft CAPE: Not supplied by the providers used.",
+        "refs": [],
+        "rule": "severe.unavailable (Worker)"
+      },
+      {
+        "aspect": "general",
+        "role": null,
+        "text": "Radar-derived storm motion: Radar images are not analysed.",
+        "refs": [],
+        "rule": "severe.unavailable (Worker)"
+      },
+      {
+        "aspect": "general",
+        "role": null,
+        "text": "Surface boundaries and fronts: Not supplied as a field. Only hinted at by regional differences in dew point and wind.",
+        "refs": [],
+        "rule": "severe.unavailable (Worker)"
+      },
+      {
+        "aspect": "general",
+        "role": null,
+        "text": "Lightning: No free lightning feed is used.",
+        "refs": [],
+        "rule": "severe.unavailable (Worker)"
+      },
+      {
+        "aspect": "hail",
+        "role": null,
+        "text": "Hail-growth-zone parameters: not supplied by the operational feeds in this snapshot.",
+        "refs": [],
+        "rule": null
+      },
+      {
+        "aspect": "general",
+        "role": null,
+        "text": "Missing information is not evidence for or against any weather event.",
+        "refs": [],
+        "rule": null
+      },
+      {
+        "aspect": "general",
+        "role": null,
+        "text": "Model values are each model's most supportive hour and point within the sampled area, not one common hour at the place.",
+        "refs": [],
+        "rule": null
+      },
+      {
+        "aspect": "general",
+        "role": null,
+        "text": "Approximate values (as labelled by the source): 10 m–500 hPa wind difference, 10 m–850 hPa bulk vector shear, Cloud base estimate, Mean wind 850–300 hPa.",
+        "refs": [],
+        "rule": null
+      }
+    ]
+  },
+  "model_evidence": {
+    "source": "Numerical weather prediction models via the app's severe feed",
+    "local_source": "evidence: each model's own most supportive hour and point within the sampled area; a model is local only when that point is the place itself",
+    "regional_only": false,
+    "alignment": {
+      "comparable": true,
+      "text": "2 local models at Toowoomba, all valid Mon 28 Dec 2026 19:00 AEST: directly comparable.",
+      "valid_times_aest": [
+        "2026-12-28T19:00"
+      ]
+    },
+    "retrieved_utc": "2026-12-27T04:02:00Z",
+    "age_minutes": 8,
+    "shown": null,
+    "records": [
+      {
+        "ref": "local-1-ncep_gfs_seamless",
+        "model": "ncep_gfs_seamless",
+        "label": "NOAA GFS",
+        "source_kind": "deterministic",
+        "role": "local",
+        "point": "Toowoomba",
+        "distance_from_place_km": 4.9,
+        "model_terrain_elevation_m": 598,
+        "run_init_utc": "2026-12-26T18:00:00.000Z",
+        "run_init_aest": "Sun 27 Dec 2026 04:00 AEST",
+        "valid_time_aest": "2026-12-28T19:00",
+        "lead_hours": 39,
+        "selection": "evidence",
+        "note": null,
+        "provenance_missing": [],
+        "values": [
+          {
+            "parameter": "cape",
+            "name": "CAPE",
+            "value": 1180,
+            "unit": "J/kg",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "provider CAPE; parcel type not stated by the provider (surface-based or most-unstable)",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "cin",
+            "name": "CIN",
+            "value": 32,
+            "unit": "J/kg",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "provider CIN; sign as supplied by the provider",
+            "layer_depth_km": null,
+            "method": "signed as supplied by the provider; cap strength uses the magnitude",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "lifted_index",
+            "name": "Lifted index",
+            "value": -4.5,
+            "unit": "°C",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "provider lifted index",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "temperature",
+            "name": "2 m temperature",
+            "value": 24.3,
+            "unit": "°C",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "model, 2 m above ground",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "dew_point",
+            "name": "2 m dew point",
+            "value": 20.1,
+            "unit": "°C",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "model, 2 m above ground",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "dew_point_850hpa",
+            "name": "850 hPa dew point",
+            "value": 14.9,
+            "unit": "°C",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "850 hPa pressure level",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "precipitable_water",
+            "name": "Precipitable water",
+            "value": 44.8,
+            "unit": "mm",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "whole atmospheric column; column moisture, not rainfall",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "lapse_rate_700_500",
+            "name": "700–500 hPa lapse rate",
+            "value": 6.03,
+            "unit": "°C/km",
+            "status": "calculated",
+            "source_type": "calculated",
+            "layer": "between the 700 and 500 hPa levels",
+            "layer_depth_km": null,
+            "method": "(T700 − T500) ÷ (Z500 − Z700)",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "bulk_shear_0_6km",
+            "name": "Deep-layer shear (0–6 km)",
+            "value": 49.7,
+            "unit": "km/h",
+            "status": "calculated",
+            "source_type": "calculated",
+            "layer": "10 m wind vs wind at 6 km above ground",
+            "layer_depth_km": null,
+            "method": "10 m wind vs wind interpolated to 6 km above ground between bracketing pressure levels (geopotential height); coarse vertical resolution",
+            "converted": {
+              "value": 26.8,
+              "unit": "kt",
+              "rule": "km/h ÷ 1.852, one decimal"
+            },
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "wind_difference_10m_500hpa",
+            "name": "10 m–500 hPa wind difference",
+            "value": 43.5,
+            "unit": "km/h",
+            "status": "approximate",
+            "source_type": "approximation",
+            "layer": "10 m to the 500 hPa level; NOT 0–6 km shear",
+            "layer_depth_km": null,
+            "method": "10 m to 500 hPa vector difference; NOT 0–6 km shear",
+            "converted": {
+              "value": 23.5,
+              "unit": "kt",
+              "rule": "km/h ÷ 1.852, one decimal"
+            },
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "low_level_shear",
+            "name": "10 m–850 hPa bulk vector shear",
+            "value": 5.3,
+            "unit": "km/h",
+            "status": "approximate",
+            "source_type": "approximation",
+            "layer": "10 m to the 850 hPa level, variable height above ground; NOT 0–1 km shear",
+            "layer_depth_km": "1",
+            "method": "10 m to 850 hPa vector difference over 1 km above ground",
+            "converted": {
+              "value": 2.9,
+              "unit": "kt",
+              "rule": "km/h ÷ 1.852, one decimal"
+            },
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "freezing_level_agl",
+            "name": "Freezing level",
+            "value": 4102,
+            "unit": "m",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "height of 0 °C above ground",
+            "layer_depth_km": null,
+            "method": "provider freezing level minus ground height",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "cloud_base_estimate",
+            "name": "Cloud base estimate",
+            "value": 525,
+            "unit": "m above ground",
+            "status": "approximate",
+            "source_type": "estimated",
+            "layer": "above ground, from 2 m temperature and dew point",
+            "layer_depth_km": null,
+            "method": "≈125 m × (T − Td) (Espy)",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "mean_wind_850_300",
+            "name": "Mean wind 850–300 hPa",
+            "value": {
+              "speed_kmh": 22.9,
+              "from_deg": 284
+            },
+            "unit": "km/h / from°",
+            "status": "approximate",
+            "source_type": "estimated",
+            "layer": "mean of the 850, 700, 500 and 300 hPa winds",
+            "layer_depth_km": null,
+            "method": "mean of 850, 700, 500, 300 hPa winds; storms often move near this, deviant storms do not",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "wind_700hpa",
+            "name": "700 hPa wind",
+            "value": 13.4,
+            "unit": "km/h",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "700 hPa pressure level",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": {
+              "value": 7.2,
+              "unit": "kt",
+              "rule": "km/h ÷ 1.852, one decimal"
+            },
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "wind_300hpa",
+            "name": "300 hPa wind",
+            "value": 90.7,
+            "unit": "km/h",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "300 hPa pressure level",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": {
+              "value": 49,
+              "unit": "kt",
+              "rule": "km/h ÷ 1.852, one decimal"
+            },
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "vertical_velocity_700hpa",
+            "name": "700 hPa vertical velocity",
+            "value": 0.17,
+            "unit": "m/s",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "700 hPa pressure level; positive = upward (provider)",
+            "layer_depth_km": null,
+            "method": "provider vertical velocity; positive = upward (checked against model rain, 15 Nov 2026)",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "model_rain",
+            "name": "Model rain",
+            "value": 2.3,
+            "unit": "mm/h",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "grid-cell rain at this hour; not a storm rain rate",
+            "layer_depth_km": null,
+            "method": "grid-cell rain, not a storm rain rate",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          }
+        ]
+      },
+      {
+        "ref": "local-2-ukmo_global_deterministic_10km",
+        "model": "ukmo_global_deterministic_10km",
+        "label": "UK Met Office Global 10 km",
+        "source_kind": "deterministic",
+        "role": "local",
+        "point": "Toowoomba",
+        "distance_from_place_km": 6.1,
+        "model_terrain_elevation_m": 598,
+        "run_init_utc": "2026-12-26T18:00:00.000Z",
+        "run_init_aest": "Sun 27 Dec 2026 04:00 AEST",
+        "valid_time_aest": "2026-12-28T19:00",
+        "lead_hours": 39,
+        "selection": "evidence",
+        "note": null,
+        "provenance_missing": [],
+        "values": [
+          {
+            "parameter": "cape",
+            "name": "CAPE",
+            "value": 2400,
+            "unit": "J/kg",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "provider CAPE; parcel type not stated by the provider (surface-based or most-unstable)",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "cin",
+            "name": "CIN",
+            "value": -93,
+            "unit": "J/kg",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "provider CIN; sign as supplied by the provider",
+            "layer_depth_km": null,
+            "method": "signed as supplied by the provider; cap strength uses the magnitude",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "lifted_index",
+            "name": "Lifted index",
+            "value": null,
+            "unit": "°C",
+            "status": "unavailable",
+            "source_type": "unavailable",
+            "layer": "provider lifted index",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "temperature",
+            "name": "2 m temperature",
+            "value": 24.1,
+            "unit": "°C",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "model, 2 m above ground",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "dew_point",
+            "name": "2 m dew point",
+            "value": 20.7,
+            "unit": "°C",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "model, 2 m above ground",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "dew_point_850hpa",
+            "name": "850 hPa dew point",
+            "value": 12.1,
+            "unit": "°C",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "850 hPa pressure level",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "precipitable_water",
+            "name": "Precipitable water",
+            "value": null,
+            "unit": "mm",
+            "status": "unavailable",
+            "source_type": "unavailable",
+            "layer": "whole atmospheric column; column moisture, not rainfall",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "lapse_rate_700_500",
+            "name": "700–500 hPa lapse rate",
+            "value": 5.96,
+            "unit": "°C/km",
+            "status": "calculated",
+            "source_type": "calculated",
+            "layer": "between the 700 and 500 hPa levels",
+            "layer_depth_km": null,
+            "method": "(T700 − T500) ÷ (Z500 − Z700)",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "bulk_shear_0_6km",
+            "name": "Deep-layer shear (0–6 km)",
+            "value": 37.1,
+            "unit": "km/h",
+            "status": "calculated",
+            "source_type": "calculated",
+            "layer": "10 m wind vs wind at 6 km above ground",
+            "layer_depth_km": null,
+            "method": "10 m wind vs wind interpolated to 6 km above ground between bracketing pressure levels (geopotential height); coarse vertical resolution",
+            "converted": {
+              "value": 20,
+              "unit": "kt",
+              "rule": "km/h ÷ 1.852, one decimal"
+            },
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "wind_difference_10m_500hpa",
+            "name": "10 m–500 hPa wind difference",
+            "value": 43,
+            "unit": "km/h",
+            "status": "approximate",
+            "source_type": "approximation",
+            "layer": "10 m to the 500 hPa level; NOT 0–6 km shear",
+            "layer_depth_km": null,
+            "method": "10 m to 500 hPa vector difference; NOT 0–6 km shear",
+            "converted": {
+              "value": 23.2,
+              "unit": "kt",
+              "rule": "km/h ÷ 1.852, one decimal"
+            },
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "low_level_shear",
+            "name": "10 m–850 hPa bulk vector shear",
+            "value": 7.2,
+            "unit": "km/h",
+            "status": "approximate",
+            "source_type": "approximation",
+            "layer": "10 m to the 850 hPa level, variable height above ground; NOT 0–1 km shear",
+            "layer_depth_km": "1",
+            "method": "10 m to 850 hPa vector difference over 1 km above ground",
+            "converted": {
+              "value": 3.9,
+              "unit": "kt",
+              "rule": "km/h ÷ 1.852, one decimal"
+            },
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "freezing_level_agl",
+            "name": "Freezing level",
+            "value": 4039,
+            "unit": "m",
+            "status": "calculated",
+            "source_type": "calculated",
+            "layer": "height of 0 °C above ground",
+            "layer_depth_km": null,
+            "method": "0 °C height interpolated between 850–500 hPa, minus ground height",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "cloud_base_estimate",
+            "name": "Cloud base estimate",
+            "value": 425,
+            "unit": "m above ground",
+            "status": "approximate",
+            "source_type": "estimated",
+            "layer": "above ground, from 2 m temperature and dew point",
+            "layer_depth_km": null,
+            "method": "≈125 m × (T − Td) (Espy)",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "mean_wind_850_300",
+            "name": "Mean wind 850–300 hPa",
+            "value": {
+              "speed_kmh": 25.3,
+              "from_deg": 277
+            },
+            "unit": "km/h / from°",
+            "status": "approximate",
+            "source_type": "estimated",
+            "layer": "mean of the 850, 700, 500 and 300 hPa winds",
+            "layer_depth_km": null,
+            "method": "mean of 850, 700, 500, 300 hPa winds; storms often move near this, deviant storms do not",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "wind_700hpa",
+            "name": "700 hPa wind",
+            "value": 11.8,
+            "unit": "km/h",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "700 hPa pressure level",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": {
+              "value": 6.4,
+              "unit": "kt",
+              "rule": "km/h ÷ 1.852, one decimal"
+            },
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "wind_300hpa",
+            "name": "300 hPa wind",
+            "value": 81.6,
+            "unit": "km/h",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "300 hPa pressure level",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": {
+              "value": 44.1,
+              "unit": "kt",
+              "rule": "km/h ÷ 1.852, one decimal"
+            },
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "vertical_velocity_700hpa",
+            "name": "700 hPa vertical velocity",
+            "value": 0.04,
+            "unit": "m/s",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "700 hPa pressure level; positive = upward (provider)",
+            "layer_depth_km": null,
+            "method": "provider vertical velocity; positive = upward (checked against model rain, 15 Nov 2026)",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "model_rain",
+            "name": "Model rain",
+            "value": 0,
+            "unit": "mm/h",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "grid-cell rain at this hour; not a storm rain rate",
+            "layer_depth_km": null,
+            "method": "grid-cell rain, not a storm rain rate",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          }
+        ]
+      },
+      {
+        "ref": "regional-1-ecmwf_ifs025",
+        "model": "ecmwf_ifs025",
+        "label": "ECMWF IFS 0.25°",
+        "source_kind": "deterministic",
+        "role": "regional",
+        "point": "Gatton",
+        "distance_from_place_km": 30,
+        "model_terrain_elevation_m": 110,
+        "run_init_utc": "2026-12-26T18:00:00.000Z",
+        "run_init_aest": "Sun 27 Dec 2026 04:00 AEST",
+        "valid_time_aest": "2026-12-28T20:00",
+        "lead_hours": 40,
+        "selection": "evidence",
+        "note": null,
+        "provenance_missing": [],
+        "values": [
+          {
+            "parameter": "cape",
+            "name": "CAPE",
+            "value": 2030,
+            "unit": "J/kg",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "provider CAPE; parcel type not stated by the provider (surface-based or most-unstable)",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "cin",
+            "name": "CIN",
+            "value": null,
+            "unit": "J/kg",
+            "status": "unavailable",
+            "source_type": "unavailable",
+            "layer": "provider CIN; sign as supplied by the provider",
+            "layer_depth_km": null,
+            "method": "signed as supplied by the provider; cap strength uses the magnitude",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "lifted_index",
+            "name": "Lifted index",
+            "value": null,
+            "unit": "°C",
+            "status": "unavailable",
+            "source_type": "unavailable",
+            "layer": "provider lifted index",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "temperature",
+            "name": "2 m temperature",
+            "value": 26.5,
+            "unit": "°C",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "model, 2 m above ground",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "dew_point",
+            "name": "2 m dew point",
+            "value": 23.5,
+            "unit": "°C",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "model, 2 m above ground",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "dew_point_850hpa",
+            "name": "850 hPa dew point",
+            "value": 12.9,
+            "unit": "°C",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "850 hPa pressure level",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "precipitable_water",
+            "name": "Precipitable water",
+            "value": 45.2,
+            "unit": "mm",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "whole atmospheric column; column moisture, not rainfall",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "lapse_rate_700_500",
+            "name": "700–500 hPa lapse rate",
+            "value": 6.25,
+            "unit": "°C/km",
+            "status": "calculated",
+            "source_type": "calculated",
+            "layer": "between the 700 and 500 hPa levels",
+            "layer_depth_km": null,
+            "method": "(T700 − T500) ÷ (Z500 − Z700)",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "bulk_shear_0_6km",
+            "name": "Deep-layer shear (0–6 km)",
+            "value": 38,
+            "unit": "km/h",
+            "status": "calculated",
+            "source_type": "calculated",
+            "layer": "10 m wind vs wind at 6 km above ground",
+            "layer_depth_km": null,
+            "method": "10 m wind vs wind interpolated to 6 km above ground between bracketing pressure levels (geopotential height); coarse vertical resolution",
+            "converted": {
+              "value": 20.5,
+              "unit": "kt",
+              "rule": "km/h ÷ 1.852, one decimal"
+            },
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "wind_difference_10m_500hpa",
+            "name": "10 m–500 hPa wind difference",
+            "value": 37.4,
+            "unit": "km/h",
+            "status": "approximate",
+            "source_type": "approximation",
+            "layer": "10 m to the 500 hPa level; NOT 0–6 km shear",
+            "layer_depth_km": null,
+            "method": "10 m to 500 hPa vector difference; NOT 0–6 km shear",
+            "converted": {
+              "value": 20.2,
+              "unit": "kt",
+              "rule": "km/h ÷ 1.852, one decimal"
+            },
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "low_level_shear",
+            "name": "10 m–850 hPa bulk vector shear",
+            "value": 9.7,
+            "unit": "km/h",
+            "status": "approximate",
+            "source_type": "approximation",
+            "layer": "10 m to the 850 hPa level, variable height above ground; NOT 0–1 km shear",
+            "layer_depth_km": "1.4",
+            "method": "10 m to 850 hPa vector difference over 1.4 km above ground",
+            "converted": {
+              "value": 5.2,
+              "unit": "kt",
+              "rule": "km/h ÷ 1.852, one decimal"
+            },
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "freezing_level_agl",
+            "name": "Freezing level",
+            "value": 4573,
+            "unit": "m",
+            "status": "calculated",
+            "source_type": "calculated",
+            "layer": "height of 0 °C above ground",
+            "layer_depth_km": null,
+            "method": "0 °C height interpolated between 850–500 hPa, minus ground height",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "cloud_base_estimate",
+            "name": "Cloud base estimate",
+            "value": 375,
+            "unit": "m above ground",
+            "status": "approximate",
+            "source_type": "estimated",
+            "layer": "above ground, from 2 m temperature and dew point",
+            "layer_depth_km": null,
+            "method": "≈125 m × (T − Td) (Espy)",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "mean_wind_850_300",
+            "name": "Mean wind 850–300 hPa",
+            "value": {
+              "speed_kmh": 24.9,
+              "from_deg": 281
+            },
+            "unit": "km/h / from°",
+            "status": "approximate",
+            "source_type": "estimated",
+            "layer": "mean of the 850, 700, 500 and 300 hPa winds",
+            "layer_depth_km": null,
+            "method": "mean of 850, 700, 500, 300 hPa winds; storms often move near this, deviant storms do not",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "wind_700hpa",
+            "name": "700 hPa wind",
+            "value": 7.2,
+            "unit": "km/h",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "700 hPa pressure level",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": {
+              "value": 3.9,
+              "unit": "kt",
+              "rule": "km/h ÷ 1.852, one decimal"
+            },
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "wind_300hpa",
+            "name": "300 hPa wind",
+            "value": 83.1,
+            "unit": "km/h",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "300 hPa pressure level",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": {
+              "value": 44.9,
+              "unit": "kt",
+              "rule": "km/h ÷ 1.852, one decimal"
+            },
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "vertical_velocity_700hpa",
+            "name": "700 hPa vertical velocity",
+            "value": -0.01,
+            "unit": "m/s",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "700 hPa pressure level; positive = upward (provider)",
+            "layer_depth_km": null,
+            "method": "provider vertical velocity; positive = upward (checked against model rain, 15 Nov 2026)",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "model_rain",
+            "name": "Model rain",
+            "value": 0,
+            "unit": "mm/h",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "grid-cell rain at this hour; not a storm rain rate",
+            "layer_depth_km": null,
+            "method": "grid-cell rain, not a storm rain rate",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          }
+        ]
+      },
+      {
+        "ref": "regional-2-dwd_icon_global",
+        "model": "dwd_icon_global",
+        "label": "DWD ICON Global",
+        "source_kind": "deterministic",
+        "role": "regional",
+        "point": "Gatton",
+        "distance_from_place_km": 32.7,
+        "model_terrain_elevation_m": 110,
+        "run_init_utc": "2026-12-26T18:00:00.000Z",
+        "run_init_aest": "Sun 27 Dec 2026 04:00 AEST",
+        "valid_time_aest": "2026-12-28T18:00",
+        "lead_hours": 38,
+        "selection": "evidence",
+        "note": null,
+        "provenance_missing": [],
+        "values": [
+          {
+            "parameter": "cape",
+            "name": "CAPE",
+            "value": 1300,
+            "unit": "J/kg",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "provider CAPE; parcel type not stated by the provider (surface-based or most-unstable)",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "cin",
+            "name": "CIN",
+            "value": null,
+            "unit": "J/kg",
+            "status": "unavailable",
+            "source_type": "unavailable",
+            "layer": "provider CIN; sign as supplied by the provider",
+            "layer_depth_km": null,
+            "method": "signed as supplied by the provider; cap strength uses the magnitude",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "lifted_index",
+            "name": "Lifted index",
+            "value": null,
+            "unit": "°C",
+            "status": "unavailable",
+            "source_type": "unavailable",
+            "layer": "provider lifted index",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "temperature",
+            "name": "2 m temperature",
+            "value": 30.6,
+            "unit": "°C",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "model, 2 m above ground",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "dew_point",
+            "name": "2 m dew point",
+            "value": 22.5,
+            "unit": "°C",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "model, 2 m above ground",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "dew_point_850hpa",
+            "name": "850 hPa dew point",
+            "value": 13,
+            "unit": "°C",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "850 hPa pressure level",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "precipitable_water",
+            "name": "Precipitable water",
+            "value": null,
+            "unit": "mm",
+            "status": "unavailable",
+            "source_type": "unavailable",
+            "layer": "whole atmospheric column; column moisture, not rainfall",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "lapse_rate_700_500",
+            "name": "700–500 hPa lapse rate",
+            "value": 5.95,
+            "unit": "°C/km",
+            "status": "calculated",
+            "source_type": "calculated",
+            "layer": "between the 700 and 500 hPa levels",
+            "layer_depth_km": null,
+            "method": "(T700 − T500) ÷ (Z500 − Z700)",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "bulk_shear_0_6km",
+            "name": "Deep-layer shear (0–6 km)",
+            "value": 40.6,
+            "unit": "km/h",
+            "status": "calculated",
+            "source_type": "calculated",
+            "layer": "10 m wind vs wind at 6 km above ground",
+            "layer_depth_km": null,
+            "method": "10 m wind vs wind interpolated to 6 km above ground between bracketing pressure levels (geopotential height); coarse vertical resolution",
+            "converted": {
+              "value": 21.9,
+              "unit": "kt",
+              "rule": "km/h ÷ 1.852, one decimal"
+            },
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "wind_difference_10m_500hpa",
+            "name": "10 m–500 hPa wind difference",
+            "value": 40.5,
+            "unit": "km/h",
+            "status": "approximate",
+            "source_type": "approximation",
+            "layer": "10 m to the 500 hPa level; NOT 0–6 km shear",
+            "layer_depth_km": null,
+            "method": "10 m to 500 hPa vector difference; NOT 0–6 km shear",
+            "converted": {
+              "value": 21.9,
+              "unit": "kt",
+              "rule": "km/h ÷ 1.852, one decimal"
+            },
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "low_level_shear",
+            "name": "10 m–850 hPa bulk vector shear",
+            "value": 6,
+            "unit": "km/h",
+            "status": "approximate",
+            "source_type": "approximation",
+            "layer": "10 m to the 850 hPa level, variable height above ground; NOT 0–1 km shear",
+            "layer_depth_km": "1.4",
+            "method": "10 m to 850 hPa vector difference over 1.4 km above ground",
+            "converted": {
+              "value": 3.2,
+              "unit": "kt",
+              "rule": "km/h ÷ 1.852, one decimal"
+            },
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "freezing_level_agl",
+            "name": "Freezing level",
+            "value": 4540,
+            "unit": "m",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "height of 0 °C above ground",
+            "layer_depth_km": null,
+            "method": "provider freezing level minus ground height",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "cloud_base_estimate",
+            "name": "Cloud base estimate",
+            "value": 1013,
+            "unit": "m above ground",
+            "status": "approximate",
+            "source_type": "estimated",
+            "layer": "above ground, from 2 m temperature and dew point",
+            "layer_depth_km": null,
+            "method": "≈125 m × (T − Td) (Espy)",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "mean_wind_850_300",
+            "name": "Mean wind 850–300 hPa",
+            "value": {
+              "speed_kmh": 36.5,
+              "from_deg": 302
+            },
+            "unit": "km/h / from°",
+            "status": "approximate",
+            "source_type": "estimated",
+            "layer": "mean of the 850, 700, 500 and 300 hPa winds",
+            "layer_depth_km": null,
+            "method": "mean of 850, 700, 500, 300 hPa winds; storms often move near this, deviant storms do not",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "wind_700hpa",
+            "name": "700 hPa wind",
+            "value": 7.5,
+            "unit": "km/h",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "700 hPa pressure level",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": {
+              "value": 4,
+              "unit": "kt",
+              "rule": "km/h ÷ 1.852, one decimal"
+            },
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "wind_300hpa",
+            "name": "300 hPa wind",
+            "value": 135.7,
+            "unit": "km/h",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "300 hPa pressure level",
+            "layer_depth_km": null,
+            "method": null,
+            "converted": {
+              "value": 73.3,
+              "unit": "kt",
+              "rule": "km/h ÷ 1.852, one decimal"
+            },
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "vertical_velocity_700hpa",
+            "name": "700 hPa vertical velocity",
+            "value": null,
+            "unit": "m/s",
+            "status": "unavailable",
+            "source_type": "unavailable",
+            "layer": "700 hPa pressure level; positive = upward (provider)",
+            "layer_depth_km": null,
+            "method": "provider vertical velocity; positive = upward (checked against model rain, 15 Nov 2026)",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "model_rain",
+            "name": "Model rain",
+            "value": 0,
+            "unit": "mm/h",
+            "status": "direct",
+            "source_type": "direct",
+            "layer": "grid-cell rain at this hour; not a storm rain rate",
+            "layer_depth_km": null,
+            "method": "grid-cell rain, not a storm rain rate",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          }
+        ]
+      }
+    ],
+    "definitions": "Distances are from the place centre in the Worker's geography to each model grid point (great-circle, one decimal). Elevations are the provider's terrain height at the grid point. Lead time = valid time − model initialisation, in hours. Deep-layer shear (0–6 km) and 10 m–850 hPa bulk vector shear are different quantities; 10 m–850 hPa shear is never 0–1 km shear."
+  },
+  "local_spread": {
+    "comparable": true,
+    "text": "Range across local models valid at the same time. A spread is not a probability, and regional models are excluded.",
+    "items": [
+      {
+        "parameter": "cape",
+        "name": "CAPE",
+        "models": 2,
+        "min": 1180,
+        "max": 2400,
+        "range": 1220,
+        "unit": "J/kg",
+        "model_labels": [
+          "NOAA GFS",
+          "UK Met Office Global 10 km"
+        ]
+      },
+      {
+        "parameter": "cin",
+        "name": "CIN",
+        "models": 2,
+        "min": -93,
+        "max": 32,
+        "range": 125,
+        "unit": "J/kg",
+        "model_labels": [
+          "NOAA GFS",
+          "UK Met Office Global 10 km"
+        ]
+      },
+      {
+        "parameter": "temperature",
+        "name": "2 m temperature",
+        "models": 2,
+        "min": 24.1,
+        "max": 24.3,
+        "range": 0.2,
+        "unit": "°C",
+        "model_labels": [
+          "NOAA GFS",
+          "UK Met Office Global 10 km"
+        ]
+      },
+      {
+        "parameter": "dew_point",
+        "name": "2 m dew point",
+        "models": 2,
+        "min": 20.1,
+        "max": 20.7,
+        "range": 0.6,
+        "unit": "°C",
+        "model_labels": [
+          "NOAA GFS",
+          "UK Met Office Global 10 km"
+        ]
+      },
+      {
+        "parameter": "dew_point_850hpa",
+        "name": "850 hPa dew point",
+        "models": 2,
+        "min": 12.1,
+        "max": 14.9,
+        "range": 2.8,
+        "unit": "°C",
+        "model_labels": [
+          "NOAA GFS",
+          "UK Met Office Global 10 km"
+        ]
+      },
+      {
+        "parameter": "lapse_rate_700_500",
+        "name": "700–500 hPa lapse rate",
+        "models": 2,
+        "min": 5.96,
+        "max": 6.03,
+        "range": 0.07,
+        "unit": "°C/km",
+        "model_labels": [
+          "NOAA GFS",
+          "UK Met Office Global 10 km"
+        ]
+      },
+      {
+        "parameter": "bulk_shear_0_6km",
+        "name": "Deep-layer shear (0–6 km)",
+        "models": 2,
+        "min": 37.1,
+        "max": 49.7,
+        "range": 12.6,
+        "unit": "km/h",
+        "model_labels": [
+          "NOAA GFS",
+          "UK Met Office Global 10 km"
+        ]
+      },
+      {
+        "parameter": "wind_difference_10m_500hpa",
+        "name": "10 m–500 hPa wind difference",
+        "models": 2,
+        "min": 43,
+        "max": 43.5,
+        "range": 0.5,
+        "unit": "km/h",
+        "model_labels": [
+          "NOAA GFS",
+          "UK Met Office Global 10 km"
+        ]
+      },
+      {
+        "parameter": "low_level_shear",
+        "name": "10 m–850 hPa bulk vector shear",
+        "models": 2,
+        "min": 5.3,
+        "max": 7.2,
+        "range": 1.9,
+        "unit": "km/h",
+        "model_labels": [
+          "NOAA GFS",
+          "UK Met Office Global 10 km"
+        ]
+      },
+      {
+        "parameter": "freezing_level_agl",
+        "name": "Freezing level",
+        "models": 2,
+        "min": 4039,
+        "max": 4102,
+        "range": 63,
+        "unit": "m",
+        "model_labels": [
+          "NOAA GFS",
+          "UK Met Office Global 10 km"
+        ]
+      },
+      {
+        "parameter": "cloud_base_estimate",
+        "name": "Cloud base estimate",
+        "models": 2,
+        "min": 425,
+        "max": 525,
+        "range": 100,
+        "unit": "m above ground",
+        "model_labels": [
+          "NOAA GFS",
+          "UK Met Office Global 10 km"
+        ]
+      },
+      {
+        "parameter": "wind_700hpa",
+        "name": "700 hPa wind",
+        "models": 2,
+        "min": 11.8,
+        "max": 13.4,
+        "range": 1.6,
+        "unit": "km/h",
+        "model_labels": [
+          "NOAA GFS",
+          "UK Met Office Global 10 km"
+        ]
+      },
+      {
+        "parameter": "wind_300hpa",
+        "name": "300 hPa wind",
+        "models": 2,
+        "min": 81.6,
+        "max": 90.7,
+        "range": 9.1,
+        "unit": "km/h",
+        "model_labels": [
+          "NOAA GFS",
+          "UK Met Office Global 10 km"
+        ]
+      },
+      {
+        "parameter": "vertical_velocity_700hpa",
+        "name": "700 hPa vertical velocity",
+        "models": 2,
+        "min": 0.04,
+        "max": 0.17,
+        "range": 0.13,
+        "unit": "m/s",
+        "model_labels": [
+          "NOAA GFS",
+          "UK Met Office Global 10 km"
+        ]
+      },
+      {
+        "parameter": "model_rain",
+        "name": "Model rain",
+        "models": 2,
+        "min": 0,
+        "max": 2.3,
+        "range": 2.3,
+        "unit": "mm/h",
+        "model_labels": [
+          "NOAA GFS",
+          "UK Met Office Global 10 km"
+        ]
+      }
+    ]
+  },
+  "time_blocks": {
+    "most_important_period": {
+      "label": "Mon evening (6 pm–midnight)",
+      "block_start_aest": "2026-12-28T18:00",
+      "hours_ahead": 28,
+      "tie_break": "most supporting evidence"
+    },
+    "blocks": [
+      {
+        "label": "Sun afternoon (midday–6 pm)",
+        "start_aest": "2026-12-27T12:00",
+        "end_aest": "2026-12-27T18:00",
+        "horizon": "0–12 h",
+        "labels": {
+          "development": "Limited evidence",
+          "organised": "Limited evidence",
+          "hail": "Limited evidence",
+          "wind": "Limited evidence",
+          "rain": "Limited evidence"
+        }
+      },
+      {
+        "label": "Sun evening (6 pm–midnight)",
+        "start_aest": "2026-12-27T18:00",
+        "end_aest": "2026-12-28T00:00",
+        "horizon": "0–12 h",
+        "labels": {
+          "development": "Some supportive ingredients",
+          "organised": "Some supportive ingredients",
+          "hail": "Limited evidence",
+          "wind": "Some supportive ingredients",
+          "rain": "Limited evidence"
+        }
+      },
+      {
+        "label": "Mon overnight (midnight–6 am)",
+        "start_aest": "2026-12-28T00:00",
+        "end_aest": "2026-12-28T06:00",
+        "horizon": "0–12 h",
+        "labels": {
+          "development": "Some supportive ingredients",
+          "organised": "Some supportive ingredients",
+          "hail": "Limited evidence",
+          "wind": "Some supportive ingredients",
+          "rain": "Some supportive ingredients"
+        }
+      },
+      {
+        "label": "Mon morning (6 am–midday)",
+        "start_aest": "2026-12-28T06:00",
+        "end_aest": "2026-12-28T12:00",
+        "horizon": "12–48 h",
+        "labels": {
+          "development": "Some supportive ingredients",
+          "organised": "Some supportive ingredients",
+          "hail": "Limited evidence",
+          "wind": "Some supportive ingredients",
+          "rain": "Some supportive ingredients"
+        }
+      },
+      {
+        "label": "Mon afternoon (midday–6 pm)",
+        "start_aest": "2026-12-28T12:00",
+        "end_aest": "2026-12-28T18:00",
+        "horizon": "12–48 h",
+        "labels": {
+          "development": "Some supportive ingredients",
+          "organised": "Some supportive ingredients",
+          "hail": "Limited evidence",
+          "wind": "Some supportive ingredients",
+          "rain": "Some supportive ingredients"
+        }
+      },
+      {
+        "label": "Mon evening (6 pm–midnight)",
+        "start_aest": "2026-12-28T18:00",
+        "end_aest": "2026-12-29T00:00",
+        "horizon": "12–48 h",
+        "labels": {
+          "development": "Some supportive ingredients",
+          "organised": "Some supportive ingredients",
+          "hail": "Limited evidence",
+          "wind": "Some supportive ingredients",
+          "rain": "Some supportive ingredients"
+        }
+      },
+      {
+        "label": "Tue overnight (midnight–6 am)",
+        "start_aest": "2026-12-29T00:00",
+        "end_aest": "2026-12-29T06:00",
+        "horizon": "12–48 h",
+        "labels": {
+          "development": "Some supportive ingredients",
+          "organised": "Some supportive ingredients",
+          "hail": "Limited evidence",
+          "wind": "Some supportive ingredients",
+          "rain": "Some supportive ingredients"
+        }
+      },
+      {
+        "label": "Tue morning (6 am–midday)",
+        "start_aest": "2026-12-29T06:00",
+        "end_aest": "2026-12-29T12:00",
+        "horizon": "12–48 h",
+        "labels": {
+          "development": "Some supportive ingredients",
+          "organised": "Some supportive ingredients",
+          "hail": "Limited evidence",
+          "wind": "Some supportive ingredients",
+          "rain": "Some supportive ingredients"
+        }
+      },
+      {
+        "label": "Tue afternoon (midday–6 pm)",
+        "start_aest": "2026-12-29T12:00",
+        "end_aest": "2026-12-29T18:00",
+        "horizon": "12–48 h",
+        "labels": {
+          "development": "Some supportive ingredients",
+          "organised": "Some supportive ingredients",
+          "hail": "Limited evidence",
+          "wind": "Some supportive ingredients",
+          "rain": "Some supportive ingredients"
+        }
+      }
+    ],
+    "uncertainty": "Six-hour blocks; models commonly misplace storm timing by several hours and location by tens of kilometres."
+  },
+  "wind_gusts": {
+    "observed": {
+      "gust_kmh": 9,
+      "time_utc": "2026-12-27T03:30:00Z",
+      "note": "Measured at the place's station; current conditions."
+    },
+    "model_environmental_gust": [
+      {
+        "model": "ECMWF IFS 0.25°",
+        "peak_environmental_gust_kmh": 30.6,
+        "window_aest": "11:00–20:00",
+        "day_aest": "2026-12-27"
+      },
+      {
+        "model": "NOAA GFS Seamless",
+        "peak_environmental_gust_kmh": 26.3,
+        "window_aest": "11:00–20:00",
+        "day_aest": "2026-12-27"
+      },
+      {
+        "model": "DWD ICON Global",
+        "peak_environmental_gust_kmh": 27,
+        "window_aest": "11:00–20:00",
+        "day_aest": "2026-12-27"
+      }
+    ],
+    "note": "Model environmental gusts are grid-cell values for the forecast window, not storm gust forecasts."
+  },
+  "evidence": {
+    "supporting": [
+      {
+        "aspect": "initiation",
+        "role": "local",
+        "text": "CAPE 1180 J/kg — NOAA GFS (local, Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): at or above the app's 'elevated' class (1000) for instability.",
+        "refs": [
+          "local-1-ncep_gfs_seamless"
+        ],
+        "rule": "thresholds.cape_jkg: some 250, elevated 1000, strong 2000 — Model CAPE (provider definition varies: surface-based or most-unstable)."
+      },
+      {
+        "aspect": "organisation",
+        "role": "local",
+        "text": "Deep-layer shear (0–6 km) 49.7 km/h — NOAA GFS (local, Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
+        "refs": [
+          "local-1-ncep_gfs_seamless"
+        ],
+        "rule": "thresholds.bulk_shear_0_6km_kmh: some 37, elevated 56, strong 74 — ≈20, 30, 40 knots: multicell, organised multicell/supercell-supportive, strongly supercell-supportive."
+      },
+      {
+        "aspect": "rain",
+        "role": "local",
+        "text": "Precipitable water 44.8 mm — NOAA GFS (local, Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): at or above the app's 'elevated' class (40) for heavy rain.",
+        "refs": [
+          "local-1-ncep_gfs_seamless"
+        ],
+        "rule": "thresholds.precipitable_water_mm: some 30, elevated 40, strong 50 — Column moisture for heavy rain."
+      },
+      {
+        "aspect": "hail",
+        "role": "local",
+        "text": "Freezing level 4102 m — NOAA GFS (local, Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): below the app's favourable level (4300 m).",
+        "refs": [
+          "local-1-ncep_gfs_seamless"
+        ],
+        "rule": "thresholds.freezing_level_agl_m: favourable below 4300 — Lower freezing level above ground helps hail reach the ground unmelted."
+      },
+      {
+        "aspect": "initiation",
+        "role": "local",
+        "text": "700 hPa vertical velocity 0.17 m/s — NOAA GFS (local, Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): at or above the app's ascent value (0.05 m/s).",
+        "refs": [
+          "local-1-ncep_gfs_seamless"
+        ],
+        "rule": "thresholds.ascent_700hpa_ms: 0.05 — Upward vertical velocity at 700 hPa (positive = upward; checked against model rain) treated as ascent."
+      },
+      {
+        "aspect": "initiation",
+        "role": "local",
+        "text": "Model rain 2.3 mm/h at this hour — NOAA GFS (local, Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): at or above the app's model-rain signal (0.5 mm).",
+        "refs": [
+          "local-1-ncep_gfs_seamless"
+        ],
+        "rule": "thresholds.model_rain_signal_mm: 0.5 — Modelled hourly rain within ±1 h at the point: model has convection or lift."
+      },
+      {
+        "aspect": "initiation",
+        "role": "local",
+        "text": "CAPE 2400 J/kg — UK Met Office Global 10 km (local, Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): at or above the app's 'strong' class (2000) for instability.",
+        "refs": [
+          "local-2-ukmo_global_deterministic_10km"
+        ],
+        "rule": "thresholds.cape_jkg: some 250, elevated 1000, strong 2000 — Model CAPE (provider definition varies: surface-based or most-unstable)."
+      },
+      {
+        "aspect": "organisation",
+        "role": "local",
+        "text": "Deep-layer shear (0–6 km) 37.1 km/h — UK Met Office Global 10 km (local, Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
+        "refs": [
+          "local-2-ukmo_global_deterministic_10km"
+        ],
+        "rule": "thresholds.bulk_shear_0_6km_kmh: some 37, elevated 56, strong 74 — ≈20, 30, 40 knots: multicell, organised multicell/supercell-supportive, strongly supercell-supportive."
+      },
+      {
+        "aspect": "hail",
+        "role": "local",
+        "text": "Freezing level 4039 m — UK Met Office Global 10 km (local, Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): below the app's favourable level (4300 m).",
+        "refs": [
+          "local-2-ukmo_global_deterministic_10km"
+        ],
+        "rule": "thresholds.freezing_level_agl_m: favourable below 4300 — Lower freezing level above ground helps hail reach the ground unmelted."
+      },
+      {
+        "aspect": "initiation",
+        "role": "regional",
+        "text": "CAPE 2030 J/kg — ECMWF IFS 0.25° (regional: Gatton, 30 km away, valid Mon 28 Dec 2026 20:00 AEST): at or above the app's 'strong' class (2000) for instability.",
+        "refs": [
+          "regional-1-ecmwf_ifs025"
+        ],
+        "rule": "thresholds.cape_jkg: some 250, elevated 1000, strong 2000 — Model CAPE (provider definition varies: surface-based or most-unstable)."
+      },
+      {
+        "aspect": "organisation",
+        "role": "regional",
+        "text": "Deep-layer shear (0–6 km) 38 km/h — ECMWF IFS 0.25° (regional: Gatton, 30 km away, valid Mon 28 Dec 2026 20:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
+        "refs": [
+          "regional-1-ecmwf_ifs025"
+        ],
+        "rule": "thresholds.bulk_shear_0_6km_kmh: some 37, elevated 56, strong 74 — ≈20, 30, 40 knots: multicell, organised multicell/supercell-supportive, strongly supercell-supportive."
+      },
+      {
+        "aspect": "rain",
+        "role": "regional",
+        "text": "Precipitable water 45.2 mm — ECMWF IFS 0.25° (regional: Gatton, 30 km away, valid Mon 28 Dec 2026 20:00 AEST): at or above the app's 'elevated' class (40) for heavy rain.",
+        "refs": [
+          "regional-1-ecmwf_ifs025"
+        ],
+        "rule": "thresholds.precipitable_water_mm: some 30, elevated 40, strong 50 — Column moisture for heavy rain."
+      },
+      {
+        "aspect": "initiation",
+        "role": "regional",
+        "text": "CAPE 1300 J/kg — DWD ICON Global (regional: Gatton, 32.7 km away, valid Mon 28 Dec 2026 18:00 AEST): at or above the app's 'elevated' class (1000) for instability.",
+        "refs": [
+          "regional-2-dwd_icon_global"
+        ],
+        "rule": "thresholds.cape_jkg: some 250, elevated 1000, strong 2000 — Model CAPE (provider definition varies: surface-based or most-unstable)."
+      },
+      {
+        "aspect": "organisation",
+        "role": "regional",
+        "text": "Deep-layer shear (0–6 km) 40.6 km/h — DWD ICON Global (regional: Gatton, 32.7 km away, valid Mon 28 Dec 2026 18:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
+        "refs": [
+          "regional-2-dwd_icon_global"
+        ],
+        "rule": "thresholds.bulk_shear_0_6km_kmh: some 37, elevated 56, strong 74 — ≈20, 30, 40 knots: multicell, organised multicell/supercell-supportive, strongly supercell-supportive."
+      }
+    ],
+    "limiting": [
+      {
+        "aspect": "hail",
+        "role": "local",
+        "text": "700–500 hPa lapse rate 6.03 °C/km — NOAA GFS (local, Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+        "refs": [
+          "local-1-ncep_gfs_seamless"
+        ],
+        "rule": "thresholds.lapse_rate_700_500_c_per_km: some 6.5, elevated 7, strong 7.5 — Steep mid-level lapse rates support hail growth."
+      },
+      {
+        "aspect": "wind",
+        "role": "local",
+        "text": "700 hPa wind 13.4 km/h — NOAA GFS (local, Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.",
+        "refs": [
+          "local-1-ncep_gfs_seamless"
+        ],
+        "rule": "thresholds.wind_700hpa_kmh: some 40, elevated 55, strong 75 — Mid-level wind available to be mixed down in downdrafts."
+      },
+      {
+        "aspect": "hail",
+        "role": "local",
+        "text": "700–500 hPa lapse rate 5.96 °C/km — UK Met Office Global 10 km (local, Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+        "refs": [
+          "local-2-ukmo_global_deterministic_10km"
+        ],
+        "rule": "thresholds.lapse_rate_700_500_c_per_km: some 6.5, elevated 7, strong 7.5 — Steep mid-level lapse rates support hail growth."
+      },
+      {
+        "aspect": "wind",
+        "role": "local",
+        "text": "700 hPa wind 11.8 km/h — UK Met Office Global 10 km (local, Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.",
+        "refs": [
+          "local-2-ukmo_global_deterministic_10km"
+        ],
+        "rule": "thresholds.wind_700hpa_kmh: some 40, elevated 55, strong 75 — Mid-level wind available to be mixed down in downdrafts."
+      },
+      {
+        "aspect": "hail",
+        "role": "regional",
+        "text": "700–500 hPa lapse rate 6.25 °C/km — ECMWF IFS 0.25° (regional: Gatton, 30 km away, valid Mon 28 Dec 2026 20:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+        "refs": [
+          "regional-1-ecmwf_ifs025"
+        ],
+        "rule": "thresholds.lapse_rate_700_500_c_per_km: some 6.5, elevated 7, strong 7.5 — Steep mid-level lapse rates support hail growth."
+      },
+      {
+        "aspect": "wind",
+        "role": "regional",
+        "text": "700 hPa wind 7.2 km/h — ECMWF IFS 0.25° (regional: Gatton, 30 km away, valid Mon 28 Dec 2026 20:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.",
+        "refs": [
+          "regional-1-ecmwf_ifs025"
+        ],
+        "rule": "thresholds.wind_700hpa_kmh: some 40, elevated 55, strong 75 — Mid-level wind available to be mixed down in downdrafts."
+      },
+      {
+        "aspect": "hail",
+        "role": "regional",
+        "text": "Freezing level 4573 m — ECMWF IFS 0.25° (regional: Gatton, 30 km away, valid Mon 28 Dec 2026 20:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.",
+        "refs": [
+          "regional-1-ecmwf_ifs025"
+        ],
+        "rule": "thresholds.freezing_level_agl_m: favourable below 4300 — Lower freezing level above ground helps hail reach the ground unmelted."
+      },
+      {
+        "aspect": "hail",
+        "role": "regional",
+        "text": "700–500 hPa lapse rate 5.95 °C/km — DWD ICON Global (regional: Gatton, 32.7 km away, valid Mon 28 Dec 2026 18:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+        "refs": [
+          "regional-2-dwd_icon_global"
+        ],
+        "rule": "thresholds.lapse_rate_700_500_c_per_km: some 6.5, elevated 7, strong 7.5 — Steep mid-level lapse rates support hail growth."
+      },
+      {
+        "aspect": "wind",
+        "role": "regional",
+        "text": "700 hPa wind 7.5 km/h — DWD ICON Global (regional: Gatton, 32.7 km away, valid Mon 28 Dec 2026 18:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.",
+        "refs": [
+          "regional-2-dwd_icon_global"
+        ],
+        "rule": "thresholds.wind_700hpa_kmh: some 40, elevated 55, strong 75 — Mid-level wind available to be mixed down in downdrafts."
+      },
+      {
+        "aspect": "hail",
+        "role": "regional",
+        "text": "Freezing level 4540 m — DWD ICON Global (regional: Gatton, 32.7 km away, valid Mon 28 Dec 2026 18:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.",
+        "refs": [
+          "regional-2-dwd_icon_global"
+        ],
+        "rule": "thresholds.freezing_level_agl_m: favourable below 4300 — Lower freezing level above ground helps hail reach the ground unmelted."
+      }
+    ],
+    "conflicting": [
+      {
+        "aspect": "general",
+        "role": null,
+        "text": "The app reports model disagreement for development: single_model, models ncep_gfs_seamless.",
+        "refs": [],
+        "rule": "simple.model_disagreement (Worker)"
+      },
+      {
+        "aspect": "initiation",
+        "role": "local",
+        "text": "Local models valid at the same time fall in different app classes for CAPE: NOAA GFS 1180 (elevated); UK Met Office Global 10 km 2400 (strong).",
+        "refs": [
+          "local-1-ncep_gfs_seamless",
+          "local-2-ukmo_global_deterministic_10km"
+        ],
+        "rule": "thresholds.cape_jkg"
+      }
+    ],
+    "missing": [
+      {
+        "aspect": "general",
+        "role": "local",
+        "text": "UK Met Office Global 10 km (local): unavailable — Lifted index, Precipitable water.",
+        "refs": [
+          "local-2-ukmo_global_deterministic_10km"
+        ],
+        "rule": null
+      },
+      {
+        "aspect": "general",
+        "role": null,
+        "text": "Storm-relative helicity: Needs a defensible storm motion and a finely resolved 0–3 km wind profile; pressure levels here are too coarse (only 850 and 700 hPa below 3 km).",
+        "refs": [],
+        "rule": "severe.unavailable (Worker)"
+      },
+      {
+        "aspect": "general",
+        "role": null,
+        "text": "Downdraft CAPE: Not supplied by the providers used.",
+        "refs": [],
+        "rule": "severe.unavailable (Worker)"
+      },
+      {
+        "aspect": "general",
+        "role": null,
+        "text": "Radar-derived storm motion: Radar images are not analysed.",
+        "refs": [],
+        "rule": "severe.unavailable (Worker)"
+      },
+      {
+        "aspect": "general",
+        "role": null,
+        "text": "Surface boundaries and fronts: Not supplied as a field. Only hinted at by regional differences in dew point and wind.",
+        "refs": [],
+        "rule": "severe.unavailable (Worker)"
+      },
+      {
+        "aspect": "general",
+        "role": null,
+        "text": "Lightning: No free lightning feed is used.",
+        "refs": [],
+        "rule": "severe.unavailable (Worker)"
+      },
+      {
+        "aspect": "hail",
+        "role": null,
+        "text": "Hail-growth-zone parameters: not supplied by the operational feeds in this snapshot.",
+        "refs": [],
+        "rule": null
+      },
+      {
+        "aspect": "general",
+        "role": null,
+        "text": "Missing information is not evidence for or against any weather event.",
+        "refs": [],
+        "rule": null
+      }
+    ],
+    "limitation": [
+      {
+        "aspect": "general",
+        "role": null,
+        "text": "Model values are each model's most supportive hour and point within the sampled area, not one common hour at the place.",
+        "refs": [],
+        "rule": null
+      },
+      {
+        "aspect": "general",
+        "role": null,
+        "text": "Approximate values (as labelled by the source): 10 m–500 hPa wind difference, 10 m–850 hPa bulk vector shear, Cloud base estimate, Mean wind 850–300 hPa.",
+        "refs": [],
+        "rule": null
+      },
+      {
+        "aspect": "organisation",
+        "role": null,
+        "text": "10 m–850 hPa bulk vector shear spans a variable height above ground and is not 0–1 km shear.",
+        "refs": [],
+        "rule": null
+      },
+      {
+        "aspect": "organisation",
+        "role": null,
+        "text": "The 10 m–500 hPa wind difference is not 0–6 km shear.",
+        "refs": [],
+        "rule": null
+      },
+      {
+        "aspect": "initiation",
+        "role": null,
+        "text": "CAPE parcel type is not stated by the provider (surface-based or most-unstable).",
+        "refs": [],
+        "rule": null
+      }
+    ],
+    "scope": "Local and regional evidence; each item states its role.",
+    "rule_note": "Supporting and limiting items compare values with the class definitions the app's Worker publishes (thresholds); they restate the app's own classes and are not new thresholds, probabilities or hazard predictions."
+  },
+  "unavailable_parameters": [
+    {
+      "field": "Storm-relative helicity",
+      "reason": "Needs a defensible storm motion and a finely resolved 0–3 km wind profile; pressure levels here are too coarse (only 850 and 700 hPa below 3 km)."
+    },
+    {
+      "field": "Downdraft CAPE",
+      "reason": "Not supplied by the providers used."
+    },
+    {
+      "field": "Radar-derived storm motion",
+      "reason": "Radar images are not analysed."
+    },
+    {
+      "field": "Surface boundaries and fronts",
+      "reason": "Not supplied as a field. Only hinted at by regional differences in dew point and wind."
+    },
+    {
+      "field": "Lightning",
+      "reason": "No free lightning feed is used."
+    }
+  ],
+  "method_notes": [
+    "Each model is analysed on its own profile. Fields are never mixed between models; a field one model lacks stays unavailable for that model.",
+    "Every class is judged hour by hour at one grid point, so peaks at different times are never combined.",
+    "CIN of 0 is accepted as valid model output (no cap that hour). It never raises a class on its own; only a strong cap lowers one.",
+    "Classes describe how supportive the environment is, not a probability, and are not calibrated yet."
+  ],
+  "research": {
+    "version": "research-0",
+    "status": "reserved",
+    "included": false,
+    "note": "Reserved for future research findings after explicit scientific approval. Empty in this production export.",
+    "findings": []
+  },
+  "attribution": "Model data © Open-Meteo.com (CC BY 4.0) from ECMWF, NOAA and DWD. Observations, forecasts and warnings © Bureau of Meteorology. Radar frames: RainViewer."
+}

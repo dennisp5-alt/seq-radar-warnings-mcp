@@ -1,0 +1,15 @@
+# Frozen real-world captures (regression fixtures)
+
+Genuine Worker responses, stored unmodified, used only as test input for the Investigation Export Engine.
+
+| Folder | Captured (UTC) | How | Contents |
+|---|---|---|---|
+| `2026-12-27-toowoomba/` | 27 Dec 2026 04:01–04:02 | Read-only GET requests to the production Worker | severe, atmosphere, BOM forecast, outlook, glance, today's forecast, observations (Toowoomba station), warnings |
+| `2026-12-27-mooloolah/` | 27 Dec 2026 04:01–04:02 | Same | Same, with the Sunshine Coast Airport station and its warning area |
+| `2026-12-26-pr61-toowoomba/` | 26 Dec 2026 00:25 | Worker PR #61 branch (`local_evidence`, not deployed), CI runner against the real providers | `/api/severe` with `local_evidence`, trimmed to the fields the experimental snapshot used (recovered from the archived AI branch's test data; no prompts or replies) |
+
+Verification and skill feeds were deliberately **not** captured live, so no recent verification outcomes were read
+(the DWIE hold-out period is sealed). Their handling is tested with synthetic records instead.
+
+These files contain public place, station and model-grid coordinates. The engine never copies coordinates into an export,
+and the privacy tests check every format.

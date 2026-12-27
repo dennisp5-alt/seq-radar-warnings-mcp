@@ -1,0 +1,20 @@
+name: Host AI feasibility probe (review only, not for merge)
+# Review branch only. Runs Gemma 4 E2B/E4B on the runner's CPU against frozen prompts.
+# No weather APIs, no secrets, no Worker, no deployment. Host CPU results are NOT phone performance.
+on:
+  push:
+    branches: [review/host-inference-probe]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q litert-lm huggingface_hub && pip show litert-lm | head -2 && lscpu | grep -E "Model name|^CPU\(s\)" && free -g | head -2
+      - run: python tools/ai-bench/host_probe.py android-app/app/src/test/resources/aicore/prompt-336a3fd0.txt 2>&1 | tee probe.log
+      - uses: actions/upload-artifact@v4
+        with: { name: host-ai-probe-log, path: probe.log, retention-days: 30 }

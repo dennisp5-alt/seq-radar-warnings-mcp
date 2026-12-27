@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.ShowChart
 import androidx.compose.material.icons.filled.Thunderstorm
 import androidx.compose.material.icons.filled.WarningAmber
@@ -34,15 +35,23 @@ enum class Screen(val title: String, val icon: ImageVector, val inBottomBar: Boo
     MODELS("Models", Icons.Filled.ShowChart), ALERTS("Alerts", Icons.Filled.WarningAmber),
     INSIGHTS("Accuracy", Icons.Filled.Analytics),
     /** Reached from the header, not the bottom bar, which stays at six tabs. */
-    BRIEFING("Briefing", Icons.Filled.Campaign, inBottomBar = false);
+    BRIEFING("Briefing", Icons.Filled.Campaign, inBottomBar = false),
+    /** Reached from the header's Investigate button on every screen. */
+    INVESTIGATION("Investigation", Icons.Filled.Search, inBottomBar = false);
 }
 
 class MainActivity : ComponentActivity() {
     private val vm: WeatherViewModel by viewModels()
 
+    /**
+     * Set just before the Investigation screen opens the share sheet or the system file picker, so coming back to the
+     * app does not start a weather refresh: opening or exporting an investigation never causes a weather request.
+     */
+    private var skipNextResumeRefresh = false
+
     override fun onResume() {
         super.onResume()
-        vm.refreshIfStale()
+        if (skipNextResumeRefresh) skipNextResumeRefresh = false else vm.refreshIfStale()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -62,6 +71,7 @@ class MainActivity : ComponentActivity() {
                             place = data.place,
                             onRefresh = vm::refresh,
                             onBriefing = { screen = Screen.BRIEFING },
+                            onInvestigate = { screen = Screen.INVESTIGATION },
                             onPlaceChange = vm::selectPlace,
                             onUseLocation = vm::useMyLocation,
                             locating = vm.locating,
@@ -101,6 +111,9 @@ class MainActivity : ComponentActivity() {
                             Screen.ALERTS -> AlertsScreen(data, openExternal = ::openExternal)
                             Screen.INSIGHTS -> InsightsScreen(data, openExternal = ::openExternal, openAppSettings = ::openAppSettings)
                             Screen.BRIEFING -> key(data.place.id) { BriefingScreen(data.place, generate = vm::briefing) }
+                            Screen.INVESTIGATION -> key(data.place.id) {
+                                au.com.seqweather.intelligence.ui.InvestigationScreen(data, beforeExternalApp = { skipNextResumeRefresh = true })
+                            }
                         }
                     }
                 }

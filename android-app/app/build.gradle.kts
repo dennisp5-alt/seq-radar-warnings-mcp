@@ -79,6 +79,8 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("androidx.work:work-runtime-ktx:2.10.1")
+    // Investigation Export Engine (this repository's own pure Kotlin/JVM module; no third-party runtime dependency).
+    implementation(project(":investigation"))
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
     // Rendered-screen tests only (Robolectric draws the Compose UI to PNG); nothing ships in the app.

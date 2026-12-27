@@ -74,7 +74,7 @@ class InvestigationScreenTest {
 
     // The screen is a LazyColumn: items off screen are not composed, so tests scroll to what they check.
     private fun waitForResult() = compose.waitUntil(30_000) {
-        runCatching { compose.onNodeWithTag("investigation-screen").performScrollToNode(hasTestTag("action-copy")); true }.getOrDefault(false)
+        runCatching { compose.onNodeWithTag("investigation-screen").performScrollToNode(hasTestTag("investigation-status")); true }.getOrDefault(false)
     }
     private fun previewFirstChunk(): String {
         compose.waitUntil(30_000) { runCatching { compose.onNodeWithTag("investigation-screen").performScrollToNode(hasTestTag("preview-0")); true }.getOrDefault(false) }
@@ -94,8 +94,8 @@ class InvestigationScreenTest {
         compose.onNodeWithTag("investigation-screen").performScrollToIndex(0)
         compose.onNodeWithTag("format-json").performClick()
         waitForPreviewContaining("\"schema\": \"inv-1\"")
-        waitForResult()
-        compose.onNodeWithTag("action-copy").assertHeightIsAtLeast(48.dp).performClick()
+        compose.onNodeWithTag("investigation-screen").performScrollToNode(hasTestTag("action-copy"))
+        compose.onNodeWithTag("action-copy").assertIsEnabled().assertHeightIsAtLeast(48.dp).performClick()
         compose.waitForIdle()
         val cm = compose.activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         val clip = cm.primaryClip!!.getItemAt(0).text.toString()
@@ -107,7 +107,7 @@ class InvestigationScreenTest {
         assertEquals(expected, clip)
         // …and the preview shows that same text (first chunk of 30 lines).
         assertEquals(clip.lines().take(30).joinToString("\n"), previewFirstChunk())
-        waitForResult()
+        compose.onNodeWithTag("investigation-screen").performScrollToNode(hasTestTag("investigation-message"))
         compose.onNodeWithTag("investigation-message").assertTextContains("Copied", substring = true)
     }
 
@@ -141,6 +141,7 @@ class InvestigationScreenTest {
             }
         }
         waitForResult()
+        compose.onNodeWithTag("investigation-screen").performScrollToNode(hasTestTag("action-copy"))
         compose.onNodeWithTag("action-copy").assertExists().assertHasClickAction()
         compose.onNodeWithTag("investigation-screen").performScrollToIndex(0)
         compose.onNodeWithTag("profile-severe").assertHeightIsAtLeast(48.dp)

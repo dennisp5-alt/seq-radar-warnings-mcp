@@ -153,37 +153,43 @@ fun InvestigationScreen(data: WeatherUiState, beforeExternalApp: () -> Unit) {
                 }
             }
         }
+        // Actions first, so Copy, Share and Save are reachable without scrolling at any font size or orientation.
+        item {
+            val r = result
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(enabled = r != null, onClick = {
+                    val x = r ?: return@Button
+                    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    cm.setPrimaryClip(ClipData.newPlainText(x.export.fileName, x.export.content))
+                    message = "Copied the ${profile.title} (${format.id}) to the clipboard."
+                }, modifier = Modifier.heightIn(min = 48.dp).testTag("action-copy"),
+                    colors = ButtonDefaults.buttonColors(containerColor = Cyan, contentColor = Ink)) { Text("Copy") }
+                OutlinedButton(enabled = r != null, onClick = {
+                    val x = r ?: return@OutlinedButton
+                    message = try { beforeExternalApp(); share(context, x.export); null } catch (e: Exception) { "Could not open sharing (${e.javaClass.simpleName})." }
+                }, modifier = Modifier.heightIn(min = 48.dp).testTag("action-share")) { Text("Share", color = TextMain) }
+                OutlinedButton(enabled = r != null, onClick = {
+                    val x = r ?: return@OutlinedButton
+                    beforeExternalApp()
+                    when (x.export.format) { Format.TEXT -> saveText; Format.MARKDOWN -> saveMarkdown; Format.JSON -> saveJson }.launch(x.export.fileName)
+                }, modifier = Modifier.heightIn(min = 48.dp).testTag("action-save")) { Text("Save file", color = TextMain) }
+                OutlinedButton(onClick = { referenceMs = System.currentTimeMillis() },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("action-resnapshot")) { Text("New snapshot", color = TextMain) }
+            }
+            message?.let { Text(it, color = Teal, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp).semantics { liveRegion = LiveRegionMode.Polite }.testTag("investigation-message")) }
+        }
         item {
             val r = result
             when {
                 failure != null -> Notice(failure!!, warning = true)
                 r == null -> Column { CircularProgressIndicator(); Text("Assembling the report from cached data…", color = TextMuted) }
-                else -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                else -> Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("investigation-status")) {
                     Notice((if (r.complete) "" else "Incomplete cache. ") + r.summary, warning = !r.complete)
                     if (r.unavailable.isNotEmpty()) Text("Unavailable: ${r.unavailable.joinToString(", ")}", color = Amber, fontSize = 13.sp)
                     if (r.stale.isNotEmpty()) Text("Stale or saved copies: ${r.stale.joinToString(", ")}", color = Amber, fontSize = 13.sp)
                     Text("Evidence retrieved:", color = TextMain, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     r.retrieved.forEach { Text(it, color = TextMuted, fontSize = 12.sp) }
                     Text("Snapshot hash ${r.export.evidenceHash.take(16)}…", color = TextMuted, fontSize = 12.sp)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = {
-                            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            cm.setPrimaryClip(ClipData.newPlainText(r.export.fileName, r.export.content))
-                            message = "Copied the ${profile.title} (${format.id}) to the clipboard."
-                        }, modifier = Modifier.heightIn(min = 48.dp).testTag("action-copy"),
-                            colors = ButtonDefaults.buttonColors(containerColor = Cyan, contentColor = Ink)) { Text("Copy") }
-                        OutlinedButton(onClick = {
-                            message = try { beforeExternalApp(); share(context, r.export); null } catch (e: Exception) { "Could not open sharing (${e.javaClass.simpleName})." }
-                        }, modifier = Modifier.heightIn(min = 48.dp).testTag("action-share")) { Text("Share", color = TextMain) }
-                        OutlinedButton(onClick = {
-                            beforeExternalApp()
-                            when (r.export.format) { Format.TEXT -> saveText; Format.MARKDOWN -> saveMarkdown; Format.JSON -> saveJson }.launch(r.export.fileName)
-                        },
-                            modifier = Modifier.heightIn(min = 48.dp).testTag("action-save")) { Text("Save file", color = TextMain) }
-                        OutlinedButton(onClick = { referenceMs = System.currentTimeMillis() },
-                            modifier = Modifier.heightIn(min = 48.dp).testTag("action-resnapshot")) { Text("New snapshot", color = TextMain) }
-                    }
-                    message?.let { Text(it, color = Teal, fontSize = 13.sp, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("investigation-message")) }
                     Text("Preview (exactly what is copied, shared or saved):", color = TextMain, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
                 }
             }

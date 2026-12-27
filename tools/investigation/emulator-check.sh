@@ -56,10 +56,23 @@ PY
 }
 alive(){ adb shell pidof "$1" >/dev/null 2>&1; }
 wait_text(){ for i in $(seq 1 ${3:-30}); do dump "$1"; has "$1" "$2" && return 0; sleep 2; done; return 1; }
-top(){ for i in 1 2 3 4 5; do adb shell input swipe 540 700 540 2000 200; done; sleep 1; }
+# Screen size in the current orientation (from the UI dump root), so swipes work in portrait and landscape.
+dims(){ python3 tools/e2e/ui.py dump "$E/dims.xml" >/dev/null 2>&1; python3 - "$E/dims.xml" <<'PY2'
+import sys, re, xml.etree.ElementTree as ET
+try:
+    r = ET.parse(sys.argv[1]).getroot(); b = [list(map(int, re.findall(r'\d+', n.get('bounds')))) for n in r.iter('node') if n.get('bounds')]
+    print(max(x[2] for x in b), max(x[3] for x in b))
+except Exception: print(1080, 2400)
+PY2
+}
+swipe_up(){ read W H < <(dims); adb shell input swipe $((W/2)) $((H*72/100)) $((W/2)) $((H*36/100)) 300; sleep 1; }
+top(){ read W H < <(dims); for i in 1 2 3 4 5; do adb shell input swipe $((W/2)) $((H*30/100)) $((W/2)) $((H*85/100)) 200; done; sleep 1; }
+# Tap a label, scrolling up to 5 times to find it.
+tap_scroll(){ for i in 0 1 2 3 4 5; do python3 tools/e2e/ui.py tap "$1" "$E/tap.xml" 2>/dev/null | grep -q "not found" || return 0; swipe_up; done; echo "   (could not find '$1'; screen: $(head -12 "$E/tap.xml.txt" 2>/dev/null | tr '\n' '|'))"; return 1; }
+show(){ echo "   screen [$1]: $(head -20 "$E/$1.txt" | tr '\n' '|' | cut -c1-500)"; }
 # Look for a text, scrolling the screen up to 6 times; the evidence dump is the screen where it was found. Returns to the top.
 find_scroll(){ local ok=1; for i in 0 1 2 3 4 5 6; do dump "$1"; if has "$1" "$2"; then ok=0; adb exec-out screencap -p > "$E/$1.png"; break; fi
-  adb shell input swipe 540 1900 540 900 300; sleep 1; done; top; return $ok; }
+  swipe_up; done; [ $ok = 1 ] && show "$1"; top; return $ok; }
 
 sleep 20; calm
 adb shell settings put system font_scale 1.0
@@ -100,7 +113,7 @@ wait_text load "Investigate" 30 && pass "header shows the Investigate entry poin
 sleep 10   # let the cached feeds load from the fixture server
 C0=$(count); echo "fixture-server requests after load: $C0"
 tap "Investigate"; sleep 3
-wait_text inv-top "Copy" 20 && pass "Investigation screen opens with its actions" || fail "Investigation screen did not open"
+wait_text inv-top "New snapshot" 20 && pass "Investigation screen opens with its actions at the top" || { fail "Investigation screen did not open"; show inv-top; }
 find_scroll inv-standard "# Standard Investigation: Toowoomba" && pass "Standard profile preview (Markdown)" || fail "Standard preview text"
 shot inv-standard
 [ "$(selected inv-standard Standard)" = yes ] && pass "Standard chip reports selected state" || note "selected state of the Standard chip not exposed in the UI dump"
@@ -117,11 +130,11 @@ find_scroll inv-severe-text "SEVERE WEATHER INVESTIGATION: TOOWOOMBA" && pass "S
 adb logcat -d -s SEQInvestigation:I | grep generated | tee "$E/generation-times.txt"
 echo "Emulator memory (app PSS, KB): before Severe JSON generation ${MEM_BEFORE:-?}, after ${MEM_AFTER:-?} (approximate; sampled, not a true peak)" | tee "$E/memory.txt"
 C1=$(count); [ "$C1" = "$C0" ] && pass "opening and switching the investigation made no weather request ($C1 total)" || fail "weather requests during investigation: $C0 -> $C1"
-tap "Copy"; sleep 2; dump copied; has copied "Copied the Severe Weather Investigation (text) to the clipboard." && pass "Copy confirms" || fail "Copy confirmation"
-tap "Share"; sleep 4; adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" > "$E/share-focus.txt"; shot share
+top; tap_scroll "Copy"; sleep 2; dump copied; has copied "Copied the Severe Weather Investigation (text) to the clipboard." && pass "Copy confirms" || { fail "Copy confirmation"; show copied; }
+top; tap_scroll "Share"; sleep 4; adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" > "$E/share-focus.txt"; shot share
 if grep -qiE "chooser|resolver|intentresolver" "$E/share-focus.txt"; then pass "Share opens the system share sheet"; else fail "share sheet not shown ($(head -1 "$E/share-focus.txt"))"; fi
 adb shell input keyevent KEYCODE_BACK; sleep 3; calm
-tap "Save file"; sleep 5; shot save-picker; adb shell dumpsys window | grep -E "mCurrentFocus" > "$E/save-focus.txt"
+top; tap_scroll "Save file"; sleep 5; shot save-picker; adb shell dumpsys window | grep -E "mCurrentFocus" > "$E/save-focus.txt"
 if grep -qi documentsui "$E/save-focus.txt"; then
   pass "Save opens the system file picker"
   (tap "SAVE" || tap "Save") ; sleep 4; dump saved
@@ -142,17 +155,17 @@ adb shell monkey -p $STG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; 
 wait_text recreated-top "New snapshot" 15
 if find_scroll recreated "SEVERE WEATHER INVESTIGATION: TOOWOOMBA"; then pass "process recreation restores the Investigation screen, profile and format"
 elif has recreated-top "New snapshot"; then note "process recreation restored the Investigation screen; profile/format text not found"
-else fail "process recreation did not restore the Investigation screen"; fi
+else fail "process recreation did not restore the Investigation screen"; show recreated-top; fi
 # Offline export from the cache.
 adb shell cmd connectivity airplane-mode enable; sleep 3
-C3=$(count); tap "New snapshot"; sleep 5; shot offline-top
+C3=$(count); tap_scroll "New snapshot"; sleep 5; shot offline-top
 find_scroll offline "SEVERE WEATHER INVESTIGATION: TOOWOOMBA" && pass "offline: a new snapshot is generated from the cache" || fail "offline export"
-tap "Copy"; sleep 2; dump offline-copy; has offline-copy "Copied" && pass "offline: copy works" || fail "offline copy"
+tap_scroll "Copy"; sleep 2; dump offline-copy; has offline-copy "Copied" && pass "offline: copy works" || fail "offline copy"
 [ "$(count)" = "$C3" ] && pass "offline: no request attempted to the fixture server" || note "requests changed while offline"
 adb shell cmd connectivity airplane-mode disable; sleep 3
 # Large text.
 adb shell settings put system font_scale 2.0; sleep 5; calm; shot fontscale
-has fontscale "Copy" && pass "200 % font: Investigation controls still shown" || fail "200 % font: controls missing"
+has fontscale "Copy" && pass "200 % font: Investigation controls still shown" || { fail "200 % font: controls missing"; show fontscale; }
 H=$(height_dp fontscale "Copy"); echo "   Copy height at 200 %: ${H:-?} dp"
 adb shell settings put system font_scale 1.0; sleep 4
 

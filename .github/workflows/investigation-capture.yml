@@ -1,0 +1,42 @@
+name: Investigation capture (read-only; local Workers; no deployment)
+on:
+  workflow_dispatch:
+  push:
+    branches: ['capture/investigation']
+    paths: ['capture/config.json', 'capture/*.sh', 'capture/*.mjs', '.github/workflows/investigation-capture.yml']
+permissions:
+  contents: write
+concurrency:
+  group: investigation-capture
+  cancel-in-progress: false
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prefer IPv4
+        run: sudo sysctl -w net.ipv6.conf.all.disable_ipv6=1 net.ipv6.conf.default.disable_ipv6=1
+      - name: Capture the app's feeds from each configured Worker ref (GET only, local Worker)
+        run: bash capture/capture.sh
+      - name: Record one storm-map build's upstream responses for offline replay
+        if: always()
+        run: |
+          OUT=$(cat capture/last.txt)
+          if [ "$(jq -r .record_storm_map capture/config.json)" = true ]; then
+            [ -d w-main ] || git worktree add -f w-main origin/main
+            node capture/record-stormmap.mjs w-main "$OUT/stormmap-replay.json.gz" | tee "$OUT/stormmap-record.txt"
+          fi
+      - name: Commit the captures to this branch (GITHUB_TOKEN pushes do not start new runs)
+        if: always()
+        run: |
+          OUT=$(cat capture/last.txt)
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$OUT" capture/last.txt && git commit -m "Capture $OUT (read-only, local Workers)" && git push origin HEAD:capture/investigation

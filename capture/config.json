@@ -1,0 +1,12 @@
+{
+  "note": "Read-only captures for Acceptance Review 2. Each listed Worker ref runs locally (wrangler dev --local) on the runner; only GET requests are made to it. Nothing is deployed.",
+  "workers": [
+    {"name": "pr61", "ref": "worker/local-model-evidence"},
+    {"name": "main", "ref": "main"}
+  ],
+  "areas": [
+    {"id": "toowoomba", "station": "toowoomba", "warnings": "toowoomba"},
+    {"id": "mooloolah", "station": "sunshine", "warnings": "sunshine"}
+  ],
+  "record_storm_map": true
+}

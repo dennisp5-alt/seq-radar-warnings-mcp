@@ -53,7 +53,10 @@ fun HeaderBar(section: String, isRefreshing: Boolean, place: WeatherPlace,
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted -> if (granted) onUseLocation() }
     val context = androidx.compose.ui.platform.LocalContext.current
     Surface(color = Ink, tonalElevation = 0.dp) {
-        Column {
+        // The app draws edge to edge (enableEdgeToEdge, target SDK 36), so this custom header must keep clear of the
+        // status bar itself; without it the top row, with Refresh and Briefing, sat under the status bar, where taps
+        // go to the system instead of the app.
+        Column(Modifier.statusBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Surface(color = Cyan.copy(alpha = .13f), shape = RoundedCornerShape(13.dp)) {
@@ -202,7 +205,8 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
                             Text(" °C", fontSize = 23.sp, color = Cyan,
                                 modifier = Modifier.padding(bottom = 12.dp))
                         }
-                        Text("${data.place.stationLabel}  ·  ${latest?.text("wind_direction", "Wind direction unavailable") ?: "No live observation"}",
+                        // During a whole-station fallback the readings come from another station: name that one.
+                        Text("${au.com.seqweather.intelligence.data.ObservationRules.stationLine(obs, data.place.stationLabel)}  ·  ${latest?.text("wind_direction", "Wind direction unavailable") ?: "No live observation"}",
                             fontSize = 12.sp, color = TextMuted)
                         HorizontalDivider(color = Color.White.copy(alpha = .1f))
                         val feels = GlanceText.feelsLike(latest?.number("apparent_temp_c"))
@@ -211,11 +215,20 @@ fun NowScreen(data: WeatherUiState, openRadar: () -> Unit, openWarnings: () -> U
                             Metric("Humidity", prettyNumber(latest?.number("relative_humidity_percent")), "%", Modifier.weight(1f))
                             Metric("Dew point", prettyNumber(latest?.number("dew_point_c"), 1), "°", Modifier.weight(1f))
                         }
+                        // The main station's own rain when it has one. Only when it is missing, another station's rain,
+                        // named in the tile and with its own reading time below; otherwise "—" (never zero).
+                        val altRain = au.com.seqweather.intelligence.data.ObservationRules.alternativeRain(obs)
+                        val rainLabel = GlanceText.rainSinceLabel(au.com.seqweather.intelligence.data.ForecastRules.nowAest().hour)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Metric("Wind ${latest?.text("wind_direction", "") ?: ""}".trim(), prettyNumber(latest?.number("wind_kmh")), "km/h", Modifier.weight(1f))
                             Metric("Gust", prettyNumber(latest?.number("gust_kmh")), "km/h", Modifier.weight(1f))
-                            Metric(GlanceText.rainSinceLabel(au.com.seqweather.intelligence.data.ForecastRules.nowAest().hour),
-                                prettyNumber(latest?.number("rain_since_9am_mm"), 1), "mm", Modifier.weight(1f))
+                            if (altRain != null) Metric("$rainLabel · ${altRain.stationLabel}", prettyNumber(altRain.valueMm, 1), "mm", Modifier.weight(1f))
+                            else Metric(rainLabel, prettyNumber(latest?.number("rain_since_9am_mm"), 1), "mm", Modifier.weight(1f))
+                        }
+                        altRain?.let { r ->
+                            Text("$rainLabel: ${prettyNumber(r.valueMm, 1)} mm · Measured at ${r.stationLabel} · ${formatUtc(r.observedUtc.toString())} (${r.ageMinutes} min old). " +
+                                "${latest?.text("station_name", data.place.stationLabel) ?: data.place.stationLabel} has no rain reading right now.",
+                                color = TextMuted, fontSize = 11.sp, lineHeight = 16.sp)
                         }
                         latest?.number("pressure_msl_hpa")?.let {
                             Text("Pressure ${prettyNumber(it, 1)} hPa (mean sea level)", color = TextMuted, fontSize = 11.sp)

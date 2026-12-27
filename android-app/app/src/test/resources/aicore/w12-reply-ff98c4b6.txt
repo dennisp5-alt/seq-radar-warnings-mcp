@@ -1,0 +1,8 @@
+**Ingredients and Conditional Storm Organisation:**
+Both models show moderate CAPE values (960 J/kg and 970 J/kg) and significant low-level shear (20 kt and 23 kt, respectively). The ECMWF forecast suggests a freezing level of 4953 m, while the GFS forecast indicates 4869 m. Column moisture (PWAT) is relatively high (43 mm and 37 mm).
+
+**Conditional Hazards and Limiting Factors:**
+The 20 kt shear is noted, but it is not automatically low-level shear establishing storm-relative helicity. The high freezing level in the ECMWF forecast may increase hail melting.
+
+**Missing Evidence and Uncertainty:**
+CIN is missing for the ECMWF forecast. No radar, lightning, or satellite data were supplied. Development is not confirmed from the supplied data.

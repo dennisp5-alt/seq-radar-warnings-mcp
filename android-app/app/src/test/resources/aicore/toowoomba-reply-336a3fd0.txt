@@ -1,0 +1,17 @@
+**Supporting factors:**
+*   NOAA GFS model shows CAPE of 1280 J/kg and CIN of 30 J/kg, suggesting potential for convection.
+*   The current observation shows a dew point of 19.1 °C, indicating moisture content.
+
+**Limiting factors:**
+*   Deep-layer shear is 27 kt, which is significant.
+*   The freezing level is at 4102 m.
+
+**Conditional organisation:**
+*   Low-level shear is approximately 2 kt.
+
+**Conditional hazards:**
+*   Deep-layer shear of 27 kt suggests potential for organized storm development.
+
+**Uncertainty:**
+*   Missing true 0-1 km bulk shear and storm-relative helicity data.
+*   Regional ECMWF IFS shows higher CAPE (1950 J/kg) and shear (21 kt) elsewhere.

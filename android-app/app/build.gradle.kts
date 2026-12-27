@@ -94,4 +94,6 @@ tasks.withType<Test>().configureEach {
         showCauses = true
         showStackTraces = true
     }
+    // Print what the local-AI tests write (prompts, evidence, checker verdicts) into the CI log for review.
+    addTestOutputListener { d, e -> if (d.className?.contains(".intelligence.ai.") == true) print(e.message) }
 }

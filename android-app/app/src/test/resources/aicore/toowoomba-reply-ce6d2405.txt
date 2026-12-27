@@ -1,0 +1,18 @@
+**Ingredients:**
+*   Measured air temperature: 22.5 °C
+*   Measured dew point: 14.6 °C
+*   NOAA GFS 2m Temp: 20.8 °C
+*   ECMWF IFS 2m Temp: 21.8 °C
+
+**Conditional organisation:**
+*   NOAA GFS Deep-layer shear: 23 kt
+*   ECMWF IFS Deep-layer shear: 24 kt
+
+**Hazards:**
+*   Potential for convection indicated by CAPE values (GFS: 780 J/kg; ECMWF: 1040 J/kg).
+
+**Limiting factors:**
+*   Freezing level (GFS: 4072 m; ECMWF: 4795 m).
+
+**Uncertainty:**
+*   Model validation timing and spatial differences exist.

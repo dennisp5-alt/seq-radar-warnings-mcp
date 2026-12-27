@@ -72,7 +72,8 @@ fun SevereSummaryCard(data: WeatherUiState, openSevere: () -> Unit) {
 }
 
 @Composable
-fun SevereScreen(data: WeatherUiState, openExternal: (String) -> Unit, openWarnings: () -> Unit) {
+fun SevereScreen(data: WeatherUiState, openExternal: (String) -> Unit, openWarnings: () -> Unit,
+                 aiSection: (@Composable () -> Unit)? = null) {
     var view by rememberSaveable { mutableIntStateOf(0) }
     val p = data.severe.payload
     // The map needs the whole screen for panning, so it is not inside the scrolling list.
@@ -113,6 +114,8 @@ fun SevereScreen(data: WeatherUiState, openExternal: (String) -> Unit, openWarni
             1 -> technicalView(p)
             else -> verificationView(data.severeVerification.payload, data.place.id)
         }
+        // Optional local AI (Dennis AI Core): below the warnings and the assessment, never in place of them.
+        aiSection?.let { section -> item { section() } }
         item {
             Text(p.text("disclaimer", "Experimental. Not a warning or a probability. BOM warnings take precedence."),
                 fontSize = 11.sp, color = TextMuted, lineHeight = 16.sp)

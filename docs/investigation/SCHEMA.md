@@ -1,0 +1,90 @@
+# Investigation export schema `inv-1`
+
+One structured report per export, built from one immutable snapshot of the app's cached evidence. The JSON export is this report, pretty-printed. Markdown and plain text are rendered **from** it, so they never contain evidence the JSON lacks.
+
+## Determinism and the evidence hash
+
+- **No clock in the engine:** the engine never reads a clock. `snapshot_reference_utc` is passed in by the app, and every age and freshness label is computed from it.
+- **Export time:** `export_utc` is the only field that may differ between two exports of the same snapshot, profile and format. It is excluded from the hash.
+- **Stable output:** ordering is stable, numbers use `.` and no exponent, dates use fixed English labels in Australia/Brisbane (no daylight saving), and all trigonometry uses `StrictMath`, so output does not depend on locale, time zone or JVM.
+- **`evidence_hash.value`:** SHA-256 (lower-case hex) of the UTF-8 canonical JSON of the input snapshot:
+  - **object shape:**
+    ```
+    {"schema":"inv-1-input",
+     "place":{"id","label","region","kind"},
+     "snapshot_reference_utc": "...",
+     "observation_old_minutes": n|null,
+     "feeds":[{"feed","retrieved_utc","saved_copy","error","stale_after_minutes","payload"} ...]}
+    ```
+  - **feed order:** feeds are sorted by feed id;
+  - **payloads:** each payload is parsed and re-written canonically. It is `null` when not cached, or kept as a raw string when it is not valid JSON;
+  - **canonical writing rules:** object members sorted by key (Java string order), no insignificant whitespace, numbers in shortest plain decimal form (no exponent, no trailing zeros, `-0` → `0`), and minimal string escapes (`\u00XX` for other control characters).
+- **What the hash identifies:** the evidence, not the rendering. It is identical across profiles, formats and export times, and unaffected by payload whitespace or key order.
+
+## Top-level members (in export order)
+
+| Member | Profiles | Content |
+|---|---|---|
+| `schema` | all | `"inv-1"` |
+| `profile`, `title` | all | `standard` / `deep` / `severe` and a readable title |
+| `notice` | all | A neutral statement that this is an evidence snapshot, not a forecast, warning or probability, and that official BOM warnings take precedence |
+| `generator` | all | Engine name and `engine_version` |
+| `app_version` | all | App `versionName` |
+| `place` | all | `id`, `label`, `region`, `kind` (curated area / town). **No coordinates** |
+| `snapshot_reference_utc`, `snapshot_reference_aest` | all | The reference time passed by the app |
+| `export_utc` | all | The time the person exported (not hashed) |
+| `evidence_hash` | all | `algorithm`, `canonical_form` (`inv-1-input`), `value` |
+| `worker_methods` | all | Method or version strings the cached payloads state (for example `severe: 1.0.0-experimental`) |
+| `sources[]` | all | Per feed: `feed`, `label`, `status`, `retrieved_utc` and `_aest`, `source_checked_utc`, `age_minutes`, `freshness` (fresh / stale / no app freshness rule / not cached / unreadable / unknown), `freshness_rule` (the app's own saved-copy rule), `saved_copy`, `note` |
+| `completeness` | all | `complete`, `required_feeds`, `missing_feeds`, `unreadable_feeds`, `stale_or_saved_feeds`, `summary` |
+| `official_warnings` | all, first in the weather content | BOM source, feed status and check time, `matched[]` (the app's local relevance set), `possible[]` (district or regional), `other_count`, `other[]` (Deep and Severe), `official_page` |
+| `observations` | all | `place_station`: measured values, observation time, age, `old` per the app's 90-minute rule, and distance from the place. Also `timing_rule`, `timing` (comparable or current-only, with reasons) and `regional_stations[]` (Deep and Severe; the Worker's own model comparison) |
+| `app_assessment` | all | The Worker's classes verbatim: hazards with `level`, `label`, `by_model`, `models_agreeing`, `basis`; the period, the app confidence label and reasons, the level scale and the disclaimer. Always marked internally generated, not an official warning |
+| `principal_ingredients` | Standard | Local model values for nine key parameters (or the two nearest regional models, labelled regional, when there is no local model) |
+| `models[]` | Deep | Run metadata: initialisation time, age, staleness at source, fetch time, field coverage |
+| `model_evidence` | Deep, Severe | `local_source`, `regional_only`, `alignment` and `records[]` (see below) |
+| `local_spread` | Deep, Severe | Min, max and range per parameter, across **local** models valid at the **same** time only. Never regional; not a probability |
+| `time_blocks` | Deep, Severe | The Worker's six-hour blocks and labels, the most important period, and the uncertainty note |
+| `wind_gusts` | Severe | The observed gust, and model environmental gusts for today's window |
+| `severe_structure` | Severe | `initiation`, `organisation_if_initiation`, `hazard_ingredients` (`hail`, `heavy_rain`, `wind`), `limiting_factors`, `unresolved_uncertainty` |
+| `evidence` | all | `supporting[]`, `limiting[]`, `conflicting[]`, `missing[]`, `limitation[]`, plus `scope` and `rule_note` (Standard shows local items only when local models exist) |
+| `forecasts` | all (brief in Standard) | `official_bom` (days: précis, rain chance, min/max, storms mentioned) and `app_guidance` (outlook, today's window, glance), attributed separately |
+| `atmosphere` | Deep | Descriptive model fields with field information and notes |
+| `verification` | Deep | The Worker's top-level summary fields for severe verification and skill (scalars only, no coordinates) |
+| `unavailable_parameters[]`, `method_notes[]` | Deep, Severe | The Worker's own lists |
+| `research` | all | `version: "research-0"`, `status: "reserved"`, `included: false`, `findings: []`. Empty in production |
+| `attribution` | all | Data attribution |
+
+### `model_evidence.records[]`
+
+`ref`, `model`, `label`, `source_kind`, `role` (`local` / `regional`), `point`, `distance_from_place_km`, `model_terrain_elevation_m`, `run_init_utc` and `_aest`, `valid_time_aest`, `lead_hours`, `selection` (`local_evidence` or `evidence`), `note`, `provenance_missing[]` and `values[]`.
+
+Each value has these fields:
+- `parameter`, `name`;
+- `value`: exactly as supplied, with the original decimal value; `null` when unavailable, never zero;
+- `unit`;
+- `status`: direct / calculated / approximate / unavailable / not stated;
+- `source_type`: the source's own word;
+- `layer`: catalogue definition;
+- `layer_depth_km`: only for 10 m–850 hPa shear when the method states it;
+- `method`;
+- `converted`: knots for km/h speeds, km/h ÷ 1.852 to one decimal;
+- `retrieved_utc`;
+- `provenance_missing[]`.
+
+### Evidence items
+
+`aspect` (initiation / organisation / hail / rain / wind / general), `role`, `text`, `refs[]` (to records) and `rule`.
+
+`rule` quotes the Worker `thresholds` entry used, verbatim, for example `thresholds.cape_jkg: some 250, elevated 1000, strong 2000 — …`.
+
+## Rules the engine applies (no new thresholds)
+
+- **Supporting or limiting:** decided only by comparison with the Worker's own published `thresholds` (CAPE; deep-layer shear; lapse rate; precipitable water; 700 hPa wind; CIN strong cap; minimum dew point; freezing level; dry sub-cloud spread; slow storm motion; ascent; model-rain signal). Lifted index is used only when CAPE is unavailable, as the Worker does. Without Worker thresholds nothing is classified.
+- **Conflicting:**
+  - the Worker's own `model_disagreement`;
+  - local models valid at the same time that fall in different app classes;
+  - the official BOM forecast not mentioning storms on a day the app's development class is "Elevated" or higher, or mentioning storms on a day the class is "Limited evidence".
+- **Local and regional:** with `local_evidence`, every model at the place is local. Otherwise a model is local only when its evidence point is the place centre. Regional values never enter spread, agreement or class differences.
+- **Observation timing:** an observation is compared with model values only within 3 h of a local valid time, and only from a station within 25 km. Otherwise it is current conditions only.
+- **Absence:** a missing value is never treated as evidence against an event, and never filled with zero.

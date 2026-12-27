@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.getOrNull
 import au.com.seqweather.intelligence.data.FeedData
 import au.com.seqweather.intelligence.data.ForecastRules
 import au.com.seqweather.intelligence.data.InvestigationSnapshot

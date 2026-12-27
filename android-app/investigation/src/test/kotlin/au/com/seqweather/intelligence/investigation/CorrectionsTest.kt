@@ -40,6 +40,48 @@ object ExportAudit {
         if (records.any { rec -> rec.arr("values").any { it.str("parameter") == "freezing_level_agl" && it.str("height_reference") == null } }) out += "height-without-reference"
         return out
     }
+
+    /**
+     * Semantic contradictions (Acceptance Review 2): statements in one export that cannot all be true, or absence
+     * presented as evidence. [markdown] is the rendered Markdown of the same report, when available.
+     */
+    fun contradictions(r: Json, markdown: String? = null): Set<String> {
+        val out = HashSet<String>()
+        val comp = r.obj("completeness")
+        val sources = r.arr("sources")
+        val w = r.obj("official_warnings")
+        val missing = comp?.arr("missing_feeds").orEmpty() + comp?.arr("unreadable_feeds").orEmpty()
+        val staleReq = sources.filter { it.str("freshness") == "stale" && it.str("feed") in comp?.arr("required_feeds").orEmpty().mapNotNull { x -> (x as? Json.Str)?.value } }
+        // A. Completeness claimed while required feeds are missing, unreadable or stale.
+        val claimsComplete = comp?.bool("complete") == true || (comp?.str("complete_means")?.startsWith("Every required feed is cached") == true) ||
+            (markdown != null && Regex("(?m)^Every required feed is cached, readable and not stale").containsMatchIn(markdown))
+        if (claimsComplete && (missing.isNotEmpty() || staleReq.isNotEmpty())) out += "completeness-contradiction"
+        // B. A missing or unread warning feed presented as "no warnings".
+        val wRow = sources.firstOrNull { it.str("feed") == "warnings" }
+        val feedRead = w?.obj("source")?.bool("warning_feed_read") ?: (wRow?.str("availability") ?: wRow?.str("freshness")).let { it == "cached" || it == "fresh" }
+        val summary = w?.str("summary") ?: ""
+        val saysNone = Regex("(?i)\\bno (active|current)[^.]*warning[^.]*matched|relevant to this place: none").containsMatchIn(summary + " " + (markdown ?: ""))
+        if (!feedRead && saysNone && !summary.contains("not confirmation")) out += "unavailable-warnings-as-none"
+        if (w?.obj("source")?.bool("absence_confirmed") == true) out += "absence-confirmed"
+        // C. The evidence map says the warning feed was read while it is not cached or unread.
+        if (comp?.obj("evidence")?.bool("official warning feed read") == true && !feedRead) out += "warning-evidence-contradiction"
+        // D. Counts that disagree with their lists.
+        for ((list, count) in listOf("other_current_or_unverifiable" to "other_current_or_unverifiable_count", "not_current" to "not_current_count")) {
+            val l = w?.get(list) as? Json.Arr; val n = w?.num(count)?.value?.toInt()
+            if (l != null && n != null && l.items.size != n) out += "warning-count-mismatch"
+        }
+        // E. A local common-hour basis without local records, or local records labelled from evidence[].
+        val me = r.obj("model_evidence") ?: r.obj("principal_ingredients")
+        if (me?.obj("alignment")?.str("basis") == "local_common_hour" && me.arr("records").none { it.str("role") == "local_common_hour" }) out += "local-basis-without-local-records"
+        // F. Rendered output: unexplained empty tables and placeholder runs.
+        if (markdown != null) {
+            val lines = markdown.lines()
+            for (i in 0 until lines.size - 1) if (lines[i].startsWith("| ") && lines[i + 1].startsWith("| --- ") && (i + 2 >= lines.size || !lines[i + 2].startsWith("| ")))
+                out += "empty-table"
+            if (Regex("— \\(\\)|window — to —|: —, issued —|Today's window — —").containsMatchIn(markdown)) out += "unexplained-placeholder"
+        }
+        return out
+    }
 }
 
 class CorrectionsTest {

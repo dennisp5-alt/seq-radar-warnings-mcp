@@ -15,9 +15,9 @@ This report is an evidence snapshot assembled from data the SEQ Weather app had 
 
 ## Data sources, freshness and completeness
 
-INCOMPLETE OR STALE CACHE. INCOMPLETE CACHE: not cached: Official warnings (BOM and Queensland Government), Station observations (BOM). Freshness: fresh under the app's rules: Severe weather ingredients (app assessment). Evidence: official warning feed read no; station observation for the place no; model evidence yes; local common-hour model evidence (Worker local_evidence) yes; model values at the place itself (local or most-supportive pick) yes.
+INCOMPLETE CACHE: not cached: Official warnings (BOM and Queensland Government), Station observations (BOM). Freshness: fresh under the app's rules: Severe weather ingredients (app assessment). Evidence: official warning feed read no; station observation for the place no; model evidence yes; local common-hour model evidence (Worker local_evidence) yes; model values at the place itself (local or most-supportive pick) yes.
 
-Every required feed is cached, readable and not stale under an app rule. It does not mean the scientific evidence is complete; see 'evidence'.
+Not complete (required feeds missing or unreadable). 'Complete' would require every required feed to be cached, readable and not stale under an app rule. Sections that depend on a missing feed say so.
 
 | Feed | Availability | Retrieved (AEST) | Age (min) | Freshness | Saved copy | Note |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -27,15 +27,11 @@ Every required feed is cached, readable and not stale under an app rule. It does
 
 ## Official warnings (Bureau of Meteorology and Queensland Government)
 
-No active BOM warning matched this area in the feed. Feed checked 2026-12-26T00:25:57.980Z; currency judged at the snapshot reference time 2026-12-26T00:30:00Z.
+Source: Official warning feed unavailable; warning summary obtained from the cached severe-weather response. The official warning feed is not in this snapshot. A warning summary was obtained from the cached severe-weather response (checked 2026-12-26T00:25:57.980Z): 0 matched and 0 possibly regional warning(s); its text as supplied: "No active BOM warning matched this area in the feed." It is a summary, not the feed: it omits inactive and unmatched warnings, and it does not show every issuer. Unavailable warning information is not confirmation that no warnings exist. Checked 2026-12-26T00:25:57.980Z; currency judged at the snapshot reference time 2026-12-26T00:30:00Z.
 
-Relevant to this place: none in the cached feed.
+Relevant, other and expired warnings: not assessed, because the warning feed is not in this snapshot.
 
-Other warnings, current or with unverifiable expiry, not matched to this place: 0.
-
-Not currently active and not matched (past stated expiry, final or cancelled): 0.
-
-Issuers in the feed: none. Warnings are reproduced as issued, each with its own issuer, relevance and currency. Relevance and currency are separate: a relevant warning whose expiry cannot be verified stays listed with the relevant ones. Currency is judged at the snapshot reference time. Official warnings are separate from the app's own classes. Official pages: https://www.bom.gov.au/qld/warnings/, https://www.disaster.qld.gov.au/current-warnings
+Warning currency is not independently verifiable: the summary lists only warnings the Worker treated as active, and the warning feed itself is not in this snapshot. Warnings are reproduced as issued, each with its own issuer, relevance and currency. Relevance and currency are separate: a relevant warning whose expiry cannot be verified stays listed with the relevant ones. Currency is judged at the snapshot reference time. Official warnings are separate from the app's own classes. 'absence_confirmed' is always false: an export can never confirm that no warning exists. Official pages: https://www.bom.gov.au/qld/warnings/, https://www.disaster.qld.gov.au/current-warnings
 
 ## Current observations
 
@@ -47,12 +43,7 @@ Timing rule: Compared with model values only within 3 h of a local model valid t
 
 ## App assessment (internally generated; not an official warning)
 
-SEQ Weather app (experimental, internally generated; not an official warning). Method —, checked 2026-12-26T00:25:57.925Z, window — to — AEST.
-
-| Hazard | App class | Worker support count | Regional class distribution (by_model) | Exact matches | Insufficient information |
-| --- | --- | --- | --- | --- | --- |
-
-App confidence label: — (). Classes, support counts and the confidence label are supplied by the app's Worker exactly as shown in the app; their scope is stated beside them. Matching regional maximum classes are not exact spatial and temporal model agreement. They are not probabilities and are not calibrated.
+The cached severe response contains no app assessment ('assessments' is absent), so no app classes, support counts or confidence label can be shown. This says nothing about the weather.
 
 ## Severe weather structure
 
@@ -321,14 +312,15 @@ Range across local common-hour models (same place and hour). A spread is not a p
 
 ## Forecast time blocks (app)
 
-Most important period (app): Mon morning (6 am–midday). —
+Most important period (app): Mon morning (6 am–midday).
 
-| Block | Horizon | App classes |
-| --- | --- | --- |
+No time blocks in the cached severe response.
 
 ## Wind gust parameters
 
-Observed gust: — km/h at —. Measured at the place's station; current conditions.
+Observed gust: no cached station observation.
+
+Model environmental gusts: today's model forecast is not in this snapshot.
 
 Model environmental gusts are grid-cell values for the forecast window, not storm gust forecasts.
 

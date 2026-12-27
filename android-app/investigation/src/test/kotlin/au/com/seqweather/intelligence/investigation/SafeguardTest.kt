@@ -212,7 +212,7 @@ class SafeguardTest {
         assertTrue(texts(r, "limitation").any { it.startsWith("Severe weather ingredients (app assessment): retrieved") })
         assertTrue(r.obj("official_warnings")!!.str("summary")!!.isNotBlank())
         val txt = InvestigationEngine.export(late, Profile.STANDARD, Format.TEXT, t).content
-        assertTrue(txt.contains("INCOMPLETE OR STALE CACHE"))
+        assertTrue(txt.contains("INCOMPLETE CACHE:"))
     }
 
     @Test fun officialForecastConflictWithAppClassIsReportedNeutrally() {

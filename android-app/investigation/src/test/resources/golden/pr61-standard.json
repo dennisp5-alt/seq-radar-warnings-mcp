@@ -109,26 +109,40 @@
       "model values at the place itself (local or most-supportive pick)": true
     },
     "summary": "INCOMPLETE CACHE: not cached: Official warnings (BOM and Queensland Government), Station observations (BOM), Official BOM forecast. Freshness: fresh under the app's rules: Severe weather ingredients (app assessment). Evidence: official warning feed read no; station observation for the place no; model evidence yes; local common-hour model evidence (Worker local_evidence) yes; model values at the place itself (local or most-supportive pick) yes.",
-    "complete_means": "Every required feed is cached, readable and not stale under an app rule. It does not mean the scientific evidence is complete; see 'evidence'."
+    "status": "incomplete",
+    "complete_means": "Not complete (required feeds missing or unreadable). 'Complete' would require every required feed to be cached, readable and not stale under an app rule. Sections that depend on a missing feed say so."
   },
   "official_warnings": {
     "title": "Official warnings (Bureau of Meteorology and Queensland Government)",
+    "source": {
+      "state": "summary_from_severe_feed",
+      "label": "Official warning feed unavailable; warning summary obtained from the cached severe-weather response",
+      "warning_feed_read": false,
+      "summary_from_other_endpoint": true,
+      "other_endpoint": "severe.official_warnings",
+      "failed_source_count": null,
+      "stale_or_saved_copy": false,
+      "retrieved_minutes_before_snapshot": null,
+      "currency_independently_verifiable": false,
+      "currency_note": "Warning currency is not independently verifiable: the summary lists only warnings the Worker treated as active, and the warning feed itself is not in this snapshot.",
+      "absence_confirmed": false
+    },
     "status": null,
     "feed_ok": true,
     "checked_utc": "2026-12-26T00:25:57.980Z",
     "evaluated_at": "2026-12-26T00:30:00Z",
-    "summary": "No active BOM warning matched this area in the feed.",
+    "summary": "The official warning feed is not in this snapshot. A warning summary was obtained from the cached severe-weather response (checked 2026-12-26T00:25:57.980Z): 0 matched and 0 possibly regional warning(s); its text as supplied: \"No active BOM warning matched this area in the feed.\" It is a summary, not the feed: it omits inactive and unmatched warnings, and it does not show every issuer. Unavailable warning information is not confirmation that no warnings exist.",
     "issuers": {},
     "relevant": [],
-    "other_current_or_unverifiable_count": 0,
+    "other_current_or_unverifiable_count": null,
     "other_current_or_unverifiable": null,
-    "not_current_count": 0,
+    "not_current_count": null,
     "not_current": null,
     "official_pages": [
       "https://www.bom.gov.au/qld/warnings/",
       "https://www.disaster.qld.gov.au/current-warnings"
     ],
-    "note": "Warnings are reproduced as issued, each with its own issuer, relevance and currency. Relevance and currency are separate: a relevant warning whose expiry cannot be verified stays listed with the relevant ones. Currency is judged at the snapshot reference time. Official warnings are separate from the app's own classes."
+    "note": "Warnings are reproduced as issued, each with its own issuer, relevance and currency. Relevance and currency are separate: a relevant warning whose expiry cannot be verified stays listed with the relevant ones. Currency is judged at the snapshot reference time. Official warnings are separate from the app's own classes. 'absence_confirmed' is always false: an export can never confirm that no warning exists."
   },
   "observations": {
     "role": "Current conditions. Not conditions at a forecast valid time unless the timing rule below allows a comparison.",
@@ -144,6 +158,8 @@
   "app_assessment": {
     "source": "SEQ Weather app (experimental, internally generated; not an official warning)",
     "available": true,
+    "assessments_present": false,
+    "absent_note": "The cached severe response contains no app assessment ('assessments' is absent), so no app classes, support counts or confidence label can be shown. This says nothing about the weather.",
     "status": null,
     "method_version": null,
     "checked_utc": "2026-12-26T00:25:57.925Z",

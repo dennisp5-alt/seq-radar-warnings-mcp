@@ -171,15 +171,29 @@
       "model values at the place itself (local or most-supportive pick)": true
     },
     "summary": "Feed availability: every feed this profile needs is cached and readable. Freshness: fresh under the app's rules: Severe weather ingredients (app assessment), Atmospheric parameters (models), 7-day model outlook (app), At-a-glance summary (app), Official BOM forecast; age shown only, no freshness rule: Official warnings (BOM and Queensland Government), Station observations (BOM), Today's model forecast (app). Evidence: official warning feed read yes; station observation for the place yes; model evidence yes; local common-hour model evidence (Worker local_evidence) no; model values at the place itself (local or most-supportive pick) yes.",
-    "complete_means": "Every required feed is cached, readable and not stale under an app rule. It does not mean the scientific evidence is complete; see 'evidence'."
+    "status": "complete",
+    "complete_means": "Complete: every required feed is cached, readable and not stale under an app rule. This does not mean the scientific evidence is complete; see 'evidence'."
   },
   "official_warnings": {
     "title": "Official warnings (Bureau of Meteorology and Queensland Government)",
+    "source": {
+      "state": "feed_read",
+      "label": "Official warning feed available and read",
+      "warning_feed_read": true,
+      "summary_from_other_endpoint": false,
+      "other_endpoint": null,
+      "failed_source_count": 0,
+      "stale_or_saved_copy": false,
+      "retrieved_minutes_before_snapshot": 8,
+      "currency_independently_verifiable": false,
+      "currency_note": "Warning currency is not independently verifiable for entries without a stated expiry (BOM RSS entries have none); they are listed, not hidden.",
+      "absence_confirmed": false
+    },
     "status": "feed_retrieved",
     "feed_ok": true,
     "checked_utc": "2026-12-27T04:01:51.148Z",
     "evaluated_at": "2026-12-27T04:10:00Z",
-    "summary": "No current or unverifiable warning matched Toowoomba in the cached feed.",
+    "summary": "No current or unverifiable warning matched Toowoomba in the warning feed as read.",
     "issuers": {
       "Bureau of Meteorology": 6,
       "Queensland Government disaster-warning feed": 2
@@ -193,7 +207,7 @@
       "https://www.bom.gov.au/qld/warnings/",
       "https://www.disaster.qld.gov.au/current-warnings"
     ],
-    "note": "Warnings are reproduced as issued, each with its own issuer, relevance and currency. Relevance and currency are separate: a relevant warning whose expiry cannot be verified stays listed with the relevant ones. Currency is judged at the snapshot reference time. Official warnings are separate from the app's own classes."
+    "note": "Warnings are reproduced as issued, each with its own issuer, relevance and currency. Relevance and currency are separate: a relevant warning whose expiry cannot be verified stays listed with the relevant ones. Currency is judged at the snapshot reference time. Official warnings are separate from the app's own classes. 'absence_confirmed' is always false: an export can never confirm that no warning exists."
   },
   "observations": {
     "role": "Current conditions. Not conditions at a forecast valid time unless the timing rule below allows a comparison.",
@@ -229,6 +243,8 @@
   "app_assessment": {
     "source": "SEQ Weather app (experimental, internally generated; not an official warning)",
     "available": true,
+    "assessments_present": true,
+    "absent_note": null,
     "status": "ok",
     "method_version": "1.0.0-experimental",
     "checked_utc": "2026-12-27T04:01:07.647Z",

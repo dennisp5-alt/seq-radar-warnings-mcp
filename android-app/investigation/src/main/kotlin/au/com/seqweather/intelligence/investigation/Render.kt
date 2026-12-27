@@ -22,6 +22,10 @@ object DocBuilder {
         is Json.Obj -> j.members.entries.joinToString("; ") { "${it.key}: ${t(it.value)}" }
     }
     private fun has(j: Json?) = j != null && j != Json.Null && !(j is Json.Str && j.value.isBlank())
+    /** A table, or a sentence saying why it is empty: an export never shows an unexplained empty table. */
+    private fun table(b: MutableList<Block>, headers: List<String>, rows: List<List<String>>, empty: String) {
+        if (rows.isEmpty()) b += Block.P(empty) else b += Block.Table(headers, rows)
+    }
     private fun findings(arr: Json?) = (arr as? Json.Arr)?.items.orEmpty().map { f -> t(f["text"]) }
 
     fun blocks(r: Json.Obj): List<Block> {
@@ -43,7 +47,7 @@ object DocBuilder {
         // Data sources.
         b += Block.H(2, "Data sources, freshness and completeness")
         val comp = r.obj("completeness")
-        b += Block.P((if (comp?.bool("complete") == true) "" else "INCOMPLETE OR STALE CACHE. ") + t(comp?.get("summary")))
+        b += Block.P(t(comp?.get("summary")))
         b += Block.P(t(comp?.get("complete_means")))
         b += Block.Table(listOf("Feed", "Availability", "Retrieved (AEST)", "Age (min)", "Freshness", "Saved copy", "Note"),
             r.arr("sources").map { s -> listOf(t(s["label"]), t(s["availability"]), t(s["retrieved_aest"]), t(s["age_minutes"]),
@@ -52,16 +56,24 @@ object DocBuilder {
         // Official warnings first among the weather content.
         val w = r.obj("official_warnings")
         b += Block.H(2, t(w?.get("title")))
-        b += Block.P(t(w?.get("summary")) + " Feed checked ${t(w?.get("checked_utc"))}; currency judged at the snapshot reference time ${t(w?.get("evaluated_at"))}.")
+        val ws = w?.obj("source")
+        val fromFeed = ws?.bool("warning_feed_read") == true
+        b += Block.P("Source: ${t(ws?.get("label"))}. ${t(w?.get("summary"))}" +
+            (if (has(w?.get("checked_utc"))) " Checked ${t(w?.get("checked_utc"))};" else "") + " currency judged at the snapshot reference time ${t(w?.get("evaluated_at"))}.")
         fun warn(x: Json) = "${t(x["title"])} — ${t(x["issuer"])}; ${t(x["relevance"])}; currency: ${t(x["currency"])} (${t(x["currency_basis"])}); " +
             "issued ${t(x["issued_utc"])}" + (if (has(x["expires"])) "; expires ${t(x["expires"])}" else "") + (if (has(x["url"])) "; ${t(x["url"])}" else "")
-        if (w?.arr("relevant")?.isNotEmpty() == true) { b += Block.P("Relevant to this place (matched or possibly relevant):"); b += Block.Bullets(w.arr("relevant").map(::warn)) }
-        else b += Block.P("Relevant to this place: none in the cached feed.")
-        b += Block.P("Other warnings, current or with unverifiable expiry, not matched to this place: ${t(w?.get("other_current_or_unverifiable_count"))}.")
-        if (w?.arr("other_current_or_unverifiable")?.isNotEmpty() == true) b += Block.Bullets(w.arr("other_current_or_unverifiable").map(::warn))
-        b += Block.P("Not currently active and not matched (past stated expiry, final or cancelled): ${t(w?.get("not_current_count"))}.")
-        if (w?.arr("not_current")?.isNotEmpty() == true) b += Block.Bullets(w.arr("not_current").map(::warn))
-        b += Block.P("Issuers in the feed: ${t(w?.get("issuers")).ifBlank { "none" }}. ${t(w?.get("note"))} Official pages: ${t(w?.get("official_pages"))}")
+        if (fromFeed) {
+            if (w?.arr("relevant")?.isNotEmpty() == true) { b += Block.P("Relevant to this place (matched or possibly relevant):"); b += Block.Bullets(w.arr("relevant").map(::warn)) }
+            else b += Block.P("Relevant to this place: none in the warning feed as read.")
+            b += Block.P("Other warnings, current or with unverifiable expiry, not matched to this place: ${t(w?.get("other_current_or_unverifiable_count"))}.")
+            if (w?.arr("other_current_or_unverifiable")?.isNotEmpty() == true) b += Block.Bullets(w.arr("other_current_or_unverifiable").map(::warn))
+            b += Block.P("Not currently active and not matched (past stated expiry, final or cancelled): ${t(w?.get("not_current_count"))}.")
+            if (w?.arr("not_current")?.isNotEmpty() == true) b += Block.Bullets(w.arr("not_current").map(::warn))
+            b += Block.P("Issuers in the feed: ${t(w?.get("issuers")).ifBlank { "none" }}.")
+        } else if (w?.arr("relevant")?.isNotEmpty() == true) {
+            b += Block.P("Warnings named in the summary (currency not independently verifiable):"); b += Block.Bullets(w.arr("relevant").map(::warn))
+        } else b += Block.P("Relevant, other and expired warnings: not assessed, because the warning feed is not in this snapshot.")
+        b += Block.P("${t(ws?.get("currency_note"))} ${t(w?.get("note"))} Official pages: ${t(w?.get("official_pages"))}")
 
         // Observations.
         val o = r.obj("observations")
@@ -87,15 +99,18 @@ object DocBuilder {
                     if (has(x["wind_direction"])) t(x["wind_direction"]) else "as supplied: ${t(x["wind_as_supplied"])}", t(x["wind_kmh"]), t(x["gust_kmh"]), t(x["rain_since_9am_mm"])) })
             val first = rs.items.first().obj("model_comparison")
             b += Block.P("Observation-to-model comparison: ${t(first?.get("method"))} Valid time: ${t(first?.get("valid_time"))}. Station-to-point distance: ${t(first?.get("station_to_point_distance_km"))}.")
-            b += Block.Table(listOf("Station", "Compared point", "Model", "Model run (UTC)", "Model temp °C", "Model dew point °C", "Obs − model dew point °C"),
+            table(b, listOf("Station", "Compared point", "Model", "Model run (UTC)", "Model temp °C", "Model dew point °C", "Obs − model dew point °C"),
                 rs.items.flatMap { x -> x.obj("model_comparison")?.arr("models").orEmpty().map { mc -> listOf(t(x["station"]), t(x.obj("model_comparison")?.get("point")),
-                    t(mc["model"]), t(mc["model_run_init_utc"]), t(mc["model_temp_c"]), t(mc["model_dew_point_c"]), t(mc["dew_point_obs_minus_model_c"])) } })
+                    t(mc["model"]), t(mc["model_run_init_utc"]), t(mc["model_temp_c"]), t(mc["model_dew_point_c"]), t(mc["dew_point_obs_minus_model_c"])) } },
+                "The cached response has no observation-to-model comparison rows.")
         }
 
         // App assessment.
         val a = r.obj("app_assessment")
         b += Block.H(2, "App assessment (internally generated; not an official warning)")
-        if (a?.bool("available") == true) {
+        if (a?.bool("available") == true && a.bool("assessments_present") == false) {
+            b += Block.P(t(a["absent_note"]))
+        } else if (a?.bool("available") == true) {
             b += Block.P("${t(a["source"])}. Method ${t(a["method_version"])}, checked ${t(a["checked_utc"])}, window ${t(a.obj("window_aest")?.get("from"))} to ${t(a.obj("window_aest")?.get("to"))} AEST.")
             if (has(a["what_could_happen"])) b += Block.P("What could happen (app): ${t(a["what_could_happen"])}")
             if (has(a["period_that_matters"])) b += Block.P("Period that matters (app): ${t(a["period_that_matters"])}. Where: ${t(a["where"])}")
@@ -107,7 +122,8 @@ object DocBuilder {
                     "Local common-hour agreement: ${t(h["local_common_hour_agreement"])}. Time-aligned agreement: ${t(h["time_aligned_agreement"])}.")
             }
             if (a.arr("missing_models").isNotEmpty()) b += Block.P("Models without output: ${t(a["missing_models"])}.")
-            b += Block.P("App confidence label: ${t(a.obj("app_confidence")?.get("label"))} (${t(a.obj("app_confidence")?.get("reasons"))}). ${t(a["note"])}")
+            val conf = a.obj("app_confidence")
+            b += Block.P((if (has(conf?.get("label"))) "App confidence label: ${t(conf?.get("label"))} (${t(conf?.get("reasons"))}). " else "App confidence label: not in the cached response. ") + t(a["note"]))
             if (has(a["disclaimer"])) b += Block.P(t(a["disclaimer"]))
         } else b += Block.P("The app's severe assessment is not in the cache.")
 
@@ -144,11 +160,12 @@ object DocBuilder {
                 b += Block.P("Distance ${t(m["distance_from_place_km"])} km; model terrain ${t(m["model_terrain_elevation_m"])} m; run ${t(m["run_init_aest"])}; " +
                     "valid ${Fmt.aest(Fmt.local((m["valid_time_aest"] as? Json.Str)?.value)) ?: "unknown"}; lead ${t(m["lead_hours"])} h; selection ${t(m["selection"])}." +
                     (if (m.arr("provenance_missing").isNotEmpty()) " Provenance not supplied: ${t(m["provenance_missing"])}." else "") + (if (has(m["note"])) " ${t(m["note"])}." else ""))
-                b += Block.Table(listOf("Parameter", "Value", "Status", "Layer", "Method"), m.arr("values").map { v ->
+                table(b, listOf("Parameter", "Value", "Status", "Layer", "Method"), m.arr("values").map { v ->
                     listOf(t(v["name"]), (if (v["value"] == Json.Null) "not available" else "${t(v["value"])} ${t(v["unit"])}") +
                         (if (has(v["converted"])) " (${t(v.obj("converted")?.get("value"))} kt)" else ""),
                         t(v["status"]) + (if (has(v["source_type"]) && t(v["source_type"]) != t(v["status"])) " (source: ${t(v["source_type"])})" else ""),
-                        t(v["layer"]) + (if (has(v["layer_depth_km"])) "; layer about ${t(v["layer_depth_km"])} km deep" else ""), t(v["method"])) })
+                        t(v["layer"]) + (if (has(v["layer_depth_km"])) "; layer about ${t(v["layer_depth_km"])} km deep" else ""), t(v["method"])) },
+                    "No parameter values in this record.")
                 b += Block.P("Comparison key: ${t(m["comparison_key"])}")
             }
             if (has(me["continuity"])) b += Block.P(t(me["continuity"]))
@@ -162,14 +179,18 @@ object DocBuilder {
         }
         r.obj("time_blocks")?.let { tb ->
             b += Block.H(2, "Forecast time blocks (app)")
-            b += Block.P("Most important period (app): ${t(tb.obj("most_important_period")?.get("label"))}. ${t(tb["uncertainty"])}")
-            b += Block.Table(listOf("Block", "Horizon", "App classes"), tb.arr("blocks").map { x -> listOf(t(x["label"]), t(x["horizon"]), t(x["labels"])) })
+            if (has(tb.obj("most_important_period")?.get("label"))) b += Block.P("Most important period (app): ${t(tb.obj("most_important_period")?.get("label"))}." + (if (has(tb["uncertainty"])) " ${t(tb["uncertainty"])}" else ""))
+            table(b, listOf("Block", "Horizon", "App classes"), tb.arr("blocks").map { x -> listOf(t(x["label"]), t(x["horizon"]), t(x["labels"])) },
+                "No time blocks in the cached severe response.")
         }
         r.obj("wind_gusts")?.let { g ->
             b += Block.H(2, "Wind gust parameters")
-            b += Block.P("Observed gust: ${t(g.obj("observed")?.get("gust_kmh"))} km/h at ${t(g.obj("observed")?.get("time_utc"))}. ${t(g.obj("observed")?.get("note"))}")
-            if (g.arr("model_environmental_gust").isNotEmpty()) b += Block.Table(listOf("Model", "Peak environmental gust km/h", "Window"),
-                g.arr("model_environmental_gust").map { x -> listOf(t(x["model"]), t(x["peak_environmental_gust_kmh"]), "${t(x["day_aest"])} ${t(x["window_aest"])}") })
+            val og = g.obj("observed")
+            b += Block.P(if (has(og?.get("gust_kmh")) || has(og?.get("time_utc"))) "Observed gust: ${t(og?.get("gust_kmh"))} km/h at ${t(og?.get("time_utc"))}. ${t(og?.get("note"))}"
+                else "Observed gust: no cached station observation.")
+            table(b, listOf("Model", "Peak environmental gust km/h", "Window"),
+                g.arr("model_environmental_gust").map { x -> listOf(t(x["model"]), t(x["peak_environmental_gust_kmh"]), "${t(x["day_aest"])} ${t(x["window_aest"])}") },
+                "Model environmental gusts: today's model forecast is not in this snapshot.")
             b += Block.P(t(g["note"]))
         }
 
@@ -187,35 +208,39 @@ object DocBuilder {
         r.obj("forecasts")?.let { f ->
             b += Block.H(2, "Forecasts (attributed separately)")
             val ob = f.obj("official_bom")
-            b += Block.P("${t(ob?.get("source"))}: ${t(ob?.get("town"))}, issued ${t(ob?.get("issued_local"))}; status ${t(ob?.get("status"))}.")
+            if (t(ob?.get("status")) == "not cached") b += Block.P("${t(ob?.get("source"))}: not in this snapshot.")
+            else b += Block.P("${t(ob?.get("source"))}: ${t(ob?.get("town"))}, issued ${t(ob?.get("issued_local"))}; status ${t(ob?.get("status"))}.")
             if (ob?.arr("days")?.isNotEmpty() == true) b += Block.Table(listOf("Date", "Précis", "Rain chance %", "Min °C", "Max °C", "Storms mentioned"),
                 ob.arr("days").map { d -> listOf(t(d["date_aest"]), t(d["precis"]), t(d["chance_of_rain_percent"]), t(d["min_c"]), t(d["max_c"]), t(d["storm_mentioned"])) })
             val ag = f.obj("app_guidance")
             b += Block.P("${t(ag?.get("source"))}." + (if (has(ag?.get("what_could_happen"))) " What could happen (app): ${t(ag?.get("what_could_happen"))}" else ""))
-            ag?.obj("today_window")?.let { tw ->
+            ag?.obj("today_window")?.let { tw -> if (t(tw["status"]) == "not cached") b += Block.P("Today's model forecast: not in this snapshot.") else {
                 b += Block.P("Today's window ${t(tw["day_aest"])} ${t(tw["window_aest"])} (status ${t(tw["status"])}):")
-                b += Block.Table(listOf("Model", "Max CAPE J/kg", "850–500 hPa shear km/h", "10 m–500 hPa difference km/h", "Peak gust km/h", "Afternoon rain mm", "Missing"),
+                table(b, listOf("Model", "Max CAPE J/kg", "850–500 hPa shear km/h", "10 m–500 hPa difference km/h", "Peak gust km/h", "Afternoon rain mm", "Missing"),
                     tw.arr("models").map { x -> listOf(t(x["model"]), t(x["max_cape_jkg"]), t(x["max_shear_850_to_500hpa_kmh"]), t(x["max_approx_10m_to_500hpa_shear_kmh"]),
-                        t(x["peak_environmental_gust_kmh"]), t(x["afternoon_precipitation_mm"]), t(x["missing_variables"])) })
+                        t(x["peak_environmental_gust_kmh"]), t(x["afternoon_precipitation_mm"]), t(x["missing_variables"])) }, "No model rows in the cached forecast.")
                 if (tw.arr("guidance").isNotEmpty()) b += Block.Bullets(tw.arr("guidance").map { t(it) })
-            }
-            ag?.obj("outlook")?.let { ol ->
+            } }
+            ag?.obj("outlook")?.let { ol -> if (t(ol["status"]) == "not cached") b += Block.P("7-day model outlook: not in this snapshot.") else {
                 b += Block.P("7-day model outlook (status ${t(ol["status"])}): ${t(ol["note"])}")
-                b += Block.Table(listOf("Date", "Model", "Max °C", "Min °C", "Rain mm", "Gust km/h"),
-                    ol.arr("days").flatMap { d -> d.arr("models").map { x -> listOf(t(d["date_aest"]), t(x["model"]), t(x["max_c"]), t(x["min_c"]), t(x["rain_mm"]), t(x["gust_kmh"])) } })
-            }
+                table(b, listOf("Date", "Model", "Max °C", "Min °C", "Rain mm", "Gust km/h"),
+                    ol.arr("days").flatMap { d -> d.arr("models").map { x -> listOf(t(d["date_aest"]), t(x["model"]), t(x["max_c"]), t(x["min_c"]), t(x["rain_mm"]), t(x["gust_kmh"])) } },
+                    "No outlook rows in the cached outlook.")
+            } }
             b += Block.P(t(f["note"]))
         }
         r.obj("atmosphere")?.let { at ->
             b += Block.H(2, "Atmospheric parameters (descriptive model output)")
+            if (t(at["status"]) == "not cached") b += Block.P("Not in this snapshot.")
             for (k in listOf("today", "tomorrow")) at.obj(k)?.let { d -> b += Block.P("${t(d["title"])} (${t(d["date_aest"])}):"); b += Block.Bullets(d.arr("lines").map { t(it) }) }
             if (at.arr("notes").isNotEmpty()) b += Block.Bullets(at.arr("notes").map { t(it) })
-            if (has(at["height_note"])) b += Block.P(t(at["height_note"]))
+            if (has(at["height_note"]) && t(at["status"]) != "not cached") b += Block.P(t(at["height_note"]))
         }
         r.obj("verification")?.let { v ->
             b += Block.H(2, "Verification (app records)")
-            b += Block.P("Severe assessment verification: ${t(v["severe_verification"])}")
-            b += Block.P("Skill history: ${t(v["skill"])}")
+            fun vs(j: Json?) = if (t(j?.get("status")) == "not cached" && (j as? Json.Obj)?.members?.size == 1) "not in this snapshot" else t(j)
+            b += Block.P("Severe assessment verification: ${vs(v["severe_verification"])}")
+            b += Block.P("Skill history: ${vs(v["skill"])}")
             b += Block.P(t(v["note"]))
         }
         (r["unavailable_parameters"] as? Json.Arr)?.takeIf { it.items.isNotEmpty() }?.let { u ->

@@ -9,8 +9,8 @@ import java.security.MessageDigest
  * The Markdown and plain-text renderers read this tree, so all three formats carry the same evidence.
  */
 object ReportBuilder {
-    const val SCHEMA = "inv-2"
-    const val ENGINE_VERSION = "1.1.0"
+    const val SCHEMA = "inv-3"
+    const val ENGINE_VERSION = "1.2.0"
     const val RESEARCH_VERSION = "research-0"
 
     const val NOTICE = "This report is an evidence snapshot assembled from data the SEQ Weather app had already retrieved. " +
@@ -200,16 +200,19 @@ object ReportBuilder {
         val available = missing.isEmpty() && reqRows.none { it.str("availability") == "unreadable" }
         val freshOk = reqRows.none { it.str("freshness") == "stale" }
         // Scientific evidence completeness: what the investigation can actually rest on.
-        val w = c.json(FeedKind.WARNINGS)
+        val (wj, we) = c.parsed[FeedKind.WARNINGS] ?: (null to null)
+        val wsrc = warningSource(c.input, wj, we, c.severe)
         val ev = listOf(
-            "official warning feed read" to (w != null && w.bool("feed_ok") != false),
+            "official warning feed read" to (wsrc == WarningSource.FEED_READ || wsrc == WarningSource.FEED_PARTIAL),
             "station observation for the place" to (c.json(FeedKind.OBSERVATIONS)?.obj("latest") != null),
             "model evidence" to c.models.any { it.values.any { v -> v.available } },
             "local common-hour model evidence (Worker local_evidence)" to c.models.any { it.role == Role.LOCAL && it.values.any { v -> v.available } },
             "model values at the place itself (local or most-supportive pick)" to c.models.any { it.role.atPlace && it.values.any { v -> v.available } },
         )
         val complete = available && freshOk
+        val staleReq = reqRows.filter { it.str("freshness") == "stale" }.mapNotNull { it.str("label") }
         val summary = buildList {
+            if (available && !freshOk) add("STALE CACHE: stale under the app's rules: ${staleReq.joinToString(", ")}.")
             add(if (available) "Feed availability: every feed this profile needs is cached and readable." else "INCOMPLETE CACHE: " +
                 listOfNotNull(missing.takeIf { it.isNotEmpty() }?.let { "not cached: ${it.joinToString(", ")}" },
                     unreadable.takeIf { it.isNotEmpty() }?.let { "unreadable: ${it.joinToString(", ")}" }).joinToString("; ") + ".")
@@ -223,7 +226,10 @@ object ReportBuilder {
             "fresh_feeds" to strs(fresh), "stale_or_saved_feeds" to strs(stale), "freshness_not_assessed_feeds" to strs(noRule),
             "evidence" to Json.Obj(LinkedHashMap(ev.associate { it.first to (Json.Bool(it.second) as Json) })),
             "summary" to Json.Str(summary),
-            "complete_means" to Json.Str("Every required feed is cached, readable and not stale under an app rule. It does not mean the scientific evidence is complete; see 'evidence'."))
+            "status" to Json.Str(when { complete -> "complete"; !available -> "incomplete"; else -> "stale" }),
+            "complete_means" to Json.Str(if (complete) "Complete: every required feed is cached, readable and not stale under an app rule. This does not mean the scientific evidence is complete; see 'evidence'."
+                else "Not complete" + (if (!available) " (required feeds missing or unreadable)" else " (a required feed is stale)") +
+                    ". 'Complete' would require every required feed to be cached, readable and not stale under an app rule. Sections that depend on a missing feed say so."))
     }
 
     // ------------------------------------------------------------------ official warnings (always first in the content)
@@ -254,16 +260,49 @@ object ReportBuilder {
         }
     }
 
+    /**
+     * Where the warning information in this snapshot comes from. Only [FEED_READ] (and [FEED_PARTIAL], with its gap stated)
+     * can support "no warning matched"; every other state says plainly that it is not confirmation that no warnings exist.
+     */
+    enum class WarningSource(val id: String, val label: String) {
+        FEED_READ("feed_read", "Official warning feed available and read"),
+        FEED_PARTIAL("feed_partial", "Official warning feed read, but part of it failed"),
+        FEED_NOT_READ("feed_not_read", "Official warning feed cached, but it reports that the official feeds could not be read"),
+        FEED_UNREADABLE("feed_unreadable", "Official warning feed cached, but the cached copy could not be read"),
+        OTHER_ENDPOINT("summary_from_severe_feed", "Official warning feed unavailable; warning summary obtained from the cached severe-weather response"),
+        UNAVAILABLE("unavailable", "Official warning feed unavailable"),
+    }
+
+    const val NOT_CONFIRMATION = "Unavailable warning information is not confirmation that no warnings exist."
+
+    fun warningSource(c: InvestigationInput, warnings: Json?, warningsError: String?, severe: Json?): WarningSource {
+        val ow = severe?.obj("official_warnings")
+        val cached = c.feed(FeedKind.WARNINGS)?.payloadJson != null
+        return when {
+            cached && warningsError != null -> if (ow != null && ow.bool("feed_ok") != false) WarningSource.OTHER_ENDPOINT else WarningSource.FEED_UNREADABLE
+            warnings != null && warnings.bool("feed_ok") == false -> WarningSource.FEED_NOT_READ
+            warnings != null && (warnings.str("status") == "partial_feed_failure" || warnings.bool("partial") == true || warnings.arr("errors").isNotEmpty()) -> WarningSource.FEED_PARTIAL
+            warnings != null -> WarningSource.FEED_READ
+            ow != null && ow.bool("feed_ok") != false -> WarningSource.OTHER_ENDPOINT
+            else -> WarningSource.UNAVAILABLE
+        }
+    }
+
     private fun warnings(c: Ctx): Json {
-        val w = c.json(FeedKind.WARNINGS)
+        val feed = c.input.feed(FeedKind.WARNINGS)
+        val (wParsed, wErr) = c.parsed[FeedKind.WARNINGS] ?: (null to null)
+        val w = wParsed
         val ow = c.severe?.obj("official_warnings")
+        val src = warningSource(c.input, w, wErr, c.severe)
         val title = "Official warnings (Bureau of Meteorology and Queensland Government)"
-        if (w == null && ow == null) return Json.obj("title" to Json.Str(title), "status" to Json.Str("not cached"),
-            "summary" to Json.Str("No cached warning feed. Check the BOM and Queensland Government warning pages directly."),
-            "official_pages" to strs(listOf("https://www.bom.gov.au/qld/warnings/", "https://www.disaster.qld.gov.au/current-warnings")),
-            "relevant" to Json.arr(emptyList()), "other_current_or_unverifiable" to Json.arr(emptyList()), "not_current" to Json.arr(emptyList()))
+        val pages = strs(listOf(ow?.str("official_page") ?: "https://www.bom.gov.au/qld/warnings/", "https://www.disaster.qld.gov.au/current-warnings"))
         val ref = c.input.referenceTime
-        val items = w?.arr("warnings").orEmpty()
+        val fromFeed = src == WarningSource.FEED_READ || src == WarningSource.FEED_PARTIAL
+        val items = when {
+            fromFeed -> w?.arr("warnings").orEmpty()
+            src == WarningSource.OTHER_ENDPOINT -> ow?.arr("local_warnings").orEmpty() + ow?.arr("possible_regional_warnings").orEmpty()
+            else -> emptyList()
+        }
         data class W(val x: Json, val relevance: String, val currency: String, val basis: String, val issuer: String)
         val all = items.map { x ->
             val rel = when (x.str("relevance")) { in LOCAL_RELEVANCE -> "matched to this place"; in POSSIBLE_RELEVANCE -> "possibly relevant (district or regional)"; else -> "not matched" }
@@ -281,28 +320,61 @@ object ReportBuilder {
         val other = all.filter { it.relevance == "not matched" && it.currency != "not current" }.sortedByDescending { it.x.str("issued_utc") ?: "" }
         val notCurrent = all.filter { it.relevance == "not matched" && it.currency == "not current" }.sortedByDescending { it.x.str("issued_utc") ?: "" }
         val issuers = all.groupingBy { it.issuer }.eachCount().toSortedMap()
-        val summary = when {
-            w == null -> Fmt.line(ow?.str("text")) ?: "Warning status taken from the severe feed."
-            relevant.any { it.currency != "not current" } -> "${relevant.count { it.currency != "not current" }} warning(s) matched or possibly relevant to ${c.input.place.label} " +
-                "(current or with unverifiable expiry)."
-            w.bool("feed_ok") == false -> "The warning feed was not read successfully; check the official warning pages."
-            else -> "No current or unverifiable warning matched ${c.input.place.label} in the cached feed."
+        val place = c.input.place.label
+        val age = Fmt.minutes(feed?.retrievedAt, ref)
+        val stale = feed?.payloadJson != null && (feed.savedCopy || (feed.staleAfterMinutes != null && age != null && age > feed.staleAfterMinutes))
+        val failedSources = w?.arr("errors")?.size ?: 0
+        val liveRelevant = relevant.count { it.currency != "not current" }
+        // Currency can be verified independently only for entries from the feed itself that state an expiry.
+        val currencyVerifiable = fromFeed && all.isNotEmpty() && all.all { it.currency != "not verifiable" }
+        val currencyNote = when {
+            !fromFeed && src == WarningSource.OTHER_ENDPOINT -> "Warning currency is not independently verifiable: the summary lists only warnings the Worker treated as active, and the warning feed itself is not in this snapshot."
+            !fromFeed -> "Warning currency cannot be assessed: no warning information is available."
+            all.isEmpty() -> "No entries to assess."
+            currencyVerifiable -> "Every entry states an expiry, so currency was checked at the snapshot time."
+            else -> "Warning currency is not independently verifiable for entries without a stated expiry (BOM RSS entries have none); they are listed, not hidden."
+        }
+        val summary = when (src) {
+            WarningSource.FEED_READ, WarningSource.FEED_PARTIAL -> {
+                val gap = if (src == WarningSource.FEED_PARTIAL) " Part of the feed failed ($failedSources source error(s)), so a warning may be missing." else ""
+                val staleNote = if (stale) " The feed is a saved or stale copy retrieved ${age ?: "?"} minutes before the snapshot; warnings issued since then are not included." else ""
+                (if (liveRelevant > 0) "$liveRelevant warning(s) matched or possibly relevant to $place (current or with unverifiable expiry)."
+                else "No current or unverifiable warning matched $place in the warning feed as read.") + gap + staleNote +
+                    (if (src == WarningSource.FEED_PARTIAL || stale) " $NOT_CONFIRMATION" else "")
+            }
+            WarningSource.OTHER_ENDPOINT -> {
+                val n = ow?.arr("local_warnings")?.size ?: 0; val m = ow?.arr("possible_regional_warnings")?.size ?: 0
+                "The official warning feed is not in this snapshot. A warning summary was obtained from the cached severe-weather response (checked ${ow?.str("checked_utc") ?: "time not stated"}): " +
+                    "$n matched and $m possibly regional warning(s); its text as supplied: \"${Fmt.line(ow?.str("text"))?.trimEnd('.') ?: "none"}.\" " +
+                    "It is a summary, not the feed: it omits inactive and unmatched warnings, and it does not show every issuer. $NOT_CONFIRMATION"
+            }
+            WarningSource.FEED_NOT_READ -> "The cached warning response reports that the official warning feeds could not be read. No warning information is available. $NOT_CONFIRMATION Check the official pages."
+            WarningSource.FEED_UNREADABLE -> "The cached warning response could not be read${Fmt.line(wErr)?.let { " ($it)" } ?: ""}. No warning information is available. $NOT_CONFIRMATION Check the official pages."
+            WarningSource.UNAVAILABLE -> "No warning information is in this snapshot (the warning feed is not cached and no other cached response carries a warning summary). $NOT_CONFIRMATION Check the official pages."
         }
         val full = c.profile != Profile.STANDARD
-        return Json.obj("title" to Json.Str(title), "status" to s(w?.str("status") ?: ow?.str("status")),
+        return Json.obj("title" to Json.Str(title),
+            "source" to Json.obj("state" to Json.Str(src.id), "label" to Json.Str(src.label),
+                "warning_feed_read" to Json.Bool(fromFeed), "summary_from_other_endpoint" to Json.Bool(src == WarningSource.OTHER_ENDPOINT),
+                "other_endpoint" to if (src == WarningSource.OTHER_ENDPOINT) Json.Str("severe.official_warnings") else Json.Null,
+                "failed_source_count" to if (fromFeed) Json.num(failedSources.toLong()) else Json.Null,
+                "stale_or_saved_copy" to Json.Bool(stale), "retrieved_minutes_before_snapshot" to n(age),
+                "currency_independently_verifiable" to Json.Bool(currencyVerifiable), "currency_note" to Json.Str(currencyNote),
+                "absence_confirmed" to Json.Bool(false)),
+            "status" to s(w?.str("status") ?: ow?.str("status")),
             "feed_ok" to ((w ?: ow)?.get("feed_ok") as? Json.Bool ?: Json.Null), "checked_utc" to s(w?.str("checked_utc") ?: ow?.str("checked_utc")),
             "evaluated_at" to Json.Str(ref.toString()),
             "summary" to Json.Str(summary),
             "issuers" to Json.Obj(LinkedHashMap(issuers.mapValues { Json.num(it.value.toLong()) as Json })),
             "relevant" to Json.arr(relevant.map(::item)),
-            "other_current_or_unverifiable_count" to Json.num(other.size.toLong()),
-            "other_current_or_unverifiable" to if (full) Json.arr(other.map(::item)) else Json.Null,
-            "not_current_count" to Json.num(notCurrent.size.toLong()),
-            "not_current" to if (full) Json.arr(notCurrent.map(::item)) else Json.Null,
-            "official_pages" to strs(listOf(ow?.str("official_page") ?: "https://www.bom.gov.au/qld/warnings/", "https://www.disaster.qld.gov.au/current-warnings")),
+            "other_current_or_unverifiable_count" to if (fromFeed) Json.num(other.size.toLong()) else Json.Null,
+            "other_current_or_unverifiable" to if (full && fromFeed) Json.arr(other.map(::item)) else Json.Null,
+            "not_current_count" to if (fromFeed) Json.num(notCurrent.size.toLong()) else Json.Null,
+            "not_current" to if (full && fromFeed) Json.arr(notCurrent.map(::item)) else Json.Null,
+            "official_pages" to pages,
             "note" to Json.Str("Warnings are reproduced as issued, each with its own issuer, relevance and currency. Relevance and currency are separate: " +
                 "a relevant warning whose expiry cannot be verified stays listed with the relevant ones. Currency is judged at the snapshot reference time. " +
-                "Official warnings are separate from the app's own classes."))
+                "Official warnings are separate from the app's own classes. 'absence_confirmed' is always false: an export can never confirm that no warning exists."))
     }
 
     // ------------------------------------------------------------------ observations
@@ -384,6 +456,8 @@ object ReportBuilder {
         }.orEmpty()
         val conf = sv.obj("confidence")
         return Json.obj("source" to Json.Str("SEQ Weather app (experimental, internally generated; not an official warning)"), "available" to Json.Bool(true),
+            "assessments_present" to Json.Bool(hazards.isNotEmpty()),
+            "absent_note" to if (hazards.isEmpty()) Json.Str("The cached severe response contains no app assessment ('assessments' is absent), so no app classes, support counts or confidence label can be shown. This says nothing about the weather.") else Json.Null,
             "status" to s(sv.str("status")), "method_version" to s(sv.str("version")), "checked_utc" to s(sv.str("checked_utc")),
             "window_aest" to (sv.obj("window_aest") ?: Json.Null), "phase" to s(sv.str("phase")),
             "what_could_happen" to s(Fmt.line(simple?.str("what_could_happen"))), "main_hazards" to s(Fmt.line(simple?.str("main_hazards"))),

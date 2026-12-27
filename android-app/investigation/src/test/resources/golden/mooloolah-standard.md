@@ -17,7 +17,7 @@ This report is an evidence snapshot assembled from data the SEQ Weather app had 
 
 Feed availability: every feed this profile needs is cached and readable. Freshness: fresh under the app's rules: Severe weather ingredients (app assessment), Atmospheric parameters (models), 7-day model outlook (app), At-a-glance summary (app), Official BOM forecast; age shown only, no freshness rule: Official warnings (BOM and Queensland Government), Station observations (BOM), Today's model forecast (app). Evidence: official warning feed read yes; station observation for the place yes; model evidence yes; local common-hour model evidence (Worker local_evidence) no; model values at the place itself (local or most-supportive pick) no.
 
-Every required feed is cached, readable and not stale under an app rule. It does not mean the scientific evidence is complete; see 'evidence'.
+Complete: every required feed is cached, readable and not stale under an app rule. This does not mean the scientific evidence is complete; see 'evidence'.
 
 | Feed | Availability | Retrieved (AEST) | Age (min) | Freshness | Saved copy | Note |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -32,15 +32,17 @@ Every required feed is cached, readable and not stale under an app rule. It does
 
 ## Official warnings (Bureau of Meteorology and Queensland Government)
 
-No current or unverifiable warning matched Mooloolah Valley in the cached feed. Feed checked 2026-12-27T04:02:02.940Z; currency judged at the snapshot reference time 2026-12-27T04:10:00Z.
+Source: Official warning feed available and read. No current or unverifiable warning matched Mooloolah Valley in the warning feed as read. Checked 2026-12-27T04:02:02.940Z; currency judged at the snapshot reference time 2026-12-27T04:10:00Z.
 
-Relevant to this place: none in the cached feed.
+Relevant to this place: none in the warning feed as read.
 
 Other warnings, current or with unverifiable expiry, not matched to this place: 5.
 
 Not currently active and not matched (past stated expiry, final or cancelled): 3.
 
-Issuers in the feed: Bureau of Meteorology: 6; Queensland Government disaster-warning feed: 2. Warnings are reproduced as issued, each with its own issuer, relevance and currency. Relevance and currency are separate: a relevant warning whose expiry cannot be verified stays listed with the relevant ones. Currency is judged at the snapshot reference time. Official warnings are separate from the app's own classes. Official pages: https://www.bom.gov.au/qld/warnings/, https://www.disaster.qld.gov.au/current-warnings
+Issuers in the feed: Bureau of Meteorology: 6; Queensland Government disaster-warning feed: 2.
+
+Warning currency is not independently verifiable for entries without a stated expiry (BOM RSS entries have none); they are listed, not hidden. Warnings are reproduced as issued, each with its own issuer, relevance and currency. Relevance and currency are separate: a relevant warning whose expiry cannot be verified stays listed with the relevant ones. Currency is judged at the snapshot reference time. Official warnings are separate from the app's own classes. 'absence_confirmed' is always false: an export can never confirm that no warning exists. Official pages: https://www.bom.gov.au/qld/warnings/, https://www.disaster.qld.gov.au/current-warnings
 
 ## Current observations
 

@@ -76,7 +76,8 @@ object InvestigationRunner {
         val sources = report.arr("sources")
         val comp = report.obj("completeness")
         fun label(j: Json) = j.str("label") ?: ""
-        return InvestigationResult(export, comp?.bool("complete") == true, screenSummary(sources),
+        val prefix = when (comp?.str("status")) { "incomplete" -> "Incomplete cache. "; "stale" -> "Stale cache. "; else -> "" }
+        return InvestigationResult(export, comp?.bool("complete") == true, prefix + screenSummary(sources),
             sources.filter { it.str("retrieved_aest") != null }.map { "${label(it)}: ${it.str("retrieved_aest")} (${shortFreshness(it.str("freshness"))})" },
             sources.filter { it.str("availability") == "not cached" || it.str("availability") == "unreadable" }.map(::label),
             sources.filter { it.str("freshness") == "stale" || it.bool("saved_copy") == true }.map(::label), ms)
@@ -198,7 +199,7 @@ fun InvestigationScreen(data: WeatherUiState, beforeExternalApp: () -> Unit) {
                 failure != null -> Notice(failure!!, warning = true)
                 r == null -> Column { CircularProgressIndicator(); Text("Assembling the report from cached data…", color = TextMuted) }
                 else -> Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("investigation-status")) {
-                    Notice((if (r.complete) "" else "Incomplete cache. ") + r.summary, warning = !r.complete)
+                    Notice(r.summary, warning = !r.complete)
                     if (r.unavailable.isNotEmpty()) Text("Unavailable: ${r.unavailable.joinToString(", ")}", color = Amber, fontSize = 13.sp)
                     if (r.stale.isNotEmpty()) Text("Stale or saved copies: ${r.stale.joinToString(", ")}", color = Amber, fontSize = 13.sp)
                     Text("Evidence retrieved:", color = TextMain, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)

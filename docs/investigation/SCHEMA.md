@@ -1,4 +1,4 @@
-# Investigation export schema `inv-2` (was `inv-1`)
+# Investigation export schema `inv-3` (previously `inv-2`, `inv-1`)
 
 One structured report per export, built from one immutable snapshot of the app's cached evidence. The JSON export is this report, pretty-printed. Markdown and plain text are rendered **from** it, so they never contain evidence the JSON lacks.
 
@@ -105,3 +105,17 @@ Engine 1.1.0. The evidence hash is unchanged: the canonical input form is still 
 | **C7 Product types** | The forecasts note and BOM-versus-app conflict items state that these are different products, not like-for-like measurements |
 | **C8 Observation comparison** | `regional_stations[].model_comparison` holds `point`; `valid_time` and `station_to_point_distance_km` marked "not supplied by the source"; the Worker `method`; and per model `model_run_init_utc`, taken from the same feed's `models[]` entry |
 | **C9 Presentation** | Regional stations give `wind_direction` and `wind_kmh`, with `wind_as_supplied` kept. Sources give `availability`, `age_minutes` and `freshness` (fresh / stale / "age only …" / not assessed). `completeness` adds `feeds_available`, `fresh_feeds`, `freshness_not_assessed_feeds`, `evidence` and `complete_means`. A `direct` value whose method describes an adjustment is reported as `derived`, with `source_type` kept verbatim |
+
+
+## Changes in `inv-3` (Acceptance Review 2, stage A)
+
+Engine 1.2.0. The evidence hash form is unchanged (`inv-1-input`).
+
+| Change | Members |
+|---|---|
+| **Warning source state** | `official_warnings.source`: `state` is one of `feed_read`, `feed_partial`, `feed_not_read`, `feed_unreadable`, `summary_from_severe_feed`, `unavailable`. It also carries `label`, `warning_feed_read`, `summary_from_other_endpoint`, `other_endpoint`, `failed_source_count`, `stale_or_saved_copy`, `retrieved_minutes_before_snapshot`, `currency_independently_verifiable`, `currency_note`, and `absence_confirmed`, which is always false |
+| **Counts when the feed was not read** | `other_current_or_unverifiable_count` and `not_current_count` are `null` (not 0) when the warning feed was not read. In that state, `relevant[]` holds only warnings named in the severe response's summary |
+| **Summary wording** | Every state other than a cleanly read feed includes "Unavailable warning information is not confirmation that no warnings exist." |
+| **Completeness** | Adds `completeness.status` (`complete`, `incomplete` or `stale`). `complete_means` now states this snapshot's result, and no longer gives an unconditional definition. The summary starts with "STALE CACHE:" when a required feed is stale |
+| **App assessment** | Adds `app_assessment.assessments_present` and `absent_note` |
+| **Rendering** | No section shows an empty table or "—" placeholders. Each missing section says why it is empty |

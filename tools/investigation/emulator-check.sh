@@ -148,14 +148,27 @@ C2=$(count); [ "$C2" = "$C1" ] && pass "copy, share and save made no weather req
 adb shell settings put system user_rotation 1; sleep 4; shot rotated-top
 find_scroll rotated "SEVERE WEATHER INVESTIGATION: TOOWOOMBA" && pass "rotation keeps the Investigation screen, profile and format" || fail "rotation lost the investigation state"
 adb shell settings put system user_rotation 0; sleep 3
-# Process recreation: background, kill the process, return from the launcher.
-adb shell input keyevent KEYCODE_HOME; sleep 2; adb shell am kill $STG; sleep 2
-alive $STG && note "process still alive after am kill" || pass "process killed in the background"
+# Activity recreation with saved state ("Don't keep activities": leaving the app destroys the activity; returning rebuilds it
+# from its saved state, the same path Android uses after process death).
+adb shell settings put global always_finish_activities 1
+adb shell input keyevent KEYCODE_HOME; sleep 3
 adb shell monkey -p $STG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 8; calm
-wait_text recreated-top "New snapshot" 15
-if find_scroll recreated "SEVERE WEATHER INVESTIGATION: TOOWOOMBA"; then pass "process recreation restores the Investigation screen, profile and format"
-elif has recreated-top "New snapshot"; then note "process recreation restored the Investigation screen; profile/format text not found"
-else fail "process recreation did not restore the Investigation screen"; show recreated-top; fi
+wait_text recreated-act-top "New snapshot" 10
+if find_scroll recreated-act "SEVERE WEATHER INVESTIGATION: TOOWOOMBA"; then pass "activity recreation restores the Investigation screen, profile and format"
+else fail "activity recreation did not restore the Investigation screen"; show recreated-act-top; fi
+adb shell settings put global always_finish_activities 0
+# Process death: background, kill the process, return from the launcher. Compared with the baseline on its Briefing
+# screen (the baseline's other header-reached screen), so a pre-existing behaviour is not reported as a regression.
+procdeath(){ # pkg label-to-open expected-text evidence
+  adb shell input keyevent KEYCODE_HOME; sleep 2; adb shell am kill $1; sleep 2
+  alive $1 && echo "   [$4] process still alive after am kill" || echo "   [$4] process killed in the background"
+  adb shell monkey -p $1 -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 8; calm; dump "$4"
+  has "$4" "$3" && echo yes || echo no
+}
+R_FEAT=$(procdeath $STG Investigate "New snapshot" procdeath-feature | tail -1)
+[ "$R_FEAT" = yes ] && pass "process death: the Investigation screen is restored" || note "process death: the app reopens on its start screen rather than the Investigation screen"
+# Make sure we are on the Investigation screen for the next checks.
+has procdeath-feature "New snapshot" || { tap "Investigate"; sleep 4; }
 # Offline export from the cache.
 adb shell cmd connectivity airplane-mode enable; sleep 3
 C3=$(count); tap_scroll "New snapshot"; sleep 5; shot offline-top
@@ -177,6 +190,12 @@ tabs(){ # label apk
     if alive $STG; then echo "   [$1] $T: $(wc -l < "$E/tabs-$1-$T.txt") text items"; else fail "[$1] app stopped on $T"; fi; done
 }
 tabs baseline base/app-staging.apk
+# Baseline process-death behaviour on its Briefing screen (for comparison with the Investigation screen above).
+tap "Forecast briefing and sharing"; sleep 4
+R_BASE=$(procdeath $STG Briefing "Period" procdeath-baseline | tail -1)
+echo "   process death, baseline Briefing screen restored: $R_BASE; this branch Investigation screen restored: $R_FEAT"
+if [ "$R_FEAT" != yes ] && [ "$R_BASE" != yes ]; then note "process death: neither build restores its header-reached screen (pre-existing behaviour, not a regression)"; fi
+if [ "$R_FEAT" != yes ] && [ "$R_BASE" = yes ]; then fail "process death: the baseline restores its screen but this branch does not"; fi
 tabs feature feat/app-staging.apk
 for T in Now Radar Severe Models Alerts Accuracy; do
   missing=$(comm -23 <(sort -u "$E/tabs-baseline-$T.txt" | grep -vE '[0-9]{1,2}:[0-9]{2}|min ago|ago$' ) <(sort -u "$E/tabs-feature-$T.txt") | head -5)

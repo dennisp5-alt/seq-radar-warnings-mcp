@@ -21,6 +21,7 @@ import au.com.seqweather.intelligence.data.WeatherUiState
 import au.com.seqweather.intelligence.investigation.FeedKind
 import au.com.seqweather.intelligence.investigation.Format
 import au.com.seqweather.intelligence.investigation.InvestigationEngine
+import au.com.seqweather.intelligence.investigation.JsonParser
 import au.com.seqweather.intelligence.investigation.Profile
 import au.com.seqweather.intelligence.investigation.ReportBuilder
 import org.json.JSONObject
@@ -169,6 +170,18 @@ class InvestigationScreenTest {
         val h = compose.onNodeWithTag("hdr").fetchSemanticsNode().size.height / compose.activity.resources.displayMetrics.density
         assertTrue("header height $h dp at 200 % font", h < 300f)
         compose.onNodeWithTag("investigation-entry").assertExists()
+    }
+
+    @Test
+    fun onScreenStatusStaysShortAndDoesNotClaimFreshness() {
+        assertEquals("fresh", InvestigationRunner.shortFreshness("fresh (rule: the app shows a saved copy for at most 180 minutes)"))
+        assertEquals("age only", InvestigationRunner.shortFreshness("age only (the app has no freshness rule for this feed)"))
+        val sources = JsonParser.parse("""[{"availability":"cached","freshness":"fresh (rule: x)"},
+            {"availability":"cached","freshness":"age only (no rule)"},{"availability":"not cached","freshness":"not assessed"}]""")
+        val text = InvestigationRunner.screenSummary((sources as au.com.seqweather.intelligence.investigation.Json.Arr).items)
+        assertEquals("1 of 3 feeds not cached or unreadable. Fresh under the app's rules: 1; stale or saved: 0; age only (no app rule): 1. " +
+            "The report states what this does and does not cover.", text)
+        assertTrue(text.length < 200)
     }
 
     companion object { const val RECEIVED = 1_798_344_120_000L } // 2026-12-27T04:02:00Z

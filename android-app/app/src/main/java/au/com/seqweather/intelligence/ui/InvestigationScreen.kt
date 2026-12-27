@@ -76,10 +76,24 @@ object InvestigationRunner {
         val sources = report.arr("sources")
         val comp = report.obj("completeness")
         fun label(j: Json) = j.str("label") ?: ""
-        return InvestigationResult(export, comp?.bool("complete") == true, comp?.str("summary") ?: "",
-            sources.filter { it.str("retrieved_aest") != null }.map { "${label(it)}: ${it.str("retrieved_aest")} (${it.str("freshness")})" },
+        return InvestigationResult(export, comp?.bool("complete") == true, screenSummary(sources),
+            sources.filter { it.str("retrieved_aest") != null }.map { "${label(it)}: ${it.str("retrieved_aest")} (${shortFreshness(it.str("freshness"))})" },
             sources.filter { it.str("availability") == "not cached" || it.str("availability") == "unreadable" }.map(::label),
             sources.filter { it.str("freshness") == "stale" || it.bool("saved_copy") == true }.map(::label), ms)
+    }
+
+    /** "fresh (rule: …)" → "fresh"; "age only (the app has no freshness rule …)" → "age only". The report keeps the full text. */
+    fun shortFreshness(f: String?): String = (f ?: "unknown").substringBefore(" (")
+
+    /** A short on-screen status; the full availability, freshness and evidence statement is in the report itself. */
+    fun screenSummary(sources: List<Json>): String {
+        val missing = sources.count { it.str("availability") != "cached" }
+        val fresh = sources.count { shortFreshness(it.str("freshness")) == "fresh" }
+        val stale = sources.count { it.str("freshness") == "stale" || it.bool("saved_copy") == true }
+        val ageOnly = sources.count { shortFreshness(it.str("freshness")) == "age only" }
+        val head = if (missing == 0) "All ${sources.size} feeds cached and readable." else "$missing of ${sources.size} feeds not cached or unreadable."
+        return "$head Fresh under the app's rules: $fresh; stale or saved: $stale; age only (no app rule): $ageOnly. " +
+            "The report states what this does and does not cover."
     }
 }
 

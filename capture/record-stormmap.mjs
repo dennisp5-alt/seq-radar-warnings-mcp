@@ -18,10 +18,11 @@ function fakeDb(){ const t={chunks:[],built:null};
    if(sql.startsWith('INSERT OR REPLACE INTO storm_map_built')){const [from_aest,runs_key,built_utc,map_json]=this._a;t.built={from_aest,runs_key,built_utc,map_json};}
    return {};}, async all(){return {results:t.chunks};}, async first(){return t.built;}};}};}
 const db = fakeDb(); const nowMs = Date.now(); const steps = [];
-for (let i = 0; i < 20; i++) {
+// Paced: after a rate-limit or other error, wait 70 s before the next step, so the recording adds as few requests as possible.
+for (let i = 0; i < 24; i++) {
   const r = await sm.refreshStormMap({ WEATHER_DB: db }, { nowMs });
   steps.push(r); if (r.status === 'up_to_date') break;
-  await new Promise(z => setTimeout(z, 1500));
+  await new Promise(z => setTimeout(z, r.status === 'error' ? 70000 : 4000));
 }
 const map = db.t.built ? JSON.parse(db.t.built.map_json) : null;
 const payload = { recorded_utc: new Date(nowMs).toISOString(), now_ms: nowMs, steps, map_status: map?.status ?? null, requests: rec };

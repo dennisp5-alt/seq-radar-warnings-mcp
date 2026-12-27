@@ -10,6 +10,8 @@ import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.getOrNull
 import au.com.seqweather.intelligence.data.FeedData
 import au.com.seqweather.intelligence.data.ForecastRules
@@ -154,6 +156,19 @@ class InvestigationScreenTest {
         compose.onNodeWithTag("investigation-entry").assertTextContains("Investigate").assertHeightIsAtLeast(48.dp).performClick()
         compose.waitForIdle()
         assertEquals(1, opened)
+    }
+
+    /** At 200 % font on a narrow phone the header must not grow so tall that it squeezes the screen content out. */
+    @Test fun headerStaysCompactAtLargeFont() {
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 2f)) {
+                WeatherTheme { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.width(360.dp).testTag("hdr")) {
+                    HeaderBar("Investigation", isRefreshing = false, place = WeatherPlace.MOOLOOLAH, onRefresh = {}, onPlaceChange = {}, onInvestigate = {}) } }
+            }
+        }
+        val h = compose.onNodeWithTag("hdr").fetchSemanticsNode().size.height / compose.activity.resources.displayMetrics.density
+        assertTrue("header height $h dp at 200 % font", h < 300f)
+        compose.onNodeWithTag("investigation-entry").assertExists()
     }
 
     companion object { const val RECEIVED = 1_798_344_120_000L } // 2026-12-27T04:02:00Z

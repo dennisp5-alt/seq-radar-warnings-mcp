@@ -178,7 +178,18 @@ tap_scroll "Copy"; sleep 2; dump offline-copy; has offline-copy "Copied" && pass
 [ "$(count)" = "$C3" ] && pass "offline: no request attempted to the fixture server" || note "requests changed while offline"
 adb shell cmd connectivity airplane-mode disable; sleep 3
 # Large text.
-adb shell settings put system font_scale 2.0; sleep 5; calm; shot fontscale-top
+adb shell settings put system font_scale 2.0; sleep 10; calm; shot fontscale-top
+python3 - "$E/fontscale-top.xml" "$(adb shell wm density | grep -oE '[0-9]+' | tail -1)" <<'PY2'
+import sys, re, xml.etree.ElementTree as ET
+try: r = ET.parse(sys.argv[1]).getroot()
+except Exception: sys.exit(0)
+d = int(sys.argv[2]) / 160
+def b(label):
+    for n in r.iter('node'):
+        if label in (n.get('text'), n.get('content-desc')): return list(map(int, re.findall(r'\d+', n.get('bounds'))))
+inv, now = b('Investigate'), b('Now')
+print('   200 % font layout: Investigate button bottom %s dp, bottom bar top %s dp, nodes %d' % (round(inv[3]/d) if inv else '?', round(now[1]/d) if now else '?', len(list(r.iter('node')))))
+PY2
 find_scroll fontscale "Copy" && pass "200 % font: Investigation controls reachable" || fail "200 % font: controls missing"
 H=$(height_dp fontscale "Copy"); echo "   Copy height at 200 %: ${H:-?} dp"
 find_scroll fontscale-preview "Snapshot hash" && pass "200 % font: report generated and shown" || fail "200 % font: no report"

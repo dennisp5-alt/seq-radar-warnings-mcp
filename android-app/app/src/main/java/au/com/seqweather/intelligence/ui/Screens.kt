@@ -144,13 +144,13 @@ fun HeaderBar(section: String, isRefreshing: Boolean, place: WeatherPlace,
                     locating -> "Finding your area…"
                     place.fromLocation -> "From your location · approx."
                     else -> "Chosen place"
-                }, fontSize = 10.sp, color = TextMuted, modifier = Modifier.weight(1f))
+                }, fontSize = 10.sp, color = TextMuted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 // The single Investigation entry point, on every screen: export the evidence the app already holds.
                 OutlinedButton(onClick = onInvestigate, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                     modifier = Modifier.heightIn(min = 48.dp).testTag("investigation-entry")) {
                     Icon(Icons.Filled.Search, contentDescription = null, tint = Cyan, modifier = Modifier.size(17.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Investigate", color = TextMain, fontSize = 13.sp)
+                    Text("Investigate", color = TextMain, fontSize = 13.sp, maxLines = 1)
                 }
             }
             if (locationMessage != null) {

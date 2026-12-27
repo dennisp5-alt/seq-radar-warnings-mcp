@@ -120,10 +120,9 @@ fun InvestigationScreen(data: WeatherUiState, beforeExternalApp: () -> Unit) {
     LaunchedEffect(referenceMs, profileId, formatId, data.place.id) {
         result = null; failure = null
         try {
-            val r = withContext(Dispatchers.Default) {
-                val previous = WeatherRepository(context).previousModelEvidence(data.place) // on-device only, no request
-                InvestigationRunner.run(data, referenceMs, profile, format, Instant.now(), previous)
-            }
+            // On-device only (a small preferences read), no request.
+            val previous = WeatherRepository(context.applicationContext).previousModelEvidence(data.place)
+            val r = withContext(Dispatchers.Default) { InvestigationRunner.run(data, referenceMs, profile, format, Instant.now(), previous) }
             Log.i("SEQInvestigation", "generated profile=${profile.id} format=${format.id} chars=${r.export.content.length} ms=${r.generationMs}")
             result = r
         } catch (e: Exception) {

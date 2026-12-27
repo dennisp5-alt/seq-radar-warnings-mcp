@@ -5,11 +5,11 @@ This report is an evidence snapshot assembled from data the SEQ Weather app had 
 | Snapshot |  |
 | --- | --- |
 | Place | Mooloolah Valley (Sunshine Coast hinterland; curated area, id mooloolah) |
-| Profile | standard (schema inv-2) |
+| Profile | standard (schema inv-3) |
 | Snapshot reference time | Sun 27 Dec 2026 14:10 AEST (2026-12-27T04:10:00Z) |
 | Export time (UTC) | 2026-12-27T04:11:00Z |
 | App version | 0.9.4-test |
-| Engine | SEQ Weather Investigation Export Engine 1.1.0 |
+| Engine | SEQ Weather Investigation Export Engine 1.2.0 |
 | Worker method versions | severe 1.0.0-experimental |
 | Evidence hash (SHA-256) | 68e74336742a9bc9f8c970148dea938e607aaf8d95c11dffc2a80a3ccc722096 |
 

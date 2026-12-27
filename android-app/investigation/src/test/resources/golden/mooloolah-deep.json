@@ -1,11 +1,11 @@
 {
-  "schema": "inv-2",
+  "schema": "inv-3",
   "profile": "deep",
   "title": "Deep Investigation: Mooloolah Valley",
   "notice": "This report is an evidence snapshot assembled from data the SEQ Weather app had already retrieved. It is not a forecast, a warning or a probability, and it does not replace official warnings from the Bureau of Meteorology or Queensland Government, which always take precedence. App classes are the app's own experimental categories, not universal meteorological boundaries. Missing information is not evidence for or against any weather event.",
   "generator": {
     "engine": "SEQ Weather Investigation Export Engine",
-    "engine_version": "1.1.0"
+    "engine_version": "1.2.0"
   },
   "app_version": "0.9.4-test",
   "place": {

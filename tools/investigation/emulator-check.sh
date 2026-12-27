@@ -70,8 +70,8 @@ top(){ read W H < <(dims); for i in 1 2 3 4 5; do adb shell input swipe $((W/2))
 # Tap a label, scrolling up to 5 times to find it.
 tap_scroll(){ for i in 0 1 2 3 4 5; do python3 tools/e2e/ui.py tap "$1" "$E/tap.xml" 2>/dev/null | grep -q "not found" || return 0; swipe_up; done; echo "   (could not find '$1'; screen: $(head -12 "$E/tap.xml.txt" 2>/dev/null | tr '\n' '|'))"; return 1; }
 show(){ echo "   screen [$1]: $(head -20 "$E/$1.txt" | tr '\n' '|' | cut -c1-500)"; }
-# Look for a text, scrolling the screen up to 6 times; the evidence dump is the screen where it was found. Returns to the top.
-find_scroll(){ local ok=1; for i in 0 1 2 3 4 5 6; do dump "$1"; if has "$1" "$2"; then ok=0; adb exec-out screencap -p > "$E/$1.png"; break; fi
+# Look for a text, scrolling the screen up to 6 times (or the third argument); the evidence dump is the screen where it was found. Returns to the top.
+find_scroll(){ local ok=1; for i in $(seq 0 "${3:-6}"); do dump "$1"; if has "$1" "$2"; then ok=0; adb exec-out screencap -p > "$E/$1.png"; break; fi
   swipe_up; done; [ $ok = 1 ] && show "$1"; top; return $ok; }
 
 sleep 20; calm
@@ -188,11 +188,11 @@ def b(label):
     for n in r.iter('node'):
         if label in (n.get('text'), n.get('content-desc')): return list(map(int, re.findall(r'\d+', n.get('bounds'))))
 inv, now = b('Investigate'), b('Now')
-print('   200 % font layout: Investigate button bottom %s dp, bottom bar top %s dp, nodes %d' % (round(inv[3]/d) if inv else '?', round(now[1]/d) if now else '?', len(list(r.iter('node')))))
+print('   200 %% font layout: Investigate button bottom %s dp, bottom bar top %s dp, nodes %d' % (round(inv[3]/d) if inv else '?', round(now[1]/d) if now else '?', len(list(r.iter('node')))))
 PY2
 find_scroll fontscale "Copy" && pass "200 % font: Investigation controls reachable" || fail "200 % font: controls missing"
 H=$(height_dp fontscale "Copy"); echo "   Copy height at 200 %: ${H:-?} dp"
-find_scroll fontscale-preview "Snapshot hash" && pass "200 % font: report generated and shown" || fail "200 % font: no report"
+find_scroll fontscale-preview "Snapshot hash" 12 && pass "200 % font: report generated and shown" || fail "200 % font: no report"
 adb shell settings put system font_scale 1.0; sleep 4
 
 # ---------------------------------------------------------------- C. existing screens, baseline vs this branch (staging, fixture server)

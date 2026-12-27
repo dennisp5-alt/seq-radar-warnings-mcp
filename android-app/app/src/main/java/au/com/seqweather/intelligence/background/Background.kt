@@ -124,7 +124,7 @@ object Widgets {
         val warnings = state.warnings.payload
         val warningsKnown = warnings != null && warnings.optString("status") !in setOf("unavailable", "error", "") &&
             System.currentTimeMillis() - state.warnings.receivedMs < 3 * 3_600_000L
-        val matches = WarningAlerts.matched(state.warnings).size
+        val matches = WarningAlerts.matched(state.warnings, place.id).size
         val now = ZonedDateTime.now(ForecastRules.ZONE)
         val day = ForecastRules.forecastDay(now)
         val bom = parseBom(state.bom).firstOrNull { it.date == day }
@@ -165,43 +165,47 @@ object WarningAlerts {
     private const val CHANNEL = "area_warnings"
     private fun prefs(c: Context) = c.getSharedPreferences("seq_warning_alerts", Context.MODE_PRIVATE)
 
-    /** (id, title) for each feed entry the service matched to the area. */
-    fun matched(feed: FeedData): List<Pair<String, String>> {
+    /** Feed entries, with the fields notifications and the widget need. */
+    fun entries(feed: FeedData): List<WarningEntry> {
         val list = feed.payload?.optJSONArray("warnings") ?: return emptyList()
         return (0 until list.length()).mapNotNull { i ->
             val w = list.optJSONObject(i) ?: return@mapNotNull null
-            if (w.optString("regional_screen") != "possible_regional_match") return@mapNotNull null
-            val title = w.optString("title").ifBlank { return@mapNotNull null }
-            (title + "|" + w.optString("issued")) to title
+            fun str(k: String) = w.optString(k).takeIf { it.isNotBlank() && it != "null" }
+            WarningEntry(w.optString("title"), str("issued"), str("source"), str("url"), str("regional_screen"),
+                if (w.has("active") && !w.isNull("active")) w.optBoolean("active") else null, str("validity"), str("expires"))
         }
     }
 
-    /** Records what has been seen, and with [notify] posts anything new. The app's own refreshes only record. */
+    /** (key, title) for each entry matched to the area that is not known to be over (expired, cancelled or final). */
+    fun matched(feed: FeedData, placeId: String, nowMs: Long = System.currentTimeMillis()): List<Pair<String, String>> =
+        entries(feed).filter { notifiable(it, nowMs) }.map { noticeKey(placeId, it) to it.title }
+
+    /** Records what has been seen for this place, and with [notify] posts anything new. The app's own refreshes only record. */
     fun check(c: Context, feed: FeedData, place: WeatherPlace, notify: Boolean) {
         if (feed.payload == null || feed.isCached || feed.status in setOf("unavailable", "error")) return
-        val current = matched(feed)
         val p = prefs(c)
-        val seen = p.getStringSet("seen", emptySet()) ?: emptySet()
-        val fresh = newWarnings(current.map { it.first }, seen, p.getBoolean("initialised", false))
-        p.edit().putStringSet("seen", (seen + current.map { it.first }).toList().takeLast(200).toSet())
-            .putBoolean("initialised", true).apply()
-        if (!notify || fresh.isEmpty() || !BackgroundSettings.warningAlerts(c) || !allowed(c)) return
+        // History format 2 (per place). The old place-less history is not migrated: each place's first check records only.
+        val seen = p.getString("seen_v2", null)?.split('\n')?.filter { it.isNotEmpty() } ?: emptyList()
+        val initialised = p.getStringSet("initialised_places", emptySet()) ?: emptySet()
+        val plan = planNotices(place.id, entries(feed), System.currentTimeMillis(), seen, initialised)
+        p.edit().putString("seen_v2", plan.seen.joinToString("\n")).putStringSet("initialised_places", plan.initialisedPlaces)
+            .remove("seen").remove("initialised").apply()
+        if (!notify || plan.notify.isEmpty() || !BackgroundSettings.warningAlerts(c) || !allowed(c)) return
         val manager = c.getSystemService(NotificationManager::class.java) ?: return
         manager.createNotificationChannel(NotificationChannel(CHANNEL, "Area warnings",
-            NotificationManager.IMPORTANCE_HIGH).apply { description = "New BOM warnings matched to your chosen area" })
+            NotificationManager.IMPORTANCE_HIGH).apply { description = "Official warnings (BOM and Queensland Government) matched to your chosen area" })
         val open = PendingIntent.getActivity(c, 1, Intent(c, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        current.filter { it.first in fresh }.forEach { (id, title) ->
+        plan.notify.forEach { n ->
             val note = android.app.Notification.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.ic_launcher_monochrome)
                 .setColor(Color.parseColor("#FFB547"))
-                .setContentTitle("BOM warning · ${place.label}")
-                .setContentText(title)
-                .setStyle(android.app.Notification.BigTextStyle().bigText(
-                    "$title\n\nMatched to your area by keywords. Check the official BOM warning for details and exact areas."))
+                .setContentTitle(n.title(place.label))
+                .setContentText(n.entry.title)
+                .setStyle(android.app.Notification.BigTextStyle().bigText(n.body()))
                 .setContentIntent(open).setAutoCancel(true).build()
-            manager.notify(id.hashCode(), note)
+            manager.notify(noticeKey(place.id, n.entry).hashCode(), note)
         }
     }
 

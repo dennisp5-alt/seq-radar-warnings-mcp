@@ -12,10 +12,17 @@ FAIL=0
 fail(){ echo "FAIL $1"; FAIL=1; }
 pass(){ echo "PASS $1"; }
 
-# 1. Files inside the APK: no model or inference-runtime assets.
-unzip -l "$APK" | awk 'NR>3{print $4}' | sed '/^$/d' > "$OUT/apk-files.txt"
-if grep -iE '\.(tflite|litertlm|task|gguf|onnx|bin|safetensors|pte)$|litert|mediapipe|tensorflow|libllm|gemma' "$OUT/apk-files.txt" > "$OUT/model-assets.txt"; then
-  fail "model or inference assets in the APK: $(head -5 "$OUT/model-assets.txt" | tr '\n' ' ')"; else pass "no model or inference-runtime files in the APK ($(wc -l < "$OUT/apk-files.txt") files checked)"; fi
+# 1. Files inside the APK: no model or inference-runtime assets. Strict model formats fail anywhere; broader patterns
+#    (such as .bin) fail only for files this branch adds, since library resources like DebugProbesKt.bin are in the baseline too.
+unzip -l "$APK" | awk 'NR>3{print $4}' | sed '/^$/d' | sort -u > "$OUT/apk-files.txt"
+unzip -l "$BASE" | awk 'NR>3{print $4}' | sed '/^$/d' | sort -u > "$OUT/apk-files-baseline.txt"
+comm -13 "$OUT/apk-files-baseline.txt" "$OUT/apk-files.txt" > "$OUT/apk-files-added.txt"
+comm -23 "$OUT/apk-files-baseline.txt" "$OUT/apk-files.txt" > "$OUT/apk-files-removed.txt"
+echo "   files added vs baseline: $(wc -l < "$OUT/apk-files-added.txt") ($(head -8 "$OUT/apk-files-added.txt" | tr '\n' ' ')); removed: $(wc -l < "$OUT/apk-files-removed.txt")"
+STRICT='\.(tflite|litertlm|task|gguf|onnx|safetensors|pte)$|litert|mediapipe|tensorflow|libllm|gemma'
+BROAD='\.(bin|model|weights|pb|ckpt)$|/models?/'
+if grep -iE "$STRICT" "$OUT/apk-files.txt" > "$OUT/model-assets.txt" || grep -iE "$BROAD" "$OUT/apk-files-added.txt" >> "$OUT/model-assets.txt"; then
+  fail "model or inference assets in the APK: $(head -5 "$OUT/model-assets.txt" | tr '\n' ' ')"; else pass "no model or inference-runtime files in the APK ($(wc -l < "$OUT/apk-files.txt") files checked; none added that look like model data)"; fi
 
 # 2. Compiled classes: no Core client, contract, service binding, AI package or inference engine.
 rm -rf "$OUT/dex"; mkdir -p "$OUT/dex"; unzip -q -o "$APK" 'classes*.dex' -d "$OUT/dex"

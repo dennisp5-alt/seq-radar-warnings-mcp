@@ -52,6 +52,10 @@ data class WeatherUiState(
 
 class WeatherRepository(private val context: Context) {
     private val prefs = context.getSharedPreferences("seq_readonly_weather_cache", Context.MODE_PRIVATE)
+    private val evolutionPrefs = context.getSharedPreferences("seq_investigation_previous", Context.MODE_PRIVATE)
+
+    /** The earlier model evidence kept on this device for [place] (see [EvolutionStore]); no request is made. */
+    fun previousModelEvidence(place: WeatherPlace): Pair<String, Long>? = runCatching { EvolutionStore.read(evolutionPrefs, "severe_${place.id}") }.getOrNull()
 
     companion object {
         val RADAR_MAP = "$BASE_URL/map"
@@ -179,6 +183,8 @@ class WeatherRepository(private val context: Context) {
                     return@withContext previous.copy(isCached = true, error = "Live source unavailable; showing the last good copy")
                 }
                 val now = System.currentTimeMillis()
+                // Keep the replaced response's model evidence when a newer model run arrives (local only; never fails a load).
+                if (cacheKey.startsWith("severe_")) runCatching { EvolutionStore.remember(evolutionPrefs, cacheKey, previous.payload, previous.receivedMs, parsed, now) }
                 prefs.edit().putString("${cacheKey}_json", body)
                     .putLong("${cacheKey}_time", now).apply()
                 FeedData(payload = parsed, receivedMs = now)

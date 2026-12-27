@@ -5,11 +5,11 @@ This report is an evidence snapshot assembled from data the SEQ Weather app had 
 | Snapshot |  |
 | --- | --- |
 | Place | Toowoomba (Darling Downs; curated area, id toowoomba) |
-| Profile | standard (schema inv-2) |
+| Profile | standard (schema inv-4) |
 | Snapshot reference time | Sat 26 Dec 2026 10:30 AEST (2026-12-26T00:30:00Z) |
 | Export time (UTC) | 2026-12-27T04:11:00Z |
 | App version | 0.9.4-test |
-| Engine | SEQ Weather Investigation Export Engine 1.1.0 |
+| Engine | SEQ Weather Investigation Export Engine 1.3.0-draft |
 | Worker method versions | none stated |
 | Evidence hash (SHA-256) | f2246a058ed453004bbe559cc8b7e05a5f3e4bdff5d1305cb466dafddca216aa |
 

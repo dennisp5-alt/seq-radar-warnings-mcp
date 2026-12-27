@@ -33,17 +33,21 @@ object InvestigationSnapshot {
         FeedKind.SEVERE_VERIFICATION -> s.severeVerification
         FeedKind.SKILL -> s.skill
         FeedKind.RADAR -> s.radar
+        FeedKind.PREVIOUS_MODEL_EVIDENCE -> FeedData()
     }
 
-    fun from(state: WeatherUiState, appVersion: String, referenceTime: Instant): InvestigationInput {
-        val feeds = FeedKind.entries.map { k ->
+    /** [previous]: earlier model evidence stored on this device (text and the time it was retrieved), when there is one. */
+    fun from(state: WeatherUiState, appVersion: String, referenceTime: Instant, previous: Pair<String, Long>? = null): InvestigationInput {
+        val stored = previous?.let { (text, at) -> FeedSnapshot(FeedKind.PREVIOUS_MODEL_EVIDENCE, text, Instant.ofEpochMilli(at), false, null, null,
+            "stored on this device when a newer model run arrived") }
+        val feeds = FeedKind.entries.filter { it != FeedKind.PREVIOUS_MODEL_EVIDENCE }.map { k ->
             val f = feedFor(k, state)
             val stale = STALE_AFTER_MINUTES[k]
             FeedSnapshot(k, f.payload?.toString(), f.receivedMs.takeIf { it > 0 }?.let { Instant.ofEpochMilli(it) }, f.isCached,
                 f.error, stale, stale?.let { "the app shows a saved copy for at most $it minutes" })
         }
         val p = state.place
-        return InvestigationInput(PlaceRef(p.id, p.label, p.region, p.isTown), appVersion, referenceTime, feeds,
+        return InvestigationInput(PlaceRef(p.id, p.label, p.region, p.isTown), appVersion, referenceTime, feeds + listOfNotNull(stored),
             observationOldMinutes = ForecastRules.OBSERVATION_OLD_MINUTES.toLong())
     }
 }

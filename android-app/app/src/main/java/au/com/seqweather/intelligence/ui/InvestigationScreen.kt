@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import au.com.seqweather.intelligence.BuildConfig
 import au.com.seqweather.intelligence.data.InvestigationSnapshot
+import au.com.seqweather.intelligence.data.WeatherRepository
 import au.com.seqweather.intelligence.data.WeatherUiState
 import au.com.seqweather.intelligence.investigation.Format
 import au.com.seqweather.intelligence.investigation.InvestigationEngine
@@ -67,9 +68,9 @@ data class InvestigationResult(val export: InvestigationExport, val complete: Bo
 
 object InvestigationRunner {
     /** Builds the report once and renders the selected format from it, so the preview is exactly the exported text. */
-    fun run(state: WeatherUiState, referenceMs: Long, profile: Profile, format: Format, exportTime: Instant): InvestigationResult {
+    fun run(state: WeatherUiState, referenceMs: Long, profile: Profile, format: Format, exportTime: Instant, previous: Pair<String, Long>? = null): InvestigationResult {
         val t0 = System.nanoTime()
-        val input = InvestigationSnapshot.from(state, BuildConfig.VERSION_NAME, Instant.ofEpochMilli(referenceMs))
+        val input = InvestigationSnapshot.from(state, BuildConfig.VERSION_NAME, Instant.ofEpochMilli(referenceMs), previous)
         val report = InvestigationEngine.report(input, profile, exportTime)
         val export = InvestigationEngine.exportFrom(input, report, profile, format)
         val ms = (System.nanoTime() - t0) / 1_000_000
@@ -119,7 +120,10 @@ fun InvestigationScreen(data: WeatherUiState, beforeExternalApp: () -> Unit) {
     LaunchedEffect(referenceMs, profileId, formatId, data.place.id) {
         result = null; failure = null
         try {
-            val r = withContext(Dispatchers.Default) { InvestigationRunner.run(data, referenceMs, profile, format, Instant.now()) }
+            val r = withContext(Dispatchers.Default) {
+                val previous = WeatherRepository(context).previousModelEvidence(data.place) // on-device only, no request
+                InvestigationRunner.run(data, referenceMs, profile, format, Instant.now(), previous)
+            }
             Log.i("SEQInvestigation", "generated profile=${profile.id} format=${format.id} chars=${r.export.content.length} ms=${r.generationMs}")
             result = r
         } catch (e: Exception) {

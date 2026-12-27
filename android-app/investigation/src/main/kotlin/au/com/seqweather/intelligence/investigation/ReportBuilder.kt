@@ -9,8 +9,8 @@ import java.security.MessageDigest
  * The Markdown and plain-text renderers read this tree, so all three formats carry the same evidence.
  */
 object ReportBuilder {
-    const val SCHEMA = "inv-3"
-    const val ENGINE_VERSION = "1.2.0"
+    const val SCHEMA = "inv-4"
+    const val ENGINE_VERSION = "1.3.0-draft"
     const val RESEARCH_VERSION = "research-0"
 
     const val NOTICE = "This report is an evidence snapshot assembled from data the SEQ Weather app had already retrieved. " +
@@ -117,12 +117,15 @@ object ReportBuilder {
         when (profile) {
             Profile.STANDARD -> {
                 m["principal_ingredients"] = modelEvidence(c, compact = true)
+                m["local_series_available"] = Json.Bool(SeriesReader.read(c.severe) != null)
                 m["forecasts"] = forecasts(c, full = false)
                 m["evidence"] = buckets(c, localOnlyWhenAvailable = true)
             }
             Profile.DEEP -> {
                 m["models"] = modelRuns(c)
                 m["model_evidence"] = modelEvidence(c, compact = false)
+                m["local_series"] = localSeries(c)
+                m["forecast_evolution"] = evolution(c)
                 m["local_spread"] = spread(c)
                 m["time_blocks"] = timeBlocks(c)
                 m["evidence"] = buckets(c, localOnlyWhenAvailable = false)
@@ -135,6 +138,8 @@ object ReportBuilder {
             Profile.SEVERE -> {
                 m["severe_structure"] = severeStructure(c)
                 m["model_evidence"] = modelEvidence(c, compact = false)
+                m["local_series"] = localSeries(c)
+                m["forecast_evolution"] = evolution(c)
                 m["local_spread"] = spread(c)
                 m["time_blocks"] = timeBlocks(c)
                 m["wind_gusts"] = gusts(c)
@@ -543,6 +548,79 @@ object ReportBuilder {
                 "Elevations are the provider's terrain height at the grid point. Lead time = valid time − model initialisation, in hours. " +
                 "Heights are marked above ground level (AGL) or above mean sea level (ASL). " +
                 "Deep-layer shear (0–6 km) and 10 m–850 hPa bulk vector shear are different quantities; 10 m–850 hPa shear is never 0–1 km shear."))
+    }
+
+    /** Parameters shown hour by hour in the readable formats; every parameter at every hour is in the JSON export. */
+    val SERIES_SHOWN = listOf("cape", "cin", "bulk_shear_0_6km", "precipitable_water", "dew_point", "freezing_level_agl", "lapse_rate_700_500")
+
+    private fun localSeries(c: Ctx): Json {
+        val ls = SeriesReader.read(c.severe) ?: return Json.obj("available" to Json.Bool(false),
+            "note" to Json.Str("The cached severe response has no local hourly series (Worker local_series is not deployed). No hourly evolution at the place can be shown."))
+        val problems = SeriesReader.problems(ls)
+        fun aest(u: String) = Fmt.aest(Fmt.instant(u))
+        val summary = ArrayList<Json>()
+        val models = ls.models.map { m ->
+            val counts = listOf('N', 'I', 'U').associate { ch -> ch.toString() to (Json.num(m.resolution.count { it == ch }.toLong()) as Json) }
+            for (k in SERIES_SHOWN) {
+                val v = m.values[k] ?: continue
+                val idx = v.indices.filter { v[it] != null }
+                if (idx.isEmpty()) continue
+                val mn = idx.minByOrNull { v[it]!! }!!; val mx = idx.maxByOrNull { v[it]!! }!!
+                summary += Json.obj("model" to Json.Str(m.label), "parameter" to Json.Str(k), "name" to Json.Str(Catalogue.param(k).name),
+                    "unit" to s(ls.dictionary[k]?.unit), "hours_with_values" to Json.num(idx.size.toLong()),
+                    "native_hours_with_values" to Json.num(idx.count { m.resolution.getOrNull(it) == 'N' }.toLong()),
+                    "min" to Json.num(v[mn]!!), "min_valid_utc" to s(ls.validUtc.getOrNull(mn)), "min_resolution" to s(m.resolution.getOrNull(mn)?.toString()),
+                    "max" to Json.num(v[mx]!!), "max_valid_utc" to s(ls.validUtc.getOrNull(mx)), "max_resolution" to s(m.resolution.getOrNull(mx)?.toString()))
+            }
+            Json.obj("model" to Json.Str(m.model), "label" to Json.Str(m.label), "source_kind" to s(m.sourceKind),
+                "run_init_utc" to s(m.runInitUtc), "run_stale_at_source" to (m.runStale?.let { Json.Bool(it) } ?: Json.Null),
+                "grid_distance_from_place_km" to n(m.gridDistanceKm), "model_terrain_elevation_m" to m.gridElevationM,
+                "lead_hours" to Json.arr(m.leads.map { l -> l?.let { Json.num(it) } ?: Json.Null }),
+                "resolution" to Json.Str(m.resolution), "resolution_counts" to Json.Obj(LinkedHashMap(counts)),
+                "types" to Json.Obj(LinkedHashMap(m.types.mapValues { Json.Str(it.value) as Json })),
+                "missing" to Json.Obj(LinkedHashMap(m.missing.mapValues { Json.Str(it.value) as Json })),
+                "values" to Json.Obj(LinkedHashMap(m.values.mapValues { (_, arr) -> Json.arr(arr.map { x -> x?.let { Json.num(it) } ?: Json.Null }) as Json })))
+        }
+        return Json.obj("available" to Json.Bool(true), "schema" to s(ls.schema), "point" to s(ls.point), "hours" to Json.num(ls.hours.toLong()),
+            "valid_utc" to strs(ls.validUtc), "valid_aest" to strs(ls.validUtc.map { aest(it) ?: it }),
+            "resolution_legend" to Json.Obj(LinkedHashMap(ls.legend.mapValues { Json.Str(it.value) as Json })),
+            "dictionary" to Json.Obj(LinkedHashMap(ls.dictionary.mapValues { (k, d) -> Json.obj("name" to Json.Str(Catalogue.param(k).name), "unit" to s(d.unit),
+                "type" to s(d.type), "method" to s(d.method), "layer" to s(d.layer), "height_reference" to s(d.heightReference)) as Json })),
+            "models" to Json.arr(models), "summary" to Json.arr(summary),
+            "structure_problems" to strs(problems),
+            "note" to Json.Str("Every model at ${ls.point ?: c.input.place.label} itself, for every valid hour of the window, exactly as the Worker supplied it (from data it had already fetched). " +
+                "Values line up with valid_utc; null = not available. Resolution codes per hour: N native provider output, I interpolated to hourly by Open-Meteo, U unknown. " +
+                "Interpolated hours are not independent model output. Grid coordinates are not exported; distance and terrain height identify each model's grid cell. " +
+                "Descriptive model output only: no class, threshold, probability or confidence is derived from it."))
+    }
+
+    private fun evolution(c: Ctx): Json {
+        val cur = SeriesReader.read(c.severe)
+        val prevFeed = c.input.feed(FeedKind.PREVIOUS_MODEL_EVIDENCE)
+        val prevJson = c.json(FeedKind.PREVIOUS_MODEL_EVIDENCE)
+        val prev = SeriesReader.read(prevJson)
+        val why = when {
+            cur == null -> "No current local hourly series, so no run-to-run comparison."
+            prevFeed?.payloadJson == null -> "No earlier model evidence is stored on this device for this place yet (one is kept when a newer model run arrives)."
+            prev == null -> "The stored earlier evidence has no local hourly series."
+            else -> null
+        }
+        if (why != null) return Json.obj("available" to Json.Bool(false), "note" to Json.Str(why), "rules" to Json.Str(Evolution.RULES))
+        fun fetched(j: Json?) = j?.arr("models").orEmpty().associate { (it.str("model") ?: "") to it.str("fetched_utc") }
+        val res = Evolution.compare(prev!!, cur!!, fetched(prevJson), fetched(c.severe))
+        return Json.obj("available" to Json.Bool(true),
+            "previous_retrieved_utc" to s(prevFeed?.retrievedAt?.toString()), "previous_checked_utc" to s(prevJson?.str("checked_utc")),
+            "current_checked_utc" to s(c.severe?.str("checked_utc")),
+            "models" to Json.arr(res.map { e -> Json.obj("model" to Json.Str(e.model), "label" to Json.Str(e.label), "relation" to Json.Str(e.relation),
+                "previous_run_init_utc" to s(e.previousRun), "current_run_init_utc" to s(e.currentRun), "common_valid_hours" to Json.num(e.commonHours.toLong()),
+                "reason" to s(e.reason),
+                "changes" to Json.arr(e.changes.map { x -> Json.obj("parameter" to Json.Str(x.key), "name" to Json.Str(Catalogue.param(x.key).name),
+                    "unit" to s(cur.dictionary[x.key]?.unit), "compared_hours" to Json.num(x.compared.toLong()),
+                    "largest_change" to n(x.maxAbs), "largest_change_valid_utc" to s(x.maxAtUtc),
+                    "previous_value_there" to n(x.previousAtMax), "current_value_there" to n(x.currentAtMax),
+                    "mean_change_current_minus_previous" to n(x.meanSigned)) }),
+                "not_comparable" to Json.Obj(LinkedHashMap(e.notComparable.mapValues { Json.Str(it.value) as Json }))) }),
+            "rules" to Json.Str(Evolution.RULES))
     }
 
     /** How values in two exports (or two records) may be compared. */

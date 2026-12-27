@@ -1,4 +1,4 @@
-# Investigation export schema `inv-3` (previously `inv-2`, `inv-1`)
+# Investigation export schema `inv-4` draft (previously `inv-3`, `inv-2`, `inv-1`)
 
 One structured report per export, built from one immutable snapshot of the app's cached evidence. The JSON export is this report, pretty-printed. Markdown and plain text are rendered **from** it, so they never contain evidence the JSON lacks.
 
@@ -119,3 +119,15 @@ Engine 1.2.0. The evidence hash form is unchanged (`inv-1-input`).
 | **Completeness** | Adds `completeness.status` (`complete`, `incomplete` or `stale`). `complete_means` now states this snapshot's result, and no longer gives an unconditional definition. The summary starts with "STALE CACHE:" when a required feed is stale |
 | **App assessment** | Adds `app_assessment.assessments_present` and `absent_note` |
 | **Rendering** | No section shows an empty table or "—" placeholders. Each missing section says why it is empty |
+
+
+## Changes in `inv-4` (draft; Acceptance Review 2, stages D and E)
+
+Engine 1.3.0-draft, on branch `investigation/local-series`. It depends on the Worker draft PR that adds `local_series`.
+
+| Change | Members |
+|---|---|
+| **Local hourly series** (Deep and Severe) | `local_series`: `available`, `schema`, `point`, `hours`, `valid_utc[]`, `valid_aest[]`, `resolution_legend`, `dictionary` (name, unit, type, method, layer and height reference per parameter), and `models[]`. Each model carries `run_init_utc`, `run_stale_at_source`, `grid_distance_from_place_km`, `model_terrain_elevation_m`, `lead_hours[]`, `resolution` (one N/I/U code per hour), `resolution_counts`, `types`, `missing`, and `values` (one array per parameter, `null` when unavailable). The section also has `summary[]` (min and max with valid time and resolution) and `structure_problems[]`. Grid coordinates are never exported |
+| **Standard profile** | `local_series_available` (boolean) |
+| **Forecast evolution** (Deep and Severe) | `forecast_evolution`: `available`, `previous_retrieved_utc`, `previous_checked_utc`, `current_checked_utc`, `rules`, and `models[]`. Each model carries `relation` (one of "new forecast run", "same run", "same run, fetched again …" or "not comparable"), both run initialisations, `common_valid_hours`, `reason`, `changes[]` and `not_comparable{}` |
+| **New input feed** | `previous_model_evidence`: a bounded on-device copy of an earlier severe response's model evidence. It is part of the evidence hash input |

@@ -147,6 +147,7 @@ object DocBuilder {
         }
 
         // Model evidence.
+        if (r["local_series_available"] == Json.Bool(true)) b += Block.P("A local hourly series for every model at the place is in this snapshot; the Deep and Severe profiles show it.")
         val me = r.obj("principal_ingredients") ?: r.obj("model_evidence")
         if (me != null) {
             b += Block.H(2, if (r.obj("principal_ingredients") != null) "Principal model ingredients: ${t(me["heading"])}" else t(me["heading"]))
@@ -170,6 +171,55 @@ object DocBuilder {
             }
             if (has(me["continuity"])) b += Block.P(t(me["continuity"]))
             b += Block.P(t(me["definitions"]))
+        }
+        r.obj("local_series")?.let { ls ->
+            b += Block.H(2, "Local hourly series at the place (descriptive model output)")
+            if (ls.bool("available") != true) { b += Block.P(t(ls["note"])) } else {
+                b += Block.P(t(ls["note"]))
+                val models = ls.arr("models")
+                b += Block.Table(listOf("Model", "Run (UTC)", "Grid cell distance km", "Model terrain m", "Hours", "Native / interpolated / unknown hours"),
+                    models.map { m -> val rc = m.obj("resolution_counts")
+                        listOf(t(m["label"]), t(m["run_init_utc"]), t(m["grid_distance_from_place_km"]), t(m["model_terrain_elevation_m"]), t(ls["hours"]),
+                            "${t(rc?.get("N"))} / ${t(rc?.get("I"))} / ${t(rc?.get("U"))}") })
+                table(b, listOf("Model", "Parameter", "Min", "at (UTC)", "Max", "at (UTC)", "Unit", "Hours with values (native)"),
+                    ls.arr("summary").map { x -> listOf(t(x["model"]), t(x["name"]), t(x["min"]) + (if (t(x["min_resolution"]) == "I") "*" else ""), t(x["min_valid_utc"]),
+                        t(x["max"]) + (if (t(x["max_resolution"]) == "I") "*" else ""), t(x["max_valid_utc"]), t(x["unit"]), "${t(x["hours_with_values"])} (${t(x["native_hours_with_values"])})") },
+                    "No values in the series.")
+                val valid = ls.arr("valid_utc").map { t(it) }; val validA = ls.arr("valid_aest").map { t(it) }
+                for (k in ReportBuilder.SERIES_SHOWN) {
+                    val d = ls.obj("dictionary")?.obj(k) ?: continue
+                    if (models.none { (it.obj("values")?.get(k) as? Json.Arr)?.items?.any { v -> v != Json.Null } == true }) continue
+                    b += Block.H(3, "${t(d["name"])} (${t(d["unit"])}) — every hour")
+                    b += Block.P("Layer: ${t(d["layer"])}" + (if (has(d["height_reference"])) "; height ${t(d["height_reference"])}" else "") + (if (has(d["method"])) "; method: ${t(d["method"])}" else "") +
+                        ". * = interpolated hour, ? = unknown resolution, — = not available.")
+                    b += Block.Table(listOf("Valid (AEST)", "Valid (UTC)") + models.map { t(it["label"]) }, valid.indices.map { i ->
+                        listOf(validA.getOrElse(i) { "—" }, valid[i]) + models.map { m ->
+                            val v = (m.obj("values")?.get(k) as? Json.Arr)?.items?.getOrNull(i)
+                            val code = t(m["resolution"]).getOrNull(i)
+                            if (v == null || v == Json.Null) "—" else t(v) + when (code) { 'I' -> "*"; 'U' -> "?"; else -> "" }
+                        } })
+                }
+                b += Block.P("All ${ls.obj("dictionary")?.members?.size ?: 0} parameters at every hour, with lead times and value types, are in the JSON export (section local_series).")
+                if (ls.arr("structure_problems").isNotEmpty()) b += Block.P("Structure problems in the source series: ${t(ls["structure_problems"])}.")
+            }
+        }
+        r.obj("forecast_evolution")?.let { ev ->
+            b += Block.H(2, "Forecast evolution between model runs (stored on this device)")
+            if (ev.bool("available") != true) b += Block.P(t(ev["note"])) else {
+                b += Block.P("Previous evidence retrieved ${t(ev["previous_retrieved_utc"])} (checked ${t(ev["previous_checked_utc"])}); current checked ${t(ev["current_checked_utc"])}.")
+                for (m in ev.arr("models")) {
+                    b += Block.H(3, "${t(m["label"])}: ${t(m["relation"])}")
+                    b += Block.P("Runs: previous ${t(m["previous_run_init_utc"])}, current ${t(m["current_run_init_utc"])}; common valid hours ${t(m["common_valid_hours"])}." +
+                        (if (has(m["reason"])) " ${t(m["reason"])}." else ""))
+                    table(b, listOf("Parameter", "Hours compared", "Largest change", "at (UTC)", "Previous → current there", "Mean change (current − previous)", "Unit"),
+                        m.arr("changes").map { x -> listOf(t(x["name"]), t(x["compared_hours"]), t(x["largest_change"]), t(x["largest_change_valid_utc"]),
+                            "${t(x["previous_value_there"])} → ${t(x["current_value_there"])}", t(x["mean_change_current_minus_previous"]), t(x["unit"])) },
+                        "No comparable values.")
+                    val nc = m.obj("not_comparable") as? Json.Obj
+                    if (nc != null && nc.members.isNotEmpty()) b += Block.P("Not compared: " + nc.members.entries.joinToString("; ") { "${it.key} (${t(it.value)})" } + ".")
+                }
+            }
+            b += Block.P(t(ev["rules"]))
         }
         r.obj("local_spread")?.let { sp ->
             b += Block.H(2, "Model spread (time-aligned evidence at the place only)")

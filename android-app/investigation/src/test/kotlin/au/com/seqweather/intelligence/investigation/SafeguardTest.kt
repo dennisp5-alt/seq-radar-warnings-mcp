@@ -38,11 +38,11 @@ class SafeguardTest {
         val s = severe(entry("a", "Here", "-27.5", "152.0", "2026-12-28T15:00") + "," + entry("b", "There", "-27.5", "152.5", "2026-12-28T15:00", cape = "3000"))
         val r = report(input(s))
         val me = r.obj("model_evidence")!!
-        assertEquals(listOf("local", "regional"), me.arr("records").map { it.str("role") })
+        assertEquals(listOf("pick_at_place", "regional_pick"), me.arr("records").map { it.str("role") })
         assertFalse(me.obj("alignment")!!.bool("comparable")!!)
-        assertTrue(me.obj("alignment")!!.str("text")!!.contains("One local model"))
+        assertTrue(me.obj("alignment")!!.str("text")!!.contains("One model's most-supportive pick"))
         assertTrue(r.obj("local_spread")!!.arr("items").isEmpty())
-        assertTrue(texts(r, "conflicting").none { it.contains("Local models valid at the same time") })
+        assertTrue(texts(r, "conflicting").none { it.contains("different app classes") })
     }
 
     @Test fun localModelsAtDifferentValidTimesAreNotCompared() {
@@ -50,10 +50,10 @@ class SafeguardTest {
         val r = report(input(s))
         val al = r.obj("model_evidence")!!.obj("alignment")!!
         assertFalse(al.bool("comparable")!!)
-        assertTrue(al.str("text")!!.contains("different times"))
+        assertTrue(al.str("text")!!.contains("different hours"))
         assertTrue(r.obj("local_spread")!!.arr("items").isEmpty())
-        assertTrue(texts(r, "conflicting").none { it.contains("Local models valid at the same time") })
-        assertTrue(texts(r, "limitation").any { it.contains("different times") })
+        assertTrue(texts(r, "conflicting").none { it.contains("different app classes") })
+        assertTrue(texts(r, "limitation").any { it.contains("different hours") })
     }
 
     @Test fun alignedLocalModelsGetASpreadAndClassDifferences() {
@@ -61,8 +61,9 @@ class SafeguardTest {
         val r = report(input(s))
         val cape = r.obj("local_spread")!!.arr("items").first { it.str("parameter") == "cape" }
         assertEquals("300", JsonWriter.canonical(cape["min"]!!)); assertEquals("2500", JsonWriter.canonical(cape["max"]!!)); assertEquals("2200", JsonWriter.canonical(cape["range"]!!))
-        assertTrue(texts(r, "conflicting").any { it.contains("different app classes for CAPE") })
+        assertTrue(texts(r, "conflicting").any { it.contains("different app classes for CAPE") && it.contains("selectively sampled") })
         assertTrue(r.obj("local_spread")!!.str("text")!!.contains("not a probability"))
+        assertEquals("coincident_picks", r.obj("local_spread")!!.str("basis"))
     }
 
     @Test fun regionalOnlyEvidenceIsLabelledAndNeverLocal() {
@@ -71,13 +72,13 @@ class SafeguardTest {
             val r = report(input(s), p)
             val me = (r.obj("model_evidence") ?: r.obj("principal_ingredients"))!!
             assertTrue(me.bool("regional_only")!!)
-            assertTrue(me.arr("records").all { it.str("role") == "regional" })
-            assertTrue(me.obj("alignment")!!.str("text")!!.startsWith("Regional evidence only"))
-            assertTrue(texts(r, "missing").any { it.startsWith("No local model values for Here") })
+            assertTrue(me.arr("records").all { it.str("role") == "regional_pick" })
+            assertTrue(me.obj("alignment")!!.str("text")!!.startsWith("Regional most-supportive picks only"))
+            assertTrue(texts(r, "missing").any { it.startsWith("No model values for Here itself") })
         }
         val md = InvestigationEngine.export(input(s), Profile.STANDARD, Format.MARKDOWN, t).content
-        assertTrue(md.contains("REGIONAL at There"))
-        assertFalse(md.contains("LOCAL at"))
+        assertTrue(md.contains("regional most-supportive pick (There)"))
+        assertFalse(md.contains("LOCAL"))
     }
 
     @Test fun unitConversionAndLayerDefinitions() {
@@ -106,12 +107,12 @@ class SafeguardTest {
 
     @Test fun missingValuesAreNeverZeroAndNeverEvidenceAgainst() {
         val r = report(Fixtures.toowoomba())
-        val ukmo = r.obj("model_evidence")!!.arr("records").first { it.str("model") == "ukmo_global_deterministic_10km" && it.str("role") == "local" }
+        val ukmo = r.obj("model_evidence")!!.arr("records").first { it.str("model") == "ukmo_global_deterministic_10km" && it.str("role") == "pick_at_place" }
         val pw = ukmo.arr("values").first { it.str("parameter") == "precipitable_water" }
         assertEquals(Json.Null, pw["value"]); assertEquals("unavailable", pw.str("status"))
         // No limiting item is built from an unavailable value.
-        assertTrue(texts(r, "limiting").none { it.startsWith("Precipitable water") && it.contains("UK Met Office Global 10 km (local") })
-        assertTrue(texts(r, "missing").any { it.contains("UK Met Office Global 10 km (local): unavailable") && it.contains("Precipitable water") })
+        assertTrue(texts(r, "limiting").none { it.startsWith("Precipitable water") && it.contains("UK Met Office Global 10 km (most-supportive pick") })
+        assertTrue(texts(r, "missing").any { it.contains("UK Met Office Global 10 km (most-supportive pick at the place): unavailable") && it.contains("Precipitable water") })
         assertTrue(texts(r, "missing").last().contains("not evidence for or against"))
         val md = InvestigationEngine.export(Fixtures.toowoomba(), Profile.DEEP, Format.MARKDOWN, t).content
         assertTrue(md.contains("| Precipitable water | not available | unavailable |"))
@@ -155,10 +156,12 @@ class SafeguardTest {
     @Test fun prTimesLocalEvidenceIsLocalAndAligned() {
         val r = report(Fixtures.pr61())
         val me = r.obj("model_evidence")!!
-        assertTrue(me.str("local_source")!!.startsWith("local_evidence"))
-        assertEquals(4, me.arr("records").count { it.str("role") == "local" })
+        assertTrue(me.obj("categories")!!.str("local_common_hour")!!.startsWith("present"))
+        assertEquals(4, me.arr("records").count { it.str("role") == "local_common_hour" })
         assertTrue(me.obj("alignment")!!.bool("comparable")!!)
-        assertTrue(me.arr("records").filter { it.str("role") == "regional" }.none { it.str("point") == "Toowoomba" })
+        assertEquals("local_common_hour", me.obj("alignment")!!.str("basis"))
+        assertTrue(me.arr("records").filter { it.str("role") == "regional_pick" }.none { it.str("point") == "Toowoomba" })
+        assertTrue(me.arr("records").any { it.str("role") == "regional_pick" }) // both categories kept (this capture has no pick at the place)
         assertTrue(r.obj("local_spread")!!.arr("items").isNotEmpty())
     }
 
@@ -171,9 +174,11 @@ class SafeguardTest {
         for (p in Profile.entries) {
             val r = report(input, p)
             val w = r.obj("official_warnings")!!
-            assertEquals("Severe Thunderstorm Warning for Toowoomba", w.arr("matched")[0].str("title"))
-            assertEquals("District warning", w.arr("possible")[0].str("title"))
-            assertEquals("1", JsonWriter.canonical(w["other_count"]!!))
+            assertEquals("Severe Thunderstorm Warning for Toowoomba", w.arr("relevant")[0].str("title"))
+            assertEquals("not verifiable", w.arr("relevant")[0].str("currency")) // no expiry: stays prominent among the relevant
+            assertEquals("District warning", w.arr("relevant")[1].str("title"))
+            assertEquals("Bureau of Meteorology", w.arr("relevant")[0].str("issuer"))
+            assertEquals("1", JsonWriter.canonical(w["other_current_or_unverifiable_count"]!!))
             for (f in Format.entries) {
                 val out = InvestigationEngine.export(input, p, f, t).content
                 val wi = out.indexOf("Severe Thunderstorm Warning for Toowoomba"); val ai = out.indexOf(if (f == Format.JSON) "\"app_assessment\"" else "App assessment")
@@ -190,7 +195,7 @@ class SafeguardTest {
         }
         val r = report(Fixtures.toowoomba(override = mapOf(FeedKind.SEVERE to "{not json")))
         val src = r.arr("sources").first { it.str("feed") == "severe" }
-        assertEquals("unreadable", src.str("freshness"))
+        assertEquals("unreadable", src.str("availability"))
         assertFalse(r.obj("completeness")!!.bool("complete")!!)
     }
 
@@ -199,15 +204,15 @@ class SafeguardTest {
         val r = report(late)
         val sev = r.arr("sources").first { it.str("feed") == "severe" }
         assertEquals("stale", sev.str("freshness"))
-        assertEquals("not cached", r.arr("sources").first { it.str("feed") == "warnings" }.str("freshness"))
+        assertEquals("not cached", r.arr("sources").first { it.str("feed") == "warnings" }.str("availability"))
         val comp = r.obj("completeness")!!
         assertFalse(comp.bool("complete")!!)
-        assertTrue(comp.str("summary")!!.startsWith("Incomplete cache"))
+        assertTrue(comp.str("summary")!!.startsWith("INCOMPLETE CACHE"))
         assertTrue(texts(r, "limitation").any { it.startsWith("7-day model outlook (app): a saved copy") })
         assertTrue(texts(r, "limitation").any { it.startsWith("Severe weather ingredients (app assessment): retrieved") })
         assertTrue(r.obj("official_warnings")!!.str("summary")!!.isNotBlank())
         val txt = InvestigationEngine.export(late, Profile.STANDARD, Format.TEXT, t).content
-        assertTrue(txt.contains("INCOMPLETE CACHE"))
+        assertTrue(txt.contains("INCOMPLETE OR STALE CACHE"))
     }
 
     @Test fun officialForecastConflictWithAppClassIsReportedNeutrally() {
@@ -223,6 +228,7 @@ class SafeguardTest {
         val c = texts(r, "conflicting").filter { it.startsWith("Official BOM forecast for $date") }
         assertEquals(1, c.size)
         assertTrue(c[0].contains("does not mention storms") && c[0].contains("official forecast takes precedence"))
+        assertTrue(c[0].contains("different products") && c[0].contains("not a like-for-like measurement"))
     }
 
     @Test fun verificationIsSummarisedWithoutCoordinates() {

@@ -27,7 +27,7 @@ class ProfilePrivacyGoldenTest {
         for (k in listOf("initiation", "organisation_if_initiation", "hazard_ingredients", "limiting_factors", "unresolved_uncertainty")) assertNotNull(st[k])
         // Severe text keeps the five parts in order, after the warnings.
         val txt = InvestigationEngine.export(i, Profile.SEVERE, Format.MARKDOWN, t).content
-        val idx = listOf("## Official BOM warnings", "### 1. Potential storm initiation", "### 2. Potential organisation if storms form",
+        val idx = listOf("## Official warnings (Bureau of Meteorology and Queensland Government)", "### 1. Potential storm initiation", "### 2. Potential organisation if storms form",
             "### 3. Available hazard-relevant ingredients", "### 4. Factors potentially limiting development", "### 5. Unresolved uncertainty").map { txt.indexOf(it) }
         assertTrue(idx.toString(), idx.all { it >= 0 } && idx == idx.sorted())
         // Deep shows production forecasts and the official BOM forecast separately.

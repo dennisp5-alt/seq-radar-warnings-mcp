@@ -4,7 +4,7 @@ import java.time.Instant
 
 /** The feeds the app already caches. The engine reads only these; it never fetches anything. */
 enum class FeedKind(val id: String, val label: String) {
-    WARNINGS("warnings", "Official BOM warnings"),
+    WARNINGS("warnings", "Official warnings (BOM and Queensland Government)"),
     OBSERVATIONS("observations", "Station observations (BOM)"),
     SEVERE("severe", "Severe weather ingredients (app assessment)"),
     ATMOSPHERE("atmosphere", "Atmospheric parameters (models)"),

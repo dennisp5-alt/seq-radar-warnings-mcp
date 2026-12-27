@@ -1,4 +1,4 @@
-# Investigation export schema `inv-1`
+# Investigation export schema `inv-2` (was `inv-1`)
 
 One structured report per export, built from one immutable snapshot of the app's cached evidence. The JSON export is this report, pretty-printed. Markdown and plain text are rendered **from** it, so they never contain evidence the JSON lacks.
 
@@ -88,3 +88,20 @@ Each value has these fields:
 - **Local and regional:** with `local_evidence`, every model at the place is local. Otherwise a model is local only when its evidence point is the place centre. Regional values never enter spread, agreement or class differences.
 - **Observation timing:** an observation is compared with model values only within 3 h of a local valid time, and only from a station within 25 km. Otherwise it is current conditions only.
 - **Absence:** a missing value is never treated as evidence against an event, and never filled with zero.
+
+
+## Changes in `inv-2` (Acceptance Review 1, corrections C1–C10)
+
+Engine 1.1.0. The evidence hash is unchanged: the canonical input form is still `inv-1-input`, so the same snapshot keeps the same hash.
+
+| Change | Members |
+|---|---|
+| **C1 Warnings** | `official_warnings` now has `title`; `relevant[]` (matched or possibly relevant, whatever their currency); `other_current_or_unverifiable[]`; `not_current[]`; `issuers`; `evaluated_at` (the snapshot reference time). Each item carries `issuer` (taken from its own source address), `relevance`, `currency` (current / not verifiable / not current), `currency_basis`, plus the source's `source_active`, `source_validity`, `source_status`, issue and expiry times as published. The `matched`, `possible` and `other` members are replaced |
+| **C2 Evidence categories** | Record `role` is one of `local_common_hour` (Worker `local_evidence`), `pick_at_place` or `regional_pick`, with a readable `category`. `model_evidence` gains `heading`, `categories` and `alignment.basis` (`local_common_hour`, `coincident_picks` or `none`) |
+| **C3 Continuity** | Each record has a `comparison_key` (model, run, valid time, point). `model_evidence.continuity` gives the four comparison rules |
+| **C4 Agreement** | Each hazard keeps the Worker's `models_agreeing` inside `worker_support_count`, with its definition. Added: `regional_class_distribution`, `regional_class_scope`, `exact_label_matches`, `insufficient_information`, `local_common_hour_agreement`, `time_aligned_agreement`, and `app_assessment.missing_models` |
+| **C5 CIN** | Spread items have `quantity`. CIN uses `|CIN|` when the source states that cap strength uses the magnitude, with `signed_values` preserved. No CIN spread is given otherwise |
+| **C6 Comparability** | Spread items have `comparability`. Values have `height_reference` (AGL / ASL) and `status_note`. Atmosphere field information has `height_reference`, plus a `height_note` |
+| **C7 Product types** | The forecasts note and BOM-versus-app conflict items state that these are different products, not like-for-like measurements |
+| **C8 Observation comparison** | `regional_stations[].model_comparison` holds `point`; `valid_time` and `station_to_point_distance_km` marked "not supplied by the source"; the Worker `method`; and per model `model_run_init_utc`, taken from the same feed's `models[]` entry |
+| **C9 Presentation** | Regional stations give `wind_direction` and `wind_kmh`, with `wind_as_supplied` kept. Sources give `availability`, `age_minutes` and `freshness` (fresh / stale / "age only …" / not assessed). `completeness` adds `feeds_available`, `fresh_feeds`, `freshness_not_assessed_feeds`, `evidence` and `complete_means`. A `direct` value whose method describes an adjustment is reported as `derived`, with `source_type` kept verbatim |

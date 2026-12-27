@@ -12,9 +12,14 @@ data class Param(
     val layer: String,
     /** Unit family, so values are only ever compared with values of the same family. */
     val dim: Dim,
+    /** For heights: "above ground level (AGL)" or "above mean sea level (ASL)"; null for other quantities. */
+    val heightReference: String? = null,
 )
 
 enum class Dim { ENERGY, TEMP, MOISTURE_MM, LAPSE, SPEED, HEIGHT, VELOCITY, RAIN_RATE, WIND_VECTOR, OTHER }
+
+const val AGL = "above ground level (AGL)"
+const val ASL = "above mean sea level (ASL)"
 
 object Catalogue {
     val PARAMS: List<Param> = listOf(
@@ -30,8 +35,8 @@ object Catalogue {
         Param("wind_difference_10m_500hpa", "10 m–500 hPa wind difference", "10 m to the 500 hPa level; NOT 0–6 km shear", Dim.SPEED),
         Param("low_level_shear", "10 m–850 hPa bulk vector shear",
             "10 m to the 850 hPa level, variable height above ground; NOT 0–1 km shear", Dim.SPEED),
-        Param("freezing_level_agl", "Freezing level", "height of 0 °C above ground", Dim.HEIGHT),
-        Param("cloud_base_estimate", "Cloud base estimate", "above ground, from 2 m temperature and dew point", Dim.HEIGHT),
+        Param("freezing_level_agl", "Freezing level (above ground)", "height of 0 °C above ground level (AGL)", Dim.HEIGHT, AGL),
+        Param("cloud_base_estimate", "Cloud base estimate (above ground)", "above ground level (AGL), from 2 m temperature and dew point", Dim.HEIGHT, AGL),
         Param("mean_wind_850_300", "Mean wind 850–300 hPa", "mean of the 850, 700, 500 and 300 hPa winds", Dim.WIND_VECTOR),
         Param("wind_700hpa", "700 hPa wind", "700 hPa pressure level", Dim.SPEED),
         Param("wind_300hpa", "300 hPa wind", "300 hPa pressure level", Dim.SPEED),
@@ -49,13 +54,48 @@ object Catalogue {
     fun depthKm(method: String?): String? =
         method?.let { Regex("over ([0-9]+(?:\\.[0-9]+)?) km above ground").find(it)?.groupValues?.get(1) }
 
-    /** Source value types normalised to the four export statuses; the original word is kept beside it. */
-    fun status(type: String?, hasValue: Boolean): String = when {
+    /**
+     * Source value types normalised to the export statuses; the original word is kept beside it. A value the source calls
+     * "direct" but whose method describes an adjustment (e.g. "provider freezing level minus ground height") is "derived".
+     */
+    fun status(type: String?, hasValue: Boolean, method: String? = null): String = when {
         !hasValue || type == "unavailable" -> "unavailable"
+        type == "direct" && method != null && Regex("(?i)\\b(minus|plus|interpolated|adjusted)\\b").containsMatchIn(method) -> "derived"
         type == "direct" -> "direct"
         type == "calculated" -> "calculated"
         type == "approximation" || type == "approximate" || type == "estimated" -> "approximate"
         type == null -> "not stated"
         else -> "not stated"
+    }
+}
+
+/**
+ * Whether values of one parameter from different models can be compared directly, beyond matching place and hour.
+ * Notes come from the parameter definition and from the method notes the source attaches to each value.
+ */
+object Comparability {
+    private val NOTES = mapOf(
+        "cape" to "provider CAPE: the parcel definition (surface-based or most-unstable) is not stated and may differ between models",
+        "cin" to "provider CIN: sign conventions differ between models (compared as magnitude); the parcel definition is not stated",
+        "lifted_index" to "provider lifted index: definition not stated",
+        "bulk_shear_0_6km" to "same calculation for every model, but from each model's own pressure levels (vertical resolution differs)",
+        "low_level_shear" to "approximation; the 10 m–850 hPa layer depth varies with terrain and pressure",
+        "wind_difference_10m_500hpa" to "approximation; not 0–6 km shear",
+        "lapse_rate_700_500" to "same formula for every model",
+        "precipitable_water" to "provider column value; broadly comparable",
+        "cloud_base_estimate" to "estimate from 2 m temperature and dew point",
+    )
+    fun note(key: String): String? = NOTES[key]
+
+    fun assess(p: Param, values: List<ValueRec>): String {
+        val methods = values.map { it.method ?: "(no method note)" }.distinct()
+        val types = values.map { it.status }.distinct()
+        val base = when {
+            methods.size > 1 -> "methods differ: " + methods.joinToString(" | ")
+            types.size > 1 -> "value types differ: " + types.joinToString(", ")
+            methods == listOf("(no method note)") -> "no method note from the source"
+            else -> "same method"
+        }
+        return listOfNotNull(base, NOTES[p.key]).joinToString("; ")
     }
 }

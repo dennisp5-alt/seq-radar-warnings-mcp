@@ -9,13 +9,13 @@ import java.security.MessageDigest
  * The Markdown and plain-text renderers read this tree, so all three formats carry the same evidence.
  */
 object ReportBuilder {
-    const val SCHEMA = "inv-1"
-    const val ENGINE_VERSION = "1.0.0"
+    const val SCHEMA = "inv-2"
+    const val ENGINE_VERSION = "1.1.0"
     const val RESEARCH_VERSION = "research-0"
 
     const val NOTICE = "This report is an evidence snapshot assembled from data the SEQ Weather app had already retrieved. " +
-        "It is not a forecast, a warning or a probability, and it does not replace official Bureau of Meteorology warnings, " +
-        "which always take precedence. App classes are the app's own experimental categories, not universal meteorological " +
+        "It is not a forecast, a warning or a probability, and it does not replace official warnings from the Bureau of Meteorology " +
+        "or Queensland Government, which always take precedence. App classes are the app's own experimental categories, not universal meteorological " +
         "boundaries. Missing information is not evidence for or against any weather event."
 
     /** The app's warning relevance sets (SevereText.LOCAL_RELEVANCE / POSSIBLE_RELEVANCE); a test keeps them equal. */
@@ -160,77 +160,149 @@ object ReportBuilder {
         return Json.Obj(m)
     }
 
+    /**
+     * Three separate indicators per feed: availability (cached / not cached / unreadable), retrieval age, and freshness
+     * (fresh / stale under the app's own rule, or "age only" where the app has no rule). Feeds without a rule are never
+     * described as fresh.
+     */
     private fun sources(c: Ctx): Json = Json.arr(FeedKind.entries.mapNotNull { k ->
         val f = c.input.feed(k)
         val (json, err) = c.parsed[k] ?: (null to null)
         if (f == null && k !in requiredFeeds(c.profile)) return@mapNotNull null
         val age = Fmt.minutes(f?.retrievedAt, c.input.referenceTime)
+        val availability = when { f?.payloadJson == null -> "not cached"; err != null -> "unreadable"; else -> "cached" }
         val freshness = when {
-            f?.payloadJson == null -> "not cached"
-            err != null -> "unreadable"
+            availability != "cached" -> "not assessed"
             age == null -> "unknown (retrieval time not recorded)"
-            f.staleAfterMinutes == null -> "no app freshness rule"
+            f!!.staleAfterMinutes == null -> "age only (the app has no freshness rule for this feed)"
             age > f.staleAfterMinutes -> "stale"
             else -> "fresh"
         }
         Json.obj("feed" to Json.Str(k.id), "label" to Json.Str(k.label),
-            "status" to s(json?.str("status") ?: if (f?.payloadJson == null) "not cached" else null),
+            "availability" to Json.Str(availability),
+            "status" to s(json?.str("status")),
             "retrieved_utc" to s(f?.retrievedAt?.toString()), "retrieved_aest" to s(Fmt.aest(f?.retrievedAt)),
             "source_checked_utc" to s(json?.str("checked_utc") ?: json?.str("generated_utc")),
             "age_minutes" to n(age), "freshness" to Json.Str(freshness), "freshness_rule" to s(f?.staleRule),
             "saved_copy" to Json.Bool(f?.savedCopy == true), "note" to s(Fmt.line(err ?: f?.error)))
     })
 
+    /** Feed availability, freshness and scientific evidence completeness, reported separately. */
     private fun completeness(c: Ctx, sources: Json): Json {
         val rows = (sources as Json.Arr).items
         val req = requiredFeeds(c.profile).map { it.id }
-        val missing = rows.filter { it.str("feed") in req && it.str("freshness") == "not cached" }.mapNotNull { it.str("label") }
-        val unreadable = rows.filter { it.str("freshness") == "unreadable" }.mapNotNull { it.str("label") }
+        val reqRows = rows.filter { it.str("feed") in req }
+        val missing = reqRows.filter { it.str("availability") == "not cached" }.mapNotNull { it.str("label") }
+        val unreadable = rows.filter { it.str("availability") == "unreadable" }.mapNotNull { it.str("label") }
         val stale = rows.filter { it.str("freshness") == "stale" || it.bool("saved_copy") == true }.mapNotNull { it.str("label") }
-        val complete = missing.isEmpty() && unreadable.isEmpty() && rows.filter { it.str("feed") in req }.none { it.str("freshness") == "stale" }
-        val summary = when {
-            complete && stale.isEmpty() -> "All feeds this profile needs were in the app's cache and within the app's freshness rules."
-            complete -> "All feeds this profile needs were cached; some other feeds are stale or saved copies."
-            else -> "Incomplete cache: " + listOfNotNull(
-                missing.takeIf { it.isNotEmpty() }?.let { "not cached: ${it.joinToString(", ")}" },
-                unreadable.takeIf { it.isNotEmpty() }?.let { "unreadable: ${it.joinToString(", ")}" },
-                stale.takeIf { it.isNotEmpty() }?.let { "stale or saved copies: ${it.joinToString(", ")}" }).joinToString("; ") + "."
-        }
-        return Json.obj("complete" to Json.Bool(complete), "required_feeds" to strs(req), "missing_feeds" to strs(missing),
-            "unreadable_feeds" to strs(unreadable), "stale_or_saved_feeds" to strs(stale), "summary" to Json.Str(summary))
+        val fresh = rows.filter { it.str("freshness") == "fresh" }.mapNotNull { it.str("label") }
+        val noRule = rows.filter { it.str("freshness")?.startsWith("age only") == true }.mapNotNull { it.str("label") }
+        val available = missing.isEmpty() && reqRows.none { it.str("availability") == "unreadable" }
+        val freshOk = reqRows.none { it.str("freshness") == "stale" }
+        // Scientific evidence completeness: what the investigation can actually rest on.
+        val w = c.json(FeedKind.WARNINGS)
+        val ev = listOf(
+            "official warning feed read" to (w != null && w.bool("feed_ok") != false),
+            "station observation for the place" to (c.json(FeedKind.OBSERVATIONS)?.obj("latest") != null),
+            "model evidence" to c.models.any { it.values.any { v -> v.available } },
+            "local common-hour model evidence (Worker local_evidence)" to c.models.any { it.role == Role.LOCAL && it.values.any { v -> v.available } },
+            "model values at the place itself (local or most-supportive pick)" to c.models.any { it.role.atPlace && it.values.any { v -> v.available } },
+        )
+        val complete = available && freshOk
+        val summary = buildList {
+            add(if (available) "Feed availability: every feed this profile needs is cached and readable." else "INCOMPLETE CACHE: " +
+                listOfNotNull(missing.takeIf { it.isNotEmpty() }?.let { "not cached: ${it.joinToString(", ")}" },
+                    unreadable.takeIf { it.isNotEmpty() }?.let { "unreadable: ${it.joinToString(", ")}" }).joinToString("; ") + ".")
+            add("Freshness: " + listOfNotNull(fresh.takeIf { it.isNotEmpty() }?.let { "fresh under the app's rules: ${it.joinToString(", ")}" },
+                stale.takeIf { it.isNotEmpty() }?.let { "stale or saved copies: ${it.joinToString(", ")}" },
+                noRule.takeIf { it.isNotEmpty() }?.let { "age shown only, no freshness rule: ${it.joinToString(", ")}" }).joinToString("; ").ifEmpty { "nothing to assess" } + ".")
+            add("Evidence: " + ev.joinToString("; ") { "${it.first} ${if (it.second) "yes" else "no"}" } + ".")
+        }.joinToString(" ")
+        return Json.obj("complete" to Json.Bool(complete), "required_feeds" to strs(req),
+            "feeds_available" to Json.Bool(available), "missing_feeds" to strs(missing), "unreadable_feeds" to strs(unreadable),
+            "fresh_feeds" to strs(fresh), "stale_or_saved_feeds" to strs(stale), "freshness_not_assessed_feeds" to strs(noRule),
+            "evidence" to Json.Obj(LinkedHashMap(ev.associate { it.first to (Json.Bool(it.second) as Json) })),
+            "summary" to Json.Str(summary),
+            "complete_means" to Json.Str("Every required feed is cached, readable and not stale under an app rule. It does not mean the scientific evidence is complete; see 'evidence'."))
     }
 
     // ------------------------------------------------------------------ official warnings (always first in the content)
 
+    /** Issuer from the entry's own source address. Never assumed. */
+    fun issuer(source: String?, url: String?): String {
+        val t = "${source ?: ""} ${url ?: ""}".lowercase()
+        return when {
+            "bom.gov.au" in t -> "Bureau of Meteorology"
+            "publiccontent-gis-psba-qld-gov-au" in t || "disaster.qld.gov.au" in t || "qld.gov.au" in t -> "Queensland Government disaster-warning feed"
+            else -> "issuer not identified"
+        }
+    }
+
+    /**
+     * Currency at the snapshot reference time, separate from relevance. A stated expiry is compared with the reference time
+     * (not the clock); final or cancellation notices are not current; no expiry means currency cannot be verified, which
+     * never hides a relevant warning.
+     */
+    fun currency(x: Json, ref: java.time.Instant): Pair<String, String> {
+        val validity = x.str("validity") ?: ""
+        val exp = x.str("expires")?.let { e -> runCatching { java.time.OffsetDateTime.parse(e).toInstant() }.getOrNull() ?: Fmt.instant(e) }
+        return when {
+            Regex("(?i)final|cancel").containsMatchIn(validity) -> "not current" to "final or cancellation notice (source validity: $validity)"
+            exp != null && exp.isBefore(ref) -> "not current" to "past its stated expiry ${x.str("expires")} at the snapshot time"
+            exp != null -> "current" to "within its stated expiry ${x.str("expires")} at the snapshot time"
+            else -> "not verifiable" to "no expiry in the feed, so currency cannot be verified" + (if (validity.isNotBlank()) " (source validity: $validity)" else "")
+        }
+    }
+
     private fun warnings(c: Ctx): Json {
         val w = c.json(FeedKind.WARNINGS)
         val ow = c.severe?.obj("official_warnings")
-        if (w == null && ow == null) return Json.obj("source" to Json.Str("Bureau of Meteorology"), "status" to Json.Str("not cached"),
-            "summary" to Json.Str("No cached warning feed. Check the BOM warnings page directly."), "official_page" to Json.Str("https://www.bom.gov.au/qld/warnings/"),
-            "matched" to Json.arr(emptyList()), "possible" to Json.arr(emptyList()), "other_count" to Json.Null)
+        val title = "Official warnings (Bureau of Meteorology and Queensland Government)"
+        if (w == null && ow == null) return Json.obj("title" to Json.Str(title), "status" to Json.Str("not cached"),
+            "summary" to Json.Str("No cached warning feed. Check the BOM and Queensland Government warning pages directly."),
+            "official_pages" to strs(listOf("https://www.bom.gov.au/qld/warnings/", "https://www.disaster.qld.gov.au/current-warnings")),
+            "relevant" to Json.arr(emptyList()), "other_current_or_unverifiable" to Json.arr(emptyList()), "not_current" to Json.arr(emptyList()))
+        val ref = c.input.referenceTime
         val items = w?.arr("warnings").orEmpty()
-        fun item(x: Json) = Json.obj("title" to s(Fmt.line(x.str("title"))), "relevance" to s(x.str("relevance")),
-            "relevance_basis" to s(Fmt.line(x.str("relevance_basis"))), "issued_utc" to s(x.str("issued_utc")),
-            "expires" to s(x.str("expires")), "active" to (x["active"] as? Json.Bool ?: Json.Null),
-            "validity" to s(x.str("validity")), "url" to s(x.str("url")))
-        val matched = items.filter { it.str("relevance") in LOCAL_RELEVANCE }.sortedByDescending { it.str("issued_utc") ?: "" }
-        val possible = items.filter { it.str("relevance") in POSSIBLE_RELEVANCE }.sortedByDescending { it.str("issued_utc") ?: "" }
-        val other = items.filter { it.str("relevance") !in LOCAL_RELEVANCE && it.str("relevance") !in POSSIBLE_RELEVANCE }
+        data class W(val x: Json, val relevance: String, val currency: String, val basis: String, val issuer: String)
+        val all = items.map { x ->
+            val rel = when (x.str("relevance")) { in LOCAL_RELEVANCE -> "matched to this place"; in POSSIBLE_RELEVANCE -> "possibly relevant (district or regional)"; else -> "not matched" }
+            val (cur, basis) = currency(x, ref)
+            W(x, rel, cur, basis, issuer(x.str("source"), x.str("url")))
+        }
+        fun item(v: W) = Json.obj("title" to s(Fmt.line(v.x.str("title"))), "issuer" to Json.Str(v.issuer),
+            "relevance" to Json.Str(v.relevance), "source_relevance" to s(v.x.str("relevance")), "relevance_basis" to s(Fmt.line(v.x.str("relevance_basis"))),
+            "currency" to Json.Str(v.currency), "currency_basis" to Json.Str(v.basis),
+            "issued_utc" to s(v.x.str("issued_utc")), "issued_as_published" to s(v.x.str("issued")), "expires" to s(v.x.str("expires")),
+            "source_active" to (v.x["active"] as? Json.Bool ?: Json.Null), "source_validity" to s(v.x.str("validity")),
+            "source_status" to s(v.x.str("status")), "url" to s(v.x.str("url")), "feed" to s(v.x.str("source")))
+        val curOrder = mapOf("current" to 0, "not verifiable" to 1, "not current" to 2)
+        val relevant = all.filter { it.relevance != "not matched" }.sortedWith(compareBy<W>({ curOrder[it.currency] }, { if (it.relevance.startsWith("matched")) 0 else 1 }, { -(Fmt.instant(it.x.str("issued_utc"))?.epochSecond ?: 0) }))
+        val other = all.filter { it.relevance == "not matched" && it.currency != "not current" }.sortedByDescending { it.x.str("issued_utc") ?: "" }
+        val notCurrent = all.filter { it.relevance == "not matched" && it.currency == "not current" }.sortedByDescending { it.x.str("issued_utc") ?: "" }
+        val issuers = all.groupingBy { it.issuer }.eachCount().toSortedMap()
         val summary = when {
             w == null -> Fmt.line(ow?.str("text")) ?: "Warning status taken from the severe feed."
-            matched.isNotEmpty() -> "${matched.size} official warning(s) matched to ${c.input.place.label}."
-            possible.isNotEmpty() -> "No warning matched ${c.input.place.label} directly; ${possible.size} may be relevant (district or regional)."
-            w.bool("feed_ok") == false -> "The warning feed was not read successfully; check the BOM warnings page."
-            else -> "No active BOM warning matched ${c.input.place.label} in the cached feed."
+            relevant.any { it.currency != "not current" } -> "${relevant.count { it.currency != "not current" }} warning(s) matched or possibly relevant to ${c.input.place.label} " +
+                "(current or with unverifiable expiry)."
+            w.bool("feed_ok") == false -> "The warning feed was not read successfully; check the official warning pages."
+            else -> "No current or unverifiable warning matched ${c.input.place.label} in the cached feed."
         }
         val full = c.profile != Profile.STANDARD
-        return Json.obj("source" to Json.Str("Bureau of Meteorology (official)"), "status" to s(w?.str("status") ?: ow?.str("status")),
+        return Json.obj("title" to Json.Str(title), "status" to s(w?.str("status") ?: ow?.str("status")),
             "feed_ok" to ((w ?: ow)?.get("feed_ok") as? Json.Bool ?: Json.Null), "checked_utc" to s(w?.str("checked_utc") ?: ow?.str("checked_utc")),
-            "summary" to Json.Str(summary), "matched" to Json.arr(matched.map(::item)), "possible" to Json.arr(possible.map(::item)),
-            "other_count" to Json.num(other.size.toLong()),
-            "other" to if (full) Json.arr(other.map(::item)) else Json.Null,
-            "official_page" to s(ow?.str("official_page") ?: "https://www.bom.gov.au/qld/warnings/"),
-            "note" to Json.Str("Official warnings are reproduced from the BOM feed and are separate from the app's own classes."))
+            "evaluated_at" to Json.Str(ref.toString()),
+            "summary" to Json.Str(summary),
+            "issuers" to Json.Obj(LinkedHashMap(issuers.mapValues { Json.num(it.value.toLong()) as Json })),
+            "relevant" to Json.arr(relevant.map(::item)),
+            "other_current_or_unverifiable_count" to Json.num(other.size.toLong()),
+            "other_current_or_unverifiable" to if (full) Json.arr(other.map(::item)) else Json.Null,
+            "not_current_count" to Json.num(notCurrent.size.toLong()),
+            "not_current" to if (full) Json.arr(notCurrent.map(::item)) else Json.Null,
+            "official_pages" to strs(listOf(ow?.str("official_page") ?: "https://www.bom.gov.au/qld/warnings/", "https://www.disaster.qld.gov.au/current-warnings")),
+            "note" to Json.Str("Warnings are reproduced as issued, each with its own issuer, relevance and currency. Relevance and currency are separate: " +
+                "a relevant warning whose expiry cannot be verified stays listed with the relevant ones. Currency is judged at the snapshot reference time. " +
+                "Official warnings are separate from the app's own classes."))
     }
 
     // ------------------------------------------------------------------ observations
@@ -254,22 +326,33 @@ object ReportBuilder {
             "wind_kmh" to copyScalar(latest, "wind_kmh"), "gust_kmh" to copyScalar(latest, "gust_kmh"),
             "rain_since_9am_mm" to copyScalar(latest, "rain_since_9am_mm"), "pressure_msl_hpa" to copyScalar(latest, "pressure_msl_hpa"),
             "rain_note" to s(Fmt.line(o.str("rain_note"))), "caveat" to s(Fmt.line(o.str("caveat"))))
+        val runs = c.severe?.arr("models").orEmpty().associate { (it.str("model") ?: "") to it.obj("run")?.str("run_init_utc") }
         val regional = if (c.profile == Profile.STANDARD) Json.Null else Json.arr(c.severe?.obj("observations")?.arr("stations").orEmpty().map { x ->
+            val wind = x.str("wind")
+            val wm = wind?.let { Regex("^(CALM|[NESW]{1,3}) ([0-9]+(?:\\.[0-9]+)?) km/h$").find(it.trim()) }
             Json.obj("station" to s(x.str("label")), "status" to s(x.str("status")), "observed_utc" to s(x.str("observed_utc")),
                 "age_minutes_at_source" to copyScalar(x, "age_minutes"), "temperature_c" to copyScalar(x, "temperature_c"),
-                "dew_point_c" to copyScalar(x, "dew_point_c"), "wind" to copyScalar(x, "wind"), "gust_kmh" to copyScalar(x, "gust_kmh"),
+                "dew_point_c" to copyScalar(x, "dew_point_c"),
+                "wind_direction" to s(wm?.groupValues?.get(1)), "wind_kmh" to (wm?.groupValues?.get(2)?.let { Json.num(java.math.BigDecimal(it)) } ?: Json.Null),
+                "wind_as_supplied" to s(wind), "gust_kmh" to copyScalar(x, "gust_kmh"),
                 "max_recent_gust_kmh" to copyScalar(x, "max_recent_gust_kmh"), "rain_since_9am_mm" to copyScalar(x, "rain_since_9am_mm"),
-                "compared_with" to s(x.str("compared_with")),
-                "model_comparison" to Json.arr(x.arr("model_comparison").map { mc -> Json.obj("model" to s(mc.str("model")),
-                    "model_temp_c" to copyScalar(mc, "model_temp_c"), "model_dew_point_c" to copyScalar(mc, "model_dew_point_c"),
-                    "dew_point_obs_minus_model_c" to copyScalar(mc, "dew_point_obs_minus_model_c")) }))
+                "model_comparison" to Json.obj(
+                    "point" to s(x.str("compared_with")),
+                    "valid_time" to Json.Str("not supplied by the source"),
+                    "station_to_point_distance_km" to Json.Str("not supplied by the source"),
+                    "method" to Json.Str("The Worker compares the reading with each model's value for the current hour at its check time, at the sampled point nearest the station (Worker method, severe.js)."),
+                    "models" to Json.arr(x.arr("model_comparison").map { mc -> Json.obj("model" to s(mc.str("model")),
+                        "model_run_init_utc" to s(runs[mc.str("model") ?: ""]),
+                        "model_run_source" to Json.Str("the same feed's models[] entry for this model"),
+                        "model_temp_c" to copyScalar(mc, "model_temp_c"), "model_dew_point_c" to copyScalar(mc, "model_dew_point_c"),
+                        "dew_point_obs_minus_model_c" to copyScalar(mc, "dew_point_obs_minus_model_c")) })))
         })
         return Json.obj("role" to Json.Str("Current conditions. Not conditions at a forecast valid time unless the timing rule below allows a comparison."),
             "place_station" to station,
             "timing_rule" to Json.Str("Compared with model values only within ${EvidenceReader.OBS_MATCH_HOURS} h of a local model valid time and with a station within ${EvidenceReader.OBS_MAX_KM} km."),
             "timing" to Json.obj("comparable" to Json.Bool(timing.comparable), "text" to Json.Str(timing.text)),
             "regional_stations" to regional,
-            "regional_note" to if (c.profile == Profile.STANDARD) Json.Null else s("Station readings and the app's model comparison as supplied by the severe feed (model values at the comparison time the Worker chose)."))
+            "regional_note" to if (c.profile == Profile.STANDARD) Json.Null else s("Station readings and the Worker's observation-to-model comparison. The comparison's valid time and station-to-point distance are not supplied by the source and are marked so."))
     }
 
     // ------------------------------------------------------------------ app assessment (Worker classes, verbatim)
@@ -277,11 +360,27 @@ object ReportBuilder {
     private fun assessment(c: Ctx): Json {
         val sv = c.severe ?: return Json.obj("source" to Json.Str("SEQ Weather app (not cached)"), "available" to Json.Bool(false))
         val simple = sv.obj("simple")
+        val missingModels = sv.arr("models").filter { it.str("status") != null && it.str("status") != "ok" }.mapNotNull { it.str("label") ?: it.str("model") }
         val hazards = (sv.obj("assessments") as? Json.Obj)?.members?.map { (id, a) ->
-            Json.obj("id" to Json.Str(id), "name" to s(a.str("name")), "level" to (a["level"] ?: Json.Null), "label" to s(a.str("label")),
-                "selected_place" to s(a.str("selected_place")), "models_agreeing" to (a["models_agreeing"] ?: Json.Null),
-                "by_model" to ((a.obj("by_model") as? Json.Obj)?.let { o -> Json.Obj(LinkedHashMap(o.members.mapValues { (_, v) -> if (v is Json.Str) v else Json.Null })) } ?: Json.Null),
-                "basis" to s(Fmt.line(a.str("basis"))))
+            val byModel = (a.obj("by_model") as? Json.Obj)?.members.orEmpty().mapValues { (_, v) -> (v as? Json.Str)?.value }
+            val combined = a.str("label")
+            val dist = byModel.entries.filter { it.value != null }.groupBy({ it.value!! }, { it.key }).toSortedMap()
+            val insufficient = byModel.filter { it.value == "Insufficient information" }.keys.sorted()
+            val classified = byModel.filter { it.value != null && it.value != "Insufficient information" }
+            val exact = classified.count { it.value == combined }
+            Json.obj("id" to Json.Str(id), "name" to s(a.str("name")), "level" to (a["level"] ?: Json.Null), "label" to s(combined),
+                "selected_place" to s(a.str("selected_place")),
+                "worker_support_count" to Json.obj("value" to (a["models_agreeing"] ?: Json.Null), "field" to Json.Str("models_agreeing"),
+                    "definition" to Json.Str("Models whose own class reaches AT LEAST the combined class at a sampled point where the combined class occurs. " +
+                        "Any sampled point (regional), not necessarily the place; not exact class agreement; not proof of the same hour."),
+                    "worker_basis_text" to s(Fmt.line(a.str("basis")))),
+                "regional_class_distribution" to Json.Obj(LinkedHashMap(dist.mapValues { strs(it.value.sorted()) as Json })),
+                "regional_class_scope" to Json.Str("by_model: each model's highest class across the sampled area and window (regional maximum), not a local or time-aligned class"),
+                "exact_label_matches" to Json.Str("$exact of ${classified.size} classified models show exactly the combined class '${combined ?: "?"}'"),
+                "insufficient_information" to strs(insufficient),
+                "local_common_hour_agreement" to Json.Str("not assessed: the Worker gives no per-model class at the local common hour"),
+                "time_aligned_agreement" to Json.Str("not available from the payload"),
+                "by_model" to Json.Obj(LinkedHashMap(byModel.mapValues { (_, v) -> s(v) })))
         }.orEmpty()
         val conf = sv.obj("confidence")
         return Json.obj("source" to Json.Str("SEQ Weather app (experimental, internally generated; not an official warning)"), "available" to Json.Bool(true),
@@ -290,11 +389,13 @@ object ReportBuilder {
             "what_could_happen" to s(Fmt.line(simple?.str("what_could_happen"))), "main_hazards" to s(Fmt.line(simple?.str("main_hazards"))),
             "period_that_matters" to s(simple?.str("period_that_matters")), "where" to s(Fmt.line(simple?.str("where"))),
             "hazards" to Json.arr(hazards),
+            "missing_models" to strs(missingModels),
             "app_confidence" to Json.obj("label" to s(conf?.str("label")), "reasons" to strs(conf?.arr("reasons").orEmpty().mapNotNull { (it as? Json.Str)?.value }),
                 "note" to s(Fmt.line(conf?.str("note")))),
             "level_scale" to strs(sv.arr("level_scale").mapNotNull { (it as? Json.Str)?.value }),
             "disclaimer" to s(Fmt.line(sv.str("disclaimer"))),
-            "note" to Json.Str("Classes and the confidence label are supplied by the app's Worker exactly as shown in the app. They are not probabilities and are not calibrated."))
+            "note" to Json.Str("Classes, support counts and the confidence label are supplied by the app's Worker exactly as shown in the app; their scope is stated beside them. " +
+                "Matching regional maximum classes are not exact spatial and temporal model agreement. They are not probabilities and are not calibrated."))
     }
 
     // ------------------------------------------------------------------ models and per-model evidence
@@ -319,8 +420,9 @@ object ReportBuilder {
             if (v.sourceType == null) add("value type")
         }
         return Json.obj("parameter" to Json.Str(v.param.key), "name" to Json.Str(v.param.name), "value" to v.value, "unit" to s(v.unit),
-            "status" to Json.Str(v.status), "source_type" to s(v.sourceType), "layer" to Json.Str(v.param.layer),
-            "layer_depth_km" to s(depth), "method" to s(Fmt.line(v.method)),
+            "status" to Json.Str(v.status), "source_type" to s(v.sourceType),
+            "status_note" to if (v.status == "derived") Json.Str("derived from a provider value (the source labels it '${v.sourceType}'; its method describes an adjustment)") else Json.Null, "layer" to Json.Str(v.param.layer),
+            "layer_depth_km" to s(depth), "height_reference" to s(v.param.heightReference), "method" to s(Fmt.line(v.method)),
             "converted" to if (knots != null) Json.obj("value" to Json.num(knots), "unit" to Json.Str("kt"), "rule" to Json.Str("km/h ÷ 1.852, one decimal")) else Json.Null,
             "retrieved_utc" to s(retrieved),
             "provenance_missing" to strs(missing))
@@ -329,38 +431,67 @@ object ReportBuilder {
     private fun modelEvidence(c: Ctx, compact: Boolean): Json {
         val retrieved = c.input.feed(FeedKind.SEVERE)?.retrievedAt?.toString()
         val severeAge = Fmt.minutes(c.input.feed(FeedKind.SEVERE)?.retrievedAt, c.input.referenceTime)
-        val hasLocal = c.models.any { it.role == Role.LOCAL }
-        val list = if (compact) (if (hasLocal) c.models.filter { it.role == Role.LOCAL } else c.models.take(2)) else c.models
-        val localSource = when {
-            c.severe?.obj("local_evidence") != null -> "local_evidence: every model at the place itself at one common valid hour (Worker selection: ${Fmt.line(c.severe.obj("local_evidence")?.str("selection")) ?: "not stated"})"
-            else -> "evidence: each model's own most supportive hour and point within the sampled area; a model is local only when that point is the place itself"
+        val local = c.models.filter { it.role == Role.LOCAL }
+        val picks = c.models.filter { it.role == Role.PICK_AT_PLACE }
+        val atPlace = c.models.any { it.role.atPlace }
+        val list = if (!compact) c.models else when { local.isNotEmpty() -> local; picks.isNotEmpty() -> picks; else -> c.models.take(2) }
+        val heading = when {
+            !compact -> "Model evidence by category"
+            local.isNotEmpty() -> "Local common-hour model evidence"
+            picks.isNotEmpty() -> "Most-supportive model picks at ${c.input.place.label}"
+            else -> "Nearest regional most-supportive picks"
         }
+        val le = c.severe?.obj("local_evidence")
         return Json.obj("source" to Json.Str("Numerical weather prediction models via the app's severe feed"),
-            "local_source" to Json.Str(localSource),
-            "regional_only" to Json.Bool(!hasLocal && c.models.isNotEmpty()),
-            "alignment" to Json.obj("comparable" to Json.Bool(c.align.comparable), "text" to Json.Str(c.align.text), "valid_times_aest" to strs(c.align.validTimes)),
+            "heading" to Json.Str(heading),
+            "categories" to Json.obj(
+                "local_common_hour" to Json.Str(if (le != null) "present: every model at the place itself at one common valid hour (Worker selection: ${Fmt.line(le.str("selection")) ?: "not stated"})"
+                    else "not in this feed (Worker local_evidence is not deployed); no time-aligned local comparison is available"),
+                "pick_at_place" to Json.Str("a model's own most supportive hour and point, when that point is the place itself: a selectively sampled maximum, not representative simultaneous local conditions"),
+                "regional_pick" to Json.Str("a model's own most supportive hour and point elsewhere in the sampled area; describes that place, never local agreement")),
+            "regional_only" to Json.Bool(!atPlace && c.models.isNotEmpty()),
+            "alignment" to Json.obj("comparable" to Json.Bool(c.align.comparable), "basis" to Json.Str(c.align.basis), "text" to Json.Str(c.align.text),
+                "valid_times_aest" to strs(c.align.validTimes)),
             "retrieved_utc" to s(retrieved), "age_minutes" to n(severeAge),
-            "shown" to if (compact && !hasLocal && c.models.isNotEmpty()) s("No local model: the two nearest regional models are shown, labelled regional.") else Json.Null,
+            "shown" to if (compact && !atPlace && c.models.isNotEmpty()) s("No model values at the place: the two nearest regional picks are shown, labelled regional.") else Json.Null,
             "records" to Json.arr(list.map { m ->
                 val vals = if (compact) m.values.filter { it.param.key in COMPACT_KEYS } else m.values
                 Json.obj("ref" to Json.Str(m.ref), "model" to Json.Str(m.model), "label" to Json.Str(m.label), "source_kind" to s(m.sourceKind),
-                    "role" to Json.Str(m.role.id), "point" to s(m.point), "distance_from_place_km" to n(m.distanceKm),
+                    "role" to Json.Str(m.role.id), "category" to Json.Str(m.role.label), "point" to s(m.point), "distance_from_place_km" to n(m.distanceKm),
                     "model_terrain_elevation_m" to (m.elevationM ?: Json.Null), "run_init_utc" to s(m.runInitUtc), "run_init_aest" to s(Fmt.aest(Fmt.instant(m.runInitUtc))),
                     "valid_time_aest" to s(m.validLocal), "lead_hours" to n(m.leadHours), "selection" to Json.Str(m.source),
+                    "comparison_key" to Json.Str("${m.model} | run ${m.runInitUtc ?: "?"} | valid ${m.validLocal ?: "?"} | ${m.point ?: "?"}"),
                     "note" to s(m.note), "provenance_missing" to strs(m.provenanceMissing),
                     "values" to Json.arr(vals.map { valueJson(it, retrieved) }))
             }),
+            "continuity" to Json.Str(CONTINUITY),
             "definitions" to Json.Str("Distances are from the place centre in the Worker's geography to each model grid point (great-circle, one decimal). " +
                 "Elevations are the provider's terrain height at the grid point. Lead time = valid time − model initialisation, in hours. " +
+                "Heights are marked above ground level (AGL) or above mean sea level (ASL). " +
                 "Deep-layer shear (0–6 km) and 10 m–850 hPa bulk vector shear are different quantities; 10 m–850 hPa shear is never 0–1 km shear."))
     }
 
+    /** How values in two exports (or two records) may be compared. */
+    const val CONTINUITY = "Comparing values between exports or records: (1) same model, initialisation, valid time and point = the same forecast value; " +
+        "(2) same model, point and valid time from a different initialisation = forecast evolution between runs (a legitimate comparison); " +
+        "(3) a different valid time or point = a different selection, not a change in the forecast; " +
+        "(4) different models at the same point and time = an inter-model comparison, subject to each parameter's comparability. " +
+        "Each record's comparison_key gives model, initialisation, valid time and point."
+
     private fun spread(c: Ctx): Json {
         val sp = EvidenceReader.spread(c.models, c.align)
-        return Json.obj("comparable" to Json.Bool(c.align.comparable), "text" to Json.Str(if (sp.isEmpty()) "Not computed: " + c.align.text
-                else "Range across local models valid at the same time. A spread is not a probability, and regional models are excluded."),
-            "items" to Json.arr(sp.map { x -> Json.obj("parameter" to Json.Str(x.key), "name" to Json.Str(Catalogue.param(x.key).name), "models" to Json.num(x.n.toLong()),
-                "min" to Json.num(x.min), "max" to Json.num(x.max), "range" to Json.num(x.max.subtract(x.min)), "unit" to s(x.unit), "model_labels" to strs(x.models)) }))
+        val basisText = when (c.align.basis) {
+            "local_common_hour" -> "Range across local common-hour models (same place and hour)."
+            "coincident_picks" -> "Range across most-supportive picks that coincide at the place and hour: selectively sampled maxima, not representative local conditions."
+            else -> ""
+        }
+        return Json.obj("comparable" to Json.Bool(c.align.comparable), "basis" to Json.Str(c.align.basis),
+            "text" to Json.Str(if (sp.isEmpty()) "Not computed: " + c.align.text else "$basisText A spread is not a probability; regional picks are excluded; each item states its comparability."),
+            "items" to Json.arr(sp.map { x -> Json.obj("parameter" to Json.Str(x.key), "name" to Json.Str(Catalogue.param(x.key).name),
+                "quantity" to Json.Str(x.quantity), "models" to Json.num(x.n.toLong()),
+                "min" to Json.num(x.min), "max" to Json.num(x.max), "range" to Json.num(x.max.subtract(x.min)), "unit" to s(x.unit), "model_labels" to strs(x.models),
+                "signed_values" to if (x.signedValues.isEmpty()) Json.Null else strs(x.signedValues),
+                "comparability" to Json.Str(x.comparability)) }))
     }
 
     private fun timeBlocks(c: Ctx): Json = Json.obj(
@@ -407,23 +538,27 @@ object ReportBuilder {
             val mentioned = bom.bool("storm_mentioned") ?: return@forEach
             val label = d.obj("labels")?.str("development") ?: scale.getOrNull(lvl) ?: "level $lvl"
             if (!mentioned && lvl >= 2) out.getValue(Bucket.CONFLICTING) += Finding(Bucket.CONFLICTING, Aspect.INITIATION,
-                "Official BOM forecast for $date does not mention storms, while the app's development class for that day is '$label'. The official forecast takes precedence.",
+                "Official BOM forecast for $date does not mention storms, while the app's development class for that day is '$label'. These are different products " +
+                    "(a public forecast text and an ingredient-based environment class), not a like-for-like measurement. The official forecast takes precedence.",
                 emptyList(), "bom_forecast.days[].storm_mentioned vs severe.daily[].levels.development", null)
             if (mentioned && lvl == 0) out.getValue(Bucket.CONFLICTING) += Finding(Bucket.CONFLICTING, Aspect.INITIATION,
-                "Official BOM forecast for $date mentions storms, while the app's development class for that day is '$label'. The official forecast takes precedence.",
+                "Official BOM forecast for $date mentions storms, while the app's development class for that day is '$label'. These are different products " +
+                    "(a public forecast text and an ingredient-based environment class), not a like-for-like measurement. The official forecast takes precedence.",
                 emptyList(), "bom_forecast.days[].storm_mentioned vs severe.daily[].levels.development", null)
         }
         // Missing.
         val missing = out.getValue(Bucket.MISSING)
         for (k in requiredFeeds(c.profile)) if (c.input.feed(k)?.payloadJson == null)
             missing += Finding(Bucket.MISSING, Aspect.GENERAL, "${k.label}: not in the app's cache.", emptyList(), null, null)
-        for (m in c.models.filter { it.role == Role.LOCAL }) {
+        for (m in c.models.filter { it.role.atPlace }) {
             val un = m.values.filter { !it.available }.map { it.param.name }
-            if (un.isNotEmpty()) missing += Finding(Bucket.MISSING, Aspect.GENERAL, "${m.label} (local): unavailable — ${un.joinToString(", ")}.", listOf(m.ref), null, Role.LOCAL)
-            if (m.note != null) missing += Finding(Bucket.MISSING, Aspect.GENERAL, "${m.label} (local): ${m.note}.", listOf(m.ref), null, Role.LOCAL)
+            if (un.isNotEmpty()) missing += Finding(Bucket.MISSING, Aspect.GENERAL, "${m.label} (${m.role.label}): unavailable — ${un.joinToString(", ")}.", listOf(m.ref), null, m.role)
+            if (m.note != null) missing += Finding(Bucket.MISSING, Aspect.GENERAL, "${m.label} (${m.role.label}): ${m.note}.", listOf(m.ref), null, m.role)
         }
+        if (c.models.none { it.role.atPlace } && c.severe != null)
+            missing += Finding(Bucket.MISSING, Aspect.GENERAL, "No model values for ${c.input.place.label} itself in this snapshot (regional picks only).", emptyList(), null, null)
         if (c.models.none { it.role == Role.LOCAL } && c.severe != null)
-            missing += Finding(Bucket.MISSING, Aspect.GENERAL, "No local model values for ${c.input.place.label} in this snapshot.", emptyList(), null, null)
+            missing += Finding(Bucket.MISSING, Aspect.GENERAL, "Local common-hour model evidence (Worker local_evidence) is not in this feed, so no time-aligned local comparison is available.", emptyList(), null, null)
         c.severe?.arr("models").orEmpty().filter { it.str("status") != null && it.str("status") != "ok" }.forEach { x ->
             missing += Finding(Bucket.MISSING, Aspect.GENERAL, "${x.str("label") ?: x.str("model")}: status ${x.str("status")}${Fmt.line(x.str("reason"))?.let { " ($it)" } ?: ""}.", emptyList(), null, null)
         }
@@ -444,8 +579,13 @@ object ReportBuilder {
                 lim += Finding(Bucket.LIMITATION, Aspect.GENERAL, "${f.kind.label}: retrieved $age minutes before the snapshot, beyond the app's rule (${f.staleRule ?: "${f.staleAfterMinutes} minutes"}).", emptyList(), null, null)
         }
         if (!c.align.comparable && c.models.isNotEmpty()) lim += Finding(Bucket.LIMITATION, Aspect.GENERAL, c.align.text, emptyList(), null, null)
-        if (c.severe != null && c.severe.obj("local_evidence") == null && c.models.isNotEmpty())
-            lim += Finding(Bucket.LIMITATION, Aspect.GENERAL, "Model values are each model's most supportive hour and point within the sampled area, not one common hour at the place.", emptyList(), null, null)
+        if (c.models.any { it.role != Role.LOCAL })
+            lim += Finding(Bucket.LIMITATION, Aspect.GENERAL, "Most-supportive picks are each model's own most supportive hour and point in the sampled area. They are selectively sampled " +
+                "maxima: not one common hour, not representative conditions at the place, and they can change between exports without any change in the forecast.", emptyList(), null, null)
+        val fzMethods = c.models.mapNotNull { m -> m.v("freezing_level_agl")?.takeIf { it.available }?.method }.distinct()
+        if (fzMethods.size > 1) lim += Finding(Bucket.LIMITATION, Aspect.HAIL, "Freezing level methods differ between models: ${fzMethods.joinToString(" | ")}.", emptyList(), null, null)
+        if (c.json(FeedKind.ATMOSPHERE) != null && c.profile == Profile.DEEP)
+            lim += Finding(Bucket.LIMITATION, Aspect.HAIL, "Freezing level in the model evidence is above ground level (AGL); in the atmospheric parameters it is above mean sea level (ASL). They are not directly comparable.", emptyList(), null, null)
         val approx = c.models.flatMap { m -> m.values.filter { it.status == "approximate" }.map { it.param.name } }.distinct()
         if (approx.isNotEmpty()) lim += Finding(Bucket.LIMITATION, Aspect.GENERAL, "Approximate values (as labelled by the source): ${approx.joinToString(", ")}.", emptyList(), null, null)
         if (c.models.any { it.v("low_level_shear")?.available == true })
@@ -453,16 +593,18 @@ object ReportBuilder {
         if (c.models.any { it.v("wind_difference_10m_500hpa")?.available == true })
             lim += Finding(Bucket.LIMITATION, Aspect.ORGANISATION, "The 10 m–500 hPa wind difference is not 0–6 km shear.", emptyList(), null, null)
         if (c.models.any { it.v("cape")?.available == true })
-            lim += Finding(Bucket.LIMITATION, Aspect.INITIATION, "CAPE parcel type is not stated by the provider (surface-based or most-unstable).", emptyList(), null, null)
+            lim += Finding(Bucket.LIMITATION, Aspect.INITIATION, "CAPE parcel type is not stated by the provider (surface-based or most-unstable) and may differ between models.", emptyList(), null, null)
+        if (c.models.count { it.v("cin")?.number != null } >= 1)
+            lim += Finding(Bucket.LIMITATION, Aspect.INITIATION, "CIN is shown with the provider's own sign; sign conventions differ between models, so inhibition strength is compared as |CIN|. The parcel definition is not stated.", emptyList(), null, null)
         return out
     }
 
     private fun buckets(c: Ctx, localOnlyWhenAvailable: Boolean): Json {
         val all = allBuckets(c)
-        val hasLocal = c.models.any { it.role == Role.LOCAL }
+        val hasLocal = c.models.any { it.role.atPlace }
         fun keep(f: Finding) = !(localOnlyWhenAvailable && hasLocal && f.role == Role.REGIONAL)
         return Json.obj(*Bucket.entries.map { b -> b.id to (Json.arr(all.getValue(b).filter(::keep).map(::findingJson)) as Json) }.toTypedArray(),
-            "scope" to Json.Str(if (localOnlyWhenAvailable && hasLocal) "Local models only (regional evidence is in the Deep and Severe profiles)."
+            "scope" to Json.Str(if (localOnlyWhenAvailable && hasLocal) "Model values at the place only (local common hour or most-supportive picks at the place); regional picks are in the Deep and Severe profiles."
                 else "Local and regional evidence; each item states its role."),
             "rule_note" to Json.Str("Supporting and limiting items compare values with the class definitions the app's Worker publishes (thresholds); " +
                 "they restate the app's own classes and are not new thresholds, probabilities or hazard predictions."))
@@ -472,7 +614,7 @@ object ReportBuilder {
         val all = allBuckets(c)
         // Local items first, then regional, then general notes; supporting before limiting within each role.
         fun pick(aspect: Aspect, vararg buckets: Bucket) = Json.arr(buckets.flatMapIndexed { i, b -> all.getValue(b).filter { it.aspect == aspect }.map { i to it } }
-            .sortedWith(compareBy({ when (it.second.role) { Role.LOCAL -> 0; Role.REGIONAL -> 1; null -> 2 } }, { it.first })).map { findingJson(it.second) })
+            .sortedWith(compareBy({ when (it.second.role) { Role.LOCAL -> 0; Role.PICK_AT_PLACE -> 1; Role.REGIONAL -> 2; null -> 3 } }, { it.first })).map { findingJson(it.second) })
         val uncertainty = all.getValue(Bucket.CONFLICTING) + all.getValue(Bucket.MISSING) + all.getValue(Bucket.LIMITATION).filter { it.aspect == Aspect.GENERAL }
         return Json.obj(
             "initiation" to Json.obj("title" to Json.Str(Aspect.INITIATION.title), "items" to pick(Aspect.INITIATION, Bucket.SUPPORTING, Bucket.LIMITING, Bucket.LIMITATION),
@@ -522,7 +664,8 @@ object ReportBuilder {
             "glance" to if (!full) Json.Null else (c.json(FeedKind.GLANCE)?.let { g -> Json.obj("status" to s(g.str("status")), "checked_utc" to s(g.str("checked_utc"))) } ?: Json.Null),
             "what_could_happen" to s(Fmt.line(c.severe?.obj("simple")?.str("what_could_happen"))))
         return Json.obj("official_bom" to official, "app_guidance" to production,
-            "note" to Json.Str("The official BOM forecast and the app's model guidance are attributed separately and are not merged."))
+            "note" to Json.Str("The official BOM forecast and the app's model guidance are attributed separately and are not merged. They are different products: " +
+                "a public forecast text, a model grid-cell value and an ingredient-based class are not like-for-like measurements."))
     }
 
     private fun atmosphere(c: Ctx): Json {
@@ -534,7 +677,10 @@ object ReportBuilder {
             "models" to Json.arr(a.arr("models").map { x -> Json.obj("model" to s(x.str("label") ?: x.str("model")), "status" to s(x.str("status")),
                 "fields" to ((x.obj("fields") as? Json.Obj)?.let { o -> Json.Obj(LinkedHashMap(o.members.toSortedMap().mapValues { (_, v) -> if (v is Json.Str) v else Json.Null })) } ?: Json.Null)) }),
             "field_info" to ((a.obj("field_info") as? Json.Obj)?.let { o -> Json.Obj(LinkedHashMap(o.members.toSortedMap().mapValues { (_, v) ->
-                Json.obj("label" to s(v.str("label")), "unit" to s(v.str("unit")), "note" to s(Fmt.line(v.str("note")))) })) } ?: Json.Null),
+                Json.obj("label" to s(v.str("label")), "unit" to s(v.str("unit")),
+                    "height_reference" to s(v.str("unit")?.let { u -> when { "sea level" in u -> ASL; "above ground" in u -> AGL; else -> null } }),
+                    "note" to s(Fmt.line(v.str("note")))) })) } ?: Json.Null),
+            "height_note" to Json.Str("Heights in this section are as the source states them; the freezing level here is above mean sea level (ASL), unlike the above-ground (AGL) freezing level in the model evidence."),
             "notes" to strs(a.arr("notes").mapNotNull { (it as? Json.Str)?.value?.let { l -> Fmt.line(l) } }))
     }
 

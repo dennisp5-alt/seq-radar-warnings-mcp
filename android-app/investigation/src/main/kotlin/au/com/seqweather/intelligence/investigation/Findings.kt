@@ -33,10 +33,13 @@ data class Finding(val bucket: Bucket, val aspect: Aspect, val text: String, val
  * probabilities or hazard classifications, and they are not universal meteorological boundaries.
  */
 object Findings {
-    private fun who(m: ModelRec): String = when (m.role) {
-        Role.LOCAL -> "${m.label} (local${m.point?.let { ", $it" } ?: ""}${m.validLocal?.let { ", valid ${Fmt.aest(Fmt.local(it))}" } ?: ""})"
-        Role.REGIONAL -> "${m.label} (regional: ${m.point ?: "unnamed point"}${m.distanceKm?.let { ", ${Fmt.plain(it)} km away" } ?: ""}" +
-            "${m.validLocal?.let { ", valid ${Fmt.aest(Fmt.local(it))}" } ?: ""})"
+    private fun who(m: ModelRec): String {
+        val valid = m.validLocal?.let { ", valid ${Fmt.aest(Fmt.local(it))}" } ?: ""
+        return when (m.role) {
+            Role.LOCAL -> "${m.label} (local common hour${m.point?.let { ", $it" } ?: ""}$valid)"
+            Role.PICK_AT_PLACE -> "${m.label} (most-supportive pick at ${m.point ?: "the place"}$valid)"
+            Role.REGIONAL -> "${m.label} (regional pick: ${m.point ?: "unnamed point"}${m.distanceKm?.let { ", ${Fmt.plain(it)} km away" } ?: ""}$valid)"
+        }
     }
 
     private fun show(v: ValueRec): String = "${v.number?.let { Fmt.plain(it) } ?: "?"} ${v.unit ?: ""}".trim()
@@ -151,17 +154,20 @@ object Findings {
      */
     fun localClassConflicts(models: List<ModelRec>, align: EvidenceReader.Alignment, th: WorkerThresholds): List<Finding> {
         if (!align.comparable || !th.present) return emptyList()
-        val local = models.filter { it.role == Role.LOCAL }
+        val members = align.members
+        val what = if (align.basis == "local_common_hour") "Local common-hour models (same place and hour)"
+            else "Most-supportive picks that coincide at the place and hour (selectively sampled maxima)"
         return CLASS_RULES.mapNotNull { r ->
             val classes = th.classes(r.threshold)
             if (classes.isEmpty()) return@mapNotNull null
-            val byModel = local.mapNotNull { m -> m.v(r.key)?.number?.let { x -> Triple(m, x, classAscending(x, classes)?.first ?: "below '${classes[0].first}'") } }
+            val byModel = members.mapNotNull { m -> m.v(r.key)?.number?.let { x -> Triple(m, x, classAscending(x, classes)?.first ?: "below '${classes[0].first}'") } }
             if (byModel.size < 2 || byModel.map { it.third }.distinct().size < 2) return@mapNotNull null
             val p = Catalogue.param(r.key)
             Finding(Bucket.CONFLICTING, r.aspect,
-                "Local models valid at the same time fall in different app classes for ${p.name}: " +
-                    byModel.joinToString("; ") { "${it.first.label} ${Fmt.plain(it.second)} (${it.third})" } + ".",
-                byModel.map { it.first.ref }, "thresholds.${r.threshold}", Role.LOCAL)
+                "$what fall in different app classes for ${p.name}: " +
+                    byModel.joinToString("; ") { "${it.first.label} ${Fmt.plain(it.second)} (${it.third})" } + "." +
+                    (Comparability.note(r.key)?.let { " Comparability: $it." } ?: ""),
+                byModel.map { it.first.ref }, "thresholds.${r.threshold}", members.first().role)
         }
     }
 }

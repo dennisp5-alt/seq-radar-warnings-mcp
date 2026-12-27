@@ -1,11 +1,11 @@
 {
-  "schema": "inv-1",
+  "schema": "inv-2",
   "profile": "severe",
   "title": "Severe Weather Investigation: Toowoomba",
-  "notice": "This report is an evidence snapshot assembled from data the SEQ Weather app had already retrieved. It is not a forecast, a warning or a probability, and it does not replace official Bureau of Meteorology warnings, which always take precedence. App classes are the app's own experimental categories, not universal meteorological boundaries. Missing information is not evidence for or against any weather event.",
+  "notice": "This report is an evidence snapshot assembled from data the SEQ Weather app had already retrieved. It is not a forecast, a warning or a probability, and it does not replace official warnings from the Bureau of Meteorology or Queensland Government, which always take precedence. App classes are the app's own experimental categories, not universal meteorological boundaries. Missing information is not evidence for or against any weather event.",
   "generator": {
     "engine": "SEQ Weather Investigation Export Engine",
-    "engine_version": "1.0.0"
+    "engine_version": "1.1.0"
   },
   "app_version": "0.9.4-test",
   "place": {
@@ -26,13 +26,14 @@
   "sources": [
     {
       "feed": "warnings",
-      "label": "Official BOM warnings",
-      "status": "not cached",
+      "label": "Official warnings (BOM and Queensland Government)",
+      "availability": "not cached",
+      "status": null,
       "retrieved_utc": null,
       "retrieved_aest": null,
       "source_checked_utc": null,
       "age_minutes": null,
-      "freshness": "not cached",
+      "freshness": "not assessed",
       "freshness_rule": null,
       "saved_copy": false,
       "note": null
@@ -40,12 +41,13 @@
     {
       "feed": "observations",
       "label": "Station observations (BOM)",
-      "status": "not cached",
+      "availability": "not cached",
+      "status": null,
       "retrieved_utc": null,
       "retrieved_aest": null,
       "source_checked_utc": null,
       "age_minutes": null,
-      "freshness": "not cached",
+      "freshness": "not assessed",
       "freshness_rule": null,
       "saved_copy": false,
       "note": null
@@ -53,6 +55,7 @@
     {
       "feed": "severe",
       "label": "Severe weather ingredients (app assessment)",
+      "availability": "cached",
       "status": null,
       "retrieved_utc": "2026-12-26T00:26:00Z",
       "retrieved_aest": "Sat 26 Dec 2026 10:26 AEST",
@@ -71,26 +74,45 @@
       "observations",
       "severe"
     ],
+    "feeds_available": false,
     "missing_feeds": [
-      "Official BOM warnings",
+      "Official warnings (BOM and Queensland Government)",
       "Station observations (BOM)"
     ],
     "unreadable_feeds": [],
+    "fresh_feeds": [
+      "Severe weather ingredients (app assessment)"
+    ],
     "stale_or_saved_feeds": [],
-    "summary": "Incomplete cache: not cached: Official BOM warnings, Station observations (BOM)."
+    "freshness_not_assessed_feeds": [],
+    "evidence": {
+      "official warning feed read": false,
+      "station observation for the place": false,
+      "model evidence": true,
+      "local common-hour model evidence (Worker local_evidence)": true,
+      "model values at the place itself (local or most-supportive pick)": true
+    },
+    "summary": "INCOMPLETE CACHE: not cached: Official warnings (BOM and Queensland Government), Station observations (BOM). Freshness: fresh under the app's rules: Severe weather ingredients (app assessment). Evidence: official warning feed read no; station observation for the place no; model evidence yes; local common-hour model evidence (Worker local_evidence) yes; model values at the place itself (local or most-supportive pick) yes.",
+    "complete_means": "Every required feed is cached, readable and not stale under an app rule. It does not mean the scientific evidence is complete; see 'evidence'."
   },
   "official_warnings": {
-    "source": "Bureau of Meteorology (official)",
+    "title": "Official warnings (Bureau of Meteorology and Queensland Government)",
     "status": null,
     "feed_ok": true,
     "checked_utc": "2026-12-26T00:25:57.980Z",
+    "evaluated_at": "2026-12-26T00:30:00Z",
     "summary": "No active BOM warning matched this area in the feed.",
-    "matched": [],
-    "possible": [],
-    "other_count": 0,
-    "other": [],
-    "official_page": "https://www.bom.gov.au/qld/warnings/",
-    "note": "Official warnings are reproduced from the BOM feed and are separate from the app's own classes."
+    "issuers": {},
+    "relevant": [],
+    "other_current_or_unverifiable_count": 0,
+    "other_current_or_unverifiable": [],
+    "not_current_count": 0,
+    "not_current": [],
+    "official_pages": [
+      "https://www.bom.gov.au/qld/warnings/",
+      "https://www.disaster.qld.gov.au/current-warnings"
+    ],
+    "note": "Warnings are reproduced as issued, each with its own issuer, relevance and currency. Relevance and currency are separate: a relevant warning whose expiry cannot be verified stays listed with the relevant ones. Currency is judged at the snapshot reference time. Official warnings are separate from the app's own classes."
   },
   "observations": {
     "role": "Current conditions. Not conditions at a forecast valid time unless the timing rule below allows a comparison.",
@@ -101,7 +123,7 @@
       "text": "Observation time unknown: treated as current conditions only."
     },
     "regional_stations": [],
-    "regional_note": "Station readings and the app's model comparison as supplied by the severe feed (model values at the comparison time the Worker chose)."
+    "regional_note": "Station readings and the Worker's observation-to-model comparison. The comparison's valid time and station-to-point distance are not supplied by the source and are marked so."
   },
   "app_assessment": {
     "source": "SEQ Weather app (experimental, internally generated; not an official warning)",
@@ -116,6 +138,7 @@
     "period_that_matters": null,
     "where": null,
     "hazards": [],
+    "missing_models": [],
     "app_confidence": {
       "label": null,
       "reasons": [],
@@ -123,7 +146,7 @@
     },
     "level_scale": [],
     "disclaimer": null,
-    "note": "Classes and the confidence label are supplied by the app's Worker exactly as shown in the app. They are not probabilities and are not calibrated."
+    "note": "Classes, support counts and the confidence label are supplied by the app's Worker exactly as shown in the app; their scope is stated beside them. Matching regional maximum classes are not exact spatial and temporal model agreement. They are not probabilities and are not calibrated."
   },
   "severe_structure": {
     "initiation": {
@@ -131,8 +154,8 @@
       "items": [
         {
           "aspect": "initiation",
-          "role": "local",
-          "text": "CAPE 750 J/kg — ECMWF IFS 0.25° (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (250) for instability.",
+          "role": "local_common_hour",
+          "text": "CAPE 750 J/kg — ECMWF IFS 0.25° (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (250) for instability.",
           "refs": [
             "local-1-ecmwf_ifs025"
           ],
@@ -140,8 +163,8 @@
         },
         {
           "aspect": "initiation",
-          "role": "local",
-          "text": "CAPE 1020 J/kg — NOAA GFS (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'elevated' class (1000) for instability.",
+          "role": "local_common_hour",
+          "text": "CAPE 1020 J/kg — NOAA GFS (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'elevated' class (1000) for instability.",
           "refs": [
             "local-2-ncep_gfs_seamless"
           ],
@@ -149,8 +172,8 @@
         },
         {
           "aspect": "initiation",
-          "role": "local",
-          "text": "CAPE 470 J/kg — DWD ICON Global (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (250) for instability.",
+          "role": "local_common_hour",
+          "text": "CAPE 470 J/kg — DWD ICON Global (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (250) for instability.",
           "refs": [
             "local-3-dwd_icon_global"
           ],
@@ -158,8 +181,8 @@
         },
         {
           "aspect": "initiation",
-          "role": "local",
-          "text": "CAPE 830 J/kg — UK Met Office Global 10 km (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (250) for instability.",
+          "role": "local_common_hour",
+          "text": "CAPE 830 J/kg — UK Met Office Global 10 km (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (250) for instability.",
           "refs": [
             "local-4-ukmo_global_deterministic_10km"
           ],
@@ -167,44 +190,51 @@
         },
         {
           "aspect": "initiation",
-          "role": "regional",
-          "text": "CAPE 1160 J/kg — NOAA GFS (regional: Gatton, 27.1 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'elevated' class (1000) for instability.",
+          "role": "regional_pick",
+          "text": "CAPE 1160 J/kg — NOAA GFS (regional pick: Gatton, 27.1 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'elevated' class (1000) for instability.",
           "refs": [
-            "regional-2-ncep_gfs_seamless"
+            "regional-pick-2-ncep_gfs_seamless"
           ],
           "rule": "thresholds.cape_jkg: some 250, elevated 1000, strong 2000 — Model CAPE (provider definition varies: surface-based or most-unstable)."
         },
         {
           "aspect": "initiation",
-          "role": "regional",
-          "text": "CAPE 670 J/kg — UK Met Office Global 10 km (regional: Ipswich, 76.1 km away, valid Mon 28 Dec 2026 06:00 AEST): at or above the app's 'some' class (250) for instability.",
+          "role": "regional_pick",
+          "text": "CAPE 670 J/kg — UK Met Office Global 10 km (regional pick: Ipswich, 76.1 km away, valid Mon 28 Dec 2026 06:00 AEST): at or above the app's 'some' class (250) for instability.",
           "refs": [
-            "regional-4-ukmo_global_deterministic_10km"
+            "regional-pick-4-ukmo_global_deterministic_10km"
           ],
           "rule": "thresholds.cape_jkg: some 250, elevated 1000, strong 2000 — Model CAPE (provider definition varies: surface-based or most-unstable)."
         },
         {
           "aspect": "initiation",
-          "role": "regional",
-          "text": "CAPE 1160 J/kg — ECMWF IFS 0.25° (regional: Ipswich, 78.8 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'elevated' class (1000) for instability.",
+          "role": "regional_pick",
+          "text": "CAPE 1160 J/kg — ECMWF IFS 0.25° (regional pick: Ipswich, 78.8 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'elevated' class (1000) for instability.",
           "refs": [
-            "regional-1-ecmwf_ifs025"
+            "regional-pick-1-ecmwf_ifs025"
           ],
           "rule": "thresholds.cape_jkg: some 250, elevated 1000, strong 2000 — Model CAPE (provider definition varies: surface-based or most-unstable)."
         },
         {
           "aspect": "initiation",
-          "role": "regional",
-          "text": "CAPE 900 J/kg — DWD ICON Global (regional: Ipswich, 79.5 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (250) for instability.",
+          "role": "regional_pick",
+          "text": "CAPE 900 J/kg — DWD ICON Global (regional pick: Ipswich, 79.5 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (250) for instability.",
           "refs": [
-            "regional-3-dwd_icon_global"
+            "regional-pick-3-dwd_icon_global"
           ],
           "rule": "thresholds.cape_jkg: some 250, elevated 1000, strong 2000 — Model CAPE (provider definition varies: surface-based or most-unstable)."
         },
         {
           "aspect": "initiation",
           "role": null,
-          "text": "CAPE parcel type is not stated by the provider (surface-based or most-unstable).",
+          "text": "CAPE parcel type is not stated by the provider (surface-based or most-unstable) and may differ between models.",
+          "refs": [],
+          "rule": null
+        },
+        {
+          "aspect": "initiation",
+          "role": null,
+          "text": "CIN is shown with the provider's own sign; sign conventions differ between models, so inhibition strength is compared as |CIN|. The parcel definition is not stated.",
           "refs": [],
           "rule": null
         }
@@ -216,8 +246,8 @@
       "items": [
         {
           "aspect": "organisation",
-          "role": "local",
-          "text": "Deep-layer shear (0–6 km) 48.7 km/h — ECMWF IFS 0.25° (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
+          "role": "local_common_hour",
+          "text": "Deep-layer shear (0–6 km) 48.7 km/h — ECMWF IFS 0.25° (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
           "refs": [
             "local-1-ecmwf_ifs025"
           ],
@@ -225,8 +255,8 @@
         },
         {
           "aspect": "organisation",
-          "role": "local",
-          "text": "Deep-layer shear (0–6 km) 50.9 km/h — NOAA GFS (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
+          "role": "local_common_hour",
+          "text": "Deep-layer shear (0–6 km) 50.9 km/h — NOAA GFS (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
           "refs": [
             "local-2-ncep_gfs_seamless"
           ],
@@ -234,8 +264,8 @@
         },
         {
           "aspect": "organisation",
-          "role": "local",
-          "text": "Deep-layer shear (0–6 km) 48.4 km/h — DWD ICON Global (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
+          "role": "local_common_hour",
+          "text": "Deep-layer shear (0–6 km) 48.4 km/h — DWD ICON Global (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
           "refs": [
             "local-3-dwd_icon_global"
           ],
@@ -243,8 +273,8 @@
         },
         {
           "aspect": "organisation",
-          "role": "local",
-          "text": "Deep-layer shear (0–6 km) 33.8 km/h — UK Met Office Global 10 km (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 37) for organisation if storms form; the app counts no support from it.",
+          "role": "local_common_hour",
+          "text": "Deep-layer shear (0–6 km) 33.8 km/h — UK Met Office Global 10 km (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 37) for organisation if storms form; the app counts no support from it.",
           "refs": [
             "local-4-ukmo_global_deterministic_10km"
           ],
@@ -252,37 +282,37 @@
         },
         {
           "aspect": "organisation",
-          "role": "regional",
-          "text": "Deep-layer shear (0–6 km) 38.9 km/h — NOAA GFS (regional: Gatton, 27.1 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
+          "role": "regional_pick",
+          "text": "Deep-layer shear (0–6 km) 38.9 km/h — NOAA GFS (regional pick: Gatton, 27.1 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
           "refs": [
-            "regional-2-ncep_gfs_seamless"
+            "regional-pick-2-ncep_gfs_seamless"
           ],
           "rule": "thresholds.bulk_shear_0_6km_kmh: some 37, elevated 56, strong 74 — ≈20, 30, 40 knots: multicell, organised multicell/supercell-supportive, strongly supercell-supportive."
         },
         {
           "aspect": "organisation",
-          "role": "regional",
-          "text": "Deep-layer shear (0–6 km) 37.2 km/h — UK Met Office Global 10 km (regional: Ipswich, 76.1 km away, valid Mon 28 Dec 2026 06:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
+          "role": "regional_pick",
+          "text": "Deep-layer shear (0–6 km) 37.2 km/h — UK Met Office Global 10 km (regional pick: Ipswich, 76.1 km away, valid Mon 28 Dec 2026 06:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
           "refs": [
-            "regional-4-ukmo_global_deterministic_10km"
+            "regional-pick-4-ukmo_global_deterministic_10km"
           ],
           "rule": "thresholds.bulk_shear_0_6km_kmh: some 37, elevated 56, strong 74 — ≈20, 30, 40 knots: multicell, organised multicell/supercell-supportive, strongly supercell-supportive."
         },
         {
           "aspect": "organisation",
-          "role": "regional",
-          "text": "Deep-layer shear (0–6 km) 48.4 km/h — ECMWF IFS 0.25° (regional: Ipswich, 78.8 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
+          "role": "regional_pick",
+          "text": "Deep-layer shear (0–6 km) 48.4 km/h — ECMWF IFS 0.25° (regional pick: Ipswich, 78.8 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
           "refs": [
-            "regional-1-ecmwf_ifs025"
+            "regional-pick-1-ecmwf_ifs025"
           ],
           "rule": "thresholds.bulk_shear_0_6km_kmh: some 37, elevated 56, strong 74 — ≈20, 30, 40 knots: multicell, organised multicell/supercell-supportive, strongly supercell-supportive."
         },
         {
           "aspect": "organisation",
-          "role": "regional",
-          "text": "Deep-layer shear (0–6 km) 38.6 km/h — DWD ICON Global (regional: Ipswich, 79.5 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
+          "role": "regional_pick",
+          "text": "Deep-layer shear (0–6 km) 38.6 km/h — DWD ICON Global (regional pick: Ipswich, 79.5 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
           "refs": [
-            "regional-3-dwd_icon_global"
+            "regional-pick-3-dwd_icon_global"
           ],
           "rule": "thresholds.bulk_shear_0_6km_kmh: some 37, elevated 56, strong 74 — ≈20, 30, 40 knots: multicell, organised multicell/supercell-supportive, strongly supercell-supportive."
         },
@@ -300,8 +330,8 @@
       "hail": [
         {
           "aspect": "hail",
-          "role": "local",
-          "text": "Freezing level 4165 m — ECMWF IFS 0.25° (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's favourable level (4300 m).",
+          "role": "local_common_hour",
+          "text": "Freezing level 4165 m — ECMWF IFS 0.25° (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's favourable level (4300 m).",
           "refs": [
             "local-1-ecmwf_ifs025"
           ],
@@ -309,8 +339,8 @@
         },
         {
           "aspect": "hail",
-          "role": "local",
-          "text": "Freezing level 4062 m — NOAA GFS (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's favourable level (4300 m).",
+          "role": "local_common_hour",
+          "text": "Freezing level 4062 m — NOAA GFS (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's favourable level (4300 m).",
           "refs": [
             "local-2-ncep_gfs_seamless"
           ],
@@ -318,8 +348,8 @@
         },
         {
           "aspect": "hail",
-          "role": "local",
-          "text": "Freezing level 3952 m — DWD ICON Global (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's favourable level (4300 m).",
+          "role": "local_common_hour",
+          "text": "Freezing level 3952 m — DWD ICON Global (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's favourable level (4300 m).",
           "refs": [
             "local-3-dwd_icon_global"
           ],
@@ -327,8 +357,8 @@
         },
         {
           "aspect": "hail",
-          "role": "local",
-          "text": "Freezing level 3999 m — UK Met Office Global 10 km (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's favourable level (4300 m).",
+          "role": "local_common_hour",
+          "text": "Freezing level 3999 m — UK Met Office Global 10 km (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's favourable level (4300 m).",
           "refs": [
             "local-4-ukmo_global_deterministic_10km"
           ],
@@ -336,8 +366,8 @@
         },
         {
           "aspect": "hail",
-          "role": "local",
-          "text": "700–500 hPa lapse rate 5.43 °C/km — ECMWF IFS 0.25° (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+          "role": "local_common_hour",
+          "text": "700–500 hPa lapse rate 5.43 °C/km — ECMWF IFS 0.25° (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
           "refs": [
             "local-1-ecmwf_ifs025"
           ],
@@ -345,8 +375,8 @@
         },
         {
           "aspect": "hail",
-          "role": "local",
-          "text": "700–500 hPa lapse rate 6.36 °C/km — NOAA GFS (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+          "role": "local_common_hour",
+          "text": "700–500 hPa lapse rate 6.36 °C/km — NOAA GFS (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
           "refs": [
             "local-2-ncep_gfs_seamless"
           ],
@@ -354,8 +384,8 @@
         },
         {
           "aspect": "hail",
-          "role": "local",
-          "text": "700–500 hPa lapse rate 5.71 °C/km — DWD ICON Global (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+          "role": "local_common_hour",
+          "text": "700–500 hPa lapse rate 5.71 °C/km — DWD ICON Global (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
           "refs": [
             "local-3-dwd_icon_global"
           ],
@@ -363,8 +393,8 @@
         },
         {
           "aspect": "hail",
-          "role": "local",
-          "text": "700–500 hPa lapse rate 4.89 °C/km — UK Met Office Global 10 km (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+          "role": "local_common_hour",
+          "text": "700–500 hPa lapse rate 4.89 °C/km — UK Met Office Global 10 km (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
           "refs": [
             "local-4-ukmo_global_deterministic_10km"
           ],
@@ -372,73 +402,73 @@
         },
         {
           "aspect": "hail",
-          "role": "regional",
-          "text": "700–500 hPa lapse rate 6.22 °C/km — NOAA GFS (regional: Gatton, 27.1 km away, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+          "role": "regional_pick",
+          "text": "700–500 hPa lapse rate 6.22 °C/km — NOAA GFS (regional pick: Gatton, 27.1 km away, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
           "refs": [
-            "regional-2-ncep_gfs_seamless"
+            "regional-pick-2-ncep_gfs_seamless"
           ],
           "rule": "thresholds.lapse_rate_700_500_c_per_km: some 6.5, elevated 7, strong 7.5 — Steep mid-level lapse rates support hail growth."
         },
         {
           "aspect": "hail",
-          "role": "regional",
-          "text": "Freezing level 4580 m — NOAA GFS (regional: Gatton, 27.1 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.",
+          "role": "regional_pick",
+          "text": "Freezing level 4580 m — NOAA GFS (regional pick: Gatton, 27.1 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.",
           "refs": [
-            "regional-2-ncep_gfs_seamless"
+            "regional-pick-2-ncep_gfs_seamless"
           ],
           "rule": "thresholds.freezing_level_agl_m: favourable below 4300 — Lower freezing level above ground helps hail reach the ground unmelted."
         },
         {
           "aspect": "hail",
-          "role": "regional",
-          "text": "700–500 hPa lapse rate 5.25 °C/km — UK Met Office Global 10 km (regional: Ipswich, 76.1 km away, valid Mon 28 Dec 2026 06:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+          "role": "regional_pick",
+          "text": "700–500 hPa lapse rate 5.25 °C/km — UK Met Office Global 10 km (regional pick: Ipswich, 76.1 km away, valid Mon 28 Dec 2026 06:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
           "refs": [
-            "regional-4-ukmo_global_deterministic_10km"
+            "regional-pick-4-ukmo_global_deterministic_10km"
           ],
           "rule": "thresholds.lapse_rate_700_500_c_per_km: some 6.5, elevated 7, strong 7.5 — Steep mid-level lapse rates support hail growth."
         },
         {
           "aspect": "hail",
-          "role": "regional",
-          "text": "Freezing level 4765 m — UK Met Office Global 10 km (regional: Ipswich, 76.1 km away, valid Mon 28 Dec 2026 06:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.",
+          "role": "regional_pick",
+          "text": "Freezing level 4765 m — UK Met Office Global 10 km (regional pick: Ipswich, 76.1 km away, valid Mon 28 Dec 2026 06:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.",
           "refs": [
-            "regional-4-ukmo_global_deterministic_10km"
+            "regional-pick-4-ukmo_global_deterministic_10km"
           ],
           "rule": "thresholds.freezing_level_agl_m: favourable below 4300 — Lower freezing level above ground helps hail reach the ground unmelted."
         },
         {
           "aspect": "hail",
-          "role": "regional",
-          "text": "700–500 hPa lapse rate 5.65 °C/km — ECMWF IFS 0.25° (regional: Ipswich, 78.8 km away, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+          "role": "regional_pick",
+          "text": "700–500 hPa lapse rate 5.65 °C/km — ECMWF IFS 0.25° (regional pick: Ipswich, 78.8 km away, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
           "refs": [
-            "regional-1-ecmwf_ifs025"
+            "regional-pick-1-ecmwf_ifs025"
           ],
           "rule": "thresholds.lapse_rate_700_500_c_per_km: some 6.5, elevated 7, strong 7.5 — Steep mid-level lapse rates support hail growth."
         },
         {
           "aspect": "hail",
-          "role": "regional",
-          "text": "Freezing level 4766 m — ECMWF IFS 0.25° (regional: Ipswich, 78.8 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.",
+          "role": "regional_pick",
+          "text": "Freezing level 4766 m — ECMWF IFS 0.25° (regional pick: Ipswich, 78.8 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.",
           "refs": [
-            "regional-1-ecmwf_ifs025"
+            "regional-pick-1-ecmwf_ifs025"
           ],
           "rule": "thresholds.freezing_level_agl_m: favourable below 4300 — Lower freezing level above ground helps hail reach the ground unmelted."
         },
         {
           "aspect": "hail",
-          "role": "regional",
-          "text": "700–500 hPa lapse rate 5.77 °C/km — DWD ICON Global (regional: Ipswich, 79.5 km away, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+          "role": "regional_pick",
+          "text": "700–500 hPa lapse rate 5.77 °C/km — DWD ICON Global (regional pick: Ipswich, 79.5 km away, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
           "refs": [
-            "regional-3-dwd_icon_global"
+            "regional-pick-3-dwd_icon_global"
           ],
           "rule": "thresholds.lapse_rate_700_500_c_per_km: some 6.5, elevated 7, strong 7.5 — Steep mid-level lapse rates support hail growth."
         },
         {
           "aspect": "hail",
-          "role": "regional",
-          "text": "Freezing level 4631 m — DWD ICON Global (regional: Ipswich, 79.5 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.",
+          "role": "regional_pick",
+          "text": "Freezing level 4631 m — DWD ICON Global (regional pick: Ipswich, 79.5 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.",
           "refs": [
-            "regional-3-dwd_icon_global"
+            "regional-pick-3-dwd_icon_global"
           ],
           "rule": "thresholds.freezing_level_agl_m: favourable below 4300 — Lower freezing level above ground helps hail reach the ground unmelted."
         },
@@ -453,8 +483,8 @@
       "heavy_rain": [
         {
           "aspect": "rain",
-          "role": "local",
-          "text": "Precipitable water 32.1 mm — ECMWF IFS 0.25° (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (30) for heavy rain.",
+          "role": "local_common_hour",
+          "text": "Precipitable water 32.1 mm — ECMWF IFS 0.25° (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (30) for heavy rain.",
           "refs": [
             "local-1-ecmwf_ifs025"
           ],
@@ -462,8 +492,8 @@
         },
         {
           "aspect": "rain",
-          "role": "local",
-          "text": "Precipitable water 37.4 mm — NOAA GFS (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (30) for heavy rain.",
+          "role": "local_common_hour",
+          "text": "Precipitable water 37.4 mm — NOAA GFS (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (30) for heavy rain.",
           "refs": [
             "local-2-ncep_gfs_seamless"
           ],
@@ -471,19 +501,19 @@
         },
         {
           "aspect": "rain",
-          "role": "regional",
-          "text": "Precipitable water 40.4 mm — NOAA GFS (regional: Gatton, 27.1 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'elevated' class (40) for heavy rain.",
+          "role": "regional_pick",
+          "text": "Precipitable water 40.4 mm — NOAA GFS (regional pick: Gatton, 27.1 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'elevated' class (40) for heavy rain.",
           "refs": [
-            "regional-2-ncep_gfs_seamless"
+            "regional-pick-2-ncep_gfs_seamless"
           ],
           "rule": "thresholds.precipitable_water_mm: some 30, elevated 40, strong 50 — Column moisture for heavy rain."
         },
         {
           "aspect": "rain",
-          "role": "regional",
-          "text": "Precipitable water 41.4 mm — ECMWF IFS 0.25° (regional: Ipswich, 78.8 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'elevated' class (40) for heavy rain.",
+          "role": "regional_pick",
+          "text": "Precipitable water 41.4 mm — ECMWF IFS 0.25° (regional pick: Ipswich, 78.8 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'elevated' class (40) for heavy rain.",
           "refs": [
-            "regional-1-ecmwf_ifs025"
+            "regional-pick-1-ecmwf_ifs025"
           ],
           "rule": "thresholds.precipitable_water_mm: some 30, elevated 40, strong 50 — Column moisture for heavy rain."
         }
@@ -494,8 +524,8 @@
     "limiting_factors": [
       {
         "aspect": "hail",
-        "role": "local",
-        "text": "700–500 hPa lapse rate 5.43 °C/km — ECMWF IFS 0.25° (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+        "role": "local_common_hour",
+        "text": "700–500 hPa lapse rate 5.43 °C/km — ECMWF IFS 0.25° (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
         "refs": [
           "local-1-ecmwf_ifs025"
         ],
@@ -503,8 +533,8 @@
       },
       {
         "aspect": "hail",
-        "role": "local",
-        "text": "700–500 hPa lapse rate 6.36 °C/km — NOAA GFS (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+        "role": "local_common_hour",
+        "text": "700–500 hPa lapse rate 6.36 °C/km — NOAA GFS (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
         "refs": [
           "local-2-ncep_gfs_seamless"
         ],
@@ -512,8 +542,8 @@
       },
       {
         "aspect": "hail",
-        "role": "local",
-        "text": "700–500 hPa lapse rate 5.71 °C/km — DWD ICON Global (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+        "role": "local_common_hour",
+        "text": "700–500 hPa lapse rate 5.71 °C/km — DWD ICON Global (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
         "refs": [
           "local-3-dwd_icon_global"
         ],
@@ -521,8 +551,8 @@
       },
       {
         "aspect": "organisation",
-        "role": "local",
-        "text": "Deep-layer shear (0–6 km) 33.8 km/h — UK Met Office Global 10 km (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 37) for organisation if storms form; the app counts no support from it.",
+        "role": "local_common_hour",
+        "text": "Deep-layer shear (0–6 km) 33.8 km/h — UK Met Office Global 10 km (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 37) for organisation if storms form; the app counts no support from it.",
         "refs": [
           "local-4-ukmo_global_deterministic_10km"
         ],
@@ -530,8 +560,8 @@
       },
       {
         "aspect": "hail",
-        "role": "local",
-        "text": "700–500 hPa lapse rate 4.89 °C/km — UK Met Office Global 10 km (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+        "role": "local_common_hour",
+        "text": "700–500 hPa lapse rate 4.89 °C/km — UK Met Office Global 10 km (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
         "refs": [
           "local-4-ukmo_global_deterministic_10km"
         ],
@@ -539,73 +569,73 @@
       },
       {
         "aspect": "hail",
-        "role": "regional",
-        "text": "700–500 hPa lapse rate 6.22 °C/km — NOAA GFS (regional: Gatton, 27.1 km away, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+        "role": "regional_pick",
+        "text": "700–500 hPa lapse rate 6.22 °C/km — NOAA GFS (regional pick: Gatton, 27.1 km away, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
         "refs": [
-          "regional-2-ncep_gfs_seamless"
+          "regional-pick-2-ncep_gfs_seamless"
         ],
         "rule": "thresholds.lapse_rate_700_500_c_per_km: some 6.5, elevated 7, strong 7.5 — Steep mid-level lapse rates support hail growth."
       },
       {
         "aspect": "hail",
-        "role": "regional",
-        "text": "Freezing level 4580 m — NOAA GFS (regional: Gatton, 27.1 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.",
+        "role": "regional_pick",
+        "text": "Freezing level 4580 m — NOAA GFS (regional pick: Gatton, 27.1 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.",
         "refs": [
-          "regional-2-ncep_gfs_seamless"
+          "regional-pick-2-ncep_gfs_seamless"
         ],
         "rule": "thresholds.freezing_level_agl_m: favourable below 4300 — Lower freezing level above ground helps hail reach the ground unmelted."
       },
       {
         "aspect": "hail",
-        "role": "regional",
-        "text": "700–500 hPa lapse rate 5.25 °C/km — UK Met Office Global 10 km (regional: Ipswich, 76.1 km away, valid Mon 28 Dec 2026 06:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+        "role": "regional_pick",
+        "text": "700–500 hPa lapse rate 5.25 °C/km — UK Met Office Global 10 km (regional pick: Ipswich, 76.1 km away, valid Mon 28 Dec 2026 06:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
         "refs": [
-          "regional-4-ukmo_global_deterministic_10km"
+          "regional-pick-4-ukmo_global_deterministic_10km"
         ],
         "rule": "thresholds.lapse_rate_700_500_c_per_km: some 6.5, elevated 7, strong 7.5 — Steep mid-level lapse rates support hail growth."
       },
       {
         "aspect": "hail",
-        "role": "regional",
-        "text": "Freezing level 4765 m — UK Met Office Global 10 km (regional: Ipswich, 76.1 km away, valid Mon 28 Dec 2026 06:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.",
+        "role": "regional_pick",
+        "text": "Freezing level 4765 m — UK Met Office Global 10 km (regional pick: Ipswich, 76.1 km away, valid Mon 28 Dec 2026 06:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.",
         "refs": [
-          "regional-4-ukmo_global_deterministic_10km"
+          "regional-pick-4-ukmo_global_deterministic_10km"
         ],
         "rule": "thresholds.freezing_level_agl_m: favourable below 4300 — Lower freezing level above ground helps hail reach the ground unmelted."
       },
       {
         "aspect": "hail",
-        "role": "regional",
-        "text": "700–500 hPa lapse rate 5.65 °C/km — ECMWF IFS 0.25° (regional: Ipswich, 78.8 km away, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+        "role": "regional_pick",
+        "text": "700–500 hPa lapse rate 5.65 °C/km — ECMWF IFS 0.25° (regional pick: Ipswich, 78.8 km away, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
         "refs": [
-          "regional-1-ecmwf_ifs025"
+          "regional-pick-1-ecmwf_ifs025"
         ],
         "rule": "thresholds.lapse_rate_700_500_c_per_km: some 6.5, elevated 7, strong 7.5 — Steep mid-level lapse rates support hail growth."
       },
       {
         "aspect": "hail",
-        "role": "regional",
-        "text": "Freezing level 4766 m — ECMWF IFS 0.25° (regional: Ipswich, 78.8 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.",
+        "role": "regional_pick",
+        "text": "Freezing level 4766 m — ECMWF IFS 0.25° (regional pick: Ipswich, 78.8 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.",
         "refs": [
-          "regional-1-ecmwf_ifs025"
+          "regional-pick-1-ecmwf_ifs025"
         ],
         "rule": "thresholds.freezing_level_agl_m: favourable below 4300 — Lower freezing level above ground helps hail reach the ground unmelted."
       },
       {
         "aspect": "hail",
-        "role": "regional",
-        "text": "700–500 hPa lapse rate 5.77 °C/km — DWD ICON Global (regional: Ipswich, 79.5 km away, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+        "role": "regional_pick",
+        "text": "700–500 hPa lapse rate 5.77 °C/km — DWD ICON Global (regional pick: Ipswich, 79.5 km away, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
         "refs": [
-          "regional-3-dwd_icon_global"
+          "regional-pick-3-dwd_icon_global"
         ],
         "rule": "thresholds.lapse_rate_700_500_c_per_km: some 6.5, elevated 7, strong 7.5 — Steep mid-level lapse rates support hail growth."
       },
       {
         "aspect": "hail",
-        "role": "regional",
-        "text": "Freezing level 4631 m — DWD ICON Global (regional: Ipswich, 79.5 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.",
+        "role": "regional_pick",
+        "text": "Freezing level 4631 m — DWD ICON Global (regional pick: Ipswich, 79.5 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.",
         "refs": [
-          "regional-3-dwd_icon_global"
+          "regional-pick-3-dwd_icon_global"
         ],
         "rule": "thresholds.freezing_level_agl_m: favourable below 4300 — Lower freezing level above ground helps hail reach the ground unmelted."
       }
@@ -613,8 +643,8 @@
     "unresolved_uncertainty": [
       {
         "aspect": "initiation",
-        "role": "local",
-        "text": "Local models valid at the same time fall in different app classes for CAPE: ECMWF IFS 0.25° 750 (some); NOAA GFS 1020 (elevated); DWD ICON Global 470 (some); UK Met Office Global 10 km 830 (some).",
+        "role": "local_common_hour",
+        "text": "Local common-hour models (same place and hour) fall in different app classes for CAPE: ECMWF IFS 0.25° 750 (some); NOAA GFS 1020 (elevated); DWD ICON Global 470 (some); UK Met Office Global 10 km 830 (some). Comparability: provider CAPE: the parcel definition (surface-based or most-unstable) is not stated and may differ between models.",
         "refs": [
           "local-1-ecmwf_ifs025",
           "local-2-ncep_gfs_seamless",
@@ -625,8 +655,8 @@
       },
       {
         "aspect": "organisation",
-        "role": "local",
-        "text": "Local models valid at the same time fall in different app classes for Deep-layer shear (0–6 km): ECMWF IFS 0.25° 48.7 (some); NOAA GFS 50.9 (some); DWD ICON Global 48.4 (some); UK Met Office Global 10 km 33.8 (below 'some').",
+        "role": "local_common_hour",
+        "text": "Local common-hour models (same place and hour) fall in different app classes for Deep-layer shear (0–6 km): ECMWF IFS 0.25° 48.7 (some); NOAA GFS 50.9 (some); DWD ICON Global 48.4 (some); UK Met Office Global 10 km 33.8 (below 'some'). Comparability: same calculation for every model, but from each model's own pressure levels (vertical resolution differs).",
         "refs": [
           "local-1-ecmwf_ifs025",
           "local-2-ncep_gfs_seamless",
@@ -638,7 +668,7 @@
       {
         "aspect": "general",
         "role": null,
-        "text": "Official BOM warnings: not in the app's cache.",
+        "text": "Official warnings (BOM and Queensland Government): not in the app's cache.",
         "refs": [],
         "rule": null
       },
@@ -651,8 +681,8 @@
       },
       {
         "aspect": "general",
-        "role": "local",
-        "text": "ECMWF IFS 0.25° (local): unavailable — CIN.",
+        "role": "local_common_hour",
+        "text": "ECMWF IFS 0.25° (local common hour): unavailable — CIN.",
         "refs": [
           "local-1-ecmwf_ifs025"
         ],
@@ -660,8 +690,8 @@
       },
       {
         "aspect": "general",
-        "role": "local",
-        "text": "DWD ICON Global (local): unavailable — CIN, Precipitable water.",
+        "role": "local_common_hour",
+        "text": "DWD ICON Global (local common hour): unavailable — CIN, Precipitable water.",
         "refs": [
           "local-3-dwd_icon_global"
         ],
@@ -669,8 +699,8 @@
       },
       {
         "aspect": "general",
-        "role": "local",
-        "text": "UK Met Office Global 10 km (local): unavailable — Precipitable water.",
+        "role": "local_common_hour",
+        "text": "UK Met Office Global 10 km (local common hour): unavailable — Precipitable water.",
         "refs": [
           "local-4-ukmo_global_deterministic_10km"
         ],
@@ -693,6 +723,13 @@
       {
         "aspect": "general",
         "role": null,
+        "text": "Most-supportive picks are each model's own most supportive hour and point in the sampled area. They are selectively sampled maxima: not one common hour, not representative conditions at the place, and they can change between exports without any change in the forecast.",
+        "refs": [],
+        "rule": null
+      },
+      {
+        "aspect": "general",
+        "role": null,
         "text": "Approximate values (as labelled by the source): 10 m–850 hPa bulk vector shear.",
         "refs": [],
         "rule": null
@@ -701,11 +738,17 @@
   },
   "model_evidence": {
     "source": "Numerical weather prediction models via the app's severe feed",
-    "local_source": "local_evidence: every model at the place itself at one common valid hour (Worker selection: Hour in the key period (Mon morning (6 am–midday)) with output from the most models at this place; ties go to the strongest mean support.)",
+    "heading": "Model evidence by category",
+    "categories": {
+      "local_common_hour": "present: every model at the place itself at one common valid hour (Worker selection: Hour in the key period (Mon morning (6 am–midday)) with output from the most models at this place; ties go to the strongest mean support.)",
+      "pick_at_place": "a model's own most supportive hour and point, when that point is the place itself: a selectively sampled maximum, not representative simultaneous local conditions",
+      "regional_pick": "a model's own most supportive hour and point elsewhere in the sampled area; describes that place, never local agreement"
+    },
     "regional_only": false,
     "alignment": {
       "comparable": true,
-      "text": "4 local models at Toowoomba, all valid Mon 28 Dec 2026 09:00 AEST: directly comparable.",
+      "basis": "local_common_hour",
+      "text": "4 models at Toowoomba itself at one common hour (Mon 28 Dec 2026 09:00 AEST, local evidence): a time-aligned local comparison.",
       "valid_times_aest": [
         "2026-12-28T09:00"
       ]
@@ -719,7 +762,8 @@
         "model": "ecmwf_ifs025",
         "label": "ECMWF IFS 0.25°",
         "source_kind": "deterministic",
-        "role": "local",
+        "role": "local_common_hour",
+        "category": "local common hour",
         "point": "Toowoomba",
         "distance_from_place_km": 8.1,
         "model_terrain_elevation_m": 598,
@@ -728,6 +772,7 @@
         "valid_time_aest": "2026-12-28T09:00",
         "lead_hours": 59,
         "selection": "local_evidence",
+        "comparison_key": "ecmwf_ifs025 | run 2026-12-25T12:00:00.000Z | valid 2026-12-28T09:00 | Toowoomba",
         "note": null,
         "provenance_missing": [],
         "values": [
@@ -738,8 +783,10 @@
             "unit": "J/kg",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "provider CAPE; parcel type not stated by the provider (surface-based or most-unstable)",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -752,8 +799,10 @@
             "unit": "J/kg",
             "status": "unavailable",
             "source_type": "unavailable",
+            "status_note": null,
             "layer": "provider CIN; sign as supplied by the provider",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -766,8 +815,10 @@
             "unit": "°C",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "model, 2 m above ground",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -780,8 +831,10 @@
             "unit": "°C",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "model, 2 m above ground",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -794,8 +847,10 @@
             "unit": "mm",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "whole atmospheric column; column moisture, not rainfall",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -808,8 +863,10 @@
             "unit": "°C/km",
             "status": "calculated",
             "source_type": "calculated",
+            "status_note": null,
             "layer": "between the 700 and 500 hPa levels",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -824,8 +881,10 @@
             "unit": "km/h",
             "status": "calculated",
             "source_type": "calculated",
+            "status_note": null,
             "layer": "10 m wind vs wind at 6 km above ground",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": {
               "value": 26.3,
@@ -844,8 +903,10 @@
             "unit": "km/h",
             "status": "approximate",
             "source_type": "approximation",
+            "status_note": null,
             "layer": "10 m to the 850 hPa level, variable height above ground; NOT 0–1 km shear",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": {
               "value": 5.3,
@@ -859,13 +920,15 @@
           },
           {
             "parameter": "freezing_level_agl",
-            "name": "Freezing level",
+            "name": "Freezing level (above ground)",
             "value": 4165,
             "unit": "m",
             "status": "calculated",
             "source_type": "calculated",
-            "layer": "height of 0 °C above ground",
+            "status_note": null,
+            "layer": "height of 0 °C above ground level (AGL)",
             "layer_depth_km": null,
+            "height_reference": "above ground level (AGL)",
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -880,7 +943,8 @@
         "model": "ncep_gfs_seamless",
         "label": "NOAA GFS",
         "source_kind": "deterministic",
-        "role": "local",
+        "role": "local_common_hour",
+        "category": "local common hour",
         "point": "Toowoomba",
         "distance_from_place_km": 4.9,
         "model_terrain_elevation_m": 598,
@@ -889,6 +953,7 @@
         "valid_time_aest": "2026-12-28T09:00",
         "lead_hours": 59,
         "selection": "local_evidence",
+        "comparison_key": "ncep_gfs_seamless | run 2026-12-25T12:00:00.000Z | valid 2026-12-28T09:00 | Toowoomba",
         "note": null,
         "provenance_missing": [],
         "values": [
@@ -899,8 +964,10 @@
             "unit": "J/kg",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "provider CAPE; parcel type not stated by the provider (surface-based or most-unstable)",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -913,8 +980,10 @@
             "unit": "J/kg",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "provider CIN; sign as supplied by the provider",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -927,8 +996,10 @@
             "unit": "°C",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "model, 2 m above ground",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -941,8 +1012,10 @@
             "unit": "°C",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "model, 2 m above ground",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -955,8 +1028,10 @@
             "unit": "mm",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "whole atmospheric column; column moisture, not rainfall",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -969,8 +1044,10 @@
             "unit": "°C/km",
             "status": "calculated",
             "source_type": "calculated",
+            "status_note": null,
             "layer": "between the 700 and 500 hPa levels",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -985,8 +1062,10 @@
             "unit": "km/h",
             "status": "calculated",
             "source_type": "calculated",
+            "status_note": null,
             "layer": "10 m wind vs wind at 6 km above ground",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": {
               "value": 27.5,
@@ -1005,8 +1084,10 @@
             "unit": "km/h",
             "status": "approximate",
             "source_type": "approximation",
+            "status_note": null,
             "layer": "10 m to the 850 hPa level, variable height above ground; NOT 0–1 km shear",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": {
               "value": 3.1,
@@ -1020,13 +1101,15 @@
           },
           {
             "parameter": "freezing_level_agl",
-            "name": "Freezing level",
+            "name": "Freezing level (above ground)",
             "value": 4062,
             "unit": "m",
             "status": "direct",
             "source_type": "direct",
-            "layer": "height of 0 °C above ground",
+            "status_note": null,
+            "layer": "height of 0 °C above ground level (AGL)",
             "layer_depth_km": null,
+            "height_reference": "above ground level (AGL)",
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1039,7 +1122,8 @@
         "model": "dwd_icon_global",
         "label": "DWD ICON Global",
         "source_kind": "deterministic",
-        "role": "local",
+        "role": "local_common_hour",
+        "category": "local common hour",
         "point": "Toowoomba",
         "distance_from_place_km": 4.1,
         "model_terrain_elevation_m": 598,
@@ -1048,6 +1132,7 @@
         "valid_time_aest": "2026-12-28T09:00",
         "lead_hours": 53,
         "selection": "local_evidence",
+        "comparison_key": "dwd_icon_global | run 2026-12-25T18:00:00.000Z | valid 2026-12-28T09:00 | Toowoomba",
         "note": null,
         "provenance_missing": [],
         "values": [
@@ -1058,8 +1143,10 @@
             "unit": "J/kg",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "provider CAPE; parcel type not stated by the provider (surface-based or most-unstable)",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1072,8 +1159,10 @@
             "unit": "J/kg",
             "status": "unavailable",
             "source_type": "unavailable",
+            "status_note": null,
             "layer": "provider CIN; sign as supplied by the provider",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1086,8 +1175,10 @@
             "unit": "°C",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "model, 2 m above ground",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1100,8 +1191,10 @@
             "unit": "°C",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "model, 2 m above ground",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1114,8 +1207,10 @@
             "unit": "mm",
             "status": "unavailable",
             "source_type": "unavailable",
+            "status_note": null,
             "layer": "whole atmospheric column; column moisture, not rainfall",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1128,8 +1223,10 @@
             "unit": "°C/km",
             "status": "calculated",
             "source_type": "calculated",
+            "status_note": null,
             "layer": "between the 700 and 500 hPa levels",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1144,8 +1241,10 @@
             "unit": "km/h",
             "status": "calculated",
             "source_type": "calculated",
+            "status_note": null,
             "layer": "10 m wind vs wind at 6 km above ground",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": {
               "value": 26.1,
@@ -1164,8 +1263,10 @@
             "unit": "km/h",
             "status": "approximate",
             "source_type": "approximation",
+            "status_note": null,
             "layer": "10 m to the 850 hPa level, variable height above ground; NOT 0–1 km shear",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": {
               "value": 4.6,
@@ -1179,13 +1280,15 @@
           },
           {
             "parameter": "freezing_level_agl",
-            "name": "Freezing level",
+            "name": "Freezing level (above ground)",
             "value": 3952,
             "unit": "m",
             "status": "direct",
             "source_type": "direct",
-            "layer": "height of 0 °C above ground",
+            "status_note": null,
+            "layer": "height of 0 °C above ground level (AGL)",
             "layer_depth_km": null,
+            "height_reference": "above ground level (AGL)",
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1198,7 +1301,8 @@
         "model": "ukmo_global_deterministic_10km",
         "label": "UK Met Office Global 10 km",
         "source_kind": "deterministic",
-        "role": "local",
+        "role": "local_common_hour",
+        "category": "local common hour",
         "point": "Toowoomba",
         "distance_from_place_km": 6.1,
         "model_terrain_elevation_m": 598,
@@ -1207,6 +1311,7 @@
         "valid_time_aest": "2026-12-28T09:00",
         "lead_hours": 59,
         "selection": "local_evidence",
+        "comparison_key": "ukmo_global_deterministic_10km | run 2026-12-25T12:00:00.000Z | valid 2026-12-28T09:00 | Toowoomba",
         "note": null,
         "provenance_missing": [],
         "values": [
@@ -1217,8 +1322,10 @@
             "unit": "J/kg",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "provider CAPE; parcel type not stated by the provider (surface-based or most-unstable)",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1231,8 +1338,10 @@
             "unit": "J/kg",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "provider CIN; sign as supplied by the provider",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1245,8 +1354,10 @@
             "unit": "°C",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "model, 2 m above ground",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1259,8 +1370,10 @@
             "unit": "°C",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "model, 2 m above ground",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1273,8 +1386,10 @@
             "unit": "mm",
             "status": "unavailable",
             "source_type": "unavailable",
+            "status_note": null,
             "layer": "whole atmospheric column; column moisture, not rainfall",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1287,8 +1402,10 @@
             "unit": "°C/km",
             "status": "calculated",
             "source_type": "calculated",
+            "status_note": null,
             "layer": "between the 700 and 500 hPa levels",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1303,8 +1420,10 @@
             "unit": "km/h",
             "status": "calculated",
             "source_type": "calculated",
+            "status_note": null,
             "layer": "10 m wind vs wind at 6 km above ground",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": {
               "value": 18.3,
@@ -1323,8 +1442,10 @@
             "unit": "km/h",
             "status": "approximate",
             "source_type": "approximation",
+            "status_note": null,
             "layer": "10 m to the 850 hPa level, variable height above ground; NOT 0–1 km shear",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": {
               "value": 4.4,
@@ -1338,13 +1459,15 @@
           },
           {
             "parameter": "freezing_level_agl",
-            "name": "Freezing level",
+            "name": "Freezing level (above ground)",
             "value": 3999,
             "unit": "m",
             "status": "calculated",
             "source_type": "calculated",
-            "layer": "height of 0 °C above ground",
+            "status_note": null,
+            "layer": "height of 0 °C above ground level (AGL)",
             "layer_depth_km": null,
+            "height_reference": "above ground level (AGL)",
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1355,11 +1478,12 @@
         ]
       },
       {
-        "ref": "regional-2-ncep_gfs_seamless",
+        "ref": "regional-pick-2-ncep_gfs_seamless",
         "model": "ncep_gfs_seamless",
         "label": "NOAA GFS",
         "source_kind": "deterministic",
-        "role": "regional",
+        "role": "regional_pick",
+        "category": "regional most-supportive pick",
         "point": "Gatton",
         "distance_from_place_km": 27.1,
         "model_terrain_elevation_m": 110,
@@ -1368,6 +1492,7 @@
         "valid_time_aest": "2026-12-28T09:00",
         "lead_hours": 59,
         "selection": "evidence",
+        "comparison_key": "ncep_gfs_seamless | run 2026-12-25T12:00:00.000Z | valid 2026-12-28T09:00 | Gatton",
         "note": null,
         "provenance_missing": [],
         "values": [
@@ -1378,8 +1503,10 @@
             "unit": "J/kg",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "provider CAPE; parcel type not stated by the provider (surface-based or most-unstable)",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1392,8 +1519,10 @@
             "unit": "J/kg",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "provider CIN; sign as supplied by the provider",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1406,8 +1535,10 @@
             "unit": "°C",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "model, 2 m above ground",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1420,8 +1551,10 @@
             "unit": "°C",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "model, 2 m above ground",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1434,8 +1567,10 @@
             "unit": "mm",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "whole atmospheric column; column moisture, not rainfall",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1448,8 +1583,10 @@
             "unit": "°C/km",
             "status": "calculated",
             "source_type": "calculated",
+            "status_note": null,
             "layer": "between the 700 and 500 hPa levels",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1464,8 +1601,10 @@
             "unit": "km/h",
             "status": "calculated",
             "source_type": "calculated",
+            "status_note": null,
             "layer": "10 m wind vs wind at 6 km above ground",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": {
               "value": 21,
@@ -1484,8 +1623,10 @@
             "unit": "km/h",
             "status": "approximate",
             "source_type": "approximation",
+            "status_note": null,
             "layer": "10 m to the 850 hPa level, variable height above ground; NOT 0–1 km shear",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": {
               "value": 4.2,
@@ -1499,13 +1640,15 @@
           },
           {
             "parameter": "freezing_level_agl",
-            "name": "Freezing level",
+            "name": "Freezing level (above ground)",
             "value": 4580,
             "unit": "m",
             "status": "direct",
             "source_type": "direct",
-            "layer": "height of 0 °C above ground",
+            "status_note": null,
+            "layer": "height of 0 °C above ground level (AGL)",
             "layer_depth_km": null,
+            "height_reference": "above ground level (AGL)",
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1514,11 +1657,12 @@
         ]
       },
       {
-        "ref": "regional-4-ukmo_global_deterministic_10km",
+        "ref": "regional-pick-4-ukmo_global_deterministic_10km",
         "model": "ukmo_global_deterministic_10km",
         "label": "UK Met Office Global 10 km",
         "source_kind": "deterministic",
-        "role": "regional",
+        "role": "regional_pick",
+        "category": "regional most-supportive pick",
         "point": "Ipswich",
         "distance_from_place_km": 76.1,
         "model_terrain_elevation_m": 39,
@@ -1527,6 +1671,7 @@
         "valid_time_aest": "2026-12-28T06:00",
         "lead_hours": 56,
         "selection": "evidence",
+        "comparison_key": "ukmo_global_deterministic_10km | run 2026-12-25T12:00:00.000Z | valid 2026-12-28T06:00 | Ipswich",
         "note": null,
         "provenance_missing": [],
         "values": [
@@ -1537,8 +1682,10 @@
             "unit": "J/kg",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "provider CAPE; parcel type not stated by the provider (surface-based or most-unstable)",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1551,8 +1698,10 @@
             "unit": "J/kg",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "provider CIN; sign as supplied by the provider",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1565,8 +1714,10 @@
             "unit": "°C",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "model, 2 m above ground",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1579,8 +1730,10 @@
             "unit": "°C",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "model, 2 m above ground",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1593,8 +1746,10 @@
             "unit": "mm",
             "status": "unavailable",
             "source_type": "unavailable",
+            "status_note": null,
             "layer": "whole atmospheric column; column moisture, not rainfall",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1607,8 +1762,10 @@
             "unit": "°C/km",
             "status": "calculated",
             "source_type": "calculated",
+            "status_note": null,
             "layer": "between the 700 and 500 hPa levels",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1623,8 +1780,10 @@
             "unit": "km/h",
             "status": "calculated",
             "source_type": "calculated",
+            "status_note": null,
             "layer": "10 m wind vs wind at 6 km above ground",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": {
               "value": 20.1,
@@ -1643,8 +1802,10 @@
             "unit": "km/h",
             "status": "approximate",
             "source_type": "approximation",
+            "status_note": null,
             "layer": "10 m to the 850 hPa level, variable height above ground; NOT 0–1 km shear",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": {
               "value": 7.5,
@@ -1658,13 +1819,15 @@
           },
           {
             "parameter": "freezing_level_agl",
-            "name": "Freezing level",
+            "name": "Freezing level (above ground)",
             "value": 4765,
             "unit": "m",
             "status": "calculated",
             "source_type": "calculated",
-            "layer": "height of 0 °C above ground",
+            "status_note": null,
+            "layer": "height of 0 °C above ground level (AGL)",
             "layer_depth_km": null,
+            "height_reference": "above ground level (AGL)",
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1675,11 +1838,12 @@
         ]
       },
       {
-        "ref": "regional-1-ecmwf_ifs025",
+        "ref": "regional-pick-1-ecmwf_ifs025",
         "model": "ecmwf_ifs025",
         "label": "ECMWF IFS 0.25°",
         "source_kind": "deterministic",
-        "role": "regional",
+        "role": "regional_pick",
+        "category": "regional most-supportive pick",
         "point": "Ipswich",
         "distance_from_place_km": 78.8,
         "model_terrain_elevation_m": 39,
@@ -1688,6 +1852,7 @@
         "valid_time_aest": "2026-12-28T09:00",
         "lead_hours": 59,
         "selection": "evidence",
+        "comparison_key": "ecmwf_ifs025 | run 2026-12-25T12:00:00.000Z | valid 2026-12-28T09:00 | Ipswich",
         "note": null,
         "provenance_missing": [],
         "values": [
@@ -1698,8 +1863,10 @@
             "unit": "J/kg",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "provider CAPE; parcel type not stated by the provider (surface-based or most-unstable)",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1712,8 +1879,10 @@
             "unit": "J/kg",
             "status": "unavailable",
             "source_type": "unavailable",
+            "status_note": null,
             "layer": "provider CIN; sign as supplied by the provider",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1726,8 +1895,10 @@
             "unit": "°C",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "model, 2 m above ground",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1740,8 +1911,10 @@
             "unit": "°C",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "model, 2 m above ground",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1754,8 +1927,10 @@
             "unit": "mm",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "whole atmospheric column; column moisture, not rainfall",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1768,8 +1943,10 @@
             "unit": "°C/km",
             "status": "calculated",
             "source_type": "calculated",
+            "status_note": null,
             "layer": "between the 700 and 500 hPa levels",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1784,8 +1961,10 @@
             "unit": "km/h",
             "status": "calculated",
             "source_type": "calculated",
+            "status_note": null,
             "layer": "10 m wind vs wind at 6 km above ground",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": {
               "value": 26.1,
@@ -1804,8 +1983,10 @@
             "unit": "km/h",
             "status": "approximate",
             "source_type": "approximation",
+            "status_note": null,
             "layer": "10 m to the 850 hPa level, variable height above ground; NOT 0–1 km shear",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": {
               "value": 4.8,
@@ -1819,13 +2000,15 @@
           },
           {
             "parameter": "freezing_level_agl",
-            "name": "Freezing level",
+            "name": "Freezing level (above ground)",
             "value": 4766,
             "unit": "m",
             "status": "calculated",
             "source_type": "calculated",
-            "layer": "height of 0 °C above ground",
+            "status_note": null,
+            "layer": "height of 0 °C above ground level (AGL)",
             "layer_depth_km": null,
+            "height_reference": "above ground level (AGL)",
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1836,11 +2019,12 @@
         ]
       },
       {
-        "ref": "regional-3-dwd_icon_global",
+        "ref": "regional-pick-3-dwd_icon_global",
         "model": "dwd_icon_global",
         "label": "DWD ICON Global",
         "source_kind": "deterministic",
-        "role": "regional",
+        "role": "regional_pick",
+        "category": "regional most-supportive pick",
         "point": "Ipswich",
         "distance_from_place_km": 79.5,
         "model_terrain_elevation_m": 39,
@@ -1849,6 +2033,7 @@
         "valid_time_aest": "2026-12-28T09:00",
         "lead_hours": 53,
         "selection": "evidence",
+        "comparison_key": "dwd_icon_global | run 2026-12-25T18:00:00.000Z | valid 2026-12-28T09:00 | Ipswich",
         "note": null,
         "provenance_missing": [],
         "values": [
@@ -1859,8 +2044,10 @@
             "unit": "J/kg",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "provider CAPE; parcel type not stated by the provider (surface-based or most-unstable)",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1873,8 +2060,10 @@
             "unit": "J/kg",
             "status": "unavailable",
             "source_type": "unavailable",
+            "status_note": null,
             "layer": "provider CIN; sign as supplied by the provider",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1887,8 +2076,10 @@
             "unit": "°C",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "model, 2 m above ground",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1901,8 +2092,10 @@
             "unit": "°C",
             "status": "direct",
             "source_type": "direct",
+            "status_note": null,
             "layer": "model, 2 m above ground",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1915,8 +2108,10 @@
             "unit": "mm",
             "status": "unavailable",
             "source_type": "unavailable",
+            "status_note": null,
             "layer": "whole atmospheric column; column moisture, not rainfall",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1929,8 +2124,10 @@
             "unit": "°C/km",
             "status": "calculated",
             "source_type": "calculated",
+            "status_note": null,
             "layer": "between the 700 and 500 hPa levels",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1945,8 +2142,10 @@
             "unit": "km/h",
             "status": "calculated",
             "source_type": "calculated",
+            "status_note": null,
             "layer": "10 m wind vs wind at 6 km above ground",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": {
               "value": 20.8,
@@ -1965,8 +2164,10 @@
             "unit": "km/h",
             "status": "approximate",
             "source_type": "approximation",
+            "status_note": null,
             "layer": "10 m to the 850 hPa level, variable height above ground; NOT 0–1 km shear",
             "layer_depth_km": null,
+            "height_reference": null,
             "method": null,
             "converted": {
               "value": 4.3,
@@ -1980,13 +2181,15 @@
           },
           {
             "parameter": "freezing_level_agl",
-            "name": "Freezing level",
+            "name": "Freezing level (above ground)",
             "value": 4631,
             "unit": "m",
             "status": "direct",
             "source_type": "direct",
-            "layer": "height of 0 °C above ground",
+            "status_note": null,
+            "layer": "height of 0 °C above ground level (AGL)",
             "layer_depth_km": null,
+            "height_reference": "above ground level (AGL)",
             "method": null,
             "converted": null,
             "retrieved_utc": "2026-12-26T00:26:00Z",
@@ -1995,15 +2198,18 @@
         ]
       }
     ],
-    "definitions": "Distances are from the place centre in the Worker's geography to each model grid point (great-circle, one decimal). Elevations are the provider's terrain height at the grid point. Lead time = valid time − model initialisation, in hours. Deep-layer shear (0–6 km) and 10 m–850 hPa bulk vector shear are different quantities; 10 m–850 hPa shear is never 0–1 km shear."
+    "continuity": "Comparing values between exports or records: (1) same model, initialisation, valid time and point = the same forecast value; (2) same model, point and valid time from a different initialisation = forecast evolution between runs (a legitimate comparison); (3) a different valid time or point = a different selection, not a change in the forecast; (4) different models at the same point and time = an inter-model comparison, subject to each parameter's comparability. Each record's comparison_key gives model, initialisation, valid time and point.",
+    "definitions": "Distances are from the place centre in the Worker's geography to each model grid point (great-circle, one decimal). Elevations are the provider's terrain height at the grid point. Lead time = valid time − model initialisation, in hours. Heights are marked above ground level (AGL) or above mean sea level (ASL). Deep-layer shear (0–6 km) and 10 m–850 hPa bulk vector shear are different quantities; 10 m–850 hPa shear is never 0–1 km shear."
   },
   "local_spread": {
     "comparable": true,
-    "text": "Range across local models valid at the same time. A spread is not a probability, and regional models are excluded.",
+    "basis": "local_common_hour",
+    "text": "Range across local common-hour models (same place and hour). A spread is not a probability; regional picks are excluded; each item states its comparability.",
     "items": [
       {
         "parameter": "cape",
         "name": "CAPE",
+        "quantity": "CAPE",
         "models": 4,
         "min": 470,
         "max": 1020,
@@ -2014,24 +2220,14 @@
           "NOAA GFS",
           "DWD ICON Global",
           "UK Met Office Global 10 km"
-        ]
-      },
-      {
-        "parameter": "cin",
-        "name": "CIN",
-        "models": 2,
-        "min": 0,
-        "max": 30,
-        "range": 30,
-        "unit": "J/kg",
-        "model_labels": [
-          "NOAA GFS",
-          "UK Met Office Global 10 km"
-        ]
+        ],
+        "signed_values": null,
+        "comparability": "no method note from the source; provider CAPE: the parcel definition (surface-based or most-unstable) is not stated and may differ between models"
       },
       {
         "parameter": "temperature",
         "name": "2 m temperature",
+        "quantity": "2 m temperature",
         "models": 4,
         "min": 24.5,
         "max": 26,
@@ -2042,11 +2238,14 @@
           "NOAA GFS",
           "DWD ICON Global",
           "UK Met Office Global 10 km"
-        ]
+        ],
+        "signed_values": null,
+        "comparability": "no method note from the source"
       },
       {
         "parameter": "dew_point",
         "name": "2 m dew point",
+        "quantity": "2 m dew point",
         "models": 4,
         "min": 17.4,
         "max": 20,
@@ -2057,11 +2256,14 @@
           "NOAA GFS",
           "DWD ICON Global",
           "UK Met Office Global 10 km"
-        ]
+        ],
+        "signed_values": null,
+        "comparability": "no method note from the source"
       },
       {
         "parameter": "precipitable_water",
         "name": "Precipitable water",
+        "quantity": "Precipitable water",
         "models": 2,
         "min": 32.1,
         "max": 37.4,
@@ -2070,11 +2272,14 @@
         "model_labels": [
           "ECMWF IFS 0.25°",
           "NOAA GFS"
-        ]
+        ],
+        "signed_values": null,
+        "comparability": "no method note from the source; provider column value; broadly comparable"
       },
       {
         "parameter": "lapse_rate_700_500",
         "name": "700–500 hPa lapse rate",
+        "quantity": "700–500 hPa lapse rate",
         "models": 4,
         "min": 4.89,
         "max": 6.36,
@@ -2085,11 +2290,14 @@
           "NOAA GFS",
           "DWD ICON Global",
           "UK Met Office Global 10 km"
-        ]
+        ],
+        "signed_values": null,
+        "comparability": "no method note from the source; same formula for every model"
       },
       {
         "parameter": "bulk_shear_0_6km",
         "name": "Deep-layer shear (0–6 km)",
+        "quantity": "Deep-layer shear (0–6 km)",
         "models": 4,
         "min": 33.8,
         "max": 50.9,
@@ -2100,11 +2308,14 @@
           "NOAA GFS",
           "DWD ICON Global",
           "UK Met Office Global 10 km"
-        ]
+        ],
+        "signed_values": null,
+        "comparability": "no method note from the source; same calculation for every model, but from each model's own pressure levels (vertical resolution differs)"
       },
       {
         "parameter": "low_level_shear",
         "name": "10 m–850 hPa bulk vector shear",
+        "quantity": "10 m–850 hPa bulk vector shear",
         "models": 4,
         "min": 5.7,
         "max": 9.8,
@@ -2115,11 +2326,14 @@
           "NOAA GFS",
           "DWD ICON Global",
           "UK Met Office Global 10 km"
-        ]
+        ],
+        "signed_values": null,
+        "comparability": "no method note from the source; approximation; the 10 m–850 hPa layer depth varies with terrain and pressure"
       },
       {
         "parameter": "freezing_level_agl",
-        "name": "Freezing level",
+        "name": "Freezing level (above ground)",
+        "quantity": "Freezing level (above ground)",
         "models": 4,
         "min": 3952,
         "max": 4165,
@@ -2130,7 +2344,9 @@
           "NOAA GFS",
           "DWD ICON Global",
           "UK Met Office Global 10 km"
-        ]
+        ],
+        "signed_values": null,
+        "comparability": "value types differ: calculated, direct"
       }
     ]
   },
@@ -2157,8 +2373,8 @@
     "supporting": [
       {
         "aspect": "initiation",
-        "role": "local",
-        "text": "CAPE 750 J/kg — ECMWF IFS 0.25° (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (250) for instability.",
+        "role": "local_common_hour",
+        "text": "CAPE 750 J/kg — ECMWF IFS 0.25° (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (250) for instability.",
         "refs": [
           "local-1-ecmwf_ifs025"
         ],
@@ -2166,8 +2382,8 @@
       },
       {
         "aspect": "organisation",
-        "role": "local",
-        "text": "Deep-layer shear (0–6 km) 48.7 km/h — ECMWF IFS 0.25° (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
+        "role": "local_common_hour",
+        "text": "Deep-layer shear (0–6 km) 48.7 km/h — ECMWF IFS 0.25° (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
         "refs": [
           "local-1-ecmwf_ifs025"
         ],
@@ -2175,8 +2391,8 @@
       },
       {
         "aspect": "rain",
-        "role": "local",
-        "text": "Precipitable water 32.1 mm — ECMWF IFS 0.25° (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (30) for heavy rain.",
+        "role": "local_common_hour",
+        "text": "Precipitable water 32.1 mm — ECMWF IFS 0.25° (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (30) for heavy rain.",
         "refs": [
           "local-1-ecmwf_ifs025"
         ],
@@ -2184,8 +2400,8 @@
       },
       {
         "aspect": "hail",
-        "role": "local",
-        "text": "Freezing level 4165 m — ECMWF IFS 0.25° (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's favourable level (4300 m).",
+        "role": "local_common_hour",
+        "text": "Freezing level 4165 m — ECMWF IFS 0.25° (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's favourable level (4300 m).",
         "refs": [
           "local-1-ecmwf_ifs025"
         ],
@@ -2193,8 +2409,8 @@
       },
       {
         "aspect": "initiation",
-        "role": "local",
-        "text": "CAPE 1020 J/kg — NOAA GFS (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'elevated' class (1000) for instability.",
+        "role": "local_common_hour",
+        "text": "CAPE 1020 J/kg — NOAA GFS (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'elevated' class (1000) for instability.",
         "refs": [
           "local-2-ncep_gfs_seamless"
         ],
@@ -2202,8 +2418,8 @@
       },
       {
         "aspect": "organisation",
-        "role": "local",
-        "text": "Deep-layer shear (0–6 km) 50.9 km/h — NOAA GFS (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
+        "role": "local_common_hour",
+        "text": "Deep-layer shear (0–6 km) 50.9 km/h — NOAA GFS (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
         "refs": [
           "local-2-ncep_gfs_seamless"
         ],
@@ -2211,8 +2427,8 @@
       },
       {
         "aspect": "rain",
-        "role": "local",
-        "text": "Precipitable water 37.4 mm — NOAA GFS (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (30) for heavy rain.",
+        "role": "local_common_hour",
+        "text": "Precipitable water 37.4 mm — NOAA GFS (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (30) for heavy rain.",
         "refs": [
           "local-2-ncep_gfs_seamless"
         ],
@@ -2220,8 +2436,8 @@
       },
       {
         "aspect": "hail",
-        "role": "local",
-        "text": "Freezing level 4062 m — NOAA GFS (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's favourable level (4300 m).",
+        "role": "local_common_hour",
+        "text": "Freezing level 4062 m — NOAA GFS (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's favourable level (4300 m).",
         "refs": [
           "local-2-ncep_gfs_seamless"
         ],
@@ -2229,8 +2445,8 @@
       },
       {
         "aspect": "initiation",
-        "role": "local",
-        "text": "CAPE 470 J/kg — DWD ICON Global (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (250) for instability.",
+        "role": "local_common_hour",
+        "text": "CAPE 470 J/kg — DWD ICON Global (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (250) for instability.",
         "refs": [
           "local-3-dwd_icon_global"
         ],
@@ -2238,8 +2454,8 @@
       },
       {
         "aspect": "organisation",
-        "role": "local",
-        "text": "Deep-layer shear (0–6 km) 48.4 km/h — DWD ICON Global (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
+        "role": "local_common_hour",
+        "text": "Deep-layer shear (0–6 km) 48.4 km/h — DWD ICON Global (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
         "refs": [
           "local-3-dwd_icon_global"
         ],
@@ -2247,8 +2463,8 @@
       },
       {
         "aspect": "hail",
-        "role": "local",
-        "text": "Freezing level 3952 m — DWD ICON Global (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's favourable level (4300 m).",
+        "role": "local_common_hour",
+        "text": "Freezing level 3952 m — DWD ICON Global (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's favourable level (4300 m).",
         "refs": [
           "local-3-dwd_icon_global"
         ],
@@ -2256,8 +2472,8 @@
       },
       {
         "aspect": "initiation",
-        "role": "local",
-        "text": "CAPE 830 J/kg — UK Met Office Global 10 km (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (250) for instability.",
+        "role": "local_common_hour",
+        "text": "CAPE 830 J/kg — UK Met Office Global 10 km (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (250) for instability.",
         "refs": [
           "local-4-ukmo_global_deterministic_10km"
         ],
@@ -2265,8 +2481,8 @@
       },
       {
         "aspect": "hail",
-        "role": "local",
-        "text": "Freezing level 3999 m — UK Met Office Global 10 km (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's favourable level (4300 m).",
+        "role": "local_common_hour",
+        "text": "Freezing level 3999 m — UK Met Office Global 10 km (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's favourable level (4300 m).",
         "refs": [
           "local-4-ukmo_global_deterministic_10km"
         ],
@@ -2274,91 +2490,91 @@
       },
       {
         "aspect": "initiation",
-        "role": "regional",
-        "text": "CAPE 1160 J/kg — NOAA GFS (regional: Gatton, 27.1 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'elevated' class (1000) for instability.",
+        "role": "regional_pick",
+        "text": "CAPE 1160 J/kg — NOAA GFS (regional pick: Gatton, 27.1 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'elevated' class (1000) for instability.",
         "refs": [
-          "regional-2-ncep_gfs_seamless"
+          "regional-pick-2-ncep_gfs_seamless"
         ],
         "rule": "thresholds.cape_jkg: some 250, elevated 1000, strong 2000 — Model CAPE (provider definition varies: surface-based or most-unstable)."
       },
       {
         "aspect": "organisation",
-        "role": "regional",
-        "text": "Deep-layer shear (0–6 km) 38.9 km/h — NOAA GFS (regional: Gatton, 27.1 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
+        "role": "regional_pick",
+        "text": "Deep-layer shear (0–6 km) 38.9 km/h — NOAA GFS (regional pick: Gatton, 27.1 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
         "refs": [
-          "regional-2-ncep_gfs_seamless"
+          "regional-pick-2-ncep_gfs_seamless"
         ],
         "rule": "thresholds.bulk_shear_0_6km_kmh: some 37, elevated 56, strong 74 — ≈20, 30, 40 knots: multicell, organised multicell/supercell-supportive, strongly supercell-supportive."
       },
       {
         "aspect": "rain",
-        "role": "regional",
-        "text": "Precipitable water 40.4 mm — NOAA GFS (regional: Gatton, 27.1 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'elevated' class (40) for heavy rain.",
+        "role": "regional_pick",
+        "text": "Precipitable water 40.4 mm — NOAA GFS (regional pick: Gatton, 27.1 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'elevated' class (40) for heavy rain.",
         "refs": [
-          "regional-2-ncep_gfs_seamless"
+          "regional-pick-2-ncep_gfs_seamless"
         ],
         "rule": "thresholds.precipitable_water_mm: some 30, elevated 40, strong 50 — Column moisture for heavy rain."
       },
       {
         "aspect": "initiation",
-        "role": "regional",
-        "text": "CAPE 670 J/kg — UK Met Office Global 10 km (regional: Ipswich, 76.1 km away, valid Mon 28 Dec 2026 06:00 AEST): at or above the app's 'some' class (250) for instability.",
+        "role": "regional_pick",
+        "text": "CAPE 670 J/kg — UK Met Office Global 10 km (regional pick: Ipswich, 76.1 km away, valid Mon 28 Dec 2026 06:00 AEST): at or above the app's 'some' class (250) for instability.",
         "refs": [
-          "regional-4-ukmo_global_deterministic_10km"
+          "regional-pick-4-ukmo_global_deterministic_10km"
         ],
         "rule": "thresholds.cape_jkg: some 250, elevated 1000, strong 2000 — Model CAPE (provider definition varies: surface-based or most-unstable)."
       },
       {
         "aspect": "organisation",
-        "role": "regional",
-        "text": "Deep-layer shear (0–6 km) 37.2 km/h — UK Met Office Global 10 km (regional: Ipswich, 76.1 km away, valid Mon 28 Dec 2026 06:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
+        "role": "regional_pick",
+        "text": "Deep-layer shear (0–6 km) 37.2 km/h — UK Met Office Global 10 km (regional pick: Ipswich, 76.1 km away, valid Mon 28 Dec 2026 06:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
         "refs": [
-          "regional-4-ukmo_global_deterministic_10km"
+          "regional-pick-4-ukmo_global_deterministic_10km"
         ],
         "rule": "thresholds.bulk_shear_0_6km_kmh: some 37, elevated 56, strong 74 — ≈20, 30, 40 knots: multicell, organised multicell/supercell-supportive, strongly supercell-supportive."
       },
       {
         "aspect": "initiation",
-        "role": "regional",
-        "text": "CAPE 1160 J/kg — ECMWF IFS 0.25° (regional: Ipswich, 78.8 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'elevated' class (1000) for instability.",
+        "role": "regional_pick",
+        "text": "CAPE 1160 J/kg — ECMWF IFS 0.25° (regional pick: Ipswich, 78.8 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'elevated' class (1000) for instability.",
         "refs": [
-          "regional-1-ecmwf_ifs025"
+          "regional-pick-1-ecmwf_ifs025"
         ],
         "rule": "thresholds.cape_jkg: some 250, elevated 1000, strong 2000 — Model CAPE (provider definition varies: surface-based or most-unstable)."
       },
       {
         "aspect": "organisation",
-        "role": "regional",
-        "text": "Deep-layer shear (0–6 km) 48.4 km/h — ECMWF IFS 0.25° (regional: Ipswich, 78.8 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
+        "role": "regional_pick",
+        "text": "Deep-layer shear (0–6 km) 48.4 km/h — ECMWF IFS 0.25° (regional pick: Ipswich, 78.8 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
         "refs": [
-          "regional-1-ecmwf_ifs025"
+          "regional-pick-1-ecmwf_ifs025"
         ],
         "rule": "thresholds.bulk_shear_0_6km_kmh: some 37, elevated 56, strong 74 — ≈20, 30, 40 knots: multicell, organised multicell/supercell-supportive, strongly supercell-supportive."
       },
       {
         "aspect": "rain",
-        "role": "regional",
-        "text": "Precipitable water 41.4 mm — ECMWF IFS 0.25° (regional: Ipswich, 78.8 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'elevated' class (40) for heavy rain.",
+        "role": "regional_pick",
+        "text": "Precipitable water 41.4 mm — ECMWF IFS 0.25° (regional pick: Ipswich, 78.8 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'elevated' class (40) for heavy rain.",
         "refs": [
-          "regional-1-ecmwf_ifs025"
+          "regional-pick-1-ecmwf_ifs025"
         ],
         "rule": "thresholds.precipitable_water_mm: some 30, elevated 40, strong 50 — Column moisture for heavy rain."
       },
       {
         "aspect": "initiation",
-        "role": "regional",
-        "text": "CAPE 900 J/kg — DWD ICON Global (regional: Ipswich, 79.5 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (250) for instability.",
+        "role": "regional_pick",
+        "text": "CAPE 900 J/kg — DWD ICON Global (regional pick: Ipswich, 79.5 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (250) for instability.",
         "refs": [
-          "regional-3-dwd_icon_global"
+          "regional-pick-3-dwd_icon_global"
         ],
         "rule": "thresholds.cape_jkg: some 250, elevated 1000, strong 2000 — Model CAPE (provider definition varies: surface-based or most-unstable)."
       },
       {
         "aspect": "organisation",
-        "role": "regional",
-        "text": "Deep-layer shear (0–6 km) 38.6 km/h — DWD ICON Global (regional: Ipswich, 79.5 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
+        "role": "regional_pick",
+        "text": "Deep-layer shear (0–6 km) 38.6 km/h — DWD ICON Global (regional pick: Ipswich, 79.5 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
         "refs": [
-          "regional-3-dwd_icon_global"
+          "regional-pick-3-dwd_icon_global"
         ],
         "rule": "thresholds.bulk_shear_0_6km_kmh: some 37, elevated 56, strong 74 — ≈20, 30, 40 knots: multicell, organised multicell/supercell-supportive, strongly supercell-supportive."
       }
@@ -2366,8 +2582,8 @@
     "limiting": [
       {
         "aspect": "hail",
-        "role": "local",
-        "text": "700–500 hPa lapse rate 5.43 °C/km — ECMWF IFS 0.25° (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+        "role": "local_common_hour",
+        "text": "700–500 hPa lapse rate 5.43 °C/km — ECMWF IFS 0.25° (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
         "refs": [
           "local-1-ecmwf_ifs025"
         ],
@@ -2375,8 +2591,8 @@
       },
       {
         "aspect": "hail",
-        "role": "local",
-        "text": "700–500 hPa lapse rate 6.36 °C/km — NOAA GFS (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+        "role": "local_common_hour",
+        "text": "700–500 hPa lapse rate 6.36 °C/km — NOAA GFS (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
         "refs": [
           "local-2-ncep_gfs_seamless"
         ],
@@ -2384,8 +2600,8 @@
       },
       {
         "aspect": "hail",
-        "role": "local",
-        "text": "700–500 hPa lapse rate 5.71 °C/km — DWD ICON Global (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+        "role": "local_common_hour",
+        "text": "700–500 hPa lapse rate 5.71 °C/km — DWD ICON Global (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
         "refs": [
           "local-3-dwd_icon_global"
         ],
@@ -2393,8 +2609,8 @@
       },
       {
         "aspect": "organisation",
-        "role": "local",
-        "text": "Deep-layer shear (0–6 km) 33.8 km/h — UK Met Office Global 10 km (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 37) for organisation if storms form; the app counts no support from it.",
+        "role": "local_common_hour",
+        "text": "Deep-layer shear (0–6 km) 33.8 km/h — UK Met Office Global 10 km (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 37) for organisation if storms form; the app counts no support from it.",
         "refs": [
           "local-4-ukmo_global_deterministic_10km"
         ],
@@ -2402,8 +2618,8 @@
       },
       {
         "aspect": "hail",
-        "role": "local",
-        "text": "700–500 hPa lapse rate 4.89 °C/km — UK Met Office Global 10 km (local, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+        "role": "local_common_hour",
+        "text": "700–500 hPa lapse rate 4.89 °C/km — UK Met Office Global 10 km (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
         "refs": [
           "local-4-ukmo_global_deterministic_10km"
         ],
@@ -2411,73 +2627,73 @@
       },
       {
         "aspect": "hail",
-        "role": "regional",
-        "text": "700–500 hPa lapse rate 6.22 °C/km — NOAA GFS (regional: Gatton, 27.1 km away, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+        "role": "regional_pick",
+        "text": "700–500 hPa lapse rate 6.22 °C/km — NOAA GFS (regional pick: Gatton, 27.1 km away, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
         "refs": [
-          "regional-2-ncep_gfs_seamless"
+          "regional-pick-2-ncep_gfs_seamless"
         ],
         "rule": "thresholds.lapse_rate_700_500_c_per_km: some 6.5, elevated 7, strong 7.5 — Steep mid-level lapse rates support hail growth."
       },
       {
         "aspect": "hail",
-        "role": "regional",
-        "text": "Freezing level 4580 m — NOAA GFS (regional: Gatton, 27.1 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.",
+        "role": "regional_pick",
+        "text": "Freezing level 4580 m — NOAA GFS (regional pick: Gatton, 27.1 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.",
         "refs": [
-          "regional-2-ncep_gfs_seamless"
+          "regional-pick-2-ncep_gfs_seamless"
         ],
         "rule": "thresholds.freezing_level_agl_m: favourable below 4300 — Lower freezing level above ground helps hail reach the ground unmelted."
       },
       {
         "aspect": "hail",
-        "role": "regional",
-        "text": "700–500 hPa lapse rate 5.25 °C/km — UK Met Office Global 10 km (regional: Ipswich, 76.1 km away, valid Mon 28 Dec 2026 06:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+        "role": "regional_pick",
+        "text": "700–500 hPa lapse rate 5.25 °C/km — UK Met Office Global 10 km (regional pick: Ipswich, 76.1 km away, valid Mon 28 Dec 2026 06:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
         "refs": [
-          "regional-4-ukmo_global_deterministic_10km"
+          "regional-pick-4-ukmo_global_deterministic_10km"
         ],
         "rule": "thresholds.lapse_rate_700_500_c_per_km: some 6.5, elevated 7, strong 7.5 — Steep mid-level lapse rates support hail growth."
       },
       {
         "aspect": "hail",
-        "role": "regional",
-        "text": "Freezing level 4765 m — UK Met Office Global 10 km (regional: Ipswich, 76.1 km away, valid Mon 28 Dec 2026 06:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.",
+        "role": "regional_pick",
+        "text": "Freezing level 4765 m — UK Met Office Global 10 km (regional pick: Ipswich, 76.1 km away, valid Mon 28 Dec 2026 06:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.",
         "refs": [
-          "regional-4-ukmo_global_deterministic_10km"
+          "regional-pick-4-ukmo_global_deterministic_10km"
         ],
         "rule": "thresholds.freezing_level_agl_m: favourable below 4300 — Lower freezing level above ground helps hail reach the ground unmelted."
       },
       {
         "aspect": "hail",
-        "role": "regional",
-        "text": "700–500 hPa lapse rate 5.65 °C/km — ECMWF IFS 0.25° (regional: Ipswich, 78.8 km away, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+        "role": "regional_pick",
+        "text": "700–500 hPa lapse rate 5.65 °C/km — ECMWF IFS 0.25° (regional pick: Ipswich, 78.8 km away, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
         "refs": [
-          "regional-1-ecmwf_ifs025"
+          "regional-pick-1-ecmwf_ifs025"
         ],
         "rule": "thresholds.lapse_rate_700_500_c_per_km: some 6.5, elevated 7, strong 7.5 — Steep mid-level lapse rates support hail growth."
       },
       {
         "aspect": "hail",
-        "role": "regional",
-        "text": "Freezing level 4766 m — ECMWF IFS 0.25° (regional: Ipswich, 78.8 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.",
+        "role": "regional_pick",
+        "text": "Freezing level 4766 m — ECMWF IFS 0.25° (regional pick: Ipswich, 78.8 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.",
         "refs": [
-          "regional-1-ecmwf_ifs025"
+          "regional-pick-1-ecmwf_ifs025"
         ],
         "rule": "thresholds.freezing_level_agl_m: favourable below 4300 — Lower freezing level above ground helps hail reach the ground unmelted."
       },
       {
         "aspect": "hail",
-        "role": "regional",
-        "text": "700–500 hPa lapse rate 5.77 °C/km — DWD ICON Global (regional: Ipswich, 79.5 km away, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+        "role": "regional_pick",
+        "text": "700–500 hPa lapse rate 5.77 °C/km — DWD ICON Global (regional pick: Ipswich, 79.5 km away, valid Mon 28 Dec 2026 09:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
         "refs": [
-          "regional-3-dwd_icon_global"
+          "regional-pick-3-dwd_icon_global"
         ],
         "rule": "thresholds.lapse_rate_700_500_c_per_km: some 6.5, elevated 7, strong 7.5 — Steep mid-level lapse rates support hail growth."
       },
       {
         "aspect": "hail",
-        "role": "regional",
-        "text": "Freezing level 4631 m — DWD ICON Global (regional: Ipswich, 79.5 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.",
+        "role": "regional_pick",
+        "text": "Freezing level 4631 m — DWD ICON Global (regional pick: Ipswich, 79.5 km away, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.",
         "refs": [
-          "regional-3-dwd_icon_global"
+          "regional-pick-3-dwd_icon_global"
         ],
         "rule": "thresholds.freezing_level_agl_m: favourable below 4300 — Lower freezing level above ground helps hail reach the ground unmelted."
       }
@@ -2485,8 +2701,8 @@
     "conflicting": [
       {
         "aspect": "initiation",
-        "role": "local",
-        "text": "Local models valid at the same time fall in different app classes for CAPE: ECMWF IFS 0.25° 750 (some); NOAA GFS 1020 (elevated); DWD ICON Global 470 (some); UK Met Office Global 10 km 830 (some).",
+        "role": "local_common_hour",
+        "text": "Local common-hour models (same place and hour) fall in different app classes for CAPE: ECMWF IFS 0.25° 750 (some); NOAA GFS 1020 (elevated); DWD ICON Global 470 (some); UK Met Office Global 10 km 830 (some). Comparability: provider CAPE: the parcel definition (surface-based or most-unstable) is not stated and may differ between models.",
         "refs": [
           "local-1-ecmwf_ifs025",
           "local-2-ncep_gfs_seamless",
@@ -2497,8 +2713,8 @@
       },
       {
         "aspect": "organisation",
-        "role": "local",
-        "text": "Local models valid at the same time fall in different app classes for Deep-layer shear (0–6 km): ECMWF IFS 0.25° 48.7 (some); NOAA GFS 50.9 (some); DWD ICON Global 48.4 (some); UK Met Office Global 10 km 33.8 (below 'some').",
+        "role": "local_common_hour",
+        "text": "Local common-hour models (same place and hour) fall in different app classes for Deep-layer shear (0–6 km): ECMWF IFS 0.25° 48.7 (some); NOAA GFS 50.9 (some); DWD ICON Global 48.4 (some); UK Met Office Global 10 km 33.8 (below 'some'). Comparability: same calculation for every model, but from each model's own pressure levels (vertical resolution differs).",
         "refs": [
           "local-1-ecmwf_ifs025",
           "local-2-ncep_gfs_seamless",
@@ -2512,7 +2728,7 @@
       {
         "aspect": "general",
         "role": null,
-        "text": "Official BOM warnings: not in the app's cache.",
+        "text": "Official warnings (BOM and Queensland Government): not in the app's cache.",
         "refs": [],
         "rule": null
       },
@@ -2525,8 +2741,8 @@
       },
       {
         "aspect": "general",
-        "role": "local",
-        "text": "ECMWF IFS 0.25° (local): unavailable — CIN.",
+        "role": "local_common_hour",
+        "text": "ECMWF IFS 0.25° (local common hour): unavailable — CIN.",
         "refs": [
           "local-1-ecmwf_ifs025"
         ],
@@ -2534,8 +2750,8 @@
       },
       {
         "aspect": "general",
-        "role": "local",
-        "text": "DWD ICON Global (local): unavailable — CIN, Precipitable water.",
+        "role": "local_common_hour",
+        "text": "DWD ICON Global (local common hour): unavailable — CIN, Precipitable water.",
         "refs": [
           "local-3-dwd_icon_global"
         ],
@@ -2543,8 +2759,8 @@
       },
       {
         "aspect": "general",
-        "role": "local",
-        "text": "UK Met Office Global 10 km (local): unavailable — Precipitable water.",
+        "role": "local_common_hour",
+        "text": "UK Met Office Global 10 km (local common hour): unavailable — Precipitable water.",
         "refs": [
           "local-4-ukmo_global_deterministic_10km"
         ],
@@ -2569,6 +2785,13 @@
       {
         "aspect": "general",
         "role": null,
+        "text": "Most-supportive picks are each model's own most supportive hour and point in the sampled area. They are selectively sampled maxima: not one common hour, not representative conditions at the place, and they can change between exports without any change in the forecast.",
+        "refs": [],
+        "rule": null
+      },
+      {
+        "aspect": "general",
+        "role": null,
         "text": "Approximate values (as labelled by the source): 10 m–850 hPa bulk vector shear.",
         "refs": [],
         "rule": null
@@ -2583,7 +2806,14 @@
       {
         "aspect": "initiation",
         "role": null,
-        "text": "CAPE parcel type is not stated by the provider (surface-based or most-unstable).",
+        "text": "CAPE parcel type is not stated by the provider (surface-based or most-unstable) and may differ between models.",
+        "refs": [],
+        "rule": null
+      },
+      {
+        "aspect": "initiation",
+        "role": null,
+        "text": "CIN is shown with the provider's own sign; sign conventions differ between models, so inhibition strength is compared as |CIN|. The parcel definition is not stated.",
         "refs": [],
         "rule": null
       }

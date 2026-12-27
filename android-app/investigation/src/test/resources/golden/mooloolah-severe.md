@@ -1,49 +1,56 @@
 # Severe Weather Investigation: Mooloolah Valley
 
-This report is an evidence snapshot assembled from data the SEQ Weather app had already retrieved. It is not a forecast, a warning or a probability, and it does not replace official Bureau of Meteorology warnings, which always take precedence. App classes are the app's own experimental categories, not universal meteorological boundaries. Missing information is not evidence for or against any weather event.
+This report is an evidence snapshot assembled from data the SEQ Weather app had already retrieved. It is not a forecast, a warning or a probability, and it does not replace official warnings from the Bureau of Meteorology or Queensland Government, which always take precedence. App classes are the app's own experimental categories, not universal meteorological boundaries. Missing information is not evidence for or against any weather event.
 
 | Snapshot |  |
 | --- | --- |
 | Place | Mooloolah Valley (Sunshine Coast hinterland; curated area, id mooloolah) |
-| Profile | severe (schema inv-1) |
+| Profile | severe (schema inv-2) |
 | Snapshot reference time | Sun 27 Dec 2026 14:10 AEST (2026-12-27T04:10:00Z) |
 | Export time (UTC) | 2026-12-27T04:11:00Z |
 | App version | 0.9.4-test |
-| Engine | SEQ Weather Investigation Export Engine 1.0.0 |
+| Engine | SEQ Weather Investigation Export Engine 1.1.0 |
 | Worker method versions | severe 1.0.0-experimental |
 | Evidence hash (SHA-256) | 68e74336742a9bc9f8c970148dea938e607aaf8d95c11dffc2a80a3ccc722096 |
 
-## Data sources and freshness
+## Data sources, freshness and completeness
 
-Complete for this profile. All feeds this profile needs were in the app's cache and within the app's freshness rules.
+Feed availability: every feed this profile needs is cached and readable. Freshness: fresh under the app's rules: Severe weather ingredients (app assessment), Atmospheric parameters (models), 7-day model outlook (app), At-a-glance summary (app), Official BOM forecast; age shown only, no freshness rule: Official warnings (BOM and Queensland Government), Station observations (BOM), Today's model forecast (app). Evidence: official warning feed read yes; station observation for the place yes; model evidence yes; local common-hour model evidence (Worker local_evidence) no; model values at the place itself (local or most-supportive pick) no.
 
-| Feed | Retrieved (AEST) | Age (min) | Freshness | Saved copy | Note |
-| --- | --- | --- | --- | --- | --- |
-| Official BOM warnings | Sun 27 Dec 2026 14:02 AEST | 8 | no app freshness rule | no | — |
-| Station observations (BOM) | Sun 27 Dec 2026 14:02 AEST | 8 | no app freshness rule | no | — |
-| Severe weather ingredients (app assessment) | Sun 27 Dec 2026 14:02 AEST | 8 | fresh (rule: the app shows a saved copy for at most 180 minutes) | no | — |
-| Atmospheric parameters (models) | Sun 27 Dec 2026 14:02 AEST | 8 | fresh (rule: the app shows a saved copy for at most 180 minutes) | no | — |
-| Today's model forecast (app) | Sun 27 Dec 2026 14:02 AEST | 8 | no app freshness rule | no | — |
-| 7-day model outlook (app) | Sun 27 Dec 2026 14:02 AEST | 8 | fresh (rule: the app shows a saved copy for at most 720 minutes) | no | — |
-| At-a-glance summary (app) | Sun 27 Dec 2026 14:02 AEST | 8 | fresh (rule: the app shows a saved copy for at most 120 minutes) | no | — |
-| Official BOM forecast | Sun 27 Dec 2026 14:02 AEST | 8 | fresh (rule: the app shows a saved copy for at most 1440 minutes) | no | — |
+Every required feed is cached, readable and not stale under an app rule. It does not mean the scientific evidence is complete; see 'evidence'.
 
-## Official BOM warnings
+| Feed | Availability | Retrieved (AEST) | Age (min) | Freshness | Saved copy | Note |
+| --- | --- | --- | --- | --- | --- | --- |
+| Official warnings (BOM and Queensland Government) | cached | Sun 27 Dec 2026 14:02 AEST | 8 | age only (the app has no freshness rule for this feed) | no | — |
+| Station observations (BOM) | cached | Sun 27 Dec 2026 14:02 AEST | 8 | age only (the app has no freshness rule for this feed) | no | — |
+| Severe weather ingredients (app assessment) | cached | Sun 27 Dec 2026 14:02 AEST | 8 | fresh (rule: the app shows a saved copy for at most 180 minutes) | no | — |
+| Atmospheric parameters (models) | cached | Sun 27 Dec 2026 14:02 AEST | 8 | fresh (rule: the app shows a saved copy for at most 180 minutes) | no | — |
+| Today's model forecast (app) | cached | Sun 27 Dec 2026 14:02 AEST | 8 | age only (the app has no freshness rule for this feed) | no | — |
+| 7-day model outlook (app) | cached | Sun 27 Dec 2026 14:02 AEST | 8 | fresh (rule: the app shows a saved copy for at most 720 minutes) | no | — |
+| At-a-glance summary (app) | cached | Sun 27 Dec 2026 14:02 AEST | 8 | fresh (rule: the app shows a saved copy for at most 120 minutes) | no | — |
+| Official BOM forecast | cached | Sun 27 Dec 2026 14:02 AEST | 8 | fresh (rule: the app shows a saved copy for at most 1440 minutes) | no | — |
 
-No active BOM warning matched Mooloolah Valley in the cached feed. Source: Bureau of Meteorology (official); feed checked 2026-12-27T04:02:02.940Z.
+## Official warnings (Bureau of Meteorology and Queensland Government)
 
-Other Queensland warnings not matched to this place: 8.
+No current or unverifiable warning matched Mooloolah Valley in the cached feed. Feed checked 2026-12-27T04:02:02.940Z; currency judged at the snapshot reference time 2026-12-27T04:10:00Z.
 
-- 27/13:58 EST Tropical Cyclone Forecast Track Map – Qld — not_matched; issued 2026-12-27T03:58:31.000Z; https://reg.bom.gov.au/products/IDQ65002.shtml
-- 27/13:55 EST Tropical Cyclone Advice — not_matched; issued 2026-12-27T03:55:13.000Z; https://reg.bom.gov.au/cgi-bin/wrap_fwo.pl?IDQ20023.html
-- 27/12:06 EST Flood Watch for parts of the Eastern Cape York Peninsula and North Tropical Coast — not_matched; issued 2026-12-27T02:06:54.000Z; https://reg.bom.gov.au/cgi-bin/wrap_fwo.pl?IDQ20900.html
-- 27/11:18 EST Marine Wind Warning Summary for Queensland — not_matched; issued 2026-12-27T01:18:39.000Z; https://reg.bom.gov.au/qld/warnings/marinewind.shtml
-- 26/13:10 EST Heatwave Warning (QLD) — not_matched; issued 2026-12-26T03:10:33.000Z; https://reg.bom.gov.au/qld/warnings/heatwave.shtml
-- WATCH AND ACT - MONITOR CONDITIONS - Burdekin LGA - Flood - Issued at 5:00pm, Saturday 21 February 2026 — outside_official_polygon; issued 2026-02-21T07:00:00.000Z; expires 2026-02-22T17:00:00+10:00; https://www.disaster.qld.gov.au/
-- ADVICE - DO NOT ENTER FLOOD WATER - Croydon (LGA) - Flood - Issued at 9:45am, Thursday 19 February 2026 — outside_official_polygon; issued 2026-02-18T23:45:00.000Z; expires 2026-02-20T09:45:00+10:00; https://www.disaster.qld.gov.au/
-- 26/10:24 EST Final Flood Warning for the Mary River — not_matched; issued 2026-12-26T00:24:39.000Z; https://reg.bom.gov.au/qld/warnings/flood/mary-river.shtml
+Relevant to this place: none in the cached feed.
 
-Official warnings are reproduced from the BOM feed and are separate from the app's own classes. Official page: https://www.bom.gov.au/qld/warnings/
+Other warnings, current or with unverifiable expiry, not matched to this place: 5.
+
+- 27/13:58 EST Tropical Cyclone Forecast Track Map – Qld — Bureau of Meteorology; not matched; currency: not verifiable (no expiry in the feed, so currency cannot be verified (source validity: current_status_not_verified)); issued 2026-12-27T03:58:31.000Z; https://reg.bom.gov.au/products/IDQ65002.shtml
+- 27/13:55 EST Tropical Cyclone Advice — Bureau of Meteorology; not matched; currency: not verifiable (no expiry in the feed, so currency cannot be verified (source validity: current_status_not_verified)); issued 2026-12-27T03:55:13.000Z; https://reg.bom.gov.au/cgi-bin/wrap_fwo.pl?IDQ20023.html
+- 27/12:06 EST Flood Watch for parts of the Eastern Cape York Peninsula and North Tropical Coast — Bureau of Meteorology; not matched; currency: not verifiable (no expiry in the feed, so currency cannot be verified (source validity: current_status_not_verified)); issued 2026-12-27T02:06:54.000Z; https://reg.bom.gov.au/cgi-bin/wrap_fwo.pl?IDQ20900.html
+- 27/11:18 EST Marine Wind Warning Summary for Queensland — Bureau of Meteorology; not matched; currency: not verifiable (no expiry in the feed, so currency cannot be verified (source validity: current_status_not_verified)); issued 2026-12-27T01:18:39.000Z; https://reg.bom.gov.au/qld/warnings/marinewind.shtml
+- 26/13:10 EST Heatwave Warning (QLD) — Bureau of Meteorology; not matched; currency: not verifiable (no expiry in the feed, so currency cannot be verified (source validity: current_status_not_verified)); issued 2026-12-26T03:10:33.000Z; https://reg.bom.gov.au/qld/warnings/heatwave.shtml
+
+Not currently active and not matched (past stated expiry, final or cancelled): 3.
+
+- 26/10:24 EST Final Flood Warning for the Mary River — Bureau of Meteorology; not matched; currency: not current (final or cancellation notice (source validity: final_or_cancellation_notice)); issued 2026-12-26T00:24:39.000Z; https://reg.bom.gov.au/qld/warnings/flood/mary-river.shtml
+- WATCH AND ACT - MONITOR CONDITIONS - Burdekin LGA - Flood - Issued at 5:00pm, Saturday 21 February 2026 — Queensland Government disaster-warning feed; not matched; currency: not current (past its stated expiry 2026-02-22T17:00:00+10:00 at the snapshot time); issued 2026-02-21T07:00:00.000Z; expires 2026-02-22T17:00:00+10:00; https://www.disaster.qld.gov.au/
+- ADVICE - DO NOT ENTER FLOOD WATER - Croydon (LGA) - Flood - Issued at 9:45am, Thursday 19 February 2026 — Queensland Government disaster-warning feed; not matched; currency: not current (past its stated expiry 2026-02-20T09:45:00+10:00 at the snapshot time); issued 2026-02-18T23:45:00.000Z; expires 2026-02-20T09:45:00+10:00; https://www.disaster.qld.gov.au/
+
+Issuers in the feed: Bureau of Meteorology: 6; Queensland Government disaster-warning feed: 2. Warnings are reproduced as issued, each with its own issuer, relevance and currency. Relevance and currency are separate: a relevant warning whose expiry cannot be verified stays listed with the relevant ones. Currency is judged at the snapshot reference time. Official warnings are separate from the app's own classes. Official pages: https://www.bom.gov.au/qld/warnings/, https://www.disaster.qld.gov.au/current-warnings
 
 ## Current observations
 
@@ -62,15 +69,32 @@ Current conditions. Not conditions at a forecast valid time unless the timing ru
 
 Note: rain_since_9am_mm is a running 9 am local total, NOT a per-hour rain rate; resets daily at 9 am
 
-Timing rule: Compared with model values only within 3 h of a local model valid time and with a station within 25 km. The observation describes current conditions; there is no local model valid time to compare it with.
+Timing rule: Compared with model values only within 3 h of a local model valid time and with a station within 25 km. The observation describes current conditions; there is no model valid time at the place to compare it with.
 
-Station readings and the app's model comparison as supplied by the severe feed (model values at the comparison time the Worker chose).
+Station readings and the Worker's observation-to-model comparison. The comparison's valid time and station-to-point distance are not supplied by the source and are marked so.
 
-| Station | Observed (UTC) | Temp °C | Dew point °C | Wind | Gust km/h | Rain since 9 am mm | Obs − model dew point °C |
+| Station | Observed (UTC) | Temp °C | Dew point °C | Wind direction | Wind km/h | Gust km/h | Rain since 9 am mm |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Sunshine Coast Airport | 2026-12-27T03:30:00Z | 28.9 | 23.3 | E 17 km/h | 24 | 0 | ecmwf_ifs025 2.2; ncep_gfs_seamless 2.9; dwd_icon_global 2.2; ukmo_global_deterministic_10km 2.1 |
-| Kingaroy | 2026-12-27T03:30:00Z | 31.6 | 14.7 | NNE 7 km/h | 11 | 0 | ecmwf_ifs025 -5.2; ncep_gfs_seamless -3.1; dwd_icon_global -5.5; ukmo_global_deterministic_10km -5.5 |
-| Brisbane Airport | 2026-12-27T03:30:00Z | 30.3 | 23.2 | NE 19 km/h | 24 | 0 | ecmwf_ifs025 3.1; ncep_gfs_seamless 4.1; dwd_icon_global 1.9; ukmo_global_deterministic_10km 2.5 |
+| Sunshine Coast Airport | 2026-12-27T03:30:00Z | 28.9 | 23.3 | E | 17 | 24 | 0 |
+| Kingaroy | 2026-12-27T03:30:00Z | 31.6 | 14.7 | NNE | 7 | 11 | 0 |
+| Brisbane Airport | 2026-12-27T03:30:00Z | 30.3 | 23.2 | NE | 19 | 24 | 0 |
+
+Observation-to-model comparison: The Worker compares the reading with each model's value for the current hour at its check time, at the sampled point nearest the station (Worker method, severe.js). Valid time: not supplied by the source. Station-to-point distance: not supplied by the source.
+
+| Station | Compared point | Model | Model run (UTC) | Model temp °C | Model dew point °C | Obs − model dew point °C |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sunshine Coast Airport | Nambour | ecmwf_ifs025 | 2026-12-26T18:00:00.000Z | 30 | 21.1 | 2.2 |
+| Sunshine Coast Airport | Nambour | ncep_gfs_seamless | 2026-12-26T18:00:00.000Z | 31.5 | 20.4 | 2.9 |
+| Sunshine Coast Airport | Nambour | dwd_icon_global | 2026-12-26T18:00:00.000Z | 29.7 | 21.1 | 2.2 |
+| Sunshine Coast Airport | Nambour | ukmo_global_deterministic_10km | 2026-12-26T18:00:00.000Z | 28.1 | 21.2 | 2.1 |
+| Kingaroy | Gympie | ecmwf_ifs025 | 2026-12-26T18:00:00.000Z | 30.5 | 19.9 | -5.2 |
+| Kingaroy | Gympie | ncep_gfs_seamless | 2026-12-26T18:00:00.000Z | 33.7 | 17.8 | -3.1 |
+| Kingaroy | Gympie | dwd_icon_global | 2026-12-26T18:00:00.000Z | 31.6 | 20.2 | -5.5 |
+| Kingaroy | Gympie | ukmo_global_deterministic_10km | 2026-12-26T18:00:00.000Z | 30 | 20.2 | -5.5 |
+| Brisbane Airport | Caboolture | ecmwf_ifs025 | 2026-12-26T18:00:00.000Z | 31.4 | 20.1 | 3.1 |
+| Brisbane Airport | Caboolture | ncep_gfs_seamless | 2026-12-26T18:00:00.000Z | 31.4 | 19.1 | 4.1 |
+| Brisbane Airport | Caboolture | dwd_icon_global | 2026-12-26T18:00:00.000Z | 29.9 | 21.3 | 1.9 |
+| Brisbane Airport | Caboolture | ukmo_global_deterministic_10km | 2026-12-26T18:00:00.000Z | 27.9 | 20.7 | 2.5 |
 
 ## App assessment (internally generated; not an official warning)
 
@@ -80,15 +104,17 @@ What could happen (app): A few storm ingredients are present, but storms may not
 
 Period that matters (app): Mon afternoon (midday–6 pm). Where: Similar across the sampled area
 
-| Hazard | App class | By model | Models agreeing |
-| --- | --- | --- | --- |
-| Thunderstorm development | Some supportive ingredients | ecmwf_ifs025: Elevated potential; ncep_gfs_seamless: Elevated potential; dwd_icon_global: Some supportive ingredients; ukmo_global_deterministic_10km: Some supportive ingredients | 4 |
-| Organised severe thunderstorms | Some supportive ingredients | ecmwf_ifs025: Some supportive ingredients; ncep_gfs_seamless: Some supportive ingredients; dwd_icon_global: Some supportive ingredients; ukmo_global_deterministic_10km: Some supportive ingredients | 4 |
-| Large hail environment | Limited evidence | ecmwf_ifs025: Limited evidence; ncep_gfs_seamless: Limited evidence; dwd_icon_global: Limited evidence; ukmo_global_deterministic_10km: Limited evidence | 4 |
-| Damaging wind environment | Some supportive ingredients | ecmwf_ifs025: Some supportive ingredients; ncep_gfs_seamless: Some supportive ingredients; dwd_icon_global: Some supportive ingredients; ukmo_global_deterministic_10km: Some supportive ingredients | 4 |
-| Heavy rain / flash flooding | Some supportive ingredients | ecmwf_ifs025: Elevated potential; ncep_gfs_seamless: Elevated potential; dwd_icon_global: Insufficient information; ukmo_global_deterministic_10km: Insufficient information | 2 |
+| Hazard | App class | Worker support count | Regional class distribution (by_model) | Exact matches | Insufficient information |
+| --- | --- | --- | --- | --- | --- |
+| Thunderstorm development | Some supportive ingredients | 4 | Elevated potential: ecmwf_ifs025, ncep_gfs_seamless; Some supportive ingredients: dwd_icon_global, ukmo_global_deterministic_10km | 2 of 4 classified models show exactly the combined class 'Some supportive ingredients' | none |
+| Organised severe thunderstorms | Some supportive ingredients | 4 | Some supportive ingredients: dwd_icon_global, ecmwf_ifs025, ncep_gfs_seamless, ukmo_global_deterministic_10km | 4 of 4 classified models show exactly the combined class 'Some supportive ingredients' | none |
+| Large hail environment | Limited evidence | 4 | Limited evidence: dwd_icon_global, ecmwf_ifs025, ncep_gfs_seamless, ukmo_global_deterministic_10km | 4 of 4 classified models show exactly the combined class 'Limited evidence' | none |
+| Damaging wind environment | Some supportive ingredients | 4 | Some supportive ingredients: dwd_icon_global, ecmwf_ifs025, ncep_gfs_seamless, ukmo_global_deterministic_10km | 4 of 4 classified models show exactly the combined class 'Some supportive ingredients' | none |
+| Heavy rain / flash flooding | Some supportive ingredients | 2 | Elevated potential: ecmwf_ifs025, ncep_gfs_seamless; Insufficient information: dwd_icon_global, ukmo_global_deterministic_10km | 0 of 2 classified models show exactly the combined class 'Some supportive ingredients' | dwd_icon_global, ukmo_global_deterministic_10km |
 
-App confidence label: Moderate (4 models available, models broadly agree). Classes and the confidence label are supplied by the app's Worker exactly as shown in the app. They are not probabilities and are not calibrated.
+Worker support count: Models whose own class reaches AT LEAST the combined class at a sampled point where the combined class occurs. Any sampled point (regional), not necessarily the place; not exact class agreement; not proof of the same hour. Regional class distribution: by_model: each model's highest class across the sampled area and window (regional maximum), not a local or time-aligned class. Local common-hour agreement: not assessed: the Worker gives no per-model class at the local common hour. Time-aligned agreement: not available from the payload.
+
+App confidence label: Moderate (4 models available, models broadly agree). Classes, support counts and the confidence label are supplied by the app's Worker exactly as shown in the app; their scope is stated beside them. Matching regional maximum classes are not exact spatial and temporal model agreement. They are not probabilities and are not calibrated.
 
 Experimental assessment of the forecast environment. It is not a warning or a probability, and it does not say storms will occur. BOM warnings always take precedence.
 
@@ -96,19 +122,20 @@ Experimental assessment of the forecast environment. It is not a warning or a pr
 
 ### 1. Potential storm initiation
 
-- CAPE 3190 J/kg — UK Met Office Global 10 km (regional: Nambour, 16.2 km away, valid Mon 28 Dec 2026 15:00 AEST): at or above the app's 'strong' class (2000) for instability.
-- CAPE 1700 J/kg — ECMWF IFS 0.25° (regional: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's 'elevated' class (1000) for instability.
-- CAPE 1160 J/kg — DWD ICON Global (regional: Caboolture, 37.2 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's 'elevated' class (1000) for instability.
-- CAPE 1380 J/kg — NOAA GFS (regional: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): at or above the app's 'elevated' class (1000) for instability.
-- CAPE parcel type is not stated by the provider (surface-based or most-unstable).
-- Observation: The observation describes current conditions; there is no local model valid time to compare it with.
+- CAPE 3190 J/kg — UK Met Office Global 10 km (regional pick: Nambour, 16.2 km away, valid Mon 28 Dec 2026 15:00 AEST): at or above the app's 'strong' class (2000) for instability.
+- CAPE 1700 J/kg — ECMWF IFS 0.25° (regional pick: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's 'elevated' class (1000) for instability.
+- CAPE 1160 J/kg — DWD ICON Global (regional pick: Caboolture, 37.2 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's 'elevated' class (1000) for instability.
+- CAPE 1380 J/kg — NOAA GFS (regional pick: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): at or above the app's 'elevated' class (1000) for instability.
+- CAPE parcel type is not stated by the provider (surface-based or most-unstable) and may differ between models.
+- CIN is shown with the provider's own sign; sign conventions differ between models, so inhibition strength is compared as |CIN|. The parcel definition is not stated.
+- Observation: The observation describes current conditions; there is no model valid time at the place to compare it with.
 
 ### 2. Potential organisation if storms form
 
-- Deep-layer shear (0–6 km) 37.8 km/h — UK Met Office Global 10 km (regional: Nambour, 16.2 km away, valid Mon 28 Dec 2026 15:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.
-- Deep-layer shear (0–6 km) 41 km/h — ECMWF IFS 0.25° (regional: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.
-- Deep-layer shear (0–6 km) 39 km/h — DWD ICON Global (regional: Caboolture, 37.2 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.
-- Deep-layer shear (0–6 km) 45.9 km/h — NOAA GFS (regional: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.
+- Deep-layer shear (0–6 km) 37.8 km/h — UK Met Office Global 10 km (regional pick: Nambour, 16.2 km away, valid Mon 28 Dec 2026 15:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.
+- Deep-layer shear (0–6 km) 41 km/h — ECMWF IFS 0.25° (regional pick: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.
+- Deep-layer shear (0–6 km) 39 km/h — DWD ICON Global (regional pick: Caboolture, 37.2 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.
+- Deep-layer shear (0–6 km) 45.9 km/h — NOAA GFS (regional pick: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.
 - 10 m–850 hPa bulk vector shear spans a variable height above ground and is not 0–1 km shear.
 - The 10 m–500 hPa wind difference is not 0–6 km shear.
 - Organisation applies only if storms form; it says nothing about whether they form.
@@ -117,50 +144,51 @@ Experimental assessment of the forecast environment. It is not a warning or a pr
 
 Hail:
 
-- 700–500 hPa lapse rate 5.61 °C/km — UK Met Office Global 10 km (regional: Nambour, 16.2 km away, valid Mon 28 Dec 2026 15:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.
-- Freezing level 4816 m — UK Met Office Global 10 km (regional: Nambour, 16.2 km away, valid Mon 28 Dec 2026 15:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.
-- 700–500 hPa lapse rate 6.05 °C/km — ECMWF IFS 0.25° (regional: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.
-- Freezing level 4785 m — ECMWF IFS 0.25° (regional: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.
-- 700–500 hPa lapse rate 5.65 °C/km — DWD ICON Global (regional: Caboolture, 37.2 km away, valid Mon 28 Dec 2026 16:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.
-- Freezing level 4739 m — DWD ICON Global (regional: Caboolture, 37.2 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.
-- 700–500 hPa lapse rate 6.03 °C/km — NOAA GFS (regional: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.
-- Freezing level 4467 m — NOAA GFS (regional: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.
+- 700–500 hPa lapse rate 5.61 °C/km — UK Met Office Global 10 km (regional pick: Nambour, 16.2 km away, valid Mon 28 Dec 2026 15:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.
+- Freezing level 4816 m — UK Met Office Global 10 km (regional pick: Nambour, 16.2 km away, valid Mon 28 Dec 2026 15:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.
+- 700–500 hPa lapse rate 6.05 °C/km — ECMWF IFS 0.25° (regional pick: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.
+- Freezing level 4785 m — ECMWF IFS 0.25° (regional pick: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.
+- 700–500 hPa lapse rate 5.65 °C/km — DWD ICON Global (regional pick: Caboolture, 37.2 km away, valid Mon 28 Dec 2026 16:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.
+- Freezing level 4739 m — DWD ICON Global (regional pick: Caboolture, 37.2 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.
+- 700–500 hPa lapse rate 6.03 °C/km — NOAA GFS (regional pick: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.
+- Freezing level 4467 m — NOAA GFS (regional pick: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.
 - Hail-growth-zone parameters: not supplied by the operational feeds in this snapshot.
 
 Heavy rain:
 
-- Precipitable water 40.8 mm — ECMWF IFS 0.25° (regional: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's 'elevated' class (40) for heavy rain.
-- Precipitable water 47.5 mm — NOAA GFS (regional: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): at or above the app's 'elevated' class (40) for heavy rain.
+- Precipitable water 40.8 mm — ECMWF IFS 0.25° (regional pick: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's 'elevated' class (40) for heavy rain.
+- Precipitable water 47.5 mm — NOAA GFS (regional pick: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): at or above the app's 'elevated' class (40) for heavy rain.
 
 Wind:
 
-- 700 hPa wind 14.9 km/h — UK Met Office Global 10 km (regional: Nambour, 16.2 km away, valid Mon 28 Dec 2026 15:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.
-- 700 hPa wind 5.7 km/h — ECMWF IFS 0.25° (regional: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.
-- 700 hPa wind 18.9 km/h — DWD ICON Global (regional: Caboolture, 37.2 km away, valid Mon 28 Dec 2026 16:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.
-- 700 hPa wind 24.8 km/h — NOAA GFS (regional: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.
+- 700 hPa wind 14.9 km/h — UK Met Office Global 10 km (regional pick: Nambour, 16.2 km away, valid Mon 28 Dec 2026 15:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.
+- 700 hPa wind 5.7 km/h — ECMWF IFS 0.25° (regional pick: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.
+- 700 hPa wind 18.9 km/h — DWD ICON Global (regional pick: Caboolture, 37.2 km away, valid Mon 28 Dec 2026 16:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.
+- 700 hPa wind 24.8 km/h — NOAA GFS (regional pick: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.
 
 Ingredients only; not hazard predictions. Official warnings take precedence.
 
 ### 4. Factors potentially limiting development
 
-- 700–500 hPa lapse rate 5.61 °C/km — UK Met Office Global 10 km (regional: Nambour, 16.2 km away, valid Mon 28 Dec 2026 15:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.
-- 700 hPa wind 14.9 km/h — UK Met Office Global 10 km (regional: Nambour, 16.2 km away, valid Mon 28 Dec 2026 15:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.
-- Freezing level 4816 m — UK Met Office Global 10 km (regional: Nambour, 16.2 km away, valid Mon 28 Dec 2026 15:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.
-- 700–500 hPa lapse rate 6.05 °C/km — ECMWF IFS 0.25° (regional: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.
-- 700 hPa wind 5.7 km/h — ECMWF IFS 0.25° (regional: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.
-- Freezing level 4785 m — ECMWF IFS 0.25° (regional: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.
-- 700–500 hPa lapse rate 5.65 °C/km — DWD ICON Global (regional: Caboolture, 37.2 km away, valid Mon 28 Dec 2026 16:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.
-- 700 hPa wind 18.9 km/h — DWD ICON Global (regional: Caboolture, 37.2 km away, valid Mon 28 Dec 2026 16:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.
-- Freezing level 4739 m — DWD ICON Global (regional: Caboolture, 37.2 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.
-- 700–500 hPa lapse rate 6.03 °C/km — NOAA GFS (regional: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.
-- 700 hPa wind 24.8 km/h — NOAA GFS (regional: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.
-- Freezing level 4467 m — NOAA GFS (regional: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.
+- 700–500 hPa lapse rate 5.61 °C/km — UK Met Office Global 10 km (regional pick: Nambour, 16.2 km away, valid Mon 28 Dec 2026 15:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.
+- 700 hPa wind 14.9 km/h — UK Met Office Global 10 km (regional pick: Nambour, 16.2 km away, valid Mon 28 Dec 2026 15:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.
+- Freezing level 4816 m — UK Met Office Global 10 km (regional pick: Nambour, 16.2 km away, valid Mon 28 Dec 2026 15:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.
+- 700–500 hPa lapse rate 6.05 °C/km — ECMWF IFS 0.25° (regional pick: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.
+- 700 hPa wind 5.7 km/h — ECMWF IFS 0.25° (regional pick: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.
+- Freezing level 4785 m — ECMWF IFS 0.25° (regional pick: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.
+- 700–500 hPa lapse rate 5.65 °C/km — DWD ICON Global (regional pick: Caboolture, 37.2 km away, valid Mon 28 Dec 2026 16:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.
+- 700 hPa wind 18.9 km/h — DWD ICON Global (regional pick: Caboolture, 37.2 km away, valid Mon 28 Dec 2026 16:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.
+- Freezing level 4739 m — DWD ICON Global (regional pick: Caboolture, 37.2 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.
+- 700–500 hPa lapse rate 6.03 °C/km — NOAA GFS (regional pick: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.
+- 700 hPa wind 24.8 km/h — NOAA GFS (regional pick: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.
+- Freezing level 4467 m — NOAA GFS (regional pick: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.
 
 ### 5. Unresolved uncertainty
 
 - The app reports model disagreement for development: timing_or_place, models ecmwf_ifs025, ncep_gfs_seamless.
 - The app reports model disagreement for rain: timing_or_place, models ecmwf_ifs025, ncep_gfs_seamless.
-- No local model values for Mooloolah Valley in this snapshot.
+- No model values for Mooloolah Valley itself in this snapshot (regional picks only).
+- Local common-hour model evidence (Worker local_evidence) is not in this feed, so no time-aligned local comparison is available.
 - Storm-relative helicity: Needs a defensible storm motion and a finely resolved 0–3 km wind profile; pressure levels here are too coarse (only 850 and 700 hPa below 3 km).
 - Downdraft CAPE: Not supplied by the providers used.
 - Radar-derived storm motion: Radar images are not analysed.
@@ -168,15 +196,19 @@ Ingredients only; not hazard predictions. Official warnings take precedence.
 - Lightning: No free lightning feed is used.
 - Hail-growth-zone parameters: not supplied by the operational feeds in this snapshot.
 - Missing information is not evidence for or against any weather event.
-- Regional evidence only: no model values for Mooloolah Valley itself. Regional values describe their own places and are not local model agreement.
-- Model values are each model's most supportive hour and point within the sampled area, not one common hour at the place.
-- Approximate values (as labelled by the source): 10 m–500 hPa wind difference, 10 m–850 hPa bulk vector shear, Cloud base estimate, Mean wind 850–300 hPa.
+- Regional most-supportive picks only: no model values for Mooloolah Valley itself. Regional values describe their own places and are not local model agreement.
+- Most-supportive picks are each model's own most supportive hour and point in the sampled area. They are selectively sampled maxima: not one common hour, not representative conditions at the place, and they can change between exports without any change in the forecast.
+- Approximate values (as labelled by the source): 10 m–500 hPa wind difference, 10 m–850 hPa bulk vector shear, Cloud base estimate (above ground), Mean wind 850–300 hPa.
 
-## Model evidence (per model)
+## Model evidence by category
 
-Selection: evidence: each model's own most supportive hour and point within the sampled area; a model is local only when that point is the place itself. Regional evidence only: no model values for Mooloolah Valley itself. Regional values describe their own places and are not local model agreement.
+- Local common hour: not in this feed (Worker local_evidence is not deployed); no time-aligned local comparison is available
+- Most-supportive pick at the place: a model's own most supportive hour and point, when that point is the place itself: a selectively sampled maximum, not representative simultaneous local conditions
+- Regional pick: a model's own most supportive hour and point elsewhere in the sampled area; describes that place, never local agreement
 
-### UK Met Office Global 10 km — REGIONAL at Nambour
+Alignment: Regional most-supportive picks only: no model values for Mooloolah Valley itself. Regional values describe their own places and are not local model agreement.
+
+### UK Met Office Global 10 km — regional most-supportive pick (Nambour)
 
 Distance 16.2 km; model terrain 21 m; run Sun 27 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 15:00 AEST; lead 35 h; selection evidence.
 
@@ -191,17 +223,19 @@ Distance 16.2 km; model terrain 21 m; run Sun 27 Dec 2026 04:00 AEST; valid Mon 
 | Precipitable water | not available | unavailable | whole atmospheric column; column moisture, not rainfall | — |
 | 700–500 hPa lapse rate | 5.61 °C/km | calculated | between the 700 and 500 hPa levels | (T700 − T500) ÷ (Z500 − Z700) |
 | Deep-layer shear (0–6 km) | 37.8 km/h (20.4 kt) | calculated | 10 m wind vs wind at 6 km above ground | 10 m wind vs wind interpolated to 6 km above ground between bracketing pressure levels (geopotential height); coarse vertical resolution |
-| 10 m–500 hPa wind difference | 36.6 km/h (19.8 kt) | approximate | 10 m to the 500 hPa level; NOT 0–6 km shear | 10 m to 500 hPa vector difference; NOT 0–6 km shear |
-| 10 m–850 hPa bulk vector shear | 28.4 km/h (15.3 kt) | approximate | 10 m to the 850 hPa level, variable height above ground; NOT 0–1 km shear; layer about 1.5 km deep | 10 m to 850 hPa vector difference over 1.5 km above ground |
-| Freezing level | 4816 m | calculated | height of 0 °C above ground | 0 °C height interpolated between 850–500 hPa, minus ground height |
-| Cloud base estimate | 612 m above ground | approximate | above ground, from 2 m temperature and dew point | ≈125 m × (T − Td) (Espy) |
-| Mean wind 850–300 hPa | speed_kmh: 34.7; from_deg: 296 km/h / from° | approximate | mean of the 850, 700, 500 and 300 hPa winds | mean of 850, 700, 500, 300 hPa winds; storms often move near this, deviant storms do not |
+| 10 m–500 hPa wind difference | 36.6 km/h (19.8 kt) | approximate (source: approximation) | 10 m to the 500 hPa level; NOT 0–6 km shear | 10 m to 500 hPa vector difference; NOT 0–6 km shear |
+| 10 m–850 hPa bulk vector shear | 28.4 km/h (15.3 kt) | approximate (source: approximation) | 10 m to the 850 hPa level, variable height above ground; NOT 0–1 km shear; layer about 1.5 km deep | 10 m to 850 hPa vector difference over 1.5 km above ground |
+| Freezing level (above ground) | 4816 m | calculated | height of 0 °C above ground level (AGL) | 0 °C height interpolated between 850–500 hPa, minus ground height |
+| Cloud base estimate (above ground) | 612 m above ground | approximate (source: estimated) | above ground level (AGL), from 2 m temperature and dew point | ≈125 m × (T − Td) (Espy) |
+| Mean wind 850–300 hPa | speed_kmh: 34.7; from_deg: 296 km/h / from° | approximate (source: estimated) | mean of the 850, 700, 500 and 300 hPa winds | mean of 850, 700, 500, 300 hPa winds; storms often move near this, deviant storms do not |
 | 700 hPa wind | 14.9 km/h (8 kt) | direct | 700 hPa pressure level | — |
 | 300 hPa wind | 121.2 km/h (65.4 kt) | direct | 300 hPa pressure level | — |
 | 700 hPa vertical velocity | -0.03 m/s | direct | 700 hPa pressure level; positive = upward (provider) | provider vertical velocity; positive = upward (checked against model rain, 15 Nov 2026) |
 | Model rain | 0 mm/h | direct | grid-cell rain at this hour; not a storm rain rate | grid-cell rain, not a storm rain rate |
 
-### ECMWF IFS 0.25° — REGIONAL at Caboolture
+Comparison key: ukmo_global_deterministic_10km | run 2026-12-26T18:00:00.000Z | valid 2026-12-28T15:00 | Nambour
+
+### ECMWF IFS 0.25° — regional most-supportive pick (Caboolture)
 
 Distance 26.4 km; model terrain 21 m; run Sun 27 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 16:00 AEST; lead 36 h; selection evidence.
 
@@ -216,17 +250,19 @@ Distance 26.4 km; model terrain 21 m; run Sun 27 Dec 2026 04:00 AEST; valid Mon 
 | Precipitable water | 40.8 mm | direct | whole atmospheric column; column moisture, not rainfall | — |
 | 700–500 hPa lapse rate | 6.05 °C/km | calculated | between the 700 and 500 hPa levels | (T700 − T500) ÷ (Z500 − Z700) |
 | Deep-layer shear (0–6 km) | 41 km/h (22.1 kt) | calculated | 10 m wind vs wind at 6 km above ground | 10 m wind vs wind interpolated to 6 km above ground between bracketing pressure levels (geopotential height); coarse vertical resolution |
-| 10 m–500 hPa wind difference | 39.5 km/h (21.3 kt) | approximate | 10 m to the 500 hPa level; NOT 0–6 km shear | 10 m to 500 hPa vector difference; NOT 0–6 km shear |
-| 10 m–850 hPa bulk vector shear | 22.5 km/h (12.1 kt) | approximate | 10 m to the 850 hPa level, variable height above ground; NOT 0–1 km shear; layer about 1.5 km deep | 10 m to 850 hPa vector difference over 1.5 km above ground |
-| Freezing level | 4785 m | calculated | height of 0 °C above ground | 0 °C height interpolated between 850–500 hPa, minus ground height |
-| Cloud base estimate | 788 m above ground | approximate | above ground, from 2 m temperature and dew point | ≈125 m × (T − Td) (Espy) |
-| Mean wind 850–300 hPa | speed_kmh: 31.1; from_deg: 293 km/h / from° | approximate | mean of the 850, 700, 500 and 300 hPa winds | mean of 850, 700, 500, 300 hPa winds; storms often move near this, deviant storms do not |
+| 10 m–500 hPa wind difference | 39.5 km/h (21.3 kt) | approximate (source: approximation) | 10 m to the 500 hPa level; NOT 0–6 km shear | 10 m to 500 hPa vector difference; NOT 0–6 km shear |
+| 10 m–850 hPa bulk vector shear | 22.5 km/h (12.1 kt) | approximate (source: approximation) | 10 m to the 850 hPa level, variable height above ground; NOT 0–1 km shear; layer about 1.5 km deep | 10 m to 850 hPa vector difference over 1.5 km above ground |
+| Freezing level (above ground) | 4785 m | calculated | height of 0 °C above ground level (AGL) | 0 °C height interpolated between 850–500 hPa, minus ground height |
+| Cloud base estimate (above ground) | 788 m above ground | approximate (source: estimated) | above ground level (AGL), from 2 m temperature and dew point | ≈125 m × (T − Td) (Espy) |
+| Mean wind 850–300 hPa | speed_kmh: 31.1; from_deg: 293 km/h / from° | approximate (source: estimated) | mean of the 850, 700, 500 and 300 hPa winds | mean of 850, 700, 500, 300 hPa winds; storms often move near this, deviant storms do not |
 | 700 hPa wind | 5.7 km/h (3.1 kt) | direct | 700 hPa pressure level | — |
 | 300 hPa wind | 103.2 km/h (55.7 kt) | direct | 300 hPa pressure level | — |
 | 700 hPa vertical velocity | 0.01 m/s | direct | 700 hPa pressure level; positive = upward (provider) | provider vertical velocity; positive = upward (checked against model rain, 15 Nov 2026) |
 | Model rain | 0.03 mm/h | direct | grid-cell rain at this hour; not a storm rain rate | grid-cell rain, not a storm rain rate |
 
-### DWD ICON Global — REGIONAL at Caboolture
+Comparison key: ecmwf_ifs025 | run 2026-12-26T18:00:00.000Z | valid 2026-12-28T16:00 | Caboolture
+
+### DWD ICON Global — regional most-supportive pick (Caboolture)
 
 Distance 37.2 km; model terrain 21 m; run Sun 27 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 16:00 AEST; lead 36 h; selection evidence.
 
@@ -241,17 +277,19 @@ Distance 37.2 km; model terrain 21 m; run Sun 27 Dec 2026 04:00 AEST; valid Mon 
 | Precipitable water | not available | unavailable | whole atmospheric column; column moisture, not rainfall | — |
 | 700–500 hPa lapse rate | 5.65 °C/km | calculated | between the 700 and 500 hPa levels | (T700 − T500) ÷ (Z500 − Z700) |
 | Deep-layer shear (0–6 km) | 39 km/h (21.1 kt) | calculated | 10 m wind vs wind at 6 km above ground | 10 m wind vs wind interpolated to 6 km above ground between bracketing pressure levels (geopotential height); coarse vertical resolution |
-| 10 m–500 hPa wind difference | 37.5 km/h (20.2 kt) | approximate | 10 m to the 500 hPa level; NOT 0–6 km shear | 10 m to 500 hPa vector difference; NOT 0–6 km shear |
-| 10 m–850 hPa bulk vector shear | 21.3 km/h (11.5 kt) | approximate | 10 m to the 850 hPa level, variable height above ground; NOT 0–1 km shear; layer about 1.5 km deep | 10 m to 850 hPa vector difference over 1.5 km above ground |
-| Freezing level | 4739 m | direct | height of 0 °C above ground | provider freezing level minus ground height |
-| Cloud base estimate | 750 m above ground | approximate | above ground, from 2 m temperature and dew point | ≈125 m × (T − Td) (Espy) |
-| Mean wind 850–300 hPa | speed_kmh: 33.4; from_deg: 297 km/h / from° | approximate | mean of the 850, 700, 500 and 300 hPa winds | mean of 850, 700, 500, 300 hPa winds; storms often move near this, deviant storms do not |
+| 10 m–500 hPa wind difference | 37.5 km/h (20.2 kt) | approximate (source: approximation) | 10 m to the 500 hPa level; NOT 0–6 km shear | 10 m to 500 hPa vector difference; NOT 0–6 km shear |
+| 10 m–850 hPa bulk vector shear | 21.3 km/h (11.5 kt) | approximate (source: approximation) | 10 m to the 850 hPa level, variable height above ground; NOT 0–1 km shear; layer about 1.5 km deep | 10 m to 850 hPa vector difference over 1.5 km above ground |
+| Freezing level (above ground) | 4739 m | derived (source: direct) | height of 0 °C above ground level (AGL) | provider freezing level minus ground height |
+| Cloud base estimate (above ground) | 750 m above ground | approximate (source: estimated) | above ground level (AGL), from 2 m temperature and dew point | ≈125 m × (T − Td) (Espy) |
+| Mean wind 850–300 hPa | speed_kmh: 33.4; from_deg: 297 km/h / from° | approximate (source: estimated) | mean of the 850, 700, 500 and 300 hPa winds | mean of 850, 700, 500, 300 hPa winds; storms often move near this, deviant storms do not |
 | 700 hPa wind | 18.9 km/h (10.2 kt) | direct | 700 hPa pressure level | — |
 | 300 hPa wind | 136.9 km/h (73.9 kt) | direct | 300 hPa pressure level | — |
 | 700 hPa vertical velocity | not available | unavailable | 700 hPa pressure level; positive = upward (provider) | provider vertical velocity; positive = upward (checked against model rain, 15 Nov 2026) |
 | Model rain | 0 mm/h | direct | grid-cell rain at this hour; not a storm rain rate | grid-cell rain, not a storm rain rate |
 
-### NOAA GFS — REGIONAL at Esk
+Comparison key: dwd_icon_global | run 2026-12-26T18:00:00.000Z | valid 2026-12-28T16:00 | Caboolture
+
+### NOAA GFS — regional most-supportive pick (Esk)
 
 Distance 72 km; model terrain 113 m; run Sun 27 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 17:00 AEST; lead 37 h; selection evidence.
 
@@ -266,21 +304,25 @@ Distance 72 km; model terrain 113 m; run Sun 27 Dec 2026 04:00 AEST; valid Mon 2
 | Precipitable water | 47.5 mm | direct | whole atmospheric column; column moisture, not rainfall | — |
 | 700–500 hPa lapse rate | 6.03 °C/km | calculated | between the 700 and 500 hPa levels | (T700 − T500) ÷ (Z500 − Z700) |
 | Deep-layer shear (0–6 km) | 45.9 km/h (24.8 kt) | calculated | 10 m wind vs wind at 6 km above ground | 10 m wind vs wind interpolated to 6 km above ground between bracketing pressure levels (geopotential height); coarse vertical resolution |
-| 10 m–500 hPa wind difference | 45 km/h (24.3 kt) | approximate | 10 m to the 500 hPa level; NOT 0–6 km shear | 10 m to 500 hPa vector difference; NOT 0–6 km shear |
-| 10 m–850 hPa bulk vector shear | 20.4 km/h (11 kt) | approximate | 10 m to the 850 hPa level, variable height above ground; NOT 0–1 km shear; layer about 1.4 km deep | 10 m to 850 hPa vector difference over 1.4 km above ground |
-| Freezing level | 4467 m | direct | height of 0 °C above ground | provider freezing level minus ground height |
-| Cloud base estimate | 1275 m above ground | approximate | above ground, from 2 m temperature and dew point | ≈125 m × (T − Td) (Espy) |
-| Mean wind 850–300 hPa | speed_kmh: 32.7; from_deg: 292 km/h / from° | approximate | mean of the 850, 700, 500 and 300 hPa winds | mean of 850, 700, 500, 300 hPa winds; storms often move near this, deviant storms do not |
+| 10 m–500 hPa wind difference | 45 km/h (24.3 kt) | approximate (source: approximation) | 10 m to the 500 hPa level; NOT 0–6 km shear | 10 m to 500 hPa vector difference; NOT 0–6 km shear |
+| 10 m–850 hPa bulk vector shear | 20.4 km/h (11 kt) | approximate (source: approximation) | 10 m to the 850 hPa level, variable height above ground; NOT 0–1 km shear; layer about 1.4 km deep | 10 m to 850 hPa vector difference over 1.4 km above ground |
+| Freezing level (above ground) | 4467 m | derived (source: direct) | height of 0 °C above ground level (AGL) | provider freezing level minus ground height |
+| Cloud base estimate (above ground) | 1275 m above ground | approximate (source: estimated) | above ground level (AGL), from 2 m temperature and dew point | ≈125 m × (T − Td) (Espy) |
+| Mean wind 850–300 hPa | speed_kmh: 32.7; from_deg: 292 km/h / from° | approximate (source: estimated) | mean of the 850, 700, 500 and 300 hPa winds | mean of 850, 700, 500, 300 hPa winds; storms often move near this, deviant storms do not |
 | 700 hPa wind | 24.8 km/h (13.4 kt) | direct | 700 hPa pressure level | — |
 | 300 hPa wind | 130.2 km/h (70.3 kt) | direct | 300 hPa pressure level | — |
 | 700 hPa vertical velocity | -0.03 m/s | direct | 700 hPa pressure level; positive = upward (provider) | provider vertical velocity; positive = upward (checked against model rain, 15 Nov 2026) |
 | Model rain | 0 mm/h | direct | grid-cell rain at this hour; not a storm rain rate | grid-cell rain, not a storm rain rate |
 
-Distances are from the place centre in the Worker's geography to each model grid point (great-circle, one decimal). Elevations are the provider's terrain height at the grid point. Lead time = valid time − model initialisation, in hours. Deep-layer shear (0–6 km) and 10 m–850 hPa bulk vector shear are different quantities; 10 m–850 hPa shear is never 0–1 km shear.
+Comparison key: ncep_gfs_seamless | run 2026-12-26T18:00:00.000Z | valid 2026-12-28T17:00 | Esk
 
-## Local model spread
+Comparing values between exports or records: (1) same model, initialisation, valid time and point = the same forecast value; (2) same model, point and valid time from a different initialisation = forecast evolution between runs (a legitimate comparison); (3) a different valid time or point = a different selection, not a change in the forecast; (4) different models at the same point and time = an inter-model comparison, subject to each parameter's comparability. Each record's comparison_key gives model, initialisation, valid time and point.
 
-Not computed: Regional evidence only: no model values for Mooloolah Valley itself. Regional values describe their own places and are not local model agreement.
+Distances are from the place centre in the Worker's geography to each model grid point (great-circle, one decimal). Elevations are the provider's terrain height at the grid point. Lead time = valid time − model initialisation, in hours. Heights are marked above ground level (AGL) or above mean sea level (ASL). Deep-layer shear (0–6 km) and 10 m–850 hPa bulk vector shear are different quantities; 10 m–850 hPa shear is never 0–1 km shear.
+
+## Model spread (time-aligned evidence at the place only)
+
+Not computed: Regional most-supportive picks only: no model values for Mooloolah Valley itself. Regional values describe their own places and are not local model agreement.
 
 ## Forecast time blocks (app)
 
@@ -316,31 +358,31 @@ Local and regional evidence; each item states its role. Supporting and limiting 
 
 ### Supporting evidence
 
-- CAPE 3190 J/kg — UK Met Office Global 10 km (regional: Nambour, 16.2 km away, valid Mon 28 Dec 2026 15:00 AEST): at or above the app's 'strong' class (2000) for instability.
-- Deep-layer shear (0–6 km) 37.8 km/h — UK Met Office Global 10 km (regional: Nambour, 16.2 km away, valid Mon 28 Dec 2026 15:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.
-- CAPE 1700 J/kg — ECMWF IFS 0.25° (regional: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's 'elevated' class (1000) for instability.
-- Deep-layer shear (0–6 km) 41 km/h — ECMWF IFS 0.25° (regional: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.
-- Precipitable water 40.8 mm — ECMWF IFS 0.25° (regional: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's 'elevated' class (40) for heavy rain.
-- CAPE 1160 J/kg — DWD ICON Global (regional: Caboolture, 37.2 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's 'elevated' class (1000) for instability.
-- Deep-layer shear (0–6 km) 39 km/h — DWD ICON Global (regional: Caboolture, 37.2 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.
-- CAPE 1380 J/kg — NOAA GFS (regional: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): at or above the app's 'elevated' class (1000) for instability.
-- Deep-layer shear (0–6 km) 45.9 km/h — NOAA GFS (regional: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.
-- Precipitable water 47.5 mm — NOAA GFS (regional: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): at or above the app's 'elevated' class (40) for heavy rain.
+- CAPE 3190 J/kg — UK Met Office Global 10 km (regional pick: Nambour, 16.2 km away, valid Mon 28 Dec 2026 15:00 AEST): at or above the app's 'strong' class (2000) for instability.
+- Deep-layer shear (0–6 km) 37.8 km/h — UK Met Office Global 10 km (regional pick: Nambour, 16.2 km away, valid Mon 28 Dec 2026 15:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.
+- CAPE 1700 J/kg — ECMWF IFS 0.25° (regional pick: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's 'elevated' class (1000) for instability.
+- Deep-layer shear (0–6 km) 41 km/h — ECMWF IFS 0.25° (regional pick: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.
+- Precipitable water 40.8 mm — ECMWF IFS 0.25° (regional pick: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's 'elevated' class (40) for heavy rain.
+- CAPE 1160 J/kg — DWD ICON Global (regional pick: Caboolture, 37.2 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's 'elevated' class (1000) for instability.
+- Deep-layer shear (0–6 km) 39 km/h — DWD ICON Global (regional pick: Caboolture, 37.2 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.
+- CAPE 1380 J/kg — NOAA GFS (regional pick: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): at or above the app's 'elevated' class (1000) for instability.
+- Deep-layer shear (0–6 km) 45.9 km/h — NOAA GFS (regional pick: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.
+- Precipitable water 47.5 mm — NOAA GFS (regional pick: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): at or above the app's 'elevated' class (40) for heavy rain.
 
 ### Limiting evidence
 
-- 700–500 hPa lapse rate 5.61 °C/km — UK Met Office Global 10 km (regional: Nambour, 16.2 km away, valid Mon 28 Dec 2026 15:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.
-- 700 hPa wind 14.9 km/h — UK Met Office Global 10 km (regional: Nambour, 16.2 km away, valid Mon 28 Dec 2026 15:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.
-- Freezing level 4816 m — UK Met Office Global 10 km (regional: Nambour, 16.2 km away, valid Mon 28 Dec 2026 15:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.
-- 700–500 hPa lapse rate 6.05 °C/km — ECMWF IFS 0.25° (regional: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.
-- 700 hPa wind 5.7 km/h — ECMWF IFS 0.25° (regional: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.
-- Freezing level 4785 m — ECMWF IFS 0.25° (regional: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.
-- 700–500 hPa lapse rate 5.65 °C/km — DWD ICON Global (regional: Caboolture, 37.2 km away, valid Mon 28 Dec 2026 16:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.
-- 700 hPa wind 18.9 km/h — DWD ICON Global (regional: Caboolture, 37.2 km away, valid Mon 28 Dec 2026 16:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.
-- Freezing level 4739 m — DWD ICON Global (regional: Caboolture, 37.2 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.
-- 700–500 hPa lapse rate 6.03 °C/km — NOAA GFS (regional: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.
-- 700 hPa wind 24.8 km/h — NOAA GFS (regional: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.
-- Freezing level 4467 m — NOAA GFS (regional: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.
+- 700–500 hPa lapse rate 5.61 °C/km — UK Met Office Global 10 km (regional pick: Nambour, 16.2 km away, valid Mon 28 Dec 2026 15:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.
+- 700 hPa wind 14.9 km/h — UK Met Office Global 10 km (regional pick: Nambour, 16.2 km away, valid Mon 28 Dec 2026 15:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.
+- Freezing level 4816 m — UK Met Office Global 10 km (regional pick: Nambour, 16.2 km away, valid Mon 28 Dec 2026 15:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.
+- 700–500 hPa lapse rate 6.05 °C/km — ECMWF IFS 0.25° (regional pick: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.
+- 700 hPa wind 5.7 km/h — ECMWF IFS 0.25° (regional pick: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.
+- Freezing level 4785 m — ECMWF IFS 0.25° (regional pick: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.
+- 700–500 hPa lapse rate 5.65 °C/km — DWD ICON Global (regional pick: Caboolture, 37.2 km away, valid Mon 28 Dec 2026 16:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.
+- 700 hPa wind 18.9 km/h — DWD ICON Global (regional pick: Caboolture, 37.2 km away, valid Mon 28 Dec 2026 16:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.
+- Freezing level 4739 m — DWD ICON Global (regional pick: Caboolture, 37.2 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.
+- 700–500 hPa lapse rate 6.03 °C/km — NOAA GFS (regional pick: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.
+- 700 hPa wind 24.8 km/h — NOAA GFS (regional pick: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.
+- Freezing level 4467 m — NOAA GFS (regional pick: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): at or above the app's favourable level (4300 m) for hail reaching the ground.
 
 ### Conflicting evidence
 
@@ -349,7 +391,8 @@ Local and regional evidence; each item states its role. Supporting and limiting 
 
 ### Missing evidence
 
-- No local model values for Mooloolah Valley in this snapshot.
+- No model values for Mooloolah Valley itself in this snapshot (regional picks only).
+- Local common-hour model evidence (Worker local_evidence) is not in this feed, so no time-aligned local comparison is available.
 - Storm-relative helicity: Needs a defensible storm motion and a finely resolved 0–3 km wind profile; pressure levels here are too coarse (only 850 and 700 hPa below 3 km).
 - Downdraft CAPE: Not supplied by the providers used.
 - Radar-derived storm motion: Radar images are not analysed.
@@ -360,12 +403,14 @@ Local and regional evidence; each item states its role. Supporting and limiting 
 
 ### Data limitations
 
-- Regional evidence only: no model values for Mooloolah Valley itself. Regional values describe their own places and are not local model agreement.
-- Model values are each model's most supportive hour and point within the sampled area, not one common hour at the place.
-- Approximate values (as labelled by the source): 10 m–500 hPa wind difference, 10 m–850 hPa bulk vector shear, Cloud base estimate, Mean wind 850–300 hPa.
+- Regional most-supportive picks only: no model values for Mooloolah Valley itself. Regional values describe their own places and are not local model agreement.
+- Most-supportive picks are each model's own most supportive hour and point in the sampled area. They are selectively sampled maxima: not one common hour, not representative conditions at the place, and they can change between exports without any change in the forecast.
+- Freezing level methods differ between models: 0 °C height interpolated between 850–500 hPa, minus ground height | provider freezing level minus ground height.
+- Approximate values (as labelled by the source): 10 m–500 hPa wind difference, 10 m–850 hPa bulk vector shear, Cloud base estimate (above ground), Mean wind 850–300 hPa.
 - 10 m–850 hPa bulk vector shear spans a variable height above ground and is not 0–1 km shear.
 - The 10 m–500 hPa wind difference is not 0–6 km shear.
-- CAPE parcel type is not stated by the provider (surface-based or most-unstable).
+- CAPE parcel type is not stated by the provider (surface-based or most-unstable) and may differ between models.
+- CIN is shown with the provider's own sign; sign conventions differ between models, so inhibition strength is compared as |CIN|. The parcel definition is not stated.
 
 ## Parameters the operational feeds do not supply
 

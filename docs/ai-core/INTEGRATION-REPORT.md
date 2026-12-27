@@ -398,3 +398,124 @@ Plus the hypothetical scenarios from revisions 2 and 3.
 - **Prompt budget.** It limits how many models carry all nine ingredients (see E).
 - **Until PR #61 is deployed:** live snapshots often have no local model (as at 10:09). The aligned package is a pre-deployment capture.
 - **Completeness.** Core 0.4.0 reports no token counts, so completeness stays `UNKNOWN_NO_STATS`.
+
+---
+
+# Revision 5 (27 Dec 2026): comparisons, descriptors, roles, regional naming, shear terminology
+
+Requested by Dennis on 27 Dec at 09:42, after the 336a3fd0 run. App: branch `ai-core/v0.4.0-integration` (draft PR #60), commits f4cb38e to b95d44c (final). Dennis AI Core 0.4.0 is unchanged, and `UNKNOWN_NO_STATS` stays. No release; no class, threshold or weight changes; DWIE P1 untouched. Every report header now reads "AI revision 5", and the test app's name is "SEQ Weather AI TEST r5".
+
+## Changes
+**1. Comparative validation.** Phrases such as "higher CAPE", "weaker deep-layer shear than GFS at Toowoomba" or "dew point lower than the 20.1 °C forecast" are checked only against the values transmitted to the AI.
+- What is compared:
+  - the parameter just before the comparative ("CAPE is higher") or listed after it ("higher CAPE (1950 J/kg) and shear (21 kt)");
+  - the subject: the numbers attached to it, or else the model or place named before the comparative;
+  - the reference: whatever follows "than" (a number or a named model or place); with no "than" and a regional subject, the local model(s).
+- Matching is by model, place, variable and unit, with conversion (km/h to kt, km to m) and rounding tolerance.
+- Outcomes:
+  - **direction clearly false** (beyond tolerance, same valid time): `COMPARISON_FALSE`, a REVIEW conflict;
+  - **valid times differ:** `COMPARISON_AMBIGUOUS` (note);
+  - **equal within rounding:** `COMPARISON_WITHIN_ROUNDING` (note);
+  - **no clear reference, or mixed values:** `COMPARISON_AMBIGUOUS` (note);
+  - **deep-layer vs 10 m–850 hPa shear:** `SHEAR_LAYERS_COMPARED` (note); never compared as one quantity.
+- Phrases like "less likely" are not treated as comparisons of a parameter.
+
+**2. Descriptors after values.** "…27 kt, which is significant", "of 27 kt is strong" and "(27 kt) that is weak" are now caught.
+- Every wording check is now a heuristic note, compared with the app's own classes (CAPE, deep-layer shear, precipitable water, lapse rate). CIN now uses the app's own capping class from the feed (`cin_strong_cap_jkg`). The note says these are not universal meteorological boundaries.
+- The 10 m–850 hPa wording bands I had added (10 and 20 kt) were removed: the app has no class for that measure.
+- Freezing level stays an "indicator" note.
+- Comparatives are not treated as level words.
+
+**3. Role notes** (heuristic, by section):
+- `CIN_AS_SUPPORT`: CIN under Supporting factors, unless the sentence calls it weak, low, small, little, decreasing, eroding and so on. The note keeps the CIN sign and parcel-definition caveat.
+- `SHEAR_AS_LIMIT`: shear under Limiting factors without saying it limits organisation, longevity or structure.
+- `SECTION_NOT_CONDITIONAL`: the Conditional organisation or hazards section has no if / could / may.
+- These sit alongside the existing `SHEAR_INITIATION`, `LOW_SHEAR_ORGANISATION` and `STORM_MODE_FROM_SHEAR` notes. Weak shear limiting organisation is not flagged.
+
+**4. Regional attribution.**
+- A regional value given only generically ("elsewhere", "regional") without its place gives `REGIONAL_PLACE_NOT_NAMED`, an attribution-completeness note.
+- A regional value given as if it applied to the selected place stays a `REGIONAL_AS_LOCAL` conflict.
+- So does a regional value with no place and no regional wording.
+
+**5. Shear terminology.** The measure is now "10 m–850 hPa bulk vector shear — variable height above ground", shown as `10 m–850 hPa SHEAR` in the prompt.
+- Definitions: "bulk vector shear from 10 m to the 850 hPa level, variable height above ground, never true 0-1 km shear".
+- When the provider's method note gives the depth from geopotential heights (for example "over 1.4 km above ground"), the prompt adds "(layer about 1.4 km deep)".
+- It is never labelled 0–1 km. The checker recognises "10 m–850 hPa (bulk) (vector) shear".
+
+**6. Prompt.** It keeps the five sections and the advisory rules, and adds:
+- "Keep initiation (whether storms start) separate from organisation (how they behave if they form); state organisation and hazards as conditional on storms forming."
+- "Explain what the strongest ingredients mean; mention precipitable water and lapse rates when relevant."
+- "Say whether evidence is missing or unfavourable; they differ."
+- "name the place each time" for regional values.
+
+It still does not require every number. Prompts are 3,252–3,532 characters (about 930–1,010 tokens). That leaves room for 2 local models, or 1 local plus 1 regional, with all nine ingredients.
+
+**7. Preserved evidence.**
+- The original replies for W12 ff98c4b6, Toowoomba ce6d2405, 7368f5ab and 336a3fd0 are test fixtures.
+- The four original prompts, exactly as transmitted, are now fixtures too.
+- A test confirms that every value the replays treat as transmitted appears in the original prompt (20, 20, 11 and 20 values).
+
+## Tests run
+- **Android unit tests** (run 52028865476, final commit b95d44c): 203/203, 71 of them local-AI. The final commit stops comparatives such as "stronger" from counting as level words.
+- **336a3fd0 regression** (exact reply, exact evidence): "Needs review: 1 conflict".
+  - `COMPARISON_FALSE`: the reply says ECMWF at Gatton has higher deep-layer shear (21 kt) than GFS at Toowoomba (27 kt); the transmitted values show the opposite. Higher CAPE (1950 vs 1280) passes.
+  - Notes: `WORDING` ("significant" for 27 kt, below the app's elevated class); `CIN_AS_SUPPORT`; `SHEAR_AS_LIMIT`; `REGIONAL_PLACE_NOT_NAMED` ("elsewhere"); `SHEAR_LAYER_NOT_NAMED`; `NO_CONDITIONAL`; `SECTION_NOT_INTERPRETED`; `SECTION_NOT_CONDITIONAL`.
+  - All 9 numbers verified.
+- **Comparisons:**
+  - a correct "higher CAPE but weaker deep-layer shear than GFS at Toowoomba" passes;
+  - 40 km/h vs 27 kt converts correctly;
+  - "GFS stronger 10 m–850 hPa shear than ECMWF" (2 vs 8 kt) gives `COMPARISON_FALSE`;
+  - deep-layer vs 10 m–850 hPa shear gives `SHEAR_LAYERS_COMPARED` (note only);
+  - "ECMWF shows higher CAPE" with no reference gives `COMPARISON_AMBIGUOUS` (note);
+  - UKMO 20 kt vs GFS 21 kt gives `COMPARISON_WITHIN_ROUNDING` (note);
+  - "less likely" is not a comparison;
+  - "current dew point 19.1 °C lower than the 20.1 °C forecast" passes.
+- **Descriptors:** "27 kt, which is significant" gives a `WORDING` note, not a conflict; "which is moderate" gives nothing.
+- **Roles:**
+  - CAPE and CIN listed as support gives `CIN_AS_SUPPORT`; "CIN is weak, little inhibition" gives nothing;
+  - "modest shear may limit organisation and longevity" gives no note; "shear limits storms" gives `SHEAR_AS_LIMIT`.
+- **Regional:** "elsewhere" gives `REGIONAL_PLACE_NOT_NAMED` (note); "Toowoomba has CAPE of 1950 J/kg" gives `REGIONAL_AS_LOCAL` (conflict); "ECMWF at Gatton … 30 km away" passes.
+- **Interpretation:** a conditional, interpreted 336a3fd0 reply verifies 8 of 8 numbers with no conflicts and no notes.
+- **Terminology:** prompts use `10 m–850 hPa SHEAR`, never "LOW-LEVEL SHEAR" or 0–1 km values. A provider depth note produces "(layer about 0.9 km deep)".
+- **Earlier work:** all earlier frozen snapshots and regressions (revisions 2–4) pass.
+- **AI TEST build** (run 52028865464, commit b95d44c): W01 emulator check PASSED (14/14).
+  - APK `SEQ-Weather-AI-TEST-v0.9.4-staging-NOT-A-RELEASE.apk` (launcher name "SEQ Weather AI TEST r5"), artifact 17942978276, 19,036,977 bytes.
+  - SHA-256 9c31e0b84c12080e44d9dc3ab9576a5bbc51a1093bde92be4d95aed741044a33.
+  - New debug certificate 9cd6b8e17d5b434919e0ff20743e3d792b5afd687103ad51407e3c2c2374a792. Uninstall the previous test app first.
+
+## Controlled E2B/E4B tests (prepared, need the S23 Ultra)
+Test tools → choose a scenario → "Compare runs on this scenario". That runs E2B/256, E2B/512 and E4B/512 (if E4B is imported) on identical frozen input. "Copy comparison report" gives timing, every check group, findings and each reply.
+
+Packages:
+- 336a3fd0 (Toowoomba, GFS local);
+- 7368f5ab (regional only);
+- ce6d2405 (Toowoomba overnight);
+- ff98c4b6 (W12 Mooloolah Valley);
+- aligned Toowoomba (Worker PR #61 capture).
+
+## Worker PR #61: deployment checklist and monitoring (no deployment without Dennis's approval)
+The pre-deployment review (WORKER-PR61-REVIEW.md) confirmed:
+- backward compatibility;
+- the common-hour rule;
+- missing-data behaviour;
+- no extra provider requests;
+- unchanged classes;
+- rollback readiness.
+
+If Dennis approves, the plan is a separate controlled deployment:
+1. merge PR #61 alone, and confirm the Workers Build deploys;
+2. check `/api/severe` for the five areas: `local_evidence` present, the centre point, the common hour, models with output;
+3. monitor for 48 hours:
+   - latency (response time per area);
+   - payload size (expected about +9 KB);
+   - HTTP 429 and errors by tag, from `/api/usage` against the days before. 23 HTTP 429s were already logged on 26 Dec, before any change;
+   - model coverage (`models_with_output` and models down);
+   - provider errors;
+4. roll back if latency, 429s or errors rise materially, or the evidence is wrong (dashboard → Deployments → roll back, or revert the merge).
+
+## Remaining limitations
+- **Heuristics.** Comparison scope, role and interpretation checks are clause and keyword heuristics. Unusual grammar falls to "ambiguous" notes, and some errors will still be missed. None of these checks is scientific validation.
+- **Comparisons need values or names.** A comparison is checked only when its subject and reference resolve to transmitted values. Vague comparisons are not checked.
+- **Prompt budget.** It allows only 2 models with all nine ingredients. Core's own system prompt size, and so the 512-token margin, is unknown.
+- **Until PR #61 is deployed:** live snapshots often have only one local model, or none.
+- **Completeness.** Core 0.4.0 reports no token counts or stop reason, so completeness stays `UNKNOWN_NO_STATS`.

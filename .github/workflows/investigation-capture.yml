@@ -31,7 +31,7 @@ jobs:
         run: |
           OUT=$(cat capture/last.txt)
           if [ "$(jq -r .record_storm_map capture/config.json)" = true ]; then
-            [ -d w-main ] || git worktree add -f w-main origin/main
+            [ -d w-main ] || { git worktree add -f w-main origin/main && ( cd w-main && npm install --no-audit --no-fund >/dev/null 2>&1 ); }
             node capture/record-stormmap.mjs w-main "$OUT/stormmap-replay.json.gz" | tee "$OUT/stormmap-record.txt"
           fi
       - name: Commit the captures to this branch (GITHUB_TOKEN pushes do not start new runs)

@@ -1,11 +1,6 @@
 {
-  "note": "Read-only captures for Acceptance Review 2. Each listed Worker ref runs locally (wrangler dev --local) on the runner; only GET requests are made to it. Nothing is deployed. Second run: the stage D Worker (local_series) for real payload sizes, and a paced storm-map recording (waits after a 429 instead of retrying quickly).",
-  "workers": [
-    {
-      "name": "series",
-      "ref": "worker/local-hourly-evidence"
-    }
-  ],
+  "note": "Read-only captures for Acceptance Review 2. Each listed Worker ref runs locally (wrangler dev --local) on the runner; only GET requests are made to it. Nothing is deployed. Third run: paced storm-map recording only.",
+  "workers": [],
   "areas": [
     {
       "id": "toowoomba",

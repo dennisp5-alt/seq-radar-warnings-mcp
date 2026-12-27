@@ -84,6 +84,7 @@ class RevisionFiveTest {
         val round = ClaimCheck.check("Uncertainty: UK Met Office at Ipswich has stronger deep-layer shear than GFS at Gatton.", AiScenarios.TOOWOOMBA_7368.snapshot())
         dump("rounding", round)
         assertTrue(codes(round, Severity.NOTE).contains("COMPARISON_WITHIN_ROUNDING")); assertFalse(codes(round).contains("COMPARISON_FALSE"))
+        assertFalse("a comparative is not a level word", round.findings.any { it.code == "WORDING" })
         // Idioms are not comparisons of a parameter.
         assertTrue(ClaimCheck.check("Conditional hazards: The freezing level of 4102 m makes large hail less likely if storms form.", s).findings.none { it.code.startsWith("COMPARISON") })
         // An observation-to-forecast contrast whose direction is right passes.

@@ -266,8 +266,9 @@ object ClaimCheck {
         "suggest\\w*|indicat\\w*|sufficient|buoyan\\w*|organi[sz]\\w*|initiat\\w*|caps?|capping|mixes?|melt\\w*|evaporat\\w*|weakens?|strengthens?|increases?|decreases?|depends?|needs?|requires?|lacks?|insufficient|enough|marginal)\\b", RegexOption.IGNORE_CASE)
     private val CONDITIONAL = Regex("\\b(if|could|would|may|might|unless|should storms|where storms|any storms)\\b", RegexOption.IGNORE_CASE)
     private val NEGATION = Regex("\\b(no|not|none|without|unavailable|missing|absent|lacks?|lacking|cannot|isn't|aren't|wasn't|n't|neither|nor)\\b", RegexOption.IGNORE_CASE)
-    private val STRONG = Regex("\\b(very high|strong|stronger|significant|high|higher|large|considerable|substantial|notable|impressive|intense|extreme|robust|steep|marked|pronounced|ample|abundant|plentiful)\\b", RegexOption.IGNORE_CASE)
-    private val WEAK = Regex("\\b(weak|weaker|low|lower|minimal|limited|marginal|negligible|little|modest|light|meagre|meager|poor|shallow)\\b", RegexOption.IGNORE_CASE)
+    // Level words only; comparatives (higher, weaker…) are handled by the comparison check, not as levels.
+    private val STRONG = Regex("\\b(very high|strong|significant|high|large|considerable|substantial|notable|impressive|intense|extreme|robust|steep|marked|pronounced|ample|abundant|plentiful)\\b", RegexOption.IGNORE_CASE)
+    private val WEAK = Regex("\\b(weak|low|minimal|limited|marginal|negligible|little|modest|light|meagre|meager|poor|shallow)\\b", RegexOption.IGNORE_CASE)
 
     private fun sentences(text: String): List<String> = text.split("\n").flatMap { it.split(Regex("(?<=[.!?])\\s+")) }.map { it.trim() }.filter { it.isNotEmpty() }
 

@@ -123,7 +123,7 @@ for L in Standard Deep "Severe Weather" Markdown "Plain text" JSON Copy Share "S
 done
 adb logcat -c
 tap "Deep"; sleep 4; find_scroll inv-deep "# Deep Investigation: Toowoomba" && pass "Deep profile preview" || fail "Deep preview"
-tap "JSON"; sleep 4; find_scroll inv-deep-json '"schema": "inv-1"' && pass "JSON format preview (schema inv-1)" || fail "JSON preview"
+tap "JSON"; sleep 4; find_scroll inv-deep-json '"schema": "inv-2"' && pass "JSON format preview (schema inv-2)" || fail "JSON preview"
 MEM_BEFORE=$(adb shell dumpsys meminfo $STG | awk '/TOTAL PSS:/{print $3; exit} /^ *TOTAL /{print $2; exit}')
 tap "Severe Weather"; sleep 4; MEM_AFTER=$(adb shell dumpsys meminfo $STG | awk '/TOTAL PSS:/{print $3; exit} /^ *TOTAL /{print $2; exit}')
 tap "Plain text"; sleep 4

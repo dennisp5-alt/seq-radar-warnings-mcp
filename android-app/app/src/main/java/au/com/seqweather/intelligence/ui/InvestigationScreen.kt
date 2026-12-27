@@ -78,7 +78,7 @@ object InvestigationRunner {
         fun label(j: Json) = j.str("label") ?: ""
         return InvestigationResult(export, comp?.bool("complete") == true, comp?.str("summary") ?: "",
             sources.filter { it.str("retrieved_aest") != null }.map { "${label(it)}: ${it.str("retrieved_aest")} (${it.str("freshness")})" },
-            sources.filter { it.str("freshness") == "not cached" || it.str("freshness") == "unreadable" }.map(::label),
+            sources.filter { it.str("availability") == "not cached" || it.str("availability") == "unreadable" }.map(::label),
             sources.filter { it.str("freshness") == "stale" || it.bool("saved_copy") == true }.map(::label), ms)
     }
 }

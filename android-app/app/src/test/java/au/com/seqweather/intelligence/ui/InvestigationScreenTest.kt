@@ -95,7 +95,7 @@ class InvestigationScreenTest {
         waitForPreviewContaining("# Deep Investigation")
         compose.onNodeWithTag("investigation-screen").performScrollToIndex(0)
         compose.onNodeWithTag("format-json").performClick()
-        waitForPreviewContaining("\"schema\": \"inv-1\"")
+        waitForPreviewContaining("\"schema\": \"inv-2\"")
         compose.onNodeWithTag("investigation-screen").performScrollToNode(hasTestTag("action-copy"))
         compose.onNodeWithTag("action-copy").assertIsEnabled().assertHeightIsAtLeast(48.dp).performClick()
         compose.waitForIdle()

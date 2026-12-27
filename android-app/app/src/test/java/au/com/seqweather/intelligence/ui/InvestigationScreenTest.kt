@@ -72,42 +72,49 @@ class InvestigationScreenTest {
         assertEquals(true, r.arr("sources").first { it.str("feed") == "severe" }.bool("saved_copy"))
     }
 
-    private fun waitForPreview() = compose.waitUntil(15_000) { compose.onAllNodesWithTag("preview-0").fetchSemanticsNodes().isNotEmpty() }
-
-    private fun previewText(): String {
-        val nodes = compose.onAllNodes(hasTestTagStartingWith("preview-")).fetchSemanticsNodes()
-        return nodes.sortedBy { it.config[androidx.compose.ui.semantics.SemanticsProperties.TestTag].removePrefix("preview-").toInt() }
-            .joinToString("\n") { n -> n.config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString("") { it.text } }
+    // The screen is a LazyColumn: items off screen are not composed, so tests scroll to what they check.
+    private fun waitForResult() = compose.waitUntil(30_000) {
+        runCatching { compose.onNodeWithTag("investigation-screen").performScrollToNode(hasTestTag("action-copy")); true }.getOrDefault(false)
     }
-
-    private fun hasTestTagStartingWith(prefix: String) = SemanticsMatcher("tag starts with $prefix") {
-        it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag)?.startsWith(prefix) == true
+    private fun previewFirstChunk(): String {
+        compose.waitUntil(30_000) { runCatching { compose.onNodeWithTag("investigation-screen").performScrollToNode(hasTestTag("preview-0")); true }.getOrDefault(false) }
+        val n = compose.onNodeWithTag("preview-0").fetchSemanticsNode()
+        return n.config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString("") { it.text }
     }
+    private fun waitForPreviewContaining(text: String) = compose.waitUntil(30_000) { runCatching { previewFirstChunk().contains(text) }.getOrDefault(false) }
 
     @Test fun profilesFormatsAndCopyExportExactlyThePreview() {
         compose.setContent { WeatherTheme { InvestigationScreen(state(), beforeExternalApp = {}) } }
-        waitForPreview()
+        waitForResult()
+        compose.onNodeWithTag("investigation-screen").performScrollToIndex(0)
         compose.onNodeWithText("Investigation").assertIsDisplayed()
         compose.onNodeWithTag("profile-standard").assertIsSelected()
         compose.onNodeWithTag("profile-deep").assertHeightIsAtLeast(48.dp).performClick()
-        compose.waitUntil(15_000) { runCatching { compose.onNodeWithTag("preview-0").assertTextContains("# Deep Investigation", substring = true); true }.getOrDefault(false) }
+        waitForPreviewContaining("# Deep Investigation")
+        compose.onNodeWithTag("investigation-screen").performScrollToIndex(0)
         compose.onNodeWithTag("format-json").performClick()
-        compose.waitUntil(15_000) { runCatching { compose.onNodeWithTag("preview-0").assertTextContains("\"schema\": \"inv-1\"", substring = true); true }.getOrDefault(false) }
+        waitForPreviewContaining("\"schema\": \"inv-1\"")
+        waitForResult()
         compose.onNodeWithTag("action-copy").assertHeightIsAtLeast(48.dp).performClick()
         compose.waitForIdle()
         val cm = compose.activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         val clip = cm.primaryClip!!.getItemAt(0).text.toString()
-        compose.onNodeWithTag("action-copy").performScrollTo()
-        // The preview is the exported text (lines are chunked for display only).
-        assertEquals(clip.trimEnd(), previewText().trimEnd())
-        assertTrue(clip.contains("\"profile\": \"deep\""))
+        // The copied text is exactly the engine's output for this snapshot (same reference and export time)…
+        val ref = Regex("\"snapshot_reference_utc\": \"([^\"]+)\"").find(clip)!!.groupValues[1]
+        val exp = Regex("\"export_utc\": \"([^\"]+)\"").find(clip)!!.groupValues[1]
+        val expected = InvestigationEngine.export(InvestigationSnapshot.from(state(), au.com.seqweather.intelligence.BuildConfig.VERSION_NAME, Instant.parse(ref)),
+            Profile.DEEP, Format.JSON, Instant.parse(exp)).content
+        assertEquals(expected, clip)
+        // …and the preview shows that same text (first chunk of 30 lines).
+        assertEquals(clip.lines().take(30).joinToString("\n"), previewFirstChunk())
+        waitForResult()
         compose.onNodeWithTag("investigation-message").assertTextContains("Copied", substring = true)
     }
 
     @Test fun incompleteCacheIsShownClearly() {
         val s = state().copy(warnings = FeedData(), observations = FeedData())
         compose.setContent { WeatherTheme { InvestigationScreen(s, beforeExternalApp = {}) } }
-        waitForPreview()
+        waitForResult()
         compose.onNodeWithText("Incomplete cache", substring = true).assertExists()
         compose.onNodeWithText("Unavailable:", substring = true).assertExists()
     }
@@ -115,14 +122,16 @@ class InvestigationScreenTest {
     @Test fun selectionSurvivesRecreation() {
         val restore = StateRestorationTester(compose)
         restore.setContent { WeatherTheme { InvestigationScreen(state(), beforeExternalApp = {}) } }
-        waitForPreview()
+        waitForResult()
+        compose.onNodeWithTag("investigation-screen").performScrollToIndex(0)
         compose.onNodeWithTag("profile-severe").performClick()
         compose.onNodeWithTag("format-text").performClick()
         restore.emulateSavedInstanceStateRestore()
-        waitForPreview()
+        waitForResult()
+        compose.onNodeWithTag("investigation-screen").performScrollToIndex(0)
         compose.onNodeWithTag("profile-severe").assertIsSelected()
         compose.onNodeWithTag("format-text").assertIsSelected()
-        compose.waitUntil(15_000) { runCatching { compose.onNodeWithTag("preview-0").assertTextContains("SEVERE WEATHER INVESTIGATION", substring = true); true }.getOrDefault(false) }
+        waitForPreviewContaining("SEVERE WEATHER INVESTIGATION")
     }
 
     @Test fun largeFontStillWorks() {
@@ -131,8 +140,9 @@ class InvestigationScreenTest {
                 WeatherTheme { InvestigationScreen(state(), beforeExternalApp = {}) }
             }
         }
-        waitForPreview()
+        waitForResult()
         compose.onNodeWithTag("action-copy").assertExists().assertHasClickAction()
+        compose.onNodeWithTag("investigation-screen").performScrollToIndex(0)
         compose.onNodeWithTag("profile-severe").assertHeightIsAtLeast(48.dp)
     }
 

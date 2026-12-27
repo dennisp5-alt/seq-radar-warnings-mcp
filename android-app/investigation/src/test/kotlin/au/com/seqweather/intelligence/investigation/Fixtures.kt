@@ -34,6 +34,14 @@ object Fixtures {
     fun mooloolah(reference: Instant = T_REF) =
         snapshot("2026-12-27-mooloolah", "mooloolah", "Mooloolah Valley", "Sunshine Coast hinterland", T_RETRIEVED, reference)
 
+    /** Complete PR #61 capture (27 Dec 2026 09:19Z): all eight feeds from the PR #61 Worker run locally on a CI runner. */
+    val T_PR61_RETRIEVED: Instant = Instant.parse("2026-12-27T09:20:00Z")
+    val T_PR61_REF: Instant = Instant.parse("2026-12-27T09:25:00Z")
+    fun pr61Full(area: String = "toowoomba", override: Map<FeedKind, String?> = emptyMap()) = when (area) {
+        "toowoomba" -> snapshot("2026-12-27-pr61-full-toowoomba", "toowoomba", "Toowoomba", "Darling Downs", T_PR61_RETRIEVED, T_PR61_REF, override = override)
+        else -> snapshot("2026-12-27-pr61-full-mooloolah", "mooloolah", "Mooloolah Valley", "Sunshine Coast hinterland", T_PR61_RETRIEVED, T_PR61_REF, override = override)
+    }
+
     /** PR #61 capture: severe only (with local_evidence). */
     fun pr61(): InvestigationInput = snapshot("2026-12-26-pr61-toowoomba", "toowoomba", "Toowoomba", "Darling Downs",
         Instant.parse("2026-12-26T00:26:00Z"), Instant.parse("2026-12-26T00:30:00Z"))

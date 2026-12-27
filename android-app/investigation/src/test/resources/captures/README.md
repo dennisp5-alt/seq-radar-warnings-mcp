@@ -6,6 +6,7 @@ Genuine Worker responses, stored unmodified, used only as test input for the Inv
 |---|---|---|---|
 | `2026-12-27-toowoomba/` | 27 Dec 2026 04:01–04:02 | Read-only GET requests to the production Worker | severe, atmosphere, BOM forecast, outlook, glance, today's forecast, observations (Toowoomba station), warnings |
 | `2026-12-27-mooloolah/` | 27 Dec 2026 04:01–04:02 | Same | Same, with the Sunshine Coast Airport station and its warning area |
+| `2026-12-27-pr61-full-toowoomba/`, `2026-12-27-pr61-full-mooloolah/` | 27 Dec 2026 09:19–09:20 | The PR #61 Worker (`worker/local-model-evidence`, e0d4c58) run locally on a CI runner (`wrangler dev --local`), GET requests only (capture branch `capture/investigation`, run 52087118496) | All eight feeds the app caches, production-shaped, with `local_evidence` |
 | `2026-12-26-pr61-toowoomba/` | 26 Dec 2026 00:25 | Worker PR #61 branch (`local_evidence`, not deployed), CI runner against the real providers | `/api/severe` with `local_evidence`, trimmed to the fields the experimental snapshot used (recovered from the archived AI branch's test data; no prompts or replies) |
 
 Verification and skill feeds were deliberately **not** captured live, so no recent verification outcomes were read

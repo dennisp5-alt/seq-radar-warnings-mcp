@@ -233,6 +233,8 @@ Actions, SDK and Gradle versions stay pinned so builds can be reproduced.
 
 ## 9. Proposed deterministic interpretation layer (design only)
 
+> **Superseded (27 Dec 2026).** This new layer is withdrawn. The deterministic science already exists in DWIE (`dwie/phase7b`) and the candidate engines; see [DWIE-SCIENCE-STATUS.md](DWIE-SCIENCE-STATUS.md). Any AI integration reuses that work.
+
 **Goal:** the science is computed and tested; the AI only puts findings into words.
 
 ```

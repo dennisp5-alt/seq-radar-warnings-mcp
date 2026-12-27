@@ -45,10 +45,10 @@ jobs:
           git diff --stat "$BASELINE" HEAD | tail -1 | tee evidence/diffstat.txt
       - name: Investigation engine tests (pure JVM module)
         working-directory: android-app
-        run: gradle :investigation:test --no-daemon 2>&1 | tee ../evidence/engine-tests.txt
+        run: set -o pipefail; gradle :investigation:test --no-daemon 2>&1 | tee ../evidence/engine-tests.txt
       - name: App unit and screen tests (all)
         working-directory: android-app
-        run: gradle :app:testDebugUnitTest --no-daemon 2>&1 | tee ../evidence/app-tests.txt
+        run: set -o pipefail; gradle :app:testDebugUnitTest --no-daemon 2>&1 | tee ../evidence/app-tests.txt
       - name: Build this branch (debug, unsigned release, staging → fixture server 10.0.2.2:8790) and list runtime dependencies
         working-directory: android-app
         run: |

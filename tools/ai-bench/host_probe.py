@@ -19,9 +19,9 @@ print("NOTE: host CPU inference on a GitHub runner. Not phone performance, not D
 for name, repo in REPOS.items():
     files = [f for f in api.list_repo_files(repo) if f.endswith(".litertlm")]
     print(f"\n#### {name} repo {repo} .litertlm files: {files}")
-    generic = [f for f in files if "/" not in f and not any(k in f.lower() for k in ("qualcomm", "mediatek", "web", "npu", "sm8", "mt6"))]
-    if not generic: print("no generic file; skipping"); continue
-    fn = generic[0]
+    want = f"gemma-4-{name}-it.litertlm"  # the generic CPU/GPU build; -gpu, -web and NPU builds are device-specific
+    if want not in files: print(f"{want} not in repo; skipping"); continue
+    fn = want
     t = time.time(); path = hf_hub_download(repo, fn); dl = time.time() - t
     print(f"MODEL {name}: {fn} | {os.path.getsize(path):,} bytes | sha256 {sha256(path)} | download {dl:.0f}s")
     t = time.time()

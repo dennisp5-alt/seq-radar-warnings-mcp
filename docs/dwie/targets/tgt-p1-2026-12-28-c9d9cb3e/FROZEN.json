@@ -1,0 +1,25 @@
+{
+ "rule": "Each version is frozen (hash + time) before any official forecast, warning wording or external claim is consulted. Frozen versions are never edited; corrections are new versions.",
+ "versions": [
+  {
+   "version": "v1",
+   "target_id": "tgt-p1-2026-12-28-c9d9cb3e",
+   "frozen_utc": "2026-12-28T10:12:53Z",
+   "json_sha256": "5273f772aea8229f5aa01e657a6139837ed9d1b7fd4d7b0353111ddb96656bb3",
+   "md_sha256": "ea4471e14b2ee1f8b61645cfb9e86471e9616d89ab67eed5835b0e469c0428d7",
+   "model_cycles": {
+    "ecmwf_ifs025": "2026-12-28T00:00Z",
+    "gfs_seamless": "2026-12-28T00:00Z",
+    "ecmwf_aifs025_single": "2026-12-28T00:00Z",
+    "ncep_aigfs025": "2026-12-28T00:00Z",
+    "ecmwf_ifs025_ensemble": "2026-12-27T18:00Z",
+    "ncep_gefs05": "2026-12-28T00:00Z",
+    "cmc_gem_global_ensemble": "2026-12-28T00:00Z"
+   },
+   "builder_sha256": "1a4f3b15e563e30b56f7c271c374815817b4a17ed447133baecf51bf01aefc85",
+   "previous_version": null,
+   "bom_retrieved_before_freeze": false,
+   "external_claims_read_before_freeze": false
+  }
+ ]
+}

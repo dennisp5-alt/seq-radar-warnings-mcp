@@ -1,11 +1,11 @@
 {
-  "schema": "inv-3",
+  "schema": "inv-4",
   "profile": "deep",
   "title": "Deep Investigation: Toowoomba",
   "notice": "This report is an evidence snapshot assembled from data the SEQ Weather app had already retrieved. It is not a forecast, a warning or a probability, and it does not replace official warnings from the Bureau of Meteorology or Queensland Government, which always take precedence. App classes are the app's own experimental categories, not universal meteorological boundaries. Missing information is not evidence for or against any weather event.",
   "generator": {
     "engine": "SEQ Weather Investigation Export Engine",
-    "engine_version": "1.2.0"
+    "engine_version": "1.2.1"
   },
   "app_version": "0.9.4-test",
   "place": {
@@ -190,13 +190,31 @@
       "retrieved_minutes_before_snapshot": 8,
       "currency_independently_verifiable": false,
       "currency_note": "Warning currency is not independently verifiable for entries without a stated expiry (BOM RSS entries have none); they are listed, not hidden.",
-      "absence_confirmed": false
+      "issuer_retrieval": [
+        {
+          "issuer": "Bureau of Meteorology",
+          "state": "retrieved",
+          "entries": 6,
+          "error": null
+        },
+        {
+          "issuer": "Queensland Government disaster-warning feed",
+          "state": "retrieved",
+          "entries": 2,
+          "error": null
+        }
+      ],
+      "no_match_in_retrieved_entries": true,
+      "confirms_no_warnings_exist": false,
+      "malformed_entry_count": 0,
+      "contradictory_status_count": 0,
+      "unknown_relevance_count": 0
     },
     "status": "feed_retrieved",
     "feed_ok": true,
     "checked_utc": "2026-12-27T04:01:51.148Z",
     "evaluated_at": "2026-12-27T04:10:00Z",
-    "summary": "No current or unverifiable warning matched Toowoomba in the warning feed as read.",
+    "summary": "No matching warning was found for Toowoomba among the entries retrieved (this is not confirmation that no warning exists). Warning information as retrieved Sun 27 Dec 2026 14:02 AEST (8 minutes before the snapshot); warnings issued since then are not included.",
     "issuers": {
       "Bureau of Meteorology": 6,
       "Queensland Government disaster-warning feed": 2
@@ -207,6 +225,7 @@
       {
         "title": "27/13:58 EST Tropical Cyclone Forecast Track Map – Qld",
         "issuer": "Bureau of Meteorology",
+        "malformed_fields": [],
         "relevance": "not matched",
         "source_relevance": "not_matched",
         "relevance_basis": "No match for this area in the warning text.",
@@ -224,6 +243,7 @@
       {
         "title": "27/13:55 EST Tropical Cyclone Advice",
         "issuer": "Bureau of Meteorology",
+        "malformed_fields": [],
         "relevance": "not matched",
         "source_relevance": "not_matched",
         "relevance_basis": "No match for this area in the warning text.",
@@ -241,6 +261,7 @@
       {
         "title": "27/12:06 EST Flood Watch for parts of the Eastern Cape York Peninsula and North Tropical Coast",
         "issuer": "Bureau of Meteorology",
+        "malformed_fields": [],
         "relevance": "not matched",
         "source_relevance": "not_matched",
         "relevance_basis": "No match for this area in the warning text.",
@@ -258,6 +279,7 @@
       {
         "title": "27/11:18 EST Marine Wind Warning Summary for Queensland",
         "issuer": "Bureau of Meteorology",
+        "malformed_fields": [],
         "relevance": "not matched",
         "source_relevance": "not_matched",
         "relevance_basis": "No match for this area in the warning text.",
@@ -275,6 +297,7 @@
       {
         "title": "26/13:10 EST Heatwave Warning (QLD)",
         "issuer": "Bureau of Meteorology",
+        "malformed_fields": [],
         "relevance": "not matched",
         "source_relevance": "not_matched",
         "relevance_basis": "No match for this area in the warning text.",
@@ -295,6 +318,7 @@
       {
         "title": "26/10:24 EST Final Flood Warning for the Mary River",
         "issuer": "Bureau of Meteorology",
+        "malformed_fields": [],
         "relevance": "not matched",
         "source_relevance": "not_matched",
         "relevance_basis": "No match for this area in the warning text.",
@@ -312,6 +336,7 @@
       {
         "title": "WATCH AND ACT - MONITOR CONDITIONS - Burdekin LGA - Flood - Issued at 5:00pm, Saturday 21 February 2026",
         "issuer": "Queensland Government disaster-warning feed",
+        "malformed_fields": [],
         "relevance": "not matched",
         "source_relevance": "outside_official_polygon",
         "relevance_basis": "The selected place is outside the official warning polygon.",
@@ -329,6 +354,7 @@
       {
         "title": "ADVICE - DO NOT ENTER FLOOD WATER - Croydon (LGA) - Flood - Issued at 9:45am, Thursday 19 February 2026",
         "issuer": "Queensland Government disaster-warning feed",
+        "malformed_fields": [],
         "relevance": "not matched",
         "source_relevance": "outside_official_polygon",
         "relevance_basis": "The selected place is outside the official warning polygon.",
@@ -348,7 +374,7 @@
       "https://www.bom.gov.au/qld/warnings/",
       "https://www.disaster.qld.gov.au/current-warnings"
     ],
-    "note": "Warnings are reproduced as issued, each with its own issuer, relevance and currency. Relevance and currency are separate: a relevant warning whose expiry cannot be verified stays listed with the relevant ones. Currency is judged at the snapshot reference time. Official warnings are separate from the app's own classes. 'absence_confirmed' is always false: an export can never confirm that no warning exists."
+    "note": "Warnings are reproduced as issued, each with its own issuer, relevance and currency. Relevance and currency are separate: a relevant warning whose expiry cannot be verified stays listed with the relevant ones. Currency is judged at the snapshot reference time. Official warnings are separate from the app's own classes. 'no_match_in_retrieved_entries' (true, false, or null when the feed was not read) describes only the entries retrieved; 'confirms_no_warnings_exist' is always false: an export can never confirm that no warning exists. Entries of unknown relevance are listed with the relevant ones."
   },
   "observations": {
     "role": "Current conditions. Not conditions at a forecast valid time unless the timing rule below allows a comparison.",
@@ -3683,5 +3709,11 @@
     "note": "Reserved for future research findings after explicit scientific approval. Empty in this production export.",
     "findings": []
   },
-  "attribution": "Model data © Open-Meteo.com (CC BY 4.0) from ECMWF, NOAA and DWD. Observations, forecasts and warnings © Bureau of Meteorology. Radar frames: RainViewer."
+  "attribution": "Model data © Open-Meteo.com (CC BY 4.0) from ECMWF, NOAA and DWD. Observations, forecasts and warnings © Bureau of Meteorology. Radar frames: RainViewer.",
+  "validation": {
+    "checked_before_rendering": true,
+    "rules_checked": 11,
+    "passed": true,
+    "problems": []
+  }
 }

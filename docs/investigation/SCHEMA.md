@@ -1,4 +1,4 @@
-# Investigation export schema `inv-3` (previously `inv-2`, `inv-1`)
+# Investigation export schema `inv-4` (previously `inv-3`, `inv-2`, `inv-1`)
 
 One structured report per export, built from one immutable snapshot of the app's cached evidence. The JSON export is this report, pretty-printed. Markdown and plain text are rendered **from** it, so they never contain evidence the JSON lacks.
 
@@ -119,3 +119,19 @@ Engine 1.2.0. The evidence hash form is unchanged (`inv-1-input`).
 | **Completeness** | Adds `completeness.status` (`complete`, `incomplete` or `stale`). `complete_means` now states this snapshot's result, and no longer gives an unconditional definition. The summary starts with "STALE CACHE:" when a required feed is stale |
 | **App assessment** | Adds `app_assessment.assessments_present` and `absent_note` |
 | **Rendering** | No section shows an empty table or "—" placeholders. Each missing section says why it is empty |
+
+
+## Changes in `inv-4` (AR2 corrections, stage A)
+
+Engine 1.2.1. The evidence hash form is unchanged.
+
+| Change | Members |
+|---|---|
+| **Absence fields** | `official_warnings.source.absence_confirmed` is removed. In its place: `no_match_in_retrieved_entries` (true or false when the feed was read, `null` otherwise; it describes only the entries retrieved) and `confirms_no_warnings_exist`, which is always false |
+| **Per-issuer retrieval** | `source.issuer_retrieval[]`: issuer, `state` (retrieved, retrieved with errors, failed, or not reported by the source), entries and error, taken from the Worker's `sources_retrieved` and `errors` |
+| **Quality counts** | `source.malformed_entry_count`, `source.contradictory_status_count`, `source.unknown_relevance_count`. Each entry has `malformed_fields[]` |
+| **Relevance** | New value "relevance unknown" for any value the Worker does not define, including a missing one. These entries are listed with the relevant ones |
+| **Currency** | "not verifiable" with basis "contradictory source status: …" when the source's own active flag contradicts its validity or expiry at the time it checked. The same applies when the stated expiry is unreadable. A blank expiry counts as no expiry |
+| **Source states** | `feed_not_read` also covers status `unavailable_not_all_clear`, `feed_error` or `unavailable`, and an empty `sources_retrieved`. `feed_unreadable` also covers a warning list that is not a list |
+| **Summary** | Always states when the warning information was retrieved. A stale copy is marked "STALE:". A partial feed names the failed issuer |
+| **Validation** | New `validation` member: `checked_before_rendering`, `rules_checked`, `passed`, `problems[]`. These come from `Validation.validate` on the structured report before any format is rendered. Every format shows the result at the top |

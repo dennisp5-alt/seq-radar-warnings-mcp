@@ -5,15 +5,17 @@ This report is an evidence snapshot assembled from data the SEQ Weather app had 
 | Snapshot |  |
 | --- | --- |
 | Place | Toowoomba (Darling Downs; curated area, id toowoomba) |
-| Profile | deep (schema inv-3) |
+| Profile | deep (schema inv-4) |
 | Snapshot reference time | Sat 26 Dec 2026 10:30 AEST (2026-12-26T00:30:00Z) |
 | Export time (UTC) | 2026-12-27T04:11:00Z |
 | App version | 0.9.4-test |
-| Engine | SEQ Weather Investigation Export Engine 1.2.0 |
+| Engine | SEQ Weather Investigation Export Engine 1.2.1 |
 | Worker method versions | none stated |
 | Evidence hash (SHA-256) | f2246a058ed453004bbe559cc8b7e05a5f3e4bdff5d1305cb466dafddca216aa |
 
 ## Data sources, freshness and completeness
+
+Report validation: passed (11 consistency rules checked before rendering).
 
 INCOMPLETE CACHE: not cached: Official warnings (BOM and Queensland Government), Station observations (BOM), Atmospheric parameters (models), Today's model forecast (app), 7-day model outlook (app), Official BOM forecast. Freshness: fresh under the app's rules: Severe weather ingredients (app assessment). Evidence: official warning feed read no; station observation for the place no; model evidence yes; local common-hour model evidence (Worker local_evidence) yes; model values at the place itself (local or most-supportive pick) yes.
 
@@ -35,7 +37,7 @@ Source: Official warning feed unavailable; warning summary obtained from the cac
 
 Relevant, other and expired warnings: not assessed, because the warning feed is not in this snapshot.
 
-Warning currency is not independently verifiable: the summary lists only warnings the Worker treated as active, and the warning feed itself is not in this snapshot. Warnings are reproduced as issued, each with its own issuer, relevance and currency. Relevance and currency are separate: a relevant warning whose expiry cannot be verified stays listed with the relevant ones. Currency is judged at the snapshot reference time. Official warnings are separate from the app's own classes. 'absence_confirmed' is always false: an export can never confirm that no warning exists. Official pages: https://www.bom.gov.au/qld/warnings/, https://www.disaster.qld.gov.au/current-warnings
+Warning currency is not independently verifiable: the summary lists only warnings the Worker treated as active, and the warning feed itself is not in this snapshot. Warnings are reproduced as issued, each with its own issuer, relevance and currency. Relevance and currency are separate: a relevant warning whose expiry cannot be verified stays listed with the relevant ones. Currency is judged at the snapshot reference time. Official warnings are separate from the app's own classes. 'no_match_in_retrieved_entries' (true, false, or null when the feed was not read) describes only the entries retrieved; 'confirms_no_warnings_exist' is always false: an export can never confirm that no warning exists. Entries of unknown relevance are listed with the relevant ones. Official pages: https://www.bom.gov.au/qld/warnings/, https://www.disaster.qld.gov.au/current-warnings
 
 ## Current observations
 

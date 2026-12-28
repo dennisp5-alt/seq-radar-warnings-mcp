@@ -22,8 +22,9 @@ class CompletenessWarningsTest {
         val rep = r(Fixtures.toowoomba())
         assertEquals("feed_read", state(rep))
         assertTrue(ws(rep).obj("source")!!.bool("warning_feed_read")!!)
-        assertFalse(ws(rep).obj("source")!!.bool("absence_confirmed")!!)
-        assertTrue(ws(rep).str("summary")!!.startsWith("No current or unverifiable warning matched Toowoomba in the warning feed as read."))
+        assertFalse(ws(rep).obj("source")!!.bool("confirms_no_warnings_exist")!!)
+        assertTrue(ws(rep).obj("source")!!.bool("no_match_in_retrieved_entries")!!)
+        assertTrue(ws(rep).str("summary")!!.startsWith("No matching warning was found for Toowoomba among the entries retrieved (this is not confirmation that no warning exists)."))
         assertTrue(md(rep).contains("Source: Official warning feed available and read."))
         assertFalse(ws(rep).obj("source")!!.bool("currency_independently_verifiable")!!) // BOM RSS has no expiry
     }
@@ -35,7 +36,7 @@ class CompletenessWarningsTest {
         val rep = r(Fixtures.toowoomba(override = mapOf(FeedKind.WARNINGS to w)))
         assertEquals("feed_partial", state(rep))
         val s = ws(rep).str("summary")!!
-        assertTrue(s, s.contains("a warning may be missing") && s.contains(ReportBuilder.NOT_CONFIRMATION))
+        assertTrue(s, s.contains("may be missing") && s.contains(ReportBuilder.NOT_CONFIRMATION))
     }
 
     @Test fun staleOrSavedWarningFeedIsQualified() {
@@ -154,7 +155,7 @@ class CompletenessWarningsTest {
     }
 
     @Test fun auditFlagsAbsenceConfirmedAndCountMismatchAndLocalBasisWithoutRecords() {
-        val bad = JsonParser.parse("""{"official_warnings":{"source":{"warning_feed_read":true,"absence_confirmed":true},"other_current_or_unverifiable":[],"other_current_or_unverifiable_count":2},
+        val bad = JsonParser.parse("""{"official_warnings":{"source":{"warning_feed_read":true,"confirms_no_warnings_exist":true},"other_current_or_unverifiable":[],"other_current_or_unverifiable_count":2},
             "model_evidence":{"alignment":{"basis":"local_common_hour"},"records":[{"role":"regional_pick"}]}}""")
         assertEquals(setOf("absence-confirmed", "warning-count-mismatch", "local-basis-without-local-records"), ExportAudit.contradictions(bad))
     }

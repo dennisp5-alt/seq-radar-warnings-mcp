@@ -9,11 +9,13 @@ This report is an evidence snapshot assembled from data the SEQ Weather app had 
 | Snapshot reference time | Sun 27 Dec 2026 14:10 AEST (2026-12-27T04:10:00Z) |
 | Export time (UTC) | 2026-12-27T04:11:00Z |
 | App version | 0.9.4-test |
-| Engine | SEQ Weather Investigation Export Engine 1.3.0-draft |
+| Engine | SEQ Weather Investigation Export Engine 1.2.1 |
 | Worker method versions | severe 1.0.0-experimental |
 | Evidence hash (SHA-256) | 68e74336742a9bc9f8c970148dea938e607aaf8d95c11dffc2a80a3ccc722096 |
 
 ## Data sources, freshness and completeness
+
+Report validation: passed (11 consistency rules checked before rendering).
 
 Feed availability: every feed this profile needs is cached and readable. Freshness: fresh under the app's rules: Severe weather ingredients (app assessment), Atmospheric parameters (models), 7-day model outlook (app), At-a-glance summary (app), Official BOM forecast; age shown only, no freshness rule: Official warnings (BOM and Queensland Government), Station observations (BOM), Today's model forecast (app). Evidence: official warning feed read yes; station observation for the place yes; model evidence yes; local common-hour model evidence (Worker local_evidence) no; model values at the place itself (local or most-supportive pick) no.
 
@@ -32,9 +34,11 @@ Complete: every required feed is cached, readable and not stale under an app rul
 
 ## Official warnings (Bureau of Meteorology and Queensland Government)
 
-Source: Official warning feed available and read. No current or unverifiable warning matched Mooloolah Valley in the warning feed as read. Checked 2026-12-27T04:02:02.940Z; currency judged at the snapshot reference time 2026-12-27T04:10:00Z.
+Source: Official warning feed available and read. No matching warning was found for Mooloolah Valley among the entries retrieved (this is not confirmation that no warning exists). Warning information as retrieved Sun 27 Dec 2026 14:02 AEST (8 minutes before the snapshot); warnings issued since then are not included. Checked 2026-12-27T04:02:02.940Z; currency judged at the snapshot reference time 2026-12-27T04:10:00Z.
 
-Relevant to this place: none in the warning feed as read.
+Retrieval by issuer: Bureau of Meteorology: retrieved (6 entries); Queensland Government disaster-warning feed: retrieved (2 entries).
+
+Relevant to this place: no matching entry among those retrieved (not confirmation that no warning exists).
 
 Other warnings, current or with unverifiable expiry, not matched to this place: 5.
 
@@ -42,7 +46,7 @@ Not currently active and not matched (past stated expiry, final or cancelled): 3
 
 Issuers in the feed: Bureau of Meteorology: 6; Queensland Government disaster-warning feed: 2.
 
-Warning currency is not independently verifiable for entries without a stated expiry (BOM RSS entries have none); they are listed, not hidden. Warnings are reproduced as issued, each with its own issuer, relevance and currency. Relevance and currency are separate: a relevant warning whose expiry cannot be verified stays listed with the relevant ones. Currency is judged at the snapshot reference time. Official warnings are separate from the app's own classes. 'absence_confirmed' is always false: an export can never confirm that no warning exists. Official pages: https://www.bom.gov.au/qld/warnings/, https://www.disaster.qld.gov.au/current-warnings
+Warning currency is not independently verifiable for entries without a stated expiry (BOM RSS entries have none); they are listed, not hidden. Warnings are reproduced as issued, each with its own issuer, relevance and currency. Relevance and currency are separate: a relevant warning whose expiry cannot be verified stays listed with the relevant ones. Currency is judged at the snapshot reference time. Official warnings are separate from the app's own classes. 'no_match_in_retrieved_entries' (true, false, or null when the feed was not read) describes only the entries retrieved; 'confirms_no_warnings_exist' is always false: an export can never confirm that no warning exists. Entries of unknown relevance are listed with the relevant ones. Official pages: https://www.bom.gov.au/qld/warnings/, https://www.disaster.qld.gov.au/current-warnings
 
 ## Current observations
 
@@ -97,7 +101,7 @@ No model values at the place: the two nearest regional picks are shown, labelled
 
 ### UK Met Office Global 10 km — regional most-supportive pick (Nambour)
 
-Distance 16.2 km; model terrain 21 m; run Sun 27 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 15:00 AEST; lead 35 h; selection evidence.
+Distance 16.2 km; elevation 21 m (90 m DEM, not model terrain); run Sun 27 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 15:00 AEST; lead 35 h; selection evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |
@@ -115,7 +119,7 @@ Comparison key: ukmo_global_deterministic_10km | run 2026-12-26T18:00:00.000Z | 
 
 ### ECMWF IFS 0.25° — regional most-supportive pick (Caboolture)
 
-Distance 26.4 km; model terrain 21 m; run Sun 27 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 16:00 AEST; lead 36 h; selection evidence.
+Distance 26.4 km; elevation 21 m (90 m DEM, not model terrain); run Sun 27 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 16:00 AEST; lead 36 h; selection evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |
@@ -133,7 +137,7 @@ Comparison key: ecmwf_ifs025 | run 2026-12-26T18:00:00.000Z | valid 2026-12-28T1
 
 Comparing values between exports or records: (1) same model, initialisation, valid time and point = the same forecast value; (2) same model, point and valid time from a different initialisation = forecast evolution between runs (a legitimate comparison); (3) a different valid time or point = a different selection, not a change in the forecast; (4) different models at the same point and time = an inter-model comparison, subject to each parameter's comparability. Each record's comparison_key gives model, initialisation, valid time and point.
 
-Distances are from the place centre in the Worker's geography to each model grid point (great-circle, one decimal). Elevations are the provider's terrain height at the grid point. Lead time = valid time − model initialisation, in hours. Heights are marked above ground level (AGL) or above mean sea level (ASL). Deep-layer shear (0–6 km) and 10 m–850 hPa bulk vector shear are different quantities; 10 m–850 hPa shear is never 0–1 km shear.
+Distances are from the place centre in the Worker's geography to each model grid point (great-circle, one decimal). Elevations are Open-Meteo's 90 m digital elevation model at the requested point (its statistical downscaling target), not the model's own terrain. Lead time = valid time − model initialisation, in hours. Heights are marked above ground level (AGL) or above mean sea level (ASL). Deep-layer shear (0–6 km) and 10 m–850 hPa bulk vector shear are different quantities; 10 m–850 hPa shear is never 0–1 km shear.
 
 ## Evidence
 

@@ -122,8 +122,8 @@ class SafeguardTest {
         val noGrid = entry("a", "Here", "-27.5", "152.0", "2026-12-28T15:00", elev = null).replace("\"run_init_utc\":\"2026-12-27T00:00:00.000Z\",", "")
         val rec = report(input(severe(noGrid))).obj("model_evidence")!!.arr("records")[0]
         val missing = rec.arr("provenance_missing").map { (it as Json.Str).value }
-        assertTrue(missing.containsAll(listOf("model terrain elevation", "model initialisation time", "forecast lead time")))
-        assertEquals(Json.Null, rec["lead_hours"]); assertEquals(Json.Null, rec["model_terrain_elevation_m"])
+        assertTrue(missing.containsAll(listOf("elevation", "model initialisation time", "forecast lead time")))
+        assertEquals(Json.Null, rec["lead_hours"]); assertEquals(Json.Null, rec["elevation_m"])
     }
 
     @Test fun observationTimingAndDistanceRules() {

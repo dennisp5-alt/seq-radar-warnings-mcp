@@ -1,0 +1,51 @@
+package au.com.seqweather.intelligence.investigation
+
+/**
+ * Semantic validation of the structured report, run before rendering (AR2 corrections, stage A). Each rule names a
+ * statement pair that cannot both be true, or absence presented as evidence. The result is part of every export;
+ * the formats render it at the top. A corrected export has no problems.
+ */
+object Validation {
+    data class Problem(val rule: String, val detail: String)
+
+    const val RULES = 11
+
+    fun validate(r: Json): List<Problem> {
+        val out = ArrayList<Problem>()
+        fun add(rule: String, detail: String) { out += Problem(rule, detail) }
+        val comp = r.obj("completeness")
+        val sources = r.arr("sources")
+        val w = r.obj("official_warnings")
+        val ws = w?.obj("source")
+        val required = comp?.arr("required_feeds").orEmpty().mapNotNull { (it as? Json.Str)?.value }
+        val missing = comp?.arr("missing_feeds").orEmpty() + comp?.arr("unreadable_feeds").orEmpty()
+        val staleReq = sources.filter { it.str("freshness") == "stale" && it.str("feed") in required }
+        if (comp?.bool("complete") == true && (missing.isNotEmpty() || staleReq.isNotEmpty()))
+            add("completeness-contradiction", "complete is true while required feeds are missing, unreadable or stale")
+        if (comp?.str("status") == "complete" && comp.bool("complete") == false) add("completeness-contradiction", "status complete but complete is false")
+        val feedRead = ws?.bool("warning_feed_read") == true
+        val summary = w?.str("summary") ?: ""
+        if (w != null && ws == null) add("warning-source-missing", "official_warnings has no source state")
+        if (!feedRead && Regex("(?i)\\bno (active|current|matching)[^.]*warning").containsMatchIn(summary) && !summary.contains("not confirmation"))
+            add("unavailable-warnings-as-none", "the warning feed was not read but the summary reads as no warnings")
+        if (ws?.bool("confirms_no_warnings_exist") == true) add("absence-confirmed", "an export can never confirm that no warning exists")
+        if (!feedRead && ws?.bool("no_match_in_retrieved_entries") != null) add("absence-without-retrieval", "no_match_in_retrieved_entries is set although the feed was not read")
+        if (ws?.bool("stale_or_saved_copy") == true && !summary.contains("STALE")) add("stale-warnings-unqualified", "stale warning information is not qualified in the summary")
+        if (ws?.str("state") == "feed_partial" && !summary.contains("may be missing")) add("partial-warnings-unqualified", "partially read feed without saying a warning may be missing")
+        if (comp?.obj("evidence")?.bool("official warning feed read") == true && !feedRead) add("warning-evidence-contradiction", "the evidence map says the warning feed was read")
+        for ((list, count) in listOf("other_current_or_unverifiable" to "other_current_or_unverifiable_count", "not_current" to "not_current_count")) {
+            val l = w?.get(list) as? Json.Arr; val n = w?.num(count)?.value?.toInt()
+            if (l != null && n != null && l.items.size != n) add("warning-count-mismatch", "$list has ${l.items.size} entries but $count is $n")
+        }
+        if (w?.arr("other_current_or_unverifiable").orEmpty().any { it.str("relevance") == "relevance unknown" } || w?.arr("not_current").orEmpty().any { it.str("relevance") == "relevance unknown" })
+            add("unknown-relevance-hidden", "an entry of unknown relevance is outside the relevant list")
+        val me = r.obj("model_evidence") ?: r.obj("principal_ingredients")
+        if (me?.obj("alignment")?.str("basis") == "local_common_hour" && me.arr("records").none { it.str("role") == "local_common_hour" })
+            add("local-basis-without-local-records", "alignment basis is local_common_hour but no local record exists")
+        return out
+    }
+
+    fun toJson(problems: List<Problem>): Json = Json.obj(
+        "checked_before_rendering" to Json.Bool(true), "rules_checked" to Json.num(RULES.toLong()), "passed" to Json.Bool(problems.isEmpty()),
+        "problems" to Json.arr(problems.map { Json.obj("rule" to Json.Str(it.rule), "detail" to Json.Str(it.detail)) }))
+}

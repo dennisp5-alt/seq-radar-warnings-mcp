@@ -1,4 +1,4 @@
-# Investigation export schema `inv-4` draft (previously `inv-3`, `inv-2`, `inv-1`)
+# Investigation export schema `inv-4` (previously `inv-3`, `inv-2`, `inv-1`)
 
 One structured report per export, built from one immutable snapshot of the app's cached evidence. The JSON export is this report, pretty-printed. Markdown and plain text are rendered **from** it, so they never contain evidence the JSON lacks.
 
@@ -121,13 +121,18 @@ Engine 1.2.0. The evidence hash form is unchanged (`inv-1-input`).
 | **Rendering** | No section shows an empty table or "—" placeholders. Each missing section says why it is empty |
 
 
-## Changes in `inv-4` (draft; Acceptance Review 2, stages D and E)
+## Changes in `inv-4` (AR2 corrections, stage A)
 
-Engine 1.3.0-draft, on branch `investigation/local-series`. It depends on the Worker draft PR that adds `local_series`.
+Engine 1.2.1. The evidence hash form is unchanged.
 
 | Change | Members |
 |---|---|
-| **Local hourly series** (Deep and Severe) | `local_series`: `available`, `schema`, `point`, `hours`, `valid_utc[]`, `valid_aest[]`, `resolution_legend`, `dictionary` (name, unit, type, method, layer and height reference per parameter), and `models[]`. Each model carries `run_init_utc`, `run_stale_at_source`, `grid_distance_from_place_km`, `model_terrain_elevation_m`, `lead_hours[]`, `resolution` (one N/I/U code per hour), `resolution_counts`, `types`, `missing`, and `values` (one array per parameter, `null` when unavailable). The section also has `summary[]` (min and max with valid time and resolution) and `structure_problems[]`. Grid coordinates are never exported |
-| **Standard profile** | `local_series_available` (boolean) |
-| **Forecast evolution** (Deep and Severe) | `forecast_evolution`: `available`, `previous_retrieved_utc`, `previous_checked_utc`, `current_checked_utc`, `rules`, and `models[]`. Each model carries `relation` (one of "new forecast run", "same run", "same run, fetched again …" or "not comparable"), both run initialisations, `common_valid_hours`, `reason`, `changes[]` and `not_comparable{}` |
-| **New input feed** | `previous_model_evidence`: a bounded on-device copy of an earlier severe response's model evidence. It is part of the evidence hash input |
+| **Absence fields** | `official_warnings.source.absence_confirmed` is removed. In its place: `no_match_in_retrieved_entries` (true or false when the feed was read, `null` otherwise; it describes only the entries retrieved) and `confirms_no_warnings_exist`, which is always false |
+| **Per-issuer retrieval** | `source.issuer_retrieval[]`: issuer, `state` (retrieved, retrieved with errors, failed, or not reported by the source), entries and error, taken from the Worker's `sources_retrieved` and `errors` |
+| **Quality counts** | `source.malformed_entry_count`, `source.contradictory_status_count`, `source.unknown_relevance_count`. Each entry has `malformed_fields[]` |
+| **Relevance** | New value "relevance unknown" for any value the Worker does not define, including a missing one. These entries are listed with the relevant ones |
+| **Currency** | "not verifiable" with basis "contradictory source status: …" when the source's own active flag contradicts its validity or expiry at the time it checked. The same applies when the stated expiry is unreadable. A blank expiry counts as no expiry |
+| **Source states** | `feed_not_read` also covers status `unavailable_not_all_clear`, `feed_error` or `unavailable`, and an empty `sources_retrieved`. `feed_unreadable` also covers a warning list that is not a list |
+| **Summary** | Always states when the warning information was retrieved. A stale copy is marked "STALE:". A partial feed names the failed issuer |
+| **Elevation** | In model evidence records, `model_terrain_elevation_m` is renamed `elevation_m` and gains `elevation_source`. Open-Meteo documents the returned elevation as its 90 m digital elevation model at the requested point, not the model's own terrain |
+| **Validation** | New `validation` member: `checked_before_rendering`, `rules_checked`, `passed`, `problems[]`. These come from `Validation.validate` on the structured report before any format is rendered. Every format shows the result at the top |

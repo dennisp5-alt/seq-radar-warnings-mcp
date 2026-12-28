@@ -71,6 +71,7 @@ jobs:
           sha256sum base/*.apk feat/*.apk | tee evidence/apk-sha256.txt
       - name: AI-absence and keystore checks on the built APKs (debug with full class names; release as shipped)
         run: |
+          set -o pipefail
           tools/investigation/ai-absence-check.sh feat/app-debug.apk base/app-debug.apk evidence/absence-debug debug | tee evidence/ai-absence-debug.txt
           tools/investigation/ai-absence-check.sh feat/app-release-unsigned.apk base/app-release-unsigned.apk evidence/absence-release release | tee evidence/ai-absence-release.txt
           ! grep -q '^FAIL' evidence/ai-absence-debug.txt evidence/ai-absence-release.txt
@@ -113,6 +114,7 @@ jobs:
         # released app (separate app id .staging, launcher name "SEQ Weather TEST inv1"); it uses this runner's debug key.
         working-directory: android-app
         run: |
+          set -o pipefail
           gradle :app:assembleStaging -PstagingApi=https://seq-radar-warnings-mcp.dennisp5.workers.dev --no-daemon -q
           cd .. && mkdir -p staging-apk
           cp android-app/app/build/outputs/apk/staging/app-staging.apk "staging-apk/SEQ-Weather-Investigation-TEST-staging-NOT-A-RELEASE.apk"

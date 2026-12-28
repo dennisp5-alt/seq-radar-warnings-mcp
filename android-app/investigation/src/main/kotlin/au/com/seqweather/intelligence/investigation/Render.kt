@@ -47,6 +47,9 @@ object DocBuilder {
         // Data sources.
         b += Block.H(2, "Data sources, freshness and completeness")
         val comp = r.obj("completeness")
+        val v = r.obj("validation")
+        b += Block.P(if (v?.bool("passed") == true) "Report validation: passed (${t(v["rules_checked"])} consistency rules checked before rendering)."
+            else "REPORT VALIDATION PROBLEMS: " + v?.arr("problems").orEmpty().joinToString("; ") { "${t(it["rule"])} (${t(it["detail"])})" } + ".")
         b += Block.P(t(comp?.get("summary")))
         b += Block.P(t(comp?.get("complete_means")))
         b += Block.Table(listOf("Feed", "Availability", "Retrieved (AEST)", "Age (min)", "Freshness", "Saved copy", "Note"),
@@ -61,10 +64,14 @@ object DocBuilder {
         b += Block.P("Source: ${t(ws?.get("label"))}. ${t(w?.get("summary"))}" +
             (if (has(w?.get("checked_utc"))) " Checked ${t(w?.get("checked_utc"))};" else "") + " currency judged at the snapshot reference time ${t(w?.get("evaluated_at"))}.")
         fun warn(x: Json) = "${t(x["title"])} — ${t(x["issuer"])}; ${t(x["relevance"])}; currency: ${t(x["currency"])} (${t(x["currency_basis"])}); " +
-            "issued ${t(x["issued_utc"])}" + (if (has(x["expires"])) "; expires ${t(x["expires"])}" else "") + (if (has(x["url"])) "; ${t(x["url"])}" else "")
+            "issued ${t(x["issued_utc"])}" + (if (has(x["expires"])) "; expires ${t(x["expires"])}" else "") + (if (has(x["url"])) "; ${t(x["url"])}" else "") +
+            (if (x.arr("malformed_fields").isNotEmpty()) "; malformed source fields: ${t(x["malformed_fields"])}" else "")
+        val ir = ws?.arr("issuer_retrieval").orEmpty()
+        if (ir.isNotEmpty()) b += Block.P("Retrieval by issuer: " + ir.joinToString("; ") { r -> "${t(r["issuer"])}: ${t(r["state"])}" +
+            (if (has(r["entries"])) " (${t(r["entries"])} entries)" else "") + (if (has(r["error"])) " — ${t(r["error"])}" else "") } + ".")
         if (fromFeed) {
-            if (w?.arr("relevant")?.isNotEmpty() == true) { b += Block.P("Relevant to this place (matched or possibly relevant):"); b += Block.Bullets(w.arr("relevant").map(::warn)) }
-            else b += Block.P("Relevant to this place: none in the warning feed as read.")
+            if (w?.arr("relevant")?.isNotEmpty() == true) { b += Block.P("Relevant to this place (matched, possibly relevant, or of unknown relevance):"); b += Block.Bullets(w.arr("relevant").map(::warn)) }
+            else b += Block.P("Relevant to this place: no matching entry among those retrieved (not confirmation that no warning exists).")
             b += Block.P("Other warnings, current or with unverifiable expiry, not matched to this place: ${t(w?.get("other_current_or_unverifiable_count"))}.")
             if (w?.arr("other_current_or_unverifiable")?.isNotEmpty() == true) b += Block.Bullets(w.arr("other_current_or_unverifiable").map(::warn))
             b += Block.P("Not currently active and not matched (past stated expiry, final or cancelled): ${t(w?.get("not_current_count"))}.")
@@ -158,7 +165,7 @@ object DocBuilder {
             if (has(me["shown"])) b += Block.P(t(me["shown"]))
             for (m in me.arr("records")) {
                 b += Block.H(3, "${t(m["label"])} — ${t(m["category"])}${if (has(m["point"])) " (${t(m["point"])})" else ""}")
-                b += Block.P("Distance ${t(m["distance_from_place_km"])} km; model terrain ${t(m["model_terrain_elevation_m"])} m; run ${t(m["run_init_aest"])}; " +
+                b += Block.P("Distance ${t(m["distance_from_place_km"])} km; elevation ${t(m["elevation_m"])} m (90 m DEM, not model terrain); run ${t(m["run_init_aest"])}; " +
                     "valid ${Fmt.aest(Fmt.local((m["valid_time_aest"] as? Json.Str)?.value)) ?: "unknown"}; lead ${t(m["lead_hours"])} h; selection ${t(m["selection"])}." +
                     (if (m.arr("provenance_missing").isNotEmpty()) " Provenance not supplied: ${t(m["provenance_missing"])}." else "") + (if (has(m["note"])) " ${t(m["note"])}." else ""))
                 table(b, listOf("Parameter", "Value", "Status", "Layer", "Method"), m.arr("values").map { v ->

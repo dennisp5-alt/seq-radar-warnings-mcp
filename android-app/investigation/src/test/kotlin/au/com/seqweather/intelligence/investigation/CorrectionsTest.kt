@@ -62,7 +62,7 @@ object ExportAudit {
         val summary = w?.str("summary") ?: ""
         val saysNone = Regex("(?i)\\bno (active|current)[^.]*warning[^.]*matched|relevant to this place: none").containsMatchIn(summary + " " + (markdown ?: ""))
         if (!feedRead && saysNone && !summary.contains("not confirmation")) out += "unavailable-warnings-as-none"
-        if (w?.obj("source")?.bool("absence_confirmed") == true) out += "absence-confirmed"
+        if (w?.obj("source")?.bool("absence_confirmed") == true || w?.obj("source")?.bool("confirms_no_warnings_exist") == true) out += "absence-confirmed"
         // C. The evidence map says the warning feed was read while it is not cached or unread.
         if (comp?.obj("evidence")?.bool("official warning feed read") == true && !feedRead) out += "warning-evidence-contradiction"
         // D. Counts that disagree with their lists.

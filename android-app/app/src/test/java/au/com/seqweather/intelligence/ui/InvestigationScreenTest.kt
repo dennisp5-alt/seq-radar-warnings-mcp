@@ -114,6 +114,32 @@ class InvestigationScreenTest {
         compose.onNodeWithTag("investigation-message").assertTextContains("Copied", substring = true)
     }
 
+    /** Every preview chunk, joined: the whole text the screen shows. */
+    private fun previewAll(): String {
+        val parts = ArrayList<String>()
+        var k = 0
+        while (runCatching { compose.onNodeWithTag("investigation-screen").performScrollToNode(hasTestTag("preview-$k")); true }.getOrDefault(false)) {
+            parts += compose.onNodeWithTag("preview-$k").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString("") { it.text }
+            k++
+        }
+        return parts.joinToString("\n")
+    }
+
+    @Test fun previewShowsTheSameWarningStateValidationAndCompletenessAsTheJson() {
+        val s = state().copy(warnings = FeedData())
+        compose.setContent { WeatherTheme { InvestigationScreen(s, beforeExternalApp = {}) } }
+        waitForResult()
+        compose.onNodeWithTag("investigation-screen").performScrollToIndex(0)
+        compose.onNodeWithTag("profile-deep").performClick()
+        waitForPreviewContaining("# Deep Investigation")
+        val shown = previewAll()
+        // The warning feed is missing from this snapshot: the preview must say so, never "no warnings".
+        for (fact in listOf("Source: Official warning feed unavailable", "Report validation: passed", "INCOMPLETE CACHE", "Not complete (required feeds missing or unreadable)"))
+            assertTrue("preview lacks: $fact", shown.contains(fact))
+        assertFalse(shown.contains("No matching warning was found"))
+        assertTrue(shown.contains(ReportBuilder.NOT_CONFIRMATION))
+    }
+
     @Test fun incompleteCacheIsShownClearly() {
         val s = state().copy(warnings = FeedData(), observations = FeedData())
         compose.setContent { WeatherTheme { InvestigationScreen(s, beforeExternalApp = {}) } }

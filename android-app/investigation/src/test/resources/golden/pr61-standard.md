@@ -9,11 +9,13 @@ This report is an evidence snapshot assembled from data the SEQ Weather app had 
 | Snapshot reference time | Sat 26 Dec 2026 10:30 AEST (2026-12-26T00:30:00Z) |
 | Export time (UTC) | 2026-12-27T04:11:00Z |
 | App version | 0.9.4-test |
-| Engine | SEQ Weather Investigation Export Engine 1.3.0-draft |
+| Engine | SEQ Weather Investigation Export Engine 1.2.1 |
 | Worker method versions | none stated |
 | Evidence hash (SHA-256) | f2246a058ed453004bbe559cc8b7e05a5f3e4bdff5d1305cb466dafddca216aa |
 
 ## Data sources, freshness and completeness
+
+Report validation: passed (11 consistency rules checked before rendering).
 
 INCOMPLETE CACHE: not cached: Official warnings (BOM and Queensland Government), Station observations (BOM), Official BOM forecast. Freshness: fresh under the app's rules: Severe weather ingredients (app assessment). Evidence: official warning feed read no; station observation for the place no; model evidence yes; local common-hour model evidence (Worker local_evidence) yes; model values at the place itself (local or most-supportive pick) yes.
 
@@ -32,7 +34,7 @@ Source: Official warning feed unavailable; warning summary obtained from the cac
 
 Relevant, other and expired warnings: not assessed, because the warning feed is not in this snapshot.
 
-Warning currency is not independently verifiable: the summary lists only warnings the Worker treated as active, and the warning feed itself is not in this snapshot. Warnings are reproduced as issued, each with its own issuer, relevance and currency. Relevance and currency are separate: a relevant warning whose expiry cannot be verified stays listed with the relevant ones. Currency is judged at the snapshot reference time. Official warnings are separate from the app's own classes. 'absence_confirmed' is always false: an export can never confirm that no warning exists. Official pages: https://www.bom.gov.au/qld/warnings/, https://www.disaster.qld.gov.au/current-warnings
+Warning currency is not independently verifiable: the summary lists only warnings the Worker treated as active, and the warning feed itself is not in this snapshot. Warnings are reproduced as issued, each with its own issuer, relevance and currency. Relevance and currency are separate: a relevant warning whose expiry cannot be verified stays listed with the relevant ones. Currency is judged at the snapshot reference time. Official warnings are separate from the app's own classes. 'no_match_in_retrieved_entries' (true, false, or null when the feed was not read) describes only the entries retrieved; 'confirms_no_warnings_exist' is always false: an export can never confirm that no warning exists. Entries of unknown relevance are listed with the relevant ones. Official pages: https://www.bom.gov.au/qld/warnings/, https://www.disaster.qld.gov.au/current-warnings
 
 ## Current observations
 
@@ -56,7 +58,7 @@ Alignment: 4 models at Toowoomba itself at one common hour (Mon 28 Dec 2026 09:0
 
 ### ECMWF IFS 0.25° — local common hour (Toowoomba)
 
-Distance 8.1 km; model terrain 598 m; run Fri 25 Dec 2026 22:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 59 h; selection local_evidence.
+Distance 8.1 km; elevation 598 m (90 m DEM, not model terrain); run Fri 25 Dec 2026 22:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 59 h; selection local_evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |
@@ -74,7 +76,7 @@ Comparison key: ecmwf_ifs025 | run 2026-12-25T12:00:00.000Z | valid 2026-12-28T0
 
 ### NOAA GFS — local common hour (Toowoomba)
 
-Distance 4.9 km; model terrain 598 m; run Fri 25 Dec 2026 22:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 59 h; selection local_evidence.
+Distance 4.9 km; elevation 598 m (90 m DEM, not model terrain); run Fri 25 Dec 2026 22:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 59 h; selection local_evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |
@@ -92,7 +94,7 @@ Comparison key: ncep_gfs_seamless | run 2026-12-25T12:00:00.000Z | valid 2026-12
 
 ### DWD ICON Global — local common hour (Toowoomba)
 
-Distance 4.1 km; model terrain 598 m; run Sat 26 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 53 h; selection local_evidence.
+Distance 4.1 km; elevation 598 m (90 m DEM, not model terrain); run Sat 26 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 53 h; selection local_evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |
@@ -110,7 +112,7 @@ Comparison key: dwd_icon_global | run 2026-12-25T18:00:00.000Z | valid 2026-12-2
 
 ### UK Met Office Global 10 km — local common hour (Toowoomba)
 
-Distance 6.1 km; model terrain 598 m; run Fri 25 Dec 2026 22:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 59 h; selection local_evidence.
+Distance 6.1 km; elevation 598 m (90 m DEM, not model terrain); run Fri 25 Dec 2026 22:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 59 h; selection local_evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |
@@ -128,7 +130,7 @@ Comparison key: ukmo_global_deterministic_10km | run 2026-12-25T12:00:00.000Z | 
 
 Comparing values between exports or records: (1) same model, initialisation, valid time and point = the same forecast value; (2) same model, point and valid time from a different initialisation = forecast evolution between runs (a legitimate comparison); (3) a different valid time or point = a different selection, not a change in the forecast; (4) different models at the same point and time = an inter-model comparison, subject to each parameter's comparability. Each record's comparison_key gives model, initialisation, valid time and point.
 
-Distances are from the place centre in the Worker's geography to each model grid point (great-circle, one decimal). Elevations are the provider's terrain height at the grid point. Lead time = valid time − model initialisation, in hours. Heights are marked above ground level (AGL) or above mean sea level (ASL). Deep-layer shear (0–6 km) and 10 m–850 hPa bulk vector shear are different quantities; 10 m–850 hPa shear is never 0–1 km shear.
+Distances are from the place centre in the Worker's geography to each model grid point (great-circle, one decimal). Elevations are Open-Meteo's 90 m digital elevation model at the requested point (its statistical downscaling target), not the model's own terrain. Lead time = valid time − model initialisation, in hours. Heights are marked above ground level (AGL) or above mean sea level (ASL). Deep-layer shear (0–6 km) and 10 m–850 hPa bulk vector shear are different quantities; 10 m–850 hPa shear is never 0–1 km shear.
 
 ## Evidence
 

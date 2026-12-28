@@ -5,7 +5,7 @@
   "notice": "This report is an evidence snapshot assembled from data the SEQ Weather app had already retrieved. It is not a forecast, a warning or a probability, and it does not replace official warnings from the Bureau of Meteorology or Queensland Government, which always take precedence. App classes are the app's own experimental categories, not universal meteorological boundaries. Missing information is not evidence for or against any weather event.",
   "generator": {
     "engine": "SEQ Weather Investigation Export Engine",
-    "engine_version": "1.3.0-draft"
+    "engine_version": "1.2.1"
   },
   "app_version": "0.9.4-test",
   "place": {
@@ -186,13 +186,31 @@
       "retrieved_minutes_before_snapshot": 8,
       "currency_independently_verifiable": false,
       "currency_note": "Warning currency is not independently verifiable for entries without a stated expiry (BOM RSS entries have none); they are listed, not hidden.",
-      "absence_confirmed": false
+      "issuer_retrieval": [
+        {
+          "issuer": "Bureau of Meteorology",
+          "state": "retrieved",
+          "entries": 6,
+          "error": null
+        },
+        {
+          "issuer": "Queensland Government disaster-warning feed",
+          "state": "retrieved",
+          "entries": 2,
+          "error": null
+        }
+      ],
+      "no_match_in_retrieved_entries": true,
+      "confirms_no_warnings_exist": false,
+      "malformed_entry_count": 0,
+      "contradictory_status_count": 0,
+      "unknown_relevance_count": 0
     },
     "status": "feed_retrieved",
     "feed_ok": true,
     "checked_utc": "2026-12-27T04:02:02.940Z",
     "evaluated_at": "2026-12-27T04:10:00Z",
-    "summary": "No current or unverifiable warning matched Mooloolah Valley in the warning feed as read.",
+    "summary": "No matching warning was found for Mooloolah Valley among the entries retrieved (this is not confirmation that no warning exists). Warning information as retrieved Sun 27 Dec 2026 14:02 AEST (8 minutes before the snapshot); warnings issued since then are not included.",
     "issuers": {
       "Bureau of Meteorology": 6,
       "Queensland Government disaster-warning feed": 2
@@ -203,6 +221,7 @@
       {
         "title": "27/13:58 EST Tropical Cyclone Forecast Track Map – Qld",
         "issuer": "Bureau of Meteorology",
+        "malformed_fields": [],
         "relevance": "not matched",
         "source_relevance": "not_matched",
         "relevance_basis": "No match for this area in the warning text.",
@@ -220,6 +239,7 @@
       {
         "title": "27/13:55 EST Tropical Cyclone Advice",
         "issuer": "Bureau of Meteorology",
+        "malformed_fields": [],
         "relevance": "not matched",
         "source_relevance": "not_matched",
         "relevance_basis": "No match for this area in the warning text.",
@@ -237,6 +257,7 @@
       {
         "title": "27/12:06 EST Flood Watch for parts of the Eastern Cape York Peninsula and North Tropical Coast",
         "issuer": "Bureau of Meteorology",
+        "malformed_fields": [],
         "relevance": "not matched",
         "source_relevance": "not_matched",
         "relevance_basis": "No match for this area in the warning text.",
@@ -254,6 +275,7 @@
       {
         "title": "27/11:18 EST Marine Wind Warning Summary for Queensland",
         "issuer": "Bureau of Meteorology",
+        "malformed_fields": [],
         "relevance": "not matched",
         "source_relevance": "not_matched",
         "relevance_basis": "No match for this area in the warning text.",
@@ -271,6 +293,7 @@
       {
         "title": "26/13:10 EST Heatwave Warning (QLD)",
         "issuer": "Bureau of Meteorology",
+        "malformed_fields": [],
         "relevance": "not matched",
         "source_relevance": "not_matched",
         "relevance_basis": "No match for this area in the warning text.",
@@ -291,6 +314,7 @@
       {
         "title": "26/10:24 EST Final Flood Warning for the Mary River",
         "issuer": "Bureau of Meteorology",
+        "malformed_fields": [],
         "relevance": "not matched",
         "source_relevance": "not_matched",
         "relevance_basis": "No match for this area in the warning text.",
@@ -308,6 +332,7 @@
       {
         "title": "WATCH AND ACT - MONITOR CONDITIONS - Burdekin LGA - Flood - Issued at 5:00pm, Saturday 21 February 2026",
         "issuer": "Queensland Government disaster-warning feed",
+        "malformed_fields": [],
         "relevance": "not matched",
         "source_relevance": "outside_official_polygon",
         "relevance_basis": "The selected place is outside the official warning polygon.",
@@ -325,6 +350,7 @@
       {
         "title": "ADVICE - DO NOT ENTER FLOOD WATER - Croydon (LGA) - Flood - Issued at 9:45am, Thursday 19 February 2026",
         "issuer": "Queensland Government disaster-warning feed",
+        "malformed_fields": [],
         "relevance": "not matched",
         "source_relevance": "outside_official_polygon",
         "relevance_basis": "The selected place is outside the official warning polygon.",
@@ -344,7 +370,7 @@
       "https://www.bom.gov.au/qld/warnings/",
       "https://www.disaster.qld.gov.au/current-warnings"
     ],
-    "note": "Warnings are reproduced as issued, each with its own issuer, relevance and currency. Relevance and currency are separate: a relevant warning whose expiry cannot be verified stays listed with the relevant ones. Currency is judged at the snapshot reference time. Official warnings are separate from the app's own classes. 'absence_confirmed' is always false: an export can never confirm that no warning exists."
+    "note": "Warnings are reproduced as issued, each with its own issuer, relevance and currency. Relevance and currency are separate: a relevant warning whose expiry cannot be verified stays listed with the relevant ones. Currency is judged at the snapshot reference time. Official warnings are separate from the app's own classes. 'no_match_in_retrieved_entries' (true, false, or null when the feed was not read) describes only the entries retrieved; 'confirms_no_warnings_exist' is always false: an export can never confirm that no warning exists. Entries of unknown relevance are listed with the relevant ones."
   },
   "observations": {
     "role": "Current conditions. Not conditions at a forecast valid time unless the timing rule below allows a comparison.",
@@ -1239,7 +1265,8 @@
         "category": "regional most-supportive pick",
         "point": "Nambour",
         "distance_from_place_km": 16.2,
-        "model_terrain_elevation_m": 21,
+        "elevation_m": 21,
+        "elevation_source": "Open-Meteo 90 m digital elevation model at the requested point (statistical downscaling target), not the model's own terrain",
         "run_init_utc": "2026-12-26T18:00:00.000Z",
         "run_init_aest": "Sun 27 Dec 2026 04:00 AEST",
         "valid_time_aest": "2026-12-28T15:00",
@@ -1571,7 +1598,8 @@
         "category": "regional most-supportive pick",
         "point": "Caboolture",
         "distance_from_place_km": 26.4,
-        "model_terrain_elevation_m": 21,
+        "elevation_m": 21,
+        "elevation_source": "Open-Meteo 90 m digital elevation model at the requested point (statistical downscaling target), not the model's own terrain",
         "run_init_utc": "2026-12-26T18:00:00.000Z",
         "run_init_aest": "Sun 27 Dec 2026 04:00 AEST",
         "valid_time_aest": "2026-12-28T16:00",
@@ -1903,7 +1931,8 @@
         "category": "regional most-supportive pick",
         "point": "Caboolture",
         "distance_from_place_km": 37.2,
-        "model_terrain_elevation_m": 21,
+        "elevation_m": 21,
+        "elevation_source": "Open-Meteo 90 m digital elevation model at the requested point (statistical downscaling target), not the model's own terrain",
         "run_init_utc": "2026-12-26T18:00:00.000Z",
         "run_init_aest": "Sun 27 Dec 2026 04:00 AEST",
         "valid_time_aest": "2026-12-28T16:00",
@@ -2235,7 +2264,8 @@
         "category": "regional most-supportive pick",
         "point": "Esk",
         "distance_from_place_km": 72,
-        "model_terrain_elevation_m": 113,
+        "elevation_m": 113,
+        "elevation_source": "Open-Meteo 90 m digital elevation model at the requested point (statistical downscaling target), not the model's own terrain",
         "run_init_utc": "2026-12-26T18:00:00.000Z",
         "run_init_aest": "Sun 27 Dec 2026 04:00 AEST",
         "valid_time_aest": "2026-12-28T17:00",
@@ -2560,16 +2590,7 @@
       }
     ],
     "continuity": "Comparing values between exports or records: (1) same model, initialisation, valid time and point = the same forecast value; (2) same model, point and valid time from a different initialisation = forecast evolution between runs (a legitimate comparison); (3) a different valid time or point = a different selection, not a change in the forecast; (4) different models at the same point and time = an inter-model comparison, subject to each parameter's comparability. Each record's comparison_key gives model, initialisation, valid time and point.",
-    "definitions": "Distances are from the place centre in the Worker's geography to each model grid point (great-circle, one decimal). Elevations are the provider's terrain height at the grid point. Lead time = valid time − model initialisation, in hours. Heights are marked above ground level (AGL) or above mean sea level (ASL). Deep-layer shear (0–6 km) and 10 m–850 hPa bulk vector shear are different quantities; 10 m–850 hPa shear is never 0–1 km shear."
-  },
-  "local_series": {
-    "available": false,
-    "note": "The cached severe response has no local hourly series (Worker local_series is not deployed). No hourly evolution at the place can be shown."
-  },
-  "forecast_evolution": {
-    "available": false,
-    "note": "No current local hourly series, so no run-to-run comparison.",
-    "rules": "Compared only when model and source, grid point (provider grid cell and terrain height), valid time, parameter definition, unit, value type and method all match. A change between two initialisations is forecast evolution; values from the same initialisation fetched again are a revision of that run. Differences in valid time or place are never reported as changes. Changes are descriptive (current − previous), not skill, probability or a trend forecast. Native and interpolated hours are compared alike; see each series' resolution codes."
+    "definitions": "Distances are from the place centre in the Worker's geography to each model grid point (great-circle, one decimal). Elevations are Open-Meteo's 90 m digital elevation model at the requested point (its statistical downscaling target), not the model's own terrain. Lead time = valid time − model initialisation, in hours. Heights are marked above ground level (AGL) or above mean sea level (ASL). Deep-layer shear (0–6 km) and 10 m–850 hPa bulk vector shear are different quantities; 10 m–850 hPa shear is never 0–1 km shear."
   },
   "local_spread": {
     "comparable": false,
@@ -3113,5 +3134,11 @@
     "note": "Reserved for future research findings after explicit scientific approval. Empty in this production export.",
     "findings": []
   },
-  "attribution": "Model data © Open-Meteo.com (CC BY 4.0) from ECMWF, NOAA and DWD. Observations, forecasts and warnings © Bureau of Meteorology. Radar frames: RainViewer."
+  "attribution": "Model data © Open-Meteo.com (CC BY 4.0) from ECMWF, NOAA and DWD. Observations, forecasts and warnings © Bureau of Meteorology. Radar frames: RainViewer.",
+  "validation": {
+    "checked_before_rendering": true,
+    "rules_checked": 11,
+    "passed": true,
+    "problems": []
+  }
 }

@@ -20,7 +20,9 @@ object ReportBuilder {
 
     /** The app's warning relevance sets (SevereText.LOCAL_RELEVANCE / POSSIBLE_RELEVANCE); a test keeps them equal. */
     val LOCAL_RELEVANCE = setOf("inside_official_polygon", "council_area_includes_place", "town_named")
-    val POSSIBLE_RELEVANCE = setOf("district_includes_place", "possible_regional")
+    val POSSIBLE_RELEVANCE = setOf("district_includes_place", "possible_regional", "possible_regional_match")
+    /** Relevance values the Worker uses for an entry it checked and found outside the place. Anything else is "unknown". */
+    val NOT_MATCHED_RELEVANCE = setOf("not_matched", "outside_official_polygon", "region_not_confirmed_from_feed")
 
     /** Feeds an investigation needs to be called complete, per profile. */
     fun requiredFeeds(p: Profile): List<FeedKind> = when (p) {
@@ -152,6 +154,7 @@ object ReportBuilder {
             "note" to Json.Str("Reserved for future research findings after explicit scientific approval. Empty in this production export."),
             "findings" to Json.arr(emptyList()))
         m["attribution"] = s(c.severe?.str("attribution") ?: "Observations, forecasts and warnings © Bureau of Meteorology. Model data © Open-Meteo.com (CC BY 4.0).")
+        m["validation"] = Validation.toJson(Validation.validate(Json.Obj(m)))
         return Json.Obj(m)
     }
 
@@ -254,14 +257,61 @@ object ReportBuilder {
      * (not the clock); final or cancellation notices are not current; no expiry means currency cannot be verified, which
      * never hides a relevant warning.
      */
-    fun currency(x: Json, ref: java.time.Instant): Pair<String, String> {
-        val validity = x.str("validity") ?: ""
-        val exp = x.str("expires")?.let { e -> runCatching { java.time.OffsetDateTime.parse(e).toInstant() }.getOrNull() ?: Fmt.instant(e) }
+    /** [checkedAt]: when the source evaluated its own active flag (the feed's checked_utc); contradictions are judged then, currency at [ref]. */
+    fun currency(x: Json, ref: java.time.Instant, checkedAt: java.time.Instant? = null): Pair<String, String> {
+        val validity = (x["validity"] as? Json.Str)?.value ?: ""
+        val expRaw = x["expires"]
+        val expText = (expRaw as? Json.Str)?.value?.takeIf { it.isNotBlank() }
+        val exp = expText?.let { e -> runCatching { java.time.OffsetDateTime.parse(e).toInstant() }.getOrNull() ?: Fmt.instant(e) }
+        val active = x["active"] as? Json.Bool
+        val finalNotice = Regex("(?i)final|cancel").containsMatchIn(validity)
+        val pastExpiry = exp != null && exp.isBefore(ref)
+        // The source contradicts itself at the time it evaluated the entry: say so, and do not pick a side.
+        val pastAtCheck = exp != null && checkedAt != null && exp.isBefore(checkedAt)
+        val contradiction = when {
+            active?.value == true && (finalNotice || validity == "past_stated_expiry") -> "the source marks it active but also $validity"
+            active?.value == true && pastAtCheck -> "the source marked it active although its stated expiry $expText had already passed when the source checked it"
+            active?.value == false && exp != null && checkedAt != null && !pastAtCheck && !finalNotice && validity !in setOf("past_stated_expiry", "superseded") ->
+                "the source marked it inactive although its stated expiry $expText had not passed when the source checked it"
+            else -> null
+        }
         return when {
-            Regex("(?i)final|cancel").containsMatchIn(validity) -> "not current" to "final or cancellation notice (source validity: $validity)"
-            exp != null && exp.isBefore(ref) -> "not current" to "past its stated expiry ${x.str("expires")} at the snapshot time"
-            exp != null -> "current" to "within its stated expiry ${x.str("expires")} at the snapshot time"
+            contradiction != null -> "not verifiable" to "contradictory source status: $contradiction"
+            expRaw != null && expRaw != Json.Null && !(expRaw is Json.Str && expRaw.value.isBlank()) && exp == null -> "not verifiable" to "the stated expiry is unreadable (${Fmt.line(expRaw.toString())?.take(40)})"
+            finalNotice -> "not current" to "final or cancellation notice (source validity: $validity)"
+            pastExpiry -> "not current" to "past its stated expiry $expText at the snapshot time"
+            exp != null -> "current" to "within its stated expiry $expText at the snapshot time"
             else -> "not verifiable" to "no expiry in the feed, so currency cannot be verified" + (if (validity.isNotBlank()) " (source validity: $validity)" else "")
+        }
+    }
+
+    /** Fields of one warning entry that are missing or of the wrong type. */
+    fun malformed(x: Json): List<String> = buildList {
+        if ((x["title"] as? Json.Str)?.value.isNullOrBlank()) add("title missing")
+        val iu = x["issued_utc"]; if (iu != null && iu != Json.Null && (iu !is Json.Str || Fmt.instant(iu.value) == null)) add("issued_utc unreadable")
+        val a = x["active"]; if (a != null && a != Json.Null && a !is Json.Bool) add("active is not true/false")
+        val r = x["relevance"]; if (r != null && r != Json.Null && r !is Json.Str) add("relevance is not text")
+        for (k in listOf("source", "url", "validity", "status")) { val v = x[k]; if (v != null && v != Json.Null && v !is Json.Str) add("$k is not text") }
+    }
+
+    /** Retrieval status of each issuer's feed, from the Worker's sources_retrieved and errors (never inferred from entries alone). */
+    fun issuerRetrieval(w: Json?): List<Json> {
+        if (w == null) return emptyList()
+        val retrieved = w.arr("sources_retrieved"); val errors = w.arr("errors")
+        val reported = w["sources_retrieved"] != null || w["errors"] != null
+        return listOf("Bureau of Meteorology", "Queensland Government disaster-warning feed").map { name ->
+            val got = retrieved.filter { issuer(it.str("source"), null) == name }
+            val bad = errors.filter { issuer(it.str("source"), null) == name }
+            val state = when {
+                !reported -> "not reported by the source"
+                bad.isNotEmpty() && got.isEmpty() -> "failed"
+                got.isNotEmpty() && bad.isNotEmpty() -> "retrieved with errors"
+                got.isNotEmpty() -> "retrieved"
+                else -> "not reported by the source"
+            }
+            Json.obj("issuer" to Json.Str(name), "state" to Json.Str(state),
+                "entries" to (got.firstOrNull()?.get("entries") ?: Json.Null),
+                "error" to s(bad.firstOrNull()?.str("error")?.let { Fmt.line(it)?.take(160) }))
         }
     }
 
@@ -278,6 +328,7 @@ object ReportBuilder {
         UNAVAILABLE("unavailable", "Official warning feed unavailable"),
     }
 
+    const val ELEVATION_SOURCE = "Open-Meteo 90 m digital elevation model at the requested point (statistical downscaling target), not the model's own terrain"
     const val NOT_CONFIRMATION = "Unavailable warning information is not confirmation that no warnings exist."
 
     fun warningSource(c: InvestigationInput, warnings: Json?, warningsError: String?, severe: Json?): WarningSource {
@@ -285,8 +336,11 @@ object ReportBuilder {
         val cached = c.feed(FeedKind.WARNINGS)?.payloadJson != null
         return when {
             cached && warningsError != null -> if (ow != null && ow.bool("feed_ok") != false) WarningSource.OTHER_ENDPOINT else WarningSource.FEED_UNREADABLE
-            warnings != null && warnings.bool("feed_ok") == false -> WarningSource.FEED_NOT_READ
-            warnings != null && (warnings.str("status") == "partial_feed_failure" || warnings.bool("partial") == true || warnings.arr("errors").isNotEmpty()) -> WarningSource.FEED_PARTIAL
+            warnings != null && (warnings.bool("feed_ok") == false || warnings.str("status") in setOf("unavailable_not_all_clear", "feed_error", "unavailable") ||
+                (warnings["sources_retrieved"] is Json.Arr && warnings.arr("sources_retrieved").isEmpty())) -> WarningSource.FEED_NOT_READ
+            warnings != null && warnings["warnings"] != null && warnings["warnings"] !is Json.Arr -> WarningSource.FEED_UNREADABLE
+            warnings != null && (warnings.str("status") == "partial_feed_failure" || warnings.bool("partial") == true || warnings.arr("errors").isNotEmpty() ||
+                issuerRetrieval(warnings).any { it.str("state") in setOf("failed", "retrieved with errors") }) -> WarningSource.FEED_PARTIAL
             warnings != null -> WarningSource.FEED_READ
             ow != null && ow.bool("feed_ok") != false -> WarningSource.OTHER_ENDPOINT
             else -> WarningSource.UNAVAILABLE
@@ -304,24 +358,28 @@ object ReportBuilder {
         val ref = c.input.referenceTime
         val fromFeed = src == WarningSource.FEED_READ || src == WarningSource.FEED_PARTIAL
         val items = when {
-            fromFeed -> w?.arr("warnings").orEmpty()
+            fromFeed -> (w?.get("warnings") as? Json.Arr)?.items.orEmpty().filter { it is Json.Obj }
             src == WarningSource.OTHER_ENDPOINT -> ow?.arr("local_warnings").orEmpty() + ow?.arr("possible_regional_warnings").orEmpty()
             else -> emptyList()
         }
         data class W(val x: Json, val relevance: String, val currency: String, val basis: String, val issuer: String)
         val all = items.map { x ->
-            val rel = when (x.str("relevance")) { in LOCAL_RELEVANCE -> "matched to this place"; in POSSIBLE_RELEVANCE -> "possibly relevant (district or regional)"; else -> "not matched" }
-            val (cur, basis) = currency(x, ref)
+            val rv = (x["relevance"] as? Json.Str)?.value
+            val rel = when (rv) { in LOCAL_RELEVANCE -> "matched to this place"; in POSSIBLE_RELEVANCE -> "possibly relevant (district or regional)"
+                in NOT_MATCHED_RELEVANCE -> "not matched"; else -> "relevance unknown" }
+            val (cur, basis) = currency(x, ref, Fmt.instant((if (fromFeed) w else ow)?.str("checked_utc")))
             W(x, rel, cur, basis, issuer(x.str("source"), x.str("url")))
         }
-        fun item(v: W) = Json.obj("title" to s(Fmt.line(v.x.str("title"))), "issuer" to Json.Str(v.issuer),
+        fun item(v: W) = Json.obj("title" to s(Fmt.line((v.x["title"] as? Json.Str)?.value)?.takeIf { it.isNotBlank() } ?: "(untitled entry)"), "issuer" to Json.Str(v.issuer),
+            "malformed_fields" to strs(malformed(v.x)),
             "relevance" to Json.Str(v.relevance), "source_relevance" to s(v.x.str("relevance")), "relevance_basis" to s(Fmt.line(v.x.str("relevance_basis"))),
             "currency" to Json.Str(v.currency), "currency_basis" to Json.Str(v.basis),
             "issued_utc" to s(v.x.str("issued_utc")), "issued_as_published" to s(v.x.str("issued")), "expires" to s(v.x.str("expires")),
             "source_active" to (v.x["active"] as? Json.Bool ?: Json.Null), "source_validity" to s(v.x.str("validity")),
             "source_status" to s(v.x.str("status")), "url" to s(v.x.str("url")), "feed" to s(v.x.str("source")))
         val curOrder = mapOf("current" to 0, "not verifiable" to 1, "not current" to 2)
-        val relevant = all.filter { it.relevance != "not matched" }.sortedWith(compareBy<W>({ curOrder[it.currency] }, { if (it.relevance.startsWith("matched")) 0 else 1 }, { -(Fmt.instant(it.x.str("issued_utc"))?.epochSecond ?: 0) }))
+        val relOrder = mapOf("matched to this place" to 0, "relevance unknown" to 1, "possibly relevant (district or regional)" to 2)
+        val relevant = all.filter { it.relevance != "not matched" }.sortedWith(compareBy<W>({ curOrder[it.currency] }, { relOrder[it.relevance] ?: 3 }, { -(Fmt.instant(it.x.str("issued_utc"))?.epochSecond ?: 0) }))
         val other = all.filter { it.relevance == "not matched" && it.currency != "not current" }.sortedByDescending { it.x.str("issued_utc") ?: "" }
         val notCurrent = all.filter { it.relevance == "not matched" && it.currency == "not current" }.sortedByDescending { it.x.str("issued_utc") ?: "" }
         val issuers = all.groupingBy { it.issuer }.eachCount().toSortedMap()
@@ -329,6 +387,13 @@ object ReportBuilder {
         val age = Fmt.minutes(feed?.retrievedAt, ref)
         val stale = feed?.payloadJson != null && (feed.savedCopy || (feed.staleAfterMinutes != null && age != null && age > feed.staleAfterMinutes))
         val failedSources = w?.arr("errors")?.size ?: 0
+        val retrieval = if (fromFeed || src == WarningSource.FEED_NOT_READ) issuerRetrieval(w) else emptyList()
+        val failedIssuers = retrieval.filter { it.str("state") in setOf("failed", "retrieved with errors") }.mapNotNull { it.str("issuer") }
+        val malformedCount = all.count { malformed(it.x).isNotEmpty() }
+        val contradictory = all.count { it.basis.startsWith("contradictory source status") }
+        val unknownRel = all.count { it.relevance == "relevance unknown" }
+        val retrievedAt = feed?.retrievedAt?.let { Fmt.aest(it) }
+        val ageNote = if (fromFeed) " Warning information as retrieved ${retrievedAt ?: "at an unstated time"} (${age ?: "?"} minutes before the snapshot); warnings issued since then are not included." else ""
         val liveRelevant = relevant.count { it.currency != "not current" }
         // Currency can be verified independently only for entries from the feed itself that state an expiry.
         val currencyVerifiable = fromFeed && all.isNotEmpty() && all.all { it.currency != "not verifiable" }
@@ -341,10 +406,15 @@ object ReportBuilder {
         }
         val summary = when (src) {
             WarningSource.FEED_READ, WarningSource.FEED_PARTIAL -> {
-                val gap = if (src == WarningSource.FEED_PARTIAL) " Part of the feed failed ($failedSources source error(s)), so a warning may be missing." else ""
-                val staleNote = if (stale) " The feed is a saved or stale copy retrieved ${age ?: "?"} minutes before the snapshot; warnings issued since then are not included." else ""
-                (if (liveRelevant > 0) "$liveRelevant warning(s) matched or possibly relevant to $place (current or with unverifiable expiry)."
-                else "No current or unverifiable warning matched $place in the warning feed as read.") + gap + staleNote +
+                val gap = if (src == WarningSource.FEED_PARTIAL) " Part of the feed failed" + (if (failedIssuers.isNotEmpty()) " (${failedIssuers.joinToString(" and ")})" else " ($failedSources source error(s))") +
+                    ", so a warning from it may be missing." else ""
+                val staleNote = if (stale) " STALE: this is a saved or stale copy." else ""
+                val quality = listOfNotNull(if (malformedCount > 0) "$malformedCount entry(ies) with malformed fields" else null,
+                    if (contradictory > 0) "$contradictory with contradictory source status" else null,
+                    if (unknownRel > 0) "$unknownRel with unknown relevance to this place (listed as relevant)" else null)
+                (if (liveRelevant > 0) "$liveRelevant warning(s) matched, possibly relevant or of unknown relevance to $place (current or with unverifiable expiry)."
+                else "No matching warning was found for $place among the entries retrieved (this is not confirmation that no warning exists).") + gap + staleNote + ageNote +
+                    (if (quality.isNotEmpty()) " Source data quality: ${quality.joinToString("; ")}." else "") +
                     (if (src == WarningSource.FEED_PARTIAL || stale) " $NOT_CONFIRMATION" else "")
             }
             WarningSource.OTHER_ENDPOINT -> {
@@ -365,7 +435,11 @@ object ReportBuilder {
                 "failed_source_count" to if (fromFeed) Json.num(failedSources.toLong()) else Json.Null,
                 "stale_or_saved_copy" to Json.Bool(stale), "retrieved_minutes_before_snapshot" to n(age),
                 "currency_independently_verifiable" to Json.Bool(currencyVerifiable), "currency_note" to Json.Str(currencyNote),
-                "absence_confirmed" to Json.Bool(false)),
+                "issuer_retrieval" to Json.arr(retrieval),
+                "no_match_in_retrieved_entries" to if (fromFeed) Json.Bool(liveRelevant == 0) else Json.Null,
+                "confirms_no_warnings_exist" to Json.Bool(false),
+                "malformed_entry_count" to Json.num(malformedCount.toLong()), "contradictory_status_count" to Json.num(contradictory.toLong()),
+                "unknown_relevance_count" to Json.num(unknownRel.toLong())),
             "status" to s(w?.str("status") ?: ow?.str("status")),
             "feed_ok" to ((w ?: ow)?.get("feed_ok") as? Json.Bool ?: Json.Null), "checked_utc" to s(w?.str("checked_utc") ?: ow?.str("checked_utc")),
             "evaluated_at" to Json.Str(ref.toString()),
@@ -379,7 +453,8 @@ object ReportBuilder {
             "official_pages" to pages,
             "note" to Json.Str("Warnings are reproduced as issued, each with its own issuer, relevance and currency. Relevance and currency are separate: " +
                 "a relevant warning whose expiry cannot be verified stays listed with the relevant ones. Currency is judged at the snapshot reference time. " +
-                "Official warnings are separate from the app's own classes. 'absence_confirmed' is always false: an export can never confirm that no warning exists."))
+                "Official warnings are separate from the app's own classes. 'no_match_in_retrieved_entries' (true, false, or null when the feed was not read) describes only the entries retrieved; " +
+                "'confirms_no_warnings_exist' is always false: an export can never confirm that no warning exists. Entries of unknown relevance are listed with the relevant ones."))
     }
 
     // ------------------------------------------------------------------ observations
@@ -537,7 +612,7 @@ object ReportBuilder {
                 val vals = if (compact) m.values.filter { it.param.key in COMPACT_KEYS } else m.values
                 Json.obj("ref" to Json.Str(m.ref), "model" to Json.Str(m.model), "label" to Json.Str(m.label), "source_kind" to s(m.sourceKind),
                     "role" to Json.Str(m.role.id), "category" to Json.Str(m.role.label), "point" to s(m.point), "distance_from_place_km" to n(m.distanceKm),
-                    "model_terrain_elevation_m" to (m.elevationM ?: Json.Null), "run_init_utc" to s(m.runInitUtc), "run_init_aest" to s(Fmt.aest(Fmt.instant(m.runInitUtc))),
+                    "elevation_m" to (m.elevationM ?: Json.Null), "elevation_source" to Json.Str(ELEVATION_SOURCE), "run_init_utc" to s(m.runInitUtc), "run_init_aest" to s(Fmt.aest(Fmt.instant(m.runInitUtc))),
                     "valid_time_aest" to s(m.validLocal), "lead_hours" to n(m.leadHours), "selection" to Json.Str(m.source),
                     "comparison_key" to Json.Str("${m.model} | run ${m.runInitUtc ?: "?"} | valid ${m.validLocal ?: "?"} | ${m.point ?: "?"}"),
                     "note" to s(m.note), "provenance_missing" to strs(m.provenanceMissing),
@@ -545,7 +620,7 @@ object ReportBuilder {
             }),
             "continuity" to Json.Str(CONTINUITY),
             "definitions" to Json.Str("Distances are from the place centre in the Worker's geography to each model grid point (great-circle, one decimal). " +
-                "Elevations are the provider's terrain height at the grid point. Lead time = valid time − model initialisation, in hours. " +
+                "Elevations are Open-Meteo's 90 m digital elevation model at the requested point (its statistical downscaling target), not the model's own terrain. Lead time = valid time − model initialisation, in hours. " +
                 "Heights are marked above ground level (AGL) or above mean sea level (ASL). " +
                 "Deep-layer shear (0–6 km) and 10 m–850 hPa bulk vector shear are different quantities; 10 m–850 hPa shear is never 0–1 km shear."))
     }

@@ -20,7 +20,7 @@ object ReportBuilder {
 
     /** The app's warning relevance sets (SevereText.LOCAL_RELEVANCE / POSSIBLE_RELEVANCE); a test keeps them equal. */
     val LOCAL_RELEVANCE = setOf("inside_official_polygon", "council_area_includes_place", "town_named")
-    val POSSIBLE_RELEVANCE = setOf("district_includes_place", "possible_regional", "possible_regional_match")
+    val POSSIBLE_RELEVANCE = setOf("district_includes_place", "possible_regional")
     /** Relevance values the Worker uses for an entry it checked and found outside the place. Anything else is "unknown". */
     val NOT_MATCHED_RELEVANCE = setOf("not_matched", "outside_official_polygon", "region_not_confirmed_from_feed")
 

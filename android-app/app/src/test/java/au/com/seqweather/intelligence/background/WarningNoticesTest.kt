@@ -2,6 +2,7 @@ package au.com.seqweather.intelligence.background
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
@@ -105,10 +106,97 @@ class WarningNoticesTest {
         assertFalse(p2.notify[0].revision)
     }
 
-    @Test fun historyIsBounded() {
+    @Test fun historyIsBoundedButNeverEvictsAStillCurrentWarning() {
+        val old = (1..250).map { "toowoomba|Old $it|2026-12-20T00:00:00Z" }
         val many = (1..400).map { bom("W$it") }
-        val plan = planNotices("toowoomba", many, now, emptyList(), setOf("toowoomba"), limit = 300)
-        assertEquals(300, plan.seen.size)
-        assertEquals("toowoomba|W400|2026-12-27T03:00:00Z", plan.seen.last())
+        val plan = planNotices("toowoomba", many, now, old, setOf("toowoomba"), limit = 300)
+        assertEquals("all 400 current keys are kept even above the limit; older ones go first", 400, plan.seen.size)
+        assertTrue(plan.seen.none { it.contains("|Old ") })
+        val again = planNotices("toowoomba", many, now + 900_000, plan.seen, plan.initialisedPlaces, limit = 300)
+        assertTrue("a still-current warning never notifies again", again.notify.isEmpty())
+    }
+
+    // ---------------------------------------------------------------- upgrade from the released app's history
+    private val legacyHeat = "Heatwave Warning|2026-12-27T03:00:00Z"
+
+    @Test fun upgradeMigratesTheReleasedHistoryExactly() {
+        val st = migrateLegacy(setOf(legacyHeat), true, readable = true, currentPlaceId = "toowoomba")
+        assertEquals(setOf("toowoomba"), st.initialisedPlaces); assertTrue(st.consolidatePlaces.isEmpty())
+        val plan = planNotices("toowoomba", listOf(bom("Heatwave Warning"), bom("Severe Thunderstorm Warning")), now, st)
+        assertEquals("only the genuinely new warning notifies; the one the old app had seen does not", listOf("Severe Thunderstorm Warning"), plan.notify.map { it.entry.title })
+        assertFalse(plan.notify[0].revision); assertNull(plan.consolidated)
+    }
+
+    @Test fun aNewWarningIsNeverSilentlyMarkedSeenByTheUpgrade() {
+        val st = migrateLegacy(setOf(legacyHeat), true, readable = true, currentPlaceId = "toowoomba")
+        val plan = planNotices("toowoomba", listOf(bom("Flood Watch")), now, st)
+        assertEquals(listOf("Flood Watch"), plan.notify.map { it.entry.title })
+    }
+
+    @Test fun unreadableOldHistoryGivesOneConsolidatedNoticeThatDoesNotCallThemNew() {
+        val st = migrateLegacy(null, null, readable = false, currentPlaceId = "toowoomba")
+        val current = listOf(bom("Heatwave Warning"), qld("WATCH AND ACT - Flood - Toowoomba", expires = "2026-12-28T20:00:00+10:00"))
+        val plan = planNotices("toowoomba", current, now, st)
+        assertTrue(plan.notify.isEmpty())
+        val cn = plan.consolidated!!
+        assertEquals(2, cn.entries.size)
+        assertEquals("Current official warnings · Toowoomba", cn.title("Toowoomba"))
+        assertTrue(cn.body().contains("may have been issued before this app update, so they are not described as new"))
+        assertTrue(cn.body().contains("Bureau of Meteorology and Queensland Government"))
+        val next = planNotices("toowoomba", current, now + 900_000, plan.state)
+        assertTrue(next.notify.isEmpty() && next.consolidated == null)
+    }
+
+    @Test fun fullOldHistoryIsTreatedAsIncomplete() {
+        val full = (1..200).map { "Old $it|x" }.toSet() + legacyHeat
+        val st = migrateLegacy(full, true, readable = true, currentPlaceId = "toowoomba")
+        assertEquals(setOf("toowoomba"), st.consolidatePlaces)
+        val plan = planNotices("toowoomba", listOf(bom("Heatwave Warning"), bom("Flood Watch")), now, st)
+        assertEquals(listOf("Flood Watch"), plan.consolidated!!.entries.map { it.title }) // the legacy-seen one is not repeated
+        assertTrue(plan.notify.isEmpty())
+    }
+
+    @Test fun anAppThatNeverCheckedUpgradesLikeANewInstallation() {
+        val st = migrateLegacy(null, null, readable = true, currentPlaceId = "toowoomba")
+        val plan = planNotices("toowoomba", listOf(bom("Heatwave Warning")), now, st)
+        assertTrue(plan.notify.isEmpty() && plan.consolidated == null)
+    }
+
+    @Test fun legacyHistoryAppliesToEveryPlaceAndKeepsRevisions() {
+        val st = migrateLegacy(setOf(legacyHeat), true, readable = true, currentPlaceId = "toowoomba")
+        val atB = planNotices("q:burdekin", listOf(bom("Heatwave Warning")), now, st) // first check at B records
+        val back = planNotices("toowoomba", listOf(bom("Heatwave Warning", issued = "2026-12-27T05:00:00Z")), now, atB.state)
+        assertEquals("BOM warning updated · Toowoomba", back.notify.single().title("Toowoomba"))
+    }
+
+    @Test fun returningToAPreviousPlaceNotifiesOnlyWhatIsNewThere() {
+        val a = planNotices("toowoomba", listOf(bom("Heatwave Warning")), now, NoticeState(initialisedPlaces = setOf("toowoomba")))
+        val b = planNotices("q:burdekin", listOf(bom("Flood Watch Burdekin")), now, a.state)
+        val back = planNotices("toowoomba", listOf(bom("Heatwave Warning"), bom("Severe Thunderstorm Warning")), now, b.state)
+        assertEquals(listOf("Severe Thunderstorm Warning"), back.notify.map { it.entry.title })
+    }
+
+    @Test fun overlappingChecksNotifyOnce() {
+        class SlowStore : NoticeStore {
+            @Volatile var state = NoticeState(initialisedPlaces = setOf("toowoomba"))
+            override fun load(): NoticeState { val s = state; Thread.sleep(50); return s }
+            override fun save(s: NoticeState) { state = s }
+        }
+        val store = SlowStore()
+        val w = listOf(bom("Severe Thunderstorm Warning"))
+        val results = java.util.Collections.synchronizedList(ArrayList<NoticePlan>())
+        val threads = (1..4).map { Thread { results += NoticeChecks.run(store, "toowoomba", w, now) } }
+        threads.forEach { it.start() }; threads.forEach { it.join() }
+        assertEquals(1, results.sumOf { it.notify.size })
+    }
+
+    @Test fun savedCopiesFailedAndUnreadRetrievalsNeverTouchTheHistory() {
+        assertFalse(usableForNotices(isCached = true, status = "feed_retrieved", feedOk = true, hasWarningList = true))
+        assertFalse(usableForNotices(false, "unavailable_not_all_clear", null, true))
+        assertFalse(usableForNotices(false, "feed_retrieved", false, true))
+        assertFalse(usableForNotices(false, "error", null, true))
+        assertFalse(usableForNotices(false, "feed_retrieved", true, hasWarningList = false))
+        assertTrue(usableForNotices(false, "partial_feed_failure", true, true))
+        assertTrue(usableForNotices(false, "feed_retrieved", true, true))
     }
 }

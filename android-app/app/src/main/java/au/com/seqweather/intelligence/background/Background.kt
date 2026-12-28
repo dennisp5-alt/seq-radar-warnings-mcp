@@ -181,32 +181,50 @@ object WarningAlerts {
         entries(feed).filter { notifiable(it, nowMs) }.map { noticeKey(placeId, it) to it.title }
 
     /** Records what has been seen for this place, and with [notify] posts anything new. The app's own refreshes only record. */
+    /** History in SharedPreferences (format 2), migrating the released app's history once. Writes are synchronous. */
+    private class PrefsStore(private val p: android.content.SharedPreferences, private val currentPlaceId: String) : NoticeStore {
+        override fun load(): NoticeState {
+            if (!p.getBoolean("migrated_v2", false)) {
+                val oldInit = runCatching { if (p.contains("initialised")) p.getBoolean("initialised", false) else null }
+                val oldSeen = runCatching { p.getStringSet("seen", null)?.toSet() }
+                val readable = oldInit.isSuccess && oldSeen.isSuccess && !(p.contains("seen") && oldInit.getOrNull() == null)
+                val migrated = migrateLegacy(oldSeen.getOrNull(), oldInit.getOrNull(), readable, currentPlaceId)
+                save(migrated)
+                p.edit().putBoolean("migrated_v2", true).remove("seen").remove("initialised").commit()
+                return migrated
+            }
+            return NoticeState(
+                seen = p.getString("seen_v2", null)?.split('\n')?.filter { it.isNotEmpty() } ?: emptyList(),
+                initialisedPlaces = p.getStringSet("initialised_places", emptySet())?.toSet() ?: emptySet(),
+                legacySeen = p.getStringSet("legacy_seen", emptySet())?.toSet() ?: emptySet(),
+                consolidatePlaces = p.getStringSet("consolidate_places", emptySet())?.toSet() ?: emptySet())
+        }
+        override fun save(s: NoticeState) {
+            p.edit().putString("seen_v2", s.seen.joinToString("\n")).putStringSet("initialised_places", s.initialisedPlaces)
+                .putStringSet("legacy_seen", s.legacySeen).putStringSet("consolidate_places", s.consolidatePlaces).commit()
+        }
+    }
+
+    /** Records what has been seen for this place, and with [notify] posts anything new. The app's own refreshes only record. */
     fun check(c: Context, feed: FeedData, place: WeatherPlace, notify: Boolean) {
-        if (feed.payload == null || feed.isCached || feed.status in setOf("unavailable", "error")) return
-        val p = prefs(c)
-        // History format 2 (per place). The old place-less history is not migrated: each place's first check records only.
-        val seen = p.getString("seen_v2", null)?.split('\n')?.filter { it.isNotEmpty() } ?: emptyList()
-        val initialised = p.getStringSet("initialised_places", emptySet()) ?: emptySet()
-        val plan = planNotices(place.id, entries(feed), System.currentTimeMillis(), seen, initialised)
-        p.edit().putString("seen_v2", plan.seen.joinToString("\n")).putStringSet("initialised_places", plan.initialisedPlaces)
-            .remove("seen").remove("initialised").apply()
-        if (!notify || plan.notify.isEmpty() || !BackgroundSettings.warningAlerts(c) || !allowed(c)) return
+        val payload = feed.payload ?: return
+        // A saved copy, a failed or an unread retrieval never changes the history and never notifies.
+        if (!usableForNotices(feed.isCached, feed.status, if (payload.has("feed_ok")) payload.optBoolean("feed_ok") else null,
+                payload.optJSONArray("warnings") != null)) return
+        val plan = NoticeChecks.run(PrefsStore(prefs(c), place.id), place.id, entries(feed), System.currentTimeMillis())
+        if (!notify || (plan.notify.isEmpty() && plan.consolidated == null) || !BackgroundSettings.warningAlerts(c) || !allowed(c)) return
         val manager = c.getSystemService(NotificationManager::class.java) ?: return
         manager.createNotificationChannel(NotificationChannel(CHANNEL, "Area warnings",
             NotificationManager.IMPORTANCE_HIGH).apply { description = "Official warnings (BOM and Queensland Government) matched to your chosen area" })
         val open = PendingIntent.getActivity(c, 1, Intent(c, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        plan.notify.forEach { n ->
-            val note = android.app.Notification.Builder(c, CHANNEL)
-                .setSmallIcon(R.drawable.ic_launcher_monochrome)
-                .setColor(Color.parseColor("#FFB547"))
-                .setContentTitle(n.title(place.label))
-                .setContentText(n.entry.title)
-                .setStyle(android.app.Notification.BigTextStyle().bigText(n.body()))
-                .setContentIntent(open).setAutoCancel(true).build()
-            manager.notify(noticeKey(place.id, n.entry).hashCode(), note)
-        }
+        fun post(id: Int, title: String, text: String, body: String) = manager.notify(id, android.app.Notification.Builder(c, CHANNEL)
+            .setSmallIcon(R.drawable.ic_launcher_monochrome).setColor(Color.parseColor("#FFB547"))
+            .setContentTitle(title).setContentText(text).setStyle(android.app.Notification.BigTextStyle().bigText(body))
+            .setContentIntent(open).setAutoCancel(true).build())
+        plan.consolidated?.let { cn -> post(("consolidated|" + place.id).hashCode(), cn.title(place.label), "${cn.entries.size} current official warning(s)", cn.body()) }
+        plan.notify.forEach { n -> post(noticeKey(place.id, n.entry).hashCode(), n.title(place.label), n.entry.title, n.body()) }
     }
 
     fun allowed(c: Context) = Build.VERSION.SDK_INT < 33 ||

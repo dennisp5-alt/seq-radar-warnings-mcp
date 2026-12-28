@@ -59,20 +59,89 @@ data class Notice(val entry: WarningEntry, val issuer: WarningIssuer, val revisi
         "Open the official notice for details, exact areas and current status."
 }
 
-data class NoticePlan(val notify: List<Notice>, val seen: List<String>, val initialisedPlaces: Set<String>)
+/**
+ * One notice about warnings that were already current when the history could not be established (for example after an
+ * update whose old history was unreadable or full). It never calls them new.
+ */
+data class ConsolidatedNotice(val entries: List<WarningEntry>) {
+    fun title(placeLabel: String) = "Current official warnings · " + placeLabel
+    fun body(): String {
+        val issuers = entries.map { WarningIssuer.of(it.source, it.url) }.distinct().joinToString(" and ") { it.channelText }
+        return "${entries.size} official warning(s) are current for your area (issued by $issuers). They may have been issued before this " +
+            "app update, so they are not described as new:\n" + entries.take(5).joinToString("\n") { "• " + it.title } +
+            (if (entries.size > 5) "\n• and ${entries.size - 5} more" else "") + "\n\nOpen the app or the official notices for details."
+    }
+}
 
 /**
- * What to notify and what to record. A place's first check (first installation, turning alerts on, changing place,
- * or the first run after this history format) only records what is already current. Later, an entry not seen before
- * for this place notifies; one that re-uses a seen title with a new issue time is labelled an update.
- * History is bounded (oldest dropped first). In-app warning lists never read this history.
+ * Notification history. seen: per-place keys (most recent last). initialisedPlaces: places whose first check has run.
+ * legacySeen: keys from the released app's place-less history (treated as seen for every place). consolidatePlaces:
+ * places whose next check must send one consolidated notice instead of individual "new" ones.
  */
-fun planNotices(placeId: String, entries: List<WarningEntry>, nowMs: Long, seen: List<String>, initialisedPlaces: Set<String>, limit: Int = 300): NoticePlan {
+data class NoticeState(val seen: List<String> = emptyList(), val initialisedPlaces: Set<String> = emptySet(),
+                       val legacySeen: Set<String> = emptySet(), val consolidatePlaces: Set<String> = emptySet())
+
+data class NoticePlan(val notify: List<Notice>, val consolidated: ConsolidatedNotice?, val state: NoticeState) {
+    val seen get() = state.seen
+    val initialisedPlaces get() = state.initialisedPlaces
+}
+
+/**
+ * Migration from the released app's history (a place-less set of "title|issued" keys, at most 200, plus "initialised").
+ * Its keys are the same warning identifiers, so they migrate exactly and keep suppressing warnings already seen.
+ * When the old history cannot be read, or was full (its eviction was arbitrary, so a current warning may have been
+ * dropped from it), the current place's next check sends one consolidated notice instead of calling anything new.
+ * If the old app never checked, there is nothing to migrate: the first check records, as on a new installation.
+ */
+fun migrateLegacy(oldSeen: Set<String>?, oldInitialised: Boolean?, readable: Boolean, currentPlaceId: String, oldLimit: Int = 200): NoticeState = when {
+    !readable -> NoticeState(legacySeen = oldSeen.orEmpty(), initialisedPlaces = setOf(currentPlaceId), consolidatePlaces = setOf(currentPlaceId))
+    oldInitialised == true -> NoticeState(legacySeen = oldSeen.orEmpty(), initialisedPlaces = setOf(currentPlaceId),
+        consolidatePlaces = if ((oldSeen?.size ?: 0) >= oldLimit) setOf(currentPlaceId) else emptySet())
+    else -> NoticeState()
+}
+
+/**
+ * What to notify and what to record. A place's first check (first installation, turning alerts on, changing place)
+ * only records what is already current. Later, an entry not seen before for this place (nor in the legacy history)
+ * notifies; one that re-uses a seen title with a new issue time is labelled an update. If the place is marked for a
+ * consolidated notice, unseen current entries go into one notice that does not call them new.
+ * History is bounded, but keys of entries that are still current are never evicted, so a still-current warning can
+ * never notify again because of eviction. In-app warning lists never read this history.
+ */
+fun planNotices(placeId: String, entries: List<WarningEntry>, nowMs: Long, state: NoticeState, limit: Int = 300): NoticePlan {
     val current = entries.filter { notifiable(it, nowMs) }.distinctBy { noticeKey(placeId, it) }
     val keys = current.map { noticeKey(placeId, it) }
-    val notify = if (placeId !in initialisedPlaces) emptyList() else current.filter { noticeKey(placeId, it) !in seen }.map { w ->
-        Notice(w, WarningIssuer.of(w.source, w.url), seen.any { it.startsWith(titleKey(placeId, w)) })
+    val legacyKey = { w: WarningEntry -> w.title + "|" + (w.issued ?: "") }
+    val unseen = current.filter { noticeKey(placeId, it) !in state.seen && legacyKey(it) !in state.legacySeen }
+    val initialised = placeId in state.initialisedPlaces
+    val consolidate = placeId in state.consolidatePlaces
+    val notify = if (!initialised || consolidate) emptyList() else unseen.map { w ->
+        Notice(w, WarningIssuer.of(w.source, w.url), state.seen.any { it.startsWith(titleKey(placeId, w)) } || state.legacySeen.any { it.startsWith(w.title + "|") })
     }
-    val merged = (seen.filter { it !in keys } + keys).takeLast(limit)
-    return NoticePlan(notify, merged, initialisedPlaces + placeId)
+    val consolidated = if (initialised && consolidate && unseen.isNotEmpty()) ConsolidatedNotice(unseen) else null
+    val older = state.seen.filter { it !in keys }
+    val merged = older.takeLast(maxOf(0, limit - keys.size)) + keys
+    return NoticePlan(notify, consolidated, state.copy(seen = merged, initialisedPlaces = state.initialisedPlaces + placeId,
+        consolidatePlaces = state.consolidatePlaces - placeId))
+}
+
+/** Back-compatible form used by earlier tests. */
+fun planNotices(placeId: String, entries: List<WarningEntry>, nowMs: Long, seen: List<String>, initialisedPlaces: Set<String>, limit: Int = 300): NoticePlan =
+    planNotices(placeId, entries, nowMs, NoticeState(seen, initialisedPlaces), limit)
+
+/** Whether a feed may be used for notification history at all: never a cached copy, a failed or an unread retrieval. */
+fun usableForNotices(isCached: Boolean, status: String?, feedOk: Boolean?, hasWarningList: Boolean): Boolean =
+    !isCached && hasWarningList && feedOk != false && status !in setOf("unavailable", "error", "unavailable_not_all_clear", "feed_error")
+
+/** Storage for [NoticeState]. */
+interface NoticeStore { fun load(): NoticeState; fun save(s: NoticeState) }
+
+/** One check at a time per process, so two overlapping checks cannot both notify for the same warning. */
+object NoticeChecks {
+    private val lock = Any()
+    fun run(store: NoticeStore, placeId: String, entries: List<WarningEntry>, nowMs: Long): NoticePlan = synchronized(lock) {
+        val plan = planNotices(placeId, entries, nowMs, store.load())
+        store.save(plan.state)
+        plan
+    }
 }

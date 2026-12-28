@@ -1,0 +1,56 @@
+name: CI probe - failure propagation (isolated branch only; never merged)
+# AR2 stream F: proves that the corrected step forms fail when a check fails, using an intentionally failing test that
+# exists only on this runner. Nothing here is merged into any product branch.
+on:
+  push:
+    branches: ['ci-probe/failure-propagation']
+    paths: ['.github/workflows/ci-probe.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.13' }
+      - name: Old form - a failing command piped into tee (expected outcome success = the defect)
+        id: masked
+        continue-on-error: true
+        run: node -e "process.exit(3)" | tee masked.txt
+      - name: Corrected form - same command with pipefail (expected outcome failure)
+        id: fixed
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          node -e "process.exit(3)" | tee fixed.txt
+      - name: Intentionally failing JUnit test, written on this runner only, through the corrected engine-test step form (expected failure)
+        id: junit
+        continue-on-error: true
+        working-directory: android-app
+        run: |
+          mkdir -p investigation/src/test/kotlin/ciprobe
+          printf 'package ciprobe\nimport org.junit.Test\nimport org.junit.Assert.fail\nclass CiProbeFailingTest { @Test fun failsOnPurpose() { fail("intentional CI probe failure") } }\n' > investigation/src/test/kotlin/ciprobe/CiProbeFailingTest.kt
+          set -o pipefail; gradle :investigation:test --tests 'ciprobe.CiProbeFailingTest' --no-daemon 2>&1 | tee ../junit.txt
+      - name: Same failing test through the old form (expected success = the defect that hid stale goldens)
+        id: junit_masked
+        continue-on-error: true
+        working-directory: android-app
+        run: gradle :investigation:test --tests 'ciprobe.CiProbeFailingTest' --no-daemon 2>&1 | tee ../junit-masked.txt
+      - name: AI-absence check with a missing APK, corrected form (expected failure, reported as infrastructure)
+        id: absence
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          tools/investigation/ai-absence-check.sh /nonexistent/feat.apk /nonexistent/base.apk out debug | tee absence.txt
+      - name: Assert every outcome
+        run: |
+          echo "masked=${{ steps.masked.outcome }} fixed=${{ steps.fixed.outcome }} junit=${{ steps.junit.outcome }} junit_masked=${{ steps.junit_masked.outcome }} absence=${{ steps.absence.outcome }}"
+          grep -q "intentional CI probe failure" junit.txt && echo "PASS the failing test really ran and failed"
+          grep -q "FAIL infrastructure" absence.txt && echo "PASS missing APK reported as an infrastructure failure"
+          [ "${{ steps.masked.outcome }}" = success ] && [ "${{ steps.fixed.outcome }}" = failure ] && [ "${{ steps.junit.outcome }}" = failure ] \
+            && [ "${{ steps.junit_masked.outcome }}" = success ] && [ "${{ steps.absence.outcome }}" = failure ] && grep -q "intentional CI probe failure" junit.txt \
+            && grep -q "FAIL infrastructure" absence.txt && echo "PROBE RESULT: failures propagate in the corrected forms; the old forms hide them"

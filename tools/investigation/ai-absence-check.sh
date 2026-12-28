@@ -6,6 +6,8 @@
 # (release APKs are R8-minified, so the class-name presence check of the engine runs on debug APKs only)
 set -u
 APK=$1; BASE=$2; OUT=${3:-absence}; MODE=${4:-debug}; mkdir -p "$OUT"
+# An unreadable input is an infrastructure failure: report it as such and stop, never as a pass on an empty listing.
+for f in "$APK" "$BASE"; do [ -s "$f" ] && unzip -tq "$f" >/dev/null 2>&1 || { echo "FAIL infrastructure: APK missing or unreadable: $f"; echo "AI-ABSENCE RESULT: FAILED"; exit 2; }; done
 BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
 AAPT="$BT/aapt2"; DEXDUMP="$BT/dexdump"
 FAIL=0
@@ -28,6 +30,7 @@ if grep -iE "$STRICT" "$OUT/apk-files.txt" > "$OUT/model-assets.txt" || grep -iE
 rm -rf "$OUT/dex"; mkdir -p "$OUT/dex"; unzip -q -o "$APK" 'classes*.dex' -d "$OUT/dex"
 for d in "$OUT"/dex/classes*.dex; do "$DEXDUMP" -l plain "$d" 2>/dev/null | grep -E "^  Class descriptor" ; done | sed "s/.*'\(.*\)'/\1/" | sort -u > "$OUT/classes.txt"
 CLASSES=$(wc -l < "$OUT/classes.txt")
+[ "$CLASSES" -gt 0 ] || { echo "FAIL infrastructure: no classes read from $APK (dexdump failed?)"; echo "AI-ABSENCE RESULT: FAILED"; exit 2; }
 if grep -E 'Lcom/dennis/|/aicore/|Lau/com/seqweather/intelligence/ai/|CompanionContract|CoreClient|AiCore|ClaimCheck|AiScenario|AiAnalysisCard|WeatherSnapshot|litert|mediapipe|tensorflow|google/ai/edge|com/google/mlkit/genai|aicore' "$OUT/classes.txt" > "$OUT/ai-classes.txt"; then
   fail "AI classes found: $(head -5 "$OUT/ai-classes.txt" | tr '\n' ' ')"; else pass "no AI classes among $CLASSES compiled classes"; fi
 if [ "$MODE" = debug ]; then

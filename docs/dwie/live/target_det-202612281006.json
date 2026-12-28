@@ -1,0 +1,1255 @@
+{
+ "task": "target_det",
+ "env": "actions:52272318412",
+ "target": {
+  "id": "tgt-p1-2026-12-28-c9d9cb3e",
+  "name": "P1 2026-12-28",
+  "file": "docs/dwie/targets/tgt-p1-2026-12-28-c9d9cb3e.json"
+ },
+ "note": "P1 day 4, issue Mon 28 Dec AEST, 00Z cycle (runbook)",
+ "started_utc": "2026-12-28T10:11:42.964Z",
+ "guard_start": {
+  "ok": true
+ },
+ "items": {
+  "ecmwf_ifs025": {
+   "status": "ok",
+   "kind": "deterministic",
+   "init_utc": "2026-12-28T00:00Z",
+   "init_changed_during_fetch": false,
+   "available_utc": "2026-12-28T08:23Z",
+   "places": {
+    "mooloolah_valley": {
+     "elevation_m": 43,
+     "days": {
+      "2026-12-29": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax": 29.7,
+       "tmin": 23.7,
+       "rh_min": 70,
+       "rh_max": 98,
+       "dew_point_max": 24.5,
+       "rain_calendar_day_mm": 2.9,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-28T15:00Z",
+         "end_utc": "2026-12-29T15:00Z",
+         "start_aest": "2026-12-29 01:00",
+         "end_aest": "2026-12-30 01:00"
+        },
+        "exact": false
+       },
+       "gust_max": 35.3,
+       "wind_afternoon": {
+        "kmh": 13.9,
+        "from_deg": 37,
+        "valid_utc": "2026-12-29T06:00Z"
+       },
+       "msl_min": 1012.2,
+       "cape_max": 1870,
+       "llj850_max": 13.9,
+       "rh500_min": 9,
+       "rh850_mean": 86,
+       "missing": [],
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      },
+      "2026-12-30": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax": 33.1,
+       "tmin": 23.9,
+       "rh_min": 57,
+       "rh_max": 91,
+       "dew_point_max": 24.1,
+       "rain_calendar_day_mm": 1.5,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-29T15:00Z",
+         "end_utc": "2026-12-30T15:00Z",
+         "start_aest": "2026-12-30 01:00",
+         "end_aest": "2026-12-31 01:00"
+        },
+        "exact": false
+       },
+       "gust_max": 33.8,
+       "wind_afternoon": {
+        "kmh": 14.5,
+        "from_deg": 27,
+        "valid_utc": "2026-12-30T06:00Z"
+       },
+       "msl_min": 1006.6,
+       "cape_max": 2410,
+       "llj850_max": 30.2,
+       "rh500_min": 17,
+       "rh850_mean": 76,
+       "missing": [],
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      },
+      "2026-12-31": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax": 31.3,
+       "tmin": 23.4,
+       "rh_min": 67,
+       "rh_max": 99,
+       "dew_point_max": 25,
+       "rain_calendar_day_mm": 14.7,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-30T15:00Z",
+         "end_utc": "2026-12-31T15:00Z",
+         "start_aest": "2026-12-31 01:00",
+         "end_aest": "2027-01-01 01:00"
+        },
+        "exact": false
+       },
+       "gust_max": 37.4,
+       "wind_afternoon": {
+        "kmh": 16.4,
+        "from_deg": 26,
+        "valid_utc": "2026-12-31T06:00Z"
+       },
+       "msl_min": 1004.3,
+       "cape_max": 3200,
+       "llj850_max": 27.4,
+       "rh500_min": 54,
+       "rh850_mean": 73,
+       "missing": [],
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      },
+      "2027-01-01": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax": 32,
+       "tmin": 22.7,
+       "rh_min": 58,
+       "rh_max": 100,
+       "dew_point_max": 24.2,
+       "rain_calendar_day_mm": 7.6,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-31T15:00Z",
+         "end_utc": "2027-01-01T15:00Z",
+         "start_aest": "2027-01-01 01:00",
+         "end_aest": "2027-01-02 01:00"
+        },
+        "exact": false
+       },
+       "gust_max": 33.5,
+       "wind_afternoon": {
+        "kmh": 19.9,
+        "from_deg": 131,
+        "valid_utc": "2027-01-01T06:00Z"
+       },
+       "msl_min": 1007.5,
+       "cape_max": 2260,
+       "llj850_max": 31.2,
+       "rh500_min": 3,
+       "rh850_mean": 86,
+       "missing": [],
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      }
+     }
+    },
+    "toowoomba": {
+     "elevation_m": 634,
+     "days": {
+      "2026-12-29": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax": 30.5,
+       "tmin": 20.9,
+       "rh_min": 48,
+       "rh_max": 100,
+       "dew_point_max": 20.9,
+       "rain_calendar_day_mm": 1.3,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-28T15:00Z",
+         "end_utc": "2026-12-29T15:00Z",
+         "start_aest": "2026-12-29 01:00",
+         "end_aest": "2026-12-30 01:00"
+        },
+        "exact": false
+       },
+       "gust_max": 29.2,
+       "wind_afternoon": {
+        "kmh": 10.4,
+        "from_deg": 92,
+        "valid_utc": "2026-12-29T06:00Z"
+       },
+       "msl_min": 1011.9,
+       "cape_max": 1480,
+       "llj850_max": 19.2,
+       "rh500_min": 10,
+       "rh850_mean": 59,
+       "missing": [],
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      },
+      "2026-12-30": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax": 32.3,
+       "tmin": 20.6,
+       "rh_min": 46,
+       "rh_max": 100,
+       "dew_point_max": 21.7,
+       "rain_calendar_day_mm": 4.5,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-29T15:00Z",
+         "end_utc": "2026-12-30T15:00Z",
+         "start_aest": "2026-12-30 01:00",
+         "end_aest": "2026-12-31 01:00"
+        },
+        "exact": false
+       },
+       "gust_max": 30.2,
+       "wind_afternoon": {
+        "kmh": 8.3,
+        "from_deg": 288,
+        "valid_utc": "2026-12-30T06:00Z"
+       },
+       "msl_min": 1006,
+       "cape_max": 2340,
+       "llj850_max": 19,
+       "rh500_min": 6,
+       "rh850_mean": 74,
+       "missing": [],
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      },
+      "2026-12-31": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax": 32.7,
+       "tmin": 20.1,
+       "rh_min": 47,
+       "rh_max": 99,
+       "dew_point_max": 22.3,
+       "rain_calendar_day_mm": 18.6,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-30T15:00Z",
+         "end_utc": "2026-12-31T15:00Z",
+         "start_aest": "2026-12-31 01:00",
+         "end_aest": "2027-01-01 01:00"
+        },
+        "exact": false
+       },
+       "gust_max": 31,
+       "wind_afternoon": {
+        "kmh": 7.5,
+        "from_deg": 343,
+        "valid_utc": "2026-12-31T06:00Z"
+       },
+       "msl_min": 1003.5,
+       "cape_max": 2680,
+       "llj850_max": 25.9,
+       "rh500_min": 37,
+       "rh850_mean": 63,
+       "missing": [],
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      },
+      "2027-01-01": {
+       "steps": 8,
+       "step_h": 3,
+       "tmax": 31,
+       "tmin": 19.4,
+       "rh_min": 33,
+       "rh_max": 99,
+       "dew_point_max": 19.6,
+       "rain_calendar_day_mm": 3.8,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-31T15:00Z",
+         "end_utc": "2027-01-01T15:00Z",
+         "start_aest": "2027-01-01 01:00",
+         "end_aest": "2027-01-02 01:00"
+        },
+        "exact": false
+       },
+       "gust_max": 44.6,
+       "wind_afternoon": {
+        "kmh": 9.8,
+        "from_deg": 156,
+        "valid_utc": "2027-01-01T06:00Z"
+       },
+       "msl_min": 1008.4,
+       "cape_max": 620,
+       "llj850_max": 38.3,
+       "rh500_min": 1,
+       "rh850_mean": 63,
+       "missing": [],
+       "note": "3-hourly native steps: daily extremes may fall between steps"
+      }
+     }
+    }
+   },
+   "offshore": {
+    "coral_sea_north": {
+     "msl_min": 1006.8,
+     "wind_max": 20.1
+    },
+    "coral_sea_central": {
+     "msl_min": 1008.1,
+     "wind_max": 22.2
+    },
+    "tasman_north": {
+     "msl_min": 1009.9,
+     "wind_max": 31.3
+    }
+   }
+  },
+  "gfs_seamless": {
+   "status": "ok",
+   "kind": "deterministic",
+   "init_utc": "2026-12-28T00:00Z",
+   "init_changed_during_fetch": false,
+   "available_utc": "2026-12-28T06:28Z",
+   "places": {
+    "mooloolah_valley": {
+     "elevation_m": 43,
+     "days": {
+      "2026-12-29": {
+       "steps": 24,
+       "step_h": 1,
+       "tmax": 33.1,
+       "tmin": 21.3,
+       "rh_min": 51,
+       "rh_max": 99,
+       "dew_point_max": 23.4,
+       "rain_calendar_day_mm": 0,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-28T14:00Z",
+         "end_utc": "2026-12-29T14:00Z",
+         "start_aest": "2026-12-29 00:00",
+         "end_aest": "2026-12-30 00:00"
+        },
+        "exact": true
+       },
+       "gust_max": 25.6,
+       "wind_afternoon": {
+        "kmh": 13.2,
+        "from_deg": 45,
+        "valid_utc": "2026-12-29T06:00Z"
+       },
+       "msl_min": 1011.7,
+       "cape_max": 1180,
+       "llj850_max": 21.2,
+       "rh500_min": 11,
+       "rh850_mean": 64,
+       "missing": [],
+       "note": "hourly native steps"
+      },
+      "2026-12-30": {
+       "steps": 24,
+       "step_h": 1,
+       "tmax": 37.7,
+       "tmin": 21,
+       "rh_min": 35,
+       "rh_max": 99,
+       "dew_point_max": 23.8,
+       "rain_calendar_day_mm": 0.3,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-29T14:00Z",
+         "end_utc": "2026-12-30T14:00Z",
+         "start_aest": "2026-12-30 00:00",
+         "end_aest": "2026-12-31 00:00"
+        },
+        "exact": true
+       },
+       "gust_max": 27.7,
+       "wind_afternoon": {
+        "kmh": 7.2,
+        "from_deg": 53,
+        "valid_utc": "2026-12-30T06:00Z"
+       },
+       "msl_min": 1005.8,
+       "cape_max": 1550,
+       "llj850_max": 26.8,
+       "rh500_min": 19,
+       "rh850_mean": 50,
+       "missing": [],
+       "note": "hourly native steps"
+      },
+      "2026-12-31": {
+       "steps": 24,
+       "step_h": 1,
+       "tmax": 36.7,
+       "tmin": 22.3,
+       "rh_min": 40,
+       "rh_max": 99,
+       "dew_point_max": 25.4,
+       "rain_calendar_day_mm": 11.9,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-30T14:00Z",
+         "end_utc": "2026-12-31T14:00Z",
+         "start_aest": "2026-12-31 00:00",
+         "end_aest": "2027-01-01 00:00"
+        },
+        "exact": true
+       },
+       "gust_max": 41.4,
+       "wind_afternoon": {
+        "kmh": 6.8,
+        "from_deg": 87,
+        "valid_utc": "2026-12-31T06:00Z"
+       },
+       "msl_min": 1005.1,
+       "cape_max": 1920,
+       "llj850_max": 36.7,
+       "rh500_min": 41,
+       "rh850_mean": 65,
+       "missing": [],
+       "note": "hourly native steps"
+      },
+      "2027-01-01": {
+       "steps": 24,
+       "step_h": 1,
+       "tmax": 32.6,
+       "tmin": 22.5,
+       "rh_min": 49,
+       "rh_max": 100,
+       "dew_point_max": 24,
+       "rain_calendar_day_mm": 2.9,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-31T14:00Z",
+         "end_utc": "2027-01-01T14:00Z",
+         "start_aest": "2027-01-01 00:00",
+         "end_aest": "2027-01-02 00:00"
+        },
+        "exact": true
+       },
+       "gust_max": 38.5,
+       "wind_afternoon": {
+        "kmh": 0.7,
+        "from_deg": 90,
+        "valid_utc": "2027-01-01T06:00Z"
+       },
+       "msl_min": 1006.9,
+       "cape_max": 2010,
+       "llj850_max": 39.6,
+       "rh500_min": 3,
+       "rh850_mean": 78,
+       "missing": [],
+       "note": "hourly native steps"
+      }
+     }
+    },
+    "toowoomba": {
+     "elevation_m": 634,
+     "days": {
+      "2026-12-29": {
+       "steps": 24,
+       "step_h": 1,
+       "tmax": 34.3,
+       "tmin": 19.6,
+       "rh_min": 31,
+       "rh_max": 98,
+       "dew_point_max": 20.1,
+       "rain_calendar_day_mm": 3.3,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-28T14:00Z",
+         "end_utc": "2026-12-29T14:00Z",
+         "start_aest": "2026-12-29 00:00",
+         "end_aest": "2026-12-30 00:00"
+        },
+        "exact": true
+       },
+       "gust_max": 25.2,
+       "wind_afternoon": {
+        "kmh": 22.3,
+        "from_deg": 90,
+        "valid_utc": "2026-12-29T06:00Z"
+       },
+       "msl_min": 1009.8,
+       "cape_max": 810,
+       "llj850_max": 27.8,
+       "rh500_min": 10,
+       "rh850_mean": 54,
+       "missing": [],
+       "note": "hourly native steps"
+      },
+      "2026-12-30": {
+       "steps": 24,
+       "step_h": 1,
+       "tmax": 36.2,
+       "tmin": 18.7,
+       "rh_min": 27,
+       "rh_max": 99,
+       "dew_point_max": 19.5,
+       "rain_calendar_day_mm": 1.7,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-29T14:00Z",
+         "end_utc": "2026-12-30T14:00Z",
+         "start_aest": "2026-12-30 00:00",
+         "end_aest": "2026-12-31 00:00"
+        },
+        "exact": true
+       },
+       "gust_max": 47.5,
+       "wind_afternoon": {
+        "kmh": 34.4,
+        "from_deg": 225,
+        "valid_utc": "2026-12-30T06:00Z"
+       },
+       "msl_min": 1003.5,
+       "cape_max": 1310,
+       "llj850_max": 32.4,
+       "rh500_min": 14,
+       "rh850_mean": 58,
+       "missing": [],
+       "note": "hourly native steps"
+      },
+      "2026-12-31": {
+       "steps": 24,
+       "step_h": 1,
+       "tmax": 34.8,
+       "tmin": 19.3,
+       "rh_min": 34,
+       "rh_max": 95,
+       "dew_point_max": 19.5,
+       "rain_calendar_day_mm": 9.2,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-30T14:00Z",
+         "end_utc": "2026-12-31T14:00Z",
+         "start_aest": "2026-12-31 00:00",
+         "end_aest": "2027-01-01 00:00"
+        },
+        "exact": true
+       },
+       "gust_max": 43.9,
+       "wind_afternoon": {
+        "kmh": 21.4,
+        "from_deg": 82,
+        "valid_utc": "2026-12-31T06:00Z"
+       },
+       "msl_min": 1002.7,
+       "cape_max": 1390,
+       "llj850_max": 49.4,
+       "rh500_min": 56,
+       "rh850_mean": 64,
+       "missing": [],
+       "note": "hourly native steps"
+      },
+      "2027-01-01": {
+       "steps": 24,
+       "step_h": 1,
+       "tmax": 31.2,
+       "tmin": 18.3,
+       "rh_min": 26,
+       "rh_max": 95,
+       "dew_point_max": 19.3,
+       "rain_calendar_day_mm": 0,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-31T14:00Z",
+         "end_utc": "2027-01-01T14:00Z",
+         "start_aest": "2027-01-01 00:00",
+         "end_aest": "2027-01-02 00:00"
+        },
+        "exact": true
+       },
+       "gust_max": 45.4,
+       "wind_afternoon": {
+        "kmh": 22.7,
+        "from_deg": 227,
+        "valid_utc": "2027-01-01T06:00Z"
+       },
+       "msl_min": 1006.3,
+       "cape_max": 720,
+       "llj850_max": 44.1,
+       "rh500_min": 3,
+       "rh850_mean": 64,
+       "missing": [],
+       "note": "hourly native steps"
+      }
+     }
+    }
+   },
+   "offshore": {
+    "coral_sea_north": {
+     "msl_min": 1006.5,
+     "wind_max": 20.3
+    },
+    "coral_sea_central": {
+     "msl_min": 1007.8,
+     "wind_max": 25
+    },
+    "tasman_north": {
+     "msl_min": 1009.6,
+     "wind_max": 25.1
+    }
+   }
+  },
+  "ecmwf_aifs025_single": {
+   "status": "ok",
+   "kind": "deterministic",
+   "init_utc": "2026-12-28T00:00Z",
+   "init_changed_during_fetch": false,
+   "available_utc": "2026-12-28T05:40Z",
+   "places": {
+    "mooloolah_valley": {
+     "elevation_m": 43,
+     "days": {
+      "2026-12-29": {
+       "steps": 4,
+       "step_h": 6,
+       "tmax": 29.9,
+       "tmin": 24,
+       "rh_min": 70,
+       "rh_max": 94,
+       "dew_point_max": 23.8,
+       "rain_calendar_day_mm": 2.8,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-28T12:00Z",
+         "end_utc": "2026-12-29T12:00Z",
+         "start_aest": "2026-12-28 22:00",
+         "end_aest": "2026-12-29 22:00"
+        },
+        "exact": false
+       },
+       "gust_max": null,
+       "wind_afternoon": {
+        "kmh": 12.7,
+        "from_deg": 43,
+        "valid_utc": "2026-12-29T06:00Z"
+       },
+       "msl_min": 1012.6,
+       "cape_max": null,
+       "llj850_max": 13.9,
+       "rh500_min": 24,
+       "rh850_mean": 69,
+       "missing": [
+        "wind_gusts_10m",
+        "cape"
+       ],
+       "note": "6-hourly native steps: daily extremes may fall between steps"
+      },
+      "2026-12-30": {
+       "steps": 4,
+       "step_h": 6,
+       "tmax": 31.5,
+       "tmin": 23.5,
+       "rh_min": 64,
+       "rh_max": 92,
+       "dew_point_max": 23.9,
+       "rain_calendar_day_mm": 1.8,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-29T12:00Z",
+         "end_utc": "2026-12-30T12:00Z",
+         "start_aest": "2026-12-29 22:00",
+         "end_aest": "2026-12-30 22:00"
+        },
+        "exact": false
+       },
+       "gust_max": null,
+       "wind_afternoon": {
+        "kmh": 12.6,
+        "from_deg": 27,
+        "valid_utc": "2026-12-30T06:00Z"
+       },
+       "msl_min": 1007,
+       "cape_max": null,
+       "llj850_max": 15.5,
+       "rh500_min": 21,
+       "rh850_mean": 60,
+       "missing": [
+        "wind_gusts_10m",
+        "cape"
+       ],
+       "note": "6-hourly native steps: daily extremes may fall between steps"
+      },
+      "2026-12-31": {
+       "steps": 4,
+       "step_h": 6,
+       "tmax": 31.5,
+       "tmin": 24.1,
+       "rh_min": 65,
+       "rh_max": 90,
+       "dew_point_max": 24.1,
+       "rain_calendar_day_mm": 6.2,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-30T12:00Z",
+         "end_utc": "2026-12-31T12:00Z",
+         "start_aest": "2026-12-30 22:00",
+         "end_aest": "2026-12-31 22:00"
+        },
+        "exact": false
+       },
+       "gust_max": null,
+       "wind_afternoon": {
+        "kmh": 15,
+        "from_deg": 21,
+        "valid_utc": "2026-12-31T06:00Z"
+       },
+       "msl_min": 1005.4,
+       "cape_max": null,
+       "llj850_max": 26.2,
+       "rh500_min": 60,
+       "rh850_mean": 71,
+       "missing": [
+        "wind_gusts_10m",
+        "cape"
+       ],
+       "note": "6-hourly native steps: daily extremes may fall between steps"
+      },
+      "2027-01-01": {
+       "steps": 4,
+       "step_h": 6,
+       "tmax": 31.9,
+       "tmin": 23.3,
+       "rh_min": 48,
+       "rh_max": 93,
+       "dew_point_max": 22.2,
+       "rain_calendar_day_mm": 10.7,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-31T12:00Z",
+         "end_utc": "2027-01-01T12:00Z",
+         "start_aest": "2026-12-31 22:00",
+         "end_aest": "2027-01-01 22:00"
+        },
+        "exact": false
+       },
+       "gust_max": null,
+       "wind_afternoon": {
+        "kmh": 6.1,
+        "from_deg": 87,
+        "valid_utc": "2027-01-01T06:00Z"
+       },
+       "msl_min": 1008,
+       "cape_max": null,
+       "llj850_max": 28.7,
+       "rh500_min": 3,
+       "rh850_mean": 74,
+       "missing": [
+        "wind_gusts_10m",
+        "cape"
+       ],
+       "note": "6-hourly native steps: daily extremes may fall between steps"
+      }
+     }
+    },
+    "toowoomba": {
+     "elevation_m": 634,
+     "days": {
+      "2026-12-29": {
+       "steps": 4,
+       "step_h": 6,
+       "tmax": 31.3,
+       "tmin": 20.7,
+       "rh_min": 45,
+       "rh_max": 93,
+       "dew_point_max": 20.2,
+       "rain_calendar_day_mm": 1.5,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-28T12:00Z",
+         "end_utc": "2026-12-29T12:00Z",
+         "start_aest": "2026-12-28 22:00",
+         "end_aest": "2026-12-29 22:00"
+        },
+        "exact": false
+       },
+       "gust_max": null,
+       "wind_afternoon": {
+        "kmh": 6,
+        "from_deg": 65,
+        "valid_utc": "2026-12-29T06:00Z"
+       },
+       "msl_min": 1011.9,
+       "cape_max": null,
+       "llj850_max": 18.5,
+       "rh500_min": 19,
+       "rh850_mean": 61,
+       "missing": [
+        "wind_gusts_10m",
+        "cape"
+       ],
+       "note": "6-hourly native steps: daily extremes may fall between steps"
+      },
+      "2026-12-30": {
+       "steps": 4,
+       "step_h": 6,
+       "tmax": 31.2,
+       "tmin": 21,
+       "rh_min": 51,
+       "rh_max": 92,
+       "dew_point_max": 20.6,
+       "rain_calendar_day_mm": 3.9,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-29T12:00Z",
+         "end_utc": "2026-12-30T12:00Z",
+         "start_aest": "2026-12-29 22:00",
+         "end_aest": "2026-12-30 22:00"
+        },
+        "exact": false
+       },
+       "gust_max": null,
+       "wind_afternoon": {
+        "kmh": 4.5,
+        "from_deg": 284,
+        "valid_utc": "2026-12-30T06:00Z"
+       },
+       "msl_min": 1007,
+       "cape_max": null,
+       "llj850_max": 24.5,
+       "rh500_min": 39,
+       "rh850_mean": 65,
+       "missing": [
+        "wind_gusts_10m",
+        "cape"
+       ],
+       "note": "6-hourly native steps: daily extremes may fall between steps"
+      },
+      "2026-12-31": {
+       "steps": 4,
+       "step_h": 6,
+       "tmax": 30.7,
+       "tmin": 20.6,
+       "rh_min": 52,
+       "rh_max": 89,
+       "dew_point_max": 20.8,
+       "rain_calendar_day_mm": 11.3,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-30T12:00Z",
+         "end_utc": "2026-12-31T12:00Z",
+         "start_aest": "2026-12-30 22:00",
+         "end_aest": "2026-12-31 22:00"
+        },
+        "exact": false
+       },
+       "gust_max": null,
+       "wind_afternoon": {
+        "kmh": 7.8,
+        "from_deg": 338,
+        "valid_utc": "2026-12-31T06:00Z"
+       },
+       "msl_min": 1005.4,
+       "cape_max": null,
+       "llj850_max": 28.6,
+       "rh500_min": 64,
+       "rh850_mean": 67,
+       "missing": [
+        "wind_gusts_10m",
+        "cape"
+       ],
+       "note": "6-hourly native steps: daily extremes may fall between steps"
+      },
+      "2027-01-01": {
+       "steps": 4,
+       "step_h": 6,
+       "tmax": 29.3,
+       "tmin": 19.4,
+       "rh_min": 22,
+       "rh_max": 92,
+       "dew_point_max": 18.2,
+       "rain_calendar_day_mm": 4.6,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-31T12:00Z",
+         "end_utc": "2027-01-01T12:00Z",
+         "start_aest": "2026-12-31 22:00",
+         "end_aest": "2027-01-01 22:00"
+        },
+        "exact": false
+       },
+       "gust_max": null,
+       "wind_afternoon": {
+        "kmh": 14.6,
+        "from_deg": 232,
+        "valid_utc": "2027-01-01T06:00Z"
+       },
+       "msl_min": 1009,
+       "cape_max": null,
+       "llj850_max": 32.2,
+       "rh500_min": 3,
+       "rh850_mean": 56,
+       "missing": [
+        "wind_gusts_10m",
+        "cape"
+       ],
+       "note": "6-hourly native steps: daily extremes may fall between steps"
+      }
+     }
+    }
+   },
+   "offshore": {
+    "coral_sea_north": {
+     "msl_min": 1007.8,
+     "wind_max": 14.4
+    },
+    "coral_sea_central": {
+     "msl_min": 1009.3,
+     "wind_max": 22.7
+    },
+    "tasman_north": {
+     "msl_min": 1010.6,
+     "wind_max": 27.5
+    }
+   }
+  },
+  "ncep_aigfs025": {
+   "status": "ok",
+   "kind": "deterministic",
+   "init_utc": "2026-12-28T00:00Z",
+   "init_changed_during_fetch": false,
+   "available_utc": "2026-12-28T04:12Z",
+   "places": {
+    "mooloolah_valley": {
+     "elevation_m": 43,
+     "days": {
+      "2026-12-29": {
+       "steps": 4,
+       "step_h": 6,
+       "tmax": 31.4,
+       "tmin": 22.8,
+       "rh_min": null,
+       "rh_max": null,
+       "dew_point_max": null,
+       "rain_calendar_day_mm": 0,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-28T12:00Z",
+         "end_utc": "2026-12-29T12:00Z",
+         "start_aest": "2026-12-28 22:00",
+         "end_aest": "2026-12-29 22:00"
+        },
+        "exact": false
+       },
+       "gust_max": null,
+       "wind_afternoon": {
+        "kmh": 10.9,
+        "from_deg": 46,
+        "valid_utc": "2026-12-29T06:00Z"
+       },
+       "msl_min": 1012.1,
+       "cape_max": null,
+       "llj850_max": 14.7,
+       "rh500_min": 24,
+       "rh850_mean": 77,
+       "missing": [
+        "dew_point_2m",
+        "relative_humidity_2m",
+        "wind_gusts_10m",
+        "cape"
+       ],
+       "note": "6-hourly native steps: daily extremes may fall between steps"
+      },
+      "2026-12-30": {
+       "steps": 4,
+       "step_h": 6,
+       "tmax": 33.4,
+       "tmin": 21.6,
+       "rh_min": null,
+       "rh_max": null,
+       "dew_point_max": null,
+       "rain_calendar_day_mm": 1.3,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-29T12:00Z",
+         "end_utc": "2026-12-30T12:00Z",
+         "start_aest": "2026-12-29 22:00",
+         "end_aest": "2026-12-30 22:00"
+        },
+        "exact": false
+       },
+       "gust_max": null,
+       "wind_afternoon": {
+        "kmh": 8.7,
+        "from_deg": 30,
+        "valid_utc": "2026-12-30T06:00Z"
+       },
+       "msl_min": 1005.7,
+       "cape_max": null,
+       "llj850_max": 18.1,
+       "rh500_min": 14,
+       "rh850_mean": 59,
+       "missing": [
+        "dew_point_2m",
+        "relative_humidity_2m",
+        "wind_gusts_10m",
+        "cape"
+       ],
+       "note": "6-hourly native steps: daily extremes may fall between steps"
+      },
+      "2026-12-31": {
+       "steps": 4,
+       "step_h": 6,
+       "tmax": 33.5,
+       "tmin": 22.6,
+       "rh_min": null,
+       "rh_max": null,
+       "dew_point_max": null,
+       "rain_calendar_day_mm": 4.9,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-30T12:00Z",
+         "end_utc": "2026-12-31T12:00Z",
+         "start_aest": "2026-12-30 22:00",
+         "end_aest": "2026-12-31 22:00"
+        },
+        "exact": false
+       },
+       "gust_max": null,
+       "wind_afternoon": {
+        "kmh": 8.2,
+        "from_deg": 29,
+        "valid_utc": "2026-12-31T06:00Z"
+       },
+       "msl_min": 1004.8,
+       "cape_max": null,
+       "llj850_max": 29.6,
+       "rh500_min": 69,
+       "rh850_mean": 73,
+       "missing": [
+        "dew_point_2m",
+        "relative_humidity_2m",
+        "wind_gusts_10m",
+        "cape"
+       ],
+       "note": "6-hourly native steps: daily extremes may fall between steps"
+      },
+      "2027-01-01": {
+       "steps": 4,
+       "step_h": 6,
+       "tmax": 29.5,
+       "tmin": 22.3,
+       "rh_min": null,
+       "rh_max": null,
+       "dew_point_max": null,
+       "rain_calendar_day_mm": 15.8,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-31T12:00Z",
+         "end_utc": "2027-01-01T12:00Z",
+         "start_aest": "2026-12-31 22:00",
+         "end_aest": "2027-01-01 22:00"
+        },
+        "exact": false
+       },
+       "gust_max": null,
+       "wind_afternoon": {
+        "kmh": 1.6,
+        "from_deg": 333,
+        "valid_utc": "2027-01-01T06:00Z"
+       },
+       "msl_min": 1005.5,
+       "cape_max": null,
+       "llj850_max": 37.3,
+       "rh500_min": 0,
+       "rh850_mean": 76,
+       "missing": [
+        "dew_point_2m",
+        "relative_humidity_2m",
+        "wind_gusts_10m",
+        "cape"
+       ],
+       "note": "6-hourly native steps: daily extremes may fall between steps"
+      }
+     }
+    },
+    "toowoomba": {
+     "elevation_m": 634,
+     "days": {
+      "2026-12-29": {
+       "steps": 4,
+       "step_h": 6,
+       "tmax": 30.4,
+       "tmin": 19.9,
+       "rh_min": null,
+       "rh_max": null,
+       "dew_point_max": null,
+       "rain_calendar_day_mm": 0.8,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-28T12:00Z",
+         "end_utc": "2026-12-29T12:00Z",
+         "start_aest": "2026-12-28 22:00",
+         "end_aest": "2026-12-29 22:00"
+        },
+        "exact": false
+       },
+       "gust_max": null,
+       "wind_afternoon": {
+        "kmh": 8.4,
+        "from_deg": 31,
+        "valid_utc": "2026-12-29T06:00Z"
+       },
+       "msl_min": 1010.7,
+       "cape_max": null,
+       "llj850_max": 16.7,
+       "rh500_min": 10,
+       "rh850_mean": 56,
+       "missing": [
+        "dew_point_2m",
+        "relative_humidity_2m",
+        "wind_gusts_10m",
+        "cape"
+       ],
+       "note": "6-hourly native steps: daily extremes may fall between steps"
+      },
+      "2026-12-30": {
+       "steps": 4,
+       "step_h": 6,
+       "tmax": 31.4,
+       "tmin": 19.4,
+       "rh_min": null,
+       "rh_max": null,
+       "dew_point_max": null,
+       "rain_calendar_day_mm": 4.5,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-29T12:00Z",
+         "end_utc": "2026-12-30T12:00Z",
+         "start_aest": "2026-12-29 22:00",
+         "end_aest": "2026-12-30 22:00"
+        },
+        "exact": false
+       },
+       "gust_max": null,
+       "wind_afternoon": {
+        "kmh": 12,
+        "from_deg": 291,
+        "valid_utc": "2026-12-30T06:00Z"
+       },
+       "msl_min": 1004.8,
+       "cape_max": null,
+       "llj850_max": 20.6,
+       "rh500_min": 29,
+       "rh850_mean": 62,
+       "missing": [
+        "dew_point_2m",
+        "relative_humidity_2m",
+        "wind_gusts_10m",
+        "cape"
+       ],
+       "note": "6-hourly native steps: daily extremes may fall between steps"
+      },
+      "2026-12-31": {
+       "steps": 4,
+       "step_h": 6,
+       "tmax": 30.5,
+       "tmin": 19.8,
+       "rh_min": null,
+       "rh_max": null,
+       "dew_point_max": null,
+       "rain_calendar_day_mm": 15.8,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-30T12:00Z",
+         "end_utc": "2026-12-31T12:00Z",
+         "start_aest": "2026-12-30 22:00",
+         "end_aest": "2026-12-31 22:00"
+        },
+        "exact": false
+       },
+       "gust_max": null,
+       "wind_afternoon": {
+        "kmh": 12.6,
+        "from_deg": 37,
+        "valid_utc": "2026-12-31T06:00Z"
+       },
+       "msl_min": 1004.4,
+       "cape_max": null,
+       "llj850_max": 26.1,
+       "rh500_min": 66,
+       "rh850_mean": 69,
+       "missing": [
+        "dew_point_2m",
+        "relative_humidity_2m",
+        "wind_gusts_10m",
+        "cape"
+       ],
+       "note": "6-hourly native steps: daily extremes may fall between steps"
+      },
+      "2027-01-01": {
+       "steps": 4,
+       "step_h": 6,
+       "tmax": 28.9,
+       "tmin": 18.7,
+       "rh_min": null,
+       "rh_max": null,
+       "dew_point_max": null,
+       "rain_calendar_day_mm": 21.4,
+       "rain_window": {
+        "actual": {
+         "start_utc": "2026-12-31T12:00Z",
+         "end_utc": "2027-01-01T12:00Z",
+         "start_aest": "2026-12-31 22:00",
+         "end_aest": "2027-01-01 22:00"
+        },
+        "exact": false
+       },
+       "gust_max": null,
+       "wind_afternoon": {
+        "kmh": 21.9,
+        "from_deg": 247,
+        "valid_utc": "2027-01-01T06:00Z"
+       },
+       "msl_min": 1006.6,
+       "cape_max": null,
+       "llj850_max": 37.4,
+       "rh500_min": 0,
+       "rh850_mean": 62,
+       "missing": [
+        "dew_point_2m",
+        "relative_humidity_2m",
+        "wind_gusts_10m",
+        "cape"
+       ],
+       "note": "6-hourly native steps: daily extremes may fall between steps"
+      }
+     }
+    }
+   },
+   "offshore": {
+    "coral_sea_north": {
+     "msl_min": 1006.8,
+     "wind_max": 16.5
+    },
+    "coral_sea_central": {
+     "msl_min": 1008.2,
+     "wind_max": 22.1
+    },
+    "tasman_north": {
+     "msl_min": 1009.8,
+     "wind_max": 24.4
+    }
+   }
+  }
+ },
+ "ended_utc": "2026-12-28T10:11:47.604Z",
+ "guard": {
+  "suspended": null,
+  "run": {
+   "env": "actions:52272318412",
+   "started_utc": "2026-12-28T10:06:41.645Z",
+   "weighted": 24,
+   "requests": 8,
+   "http_429": 0,
+   "suspended": null,
+   "ended_utc": "2026-12-28T10:11:47.604Z"
+  }
+ },
+ "accounting": {
+  "run_id": "actions:52272318412:target_det:1",
+  "reserved": 26,
+  "actual": 24,
+  "requests": 8
+ }
+}

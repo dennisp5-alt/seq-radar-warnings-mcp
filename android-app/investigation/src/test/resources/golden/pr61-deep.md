@@ -61,7 +61,7 @@ Alignment: 4 models at Toowoomba itself at one common hour (Mon 28 Dec 2026 09:0
 
 ### ECMWF IFS 0.25° — local common hour (Toowoomba)
 
-Distance 8.1 km; model terrain 598 m; run Fri 25 Dec 2026 22:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 59 h; selection local_evidence.
+Distance 8.1 km; elevation 598 m (90 m DEM, not model terrain); run Fri 25 Dec 2026 22:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 59 h; selection local_evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |
@@ -79,7 +79,7 @@ Comparison key: ecmwf_ifs025 | run 2026-12-25T12:00:00.000Z | valid 2026-12-28T0
 
 ### NOAA GFS — local common hour (Toowoomba)
 
-Distance 4.9 km; model terrain 598 m; run Fri 25 Dec 2026 22:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 59 h; selection local_evidence.
+Distance 4.9 km; elevation 598 m (90 m DEM, not model terrain); run Fri 25 Dec 2026 22:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 59 h; selection local_evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |
@@ -97,7 +97,7 @@ Comparison key: ncep_gfs_seamless | run 2026-12-25T12:00:00.000Z | valid 2026-12
 
 ### DWD ICON Global — local common hour (Toowoomba)
 
-Distance 4.1 km; model terrain 598 m; run Sat 26 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 53 h; selection local_evidence.
+Distance 4.1 km; elevation 598 m (90 m DEM, not model terrain); run Sat 26 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 53 h; selection local_evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |
@@ -115,7 +115,7 @@ Comparison key: dwd_icon_global | run 2026-12-25T18:00:00.000Z | valid 2026-12-2
 
 ### UK Met Office Global 10 km — local common hour (Toowoomba)
 
-Distance 6.1 km; model terrain 598 m; run Fri 25 Dec 2026 22:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 59 h; selection local_evidence.
+Distance 6.1 km; elevation 598 m (90 m DEM, not model terrain); run Fri 25 Dec 2026 22:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 59 h; selection local_evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |
@@ -133,7 +133,7 @@ Comparison key: ukmo_global_deterministic_10km | run 2026-12-25T12:00:00.000Z | 
 
 ### NOAA GFS — regional most-supportive pick (Gatton)
 
-Distance 27.1 km; model terrain 110 m; run Fri 25 Dec 2026 22:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 59 h; selection evidence.
+Distance 27.1 km; elevation 110 m (90 m DEM, not model terrain); run Fri 25 Dec 2026 22:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 59 h; selection evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |
@@ -151,7 +151,7 @@ Comparison key: ncep_gfs_seamless | run 2026-12-25T12:00:00.000Z | valid 2026-12
 
 ### UK Met Office Global 10 km — regional most-supportive pick (Ipswich)
 
-Distance 76.1 km; model terrain 39 m; run Fri 25 Dec 2026 22:00 AEST; valid Mon 28 Dec 2026 06:00 AEST; lead 56 h; selection evidence.
+Distance 76.1 km; elevation 39 m (90 m DEM, not model terrain); run Fri 25 Dec 2026 22:00 AEST; valid Mon 28 Dec 2026 06:00 AEST; lead 56 h; selection evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |
@@ -169,7 +169,7 @@ Comparison key: ukmo_global_deterministic_10km | run 2026-12-25T12:00:00.000Z | 
 
 ### ECMWF IFS 0.25° — regional most-supportive pick (Ipswich)
 
-Distance 78.8 km; model terrain 39 m; run Fri 25 Dec 2026 22:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 59 h; selection evidence.
+Distance 78.8 km; elevation 39 m (90 m DEM, not model terrain); run Fri 25 Dec 2026 22:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 59 h; selection evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |
@@ -187,7 +187,7 @@ Comparison key: ecmwf_ifs025 | run 2026-12-25T12:00:00.000Z | valid 2026-12-28T0
 
 ### DWD ICON Global — regional most-supportive pick (Ipswich)
 
-Distance 79.5 km; model terrain 39 m; run Sat 26 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 53 h; selection evidence.
+Distance 79.5 km; elevation 39 m (90 m DEM, not model terrain); run Sat 26 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 53 h; selection evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |
@@ -205,7 +205,7 @@ Comparison key: dwd_icon_global | run 2026-12-25T18:00:00.000Z | valid 2026-12-2
 
 Comparing values between exports or records: (1) same model, initialisation, valid time and point = the same forecast value; (2) same model, point and valid time from a different initialisation = forecast evolution between runs (a legitimate comparison); (3) a different valid time or point = a different selection, not a change in the forecast; (4) different models at the same point and time = an inter-model comparison, subject to each parameter's comparability. Each record's comparison_key gives model, initialisation, valid time and point.
 
-Distances are from the place centre in the Worker's geography to each model grid point (great-circle, one decimal). Elevations are the provider's terrain height at the grid point. Lead time = valid time − model initialisation, in hours. Heights are marked above ground level (AGL) or above mean sea level (ASL). Deep-layer shear (0–6 km) and 10 m–850 hPa bulk vector shear are different quantities; 10 m–850 hPa shear is never 0–1 km shear.
+Distances are from the place centre in the Worker's geography to each model grid point (great-circle, one decimal). Elevations are Open-Meteo's 90 m digital elevation model at the requested point (its statistical downscaling target), not the model's own terrain. Lead time = valid time − model initialisation, in hours. Heights are marked above ground level (AGL) or above mean sea level (ASL). Deep-layer shear (0–6 km) and 10 m–850 hPa bulk vector shear are different quantities; 10 m–850 hPa shear is never 0–1 km shear.
 
 ## Model spread (time-aligned evidence at the place only)
 

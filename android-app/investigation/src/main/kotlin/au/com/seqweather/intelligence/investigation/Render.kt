@@ -164,7 +164,7 @@ object DocBuilder {
             if (has(me["shown"])) b += Block.P(t(me["shown"]))
             for (m in me.arr("records")) {
                 b += Block.H(3, "${t(m["label"])} — ${t(m["category"])}${if (has(m["point"])) " (${t(m["point"])})" else ""}")
-                b += Block.P("Distance ${t(m["distance_from_place_km"])} km; model terrain ${t(m["model_terrain_elevation_m"])} m; run ${t(m["run_init_aest"])}; " +
+                b += Block.P("Distance ${t(m["distance_from_place_km"])} km; elevation ${t(m["elevation_m"])} m (90 m DEM, not model terrain); run ${t(m["run_init_aest"])}; " +
                     "valid ${Fmt.aest(Fmt.local((m["valid_time_aest"] as? Json.Str)?.value)) ?: "unknown"}; lead ${t(m["lead_hours"])} h; selection ${t(m["selection"])}." +
                     (if (m.arr("provenance_missing").isNotEmpty()) " Provenance not supplied: ${t(m["provenance_missing"])}." else "") + (if (has(m["note"])) " ${t(m["note"])}." else ""))
                 table(b, listOf("Parameter", "Value", "Status", "Layer", "Method"), m.arr("values").map { v ->

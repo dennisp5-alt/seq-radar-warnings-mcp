@@ -122,7 +122,7 @@ object EvidenceReader {
             val missing = buildList {
                 if (point == null) add("sampled point")
                 if (dist == null) add("distance from the selected place")
-                if (grid?.num("elevation_m") == null) add("model terrain elevation")
+                if (grid?.num("elevation_m") == null) add("elevation")
                 if (run == null) add("model initialisation time")
                 if (validLocal == null) add("forecast valid time")
                 if (lead == null) add("forecast lead time")

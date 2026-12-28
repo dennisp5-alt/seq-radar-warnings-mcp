@@ -101,7 +101,7 @@ No model values at the place: the two nearest regional picks are shown, labelled
 
 ### UK Met Office Global 10 km — regional most-supportive pick (Nambour)
 
-Distance 16.2 km; model terrain 21 m; run Sun 27 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 15:00 AEST; lead 35 h; selection evidence.
+Distance 16.2 km; elevation 21 m (90 m DEM, not model terrain); run Sun 27 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 15:00 AEST; lead 35 h; selection evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |
@@ -119,7 +119,7 @@ Comparison key: ukmo_global_deterministic_10km | run 2026-12-26T18:00:00.000Z | 
 
 ### ECMWF IFS 0.25° — regional most-supportive pick (Caboolture)
 
-Distance 26.4 km; model terrain 21 m; run Sun 27 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 16:00 AEST; lead 36 h; selection evidence.
+Distance 26.4 km; elevation 21 m (90 m DEM, not model terrain); run Sun 27 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 16:00 AEST; lead 36 h; selection evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |
@@ -137,7 +137,7 @@ Comparison key: ecmwf_ifs025 | run 2026-12-26T18:00:00.000Z | valid 2026-12-28T1
 
 Comparing values between exports or records: (1) same model, initialisation, valid time and point = the same forecast value; (2) same model, point and valid time from a different initialisation = forecast evolution between runs (a legitimate comparison); (3) a different valid time or point = a different selection, not a change in the forecast; (4) different models at the same point and time = an inter-model comparison, subject to each parameter's comparability. Each record's comparison_key gives model, initialisation, valid time and point.
 
-Distances are from the place centre in the Worker's geography to each model grid point (great-circle, one decimal). Elevations are the provider's terrain height at the grid point. Lead time = valid time − model initialisation, in hours. Heights are marked above ground level (AGL) or above mean sea level (ASL). Deep-layer shear (0–6 km) and 10 m–850 hPa bulk vector shear are different quantities; 10 m–850 hPa shear is never 0–1 km shear.
+Distances are from the place centre in the Worker's geography to each model grid point (great-circle, one decimal). Elevations are Open-Meteo's 90 m digital elevation model at the requested point (its statistical downscaling target), not the model's own terrain. Lead time = valid time − model initialisation, in hours. Heights are marked above ground level (AGL) or above mean sea level (ASL). Deep-layer shear (0–6 km) and 10 m–850 hPa bulk vector shear are different quantities; 10 m–850 hPa shear is never 0–1 km shear.
 
 ## Evidence
 

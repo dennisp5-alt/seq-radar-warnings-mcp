@@ -323,6 +323,7 @@ object ReportBuilder {
         UNAVAILABLE("unavailable", "Official warning feed unavailable"),
     }
 
+    const val ELEVATION_SOURCE = "Open-Meteo 90 m digital elevation model at the requested point (statistical downscaling target), not the model's own terrain"
     const val NOT_CONFIRMATION = "Unavailable warning information is not confirmation that no warnings exist."
 
     fun warningSource(c: InvestigationInput, warnings: Json?, warningsError: String?, severe: Json?): WarningSource {
@@ -606,7 +607,7 @@ object ReportBuilder {
                 val vals = if (compact) m.values.filter { it.param.key in COMPACT_KEYS } else m.values
                 Json.obj("ref" to Json.Str(m.ref), "model" to Json.Str(m.model), "label" to Json.Str(m.label), "source_kind" to s(m.sourceKind),
                     "role" to Json.Str(m.role.id), "category" to Json.Str(m.role.label), "point" to s(m.point), "distance_from_place_km" to n(m.distanceKm),
-                    "model_terrain_elevation_m" to (m.elevationM ?: Json.Null), "run_init_utc" to s(m.runInitUtc), "run_init_aest" to s(Fmt.aest(Fmt.instant(m.runInitUtc))),
+                    "elevation_m" to (m.elevationM ?: Json.Null), "elevation_source" to Json.Str(ELEVATION_SOURCE), "run_init_utc" to s(m.runInitUtc), "run_init_aest" to s(Fmt.aest(Fmt.instant(m.runInitUtc))),
                     "valid_time_aest" to s(m.validLocal), "lead_hours" to n(m.leadHours), "selection" to Json.Str(m.source),
                     "comparison_key" to Json.Str("${m.model} | run ${m.runInitUtc ?: "?"} | valid ${m.validLocal ?: "?"} | ${m.point ?: "?"}"),
                     "note" to s(m.note), "provenance_missing" to strs(m.provenanceMissing),
@@ -614,7 +615,7 @@ object ReportBuilder {
             }),
             "continuity" to Json.Str(CONTINUITY),
             "definitions" to Json.Str("Distances are from the place centre in the Worker's geography to each model grid point (great-circle, one decimal). " +
-                "Elevations are the provider's terrain height at the grid point. Lead time = valid time − model initialisation, in hours. " +
+                "Elevations are Open-Meteo's 90 m digital elevation model at the requested point (its statistical downscaling target), not the model's own terrain. Lead time = valid time − model initialisation, in hours. " +
                 "Heights are marked above ground level (AGL) or above mean sea level (ASL). " +
                 "Deep-layer shear (0–6 km) and 10 m–850 hPa bulk vector shear are different quantities; 10 m–850 hPa shear is never 0–1 km shear."))
     }

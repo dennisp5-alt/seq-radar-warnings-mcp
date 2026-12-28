@@ -34,6 +34,11 @@ jobs:
             [ -d w-main ] || { git worktree add -f w-main origin/main && ( cd w-main && npm install --no-audit --no-fund >/dev/null 2>&1 ); }
             node capture/record-stormmap.mjs w-main "$OUT/stormmap-replay.json.gz" | tee "$OUT/stormmap-record.txt"
           fi
+      - name: Production usage baseline (owner-authorised; exactly one read-only GET)
+        if: always()
+        run: |
+          OUT=$(cat capture/last.txt); N=$(jq -r '.production_usage_days // empty' capture/config.json)
+          if [ -n "$N" ]; then curl -s -o "$OUT/production-usage.json" -w '%{http_code} %{time_total} %{size_download}\n' "https://seq-radar-warnings-mcp.dennisp5.workers.dev/api/usage?days=$N" > "$OUT/production-usage-request.txt"; fi
       - name: Commit the captures to this branch (GITHUB_TOKEN pushes do not start new runs)
         if: always()
         run: |

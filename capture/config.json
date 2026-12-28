@@ -1,5 +1,5 @@
 {
-  "note": "Read-only captures for Acceptance Review 2. Each listed Worker ref runs locally (wrangler dev --local) on the runner; only GET requests are made to it. Nothing is deployed. Third run: paced storm-map recording only.",
+  "note": "Read-only captures for Acceptance Review 2. Each listed Worker ref runs locally (wrangler dev --local) on the runner; only GET requests are made to it. Nothing is deployed. Fourth run (owner-authorised 28 Dec 2026, AR2 corrections section 5): exactly one read-only GET of the production Worker's /api/usage?days=7, solely for the usage baseline. No other production request and no provider request.",
   "workers": [],
   "areas": [
     {
@@ -13,5 +13,6 @@
       "warnings": "sunshine"
     }
   ],
-  "record_storm_map": true
+  "record_storm_map": false,
+  "production_usage_days": 7
 }

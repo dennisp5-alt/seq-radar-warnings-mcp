@@ -12,13 +12,14 @@
 //   UK Met Office Global 10 km: hourly, 3-hourly after 54 h, 6-hourly after 144 h (open-meteo.com/en/docs/ukmo-api)
 // An ensemble-control fallback, or a run without a known initialisation time, is U for every hour.
 
-export const SERIES_SCHEMA = 'local-series-1';
+export const SERIES_SCHEMA = 'local-series-2';
 
 export const NATIVE_STEPS = Object.freeze({
- ecmwf_ifs025: { steps: [[0, 3], [144, 6]], source: 'https://open-meteo.com/en/docs/ecmwf-api' },
- ncep_gfs_seamless: { steps: [[0, 1], [120, 3]], source: 'https://open-meteo.com/en/docs/gfs-api' },
- dwd_icon_global: { steps: [[0, 1], [78, 3]], source: 'https://open-meteo.com/en/docs/dwd-api' },
- ukmo_global_deterministic_10km: { steps: [[0, 1], [54, 3], [144, 6]], source: 'https://open-meteo.com/en/docs/ukmo-api' }
+ ecmwf_ifs025: { steps: [[0, 3], [144, 6]], source: 'https://open-meteo.com/en/docs/ecmwf-api', single_grid: true, grid: 'ECMWF IFS 0.25° open data' },
+ ncep_gfs_seamless: { steps: [[0, 1], [120, 3]], source: 'https://open-meteo.com/en/docs/gfs-api', single_grid: false,
+  grid: 'GFS seamless: surface fields from GFS 0.11°, pressure-level fields from GFS 0.25°; the response gives one grid-cell centre without saying which grid' },
+ dwd_icon_global: { steps: [[0, 1], [78, 3]], source: 'https://open-meteo.com/en/docs/dwd-api', single_grid: true, grid: 'DWD ICON Global' },
+ ukmo_global_deterministic_10km: { steps: [[0, 1], [54, 3], [144, 6]], source: 'https://open-meteo.com/en/docs/ukmo-api', single_grid: true, grid: 'UK Met Office Global 10 km' }
 });
 
 /** N, I or U for one value, from the model, its lead time in hours and how it was obtained. */
@@ -30,29 +31,33 @@ export function resolutionAt(model, leadH, sourceKind) {
  return leadH % step === 0 ? 'N' : 'I';
 }
 
-// key, row field (or getter), unit, value type for a deterministic model, method, layer, height reference.
+// key, row field (or getter), unit, value type for a deterministic model, method, layer, height reference,
+// levels used (surface | pressure | mixed | column), derivation, temporal meaning.
 const D = 'direct';
+const PF = 'provider field', DER = 'derived from provider fields at the same valid time', VI = 'vertical interpolation between provider pressure levels', EST = 'estimated by formula';
+const INST = 'instantaneous at the valid time';
 export const SERIES_PARAMS = Object.freeze([
- ['cape', r => r.cape_jkg, 'J/kg', D, null, 'convective available potential energy (provider parcel, not stated)', null],
- ['cin', r => r.cin_jkg, 'J/kg', D, 'signed as supplied by the provider; cap strength uses the magnitude', 'convective inhibition (provider parcel, not stated)', null],
- ['lifted_index', r => r.lifted_index_c, '°C', D, null, 'lifted index (provider)', null],
- ['temperature', r => r.temp_c, '°C', D, null, '2 m', 'above ground level (AGL)'],
- ['dew_point', r => r.dew_point_c, '°C', D, null, '2 m', 'above ground level (AGL)'],
- ['dew_point_850hpa', r => r.dew_point_850_c, '°C', D, null, '850 hPa', null],
- ['precipitable_water', r => r.pw_mm, 'mm', D, null, 'total column', null],
- ['lapse_rate_700_500', r => r.lapse_700_500, '°C/km', 'calculated', '(T700 − T500) ÷ (Z500 − Z700)', '700–500 hPa', null],
- ['bulk_shear_0_6km', r => r.shear_0_6km_kmh, 'km/h', 'calculated', '10 m wind vs wind interpolated to 6 km above ground between bracketing pressure levels (geopotential height); coarse vertical resolution', '10 m to 6 km', 'above ground level (AGL)'],
- ['wind_difference_10m_500hpa', r => r.shear_10m_500hpa_kmh, 'km/h', 'approximation', '10 m to 500 hPa vector difference; NOT 0–6 km shear', '10 m to 500 hPa', null],
- ['low_level_shear', r => r.shear_low_kmh, 'km/h', 'approximation', '10 m to 850 hPa vector difference', '10 m to 850 hPa', null],
- ['low_level_shear_depth', r => r.shear_low_depth_km, 'km', 'calculated', 'height of 850 hPa above ground', '10 m to 850 hPa', 'above ground level (AGL)'],
- ['freezing_level_agl', r => r.fzl_agl_m, 'm', null, null, 'height of 0 °C', 'above ground level (AGL)'],
- ['cloud_base_estimate', r => r.lcl_m, 'm', 'estimated', '≈125 m × (T − Td) (Espy)', 'cloud base', 'above ground level (AGL)'],
- ['mean_wind_850_300_speed', r => r.mean_wind?.speed_kmh ?? null, 'km/h', 'estimated', 'mean of 850, 700, 500, 300 hPa winds', '850–300 hPa', null],
- ['mean_wind_850_300_from', r => r.mean_wind?.from_deg ?? null, '°', 'estimated', 'direction the mean 850–300 hPa wind blows from', '850–300 hPa', null],
- ['wind_700hpa', r => r.wind_700_kmh, 'km/h', D, null, '700 hPa', null],
- ['wind_300hpa', r => r.wind_300_kmh, 'km/h', D, null, '300 hPa', null],
- ['vertical_velocity_700hpa', r => r.vv700_ms, 'm/s', D, 'provider vertical velocity; positive = upward', '700 hPa', null],
- ['model_rain', r => r.precip_mm, 'mm/h', D, 'grid-cell rain, not a storm rain rate', 'surface', null]
+ ['cape', r => r.cape_jkg, 'J/kg', D, null, 'convective available potential energy (provider parcel, not stated)', null, 'column', PF, INST],
+ ['cin', r => r.cin_jkg, 'J/kg', D, 'signed as supplied by the provider; cap strength uses the magnitude', 'convective inhibition (provider parcel, not stated)', null, 'column', PF, INST],
+ ['lifted_index', r => r.lifted_index_c, '°C', D, null, 'lifted index (provider)', null, 'column', PF, INST],
+ ['temperature', r => r.temp_c, '°C', D, null, '2 m', 'above ground level (AGL)', 'surface', PF, INST],
+ ['dew_point', r => r.dew_point_c, '°C', D, null, '2 m', 'above ground level (AGL)', 'surface', PF, INST],
+ ['dew_point_850hpa', r => r.dew_point_850_c, '°C', D, null, '850 hPa', null, 'pressure', PF, INST],
+ ['precipitable_water', r => r.pw_mm, 'mm', D, null, 'total column', null, 'column', PF, INST],
+ ['lapse_rate_700_500', r => r.lapse_700_500, '°C/km', 'calculated', '(T700 − T500) ÷ (Z500 − Z700)', '700–500 hPa', null, 'pressure', DER, INST],
+ ['bulk_shear_0_6km', r => r.shear_0_6km_kmh, 'km/h', 'calculated', '10 m wind vs wind interpolated to 6 km above ground between bracketing pressure levels (geopotential height); coarse vertical resolution', '10 m to 6 km', 'above ground level (AGL)', 'mixed', VI, INST],
+ ['wind_difference_10m_500hpa', r => r.shear_10m_500hpa_kmh, 'km/h', 'approximation', '10 m to 500 hPa vector difference; NOT 0–6 km shear', '10 m to 500 hPa', null, 'mixed', DER, INST],
+ ['low_level_shear', r => r.shear_low_kmh, 'km/h', 'approximation', '10 m to 850 hPa vector difference', '10 m to 850 hPa', null, 'mixed', DER, INST],
+ ['low_level_shear_depth', r => r.shear_low_depth_km, 'km', 'calculated', 'height of 850 hPa above ground', '10 m to 850 hPa', 'above ground level (AGL)', 'mixed', DER, INST],
+ ['freezing_level_agl', r => r.fzl_agl_m, 'm', null, null, 'height of 0 °C', 'above ground level (AGL)', 'mixed', 'provider freezing level minus ground height, or vertical interpolation between 850–500 hPa (see the model\'s types)', INST],
+ ['cloud_base_estimate', r => r.lcl_m, 'm', 'estimated', '≈125 m × (T − Td) (Espy)', 'cloud base', 'above ground level (AGL)', 'surface', EST, INST],
+ ['mean_wind_850_300_speed', r => r.mean_wind?.speed_kmh ?? null, 'km/h', 'estimated', 'mean of 850, 700, 500, 300 hPa winds', '850–300 hPa', null, 'pressure', DER, INST],
+ ['mean_wind_850_300_from', r => r.mean_wind?.from_deg ?? null, '°', 'estimated', 'direction the mean 850–300 hPa wind blows from', '850–300 hPa', null, 'pressure', DER, INST],
+ ['wind_700hpa', r => r.wind_700_kmh, 'km/h', D, null, '700 hPa', null, 'pressure', PF, INST],
+ ['wind_300hpa', r => r.wind_300_kmh, 'km/h', D, null, '300 hPa', null, 'pressure', PF, INST],
+ ['vertical_velocity_700hpa', r => r.vv700_ms, 'm/s', D, 'provider vertical velocity; positive = upward', '700 hPa', null, 'pressure', PF, INST],
+ ['model_rain', r => r.precip_mm, 'mm', D, 'grid-cell rain, not a storm rain rate', 'surface', null, 'surface', PF,
+  'sum over the preceding hour, as served by Open-Meteo; where the native step is longer (I hours), how the provider\'s longer accumulation is split into hours is not documented, so those hourly amounts are not native']
 ]);
 
 const utcOf = aest => { const ms = Date.parse(aest + ':00+10:00'); return Number.isFinite(ms) ? new Date(ms).toISOString().replace('.000Z', 'Z') : null; };
@@ -67,8 +72,9 @@ export function localSeries(ok, centre) {
  const byModel = ok.map(m => new Map((m.perPoint?.[0]?.rows || []).map(r => [r.time_aest, r])));
  const times = [...new Set(byModel.flatMap(x => [...x.keys()]))].sort();
  const valid_utc = times.map(utcOf);
- const dictionary = Object.fromEntries(SERIES_PARAMS.map(([k, , unit, type, method, layer, height]) =>
-  [k, { unit, type: type ?? 'direct or calculated (see the model\'s types)', ...(method ? { method } : {}), layer, ...(height ? { height_reference: height } : {}) }]));
+ const dictionary = Object.fromEntries(SERIES_PARAMS.map(([k, , unit, type, method, layer, height, levels, derivation, temporal]) =>
+  [k, { unit, type: type ?? 'direct or calculated (see the model\'s types)', ...(method ? { method } : {}), layer, ...(height ? { height_reference: height } : {}),
+   levels, derivation, temporal }]));
  const models = ok.map((m, i) => {
   const p = m.perPoint?.[0];
   const rows = times.map(t => byModel[i].get(t) || null);
@@ -89,7 +95,9 @@ export function localSeries(ok, centre) {
   return {
    model: m.model, label: m.label, source_kind: m.source_kind,
    run_init_utc: m.run?.run_init_utc || null, run_stale: m.run?.stale ?? null,
-   grid: p ? { latitude: p.grid?.latitude ?? null, longitude: p.grid?.longitude ?? null, elevation_m: p.elevation_m ?? null } : null,
+   grid: p ? { latitude: p.grid?.latitude ?? null, longitude: p.grid?.longitude ?? null, elevation_m: p.elevation_m ?? null,
+    elevation_source: 'Open-Meteo 90 m digital elevation model at the request (the statistical downscaling target), not the model\'s own terrain',
+    description: NATIVE_STEPS[m.model]?.grid ?? null, single_grid: NATIVE_STEPS[m.model]?.single_grid ?? null } : null,
    lead_hours: lead, resolution, native_steps: NATIVE_STEPS[m.model] ? { steps_by_lead_h: NATIVE_STEPS[m.model].steps, source: NATIVE_STEPS[m.model].source } : null,
    types, values, missing
   };
@@ -98,7 +106,10 @@ export function localSeries(ok, centre) {
   schema: SERIES_SCHEMA, point: centre.name, id: centre.id,
   latitude: centre.latitude, longitude: centre.longitude,
   hours: times.length, valid_utc,
-  resolution_legend: { N: 'native provider output', I: 'interpolated to hourly by Open-Meteo', U: 'unknown (fallback source, or initialisation time unknown)' },
+  resolution_legend: { N: 'a documented native sampling time of this model (does NOT mean the value is unmodified model output: see each parameter\'s derivation)',
+   I: 'interpolated in time to hourly by Open-Meteo (not independent model output)', U: 'unknown temporal provenance (ensemble-control fallback, unknown model, or initialisation time unknown)' },
+  run_provenance: 'not supplied per value: run_init_utc is the latest run Open-Meteo reported when fetched; a live forecast series may combine runs, so the originating run of each value is not verified',
+  comparison_identity: 'grid identity can be verified on the device from the provider grid-cell centre (latitude, longitude) for single-grid models; never exported',
   note: 'Every model at the place itself, every valid hour of the window, from the rows the assessment already fetched (no extra provider request). ' +
    'Values line up with valid_utc; null = not available. Regional most-supportive evidence stays in evidence[].',
   dictionary, models

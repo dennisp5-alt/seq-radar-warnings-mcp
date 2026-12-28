@@ -216,7 +216,7 @@ test('local_evidence: every model at the requested place, at one common hour; ev
 test('local_series: every model at the place for every window hour, explicit UTC times, no extra provider request',async()=>{
  const base=await run({models:{ecmwf_ifs025:{},ncep_gfs_seamless:{},dwd_icon_global:{}}});
  const ls=base.local_series;
- assert.equal(ls.schema,'local-series-1');
+ assert.equal(ls.schema,'local-series-2');
  assert.equal(ls.id,SAMPLING.toowoomba.points[0].id);
  assert.ok(ls.hours>=24,'the window has its hours');
  assert.equal(ls.valid_utc.length,ls.hours);
@@ -268,4 +268,17 @@ test('temporal resolution follows each provider\'s documented native steps by le
  assert.equal(resolutionAt('ecmwf_ifs025',6,'ensemble_control_fallback'),'U');
  assert.equal(resolutionAt('ncep_gfs_seamless',null,'deterministic'),'U');
  assert.equal(resolutionAt('unknown_model',6,'deterministic'),'U');
+});
+
+test('local_series provenance: derivation, levels and temporal meaning per parameter; grid and elevation sources; run provenance not claimed',async()=>{
+ const r=await run({models:{ecmwf_ifs025:{},ncep_gfs_seamless:{},dwd_icon_global:{}}});const ls=r.local_series;
+ for(const [k,d] of Object.entries(ls.dictionary)){assert.ok(d.derivation,k);assert.ok(['surface','pressure','mixed','column'].includes(d.levels),k);assert.ok(d.temporal,k);}
+ assert.equal(ls.dictionary.bulk_shear_0_6km.derivation,'vertical interpolation between provider pressure levels');
+ assert.match(ls.dictionary.model_rain.temporal,/^sum over the preceding hour/);
+ assert.match(ls.resolution_legend.N,/does NOT mean the value is unmodified/);
+ assert.match(ls.run_provenance,/not supplied per value/);
+ const gfs=ls.models.find(m=>m.model==='ncep_gfs_seamless');
+ assert.equal(gfs.grid.single_grid,false);assert.match(gfs.grid.description,/0\.11°.*0\.25°/);
+ assert.match(gfs.grid.elevation_source,/90 m digital elevation model/);
+ assert.equal(ls.models.find(m=>m.model==='ecmwf_ifs025').grid.single_grid,true);
 });

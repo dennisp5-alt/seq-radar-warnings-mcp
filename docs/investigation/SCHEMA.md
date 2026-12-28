@@ -1,4 +1,4 @@
-# Investigation export schema `inv-4` (previously `inv-3`, `inv-2`, `inv-1`)
+# Investigation export schema `inv-5` draft (previously `inv-4`, `inv-3`, `inv-2`, `inv-1`)
 
 One structured report per export, built from one immutable snapshot of the app's cached evidence. The JSON export is this report, pretty-printed. Markdown and plain text are rendered **from** it, so they never contain evidence the JSON lacks.
 
@@ -136,3 +136,27 @@ Engine 1.2.1. The evidence hash form is unchanged.
 | **Summary** | Always states when the warning information was retrieved. A stale copy is marked "STALE:". A partial feed names the failed issuer |
 | **Elevation** | In model evidence records, `model_terrain_elevation_m` is renamed `elevation_m` and gains `elevation_source`. Open-Meteo documents the returned elevation as its 90 m digital elevation model at the requested point, not the model's own terrain |
 | **Validation** | New `validation` member: `checked_before_rendering`, `rules_checked`, `passed`, `problems[]`. These come from `Validation.validate` on the structured report before any format is rendered. Every format shows the result at the top |
+
+## Changes in `inv-5` (draft; Acceptance Review 2, stages D and E, with the AR2 corrections)
+
+Engine 1.3.0-draft, on branch `investigation/local-series`. It depends on the Worker draft PR that adds `local_series`.
+
+| Change | Members |
+|---|---|
+| **Local hourly series** (Deep and Severe) | `local_series`: `available`, `schema`, `point`, `hours`, `valid_utc[]`, `valid_aest[]`, `resolution_legend`, `dictionary` (name, unit, type, method, layer and height reference per parameter), and `models[]`. Each model carries `run_init_utc`, `run_stale_at_source`, `grid_distance_from_place_km`, `model_terrain_elevation_m`, `lead_hours[]`, `resolution` (one N/I/U code per hour), `resolution_counts`, `types`, `missing`, and `values` (one array per parameter, `null` when unavailable). The section also has `summary[]` (min and max with valid time and resolution) and `structure_problems[]`. Grid coordinates are never exported |
+| **Standard profile** | `local_series_available` (boolean) |
+| **Forecast evolution** (Deep and Severe) | `forecast_evolution`: `available`, `previous_retrieved_utc`, `previous_checked_utc`, `current_checked_utc`, `rules`, and `models[]`. Each model carries `relation` (one of "new forecast run", "same run", "same run, fetched again …" or "not comparable"), both run initialisations, `common_valid_hours`, `reason`, `changes[]` and `not_comparable{}` |
+| **New input feed** | `previous_model_evidence`: a bounded on-device copy of an earlier severe response's model evidence. It is part of the evidence hash input |
+
+
+### `inv-5` additions from the AR2 corrections (stages D and E)
+
+| Change | Members |
+|---|---|
+| **Local series dictionary** | Each parameter adds `levels` (surface, pressure, mixed or column), `derivation` and `temporal` (instantaneous, or the accumulation interval) |
+| **Local series metadata** | `run_provenance` states that the reported run is the latest one at fetch time, not the verified origin of every value |
+| **Local series models** | `model_terrain_elevation_m` is replaced by `elevation_m` and `elevation_source` (Open-Meteo 90 m DEM). New `grid` description and `grid_identity` (`verifiable`, `uncertain` or `unavailable`, with basis). Grid coordinates are never exported |
+| **Forecast evolution: summary** | Adds `run_to_run_claims` (disabled unless both snapshots state per-value run provenance) |
+| **Forecast evolution: per model** | `category` is one of `verified_new_run`, `same_verified_run_unchanged`, `refetched_identical`, `changed_uncertain_cause`, `uncertain_run_provenance` or `not_comparable`, with `category_label`. Also new: `values_changed`, `grid_identity` (status: `verified`, `uncertain`, `different` or `unavailable`). The run fields are renamed `previous_reported_run_utc` and `current_reported_run_utc` |
+| **Forecast evolution: per change** | Adds `native_hours_compared`, `largest_change_resolution`, `grid_identity` and `exactness` |
+| **Comparison rules** | A comparison also requires matching temporal meaning, derivation, levels and calculation method version, and the stored snapshot must be older than the current one |

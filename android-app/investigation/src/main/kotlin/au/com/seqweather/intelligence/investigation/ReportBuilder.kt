@@ -9,7 +9,7 @@ import java.security.MessageDigest
  * The Markdown and plain-text renderers read this tree, so all three formats carry the same evidence.
  */
 object ReportBuilder {
-    const val SCHEMA = "inv-4"
+    const val SCHEMA = "inv-5"
     const val ENGINE_VERSION = "1.3.0-draft"
     const val RESEARCH_VERSION = "research-0"
 
@@ -649,7 +649,9 @@ object ReportBuilder {
             }
             Json.obj("model" to Json.Str(m.model), "label" to Json.Str(m.label), "source_kind" to s(m.sourceKind),
                 "run_init_utc" to s(m.runInitUtc), "run_stale_at_source" to (m.runStale?.let { Json.Bool(it) } ?: Json.Null),
-                "grid_distance_from_place_km" to n(m.gridDistanceKm), "model_terrain_elevation_m" to m.gridElevationM,
+                "grid_distance_from_place_km" to n(m.gridDistanceKm), "elevation_m" to m.gridElevationM,
+                "elevation_source" to s(m.elevationSource ?: "not stated by the source"),
+                "grid" to s(m.gridDescription), "grid_identity" to GridIdentity.availability(m).let { gi -> Json.obj("status" to Json.Str(gi.status), "basis" to Json.Str(gi.basis)) },
                 "lead_hours" to Json.arr(m.leads.map { l -> l?.let { Json.num(it) } ?: Json.Null }),
                 "resolution" to Json.Str(m.resolution), "resolution_counts" to Json.Obj(LinkedHashMap(counts)),
                 "types" to Json.Obj(LinkedHashMap(m.types.mapValues { Json.Str(it.value) as Json })),
@@ -660,12 +662,16 @@ object ReportBuilder {
             "valid_utc" to strs(ls.validUtc), "valid_aest" to strs(ls.validUtc.map { aest(it) ?: it }),
             "resolution_legend" to Json.Obj(LinkedHashMap(ls.legend.mapValues { Json.Str(it.value) as Json })),
             "dictionary" to Json.Obj(LinkedHashMap(ls.dictionary.mapValues { (k, d) -> Json.obj("name" to Json.Str(Catalogue.param(k).name), "unit" to s(d.unit),
-                "type" to s(d.type), "method" to s(d.method), "layer" to s(d.layer), "height_reference" to s(d.heightReference)) as Json })),
+                "type" to s(d.type), "method" to s(d.method), "layer" to s(d.layer), "height_reference" to s(d.heightReference),
+                "levels" to s(d.levels), "derivation" to s(d.derivation), "temporal" to s(d.temporal)) as Json })),
+            "run_provenance" to s(ls.runProvenance ?: "not stated by the source"),
             "models" to Json.arr(models), "summary" to Json.arr(summary),
             "structure_problems" to strs(problems),
             "note" to Json.Str("Every model at ${ls.point ?: c.input.place.label} itself, for every valid hour of the window, exactly as the Worker supplied it (from data it had already fetched). " +
-                "Values line up with valid_utc; null = not available. Resolution codes per hour: N native provider output, I interpolated to hourly by Open-Meteo, U unknown. " +
-                "Interpolated hours are not independent model output. Grid coordinates are not exported; distance and terrain height identify each model's grid cell. " +
+                "Values line up with valid_utc; null = not available. Resolution codes per hour: N a documented native sampling time (the value may still be derived or vertically " +
+                "interpolated: see each parameter's derivation), I interpolated in time by Open-Meteo, U unknown. Interpolated hours are not independent evidence. " +
+                "The reported run is the latest one at fetch time, not the verified origin of every value. Grid coordinates are not exported; grid identity is checked on the device, " +
+                "and distance and elevation are descriptive only (the elevation is Open-Meteo's 90 m terrain model, not the model's own terrain). " +
                 "Descriptive model output only: no class, threshold, probability or confidence is derived from it."))
     }
 
@@ -675,25 +681,32 @@ object ReportBuilder {
         val prevJson = c.json(FeedKind.PREVIOUS_MODEL_EVIDENCE)
         val prev = SeriesReader.read(prevJson)
         val why = when {
-            cur == null -> "No current local hourly series, so no run-to-run comparison."
-            prevFeed?.payloadJson == null -> "No earlier model evidence is stored on this device for this place yet (one is kept when a newer model run arrives)."
+            cur == null -> "No current local hourly series, so no snapshot comparison."
+            prevFeed?.payloadJson == null -> "No earlier model evidence is stored on this device for this place yet (one is kept when the reported model runs change)."
             prev == null -> "The stored earlier evidence has no local hourly series."
             else -> null
         }
-        if (why != null) return Json.obj("available" to Json.Bool(false), "note" to Json.Str(why), "rules" to Json.Str(Evolution.RULES))
+        if (why != null) return Json.obj("available" to Json.Bool(false), "note" to Json.Str(why), "run_to_run_claims" to Json.Str("disabled: no comparison"),
+            "rules" to Json.Str(Evolution.RULES))
         fun fetched(j: Json?) = j?.arr("models").orEmpty().associate { (it.str("model") ?: "") to it.str("fetched_utc") }
-        val res = Evolution.compare(prev!!, cur!!, fetched(prevJson), fetched(c.severe))
+        val res = Evolution.compare(prev!!, cur!!, fetched(prevJson), fetched(c.severe), prevJson?.str("checked_utc"), c.severe?.str("checked_utc"))
+        val perValue = cur.runProvenance?.startsWith("per value") == true && prev.runProvenance?.startsWith("per value") == true
         return Json.obj("available" to Json.Bool(true),
             "previous_retrieved_utc" to s(prevFeed?.retrievedAt?.toString()), "previous_checked_utc" to s(prevJson?.str("checked_utc")),
             "current_checked_utc" to s(c.severe?.str("checked_utc")),
-            "models" to Json.arr(res.map { e -> Json.obj("model" to Json.Str(e.model), "label" to Json.Str(e.label), "relation" to Json.Str(e.relation),
-                "previous_run_init_utc" to s(e.previousRun), "current_run_init_utc" to s(e.currentRun), "common_valid_hours" to Json.num(e.commonHours.toLong()),
-                "reason" to s(e.reason),
+            "run_provenance" to s(cur.runProvenance),
+            "run_to_run_claims" to Json.Str(if (perValue) "enabled: both snapshots state per-value run provenance" else "disabled: the source does not state the originating run of each value"),
+            "models" to Json.arr(res.map { e -> Json.obj("model" to Json.Str(e.model), "label" to Json.Str(e.label),
+                "category" to Json.Str(e.category.id), "category_label" to Json.Str(e.category.label),
+                "previous_reported_run_utc" to s(e.previousRun), "current_reported_run_utc" to s(e.currentRun), "common_valid_hours" to Json.num(e.commonHours.toLong()),
+                "values_changed" to Json.Bool(e.valuesChanged), "reason" to s(e.reason),
+                "grid_identity" to (e.gridIdentity?.let { Json.obj("status" to Json.Str(it.status), "basis" to Json.Str(it.basis)) } ?: Json.Null),
                 "changes" to Json.arr(e.changes.map { x -> Json.obj("parameter" to Json.Str(x.key), "name" to Json.Str(Catalogue.param(x.key).name),
-                    "unit" to s(cur.dictionary[x.key]?.unit), "compared_hours" to Json.num(x.compared.toLong()),
-                    "largest_change" to n(x.maxAbs), "largest_change_valid_utc" to s(x.maxAtUtc),
+                    "unit" to s(cur.dictionary[x.key]?.unit), "compared_hours" to Json.num(x.compared.toLong()), "native_hours_compared" to Json.num(x.nativeCompared.toLong()),
+                    "largest_change" to n(x.maxAbs), "largest_change_valid_utc" to s(x.maxAtUtc), "largest_change_resolution" to s(x.maxAtResolution),
                     "previous_value_there" to n(x.previousAtMax), "current_value_there" to n(x.currentAtMax),
-                    "mean_change_current_minus_previous" to n(x.meanSigned)) }),
+                    "mean_change_current_minus_previous" to n(x.meanSigned),
+                    "grid_identity" to Json.Str(x.gridIdentity), "exactness" to Json.Str(if (x.gridIdentity == "verified") "same verified grid cell" else "indicative: grid identity ${x.gridIdentity}")) }),
                 "not_comparable" to Json.Obj(LinkedHashMap(e.notComparable.mapValues { Json.Str(it.value) as Json }))) }),
             "rules" to Json.Str(Evolution.RULES))
     }

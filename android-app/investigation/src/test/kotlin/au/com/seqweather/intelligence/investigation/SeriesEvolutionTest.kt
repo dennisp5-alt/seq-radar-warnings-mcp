@@ -92,6 +92,7 @@ class SeriesEvolutionTest {
             Json.Obj(mm)
         })
         val root = LinkedHashMap(s.members); root["local_series"] = Json.Obj(m)
+        root["checked_utc"] = Json.Str("2026-12-27T03:00:00.000Z") // the stored snapshot is older
         val out = Json.Obj(root); transform(out)
         return JsonWriter.pretty(out)
     }
@@ -102,56 +103,92 @@ class SeriesEvolutionTest {
         val e = ev(null)
         assertFalse(e.bool("available")!!)
         assertTrue(e.str("note")!!.contains("No earlier model evidence is stored on this device"))
+        assertTrue(e.str("run_to_run_claims")!!.startsWith("disabled"))
     }
 
-    @Test fun aNewRunIsComparedOnlyAtCommonValidHoursWithExactChanges() {
+    @Test fun aChangedReportedRunIsNotAttributedWithoutPerValueProvenance() {
         val e = ev(previous())
         assertTrue(e.bool("available")!!)
+        assertTrue(e.str("run_to_run_claims")!!.startsWith("disabled"))
+        val byModel = e.arr("models").associateBy { it.str("model") }
         for (m in e.arr("models")) {
-            assertEquals(m.str("model")!!, "new forecast run", m.str("relation"))
-            assertEquals("2026-12-26T18:00:00.000Z", m.str("previous_run_init_utc"))
+            assertEquals(m.str("model")!!, "uncertain_run_provenance", m.str("category"))
+            assertTrue(m.str("reason")!!.contains("not attributed to the new run"))
+            assertEquals("2026-12-26T18:00:00.000Z", m.str("previous_reported_run_utc"))
             assertEquals(47, m.num("common_valid_hours")!!.value.toInt())
             val cape = m.arr("changes").first { it.str("parameter") == "cape" }
-            // Previous CAPE at a valid time = current CAPE there − 100 (shifted back by one hour, at the same valid time).
             assertEquals(0, BigDecimal(100).compareTo(cape.num("mean_change_current_minus_previous")!!.value))
             assertEquals(0, BigDecimal(100).compareTo(cape.num("largest_change")!!.value))
             assertEquals(47, cape.num("compared_hours")!!.value.toInt())
-            val t2 = m.arr("changes").first { it.str("parameter") == "temperature" }
-            assertEquals(0, BigDecimal.ZERO.compareTo(t2.num("largest_change")!!.value))
+            assertTrue(cape.num("native_hours_compared")!!.value.toInt() <= 47)
         }
+        assertEquals("verified", byModel["ecmwf_ifs025"]!!.obj("grid_identity")!!.str("status"))
+        assertEquals("same verified grid cell", byModel["ecmwf_ifs025"]!!.arr("changes")[0].str("exactness"))
+        assertEquals("uncertain", byModel["ncep_gfs_seamless"]!!.obj("grid_identity")!!.str("status"))
+        assertTrue(byModel["ncep_gfs_seamless"]!!.arr("changes").all { it.str("exactness") == "indicative: grid identity uncertain" })
+        assertTrue(JsonWriter.canonical(e).let { !it.contains("revision") || it.contains("never as a model-run revision") })
     }
 
     @Test fun incompatibleRecordsAreListedNotCompared() {
         val e = ev(previous { root ->
             val ls = root.obj("local_series") as Json.Obj
-            (ls.obj("dictionary") as Json.Obj).members["dew_point"] = Json.obj("unit" to Json.Str("°F"), "type" to Json.Str("direct"), "layer" to Json.Str("2 m"))
+            val dict = ls.obj("dictionary") as Json.Obj
+            dict.members["dew_point"] = Json.Obj(LinkedHashMap((dict.obj("dew_point") as Json.Obj).members).apply { put("unit", Json.Str("°F")) })
+            dict.members["model_rain"] = Json.Obj(LinkedHashMap((dict.obj("model_rain") as Json.Obj).members).apply { put("temporal", Json.Str("sum over the preceding 3 hours")) })
             val models = (ls["models"] as Json.Arr).items
             ((models[0] as Json.Obj).members["grid"] as Json.Obj).members["latitude"] = Json.num(BigDecimal("-27.25"))
             (ls.members as LinkedHashMap)["models"] = Json.arr(models.dropLast(1))
             ((models[1] as Json.Obj).obj("types") as Json.Obj).members["freezing_level_agl"] = Json.Str("calculated (0 °C height interpolated between 850–500 hPa, minus ground height)")
         })
         val byModel = e.arr("models").associateBy { it.str("model") }
-        assertEquals("not comparable", byModel["ecmwf_ifs025"]!!.str("relation"))
-        assertTrue(byModel["ecmwf_ifs025"]!!.str("reason")!!.contains("different grid point"))
-        assertEquals("not comparable", byModel["ukmo_global_deterministic_10km"]!!.str("relation"))
-        assertTrue(byModel["ukmo_global_deterministic_10km"]!!.str("reason")!!.contains("not in the stored previous series"))
+        assertEquals("not_comparable", byModel["ecmwf_ifs025"]!!.str("category"))
+        assertTrue(byModel["ecmwf_ifs025"]!!.str("reason")!!.startsWith("grid identity different"))
+        assertEquals("not_comparable", byModel["ukmo_global_deterministic_10km"]!!.str("category"))
+        assertTrue(byModel["ukmo_global_deterministic_10km"]!!.str("reason")!!.contains("not in the stored snapshot"))
         val gfs = byModel["ncep_gfs_seamless"]!!
         assertEquals("unit changed (°F → °C)", gfs.obj("not_comparable")!!.str("dew_point"))
+        assertEquals("temporal meaning or accumulation interval changed", gfs.obj("not_comparable")!!.str("model_rain"))
         assertTrue(gfs.obj("not_comparable")!!.str("freezing_level_agl")!!.startsWith("value type changed"))
-        assertTrue(gfs.arr("changes").none { it.str("parameter") == "dew_point" || it.str("parameter") == "freezing_level_agl" })
+        assertTrue(gfs.arr("changes").none { it.str("parameter") in setOf("dew_point", "freezing_level_agl", "model_rain") })
     }
 
-    @Test fun sameRunFetchedAgainIsARevisionAndANewerStoredRunIsNotCompared() {
-        val same = ev(previous { root ->
+    @Test fun aChangedRetrievalTimeIsNeverARevision() {
+        fun sameRun(change: Boolean) = previous { root ->
             val ls = root.obj("local_series") as Json.Obj
             for (m in (ls["models"] as Json.Arr).items) (m as Json.Obj).members["run_init_utc"] = Json.Str("2026-12-27T00:00:00.000Z")
-            for (m in (root["models"] as Json.Arr).items) (m as Json.Obj).members["fetched_utc"] = Json.Str("2026-12-27T08:00:00.000Z")
-        })
-        assertTrue(same.arr("models").all { it.str("relation") == "same run, fetched again (any difference is a revision of the same run)" })
-        val newer = ev(previous { root ->
+            if (!change) { // identical values at identical valid times: undo the synthetic shift and CAPE offset
+                val cur = sev().obj("local_series") as Json.Obj
+                ls.members["valid_utc"] = cur["valid_utc"]!!
+                for ((i, m) in (ls["models"] as Json.Arr).items.withIndex()) (m as Json.Obj).members["values"] = (cur["models"] as Json.Arr).items[i].obj("values")!!
+            }
+            for (m in (root["models"] as Json.Arr).items) (m as Json.Obj).members["fetched_utc"] = Json.Str("2026-12-27T03:00:00.000Z")
+        }
+        val identical = ev(sameRun(change = false))
+        assertTrue(identical.arr("models").all { it.str("category") == "refetched_identical" && it.str("reason") == "fetched again; every compared value is identical" })
+        val changed = ev(sameRun(change = true))
+        assertTrue(changed.arr("models").all { it.str("category") == "changed_uncertain_cause" && !it.str("reason")!!.contains("revision") })
+    }
+
+    @Test fun olderOrNewerStoredEvidenceIsNeverCompared() {
+        val newerRun = ev(previous { root ->
             for (m in ((root.obj("local_series") as Json.Obj)["models"] as Json.Arr).items) (m as Json.Obj).members["run_init_utc"] = Json.Str("2026-12-27T06:00:00.000Z")
         })
-        assertTrue(newer.arr("models").all { it.str("relation") == "not comparable" && it.str("reason")!!.contains("newer run") })
+        assertTrue(newerRun.arr("models").all { it.str("category") == "not_comparable" && it.str("reason")!!.contains("newer run") })
+        val notOlder = ev(previous { root -> root.members["checked_utc"] = Json.Str("2026-12-27T10:00:00.000Z") })
+        assertTrue(notOlder.arr("models").all { it.str("category") == "not_comparable" && it.str("reason")!!.contains("is not older") })
+        val method = ev(previous { root -> root.members["version"] = Json.Str("0.9.0-experimental") })
+        assertTrue(method.arr("models").all { it.str("category") == "not_comparable" && it.str("reason")!!.startsWith("calculation method version changed") })
+    }
+
+    @Test fun perValueRunProvenanceEnablesVerifiedRunCategories() {
+        fun tag(root: Json.Obj) { (root.obj("local_series") as Json.Obj).members["run_provenance"] = Json.Str("per value (synthetic test data)") }
+        val cur = sev().also { tag(it) }
+        val i = Fixtures.series(previous = previous { tag(it) }).let { base ->
+            base.copy(feeds = base.feeds.map { f -> if (f.kind == FeedKind.SEVERE) f.copy(payloadJson = JsonWriter.pretty(cur)) else f })
+        }
+        val e = r(i).obj("forecast_evolution")!!
+        assertTrue(e.str("run_to_run_claims")!!.startsWith("enabled"))
+        assertTrue(e.arr("models").all { it.str("category") == "verified_new_run" })
     }
 
     @Test fun storedEvidenceIsPartOfTheEvidenceHashAndPassesTheAudits() {
@@ -161,7 +198,7 @@ class SeriesEvolutionTest {
             assertEquals(emptySet<String>(), ExportAudit.contradictions(rep, InvestigationEngine.render(rep, Format.MARKDOWN)))
         }
         val md = InvestigationEngine.render(r(Fixtures.series(previous = previous())), Format.MARKDOWN)
-        assertTrue(md.contains("## Forecast evolution between model runs (stored on this device)"))
-        assertTrue(md.contains(": new forecast run"))
+        assertTrue(md.contains("## Snapshot changes between stored and current model evidence (on this device)"))
+        assertTrue(md.contains(": originating run of the values not verified"))
     }
 }

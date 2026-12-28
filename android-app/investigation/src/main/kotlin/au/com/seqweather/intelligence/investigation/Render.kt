@@ -184,10 +184,12 @@ object DocBuilder {
             if (ls.bool("available") != true) { b += Block.P(t(ls["note"])) } else {
                 b += Block.P(t(ls["note"]))
                 val models = ls.arr("models")
-                b += Block.Table(listOf("Model", "Run (UTC)", "Grid cell distance km", "Model terrain m", "Hours", "Native / interpolated / unknown hours"),
+                b += Block.Table(listOf("Model", "Reported run (UTC)", "Grid cell distance km", "Elevation m (90 m DEM)", "Grid identity", "Hours", "Native-time / interpolated / unknown hours"),
                     models.map { m -> val rc = m.obj("resolution_counts")
-                        listOf(t(m["label"]), t(m["run_init_utc"]), t(m["grid_distance_from_place_km"]), t(m["model_terrain_elevation_m"]), t(ls["hours"]),
+                        listOf(t(m["label"]), t(m["run_init_utc"]), t(m["grid_distance_from_place_km"]), t(m["elevation_m"]), t(m.obj("grid_identity")?.get("status")), t(ls["hours"]),
                             "${t(rc?.get("N"))} / ${t(rc?.get("I"))} / ${t(rc?.get("U"))}") })
+                b += Block.P("Run provenance: ${t(ls["run_provenance"])}. " + models.filter { t(it.obj("grid_identity")?.get("status")) != "verifiable" }
+                    .joinToString(" ") { "${t(it["label"])}: grid identity ${t(it.obj("grid_identity")?.get("status"))} (${t(it.obj("grid_identity")?.get("basis"))})." })
                 table(b, listOf("Model", "Parameter", "Min", "at (UTC)", "Max", "at (UTC)", "Unit", "Hours with values (native)"),
                     ls.arr("summary").map { x -> listOf(t(x["model"]), t(x["name"]), t(x["min"]) + (if (t(x["min_resolution"]) == "I") "*" else ""), t(x["min_valid_utc"]),
                         t(x["max"]) + (if (t(x["max_resolution"]) == "I") "*" else ""), t(x["max_valid_utc"]), t(x["unit"]), "${t(x["hours_with_values"])} (${t(x["native_hours_with_values"])})") },
@@ -198,7 +200,8 @@ object DocBuilder {
                     if (models.none { (it.obj("values")?.get(k) as? Json.Arr)?.items?.any { v -> v != Json.Null } == true }) continue
                     b += Block.H(3, "${t(d["name"])} (${t(d["unit"])}) — every hour")
                     b += Block.P("Layer: ${t(d["layer"])}" + (if (has(d["height_reference"])) "; height ${t(d["height_reference"])}" else "") + (if (has(d["method"])) "; method: ${t(d["method"])}" else "") +
-                        ". * = interpolated hour, ? = unknown resolution, — = not available.")
+                        (if (has(d["derivation"])) "; derivation: ${t(d["derivation"])}" else "") + (if (has(d["temporal"])) "; ${t(d["temporal"])}" else "") +
+                        ". * = interpolated hour (not independent evidence), ? = unknown temporal provenance, — = not available.")
                     b += Block.Table(listOf("Valid (AEST)", "Valid (UTC)") + models.map { t(it["label"]) }, valid.indices.map { i ->
                         listOf(validA.getOrElse(i) { "—" }, valid[i]) + models.map { m ->
                             val v = (m.obj("values")?.get(k) as? Json.Arr)?.items?.getOrNull(i)
@@ -211,16 +214,17 @@ object DocBuilder {
             }
         }
         r.obj("forecast_evolution")?.let { ev ->
-            b += Block.H(2, "Forecast evolution between model runs (stored on this device)")
+            b += Block.H(2, "Snapshot changes between stored and current model evidence (on this device)")
             if (ev.bool("available") != true) b += Block.P(t(ev["note"])) else {
-                b += Block.P("Previous evidence retrieved ${t(ev["previous_retrieved_utc"])} (checked ${t(ev["previous_checked_utc"])}); current checked ${t(ev["current_checked_utc"])}.")
+                b += Block.P("Stored evidence retrieved ${t(ev["previous_retrieved_utc"])} (checked ${t(ev["previous_checked_utc"])}); current checked ${t(ev["current_checked_utc"])}. " +
+                    "Run-to-run claims: ${t(ev["run_to_run_claims"])}.")
                 for (m in ev.arr("models")) {
-                    b += Block.H(3, "${t(m["label"])}: ${t(m["relation"])}")
-                    b += Block.P("Runs: previous ${t(m["previous_run_init_utc"])}, current ${t(m["current_run_init_utc"])}; common valid hours ${t(m["common_valid_hours"])}." +
-                        (if (has(m["reason"])) " ${t(m["reason"])}." else ""))
-                    table(b, listOf("Parameter", "Hours compared", "Largest change", "at (UTC)", "Previous → current there", "Mean change (current − previous)", "Unit"),
-                        m.arr("changes").map { x -> listOf(t(x["name"]), t(x["compared_hours"]), t(x["largest_change"]), t(x["largest_change_valid_utc"]),
-                            "${t(x["previous_value_there"])} → ${t(x["current_value_there"])}", t(x["mean_change_current_minus_previous"]), t(x["unit"])) },
+                    b += Block.H(3, "${t(m["label"])}: ${t(m["category_label"])}")
+                    b += Block.P("Reported runs: stored ${t(m["previous_reported_run_utc"])}, current ${t(m["current_reported_run_utc"])}; common valid hours ${t(m["common_valid_hours"])}; " +
+                        "grid identity ${t(m.obj("grid_identity")?.get("status"))}." + (if (has(m["reason"])) " ${t(m["reason"])}." else ""))
+                    table(b, listOf("Parameter", "Hours compared (native-time)", "Largest change", "at (UTC)", "Stored → current there", "Mean change (current − stored)", "Unit", "Exactness"),
+                        m.arr("changes").map { x -> listOf(t(x["name"]), "${t(x["compared_hours"])} (${t(x["native_hours_compared"])})", t(x["largest_change"]) + (if (t(x["largest_change_resolution"]) == "I") "*" else ""),
+                            t(x["largest_change_valid_utc"]), "${t(x["previous_value_there"])} → ${t(x["current_value_there"])}", t(x["mean_change_current_minus_previous"]), t(x["unit"]), t(x["exactness"])) },
                         "No comparable values.")
                     val nc = m.obj("not_comparable") as? Json.Obj
                     if (nc != null && nc.members.isNotEmpty()) b += Block.P("Not compared: " + nc.members.entries.joinToString("; ") { "${it.key} (${t(it.value)})" } + ".")

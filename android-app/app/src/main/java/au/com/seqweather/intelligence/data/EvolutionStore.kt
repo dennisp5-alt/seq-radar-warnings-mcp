@@ -22,6 +22,8 @@ object EvolutionStore {
             .sorted().joinToString("|")
     }
 
+    private fun checked(p: JSONObject): Long? = p.optString("checked_utc").takeIf { it.isNotBlank() }?.let { runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrNull() }
+
     /** Only the model evidence: no warnings, observations or anything about the person. */
     fun compact(p: JSONObject): JSONObject {
         val out = JSONObject()
@@ -42,6 +44,10 @@ object EvolutionStore {
         if (!previous.has("local_series") && !previous.has("local_evidence")) return
         val a = runKey(previous); val b = runKey(next)
         if (a.isEmpty() || a == b) return
+        // Never keep data that is not older than the response replacing it, and never let older data overwrite newer stored evidence.
+        val pc = checked(previous); val nc = checked(next)
+        if (pc == null || (nc != null && pc >= nc)) return
+        prefs.getString("prev_$cacheKey", null)?.let { stored -> runCatching { checked(JSONObject(stored)) }.getOrNull()?.let { sc -> if (sc >= pc) return } }
         val text = compact(previous).toString()
         if (text.length > MAX_CHARS) return
         val index = (prefs.getString("index", "") ?: "").split(',').filter { it.isNotBlank() && it != cacheKey }

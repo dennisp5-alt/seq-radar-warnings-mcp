@@ -21,7 +21,7 @@ import java.time.Instant
 class EvolutionStoreTest {
     private val prefs = RuntimeEnvironment.getApplication().getSharedPreferences("evo-test", Context.MODE_PRIVATE).also { it.edit().clear().commit() }
     private val now = 1_798_363_800_000L
-    private fun payload(run: String, extra: Boolean = true) = JSONObject("""{"status":"ok","checked_utc":"2026-12-27T03:00:00Z",
+    private fun payload(run: String, extra: Boolean = true, checked: String = if (run.startsWith("2026-12-27")) "2026-12-27T09:00:00Z" else "2026-12-27T03:00:00Z") = JSONObject("""{"status":"ok","checked_utc":"$checked",
         "official_warnings":{"text":"x"},"observations":{"stations":[]},"geography":[{"name":"Toowoomba","latitude":-27.56,"longitude":151.95}],
         "models":[{"model":"ecmwf_ifs025","label":"ECMWF","source_kind":"deterministic","status":"ok","fetched_utc":"2026-12-27T03:00:00Z","run":{"run_init_utc":"$run"}}]
         ${if (extra) ""","local_series":{"schema":"local-series-1","valid_utc":["2026-12-27T09:00:00Z"],"models":[]}""" else ""}}""")
@@ -44,12 +44,23 @@ class EvolutionStoreTest {
     }
 
     @Test fun boundedByAgeAndNumberOfPlaces() {
-        EvolutionStore.remember(prefs, "severe_toowoomba", payload("a"), now - EvolutionStore.MAX_AGE_MS - 1, payload("b"), now)
+        EvolutionStore.remember(prefs, "severe_toowoomba", payload("a", checked = "2026-12-27T03:00:00Z"), now - EvolutionStore.MAX_AGE_MS - 1, payload("b", checked = "2026-12-27T09:00:00Z"), now)
         assertNull("older than 72 h is not used", EvolutionStore.read(prefs, "severe_toowoomba", now))
-        for (i in 1..10) EvolutionStore.remember(prefs, "severe_p$i", payload("a"), now - 1000, payload("b"), now)
+        for (i in 1..10) EvolutionStore.remember(prefs, "severe_p$i", payload("a", checked = "2026-12-27T03:00:00Z"), now - 1000, payload("b", checked = "2026-12-27T09:00:00Z"), now)
         assertNull(EvolutionStore.read(prefs, "severe_p1", now)); assertNull(EvolutionStore.read(prefs, "severe_p2", now))
         assertNotNull(EvolutionStore.read(prefs, "severe_p10", now))
         assertEquals(EvolutionStore.MAX_PLACES, prefs.getString("index", "")!!.split(',').size)
+    }
+
+    @Test fun olderDataNeverReplacesNewerEvidence() {
+        // The replaced response must be older than the new one.
+        EvolutionStore.remember(prefs, "severe_toowoomba", payload("2026-12-26T18:00:00.000Z", checked = "2026-12-27T10:00:00Z"), now - 1000,
+            payload("2026-12-27T00:00:00.000Z", checked = "2026-12-27T09:00:00Z"), now)
+        assertNull(EvolutionStore.read(prefs, "severe_toowoomba", now))
+        // Stored evidence from 06:00 is kept when a candidate from 03:00 arrives later (for example a restored cache).
+        EvolutionStore.remember(prefs, "severe_toowoomba", payload("b", checked = "2026-12-27T06:00:00Z"), now - 1000, payload("c", checked = "2026-12-27T09:00:00Z"), now)
+        EvolutionStore.remember(prefs, "severe_toowoomba", payload("a", checked = "2026-12-27T03:00:00Z"), now - 500, payload("c", checked = "2026-12-27T09:00:00Z"), now)
+        assertEquals("2026-12-27T06:00:00Z", JSONObject(EvolutionStore.read(prefs, "severe_toowoomba", now)!!.first).getString("checked_utc"))
     }
 
     @Test fun snapshotCarriesTheStoredEvidenceOnlyWhenPresent() {

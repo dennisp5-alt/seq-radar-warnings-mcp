@@ -10,7 +10,7 @@ import java.security.MessageDigest
  */
 object ReportBuilder {
     const val SCHEMA = "inv-6"
-    const val ENGINE_VERSION = "1.3.0"
+    const val ENGINE_VERSION = "1.4.0"
     const val RESEARCH_VERSION = "research-0"
 
     const val NOTICE = "This report is an evidence snapshot assembled from data the SEQ Weather app had already retrieved. " +
@@ -61,6 +61,29 @@ object ReportBuilder {
     private fun place(p: PlaceRef) = Json.obj("id" to Json.Str(p.id), "label" to Json.Str(p.label), "region" to Json.Str(p.region),
         "kind" to Json.Str(if (p.isTown) "town" else "curated area"))
 
+    /**
+     * Owner-approved exception to the privacy rule (AR3 decisions, 29 Dec 2026): for the app's predefined curated areas only,
+     * the place centre and model grid cells are exported rounded to 0.01°. Town places (chosen from the device's approximate
+     * location), GPS-derived positions, addresses and custom locations never get coordinates. Rounded values are for
+     * orientation only; grid identity is always decided from the unrounded values, which stay on the device.
+     */
+    const val COORDINATE_RULE = "Place-centre and model-grid coordinates are exported only for the app's predefined curated areas, rounded to 0.01° (about 1 km). " +
+        "They are for orientation only: whether two grid cells are the same is decided from the unrounded values on the device, never from these. " +
+        "Town places (chosen from the device's approximate location), GPS positions, addresses and custom locations are never exported."
+
+    fun curated(p: PlaceRef) = !p.isTown
+
+    private fun ll(p: Pair<BigDecimal, BigDecimal>?): Json = p?.let { Json.obj("latitude" to Json.num(Fmt.coord2(it.first)), "longitude" to Json.num(Fmt.coord2(it.second))) } ?: Json.Null
+
+    private fun coordinates(c: Ctx): Json {
+        if (!curated(c.input.place)) return Json.obj("exported" to Json.Bool(false),
+            "reason" to Json.Str("not exported: town places are chosen from the device's approximate location"), "rule" to Json.Str(COORDINATE_RULE))
+        val centre = EvidenceReader.centre(c.severe)
+        return Json.obj("exported" to Json.Bool(true), "place_centre" to ll(EvidenceReader.latLonOf(centre)),
+            "place_centre_source" to Json.Str("the app's predefined place centre (Worker severe geography, sector centre)"),
+            "precision_degrees" to Json.num(java.math.BigDecimal("0.01")), "rule" to Json.Str(COORDINATE_RULE))
+    }
+
     // ------------------------------------------------------------------ helpers
 
     private fun s(v: String?): Json = Json.str(v)
@@ -105,6 +128,7 @@ object ReportBuilder {
         m["generator"] = Json.obj("engine" to Json.Str("SEQ Weather Investigation Export Engine"), "engine_version" to Json.Str(ENGINE_VERSION))
         m["app_version"] = Json.Str(input.appVersion)
         m["place"] = place(input.place)
+        m["coordinates"] = coordinates(c)
         m["snapshot_reference_utc"] = Json.Str(input.referenceTime.toString())
         m["snapshot_reference_aest"] = s(Fmt.aest(input.referenceTime))
         m["export_utc"] = s(exportUtc)
@@ -181,7 +205,7 @@ object ReportBuilder {
             row("E", "Regional and local daily model forecasts", listOfNotNull(fc?.let { "today's window" }, ol?.let { "7-day outlook" }).joinToString(" and ").ifEmpty { "not cached" },
                 "The app's daily model guidance for $place (grid-cell values for the place, not storm forecasts); attributed in 'forecasts.app_guidance' in the Deep profile."),
         )),
-            "privacy" to Json.Str("Coordinates are not exported (export privacy rule). Distances from the place, model identity, run, valid and lead times, selection method, missing fields and per-value provenance are kept."))
+            "privacy" to Json.Str("Coordinates: only for curated areas, rounded to 0.01° (see 'coordinates'); never for towns or custom locations. Distances from the place, model identity, run, valid and lead times, selection method, missing fields and per-value provenance are kept."))
     }
 
     private fun workerMethods(c: Ctx): Json {
@@ -707,6 +731,7 @@ object ReportBuilder {
             "what_could_happen" to s(Fmt.line(simple?.str("what_could_happen"))), "main_hazards" to s(Fmt.line(simple?.str("main_hazards"))),
             "period_that_matters" to s(simple?.str("period_that_matters")), "where" to s(Fmt.line(simple?.str("where"))),
             "hazards" to Json.arr(hazards),
+            "interpretation_rule" to Json.Str(INGREDIENTS_NOT_PREDICTION),
             "missing_models" to strs(missingModels),
             "app_confidence" to Json.obj("label" to s(conf?.str("label")), "reasons" to strs(conf?.arr("reasons").orEmpty().mapNotNull { (it as? Json.Str)?.value }),
                 "note" to s(Fmt.line(conf?.str("note")))),
@@ -739,17 +764,19 @@ object ReportBuilder {
         }
         val vec = v.value as? Json.Obj
         val speed = vec?.num("speed_kmh")?.value; val dir = vec?.num("from_deg")?.value
-        return Json.obj("parameter" to Json.Str(v.param.key), "name" to Json.Str(v.param.name), "value" to v.value, "unit" to s(v.unit),
-            "speed_kmh" to n(speed), "from_deg" to n(dir), "from_compass" to s(dir?.let { Fmt.compass(it) }),
-            "display" to if (vec != null) s(Fmt.windText(speed, dir)) else Json.Null,
-            "source_value" to if (v.param.key == "freezing_level_agl" && v.available) Json.Str("derived: the provider's freezing level is above mean sea level; " +
-                "this value = provider height − elevation of the point (90 m DEM). The provider value itself is not in this record.") else Json.Null,
+        // Vector parts and the freezing-level source note appear only on the values they apply to (no repeated nulls).
+        val extra = buildList<Pair<String, Json>> {
+            if (vec != null) { add("speed_kmh" to n(speed)); add("from_deg" to n(dir)); add("from_compass" to s(dir?.let { Fmt.compass(it) })); add("display" to s(Fmt.windText(speed, dir))) }
+            if (v.param.key == "freezing_level_agl" && v.available) add("source_value" to Json.Str("derived: the provider's freezing level is above mean sea level; " +
+                "this value = provider height − elevation of the point (90 m DEM). The provider value itself is not in this record."))
+        }
+        return Json.obj(*(listOf("parameter" to Json.Str(v.param.key), "name" to Json.Str(v.param.name), "value" to v.value, "unit" to s(v.unit)) + extra + listOf(
             "status" to Json.Str(v.status), "source_type" to s(v.sourceType),
             "status_note" to if (v.status == "derived") Json.Str("derived from a provider value (the source labels it '${v.sourceType}'; its method describes an adjustment)") else Json.Null, "layer" to Json.Str(v.param.layer),
             "layer_depth_km" to s(depth), "height_reference" to s(v.param.heightReference), "method" to s(Fmt.line(v.method)),
             "converted" to if (knots != null) Json.obj("value" to Json.num(knots), "unit" to Json.Str("kt"), "rule" to Json.Str("km/h ÷ 1.852, one decimal")) else Json.Null,
             "retrieved_utc" to s(retrieved),
-            "provenance_missing" to strs(missing))
+            "provenance_missing" to strs(missing))).toTypedArray())
     }
 
     private fun modelEvidence(c: Ctx, compact: Boolean): Json {
@@ -782,6 +809,7 @@ object ReportBuilder {
                 val vals = if (compact) m.values.filter { it.param.key in COMPACT_KEYS } else m.values
                 Json.obj("ref" to Json.Str(m.ref), "model" to Json.Str(m.model), "label" to Json.Str(m.label), "source_kind" to s(m.sourceKind),
                     "role" to Json.Str(m.role.id), "category" to Json.Str(m.role.label), "point" to s(m.point), "distance_from_place_km" to n(m.distanceKm),
+                    "grid_cell_centre_rounded" to if (curated(c.input.place)) ll(m.gridLatLon) else Json.Null,
                     "elevation_m" to (m.elevationM ?: Json.Null), "elevation_source" to Json.Str(ELEVATION_SOURCE), "run_init_utc" to s(m.runInitUtc), "run_init_aest" to s(Fmt.aest(Fmt.instant(m.runInitUtc))),
                     "valid_time_aest" to s(m.validLocal), "lead_hours" to n(m.leadHours), "selection" to Json.Str(m.source),
                     "comparison_key" to Json.Str("${m.model} | run ${m.runInitUtc ?: "?"} | valid ${m.validLocal ?: "?"} | ${m.point ?: "?"}"),
@@ -876,11 +904,8 @@ object ReportBuilder {
                     d.arr("models").mapNotNull { (it as? Json.Str)?.value }.joinToString(", ").ifEmpty { "not listed" } + ".", emptyList(), "simple.model_disagreement (Worker)", null)
         }
         out.getValue(Bucket.CONFLICTING) += c.conflicts
-        // Official forecast wording versus the app's class: only explicit, comparable official wording can conflict (AR3).
-        officialComparison(c).filter { it.conflict }.forEach { x ->
-            out.getValue(Bucket.CONFLICTING) += Finding(Bucket.CONFLICTING, Aspect.INITIATION, x.text, emptyList(),
-                "official forecast wording (town précis and district forecast) vs severe.daily[].levels.development", null)
-        }
+        // Official forecast wording versus the app's class is a product difference, never a conflicting finding (AR3 decisions):
+        // it is reported in forecasts.official_bom.comparison_with_app and severe_structure.initiation instead.
         // Missing.
         val missing = out.getValue(Bucket.MISSING)
         for (k in requiredFeeds(c.profile)) if (c.input.feed(k)?.payloadJson == null)
@@ -1000,6 +1025,12 @@ object ReportBuilder {
     /** Whether the BOM town forecast is the place's own (same name) or a representative town for it. */
     private fun townIsLocal(c: Ctx, town: String?): Boolean = town != null && town.equals(c.input.place.label, ignoreCase = true)
 
+    /** The app's classes describe model storm ingredients; they are never a forecast that storms will occur (AR3 decisions). */
+    const val INGREDIENTS_NOT_PREDICTION = "The app's classes describe storm ingredients in model output. Supportive ingredients are not a prediction that storms will occur, " +
+        "and weak ingredients are not a prediction that they will not; neither is a probability or a warning."
+    const val PRODUCT_DIFFERENCE = "A difference between products, not a scientific contradiction: the official forecast is a public forecast of weather, " +
+        "the app class describes model storm ingredients and is not a prediction that storms will occur. The official forecast takes precedence."
+
     data class Comparison(val date: String, val relation: String, val conflict: Boolean, val text: String, val appClass: String?)
 
     /**
@@ -1023,13 +1054,14 @@ object ReportBuilder {
             val negation = listOfNotNull(o.townText, o.districtText).any { STORM_NEGATION.containsMatchIn(it) }
             val quote = o.districtSentences.firstOrNull()?.let { " (\"$it\")" } ?: ""
             val app = "the app's development class for that day is '$label'"
-            val products = "These are different products (public forecast wording and an ingredient-based environment class), not a like-for-like measurement; the official forecast takes precedence."
+            // Official wording and the app's ingredient class are different products: they can differ, but they never
+            // contradict each other scientifically (AR3 decisions). 'conflict' therefore stays false for every relation.
             val (relation, conflict, text) = when {
-                negation && lvl >= 2 -> Triple("explicit_contradiction", true,
-                    "${o.date}: official wording explicitly rules out thunderstorms while $app. $products")
-                mention && lvl == 0 -> Triple("official_storm_wording_app_lowest", true,
+                negation && lvl >= 2 -> Triple("difference_official_rules_out_storms_app_ingredients_supportive", false,
+                    "${o.date}: official wording explicitly rules out thunderstorms while $app. $PRODUCT_DIFFERENCE")
+                mention && lvl == 0 -> Triple("difference_official_storm_wording_app_lowest", false,
                     "${o.date}: " + (if (o.townStatus == "mentioned") "$townName mentions thunderstorms" else "$districtName mentions thunderstorms$quote") +
-                        ", while $app. $products")
+                        ", while $app. $PRODUCT_DIFFERENCE")
                 mention -> Triple("consistent", false,
                     "${o.date}: " + (if (o.townStatus == "mentioned") "$townName mentions thunderstorms" else
                         "${townName.replaceFirstChar { it.uppercase() }} does not explicitly mention thunderstorms; $districtName does$quote") + ". The app's development class is '$label'. Not a contradiction.")
@@ -1080,7 +1112,10 @@ object ReportBuilder {
                 "'not_mentioned' is never an official prediction that thunderstorms will not occur; a short précis often omits them when the district wording includes them. " +
                 "storm_mentioned is the town précis only (kept for continuity)."),
             "comparison_with_app" to Json.arr(officialComparison(c).map { x -> Json.obj("date_aest" to Json.Str(x.date), "relation" to Json.Str(x.relation),
-                "contradiction" to Json.Bool(x.conflict), "app_development_class" to s(x.appClass), "text" to Json.Str(x.text)) }),
+                "product_difference" to Json.Bool(x.relation.startsWith("difference_")), "contradiction" to Json.Bool(x.conflict),
+                "app_development_class" to s(x.appClass), "text" to Json.Str(x.text)) }),
+            "comparison_rule" to Json.Str("Official forecast wording and the app's environment class are compared for context only. A difference between them is reported " +
+                "as a product difference, never as a scientific contradiction. $INGREDIENTS_NOT_PREDICTION"),
             "official_page" to s(bom?.str("official_page")))
         val outlook = c.json(FeedKind.OUTLOOK)
         val fc = c.json(FeedKind.FORECAST)

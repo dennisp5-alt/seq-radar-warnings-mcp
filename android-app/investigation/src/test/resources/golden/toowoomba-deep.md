@@ -5,17 +5,19 @@ This report is an evidence snapshot assembled from data the SEQ Weather app had 
 | Snapshot |  |
 | --- | --- |
 | Place | Toowoomba (Darling Downs; curated area, id toowoomba) |
+| Place centre | -27.56, 151.95 (rounded to 0.01°; orientation only) |
 | Profile | deep (schema inv-6) |
+| Export option | Full evidence: Every hourly table and all provenance. The Compact investigation export is a summary of this same evidence (same evidence hash). |
 | Snapshot reference time | Sun 27 Dec 2026 14:10 AEST (2026-12-27T04:10:00Z) |
 | Export time (UTC) | 2026-12-27T04:11:00Z |
 | App version | 0.9.4-test |
-| Engine | SEQ Weather Investigation Export Engine 1.3.0 |
+| Engine | SEQ Weather Investigation Export Engine 1.4.0 |
 | Worker method versions | severe 1.0.0-experimental |
 | Evidence hash (SHA-256) | a09bae43423ace239482c71ccc146b2928d1f7aba38ee6ef46453158e1c69a9f |
 
 ## Data sources, freshness and completeness
 
-Report validation: passed (17 consistency rules checked before rendering).
+Report validation: passed (19 consistency rules checked before rendering).
 
 Feed availability: every feed this profile needs is cached and readable. Freshness: fresh under the app's rules: Severe weather ingredients (app assessment), Atmospheric parameters (models), 7-day model outlook (app), At-a-glance summary (app), Official BOM forecast; age shown only, no freshness rule: Official warnings (BOM and Queensland Government), Station observations (BOM), Today's model forecast (app). Evidence: official warning feed read yes; station observation for the place yes; model evidence yes; local common-hour model evidence (Worker local_evidence) no; model values at the place itself (local or most-supportive pick) yes.
 
@@ -33,7 +35,7 @@ Complete for this profile: every required feed is cached, readable and not stale
 | D. Representative station observations | present | Toowoomba (4.9 km from the place); regional station readings in 'observations.regional_stations'. |
 | E. Regional and local daily model forecasts | today's window and 7-day outlook | The app's daily model guidance for Toowoomba (grid-cell values for the place, not storm forecasts); attributed in 'forecasts.app_guidance' in the Deep profile. |
 
-Coordinates are not exported (export privacy rule). Distances from the place, model identity, run, valid and lead times, selection method, missing fields and per-value provenance are kept.
+Coordinates: only for curated areas, rounded to 0.01° (see 'coordinates'); never for towns or custom locations. Distances from the place, model identity, run, valid and lead times, selection method, missing fields and per-value provenance are kept.
 
 | Feed | Availability | Retrieved (AEST) | Age (min) | Freshness | Saved copy | Note |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -172,7 +174,7 @@ Alignment: 2 models' most-supportive picks fall at Toowoomba at the same hour (M
 
 ### NOAA GFS — most-supportive pick at the place (Toowoomba)
 
-Distance 4.9 km; elevation 598 m (90 m DEM, not model terrain); run Sun 27 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 19:00 AEST; lead 39 h; selection evidence.
+Distance 4.9 km; grid cell centre -27.59, 151.99 (rounded 0.01°); elevation 598 m (90 m DEM, not model terrain); run Sun 27 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 19:00 AEST; lead 39 h; selection evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |
@@ -199,7 +201,7 @@ Comparison key: ncep_gfs_seamless | run 2026-12-26T18:00:00.000Z | valid 2026-12
 
 ### UK Met Office Global 10 km — most-supportive pick at the place (Toowoomba)
 
-Distance 6.1 km; elevation 598 m (90 m DEM, not model terrain); run Sun 27 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 19:00 AEST; lead 39 h; selection evidence.
+Distance 6.1 km; grid cell centre -27.56, 152.02 (rounded 0.01°); elevation 598 m (90 m DEM, not model terrain); run Sun 27 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 19:00 AEST; lead 39 h; selection evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |
@@ -226,7 +228,7 @@ Comparison key: ukmo_global_deterministic_10km | run 2026-12-26T18:00:00.000Z | 
 
 ### ECMWF IFS 0.25° — regional most-supportive pick (Gatton)
 
-Distance 30 km; elevation 110 m (90 m DEM, not model terrain); run Sun 27 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 20:00 AEST; lead 40 h; selection evidence.
+Distance 30 km; grid cell centre -27.5, 152.25 (rounded 0.01°); elevation 110 m (90 m DEM, not model terrain); run Sun 27 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 20:00 AEST; lead 40 h; selection evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |
@@ -253,7 +255,7 @@ Comparison key: ecmwf_ifs025 | run 2026-12-26T18:00:00.000Z | valid 2026-12-28T2
 
 ### DWD ICON Global — regional most-supportive pick (Gatton)
 
-Distance 32.7 km; elevation 110 m (90 m DEM, not model terrain); run Sun 27 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 18:00 AEST; lead 38 h; selection evidence.
+Distance 32.7 km; grid cell centre -27.61, 152.28 (rounded 0.01°); elevation 110 m (90 m DEM, not model terrain); run Sun 27 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 18:00 AEST; lead 38 h; selection evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |

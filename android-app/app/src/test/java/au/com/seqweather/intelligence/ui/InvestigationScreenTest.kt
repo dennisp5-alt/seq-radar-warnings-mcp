@@ -19,6 +19,7 @@ import au.com.seqweather.intelligence.data.InvestigationSnapshot
 import au.com.seqweather.intelligence.data.WeatherPlace
 import au.com.seqweather.intelligence.data.WeatherUiState
 import au.com.seqweather.intelligence.investigation.FeedKind
+import au.com.seqweather.intelligence.investigation.Detail
 import au.com.seqweather.intelligence.investigation.Format
 import au.com.seqweather.intelligence.investigation.InvestigationEngine
 import au.com.seqweather.intelligence.investigation.JsonParser
@@ -112,6 +113,32 @@ class InvestigationScreenTest {
         assertEquals(clip.lines().take(30).joinToString("\n"), previewFirstChunk())
         compose.onNodeWithTag("investigation-screen").performScrollToNode(hasTestTag("investigation-message"))
         compose.onNodeWithTag("investigation-message").assertTextContains("Copied", substring = true)
+    }
+
+    @Test fun compactInvestigationIsTheSameEvidenceAsFullAndCopiesExactlyThePreview() {
+        compose.setContent { WeatherTheme { InvestigationScreen(state(), beforeExternalApp = {}) } }
+        waitForResult()
+        compose.onNodeWithTag("investigation-screen").performScrollToIndex(0)
+        compose.onNodeWithTag("profile-severe").performClick()
+        compose.onNodeWithTag("investigation-screen").performScrollToNode(hasTestTag("detail-compact"))
+        compose.onNodeWithTag("detail-full").assertIsSelected()
+        compose.onNodeWithTag("detail-compact").assertHeightIsAtLeast(48.dp).performClick()
+        compose.onNodeWithTag("investigation-screen").performScrollToIndex(0)
+        compose.onNodeWithTag("format-json").performClick()
+        waitForPreviewContaining("\"option\": \"compact\"")
+        compose.onNodeWithTag("investigation-screen").performScrollToNode(hasTestTag("action-copy"))
+        compose.onNodeWithTag("action-copy").performClick()
+        compose.waitForIdle()
+        val cm = compose.activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val clip = cm.primaryClip!!.getItemAt(0).text.toString()
+        val ref = Regex("\"snapshot_reference_utc\": \"([^\"]+)\"").find(clip)!!.groupValues[1]
+        val exp = Regex("\"export_utc\": \"([^\"]+)\"").find(clip)!!.groupValues[1]
+        val input = InvestigationSnapshot.from(state(), au.com.seqweather.intelligence.BuildConfig.VERSION_NAME, Instant.parse(ref))
+        val compact = InvestigationEngine.export(input, Profile.SEVERE, Format.JSON, Instant.parse(exp), Detail.COMPACT)
+        val full = InvestigationEngine.export(input, Profile.SEVERE, Format.JSON, Instant.parse(exp), Detail.FULL)
+        assertEquals(compact.content, clip)
+        assertEquals(full.evidenceHash, compact.evidenceHash)
+        assertTrue(compact.fileName.contains("-severe-compact-"))
     }
 
     /** Every preview chunk, joined: the whole text the screen shows. */

@@ -47,6 +47,8 @@ data class ModelRec(
     /** "local_evidence" (every model at the place, one common hour) or "evidence" (each model's own most-supportive hour and point). */
     val source: String,
     val note: String?,
+    /** The model grid cell centre exactly as the Worker returned it: internal only (grid identity); exported rounded, curated places only. */
+    val gridLatLon: Pair<BigDecimal, BigDecimal>? = null,
 ) {
     fun v(key: String): ValueRec? = values.firstOrNull { it.param.key == key }
     val valid: Instant? get() = Fmt.local(validLocal)
@@ -77,6 +79,7 @@ object EvidenceReader {
         return geo.firstOrNull { it.str("sector") == "centre" } ?: geo.firstOrNull()
     }
 
+    fun latLonOf(o: Json?): Pair<BigDecimal, BigDecimal>? = latLon(o)
     private fun latLon(o: Json?): Pair<BigDecimal, BigDecimal>? {
         val la = o?.num("latitude")?.value ?: return null
         val lo = o.num("longitude")?.value ?: return null
@@ -130,7 +133,7 @@ object EvidenceReader {
             }
             return ModelRec("${when (role) { Role.LOCAL -> "local"; Role.PICK_AT_PLACE -> "pick-at-place"; Role.REGIONAL -> "regional-pick" }}-${n + 1}-${e.str("model") ?: "unknown"}", e.str("model") ?: "unknown", e.str("label") ?: e.str("model") ?: "unknown model",
                 e.str("source_kind"), role, point, dist, grid?.num("elevation_m"), run, validLocal, lead, values(aligned), missing, source,
-                if (aligned !is Json.Obj) (e.str("note") ?: "no output at this hour") else null)
+                if (aligned !is Json.Obj) (e.str("note") ?: "no output at this hour") else null, gridLL)
         }
         // local_evidence (when present) is the local common-hour category; every evidence[] entry is a most-supportive pick,
         // at the place or regional. Both categories are kept, never merged.

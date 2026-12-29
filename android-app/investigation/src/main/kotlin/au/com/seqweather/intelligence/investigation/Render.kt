@@ -42,7 +42,9 @@ object DocBuilder {
         val place = r.obj("place")
         b += Block.Table(listOf("Snapshot", ""), listOf(
             listOf("Place", "${t(place?.get("label"))} (${t(place?.get("region"))}; ${t(place?.get("kind"))}, id ${t(place?.get("id"))})"),
+            listOf("Place centre", r.obj("coordinates")?.let { co -> if (co.bool("exported") == true) co.obj("place_centre")?.let { "${t(it["latitude"])}, ${t(it["longitude"])} (rounded to 0.01°; orientation only)" } ?: "not in this snapshot" else t(co["reason"]) } ?: "—"),
             listOf("Profile", "${t(r["profile"])} (schema ${t(r["schema"])})"),
+            listOf("Export option", r.obj("export_detail")?.let { "${t(it["title"])}: ${t(it["note"])}" } ?: "Full evidence"),
             listOf("Snapshot reference time", "${t(r["snapshot_reference_aest"])} (${t(r["snapshot_reference_utc"])})"),
             listOf("Export time (UTC)", t(r["export_utc"])),
             listOf("App version", t(r["app_version"])),
@@ -64,6 +66,10 @@ object DocBuilder {
                 "Data age: ${t(tc.obj("data_freshness_and_coverage")?.get("rule"))} Observation age: ${t(tc.obj("data_freshness_and_coverage")?.get("observation_age_minutes"))} min; model initialisation: " +
                     tc.obj("data_freshness_and_coverage")?.arr("model_initialisation").orEmpty().joinToString("; ") { "${t(it["model"])} ${t(it["run_init_utc"])} (${t(it["initialisation_age_hours_at_snapshot"])} h before the snapshot)" }.ifEmpty { "not in this snapshot" } + ".",
                 "Scientific parameters: ${t(tc.obj("scientific_parameter_completeness")?.get("summary"))}"))
+        }
+        r.obj("export_detail")?.arr("summarised")?.takeIf { it.isNotEmpty() }?.let { sm ->
+            b += Block.P("Summarised in this Compact investigation export (the Full evidence export has every value):")
+            b += Block.Bullets(sm.map { "${t(it["section"])}: kept ${t(it["kept"])}." })
         }
         r.obj("evidence_inventory")?.let { inv ->
             b += Block.Table(listOf("Evidence", "Status", "Detail"), inv.arr("items").map { x -> listOf("${t(x["id"])}. ${t(x["name"])}", t(x["status"]), t(x["text"])) })
@@ -95,8 +101,11 @@ object DocBuilder {
                 if (n == 0) continue
                 b += Block.P("${t(g["label"])}: $n.")
                 val items = detailed.filter { it.str("lifecycle") == id }
-                b += Block.Bullets(if (items.isNotEmpty()) items.map { warn(it) + (if (has(it["lifecycle_note"])) " ${t(it["lifecycle_note"])}" else "") }
-                    else g.arr("entries").map { e -> "${t(e["title"])} — ${t(e["issuer"])}; ${t(e["relevance"])}; issued ${t(e["issued_utc"])}" + (if (has(e["note"])) ". ${t(e["note"])}" else "") })
+                // Entries with full detail first; any entry of the group without it (Compact view) from the group's own list.
+                val shownKeys = items.map { "${t(it["title"])}|${t(it["issuer"])}" }.toMutableList()
+                val rest = g.arr("entries").filter { e -> !shownKeys.remove("${t(e["title"])}|${t(e["issuer"])}") }
+                b += Block.Bullets(items.map { warn(it) + (if (has(it["lifecycle_note"])) " ${t(it["lifecycle_note"])}" else "") } +
+                    rest.map { e -> "${t(e["title"])} — ${t(e["issuer"])}; ${t(e["relevance"])}; issued ${t(e["issued_utc"])}" + (if (has(e["note"])) ". ${t(e["note"])}" else "") })
             }
             b += Block.P(t(w?.get("lifecycle_rule")))
             b += Block.P("Issuers in the feed: ${t(w?.get("issuers")).ifBlank { "none" }}.")
@@ -201,7 +210,7 @@ object DocBuilder {
             if (has(me["shown"])) b += Block.P(t(me["shown"]))
             for (m in me.arr("records")) {
                 b += Block.H(3, "${t(m["label"])} — ${t(m["category"])}${if (has(m["point"])) " (${t(m["point"])})" else ""}")
-                b += Block.P("Distance ${t(m["distance_from_place_km"])} km; elevation ${t(m["elevation_m"])} m (90 m DEM, not model terrain); run ${t(m["run_init_aest"])}; " +
+                b += Block.P("Distance ${t(m["distance_from_place_km"])} km" + (m.obj("grid_cell_centre_rounded")?.let { "; grid cell centre ${t(it["latitude"])}, ${t(it["longitude"])} (rounded 0.01°)" } ?: "") + "; elevation ${t(m["elevation_m"])} m (90 m DEM, not model terrain); run ${t(m["run_init_aest"])}; " +
                     "valid ${Fmt.aest(Fmt.local((m["valid_time_aest"] as? Json.Str)?.value)) ?: "unknown"}; lead ${t(m["lead_hours"])} h; selection ${t(m["selection"])}." +
                     (if (m.arr("provenance_missing").isNotEmpty()) " Provenance not supplied: ${t(m["provenance_missing"])}." else "") + (if (has(m["note"])) " ${t(m["note"])}." else ""))
                 table(b, listOf("Parameter", "Value", "Status", "Layer", "Method"), m.arr("values").map { v ->

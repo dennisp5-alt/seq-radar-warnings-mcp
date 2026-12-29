@@ -150,3 +150,13 @@ Engine 1.2.1. The evidence hash form is unchanged.
 - **`observations`**: `place_station.setting`, `nearby_stations` (other stations the observation feed supplies, each as measured, with setting, distance and whether it is contemporaneous) and an explicit running-total rain note.
 - **`completeness.three_concepts`**: feeds retrieved; data age (observation age and each model's initialisation age, separate from retrieval age); scientific parameter completeness (each model's unavailable fields).
 - **Validation**: 17 rules (adds lifecycle counts, ended warnings shown as current, absence treated as contradiction, freezing-level direction, unlabelled partial blocks and unformatted vectors).
+
+## `inv-6` revision for the AR3 decisions (29 Dec 2026, engine 1.4.0)
+
+The schema identifier stays `inv-6` (unreleased draft); these fields are added or changed:
+
+- **Product differences**: `forecasts.official_bom.comparison_with_app[].contradiction` is always false. A difference between official wording and the app's class has `product_difference: true` and a relation starting `difference_` (`difference_official_rules_out_storms_app_ingredients_supportive`, `difference_official_storm_wording_app_lowest`). Such differences never appear in `evidence.conflicting`. `app_assessment.interpretation_rule` and `comparison_rule` state that supportive ingredients are not a prediction that storms will occur.
+- **`coordinates`** (owner-approved exception): curated areas only. `place_centre` and each model record's `grid_cell_centre_rounded` are rounded to 0.01°. Town places (chosen from the device's approximate location) get `exported: false`. Grid identity is never decided from rounded values.
+- **`export_detail`**: `option` `full` or `compact`. The Compact investigation export is `Compact.view` of the same report: same evidence hash and validation, with `summarised` naming each shortened part (other and not-current warning entries, which stay listed in `lifecycle_groups`; full district text, whose storm sentences stay verbatim).
+- **Repetition**: pretty JSON writes arrays of plain values on one line; vector parts (`speed_kmh`, `from_deg`, `from_compass`, `display`) and `source_value` appear only on the values they apply to.
+- **Validation**: 19 rules (adds forecast/app-class differences reported as contradictions, and coordinates for towns or more precise than 0.01°).

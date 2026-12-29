@@ -51,6 +51,7 @@ import androidx.core.content.FileProvider
 import au.com.seqweather.intelligence.BuildConfig
 import au.com.seqweather.intelligence.data.InvestigationSnapshot
 import au.com.seqweather.intelligence.data.WeatherUiState
+import au.com.seqweather.intelligence.investigation.Detail
 import au.com.seqweather.intelligence.investigation.Format
 import au.com.seqweather.intelligence.investigation.InvestigationEngine
 import au.com.seqweather.intelligence.investigation.InvestigationExport
@@ -67,11 +68,12 @@ data class InvestigationResult(val export: InvestigationExport, val complete: Bo
 
 object InvestigationRunner {
     /** Builds the report once and renders the selected format from it, so the preview is exactly the exported text. */
-    fun run(state: WeatherUiState, referenceMs: Long, profile: Profile, format: Format, exportTime: Instant): InvestigationResult {
+    fun run(state: WeatherUiState, referenceMs: Long, profile: Profile, format: Format, exportTime: Instant, detail: Detail = Detail.FULL): InvestigationResult {
         val t0 = System.nanoTime()
         val input = InvestigationSnapshot.from(state, BuildConfig.VERSION_NAME, Instant.ofEpochMilli(referenceMs))
         val report = InvestigationEngine.report(input, profile, exportTime)
-        val export = InvestigationEngine.exportFrom(input, report, profile, format)
+        // Compact is a view of this same report (same evidence hash); Standard has no Compact option.
+        val export = InvestigationEngine.exportFrom(input, report, profile, format, if (profile == Profile.STANDARD) Detail.FULL else detail)
         val ms = (System.nanoTime() - t0) / 1_000_000
         val sources = report.arr("sources")
         val comp = report.obj("completeness")
@@ -110,17 +112,19 @@ fun InvestigationScreen(data: WeatherUiState, beforeExternalApp: () -> Unit) {
     var referenceMs by rememberSaveable { mutableStateOf(System.currentTimeMillis()) }
     var profileId by rememberSaveable { mutableStateOf(Profile.STANDARD.id) }
     var formatId by rememberSaveable { mutableStateOf(Format.MARKDOWN.id) }
+    var detailId by rememberSaveable { mutableStateOf(Detail.FULL.id) }
     var message by remember { mutableStateOf<String?>(null) }
     val profile = Profile.entries.first { it.id == profileId }
     val format = Format.entries.first { it.id == formatId }
+    val detail = Detail.entries.first { it.id == detailId }
     var result by remember { mutableStateOf<InvestigationResult?>(null) }
     var failure by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(referenceMs, profileId, formatId, data.place.id) {
+    LaunchedEffect(referenceMs, profileId, formatId, detailId, data.place.id) {
         result = null; failure = null
         try {
-            val r = withContext(Dispatchers.Default) { InvestigationRunner.run(data, referenceMs, profile, format, Instant.now()) }
-            Log.i("SEQInvestigation", "generated profile=${profile.id} format=${format.id} chars=${r.export.content.length} ms=${r.generationMs}")
+            val r = withContext(Dispatchers.Default) { InvestigationRunner.run(data, referenceMs, profile, format, Instant.now(), detail) }
+            Log.i("SEQInvestigation", "generated profile=${profile.id} format=${format.id} detail=${r.export.detail.id} chars=${r.export.content.length} ms=${r.generationMs}")
             result = r
         } catch (e: Exception) {
             failure = "The report could not be generated (${e.javaClass.simpleName}). The weather screens are unaffected."
@@ -158,6 +162,18 @@ fun InvestigationScreen(data: WeatherUiState, beforeExternalApp: () -> Unit) {
                         modifier = Modifier.heightIn(min = 48.dp).testTag("profile-${p.id}"),
                         colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Cyan, selectedLabelColor = Ink, labelColor = TextMain))
                 }
+            }
+            if (profile != Profile.STANDARD) {
+                Text("Export", color = TextMain, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Detail.entries.forEach { d ->
+                        FilterChip(selected = d == detail, onClick = { detailId = d.id }, label = { Text(d.title) },
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("detail-${d.id}"),
+                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Cyan, selectedLabelColor = Ink, labelColor = TextMain))
+                    }
+                }
+                Text(if (detail == Detail.FULL) "Every hourly table and all provenance, for detailed scientific investigation."
+                    else "The same evidence, with hourly tables summarised as changes, peaks and model differences, for an AI assistant.", color = TextMuted, fontSize = 13.sp)
             }
             Text("Format", color = TextMain, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

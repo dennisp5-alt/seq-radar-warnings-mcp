@@ -5,17 +5,19 @@ This report is an evidence snapshot assembled from data the SEQ Weather app had 
 | Snapshot |  |
 | --- | --- |
 | Place | Mooloolah Valley (Sunshine Coast hinterland; curated area, id mooloolah) |
+| Place centre | -26.77, 152.96 (rounded to 0.01°; orientation only) |
 | Profile | deep (schema inv-6) |
+| Export option | Full evidence: Every hourly table and all provenance. The Compact investigation export is a summary of this same evidence (same evidence hash). |
 | Snapshot reference time | Sun 27 Dec 2026 14:10 AEST (2026-12-27T04:10:00Z) |
 | Export time (UTC) | 2026-12-27T04:11:00Z |
 | App version | 0.9.4-test |
-| Engine | SEQ Weather Investigation Export Engine 1.3.0 |
+| Engine | SEQ Weather Investigation Export Engine 1.4.0 |
 | Worker method versions | severe 1.0.0-experimental |
 | Evidence hash (SHA-256) | 68e74336742a9bc9f8c970148dea938e607aaf8d95c11dffc2a80a3ccc722096 |
 
 ## Data sources, freshness and completeness
 
-Report validation: passed (17 consistency rules checked before rendering).
+Report validation: passed (19 consistency rules checked before rendering).
 
 Feed availability: every feed this profile needs is cached and readable. Freshness: fresh under the app's rules: Severe weather ingredients (app assessment), Atmospheric parameters (models), 7-day model outlook (app), At-a-glance summary (app), Official BOM forecast; age shown only, no freshness rule: Official warnings (BOM and Queensland Government), Station observations (BOM), Today's model forecast (app). Evidence: official warning feed read yes; station observation for the place yes; model evidence yes; local common-hour model evidence (Worker local_evidence) no; model values at the place itself (local or most-supportive pick) no.
 
@@ -33,7 +35,7 @@ Complete for this profile: every required feed is cached, readable and not stale
 | D. Representative station observations | present | Sunshine Coast Airport (22.6 km from the place); regional station readings in 'observations.regional_stations'. |
 | E. Regional and local daily model forecasts | today's window and 7-day outlook | The app's daily model guidance for Mooloolah Valley (grid-cell values for the place, not storm forecasts); attributed in 'forecasts.app_guidance' in the Deep profile. |
 
-Coordinates are not exported (export privacy rule). Distances from the place, model identity, run, valid and lead times, selection method, missing fields and per-value provenance are kept.
+Coordinates: only for curated areas, rounded to 0.01° (see 'coordinates'); never for towns or custom locations. Distances from the place, model identity, run, valid and lead times, selection method, missing fields and per-value provenance are kept.
 
 | Feed | Availability | Retrieved (AEST) | Age (min) | Freshness | Saved copy | Note |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -162,7 +164,7 @@ Alignment: Regional most-supportive picks only: no local severe-assessment profi
 
 ### UK Met Office Global 10 km — regional most-supportive pick (Nambour)
 
-Distance 16.2 km; elevation 21 m (90 m DEM, not model terrain); run Sun 27 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 15:00 AEST; lead 35 h; selection evidence.
+Distance 16.2 km; grid cell centre -26.63, 153 (rounded 0.01°); elevation 21 m (90 m DEM, not model terrain); run Sun 27 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 15:00 AEST; lead 35 h; selection evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |
@@ -189,7 +191,7 @@ Comparison key: ukmo_global_deterministic_10km | run 2026-12-26T18:00:00.000Z | 
 
 ### ECMWF IFS 0.25° — regional most-supportive pick (Caboolture)
 
-Distance 26.4 km; elevation 21 m (90 m DEM, not model terrain); run Sun 27 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 16:00 AEST; lead 36 h; selection evidence.
+Distance 26.4 km; grid cell centre -27, 153 (rounded 0.01°); elevation 21 m (90 m DEM, not model terrain); run Sun 27 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 16:00 AEST; lead 36 h; selection evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |
@@ -216,7 +218,7 @@ Comparison key: ecmwf_ifs025 | run 2026-12-26T18:00:00.000Z | valid 2026-12-28T1
 
 ### DWD ICON Global — regional most-supportive pick (Caboolture)
 
-Distance 37.2 km; elevation 21 m (90 m DEM, not model terrain); run Sun 27 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 16:00 AEST; lead 36 h; selection evidence.
+Distance 37.2 km; grid cell centre -27.1, 152.95 (rounded 0.01°); elevation 21 m (90 m DEM, not model terrain); run Sun 27 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 16:00 AEST; lead 36 h; selection evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |
@@ -243,7 +245,7 @@ Comparison key: dwd_icon_global | run 2026-12-26T18:00:00.000Z | valid 2026-12-2
 
 ### NOAA GFS — regional most-supportive pick (Esk)
 
-Distance 72 km; elevation 113 m (90 m DEM, not model terrain); run Sun 27 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 17:00 AEST; lead 37 h; selection evidence.
+Distance 72 km; grid cell centre -27.24, 152.46 (rounded 0.01°); elevation 113 m (90 m DEM, not model terrain); run Sun 27 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 17:00 AEST; lead 37 h; selection evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |

@@ -182,6 +182,11 @@ object JsonWriter {
             is Json.Str -> quote(b, v.value)
             is Json.Arr -> {
                 if (v.items.isEmpty()) { b.append("[]"); return }
+                // Pretty form: an array of plain values (numbers, strings, booleans, nulls) stays on one line, which removes
+                // the per-value line breaks of hourly series without changing any value (AR3: structural repetition).
+                if (indent != null && v.items.all { it !is Json.Arr && it !is Json.Obj }) {
+                    b.append('['); v.items.forEachIndexed { n, x -> if (n > 0) b.append(", "); write(b, x, sorted, indent, level + 1) }; b.append(']'); return
+                }
                 b.append('[')
                 v.items.forEachIndexed { n, x ->
                     if (n > 0) b.append(',')

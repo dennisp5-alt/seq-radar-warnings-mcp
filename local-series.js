@@ -12,7 +12,7 @@
 //   UK Met Office Global 10 km: hourly, 3-hourly after 54 h, 6-hourly after 144 h (open-meteo.com/en/docs/ukmo-api)
 // An ensemble-control fallback, or a run without a known initialisation time, is U for every hour.
 
-export const SERIES_SCHEMA = 'local-series-2';
+export const SERIES_SCHEMA = 'local-series-3';
 
 export const NATIVE_STEPS = Object.freeze({
  ecmwf_ifs025: { steps: [[0, 3], [144, 6]], source: 'https://open-meteo.com/en/docs/ecmwf-api', single_grid: true, grid: 'ECMWF IFS 0.25° open data' },
@@ -50,10 +50,19 @@ export const SERIES_PARAMS = Object.freeze([
  ['low_level_shear', r => r.shear_low_kmh, 'km/h', 'approximation', '10 m to 850 hPa vector difference', '10 m to 850 hPa', null, 'mixed', DER, INST],
  ['low_level_shear_depth', r => r.shear_low_depth_km, 'km', 'calculated', 'height of 850 hPa above ground', '10 m to 850 hPa', 'above ground level (AGL)', 'mixed', DER, INST],
  ['freezing_level_agl', r => r.fzl_agl_m, 'm', null, null, 'height of 0 °C', 'above ground level (AGL)', 'mixed', 'provider freezing level minus ground height, or vertical interpolation between 850–500 hPa (see the model\'s types)', INST],
+ ['freezing_level_asl', r => r.fzl_asl_m, 'm', null, 'the source height before the ground elevation is subtracted: the provider\'s freezing_level_height where supplied, otherwise interpolated between 850–500 hPa (see the model\'s types)', 'height of 0 °C', 'above mean sea level (ASL)', 'mixed', 'provider field, or vertical interpolation between 850–500 hPa (see the model\'s types)', INST],
  ['cloud_base_estimate', r => r.lcl_m, 'm', 'estimated', '≈125 m × (T − Td) (Espy)', 'cloud base', 'above ground level (AGL)', 'surface', EST, INST],
  ['mean_wind_850_300_speed', r => r.mean_wind?.speed_kmh ?? null, 'km/h', 'estimated', 'mean of 850, 700, 500, 300 hPa winds', '850–300 hPa', null, 'pressure', DER, INST],
  ['mean_wind_850_300_from', r => r.mean_wind?.from_deg ?? null, '°', 'estimated', 'direction the mean 850–300 hPa wind blows from', '850–300 hPa', null, 'pressure', DER, INST],
+ ['wind_10m_speed', r => r.wind_10m?.speed_kmh ?? null, 'km/h', D, null, '10 m above ground', 'above ground level (AGL)', 'surface', PF, INST],
+ ['wind_10m_from', r => r.wind_10m?.from_deg ?? null, '°', D, 'direction the wind blows from, degrees clockwise from north', '10 m above ground', 'above ground level (AGL)', 'surface', PF, INST],
+ ['dew_point_700hpa', r => r.dew_point_700_c, '°C', D, null, '700 hPa', null, 'pressure', PF, INST],
+ ['wind_850hpa', r => r.wind_850?.speed_kmh ?? null, 'km/h', D, null, '850 hPa', null, 'pressure', PF, INST],
+ ['wind_850hpa_from', r => r.wind_850?.from_deg ?? null, '°', D, 'direction the wind blows from, degrees clockwise from north', '850 hPa', null, 'pressure', PF, INST],
  ['wind_700hpa', r => r.wind_700_kmh, 'km/h', D, null, '700 hPa', null, 'pressure', PF, INST],
+ ['wind_700hpa_from', r => r.wind_700?.from_deg ?? null, '°', D, 'direction the wind blows from, degrees clockwise from north', '700 hPa', null, 'pressure', PF, INST],
+ ['wind_500hpa', r => r.wind_500?.speed_kmh ?? null, 'km/h', D, null, '500 hPa', null, 'pressure', PF, INST],
+ ['wind_500hpa_from', r => r.wind_500?.from_deg ?? null, '°', D, 'direction the wind blows from, degrees clockwise from north', '500 hPa', null, 'pressure', PF, INST],
  ['wind_300hpa', r => r.wind_300_kmh, 'km/h', D, null, '300 hPa', null, 'pressure', PF, INST],
  ['vertical_velocity_700hpa', r => r.vv700_ms, 'm/s', D, 'provider vertical velocity; positive = upward', '700 hPa', null, 'pressure', PF, INST],
  ['model_rain', r => r.precip_mm, 'mm', D, 'grid-cell rain, not a storm rain rate', 'surface', null, 'surface', PF,
@@ -91,6 +100,8 @@ export function localSeries(ok, centre) {
   const fz = [...new Set(rows.filter(Boolean).map(r => r.fzl_type).filter(t => t && t !== 'unavailable'))];
   types.freezing_level_agl = fz.length === 1 ? (fz[0] === 'direct' ? 'derived (provider freezing level minus ground height)' : 'calculated (0 °C height interpolated between 850–500 hPa, minus ground height)')
    : fz.length ? 'mixed: ' + rows.map(r => (r?.fzl_type === 'direct' ? 'D' : r?.fzl_type === 'calculated' ? 'C' : '-')).join('') + ' (D derived from provider value, C calculated)' : 'unavailable';
+  types.freezing_level_asl = fz.length === 1 ? (fz[0] === 'direct' ? 'direct (provider freezing_level_height, above mean sea level)' : 'calculated (0 °C height interpolated between 850–500 hPa)')
+   : fz.length ? 'mixed: ' + rows.map(r => (r?.fzl_type === 'direct' ? 'D' : r?.fzl_type === 'calculated' ? 'C' : '-')).join('') + ' (D direct provider value, C calculated)' : 'unavailable';
   if (m.source_kind !== 'deterministic') types.all_direct_values = 'direct (ensemble control)';
   return {
    model: m.model, label: m.label, source_kind: m.source_kind,

@@ -216,7 +216,7 @@ test('local_evidence: every model at the requested place, at one common hour; ev
 test('local_series: every model at the place for every window hour, explicit UTC times, no extra provider request',async()=>{
  const base=await run({models:{ecmwf_ifs025:{},ncep_gfs_seamless:{},dwd_icon_global:{}}});
  const ls=base.local_series;
- assert.equal(ls.schema,'local-series-2');
+ assert.equal(ls.schema,'local-series-3');
  assert.equal(ls.id,SAMPLING.toowoomba.points[0].id);
  assert.ok(ls.hours>=24,'the window has its hours');
  assert.equal(ls.valid_utc.length,ls.hours);
@@ -229,6 +229,13 @@ test('local_series: every model at the place for every window hour, explicit UTC
   for(const [k,arr] of Object.entries(m.values)){assert.equal(arr.length,ls.hours,k);assert.ok(arr.every(v=>v===null||Number.isFinite(v)),k);}
   assert.ok(m.values.cape.some(v=>v!==null));
   assert.equal(m.grid.latitude,base.geography[0].model_grids[m.model].latitude,'centre-point grid');
+  // AR3: winds, 700 hPa moisture and the source (ASL) freezing level, from fields already fetched.
+  for(const k of ['wind_10m_speed','wind_10m_from','wind_850hpa','wind_850hpa_from','wind_700hpa_from','wind_500hpa','wind_500hpa_from','dew_point_700hpa','freezing_level_asl'])
+   assert.ok(k in m.values,k);
+  assert.ok(m.values.wind_10m_speed.some(v=>v!==null));
+  assert.ok(m.values.wind_10m_from.every(v=>v===null||(v>=0&&v<=360)),'directions are degrees');
+  m.values.freezing_level_asl.forEach((v,i)=>{const agl=m.values.freezing_level_agl[i];if(v!==null&&agl!==null&&m.grid.elevation_m!==null)
+   assert.ok(Math.abs(v-agl-m.grid.elevation_m)<=1,'ASL − elevation = AGL (rounded)');});
  }
  // Each value equals the row the assessment derived at that hour (the local_evidence hour is one of them).
  const le=base.local_evidence;const k=ls.valid_utc.indexOf(new Date(Date.parse(le.common_valid_aest+':00+10:00')).toISOString().replace('.000Z','Z'));
@@ -236,6 +243,8 @@ test('local_series: every model at the place for every window hour, explicit UTC
  for(const m of le.models){const s=ls.models.find(x=>x.model===m.model);assert.equal(s.values.cape[k],m.aligned.cape.value);}
  assert.ok(Object.keys(ls.dictionary).includes('freezing_level_agl'));
  assert.equal(ls.dictionary.freezing_level_agl.height_reference,'above ground level (AGL)');
+ assert.equal(ls.dictionary.freezing_level_asl.height_reference,'above mean sea level (ASL)');
+ assert.equal(ls.dictionary.wind_10m_from.unit,'°');
 });
 
 test('local_series adds no provider request: one forecast request per model, and the builder itself never fetches',async()=>{

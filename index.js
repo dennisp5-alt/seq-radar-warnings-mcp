@@ -261,7 +261,7 @@ export default {
     const station=url.searchParams.get('station')||'toowoomba';
     // Current conditions: a stale or empty station falls back to its preferred alternative (observations.js), named in
     // the response. fallback=0 returns the station's own reading unchanged (station pickers, diagnostics).
-    return json(station==='all'?await regionalObservations():url.searchParams.get('fallback')==='0'?await stationObservations(station,0):await currentObservations(station,0));
+    return json(station==='all'?await regionalObservations():url.searchParams.get('fallback')==='0'?await stationObservations(station,0):await currentObservations(station,0,{nearby:url.searchParams.get('nearby')==='1'}));
   }
   // Raw experimental engine forecasts and per-day records: private (engine-access.js). Checked before any work.
   if(isGet(request)&&RESTRICTED_PATHS.includes(path)&&!(await engineAuthorised(request,env)))return restrictedResponse();

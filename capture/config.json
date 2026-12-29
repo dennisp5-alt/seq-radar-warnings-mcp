@@ -1,6 +1,14 @@
 {
-  "note": "Read-only captures for Acceptance Review 2. Each listed Worker ref runs locally (wrangler dev --local) on the runner; only GET requests are made to it. Nothing is deployed. Fourth run (owner-authorised 28 Dec 2026, AR2 corrections section 5): exactly one read-only GET of the production Worker's /api/usage?days=7, solely for the usage baseline. No other production request and no provider request.",
-  "workers": [],
+  "note": "AR3 decisions measurement capture (owner-authorised 29 Dec 2026, item 4): one limited, paced run of the #64 Worker (worker/local-hourly-evidence) locally on the runner with INVESTIGATION_SURFACE_EXTRAS=1, for Toowoomba and Mooloolah Valley. GET only, to the local Worker. No production request (production_usage_days removed). Provider weight is read from the local Worker's own usage counters. Second passes of severe and glance measure cache behaviour without new provider requests; sizes without the extras are derived from the same responses.",
+  "workers": [
+    {
+      "name": "w64",
+      "ref": "worker/local-hourly-evidence",
+      "vars": {
+        "INVESTIGATION_SURFACE_EXTRAS": "1"
+      }
+    }
+  ],
   "areas": [
     {
       "id": "toowoomba",
@@ -14,5 +22,8 @@
     }
   ],
   "record_storm_map": false,
-  "production_usage_days": 7
+  "pace_seconds": {
+    "between_feeds": 4,
+    "between_areas": 30
+  }
 }

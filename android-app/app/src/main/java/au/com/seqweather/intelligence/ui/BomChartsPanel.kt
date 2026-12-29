@@ -101,13 +101,13 @@ fun BomChartsPanel(place: PlaceRef, notes: List<SuppliedChart>, onAdd: (Supplied
                     colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Cyan, selectedLabelColor = Ink, labelColor = TextMain))
             }
         }
-        OutlinedTextField(chart, { chart = it.take(160) }, label = { Text("What the chart shows (e.g. 850 hPa wind)") }, singleLine = true,
+        OutlinedTextField(chart, { chart = it.take(160) }, label = { Text("What the chart heading shows (e.g. 850 hPa wind)") }, singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag("bom-note-what"))
-        OutlinedTextField(level, { level = it.take(60) }, label = { Text("Level (optional, e.g. 500 hPa)") }, singleLine = true,
+        OutlinedTextField(level, { level = it.take(60) }, label = { Text("Level, as the chart heading shows it (optional)") }, singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag("bom-note-level"))
-        OutlinedTextField(base, { base = it.take(25) }, label = { Text("Model base time, UTC (e.g. 2026-12-29 00:00)") }, singleLine = true,
+        OutlinedTextField(base, { base = it.take(25) }, label = { Text("Model run (base) time from the heading, UTC") }, singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag("bom-note-base"))
-        OutlinedTextField(valid, { valid = it.take(25) }, label = { Text("Valid or analysis time, UTC") }, singleLine = true,
+        OutlinedTextField(valid, { valid = it.take(25) }, label = { Text("Valid or analysis time from the heading, UTC") }, singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag("bom-note-valid"))
         OutlinedTextField(note, { note = it.take(600) }, label = { Text("What you saw") }, minLines = 2,
             modifier = Modifier.fillMaxWidth().testTag("bom-note-text"))

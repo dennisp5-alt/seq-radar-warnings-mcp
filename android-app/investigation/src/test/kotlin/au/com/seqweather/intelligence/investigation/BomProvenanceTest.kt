@@ -132,6 +132,17 @@ class BomProvenanceTest {
         for (f in Format.entries) assertTrue(f.id, InvestigationEngine.export(base.copy(suppliedCharts = listOf(good)), Profile.STANDARD, f, base.referenceTime).content.contains("Northeasterly flow over the coast"))
     }
 
+    @Test fun chartHeadingChecksCatchAWrongLevelAndAMissingRainfallPeriod() {
+        fun problems(x: SuppliedChart) = r(Fixtures.toowoomba().copy(suppliedCharts = listOf(x))).obj("supplied_charts")!!.arr("notes")[0].arr("problems").map { (it as Json.Str).value }
+        // The viewer menu said 700 hPa but the chart heading still showed 850 hPa: flagged, never filed as 700 hPa.
+        assertTrue(problems(SuppliedChart("access_charts", "850 hPa relative humidity", "700 hPa", "2026-12-29T00:00Z", "2026-12-29T06:00Z", null, "moist band")).any { it.startsWith("the level (700 hPa) differs") })
+        assertTrue(problems(SuppliedChart("access_charts", "700 hPa relative humidity", "700 hPa", "2026-12-29T00:00Z", "2026-12-29T06:00Z", null, "moist band")).isEmpty())
+        // ACCESS rainfall is an accumulation over the period in the heading, never a rate.
+        assertTrue(problems(SuppliedChart("access_charts", "MSLP and rainfall", null, "2026-12-29T00:00Z", "2026-12-29T06:00Z", null, "heavy falls on the coast")).any { it.contains("accumulation period") })
+        assertTrue(problems(SuppliedChart("access_charts", "MSLP and rainfall, 3 hrly", null, "2026-12-29T00:00Z", "2026-12-29T06:00Z", null, "heavy falls")).isEmpty())
+        assertTrue(problems(SuppliedChart("access_charts", "Rainfall", null, "2026-12-29T00:00Z", "2026-12-29T06:00Z", null, "6-hourly totals of 10–25 mm")).isEmpty())
+    }
+
     @Test fun compactKeepsEveryLinkAndNamesWhatItSummarised() {
         val full = r(Fixtures.toowoomba(), Profile.SEVERE)
         val c = Compact.view(full)

@@ -82,7 +82,7 @@ object BomSources {
     const val TEXT_ATTRIBUTION_OPEN = "Open question for the Bureau: its brand policy asks third-party apps to attribute through the attribution image rather than added text. " +
         "The provenance fields here are factual source records for scientific traceability in a personal export; whether they are acceptable alongside, or instead of, the image is to be confirmed with the Bureau before any public release."
     const val SUPPLIED_RULE = "Chart notes are the user's own record of a Bureau chart they viewed on the Bureau's site. The app has not seen the chart, " +
-        "has not verified the note and stores no chart image. Each note keeps the chart's identity and times as the user entered them. " +
+        "has not verified the note and stores no chart image. Each note keeps the chart's identity and times as the user entered them, which should be read from the chart's own heading (model, level, run, valid time and, for rainfall, the 3- or 6-hour period), not from the viewer's menu or time-zone selector. " +
         "Notes never enter the app's findings or agreement counts, and several charts from one model (for example ACCESS-G at 850, 700 and 500 hPa) are one model source, not independent agreement."
 
     private const val CHARTS = "https://www.bom.gov.au/australia/charts/"
@@ -126,10 +126,12 @@ object BomSources {
             note = "Forecast maps prepared by Bureau meteorologists, linked from the Bureau's Weather Maps page."),
         BomResource("access_charts", "ACCESS model charts (Interactive Weather and Wave Forecast Maps)", BomKind.MODEL_GUIDANCE, Access.VIEWER_LINK,
             page = CHARTS, model = "ACCESS (ACCESS-G global, APS4; the viewer chooses the model by element, area and period)",
-            levels = "Surface and upper levels (for example 850, 700 and 500 hPa) where the viewer offers the element; the level is chosen in the viewer",
+            levels = "ACCESS-G, per the Bureau's ACCESS page: wind at 10 m, 850, 700, 500 and 200 hPa; geopotential height, temperature and relative humidity at 850, 700, 500 and 200 hPa; MSLP and rainfall",
             timing = "ACCESS-G runs at 00, 06, 12 and 18 UTC; the Bureau lists the 00 UTC run as available about 06:45 UTC and the 12 UTC run about 18:45 UTC. Each chart states its base (initialisation) and valid time.",
             terms = VIEWER_TERMS,
-            note = "Computer-generated, with no forecaster input; the Bureau's forecasters use them to prepare official forecasts. About the viewer: https://www.bom.gov.au/australia/charts/about/about_mapviewer.shtml."),
+            note = "Computer-generated, with no forecaster input; the Bureau's forecasters use them to prepare official forecasts. Rainfall charts show the amount forecast over the preceding 3 or 6 hours, " +
+                "stated in the chart heading as '3 hrly' or '6 hrly': not a rate. ACCESS is based on the UK Met Office Unified Model, so ACCESS and UKMO guidance are not independent. " +
+                "Charts at several levels from one run are one model source. About the viewer: https://www.bom.gov.au/australia/charts/about/about_mapviewer.shtml; about ACCESS: https://www.bom.gov.au/australia/charts/about/about_access.shtml"),
         BomResource("chart_archive", "Analysis chart archive (MSLP and upper-level analyses)", BomKind.ANALYSIS, Access.VIEWER_LINK,
             page = "https://www.bom.gov.au/australia/charts/archive/index.shtml", terms = VIEWER_TERMS,
             note = "Past MSLP analyses for case studies."),

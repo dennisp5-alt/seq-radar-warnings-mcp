@@ -384,7 +384,7 @@ Links to the Bureau's own pages for charts and imagery the app does not collect.
 
 - Mean sea level pressure (MSLP) analysis, Australian region (Analysis chart prepared by Bureau meteorologists): https://www.bom.gov.au/australia/charts/synoptic_col.shtml. Each chart states its analysis time (UTC).
 - Official weather system forecast maps, next 4 days (Forecast issued by Bureau meteorologists): https://www.bom.gov.au/australia/charts/. Each map states its valid date and time.
-- ACCESS model charts (Interactive Weather and Wave Forecast Maps) (Computer model guidance (ACCESS): no forecaster input and not an official forecast): https://www.bom.gov.au/australia/charts/. ACCESS-G runs at 00, 06, 12 and 18 UTC; the Bureau lists the 00 UTC run as available about 06:45 UTC and the 12 UTC run about 18:45 UTC. Each chart states its base (initialisation) and valid time. Levels: Surface and upper levels (for example 850, 700 and 500 hPa) where the viewer offers the element; the level is chosen in the viewer.
+- ACCESS model charts (Interactive Weather and Wave Forecast Maps) (Computer model guidance (ACCESS): no forecaster input and not an official forecast): https://www.bom.gov.au/australia/charts/. ACCESS-G runs at 00, 06, 12 and 18 UTC; the Bureau lists the 00 UTC run as available about 06:45 UTC and the 12 UTC run about 18:45 UTC. Each chart states its base (initialisation) and valid time. Levels: ACCESS-G, per the Bureau's ACCESS page: wind at 10 m, 850, 700, 500 and 200 hPa; geopotential height, temperature and relative humidity at 850, 700, 500 and 200 hPa; MSLP and rainfall.
 - Analysis chart archive (MSLP and upper-level analyses) (Analysis chart prepared by Bureau meteorologists): https://www.bom.gov.au/australia/charts/archive/index.shtml
 - MetEye (official 7-day forecast grids and observations) (Forecast issued by Bureau meteorologists): https://www.bom.gov.au/australia/meteye/. Official gridded forecasts, routinely updated twice a day.
 - Radar loop: Brisbane (Marburg), 128 km (Radar or satellite imagery (remotely sensed observation), IDR503): https://www.bom.gov.au/products/IDR503.loop.shtml. Each image states its time.
@@ -403,7 +403,7 @@ Bureau products the app does not collect:
 
 ## Your Bureau chart notes (user-supplied, layer 1 source as you recorded it)
 
-Chart notes are the user's own record of a Bureau chart they viewed on the Bureau's site. The app has not seen the chart, has not verified the note and stores no chart image. Each note keeps the chart's identity and times as the user entered them. Notes never enter the app's findings or agreement counts, and several charts from one model (for example ACCESS-G at 850, 700 and 500 hPa) are one model source, not independent agreement.
+Chart notes are the user's own record of a Bureau chart they viewed on the Bureau's site. The app has not seen the chart, has not verified the note and stores no chart image. Each note keeps the chart's identity and times as the user entered them, which should be read from the chart's own heading (model, level, run, valid time and, for rainfall, the 3- or 6-hour period), not from the viewer's menu or time-zone selector. Notes never enter the app's findings or agreement counts, and several charts from one model (for example ACCESS-G at 850, 700 and 500 hPa) are one model source, not independent agreement.
 
 No chart notes were added to this investigation.
 

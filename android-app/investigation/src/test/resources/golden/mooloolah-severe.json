@@ -3600,10 +3600,10 @@
         "product_ids": [],
         "page": "https://www.bom.gov.au/australia/charts/",
         "model": "ACCESS (ACCESS-G global, APS4; the viewer chooses the model by element, area and period)",
-        "levels": "Surface and upper levels (for example 850, 700 and 500 hPa) where the viewer offers the element; the level is chosen in the viewer",
+        "levels": "ACCESS-G, per the Bureau's ACCESS page: wind at 10 m, 850, 700, 500 and 200 hPa; geopotential height, temperature and relative humidity at 850, 700, 500 and 200 hPa; MSLP and rainfall",
         "timing": "ACCESS-G runs at 00, 06, 12 and 18 UTC; the Bureau lists the 00 UTC run as available about 06:45 UTC and the 12 UTC run about 18:45 UTC. Each chart states its base (initialisation) and valid time.",
         "reuse_terms": "bom_viewer",
-        "note": "Computer-generated, with no forecaster input; the Bureau's forecasters use them to prepare official forecasts. About the viewer: https://www.bom.gov.au/australia/charts/about/about_mapviewer.shtml."
+        "note": "Computer-generated, with no forecaster input; the Bureau's forecasters use them to prepare official forecasts. Rainfall charts show the amount forecast over the preceding 3 or 6 hours, stated in the chart heading as '3 hrly' or '6 hrly': not a rate. ACCESS is based on the UK Met Office Unified Model, so ACCESS and UKMO guidance are not independent. Charts at several levels from one run are one model source. About the viewer: https://www.bom.gov.au/australia/charts/about/about_mapviewer.shtml; about ACCESS: https://www.bom.gov.au/australia/charts/about/about_access.shtml"
       },
       {
         "id": "chart_archive",
@@ -3787,7 +3787,7 @@
   },
   "supplied_charts": {
     "layer": "official_bom",
-    "rule": "Chart notes are the user's own record of a Bureau chart they viewed on the Bureau's site. The app has not seen the chart, has not verified the note and stores no chart image. Each note keeps the chart's identity and times as the user entered them. Notes never enter the app's findings or agreement counts, and several charts from one model (for example ACCESS-G at 850, 700 and 500 hPa) are one model source, not independent agreement.",
+    "rule": "Chart notes are the user's own record of a Bureau chart they viewed on the Bureau's site. The app has not seen the chart, has not verified the note and stores no chart image. Each note keeps the chart's identity and times as the user entered them, which should be read from the chart's own heading (model, level, run, valid time and, for rainfall, the 3- or 6-hour period), not from the viewer's menu or time-zone selector. Notes never enter the app's findings or agreement counts, and several charts from one model (for example ACCESS-G at 850, 700 and 500 hPa) are one model source, not independent agreement.",
     "count": 0,
     "notes": []
   },

@@ -1417,6 +1417,9 @@ object ReportBuilder {
         "not_collected" to Json.arr(BomSources.CATALOGUE.filter { it.access == Access.NOT_USED }.map { x ->
             Json.obj("id" to Json.Str(x.id), "title" to Json.Str(x.title), "product_ids" to strs(x.productIds), "reason" to s(x.note), "terms" to Json.Str(x.terms)) }))
 
+    private val HPA = Regex("(\\d{3,4})\\s*hPa", RegexOption.IGNORE_CASE)
+    private val RAIN = Regex("(?i)rain|precip")
+    private val PERIOD = Regex("(?i)\\b(3|6)\\s*-?\\s*(hrly|hourly|hours?|hrs?|h)\\b")
     private val ISO_UTC = Regex("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2})?Z$")
 
     /** The user's notes about Bureau charts they viewed (user-supplied evidence), each validated and kept with its chart identity and times. */
@@ -1432,6 +1435,13 @@ object ReportBuilder {
                     if (v != null && !ISO_UTC.matches(v)) add("$k must be ISO 8601 UTC (e.g. 2026-12-29T06:00Z)")
                 }
                 if (res?.kind == BomKind.MODEL_GUIDANCE && x.initUtc == null) add("model chart without base (initialisation) time")
+                // Chart-heading checks (independent acceptance tests 3 and 4, 29 Dec 2026): a stated level must match the levels the
+                // description names, and an ACCESS rainfall chart must carry its accumulation period from the heading.
+                val named = HPA.findAll(x.chart).map { it.groupValues[1] }.toSet(); val lv = x.level?.let { l -> HPA.findAll(l).map { it.groupValues[1] }.toSet() }.orEmpty()
+                if (named.isNotEmpty() && lv.isNotEmpty() && (lv - named).isNotEmpty())
+                    add("the level (${lv.joinToString()} hPa) differs from the level the chart description names (${named.joinToString()} hPa); record the level from the chart heading")
+                if (res?.id == "access_charts" && RAIN.containsMatchIn(x.chart) && !PERIOD.containsMatchIn(x.chart + " " + x.note))
+                    add("rainfall chart without its accumulation period (the heading says 3 hrly or 6 hrly)")
             }
             Json.obj("number" to Json.num((i + 1).toLong()), "resource" to Json.Str(x.resourceId), "title" to s(res?.title), "provider" to Json.Str(BomSources.PROVIDER),
                 "kind" to s(res?.kind?.id), "kind_label" to s(res?.kind?.label), "layer" to Json.Str(Layer.OFFICIAL_BOM.id),

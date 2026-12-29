@@ -49,9 +49,11 @@ class SeriesEvolutionTest {
         assertTrue(md.contains("*"))
     }
 
-    @Test fun gridCoordinatesNeverReachAnExport() {
-        val coords = sev().obj("local_series")!!.arr("models").flatMap { m -> listOf(m.obj("grid")!!.num("latitude")!!.value, m.obj("grid")!!.num("longitude")!!.value) }
-            .map { it.toPlainString() } + listOf(sev().obj("local_series")!!.num("latitude")!!.value.toPlainString(), sev().obj("local_series")!!.num("longitude")!!.value.toPlainString())
+    /** Owner exception (29 Dec 2026): curated places may show grid coordinates rounded to 0.01°, never more precise ones. */
+    @Test fun gridCoordinatesNeverReachAnExportMorePreciselyThan001Degrees() {
+        val coords = (sev().obj("local_series")!!.arr("models").flatMap { m -> listOf(m.obj("grid")!!.num("latitude")!!.value, m.obj("grid")!!.num("longitude")!!.value) } +
+            listOf(sev().obj("local_series")!!.num("latitude")!!.value, sev().obj("local_series")!!.num("longitude")!!.value))
+            .filter { it.stripTrailingZeros().scale() > 2 }.map { it.toPlainString() }
         for (p in Profile.entries) for (f in Format.entries) {
             val text = InvestigationEngine.export(Fixtures.series(), p, f, t).content
             for (c in coords) assertFalse("$p/$f contains $c", Regex("(?<![0-9.])" + Regex.escape(c) + "(?![0-9])").containsMatchIn(text))

@@ -74,21 +74,56 @@ class Ar3CorrectionsTest {
         assertTrue(cmp.str("text")!!.contains("not an official prediction that storms will not occur"))
     }
 
-    @Test fun onlyExplicitComparableWordingIsAContradiction() {
-        // Explicit official wording ruling storms out, against an 'elevated' class: a genuine contradiction.
+    @Test fun forecastAndAppClassDifferencesAreProductDifferencesNeverContradictions() {
+        // Explicit official wording ruling storms out, against an 'elevated' ingredient class: a difference between products.
         val neg = bomWith { b -> b.arr("days").forEach { d -> val o = d as Json.Obj
             o.members["precis"] = Json.Str("Sunny. No thunderstorms expected."); o.members.remove("storm_sources"); o.members.remove("district_text") } }
         val rep = r(mooloolahWithClass("2026-12-28", 2, "Elevated potential", neg))
-        assertTrue(texts(rep, "conflicting").any { it.startsWith("2026-12-28: official wording explicitly rules out thunderstorms") })
-        // Official storm wording against the app's lowest class: also explicit.
+        assertTrue(texts(rep, "conflicting").none { it.contains("2026-12-28") })
+        val c1 = rep.obj("forecasts")!!.obj("official_bom")!!.arr("comparison_with_app").first { it.str("date_aest") == "2026-12-28" }
+        assertEquals("difference_official_rules_out_storms_app_ingredients_supportive", c1.str("relation"))
+        assertEquals(true, c1.bool("product_difference")); assertEquals(false, c1.bool("contradiction"))
+        assertTrue(c1.str("text")!!.contains("not a scientific contradiction") && c1.str("text")!!.contains("not a prediction that storms will occur"))
+        // Official storm wording against the app's lowest class: also a product difference.
         val low = r(mooloolahWithClass("2026-12-28", 0, "Limited evidence"))
-        assertTrue(texts(low, "conflicting").any { it.startsWith("2026-12-28:") && it.contains("district forecast mentions thunderstorms") && it.contains("official forecast takes precedence") })
+        assertTrue(texts(low, "conflicting").none { it.contains("2026-12-28") })
+        val c2 = low.obj("forecasts")!!.obj("official_bom")!!.arr("comparison_with_app").first { it.str("date_aest") == "2026-12-28" }
+        assertEquals("difference_official_storm_wording_app_lowest", c2.str("relation")); assertEquals(false, c2.bool("contradiction"))
+        assertTrue(low.obj("severe_structure")?.obj("initiation")?.arr("official_forecast_comparison")?.isNotEmpty() ?: true)
         // Neither product mentions storms while the app class is elevated: noted, never a contradiction.
         val none = bomWith { b -> b.arr("days").forEach { d -> val o = d as Json.Obj; o.members.remove("storm_sources"); o.members["district_text"] = Json.Str("Partly cloudy. Light winds.") } }
         val rn = r(mooloolahWithClass("2026-12-28", 2, "Elevated potential", none))
-        assertTrue(texts(rn, "conflicting").none { it.contains("2026-12-28") })
         assertEquals("no_explicit_storm_wording", rn.obj("forecasts")!!.obj("official_bom")!!.arr("comparison_with_app").first { it.str("date_aest") == "2026-12-28" }.str("relation"))
-        assertTrue(rn.obj("validation")!!.bool("passed")!!)
+        for (x in listOf(rep, low, rn)) {
+            assertTrue(x.obj("validation")!!.bool("passed")!!)
+            assertTrue(x.obj("forecasts")!!.obj("official_bom")!!.arr("comparison_with_app").all { it.bool("contradiction") == false })
+            assertTrue(x.obj("app_assessment")!!.str("interpretation_rule")!!.contains("Supportive ingredients are not a prediction that storms will occur"))
+        }
+    }
+
+    // ---------------------------------------------------------------- coordinates (owner exception, 29 Dec)
+
+    @Test fun curatedPlacesExportRoundedCoordinatesAndTownsNone() {
+        val rep = r(Fixtures.mooloolah())
+        val co = rep.obj("coordinates")!!
+        assertEquals(true, co.bool("exported"))
+        val centre = co.obj("place_centre")!!
+        val sev = JsonParser.parse(Fixtures.text("2026-12-27-mooloolah", "severe")!!)
+        val g = EvidenceReader.centre(sev)!!
+        assertEquals(Fmt.coord2(g.num("latitude")!!.value).toPlainString(), JsonWriter.canonical(centre["latitude"]!!))
+        assertEquals(Fmt.coord2(g.num("longitude")!!.value).toPlainString(), JsonWriter.canonical(centre["longitude"]!!))
+        assertTrue(co.str("rule")!!.contains("never from these"))
+        val rec = rep.obj("model_evidence")!!.arr("records").first()
+        val grid = rec.obj("grid_cell_centre_rounded")!!
+        assertTrue(Regex("^-?[0-9]+\\.[0-9]{1,2}$").matches(JsonWriter.canonical(grid["latitude"]!!)))
+        val txt = InvestigationEngine.export(Fixtures.mooloolah(), Profile.DEEP, Format.TEXT, t).content
+        assertTrue(txt.contains("rounded to 0.01°; orientation only"))
+        // A town place (chosen from the device's approximate location) never gets coordinates.
+        val town = Fixtures.mooloolah().copy(place = PlaceRef("q:roma", "Roma", "Maranoa", true))
+        val tr = r(town)
+        assertEquals(false, tr.obj("coordinates")!!.bool("exported"))
+        for (f in Format.entries) assertFalse(f.name, Regex("\"(latitude|longitude)\"|rounded to 0.01°; orientation").containsMatchIn(InvestigationEngine.export(town, Profile.DEEP, f, t).content))
+        assertTrue(tr.obj("validation")!!.bool("passed")!!); assertTrue(rep.obj("validation")!!.bool("passed")!!)
     }
 
     // ---------------------------------------------------------------- 3. warning lifecycle
@@ -254,7 +289,7 @@ class Ar3CorrectionsTest {
         val txt = InvestigationEngine.export(Fixtures.mooloolah(), Profile.DEEP, Format.TEXT, t).content
         assertFalse(txt.contains("No model values for Mooloolah Valley itself"))
         assertTrue(txt.contains("Nearest-grid-point hourly atmospheric series"))
-        assertTrue(rep.obj("evidence_inventory")!!.str("privacy")!!.contains("Coordinates are not exported"))
+        assertTrue(rep.obj("evidence_inventory")!!.str("privacy")!!.contains("only for curated areas, rounded to 0.01°"))
     }
 
     // ---------------------------------------------------------------- 8. partial blocks
@@ -321,6 +356,40 @@ class Ar3CorrectionsTest {
         assertTrue(pc.arr("by_model").any { it.arr("fields_unavailable").any { f -> (f as Json.Str).value == "total_column_integrated_water_vapour" } })
     }
 
+    // ---------------------------------------------------------------- export options (owner decision, 29 Dec)
+
+    @Test fun compactIsAViewOfTheSameEvidenceAndNamesWhatItSummarises() {
+        val input = Fixtures.toowoomba(override = mapOf(FeedKind.WARNINGS to feed(mixed)))
+        for (p in listOf(Profile.DEEP, Profile.SEVERE)) {
+            val full = InvestigationEngine.export(input, p, Format.JSON, t, Detail.FULL)
+            val compact = InvestigationEngine.export(input, p, Format.JSON, t, Detail.COMPACT)
+            assertEquals(full.evidenceHash, compact.evidenceHash)
+            assertTrue(compact.fileName.contains("-${p.id}-compact-")); assertFalse(full.fileName.contains("compact"))
+            val f = JsonParser.parse(full.content); val c = JsonParser.parse(compact.content)
+            assertEquals("full", f.obj("export_detail")!!.str("option")); assertEquals("compact", c.obj("export_detail")!!.str("option"))
+            // Every finding, assessment, validation result and warning state is identical.
+            for (k in listOf("evidence", "app_assessment", "validation", "evidence_inventory", "coordinates", "completeness"))
+                assertEquals("${p.id} $k", JsonWriter.canonical(f[k] ?: Json.Null), JsonWriter.canonical(c[k] ?: Json.Null))
+            assertEquals(JsonWriter.canonical(f.obj("official_warnings")!!["lifecycle_groups"]!!), JsonWriter.canonical(c.obj("official_warnings")!!["lifecycle_groups"]!!))
+            assertTrue(compact.content.length < full.content.length)
+            val sm = c.obj("export_detail")!!.arr("summarised").map { it.str("section")!! }
+            assertTrue(sm.toString(), sm.contains("official_warnings.not_current"))
+        }
+        val md = InvestigationEngine.export(input, Profile.DEEP, Format.MARKDOWN, t, Detail.COMPACT).content
+        assertTrue(md.contains("Compact investigation") && md.contains("Summarised in this Compact investigation export"))
+        assertTrue(md.contains("Final notice or cancellation (ends the named warning; not an all-clear): 2.") && md.contains("Final Flood Warning for the Burdekin River"))
+        // The district's storm sentences stay verbatim in the compact view.
+        val moo = InvestigationEngine.export(Fixtures.mooloolah(), Profile.DEEP, Format.MARKDOWN, t, Detail.COMPACT).content
+        assertTrue(moo.contains("The chance of a thunderstorm in the afternoon and evening."))
+    }
+
+    @Test fun prettyJsonKeepsPlainArraysOnOneLineWithoutChangingValues() {
+        val v = JsonParser.parse("""{"a":[1,2.5,null,"x",true],"b":[{"c":[3,4]}]}""")
+        val pretty = JsonWriter.pretty(v)
+        assertTrue(pretty, pretty.contains("\"a\": [1, 2.5, null, \"x\", true]") && pretty.contains("\"c\": [3, 4]"))
+        assertEquals(JsonWriter.canonical(v), JsonWriter.canonical(JsonParser.parse(pretty)))
+    }
+
     // ---------------------------------------------------------------- 13. consistency and validation
 
     @Test fun keyAr3FactsAgreeAcrossFormatsAndValidationPassesOnEveryFixture() {
@@ -331,19 +400,19 @@ class Ar3CorrectionsTest {
         for (f in listOf(Format.TEXT, Format.MARKDOWN)) assertTrue(f.name, out.getValue(f).contains(cmpText.take(120)))
         for (i in listOf(Fixtures.toowoomba(), Fixtures.mooloolah(), Fixtures.pr61(), Fixtures.pr61Full("toowoomba"), Fixtures.pr61Full("mooloolah")))
             for (p in Profile.entries) { val v = r(i, p).obj("validation")!!; assertTrue("${i.place.id} ${p.id}: ${JsonWriter.canonical(v)}", v.bool("passed")!!) }
-        assertEquals(17, ReportBuilder.build(input, Profile.DEEP, null).obj("validation")!!.num("rules_checked")!!.value.toInt())
+        assertEquals(19, ReportBuilder.build(input, Profile.DEEP, null).obj("validation")!!.num("rules_checked")!!.value.toInt())
     }
 
     @Test fun validationCatchesTheReviewedDefectsIfTheyReappear() {
         val rep = ReportBuilder.build(Fixtures.toowoomba(override = mapOf(FeedKind.WARNINGS to feed(mixed))), Profile.DEEP, null)
         val m = LinkedHashMap((rep as Json.Obj).members)
         val ev = (m["evidence"] as Json.Obj).members
-        ev["conflicting"] = Json.arr(listOf(Json.obj("text" to Json.Str("Official BOM forecast for 2026-12-28 does not mention storms, while the app class is elevated."))))
+        ev["conflicting"] = Json.arr(listOf(Json.obj("text" to Json.Str("Official BOM forecast for 2026-12-28 does not mention storms, while the app's development class is elevated."))))
         ev["limiting"] = Json.arr(listOf(Json.obj("text" to Json.Str("Freezing level 4200 m above ground — X: at or below the app's favourable limit (4300 m AGL)"))))
         val ow = (m["official_warnings"] as Json.Obj).members
         val nc = (ow["not_current"] as Json.Arr).items.map { it as Json.Obj }.map { o -> Json.Obj(LinkedHashMap(o.members).also { it["currency"] = Json.Str("current") }) }
         ow["not_current"] = Json.arr(nc)
         val rules = Validation.validate(Json.Obj(m)).map { it.rule }.toSet()
-        assertTrue(rules.toString(), rules.containsAll(setOf("absence-as-contradiction", "freezing-level-direction", "ended-warning-as-current")))
+        assertTrue(rules.toString(), rules.containsAll(setOf("absence-as-contradiction", "product-difference-as-contradiction", "freezing-level-direction", "ended-warning-as-current")))
     }
 }

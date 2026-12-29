@@ -35,7 +35,7 @@ class ProfilePrivacyGoldenTest {
         assertTrue(f.obj("official_bom")!!.str("source")!!.contains("official"))
         assertTrue(f.obj("app_guidance")!!.str("source")!!.contains("not an official forecast"))
         // JSON export keeps the complete structured evidence of the profile.
-        assertEquals(JsonWriter.canonical(deep), JsonWriter.canonical(JsonParser.parse(InvestigationEngine.export(i, Profile.DEEP, Format.JSON, t).content)))
+        assertEquals(JsonWriter.canonical(Compact.full(deep)), JsonWriter.canonical(JsonParser.parse(InvestigationEngine.export(i, Profile.DEEP, Format.JSON, t).content)))
     }
 
     @Test fun noProviderSpecificInstructionsOrResearchContent() {
@@ -46,19 +46,24 @@ class ProfilePrivacyGoldenTest {
         }
     }
 
-    /** No coordinates, device, account or credential data in any format, including nested JSON. */
+    /**
+     * No device, account or credential data in any format, including nested JSON. Coordinates: the owner-approved exception
+     * (29 Dec 2026) allows the curated places' centre and model grid cells rounded to 0.01°, and nothing more precise.
+     */
     @Test fun privacyAuditOfEveryFormat() {
-        val coordinateKeys = Regex("\"(latitude|longitude|lat|lon|lng|coordinates|station_location|feed_location|polygons|geocodes)\"")
+        val coordinateKeys = Regex("\"(lat|lon|lng|station_location|feed_location|polygons|geocodes)\"")
+        val precise = Regex("\"(latitude|longitude)\":\\s*-?[0-9]+\\.[0-9]{3,}")
         val secrets = Regex("(?i)(android_id|imei|serial_number|device_id|advertising|account|password|api[_-]?key|token|secret|bearer|installed_packages)")
         for ((name, mk) in cases) {
             val input = mk()
             // Every coordinate value present in the captured payloads.
             val coords = input.feeds.mapNotNull { it.payloadJson }.flatMap { Regex("\"(?:latitude|longitude)\":\\s*(-?[0-9.]+)").findAll(it).map { m -> m.groupValues[1] }.toList() }
-                .filter { it.length >= 5 }.toSet()
+                .filter { it.substringAfter('.', "").length > 2 }.toSet()
             assertTrue("$name has coordinates to look for", coords.isNotEmpty())
             for (p in Profile.entries) for (f in Format.entries) {
                 val out = InvestigationEngine.export(input, p, f, t).content
                 assertFalse("$name $p $f coordinate key", coordinateKeys.containsMatchIn(out))
+                assertFalse("$name $p $f coordinate more precise than 0.01°", precise.containsMatchIn(out))
                 assertFalse("$name $p $f secret-like field", secrets.containsMatchIn(out))
                 for (c in coords) assertFalse("$name $p $f contains coordinate $c", Regex("(?<![0-9.])${Regex.escape(c)}(?![0-9])").containsMatchIn(out))
             }

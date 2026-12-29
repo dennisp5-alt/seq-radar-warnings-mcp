@@ -5,17 +5,19 @@ This report is an evidence snapshot assembled from data the SEQ Weather app had 
 | Snapshot |  |
 | --- | --- |
 | Place | Toowoomba (Darling Downs; curated area, id toowoomba) |
+| Place centre | -27.56, 151.95 (rounded to 0.01°; orientation only) |
 | Profile | deep (schema inv-7) |
+| Export option | Full evidence: Every hourly table and all provenance. The Compact investigation export is a summary of this same evidence (same evidence hash). |
 | Snapshot reference time | Sat 26 Dec 2026 10:30 AEST (2026-12-26T00:30:00Z) |
 | Export time (UTC) | 2026-12-27T04:11:00Z |
 | App version | 0.9.4-test |
-| Engine | SEQ Weather Investigation Export Engine 1.4.0-draft |
+| Engine | SEQ Weather Investigation Export Engine 1.5.0-draft |
 | Worker method versions | none stated |
 | Evidence hash (SHA-256) | f2246a058ed453004bbe559cc8b7e05a5f3e4bdff5d1305cb466dafddca216aa |
 
 ## Data sources, freshness and completeness
 
-Report validation: passed (17 consistency rules checked before rendering).
+Report validation: passed (19 consistency rules checked before rendering).
 
 INCOMPLETE CACHE: not cached: Official warnings (BOM and Queensland Government), Station observations (BOM), Atmospheric parameters (models), Today's model forecast (app), 7-day model outlook (app), Official BOM forecast. Freshness: fresh under the app's rules: Severe weather ingredients (app assessment). Evidence: official warning feed read no; station observation for the place no; model evidence yes; local common-hour model evidence (Worker local_evidence) yes; model values at the place itself (local or most-supportive pick) yes; nearest-grid-point hourly series (Worker local_series) no.
 
@@ -33,7 +35,7 @@ Not complete (required feeds missing or unreadable). 'Complete' would require ev
 | D. Representative station observations | not cached | No place station reading; regional station readings in 'observations.regional_stations'. |
 | E. Regional and local daily model forecasts | not cached | The app's daily model guidance for Toowoomba (grid-cell values for the place, not storm forecasts); attributed in 'forecasts.app_guidance' in the Deep profile. |
 
-Coordinates are not exported (export privacy rule). Distances from the place, model identity, run, valid and lead times, selection method, missing fields and per-value provenance are kept.
+Coordinates: only for curated areas, rounded to 0.01° (see 'coordinates'); never for towns or custom locations. Distances from the place, model identity, run, valid and lead times, selection method, missing fields and per-value provenance are kept.
 
 | Feed | Availability | Retrieved (AEST) | Age (min) | Freshness | Saved copy | Note |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -75,7 +77,7 @@ Alignment: 4 models at Toowoomba itself at one common hour (Mon 28 Dec 2026 09:0
 
 ### ECMWF IFS 0.25° — local common hour (Toowoomba)
 
-Distance 8.1 km; elevation 598 m (90 m DEM, not model terrain); run Fri 25 Dec 2026 22:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 59 h; selection local_evidence.
+Distance 8.1 km; grid cell centre -27.5, 152 (rounded 0.01°); elevation 598 m (90 m DEM, not model terrain); run Fri 25 Dec 2026 22:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 59 h; selection local_evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |
@@ -93,7 +95,7 @@ Comparison key: ecmwf_ifs025 | run 2026-12-25T12:00:00.000Z | valid 2026-12-28T0
 
 ### NOAA GFS — local common hour (Toowoomba)
 
-Distance 4.9 km; elevation 598 m (90 m DEM, not model terrain); run Fri 25 Dec 2026 22:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 59 h; selection local_evidence.
+Distance 4.9 km; grid cell centre -27.59, 151.99 (rounded 0.01°); elevation 598 m (90 m DEM, not model terrain); run Fri 25 Dec 2026 22:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 59 h; selection local_evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |
@@ -111,7 +113,7 @@ Comparison key: ncep_gfs_seamless | run 2026-12-25T12:00:00.000Z | valid 2026-12
 
 ### DWD ICON Global — local common hour (Toowoomba)
 
-Distance 4.1 km; elevation 598 m (90 m DEM, not model terrain); run Sat 26 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 53 h; selection local_evidence.
+Distance 4.1 km; grid cell centre -27.53, 151.93 (rounded 0.01°); elevation 598 m (90 m DEM, not model terrain); run Sat 26 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 53 h; selection local_evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |
@@ -129,7 +131,7 @@ Comparison key: dwd_icon_global | run 2026-12-25T18:00:00.000Z | valid 2026-12-2
 
 ### UK Met Office Global 10 km — local common hour (Toowoomba)
 
-Distance 6.1 km; elevation 598 m (90 m DEM, not model terrain); run Fri 25 Dec 2026 22:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 59 h; selection local_evidence.
+Distance 6.1 km; grid cell centre -27.56, 152.02 (rounded 0.01°); elevation 598 m (90 m DEM, not model terrain); run Fri 25 Dec 2026 22:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 59 h; selection local_evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |
@@ -147,7 +149,7 @@ Comparison key: ukmo_global_deterministic_10km | run 2026-12-25T12:00:00.000Z | 
 
 ### NOAA GFS — regional most-supportive pick (Gatton)
 
-Distance 27.1 km; elevation 110 m (90 m DEM, not model terrain); run Fri 25 Dec 2026 22:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 59 h; selection evidence.
+Distance 27.1 km; grid cell centre -27.59, 152.23 (rounded 0.01°); elevation 110 m (90 m DEM, not model terrain); run Fri 25 Dec 2026 22:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 59 h; selection evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |
@@ -165,7 +167,7 @@ Comparison key: ncep_gfs_seamless | run 2026-12-25T12:00:00.000Z | valid 2026-12
 
 ### UK Met Office Global 10 km — regional most-supportive pick (Ipswich)
 
-Distance 76.1 km; elevation 39 m (90 m DEM, not model terrain); run Fri 25 Dec 2026 22:00 AEST; valid Mon 28 Dec 2026 06:00 AEST; lead 56 h; selection evidence.
+Distance 76.1 km; grid cell centre -27.66, 152.72 (rounded 0.01°); elevation 39 m (90 m DEM, not model terrain); run Fri 25 Dec 2026 22:00 AEST; valid Mon 28 Dec 2026 06:00 AEST; lead 56 h; selection evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |
@@ -183,7 +185,7 @@ Comparison key: ukmo_global_deterministic_10km | run 2026-12-25T12:00:00.000Z | 
 
 ### ECMWF IFS 0.25° — regional most-supportive pick (Ipswich)
 
-Distance 78.8 km; elevation 39 m (90 m DEM, not model terrain); run Fri 25 Dec 2026 22:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 59 h; selection evidence.
+Distance 78.8 km; grid cell centre -27.5, 152.75 (rounded 0.01°); elevation 39 m (90 m DEM, not model terrain); run Fri 25 Dec 2026 22:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 59 h; selection evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |
@@ -201,7 +203,7 @@ Comparison key: ecmwf_ifs025 | run 2026-12-25T12:00:00.000Z | valid 2026-12-28T0
 
 ### DWD ICON Global — regional most-supportive pick (Ipswich)
 
-Distance 79.5 km; elevation 39 m (90 m DEM, not model terrain); run Sat 26 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 53 h; selection evidence.
+Distance 79.5 km; grid cell centre -27.55, 152.76 (rounded 0.01°); elevation 39 m (90 m DEM, not model terrain); run Sat 26 Dec 2026 04:00 AEST; valid Mon 28 Dec 2026 09:00 AEST; lead 53 h; selection evidence.
 
 | Parameter | Value | Status | Layer | Method |
 | --- | --- | --- | --- | --- |
@@ -224,6 +226,10 @@ Distances are from the place centre in the Worker's geography to each model grid
 ## Local hourly series at the place (descriptive model output)
 
 The cached severe response has no local hourly series (Worker local_series is not deployed). No hourly evolution at the place can be shown.
+
+### Cloud cover and pressure (At a Glance request, place grid point)
+
+The At a Glance feed is not cached.
 
 ## Snapshot changes between stored and current model evidence (on this device)
 

@@ -8,7 +8,7 @@ package au.com.seqweather.intelligence.investigation
 object Validation {
     data class Problem(val rule: String, val detail: String)
 
-    const val RULES = 17
+    const val RULES = 19
 
     fun validate(r: Json): List<Problem> {
         val out = ArrayList<Problem>()
@@ -56,8 +56,15 @@ object Validation {
         val conflicting = r.obj("evidence")?.arr("conflicting").orEmpty() + r.obj("severe_structure")?.arr("unresolved_uncertainty").orEmpty().filter { it.str("aspect") == "initiation" }
         if (conflicting.any { Regex("(?i)does not (explicitly )?mention (thunder)?storms").containsMatchIn(it.str("text") ?: "") && Regex("(?i)official").containsMatchIn(it.str("text") ?: "") })
             add("absence-as-contradiction", "a conflicting item rests on official wording that does not mention storms")
-        r.obj("forecasts")?.obj("official_bom")?.arr("comparison_with_app").orEmpty().filter { it.bool("contradiction") == true &&
-            it.str("relation") !in setOf("explicit_contradiction", "official_storm_wording_app_lowest") }.forEach { add("absence-as-contradiction", "comparison ${it.str("date_aest")} marked a contradiction without explicit wording") }
+        r.obj("forecasts")?.obj("official_bom")?.arr("comparison_with_app").orEmpty().filter { it.bool("contradiction") == true }
+            .forEach { add("product-difference-as-contradiction", "comparison ${it.str("date_aest")} calls a forecast/app-class difference a contradiction") }
+        if (conflicting.any { val t = it.str("text") ?: ""; Regex("(?i)official").containsMatchIn(t) && Regex("(?i)app's (development|environment) class").containsMatchIn(t) })
+            add("product-difference-as-contradiction", "a conflicting item compares official forecast wording with the app's class")
+        // Rounded coordinates appear only for curated places, and never more precisely than 0.01°.
+        val placeKind = r.obj("place")?.str("kind")
+        val coordText = JsonWriter.canonical(r)
+        if (placeKind == "town" && Regex("\"(latitude|longitude)\"").containsMatchIn(coordText)) add("coordinates-for-town", "a town place export contains coordinates")
+        Regex("\"(latitude|longitude)\":(-?[0-9]+\\.[0-9]{3,})").find(coordText)?.let { add("coordinate-precision", "a coordinate has more than two decimals (${it.groupValues[2]})") }
         val ev = r.obj("evidence")
         if (ev != null) {
             if (ev.arr("supporting").any { (it.str("text") ?: "").startsWith("Freezing level") && (it.str("text") ?: "").contains("above the app's favourable limit") } ||

@@ -46,6 +46,8 @@ object Fmt {
     }
 
     fun plain(v: BigDecimal) = Json.plain(v)
+    /** A coordinate rounded to 0.01° (about 1 km) for export; never used for any comparison. */
+    fun coord2(v: BigDecimal): BigDecimal = v.setScale(2, java.math.RoundingMode.HALF_UP)
 
     private val COMPASS = listOf("N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW")
     /** 16-point compass name for the direction a wind blows FROM (meteorological convention, degrees clockwise from north). */

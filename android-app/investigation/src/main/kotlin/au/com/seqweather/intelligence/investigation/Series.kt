@@ -4,8 +4,8 @@ import java.math.BigDecimal
 
 /**
  * The Worker's `local_series` (AR2 stage D, draft): every model at the place itself, every valid hour of the window,
- * column-wise. Read verbatim. Grid coordinates are used only to compute a distance from the place centre and are never
- * copied into an export.
+ * column-wise. Read verbatim. Grid coordinates compute the distance from the place centre and grid identity at full
+ * precision; only for curated places are they exported, rounded to 0.01° (owner decision, 29 Dec 2026).
  */
 data class SeriesParam(val key: String, val unit: String?, val type: String?, val method: String?, val layer: String?, val heightReference: String?,
                        val levels: String? = null, val derivation: String? = null, val temporal: String? = null)
@@ -100,11 +100,11 @@ object SeriesTrend {
     private fun day(utc: String) = Fmt.instant(utc)?.atZone(Fmt.BRISBANE)
     private fun hm(ls: LocalSeries, m: SeriesModel, i: Int) = (day(ls.validUtc[i])?.toLocalTime()?.toString() ?: "?") + (if (m.resolution.getOrNull(i) == 'I') "*" else "")
 
-    fun describe(ls: LocalSeries): List<Json> {
+    fun describe(ls: LocalSeries, scalars: List<String> = SCALARS): List<Json> {
         val dates = ls.validUtc.indices.groupBy { day(ls.validUtc[it])?.toLocalDate()?.toString() ?: "?" }
         val out = ArrayList<Json>()
         for (m in ls.models) for ((date, idx) in dates) {
-            for (k in SCALARS) {
+            for (k in scalars) {
                 val raw = m.values[k] ?: continue
                 val pts = idx.mapNotNull { i -> raw.getOrNull(i)?.let { Pt(i, if (k == "cin") it.abs() else it, null) } }
                 if (pts.size < 3) continue
@@ -139,5 +139,28 @@ object SeriesTrend {
             }
         }
         return out
+    }
+}
+
+/**
+ * The At a Glance request's per-model cloud and pressure at the place's grid point (Worker investigation_surface, AR3
+ * decisions): a separate source from the severe feed's local series, with its own grid point and resolution codes.
+ */
+object SurfaceReader {
+    val KEYS = listOf("cloud_cover", "cloud_cover_low", "cloud_cover_mid", "cloud_cover_high", "pressure_msl", "surface_pressure", "pressure_tendency_3h")
+    fun read(glance: Json?): LocalSeries? {
+        val g = glance?.obj("investigation_surface") ?: return null
+        val aest = g.arr("valid_aest").mapNotNull { (it as? Json.Str)?.value }
+        if (aest.isEmpty()) return null
+        val utc = aest.map { Fmt.local(it)?.toString() ?: it }
+        val dict = (g.obj("dictionary") as? Json.Obj)?.members.orEmpty().mapValues { (k, d) ->
+            SeriesParam(k, d.str("unit"), d.str("type"), d.str("definition"), null, null, "surface", if (d.str("type") == "derived") "derived from the same model's values" else "provider field", "instantaneous at the valid time") }
+        val models = g.arr("models").map { m ->
+            val vals = (m.obj("values") as? Json.Obj)?.members.orEmpty().mapValues { (_, a) -> (a as? Json.Arr)?.items.orEmpty().map { (it as? Json.Num)?.value } }
+            SeriesModel(m.str("model") ?: "?", m.str("label") ?: m.str("model") ?: "?", m.str("source_kind"), null, null, null, Json.Null, null, null, null, null, null,
+                List(aest.size) { null }, m.str("resolution") ?: "U".repeat(aest.size), vals,
+                m.arr("unavailable").mapNotNull { (it as? Json.Str)?.value }.associateWith { "not supplied by this request" }, emptyMap())
+        }
+        return LocalSeries(g.str("schema"), null, utc, mapOf("N" to "native model time step", "I" to "interpolated by Open-Meteo", "U" to "unknown"), dict, models)
     }
 }

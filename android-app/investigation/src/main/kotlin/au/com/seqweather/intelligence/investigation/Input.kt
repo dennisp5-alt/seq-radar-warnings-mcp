@@ -25,6 +25,16 @@ enum class Profile(val id: String, val title: String) {
     SEVERE("severe", "Severe Weather Investigation"),
 }
 
+/**
+ * Two complementary views of the same report (AR3 decisions, 29 Dec 2026). FULL keeps every hourly table and all provenance.
+ * COMPACT is derived from the FULL report by [Compact.view]: the same evidence and evidence hash, with the hourly tables and
+ * long lists summarised (changes, peaks, model differences, limitations) and each summarised part named.
+ */
+enum class Detail(val id: String, val title: String) {
+    FULL("full", "Full evidence"),
+    COMPACT("compact", "Compact investigation"),
+}
+
 enum class Format(val id: String, val mime: String, val extension: String) {
     TEXT("text", "text/plain", "txt"),
     MARKDOWN("markdown", "text/markdown", "md"),
@@ -75,4 +85,5 @@ data class InvestigationExport(
     val evidenceHash: String,
     val fileName: String,
     val complete: Boolean,
+    val detail: Detail = Detail.FULL,
 )

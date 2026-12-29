@@ -22,6 +22,62 @@ object DocBuilder {
         is Json.Obj -> j.members.entries.joinToString("; ") { "${it.key}: ${t(it.value)}" }
     }
     private fun has(j: Json?) = j != null && j != Json.Null && !(j is Json.Str && j.value.isBlank())
+    private fun compact(r: Json) = r.obj("export_detail")?.str("option") == "compact"
+    /** Every finding text anywhere inside a section (findings are objects with "text"). */
+    private fun texts(j: Json): Set<String> = when (j) {
+        is Json.Obj -> (if (j["text"] is Json.Str && j["aspect"] != null) setOf(t(j["text"])) else emptySet()) + j.members.values.flatMap { texts(it) }
+        is Json.Arr -> j.items.flatMap { texts(it) }.toSet()
+        else -> emptySet()
+    }
+
+    /**
+     * Compact model evidence: per category, one provenance table (one row per model) and one parameter × model value table;
+     * each parameter's layer and method are stated once (methods that differ between models are all listed). Every value,
+     * status and provenance item of the full records is kept.
+     */
+    private fun compactRecords(b: MutableList<Block>, records: List<Json>) {
+        for ((cat, recs) in records.groupBy { t(it["category"]) }) {
+            b += Block.H(3, "$cat (${recs.size} model record${if (recs.size == 1) "" else "s"})")
+            b += Block.Table(listOf("Model", "Point", "Distance km", "Grid (0.01°)", "Elevation m", "Run (AEST)", "Valid (AEST)", "Lead h", "Selection", "Provenance not supplied"),
+                recs.map { m -> listOf(t(m["label"]), t(m["point"]), t(m["distance_from_place_km"]), m.obj("grid_cell_centre_rounded")?.let { "${t(it["latitude"])}, ${t(it["longitude"])}" } ?: "—",
+                    t(m["elevation_m"]), t(m["run_init_aest"]), Fmt.aest(Fmt.local((m["valid_time_aest"] as? Json.Str)?.value)) ?: "unknown", t(m["lead_hours"]), t(m["selection"]),
+                    t(m["provenance_missing"]).ifBlank { "none" } + (if (has(m["note"])) "; ${t(m["note"])}" else "")) })
+            val params = LinkedHashMap<String, Json>()
+            recs.forEach { m -> m.arr("values").forEach { v -> params.putIfAbsent(t(v["parameter"]), v) } }
+            b += Block.Table(listOf("Parameter") + recs.map { t(it["label"]) }, params.keys.map { k -> listOf(t(params.getValue(k)["name"])) + recs.map { m ->
+                m.arr("values").firstOrNull { t(it["parameter"]) == k }?.let { v -> valueText(v) + (if (has(v["converted"])) " (${t(v.obj("converted")?.get("value"))} kt)" else "") +
+                    (if (t(v["status"]) != "direct") " [${t(v["status"])}]" else "") } ?: "—" } })
+            b += Block.Bullets(params.keys.map { k -> val v = params.getValue(k)
+                val methods = recs.mapNotNull { m -> m.arr("values").firstOrNull { t(it["parameter"]) == k }?.let { x -> t(x["method"]).takeIf { has(x["method"]) }?.let { t(m["label"]) to it } } }
+                val distinct = methods.map { it.second }.distinct()
+                "${t(v["name"])}: ${t(v["layer"])}" + (if (has(v["height_reference"])) "; ${t(v["height_reference"])}" else "") +
+                    (when { distinct.isEmpty() -> ""; distinct.size == 1 -> "; method: ${distinct[0]}"; else -> "; methods: " + methods.joinToString("; ") { "${it.first} ${it.second}" } }) })
+        }
+    }
+
+    /** Cloud cover and pressure at the place's grid point (At a Glance request), every hour per model, then its evolution. */
+    private fun surface(b: MutableList<Block>, sc: Json?) {
+        if (sc == null) return
+        b += Block.H(3, "Cloud cover and pressure (At a Glance request, place grid point)")
+        if (sc.bool("available") != true) { b += Block.P(t(sc["note"])); return }
+        val models = sc.arr("models")
+        val valid = sc.arr("valid_aest").map { t(it) }; val utc = sc.arr("valid_utc").map { t(it) }
+        b += Block.P("${t(sc["source"])}. Cells: total cloud %" + (if (sc.bool("layered_cloud_and_pressure_requested") == true) " (low/mid/high %), MSL pressure hPa [3 h change, derived from the same model]" else "") +
+            "; * interpolated hour, ? unknown. ${t(sc["comparability"])}")
+        if (models.any { (it.obj("values") as? Json.Obj)?.members?.isNotEmpty() == true }) {
+            fun at(m: Json, k: String, i: Int) = ((m.obj("values")?.get(k) as? Json.Arr)?.items?.getOrNull(i) as? Json.Num)?.let { Json.plain(it.value) }
+            b += Block.Table(listOf("Valid (AEST)", "Valid (UTC)") + models.map { t(it["label"]) }, valid.indices.map { i ->
+                listOf(valid[i], utc.getOrElse(i) { "—" }) + models.map { m ->
+                    val total = at(m, "cloud_cover", i) ?: "—"
+                    val layers = listOf("cloud_cover_low", "cloud_cover_mid", "cloud_cover_high").map { at(m, it, i) }
+                    val p = at(m, "pressure_msl", i); val pt = at(m, "pressure_tendency_3h", i)
+                    total + (if (layers.any { it != null }) " (${layers.joinToString("/") { it ?: "—" }})" else "") + (p?.let { " · $it" + (pt?.let { x -> " [$x]" } ?: "") } ?: "") +
+                        when (t(m["resolution"]).getOrNull(i)) { 'I' -> "*"; 'U' -> "?"; else -> "" }
+                } })
+        }
+        sc.obj("evolution")?.let { ev -> if (ev.arr("items").isNotEmpty()) { b += Block.P(t(ev["note"])); b += Block.Bullets(ev.arr("items").map { t(it["text"]) }) } }
+        b += Block.P(t(sc["note"]))
+    }
     private fun classes(j: Json?) = (j as? Json.Obj)?.members?.entries?.joinToString("; ") { "${it.key} ${t(it.value)}" } ?: "—"
     /** A model value with its unit; a wind vector is written as speed and direction ("30.8 km/h from 229° (SW)"), never as raw fields. */
     private fun valueText(v: Json): String = when {
@@ -42,7 +98,9 @@ object DocBuilder {
         val place = r.obj("place")
         b += Block.Table(listOf("Snapshot", ""), listOf(
             listOf("Place", "${t(place?.get("label"))} (${t(place?.get("region"))}; ${t(place?.get("kind"))}, id ${t(place?.get("id"))})"),
+            listOf("Place centre", r.obj("coordinates")?.let { co -> if (co.bool("exported") == true) co.obj("place_centre")?.let { "${t(it["latitude"])}, ${t(it["longitude"])} (rounded to 0.01°; orientation only)" } ?: "not in this snapshot" else t(co["reason"]) } ?: "—"),
             listOf("Profile", "${t(r["profile"])} (schema ${t(r["schema"])})"),
+            listOf("Export option", r.obj("export_detail")?.let { "${t(it["title"])}: ${t(it["note"])}" } ?: "Full evidence"),
             listOf("Snapshot reference time", "${t(r["snapshot_reference_aest"])} (${t(r["snapshot_reference_utc"])})"),
             listOf("Export time (UTC)", t(r["export_utc"])),
             listOf("App version", t(r["app_version"])),
@@ -64,6 +122,10 @@ object DocBuilder {
                 "Data age: ${t(tc.obj("data_freshness_and_coverage")?.get("rule"))} Observation age: ${t(tc.obj("data_freshness_and_coverage")?.get("observation_age_minutes"))} min; model initialisation: " +
                     tc.obj("data_freshness_and_coverage")?.arr("model_initialisation").orEmpty().joinToString("; ") { "${t(it["model"])} ${t(it["run_init_utc"])} (${t(it["initialisation_age_hours_at_snapshot"])} h before the snapshot)" }.ifEmpty { "not in this snapshot" } + ".",
                 "Scientific parameters: ${t(tc.obj("scientific_parameter_completeness")?.get("summary"))}"))
+        }
+        r.obj("export_detail")?.arr("summarised")?.takeIf { it.isNotEmpty() }?.let { sm ->
+            b += Block.P("Summarised in this Compact investigation export (the Full evidence export has every value):")
+            b += Block.Bullets(sm.map { "${t(it["section"])}: kept ${t(it["kept"])}." })
         }
         r.obj("evidence_inventory")?.let { inv ->
             b += Block.Table(listOf("Evidence", "Status", "Detail"), inv.arr("items").map { x -> listOf("${t(x["id"])}. ${t(x["name"])}", t(x["status"]), t(x["text"])) })
@@ -95,8 +157,11 @@ object DocBuilder {
                 if (n == 0) continue
                 b += Block.P("${t(g["label"])}: $n.")
                 val items = detailed.filter { it.str("lifecycle") == id }
-                b += Block.Bullets(if (items.isNotEmpty()) items.map { warn(it) + (if (has(it["lifecycle_note"])) " ${t(it["lifecycle_note"])}" else "") }
-                    else g.arr("entries").map { e -> "${t(e["title"])} — ${t(e["issuer"])}; ${t(e["relevance"])}; issued ${t(e["issued_utc"])}" + (if (has(e["note"])) ". ${t(e["note"])}" else "") })
+                // Entries with full detail first; any entry of the group without it (Compact view) from the group's own list.
+                val shownKeys = items.map { "${t(it["title"])}|${t(it["issuer"])}" }.toMutableList()
+                val rest = g.arr("entries").filter { e -> !shownKeys.remove("${t(e["title"])}|${t(e["issuer"])}") }
+                b += Block.Bullets(items.map { warn(it) + (if (has(it["lifecycle_note"])) " ${t(it["lifecycle_note"])}" else "") } +
+                    rest.map { e -> "${t(e["title"])} — ${t(e["issuer"])}; ${t(e["relevance"])}; issued ${t(e["issued_utc"])}" + (if (has(e["note"])) ". ${t(e["note"])}" else "") })
             }
             b += Block.P(t(w?.get("lifecycle_rule")))
             b += Block.P("Issuers in the feed: ${t(w?.get("issuers")).ifBlank { "none" }}.")
@@ -121,6 +186,9 @@ object DocBuilder {
             if (has(st["rain_note"])) b += Block.P("Note: ${t(st["rain_note"])}")
         } else b += Block.P("No cached station observation.")
         if (st is Json.Obj && has(st["setting"])) b += Block.P("Station setting: ${t(st["setting"])}.")
+        (st as? Json.Obj)?.obj("pressure_tendency_3h")?.let { pt -> b += Block.P(if (has(pt["value_hpa"]))
+            "Station MSL pressure change over 3 hours: ${t(pt["value_hpa"])} hPa (${t(pt["from_utc"])} to ${t(pt["to_utc"])}; derived: ${t(pt["method"])})."
+            else "Station 3-hour pressure change: not available (${t(pt["reason"])}).") }
         val nb = o?.arr("nearby_stations").orEmpty()
         if (nb.isNotEmpty()) {
             b += Block.P(t(o?.get("nearby_note")))
@@ -200,9 +268,10 @@ object DocBuilder {
                 "Regional pick: ${t(cat?.get("regional_pick"))}"))
             b += Block.P("Alignment: ${t(me.obj("alignment")?.get("text"))}")
             if (has(me["shown"])) b += Block.P(t(me["shown"]))
+            if (compact(r)) compactRecords(b, me.arr("records")) else
             for (m in me.arr("records")) {
                 b += Block.H(3, "${t(m["label"])} — ${t(m["category"])}${if (has(m["point"])) " (${t(m["point"])})" else ""}")
-                b += Block.P("Distance ${t(m["distance_from_place_km"])} km; elevation ${t(m["elevation_m"])} m (90 m DEM, not model terrain); run ${t(m["run_init_aest"])}; " +
+                b += Block.P("Distance ${t(m["distance_from_place_km"])} km" + (m.obj("grid_cell_centre_rounded")?.let { "; grid cell centre ${t(it["latitude"])}, ${t(it["longitude"])} (rounded 0.01°)" } ?: "") + "; elevation ${t(m["elevation_m"])} m (90 m DEM, not model terrain); run ${t(m["run_init_aest"])}; " +
                     "valid ${Fmt.aest(Fmt.local((m["valid_time_aest"] as? Json.Str)?.value)) ?: "unknown"}; lead ${t(m["lead_hours"])} h; selection ${t(m["selection"])}." +
                     (if (m.arr("provenance_missing").isNotEmpty()) " Provenance not supplied: ${t(m["provenance_missing"])}." else "") + (if (has(m["note"])) " ${t(m["note"])}." else ""))
                 table(b, listOf("Parameter", "Value", "Status", "Layer", "Method"), m.arr("values").map { v ->
@@ -218,7 +287,7 @@ object DocBuilder {
         }
         r.obj("local_series")?.let { ls ->
             b += Block.H(2, "Local hourly series at the place (descriptive model output)")
-            if (ls.bool("available") != true) { b += Block.P(t(ls["note"])) } else {
+            if (ls.bool("available") != true) { b += Block.P(t(ls["note"])); surface(b, r.obj("surface_cloud_pressure")) } else {
                 b += Block.P(t(ls["note"]))
                 val models = ls.arr("models")
                 b += Block.Table(listOf("Model", "Reported run (UTC)", "Grid cell distance km", "Elevation m (90 m DEM)", "Grid identity", "Hours", "Native-time / interpolated / unknown hours"),
@@ -264,7 +333,10 @@ object DocBuilder {
                     b += Block.Bullets(ev.arr("items").map { t(it["text"]) })
                 } }
                 b += Block.P(t(ls["common_valid_times"]))
-                b += Block.P("All ${ls.obj("dictionary")?.members?.size ?: 0} parameters at every hour, with lead times and value types, are in the JSON export (section local_series).")
+                b += Block.P(if (r.obj("export_detail")?.str("option") == "compact")
+                    "Compact investigation: hourly tables are summarised above (peaks, evolution, model metadata); every parameter at every hour is in the Full evidence export."
+                    else "All ${ls.obj("dictionary")?.members?.size ?: 0} parameters at every hour, with lead times and value types, are in the JSON export (section local_series).")
+                surface(b, r.obj("surface_cloud_pressure"))
                 if (ls.arr("structure_problems").isNotEmpty()) b += Block.P("Structure problems in the source series: ${t(ls["structure_problems"])}.")
             }
         }
@@ -319,9 +391,13 @@ object DocBuilder {
         r.obj("evidence")?.let { e ->
             b += Block.H(2, "Evidence")
             b += Block.P("${t(e["scope"])} ${t(e["rule_note"])}")
+            // Compact: a finding already listed under the severe structure above is not repeated here (same text, same evidence).
+            val shownAbove = if (compact(r)) r.obj("severe_structure")?.let { texts(it) }.orEmpty() else emptySet()
+            if (shownAbove.isNotEmpty()) b += Block.P("Compact investigation: findings already listed in the severe structure above are not repeated; each bucket gives its full count.")
             for (bk in Bucket.entries) {
-                b += Block.H(3, bk.title)
-                b += Block.Bullets(findings(e[bk.id]).ifEmpty { listOf("None.") })
+                val all = findings(e[bk.id]); val rest = all.filter { it !in shownAbove }
+                b += Block.H(3, bk.title + (if (shownAbove.isNotEmpty()) " (${all.size}; ${all.size - rest.size} listed above)" else ""))
+                b += Block.Bullets(rest.ifEmpty { listOf(if (all.isEmpty()) "None." else "All listed above.") })
             }
         }
 

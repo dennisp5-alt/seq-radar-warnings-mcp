@@ -174,6 +174,16 @@ Engine 1.3.0-draft, on branch `investigation/local-series`. It depends on the Wo
 - **`completeness.three_concepts`**: feeds retrieved; data age (observation age and each model's initialisation age, separate from retrieval age); scientific parameter completeness (each model's unavailable fields).
 - **Validation**: 17 rules (adds lifecycle counts, ended warnings shown as current, absence treated as contradiction, freezing-level direction, unlabelled partial blocks and unformatted vectors).
 
+## `inv-6` revision for the AR3 decisions (29 Dec 2026, engine 1.4.0)
+
+The schema identifier stays `inv-6` (unreleased draft); these fields are added or changed:
+
+- **Product differences**: `forecasts.official_bom.comparison_with_app[].contradiction` is always false. A difference between official wording and the app's class has `product_difference: true` and a relation starting `difference_` (`difference_official_rules_out_storms_app_ingredients_supportive`, `difference_official_storm_wording_app_lowest`). Such differences never appear in `evidence.conflicting`. `app_assessment.interpretation_rule` and `comparison_rule` state that supportive ingredients are not a prediction that storms will occur.
+- **`coordinates`** (owner-approved exception): curated areas only. `place_centre` and each model record's `grid_cell_centre_rounded` are rounded to 0.01°. Town places (chosen from the device's approximate location) get `exported: false`. Grid identity is never decided from rounded values.
+- **`export_detail`**: `option` `full` or `compact`. The Compact investigation export is `Compact.view` of the same report: same evidence hash and validation, with `summarised` naming each shortened part (other and not-current warning entries, which stay listed in `lifecycle_groups`; full district text, whose storm sentences stay verbatim).
+- **Repetition**: pretty JSON writes arrays of plain values on one line; vector parts (`speed_kmh`, `from_deg`, `from_compass`, `display`) and `source_value` appear only on the values they apply to.
+- **Validation**: 19 rules (adds forecast/app-class differences reported as contradictions, and coordinates for towns or more precise than 0.01°).
+
 ## Changes in `inv-7` (Acceptance Review 3 on the local-series draft, engine 1.4.0-draft)
 
 - Everything in `inv-6`, plus the local hourly series (`inv-5`).
@@ -182,3 +192,10 @@ Engine 1.3.0-draft, on branch `investigation/local-series`. It depends on the Wo
 - **local-series-3 fields** (Worker PR #64): 10 m, 850, 700 and 500 hPa wind speed and direction, 700 hPa dew point and `freezing_level_asl` (the source height before ground elevation is subtracted), named in the catalogue; the readable formats add an hourly 10 m wind table.
 - **Series-aware terminology**: when the series is present, the export never says that no time-aligned local comparison is available; `evidence_inventory` item B and `completeness.evidence` say it is present.
 - The app requests `/api/observations?…&nearby=1`, so the export can show the configured nearby station(s) as measured.
+
+## `inv-7` additions for the AR3 decisions (engine 1.5.0-draft)
+
+- **`surface_cloud_pressure`** (Deep, Severe): per-model hourly cloud cover at the place's grid point from the At a Glance request (Worker `investigation_surface`, schema `surface-1`). It has total cloud cover always; low, mid and high cloud, MSL and surface pressure, and the derived 3-hour MSL tendency (same model, same run) only when the Worker requested them (`layered_cloud_and_pressure_requested`). It also gives per-hour N/I/U resolution, a dictionary with source, units and derivation, descriptive evolution, and the station's own 3-hour pressure change (`station_pressure_tendency_3h`). It is a separate source from the local series and is never combined with it. No class, rule or threshold reads it.
+- `observations.place_station.pressure_tendency_3h`: the station's 3-hour MSL pressure change from its own readings (derived).
+- `local_series.models[].grid_cell_centre_rounded`: curated places only, 0.01°. Grid identity uses the unrounded values.
+- **Compact view**: `local_series.models[].values`, `lead_hours` and `surface_cloud_pressure.models[].values` are summarised by each parameter's peaks, the evolution and the model metadata. The readable formats then show no hourly tables.

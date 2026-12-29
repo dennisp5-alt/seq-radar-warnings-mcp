@@ -172,6 +172,8 @@ object JsonWriter {
     fun canonical(v: Json): String = StringBuilder().also { write(it, v, sorted = true, indent = null, level = 0) }.toString()
 
     /** Readable export form: 2-space indentation, members in the engine's documented order. */
+    /** No whitespace, keys in their own order (unlike [canonical], which sorts them). */
+    fun dense(v: Json): String = StringBuilder().also { write(it, v, sorted = false, indent = null, level = 0) }.toString()
     fun pretty(v: Json): String = StringBuilder().also { write(it, v, sorted = false, indent = "  ", level = 0); it.append('\n') }.toString()
 
     private fun write(b: StringBuilder, v: Json, sorted: Boolean, indent: String?, level: Int) {
@@ -182,6 +184,11 @@ object JsonWriter {
             is Json.Str -> quote(b, v.value)
             is Json.Arr -> {
                 if (v.items.isEmpty()) { b.append("[]"); return }
+                // Pretty form: an array of plain values (numbers, strings, booleans, nulls) stays on one line, which removes
+                // the per-value line breaks of hourly series without changing any value (AR3: structural repetition).
+                if (indent != null && v.items.all { it !is Json.Arr && it !is Json.Obj }) {
+                    b.append('['); v.items.forEachIndexed { n, x -> if (n > 0) b.append(", "); write(b, x, sorted, indent, level + 1) }; b.append(']'); return
+                }
                 b.append('[')
                 v.items.forEachIndexed { n, x ->
                     if (n > 0) b.append(',')

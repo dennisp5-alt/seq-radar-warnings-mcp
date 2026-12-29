@@ -101,7 +101,9 @@ class WeatherRepository(private val context: Context) {
     fun markRefreshed() { prefs.edit().putLong("last_refresh", System.currentTimeMillis()).apply() }
     fun lastRefreshedMs(): Long = prefs.getLong("last_refresh", 0L)
     suspend fun observations(place: WeatherPlace) =
-        if (place.stationId.isBlank()) FeedData() else load("observations_${place.id}", "/api/observations?station=${place.stationId}")
+        // nearby=1 (AR3): the Worker adds the place's configured alternative station(s) as measured (Mooloolah Valley: Nambour);
+        // a Worker without the parameter ignores it, and the app's own views read only the place station.
+        if (place.stationId.isBlank()) FeedData() else load("observations_${place.id}", "/api/observations?station=${place.stationId}&nearby=1")
     suspend fun forecast(place: WeatherPlace): FeedData {
         val day = ForecastRules.forecastDay()
         return load("forecast_${place.id}", "/api/storm?area=${place.id}&date=$day", forecastDay = day.toString())

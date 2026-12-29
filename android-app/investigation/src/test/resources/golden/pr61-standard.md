@@ -5,21 +5,35 @@ This report is an evidence snapshot assembled from data the SEQ Weather app had 
 | Snapshot |  |
 | --- | --- |
 | Place | Toowoomba (Darling Downs; curated area, id toowoomba) |
-| Profile | standard (schema inv-5) |
+| Profile | standard (schema inv-7) |
 | Snapshot reference time | Sat 26 Dec 2026 10:30 AEST (2026-12-26T00:30:00Z) |
 | Export time (UTC) | 2026-12-27T04:11:00Z |
 | App version | 0.9.4-test |
-| Engine | SEQ Weather Investigation Export Engine 1.3.0-draft |
+| Engine | SEQ Weather Investigation Export Engine 1.4.0-draft |
 | Worker method versions | none stated |
 | Evidence hash (SHA-256) | f2246a058ed453004bbe559cc8b7e05a5f3e4bdff5d1305cb466dafddca216aa |
 
 ## Data sources, freshness and completeness
 
-Report validation: passed (11 consistency rules checked before rendering).
+Report validation: passed (17 consistency rules checked before rendering).
 
-INCOMPLETE CACHE: not cached: Official warnings (BOM and Queensland Government), Station observations (BOM), Official BOM forecast. Freshness: fresh under the app's rules: Severe weather ingredients (app assessment). Evidence: official warning feed read no; station observation for the place no; model evidence yes; local common-hour model evidence (Worker local_evidence) yes; model values at the place itself (local or most-supportive pick) yes.
+INCOMPLETE CACHE: not cached: Official warnings (BOM and Queensland Government), Station observations (BOM), Official BOM forecast. Freshness: fresh under the app's rules: Severe weather ingredients (app assessment). Evidence: official warning feed read no; station observation for the place no; model evidence yes; local common-hour model evidence (Worker local_evidence) yes; model values at the place itself (local or most-supportive pick) yes; nearest-grid-point hourly series (Worker local_series) no.
 
 Not complete (required feeds missing or unreadable). 'Complete' would require every required feed to be cached, readable and not stale under an app rule. Sections that depend on a missing feed say so.
+
+- Feeds retrieved: not every required feed is cached and readable.
+- Data age: Retrieval age (when the app fetched a feed), observation age (when the station measured), model initialisation age (when the model run started) and forecast validity are different. A recent retrieval does not make the observation or the model run recent. Observation age: — min; model initialisation: not in this snapshot.
+- Scientific parameters: Not assessable: no model field coverage in this snapshot.
+
+| Evidence | Status | Detail |
+| --- | --- | --- |
+| A. Local severe-assessment profile | present | 4 models at Toowoomba at one common hour (Worker local_evidence). |
+| B. Nearest-grid-point hourly atmospheric series | not in this feed | The severe feed has no local hourly series (Worker local_series not deployed). |
+| C. Regional selected severe-weather evidence | present | 4 regional most-supportive pick(s) at other sampled points; they describe those points, never local agreement. |
+| D. Representative station observations | not cached | No place station reading. |
+| E. Regional and local daily model forecasts | not cached | The app's daily model guidance for Toowoomba (grid-cell values for the place, not storm forecasts); attributed in 'forecasts.app_guidance' in the Deep profile. |
+
+Coordinates are not exported (export privacy rule). Distances from the place, model identity, run, valid and lead times, selection method, missing fields and per-value provenance are kept.
 
 | Feed | Availability | Retrieved (AEST) | Age (min) | Freshness | Saved copy | Note |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -141,16 +155,16 @@ Model values at the place only (local common hour or most-supportive picks at th
 - CAPE 750 J/kg — ECMWF IFS 0.25° (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (250) for instability.
 - Deep-layer shear (0–6 km) 48.7 km/h — ECMWF IFS 0.25° (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.
 - Precipitable water 32.1 mm — ECMWF IFS 0.25° (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (30) for heavy rain.
-- Freezing level 4165 m — ECMWF IFS 0.25° (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's favourable level (4300 m).
+- Freezing level 4165 m above ground — ECMWF IFS 0.25° (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or below the app's favourable limit (4300 m AGL), so less depth for hail to melt before reaching the ground. Freezing level alone does not determine hail size or whether severe hail occurs.
 - CAPE 1020 J/kg — NOAA GFS (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'elevated' class (1000) for instability.
 - Deep-layer shear (0–6 km) 50.9 km/h — NOAA GFS (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.
 - Precipitable water 37.4 mm — NOAA GFS (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (30) for heavy rain.
-- Freezing level 4062 m — NOAA GFS (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's favourable level (4300 m).
+- Freezing level 4062 m above ground — NOAA GFS (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or below the app's favourable limit (4300 m AGL), so less depth for hail to melt before reaching the ground. Freezing level alone does not determine hail size or whether severe hail occurs.
 - CAPE 470 J/kg — DWD ICON Global (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (250) for instability.
 - Deep-layer shear (0–6 km) 48.4 km/h — DWD ICON Global (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.
-- Freezing level 3952 m — DWD ICON Global (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's favourable level (4300 m).
+- Freezing level 3952 m above ground — DWD ICON Global (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or below the app's favourable limit (4300 m AGL), so less depth for hail to melt before reaching the ground. Freezing level alone does not determine hail size or whether severe hail occurs.
 - CAPE 830 J/kg — UK Met Office Global 10 km (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or above the app's 'some' class (250) for instability.
-- Freezing level 3999 m — UK Met Office Global 10 km (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): below the app's favourable level (4300 m).
+- Freezing level 3999 m above ground — UK Met Office Global 10 km (local common hour, Toowoomba, valid Mon 28 Dec 2026 09:00 AEST): at or below the app's favourable limit (4300 m AGL), so less depth for hail to melt before reaching the ground. Freezing level alone does not determine hail size or whether severe hail occurs.
 
 ### Limiting evidence
 
@@ -186,6 +200,8 @@ Model values at the place only (local common hour or most-supportive picks at th
 ## Forecasts (attributed separately)
 
 Bureau of Meteorology (official forecast): not in this snapshot.
+
+'mentioned' / 'not_mentioned' describe only whether that product's wording mentions thunderstorms. 'not_mentioned' is never an official prediction that thunderstorms will not occur; a short précis often omits them when the district wording includes them. storm_mentioned is the town précis only (kept for continuity).
 
 SEQ Weather app model guidance (not an official forecast).
 

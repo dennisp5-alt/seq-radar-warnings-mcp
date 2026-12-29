@@ -83,3 +83,61 @@ object GridIdentity {
         else -> Result("verifiable", "the provider grid-cell centre is supplied; it is checked on the device and never exported")
     }
 }
+
+/**
+ * Descriptive evolution of the local series within each local (AEST) day of the window (AR3): for each model and parameter,
+ * the first value, the maximum and minimum and the last value, in time order, with "rising" or "falling" between them.
+ * Only comparisons between the model's own values are made: no threshold, class or probability, and nothing here is
+ * described as storm development. CIN is described as inhibition magnitude |CIN| because provider signs differ.
+ */
+object SeriesTrend {
+    val SCALARS = listOf("cape", "cin", "dew_point", "precipitable_water", "bulk_shear_0_6km", "model_rain")
+    const val NOTE = "Descriptive change in model output at the nearest grid point, within each local day: not confirmed storm development, " +
+        "not a probability. Times AEST; * marks an interpolated hour (not independent evidence)."
+
+    private data class Pt(val i: Int, val v: BigDecimal, val tag: String?)
+
+    private fun day(utc: String) = Fmt.instant(utc)?.atZone(Fmt.BRISBANE)
+    private fun hm(ls: LocalSeries, m: SeriesModel, i: Int) = (day(ls.validUtc[i])?.toLocalTime()?.toString() ?: "?") + (if (m.resolution.getOrNull(i) == 'I') "*" else "")
+
+    fun describe(ls: LocalSeries): List<Json> {
+        val dates = ls.validUtc.indices.groupBy { day(ls.validUtc[it])?.toLocalDate()?.toString() ?: "?" }
+        val out = ArrayList<Json>()
+        for (m in ls.models) for ((date, idx) in dates) {
+            for (k in SCALARS) {
+                val raw = m.values[k] ?: continue
+                val pts = idx.mapNotNull { i -> raw.getOrNull(i)?.let { Pt(i, if (k == "cin") it.abs() else it, null) } }
+                if (pts.size < 3) continue
+                val mx = pts.maxByOrNull { it.v }!!; val mn = pts.minByOrNull { it.v }!!
+                val seq = (listOf(pts.first(), pts.last()) + (if (mx.v.compareTo(mn.v) == 0) emptyList() else listOf(mx.copy(tag = "max"), mn.copy(tag = "min"))))
+                    .groupBy { it.i }.map { (_, g) -> g.firstOrNull { it.tag != null } ?: g.first() }.sortedBy { it.i }
+                val unit = ls.dictionary[k]?.unit ?: ""
+                val sb = StringBuilder("${Fmt.plain(seq[0].v)} at ${hm(ls, m, seq[0].i)}" + (seq[0].tag?.let { " ($it)" } ?: ""))
+                for (j in 1 until seq.size) {
+                    val a = seq[j - 1].v; val b = seq[j].v
+                    val verb = when { b > a -> "rising to"; b < a -> "falling to"; else -> "unchanged at" }
+                    sb.append(", $verb ${Fmt.plain(b)} at ${hm(ls, m, seq[j].i)}" + (seq[j].tag?.let { " ($it)" } ?: ""))
+                }
+                if (mx.v.compareTo(mn.v) == 0) sb.append(" (the same value at every hour)")
+                fun point(p: Pt) = Json.obj("value" to Json.num(p.v), "valid_utc" to Json.Str(ls.validUtc[p.i]), "resolution" to Json.Str(m.resolution.getOrNull(p.i)?.toString() ?: "?"))
+                out += Json.obj("model" to Json.Str(m.label), "parameter" to Json.Str(k),
+                    "quantity" to Json.Str(if (k == "cin") "|CIN| (inhibition magnitude)" else Catalogue.param(k).name), "unit" to Json.Str(unit), "date_aest" to Json.Str(date),
+                    "hours_with_values" to Json.num(pts.size.toLong()),
+                    "first" to point(pts.first()), "max" to point(mx), "min" to point(mn), "last" to point(pts.last()),
+                    "text" to Json.Str("${m.label} — ${if (k == "cin") "|CIN| (inhibition magnitude)" else Catalogue.param(k).name} ($unit) on $date: $sb."))
+            }
+            // Surface wind direction: first and last direction of the day, with speed; no averaging of directions.
+            val dir = m.values["wind_10m_from"]; val spd = m.values["wind_10m_speed"]
+            if (dir != null) {
+                val di = idx.filter { dir.getOrNull(it) != null }
+                if (di.size >= 2) {
+                    fun w(i: Int) = Fmt.windText(spd?.getOrNull(i), dir[i]) + " at ${hm(ls, m, i)}"
+                    out += Json.obj("model" to Json.Str(m.label), "parameter" to Json.Str("wind_10m"), "quantity" to Json.Str("10 m wind"), "unit" to Json.Str("km/h, ° from"),
+                        "date_aest" to Json.Str(date), "hours_with_values" to Json.num(di.size.toLong()),
+                        "text" to Json.Str("${m.label} — 10 m wind on $date: ${w(di.first())}, then ${w(di.last())}."))
+                }
+            }
+        }
+        return out
+    }
+}

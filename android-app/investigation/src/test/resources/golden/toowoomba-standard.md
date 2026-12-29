@@ -5,21 +5,35 @@ This report is an evidence snapshot assembled from data the SEQ Weather app had 
 | Snapshot |  |
 | --- | --- |
 | Place | Toowoomba (Darling Downs; curated area, id toowoomba) |
-| Profile | standard (schema inv-5) |
+| Profile | standard (schema inv-7) |
 | Snapshot reference time | Sun 27 Dec 2026 14:10 AEST (2026-12-27T04:10:00Z) |
 | Export time (UTC) | 2026-12-27T04:11:00Z |
 | App version | 0.9.4-test |
-| Engine | SEQ Weather Investigation Export Engine 1.3.0-draft |
+| Engine | SEQ Weather Investigation Export Engine 1.4.0-draft |
 | Worker method versions | severe 1.0.0-experimental |
 | Evidence hash (SHA-256) | a09bae43423ace239482c71ccc146b2928d1f7aba38ee6ef46453158e1c69a9f |
 
 ## Data sources, freshness and completeness
 
-Report validation: passed (11 consistency rules checked before rendering).
+Report validation: passed (17 consistency rules checked before rendering).
 
-Feed availability: every feed this profile needs is cached and readable. Freshness: fresh under the app's rules: Severe weather ingredients (app assessment), Atmospheric parameters (models), 7-day model outlook (app), At-a-glance summary (app), Official BOM forecast; age shown only, no freshness rule: Official warnings (BOM and Queensland Government), Station observations (BOM), Today's model forecast (app). Evidence: official warning feed read yes; station observation for the place yes; model evidence yes; local common-hour model evidence (Worker local_evidence) no; model values at the place itself (local or most-supportive pick) yes.
+Feed availability: every feed this profile needs is cached and readable. Freshness: fresh under the app's rules: Severe weather ingredients (app assessment), Atmospheric parameters (models), 7-day model outlook (app), At-a-glance summary (app), Official BOM forecast; age shown only, no freshness rule: Official warnings (BOM and Queensland Government), Station observations (BOM), Today's model forecast (app). Evidence: official warning feed read yes; station observation for the place yes; model evidence yes; local common-hour model evidence (Worker local_evidence) no; model values at the place itself (local or most-supportive pick) yes; nearest-grid-point hourly series (Worker local_series) no.
 
-Complete: every required feed is cached, readable and not stale under an app rule. This does not mean the scientific evidence is complete; see 'evidence'.
+Complete for this profile: every required feed is cached, readable and not stale under an app rule. It does not mean that every atmospheric parameter is available or that the investigation resolves the meteorological uncertainty; see 'three_concepts' and 'evidence'.
+
+- Feeds retrieved: every feed this profile needs is cached and readable.
+- Data age: Retrieval age (when the app fetched a feed), observation age (when the station measured), model initialisation age (when the model run started) and forecast validity are different. A recent retrieval does not make the observation or the model run recent. Observation age: 40 min; model initialisation: ECMWF IFS 0.25° 2026-12-26T18:00:00.000Z (10.2 h before the snapshot); NOAA GFS 2026-12-26T18:00:00.000Z (10.2 h before the snapshot); DWD ICON Global 2026-12-26T18:00:00.000Z (10.2 h before the snapshot); UK Met Office Global 10 km 2026-12-26T18:00:00.000Z (10.2 h before the snapshot).
+- Scientific parameters: Missing model fields — ECMWF IFS 0.25°: no convective_inhibition, freezing_level_height, lifted_index; DWD ICON Global: no convective_inhibition, lifted_index, total_column_integrated_water_vapour, vertical_velocity_500hPa, vertical_velocity_700hPa; UK Met Office Global 10 km: no freezing_level_height, lifted_index, total_column_integrated_water_vapour.
+
+| Evidence | Status | Detail |
+| --- | --- | --- |
+| A. Local severe-assessment profile | present (most-supportive pick at the place) | 2 model(s) whose most-supportive pick fell at Toowoomba: selectively sampled maxima, not representative local conditions. |
+| B. Nearest-grid-point hourly atmospheric series | not in this feed | The severe feed has no local hourly series (Worker local_series not deployed). |
+| C. Regional selected severe-weather evidence | present | 2 regional most-supportive pick(s) at other sampled points; they describe those points, never local agreement. |
+| D. Representative station observations | present | Toowoomba (4.9 km from the place). |
+| E. Regional and local daily model forecasts | today's window and 7-day outlook | The app's daily model guidance for Toowoomba (grid-cell values for the place, not storm forecasts); attributed in 'forecasts.app_guidance' in the Deep profile. |
+
+Coordinates are not exported (export privacy rule). Distances from the place, model identity, run, valid and lead times, selection method, missing fields and per-value provenance are kept.
 
 | Feed | Availability | Retrieved (AEST) | Age (min) | Freshness | Saved copy | Note |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -34,15 +48,33 @@ Complete: every required feed is cached, readable and not stale under an app rul
 
 ## Official warnings (Bureau of Meteorology and Queensland Government)
 
-Source: Official warning feed available and read. No matching warning was found for Toowoomba among the entries retrieved (this is not confirmation that no warning exists). Warning information as retrieved Sun 27 Dec 2026 14:02 AEST (8 minutes before the snapshot); warnings issued since then are not included. Checked 2026-12-27T04:01:51.148Z; currency judged at the snapshot reference time 2026-12-27T04:10:00Z.
+Source: Official warning feed available and read. No matching warning was found for Toowoomba among the entries retrieved (this is not confirmation that no warning exists). Entries by lifecycle: 4 active, local coverage unverified; 1 active elsewhere; 1 final or cancellation notice(s); 2 expired. Warning information as retrieved Sun 27 Dec 2026 14:02 AEST (8 minutes before the snapshot); warnings issued since then are not included. Checked 2026-12-27T04:01:51.148Z; currency judged at the snapshot reference time 2026-12-27T04:10:00Z.
 
 Retrieval by issuer: Bureau of Meteorology: retrieved (6 entries); Queensland Government disaster-warning feed: retrieved (2 entries).
 
 Relevant to this place: no matching entry among those retrieved (not confirmation that no warning exists).
 
-Other warnings, current or with unverifiable expiry, not matched to this place: 5.
+Active per the source; whether it covers this place cannot be established from the feed: 4.
 
-Not currently active and not matched (past stated expiry, final or cancelled): 3.
+- 27/13:58 EST Tropical Cyclone Forecast Track Map – Qld — Bureau of Meteorology; not matched; issued 2026-12-27T03:58:31.000Z. The feed gives only a title naming Queensland as a whole or no area, so a text search cannot show whether it covers this place. Check the official warning text.
+- 27/13:55 EST Tropical Cyclone Advice — Bureau of Meteorology; not matched; issued 2026-12-27T03:55:13.000Z. The feed gives only a title naming Queensland as a whole or no area, so a text search cannot show whether it covers this place. Check the official warning text.
+- 27/11:18 EST Marine Wind Warning Summary for Queensland — Bureau of Meteorology; not matched; issued 2026-12-27T01:18:39.000Z. The feed gives only a title naming Queensland as a whole or no area, so a text search cannot show whether it covers this place. Check the official warning text.
+- 26/13:10 EST Heatwave Warning (QLD) — Bureau of Meteorology; not matched; issued 2026-12-26T03:10:33.000Z. The feed gives only a title naming Queensland as a whole or no area, so a text search cannot show whether it covers this place. Check the official warning text.
+
+Active per the source, for an area the feed names elsewhere: 1.
+
+- 27/12:06 EST Flood Watch for parts of the Eastern Cape York Peninsula and North Tropical Coast — Bureau of Meteorology; not matched; issued 2026-12-27T02:06:54.000Z
+
+Final notice or cancellation (ends the named warning; not an all-clear): 1.
+
+- 26/10:24 EST Final Flood Warning for the Mary River — Bureau of Meteorology; not matched; issued 2026-12-26T00:24:39.000Z. A final or cancellation notice from Bureau of Meteorology. It ends the warning it names; it is not an all-clear for other hazards, other areas or later warnings.
+
+Expired: past its stated expiry at the snapshot time: 2.
+
+- WATCH AND ACT - MONITOR CONDITIONS - Burdekin LGA - Flood - Issued at 5:00pm, Saturday 21 February 2026 — Queensland Government disaster-warning feed; not matched; issued 2026-02-21T07:00:00.000Z. Past its stated expiry at the snapshot time; listed for completeness, not as a current warning.
+- ADVICE - DO NOT ENTER FLOOD WATER - Croydon (LGA) - Flood - Issued at 9:45am, Thursday 19 February 2026 — Queensland Government disaster-warning feed; not matched; issued 2026-02-18T23:45:00.000Z. Past its stated expiry at the snapshot time; listed for completeness, not as a current warning.
+
+Each entry has one lifecycle state, derived from its source validity, stated expiry, relevance and area information (the same fields the app uses). Active means active per the source; BOM entries state no expiry, so their currency is not independently verifiable. Expired, final, superseded and test entries are never counted as current warnings. Source availability is reported separately in 'source'.
 
 Issuers in the feed: Bureau of Meteorology: 6; Queensland Government disaster-warning feed: 2.
 
@@ -60,10 +92,12 @@ Current conditions. Not conditions at a forecast valid time unless the timing ru
 | Dew point | 17.4 °C |
 | Relative humidity | 49 % |
 | Wind | ESE 4 km/h, gust 9 km/h |
-| Rain since 9 am | 0 mm |
+| Rain since 9 am | 0 mm (running total since 9 am local time, not an hourly rate) |
 | MSL pressure | 1015.1 hPa |
 
 Note: rain_since_9am_mm is a running 9 am local total, NOT a per-hour rain rate; resets daily at 9 am
+
+Station setting: not stated by the source.
 
 Timing rule: Compared with model values only within 3 h of a local model valid time and with a station within 25 km. Current conditions only: the observation is 29.5 h before the nearest model valid time at the place (Mon 28 Dec 2026 19:00 AEST). It describes now, not the forecast time.
 
@@ -75,13 +109,17 @@ What could happen (app): A few storm ingredients are present, but storms may not
 
 Period that matters (app): Mon evening (6 pm–midnight). Where: Similar across the sampled area
 
-| Hazard | App class | Worker support count | Regional class distribution (by_model) | Exact matches | Insufficient information |
-| --- | --- | --- | --- | --- | --- |
-| Thunderstorm development | Some supportive ingredients | 4 | Elevated potential: ncep_gfs_seamless; Some supportive ingredients: dwd_icon_global, ecmwf_ifs025, ukmo_global_deterministic_10km | 3 of 4 classified models show exactly the combined class 'Some supportive ingredients' | none |
-| Organised severe thunderstorms | Some supportive ingredients | 4 | Some supportive ingredients: dwd_icon_global, ecmwf_ifs025, ncep_gfs_seamless, ukmo_global_deterministic_10km | 4 of 4 classified models show exactly the combined class 'Some supportive ingredients' | none |
-| Large hail environment | Limited evidence | 4 | Limited evidence: dwd_icon_global, ecmwf_ifs025, ncep_gfs_seamless, ukmo_global_deterministic_10km | 4 of 4 classified models show exactly the combined class 'Limited evidence' | none |
-| Damaging wind environment | Some supportive ingredients | 4 | Some supportive ingredients: dwd_icon_global, ecmwf_ifs025, ncep_gfs_seamless, ukmo_global_deterministic_10km | 4 of 4 classified models show exactly the combined class 'Some supportive ingredients' | none |
-| Heavy rain / flash flooding | Some supportive ingredients | 2 | Insufficient information: dwd_icon_global, ukmo_global_deterministic_10km; Some supportive ingredients: ecmwf_ifs025, ncep_gfs_seamless | 2 of 2 classified models show exactly the combined class 'Some supportive ingredients' | dwd_icon_global, ukmo_global_deterministic_10km |
+| Hazard | App class | Models requested / responding / classified | Exact class agreement | Reaching at least the class (Worker count) | Class distribution (by_model, regional maximum) | Insufficient information (not counted) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Thunderstorm development | Some supportive ingredients | 4 / 4 / 4 | 3 of 4 | 4 | Elevated potential ncep_gfs_seamless; Some supportive ingredients dwd_icon_global, ecmwf_ifs025, ukmo_global_deterministic_10km | none |
+| Organised severe thunderstorms | Some supportive ingredients | 4 / 4 / 4 | 4 of 4 | 4 | Some supportive ingredients dwd_icon_global, ecmwf_ifs025, ncep_gfs_seamless, ukmo_global_deterministic_10km | none |
+| Large hail environment | Limited evidence | 4 / 4 / 4 | 4 of 4 | 4 | Limited evidence dwd_icon_global, ecmwf_ifs025, ncep_gfs_seamless, ukmo_global_deterministic_10km | none |
+| Damaging wind environment | Some supportive ingredients | 4 / 4 / 4 | 4 of 4 | 4 | Some supportive ingredients dwd_icon_global, ecmwf_ifs025, ncep_gfs_seamless, ukmo_global_deterministic_10km | none |
+| Heavy rain / flash flooding | Some supportive ingredients | 4 / 4 / 2 | 2 of 2 | 2 | Insufficient information dwd_icon_global, ukmo_global_deterministic_10km; Some supportive ingredients ecmwf_ifs025, ncep_gfs_seamless | dwd_icon_global, ukmo_global_deterministic_10km |
+
+Large hail environment: At the lowest class every model with a classification at the point reaches it, so this count equals the number of models classified there: it is not evidence of agreement on any hazard.
+
+Heavy rain / flash flooding: 2 model(s) reach at least 'Some supportive ingredients' at a sampled point where the combined class occurs. Higher classes count as support; this is not exact class agreement. Models providing precipitable water (total_column_integrated_water_vapour): ecmwf_ifs025, ncep_gfs_seamless; not providing: dwd_icon_global, ukmo_global_deterministic_10km. From each model's field coverage. A model that does not supply the ingredient is neither agreement nor disagreement.
 
 Worker support count: Models whose own class reaches AT LEAST the combined class at a sampled point where the combined class occurs. Any sampled point (regional), not necessarily the place; not exact class agreement; not proof of the same hour. Regional class distribution: by_model: each model's highest class across the sampled area and window (regional maximum), not a local or time-aligned class. Local common-hour agreement: not assessed: the Worker gives no per-model class at the local common hour. Time-aligned agreement: not available from the payload.
 
@@ -146,12 +184,12 @@ Model values at the place only (local common hour or most-supportive picks at th
 - CAPE 1180 J/kg — NOAA GFS (most-supportive pick at Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): at or above the app's 'elevated' class (1000) for instability.
 - Deep-layer shear (0–6 km) 49.7 km/h — NOAA GFS (most-supportive pick at Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.
 - Precipitable water 44.8 mm — NOAA GFS (most-supportive pick at Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): at or above the app's 'elevated' class (40) for heavy rain.
-- Freezing level 4102 m — NOAA GFS (most-supportive pick at Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): below the app's favourable level (4300 m).
+- Freezing level 4102 m above ground — NOAA GFS (most-supportive pick at Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): at or below the app's favourable limit (4300 m AGL), so less depth for hail to melt before reaching the ground. Freezing level alone does not determine hail size or whether severe hail occurs.
 - 700 hPa vertical velocity 0.17 m/s — NOAA GFS (most-supportive pick at Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): at or above the app's ascent value (0.05 m/s).
 - Model rain 2.3 mm/h at this hour — NOAA GFS (most-supportive pick at Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): at or above the app's model-rain signal (0.5 mm).
 - CAPE 2400 J/kg — UK Met Office Global 10 km (most-supportive pick at Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): at or above the app's 'strong' class (2000) for instability.
 - Deep-layer shear (0–6 km) 37.1 km/h — UK Met Office Global 10 km (most-supportive pick at Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.
-- Freezing level 4039 m — UK Met Office Global 10 km (most-supportive pick at Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): below the app's favourable level (4300 m).
+- Freezing level 4039 m above ground — UK Met Office Global 10 km (most-supportive pick at Toowoomba, valid Mon 28 Dec 2026 19:00 AEST): at or below the app's favourable limit (4300 m AGL), so less depth for hail to melt before reaching the ground. Freezing level alone does not determine hail size or whether severe hail occurs.
 
 ### Limiting evidence
 
@@ -188,12 +226,22 @@ Model values at the place only (local common hour or most-supportive picks at th
 
 ## Forecasts (attributed separately)
 
-Bureau of Meteorology (official forecast): Toowoomba, issued 2026-12-27T11:18:37+10:00; status ok.
+- Official local forecast: retrieved. The BOM town forecast is for the selected place itself.
+- Official district forecast: Darling Downs and Granite Belt (BOM public district forecast (IDQ10606): full official wording), status ok, issued 2026-12-27T11:21:32+10:00.
+- Official warnings are a separate product, in 'official_warnings'; they take precedence over every forecast.
+- The app's experimental environment classes are in 'app_assessment' and are never merged with official wording.
 
-| Date | Précis | Rain chance % | Min °C | Max °C | Storms mentioned |
-| --- | --- | --- | --- | --- | --- |
-| 2026-12-27 | Sunny. | 5 | — | 30 | no |
-| 2026-12-28 | Possible storm. | 20 | 19 | 31 | yes |
+| Date | Précis (short) | Rain chance % | Min °C | Max °C | Précis storm wording | District storm wording |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 | Sunny. | 5 | — | 30 | not_mentioned | not_mentioned |
+| 2026-12-28 | Possible storm. | 20 | 19 | 31 | mentioned | mentioned — "The chance of a thunderstorm in the afternoon and evening." |
+
+'mentioned' / 'not_mentioned' describe only whether that product's wording mentions thunderstorms. 'not_mentioned' is never an official prediction that thunderstorms will not occur; a short précis often omits them when the district wording includes them. storm_mentioned is the town précis only (kept for continuity).
+
+Official forecast wording compared with the app's development class:
+
+- 2026-12-28: the official town forecast for Toowoomba mentions thunderstorms. The app's development class is 'Some supportive ingredients'. Not a contradiction.
+- 2026-12-29: The official town forecast for Toowoomba does not explicitly mention thunderstorms; the official Darling Downs and Granite Belt district forecast does ("The chance of a thunderstorm in the afternoon and evening."). The app's development class is 'Some supportive ingredients'. Not a contradiction.
 
 SEQ Weather app model guidance (not an official forecast). What could happen (app): A few storm ingredients are present, but storms may not form.
 

@@ -1,4 +1,4 @@
-# Investigation export schema `inv-5` draft (previously `inv-4`, `inv-3`, `inv-2`, `inv-1`)
+# Investigation export schema `inv-7` (previously `inv-6`, `inv-5`, `inv-4`, `inv-3`, `inv-2`, `inv-1`)
 
 One structured report per export, built from one immutable snapshot of the app's cached evidence. The JSON export is this report, pretty-printed. Markdown and plain text are rendered **from** it, so they never contain evidence the JSON lacks.
 
@@ -160,3 +160,25 @@ Engine 1.3.0-draft, on branch `investigation/local-series`. It depends on the Wo
 | **Forecast evolution: per model** | `category` is one of `verified_new_run`, `same_verified_run_unchanged`, `refetched_identical`, `changed_uncertain_cause`, `uncertain_run_provenance` or `not_comparable`, with `category_label`. Also new: `values_changed`, `grid_identity` (status: `verified`, `uncertain`, `different` or `unavailable`). The run fields are renamed `previous_reported_run_utc` and `current_reported_run_utc` |
 | **Forecast evolution: per change** | Adds `native_hours_compared`, `largest_change_resolution`, `grid_identity` and `exactness` |
 | **Comparison rules** | A comparison also requires matching temporal meaning, derivation, levels and calculation method version, and the stored snapshot must be older than the current one |
+## Changes in `inv-6` (Acceptance Review 3, engine 1.3.0)
+
+- **`evidence_inventory`** (all profiles): five kinds of evidence named separately: A local severe-assessment profile, B nearest-grid-point hourly series, C regional selected severe evidence, D representative station observations, E daily model forecasts. "No local profile was selected" is never written as "no local model values". Coordinates stay out of the export (privacy rule).
+- **`forecasts.official_bom.products`**: the official local forecast (retrieved only when the BOM town is the place itself), the representative town précis (with the reason for that town), the district forecast (full wording) and pointers to warnings and the app assessment, each attributed separately. Each day gives `town_precis_thunderstorm_wording`, `district_thunderstorm_wording` and the district's storm sentences verbatim.
+- **`forecasts.official_bom.comparison_with_app`** and `severe_structure.initiation.official_forecast_comparison`: one entry per day. `contradiction` is true only for `explicit_contradiction` (official wording rules storms out, app class elevated or higher) and `official_storm_wording_app_lowest`. A précis without storm wording is never a contradiction (`consistent`, `no_explicit_storm_wording`, `district_or_local_wording_needed`).
+- **Warning lifecycle**: every entry has `lifecycle` (`active_relevant`, `status_unresolved`, `coverage_unverified`, `active_elsewhere`, `final_or_cancelled`, `expired`, `superseded`, `not_live`), `lifecycle_label` and `lifecycle_note`; `official_warnings.lifecycle_groups` counts and lists them. The states are derived from the existing currency and relevance (the same source fields as the app's `SevereText.activeLocal`). Superseded issues are no longer reported as contradictory, and title-only statewide entries are `coverage_unverified`, not "elsewhere".
+- **Model agreement** (`app_assessment.hazards[]`): `models_requested`, `models_responding`, `models_classified`, `models_with_insufficient_information`, `exact_class_agreement`, `worker_support_count.reading` (explains the Worker's "at least" count, including that it is trivial at the lowest class) and `hazard_ingredient` (heavy rain: which models supply precipitable water). The Worker's calculation is unchanged.
+- **Freezing level**: favourable means at or below the Worker's limit (`fzl_agl_m <= favourable_below`, as in severe-core.js); the earlier `<` disagreed at exactly the limit. Wording states the melting-depth direction and that freezing level alone does not decide hail size. AGL values carry `source_value` (derived from the provider's ASL height minus the point elevation).
+- **Vector values**: `speed_kmh`, `from_deg`, `from_compass` and `display` ("30.8 km/h from 229° (southwest)").
+- **`time_blocks`**: `window_aest` (with UTC and the end-exclusive rule), and per block `covered_from/to_aest`, `covered_from/to_utc`, `covered_hours`, `partial` and `display_label`.
+- **`observations`**: `place_station.setting`, `nearby_stations` (other stations the observation feed supplies, each as measured, with setting, distance and whether it is contemporaneous) and an explicit running-total rain note.
+- **`completeness.three_concepts`**: feeds retrieved; data age (observation age and each model's initialisation age, separate from retrieval age); scientific parameter completeness (each model's unavailable fields).
+- **Validation**: 17 rules (adds lifecycle counts, ended warnings shown as current, absence treated as contradiction, freezing-level direction, unlabelled partial blocks and unformatted vectors).
+
+## Changes in `inv-7` (Acceptance Review 3 on the local-series draft, engine 1.4.0-draft)
+
+- Everything in `inv-6`, plus the local hourly series (`inv-5`).
+- **`local_series.evolution`**: per model, parameter and local day, the first value, maximum, minimum and last value in time order, with "rising" or "falling" between them (CIN as |CIN|; interpolated hours marked). Descriptive only: no threshold, class or probability, and never described as storm development. 10 m wind is described by its first and last speed and direction of the day.
+- **`local_series.common_valid_times`**: states that every model's values share one valid-time list, so no value is a maximum taken from another hour.
+- **local-series-3 fields** (Worker PR #64): 10 m, 850, 700 and 500 hPa wind speed and direction, 700 hPa dew point and `freezing_level_asl` (the source height before ground elevation is subtracted), named in the catalogue; the readable formats add an hourly 10 m wind table.
+- **Series-aware terminology**: when the series is present, the export never says that no time-aligned local comparison is available; `evidence_inventory` item B and `completeness.evidence` say it is present.
+- The app requests `/api/observations?…&nearby=1`, so the export can show the configured nearby station(s) as measured.

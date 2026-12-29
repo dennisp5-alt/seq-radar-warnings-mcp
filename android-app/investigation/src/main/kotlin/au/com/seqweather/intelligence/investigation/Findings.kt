@@ -107,15 +107,19 @@ object Findings {
                 out += Finding(Bucket.LIMITING, Aspect.INITIATION,
                     "2 m dew point ${show(m.v("dew_point")!!)} — ${who(m)}: below the app's minimum (${Fmt.plain(tdMin)} °C), which caps the app's development class at 'some'.",
                     listOf(m.ref), "thresholds.dew_point_min_c: ${Fmt.plain(tdMin)}" + (th.note("dew_point_min_c")?.let { " — $it" } ?: ""), m.role)
-            // Freezing level: lower helps hail reach the ground.
+            // Freezing level above ground: the Worker counts it favourable for hail reaching the ground when AT OR BELOW its limit
+            // (severe-core.js: fzl_agl_m <= favourable_below). A higher freezing level gives hail more depth to melt in.
             val fz = m.v("freezing_level_agl")?.number
             val fzMax = th.single("freezing_level_agl_m", "favourable_below")
             if (fz != null && fzMax != null) {
-                val rule = "thresholds.freezing_level_agl_m: favourable below ${Fmt.plain(fzMax)}" + (th.note("freezing_level_agl_m")?.let { " — $it" } ?: "")
-                out += if (fz < fzMax) Finding(Bucket.SUPPORTING, Aspect.HAIL,
-                    "Freezing level ${show(m.v("freezing_level_agl")!!)} — ${who(m)}: below the app's favourable level (${Fmt.plain(fzMax)} m).", listOf(m.ref), rule, m.role)
+                val rule = "thresholds.freezing_level_agl_m: favourable at or below ${Fmt.plain(fzMax)} m AGL (Worker: fzl_agl_m <= favourable_below)" + (th.note("freezing_level_agl_m")?.let { " — $it" } ?: "")
+                val caveat = " Freezing level alone does not determine hail size or whether severe hail occurs."
+                out += if (fz <= fzMax) Finding(Bucket.SUPPORTING, Aspect.HAIL,
+                    "Freezing level ${show(m.v("freezing_level_agl")!!)} above ground — ${who(m)}: at or below the app's favourable limit (${Fmt.plain(fzMax)} m AGL), " +
+                        "so less depth for hail to melt before reaching the ground.$caveat", listOf(m.ref), rule, m.role)
                 else Finding(Bucket.LIMITING, Aspect.HAIL,
-                    "Freezing level ${show(m.v("freezing_level_agl")!!)} — ${who(m)}: at or above the app's favourable level (${Fmt.plain(fzMax)} m) for hail reaching the ground.", listOf(m.ref), rule, m.role)
+                    "Freezing level ${show(m.v("freezing_level_agl")!!)} above ground — ${who(m)}: above the app's favourable limit (${Fmt.plain(fzMax)} m AGL), " +
+                        "so more depth for hail to melt before reaching the ground.$caveat", listOf(m.ref), rule, m.role)
             }
             // Dry sub-cloud layer (surface T − Td), calculated from the model's own 2 m values.
             val t = m.v("temperature")?.number

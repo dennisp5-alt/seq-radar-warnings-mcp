@@ -119,7 +119,7 @@ class CompletenessWarningsTest {
     @Test fun completeCacheSaysWhatCompleteDoesNotMean() {
         val c = r(Fixtures.toowoomba()).obj("completeness")!!
         assertEquals("complete", c.str("status"))
-        assertTrue(c.str("complete_means")!!.contains("does not mean the scientific evidence is complete"))
+        assertTrue(c.str("complete_means")!!.contains("does not mean that every atmospheric parameter is available"))
     }
 
     @Test fun incompleteSectionsAreExplainedNotEmpty() {

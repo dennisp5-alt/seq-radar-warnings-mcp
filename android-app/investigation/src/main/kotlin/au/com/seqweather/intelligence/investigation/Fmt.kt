@@ -47,6 +47,17 @@ object Fmt {
 
     fun plain(v: BigDecimal) = Json.plain(v)
 
+    private val COMPASS = listOf("N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW")
+    /** 16-point compass name for the direction a wind blows FROM (meteorological convention, degrees clockwise from north). */
+    fun compass(fromDeg: BigDecimal): String = COMPASS[(((fromDeg.toDouble() % 360 + 360) % 360 + 11.25) / 22.5).toInt() % 16]
+    private val COMPASS_WORDS = mapOf("N" to "north", "NNE" to "north-northeast", "NE" to "northeast", "ENE" to "east-northeast", "E" to "east",
+        "ESE" to "east-southeast", "SE" to "southeast", "SSE" to "south-southeast", "S" to "south", "SSW" to "south-southwest", "SW" to "southwest",
+        "WSW" to "west-southwest", "W" to "west", "WNW" to "west-northwest", "NW" to "northwest", "NNW" to "north-northwest")
+    /** "30.8 km/h from 229° (southwest)"; either part may be missing and is then named as missing. */
+    fun windText(speedKmh: BigDecimal?, fromDeg: BigDecimal?): String =
+        (speedKmh?.let { "${plain(it)} km/h" } ?: "speed not available") + " " +
+            (fromDeg?.let { "from ${plain(it)}° (${COMPASS_WORDS[compass(it)]})" } ?: "direction not available")
+
     /** One line of text: control characters and runs of whitespace collapsed, trimmed, length-limited. */
     fun line(s: String?, max: Int = 600): String? =
         s?.replace(Regex("[\\u0000-\\u001F\\u007F]+"), " ")?.replace(Regex("\\s+"), " ")?.trim()?.let { if (it.length > max) it.take(max - 1) + "…" else it }?.ifBlank { null }

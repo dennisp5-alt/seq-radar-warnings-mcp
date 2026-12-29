@@ -74,7 +74,7 @@ class SafeguardTest {
             assertTrue(me.bool("regional_only")!!)
             assertTrue(me.arr("records").all { it.str("role") == "regional_pick" })
             assertTrue(me.obj("alignment")!!.str("text")!!.startsWith("Regional most-supportive picks only"))
-            assertTrue(texts(r, "missing").any { it.startsWith("No model values for Here itself") })
+            assertTrue(texts(r, "missing").any { it.startsWith("No local severe-assessment profile was selected at Here") })
         }
         val md = InvestigationEngine.export(input(s), Profile.STANDARD, Format.MARKDOWN, t).content
         assertTrue(md.contains("regional most-supportive pick (There)"))
@@ -225,10 +225,11 @@ class SafeguardTest {
         (day.obj("labels") as Json.Obj).members["development"] = Json.Str("Elevated potential")
         val severeHigh = JsonWriter.canonical(s)
         val r = report(Fixtures.toowoomba(override = mapOf(FeedKind.SEVERE to severeHigh, FeedKind.BOM_FORECAST to bom)))
-        val c = texts(r, "conflicting").filter { it.startsWith("Official BOM forecast for $date") }
-        assertEquals(1, c.size)
-        assertTrue(c[0].contains("does not mention storms") && c[0].contains("official forecast takes precedence"))
-        assertTrue(c[0].contains("different products") && c[0].contains("not a like-for-like measurement"))
+        // AR3: a précis without storm wording is not an official prediction of no storms, so it is never a contradiction.
+        assertTrue(texts(r, "conflicting").none { it.startsWith(date) })
+        val cmp = r.obj("forecasts")!!.obj("official_bom")!!.arr("comparison_with_app").first { it.str("date_aest") == date }
+        assertEquals(false, cmp.bool("contradiction"))
+        assertTrue(cmp.str("relation") ?: "", cmp.str("relation") in setOf("no_explicit_storm_wording", "consistent"))
     }
 
     @Test fun verificationIsSummarisedWithoutCoordinates() {

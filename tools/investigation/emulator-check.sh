@@ -133,6 +133,8 @@ echo "Emulator memory (app PSS, KB): before Severe JSON generation ${MEM_BEFORE:
 top; tap_scroll "Show Bureau charts and chart notes"; sleep 2
 find_scroll bom-panel "Mean sea level pressure (MSLP) analysis" && pass "Bureau charts panel lists the Bureau's own chart pages (links only)" || fail "Bureau charts panel"
 has bom-panel "Radar loop: Brisbane (Marburg)" && pass "Bureau charts panel picks the Marburg radar for Toowoomba" || fail "Marburg radar link missing for Toowoomba"
+# Close it again so the later checks see the same layout as before (the open state is itself kept across rotation and recreation).
+top; tap_scroll "Hide Bureau charts and chart notes"; sleep 2; dump bom-closed; has bom-closed "Show Bureau charts and chart notes" && pass "Bureau charts panel closes" || fail "Bureau charts panel did not close"
 C1=$(count); [ "$C1" = "$C0" ] && pass "opening and switching the investigation made no weather request ($C1 total)" || fail "weather requests during investigation: $C0 -> $C1"
 top; tap_scroll "Copy"; sleep 2; dump copied; has copied "Copied the Severe Weather Investigation (text) to the clipboard." && pass "Copy confirms" || { fail "Copy confirmation"; show copied; }
 top; tap_scroll "Share"; sleep 4; adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" > "$E/share-focus.txt"; shot share

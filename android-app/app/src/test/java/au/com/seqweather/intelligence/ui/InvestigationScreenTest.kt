@@ -125,7 +125,8 @@ class InvestigationScreenTest {
         compose.onNodeWithTag("detail-compact").assertHeightIsAtLeast(48.dp).performClick()
         compose.onNodeWithTag("investigation-screen").performScrollToIndex(0)
         compose.onNodeWithTag("format-json").performClick()
-        waitForPreviewContaining("\"option\": \"compact\"")
+        // Compact JSON is written without indentation, so its preview starts with {" on one line (Full starts with {\n).
+        waitForPreviewContaining("{\"schema\":")
         compose.onNodeWithTag("investigation-screen").performScrollToNode(hasTestTag("action-copy"))
         compose.onNodeWithTag("action-copy").performClick()
         compose.waitForIdle()
@@ -137,6 +138,7 @@ class InvestigationScreenTest {
         val compact = InvestigationEngine.export(input, Profile.SEVERE, Format.JSON, Instant.parse(exp), Detail.COMPACT)
         val full = InvestigationEngine.export(input, Profile.SEVERE, Format.JSON, Instant.parse(exp), Detail.FULL)
         assertEquals(compact.content, clip)
+        assertTrue(clip.contains("\"export_detail\":{\"option\":\"compact\""))
         assertEquals(full.evidenceHash, compact.evidenceHash)
         assertTrue(compact.fileName.contains("-severe-compact-"))
     }

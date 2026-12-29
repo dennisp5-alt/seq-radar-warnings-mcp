@@ -86,6 +86,13 @@ object InvestigationRunner {
             sources.filter { it.str("freshness") == "stale" || it.bool("saved_copy") == true }.map(::label), ms)
     }
 
+    /**
+     * Display-only chunks of the exact export text: 30 lines each, with any line longer than 2,000 characters (the Compact
+     * JSON is one line) shown in 2,000-character pieces. Copy, share and save always use the unsplit text.
+     */
+    fun previewChunks(content: String): List<String> =
+        content.lines().flatMap { if (it.length > 2000) it.chunked(2000) else listOf(it) }.chunked(30).map { it.joinToString("\n") }
+
     /** "fresh (rule: …)" → "fresh"; "age only (the app has no freshness rule …)" → "age only". The report keeps the full text. */
     fun shortFreshness(f: String?): String = (f ?: "unknown").substringBefore(" (")
 
@@ -231,7 +238,7 @@ fun InvestigationScreen(data: WeatherUiState, beforeExternalApp: () -> Unit) {
         // The preview in chunks of lines, so long reports stay smooth to scroll and readable by TalkBack.
         val content = result?.export?.content
         if (content != null) {
-            val chunks = content.lines().chunked(30).map { it.joinToString("\n") }
+            val chunks = InvestigationRunner.previewChunks(content)
             items(chunks.size) { i ->
                 SelectionContainer {
                     Text(chunks[i], color = TextMain, fontSize = 12.sp, fontFamily = if (format == Format.JSON) FontFamily.Monospace else FontFamily.Default,

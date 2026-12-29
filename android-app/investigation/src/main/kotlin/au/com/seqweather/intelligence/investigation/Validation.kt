@@ -8,7 +8,7 @@ package au.com.seqweather.intelligence.investigation
 object Validation {
     data class Problem(val rule: String, val detail: String)
 
-    const val RULES = 11
+    const val RULES = 17
 
     fun validate(r: Json): List<Problem> {
         val out = ArrayList<Problem>()
@@ -42,6 +42,33 @@ object Validation {
         val me = r.obj("model_evidence") ?: r.obj("principal_ingredients")
         if (me?.obj("alignment")?.str("basis") == "local_common_hour" && me.arr("records").none { it.str("role") == "local_common_hour" })
             add("local-basis-without-local-records", "alignment basis is local_common_hour but no local record exists")
+        // AR3 rules.
+        val groups = w?.obj("lifecycle_groups") as? Json.Obj
+        if (groups != null) {
+            val total = groups.members.values.sumOf { it.num("count")?.value?.toInt() ?: 0 }
+            val listed = (w.arr("relevant").size) + (w.num("other_current_or_unverifiable_count")?.value?.toInt() ?: 0) + (w.num("not_current_count")?.value?.toInt() ?: 0)
+            if (feedRead && total != listed) add("lifecycle-count-mismatch", "lifecycle groups hold $total entries but the warning lists hold $listed")
+        }
+        val ended = setOf("expired", "final_or_cancelled", "superseded", "not_live")
+        (w?.arr("relevant").orEmpty() + w?.arr("other_current_or_unverifiable").orEmpty() + w?.arr("not_current").orEmpty())
+            .filter { it.str("lifecycle") in ended && it.str("currency") != "not current" }
+            .forEach { add("ended-warning-as-current", "'${it.str("title")}' is ${it.str("lifecycle")} but its currency is ${it.str("currency")}") }
+        val conflicting = r.obj("evidence")?.arr("conflicting").orEmpty() + r.obj("severe_structure")?.arr("unresolved_uncertainty").orEmpty().filter { it.str("aspect") == "initiation" }
+        if (conflicting.any { Regex("(?i)does not (explicitly )?mention (thunder)?storms").containsMatchIn(it.str("text") ?: "") && Regex("(?i)official").containsMatchIn(it.str("text") ?: "") })
+            add("absence-as-contradiction", "a conflicting item rests on official wording that does not mention storms")
+        r.obj("forecasts")?.obj("official_bom")?.arr("comparison_with_app").orEmpty().filter { it.bool("contradiction") == true &&
+            it.str("relation") !in setOf("explicit_contradiction", "official_storm_wording_app_lowest") }.forEach { add("absence-as-contradiction", "comparison ${it.str("date_aest")} marked a contradiction without explicit wording") }
+        val ev = r.obj("evidence")
+        if (ev != null) {
+            if (ev.arr("supporting").any { (it.str("text") ?: "").startsWith("Freezing level") && (it.str("text") ?: "").contains("above the app's favourable limit") } ||
+                ev.arr("limiting").any { (it.str("text") ?: "").startsWith("Freezing level") && (it.str("text") ?: "").contains("at or below the app's favourable limit") })
+                add("freezing-level-direction", "a freezing-level item is in the bucket opposite to its own comparison")
+        }
+        r.obj("time_blocks")?.arr("blocks").orEmpty().filter { it.bool("partial") == true && !(it.str("display_label") ?: "").contains("partly covered") }
+            .forEach { add("partial-block-unlabelled", "block ${it.str("label")} is partly covered but not labelled so") }
+        (r.obj("model_evidence") ?: r.obj("principal_ingredients"))?.arr("records").orEmpty().flatMap { it.arr("values") }
+            .filter { it["value"] is Json.Obj && (it["display"] == null || it["display"] == Json.Null) }
+            .forEach { add("vector-value-unformatted", "${it.str("parameter")} is a vector without speed and direction text") }
         return out
     }
 

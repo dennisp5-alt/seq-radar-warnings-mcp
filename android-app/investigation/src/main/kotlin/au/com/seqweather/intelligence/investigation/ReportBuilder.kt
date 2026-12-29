@@ -9,8 +9,8 @@ import java.security.MessageDigest
  * The Markdown and plain-text renderers read this tree, so all three formats carry the same evidence.
  */
 object ReportBuilder {
-    const val SCHEMA = "inv-4"
-    const val ENGINE_VERSION = "1.2.1"
+    const val SCHEMA = "inv-6"
+    const val ENGINE_VERSION = "1.3.0"
     const val RESEARCH_VERSION = "research-0"
 
     const val NOTICE = "This report is an evidence snapshot assembled from data the SEQ Weather app had already retrieved. " +
@@ -113,6 +113,7 @@ object ReportBuilder {
         val sources = sources(c)
         m["sources"] = sources
         m["completeness"] = completeness(c, sources)
+        m["evidence_inventory"] = inventory(c)
         m["official_warnings"] = warnings(c)
         m["observations"] = observations(c)
         m["app_assessment"] = assessment(c)
@@ -151,6 +152,36 @@ object ReportBuilder {
         m["attribution"] = s(c.severe?.str("attribution") ?: "Observations, forecasts and warnings © Bureau of Meteorology. Model data © Open-Meteo.com (CC BY 4.0).")
         m["validation"] = Validation.toJson(Validation.validate(Json.Obj(m)))
         return Json.Obj(m)
+    }
+
+    /**
+     * What kinds of model and observation evidence this snapshot holds, each named precisely (AR3): "no local profile was
+     * selected" is never presented as "no local model information".
+     */
+    private fun inventory(c: Ctx): Json {
+        val place = c.input.place.label
+        val local = c.models.filter { it.role == Role.LOCAL }; val picks = c.models.filter { it.role == Role.PICK_AT_PLACE }
+        val regional = c.models.filter { it.role == Role.REGIONAL }
+        val obs = c.json(FeedKind.OBSERVATIONS); val fc = c.json(FeedKind.FORECAST); val ol = c.json(FeedKind.OUTLOOK)
+        fun row(id: String, name: String, status: String, text: String) = Json.obj("id" to Json.Str(id), "name" to Json.Str(name), "status" to Json.Str(status), "text" to Json.Str(text))
+        return Json.obj("items" to Json.arr(listOf(
+            row("A", "Local severe-assessment profile", when { local.isNotEmpty() -> "present"; picks.isNotEmpty() -> "present (most-supportive pick at the place)"; c.severe == null -> "severe feed not cached"; else -> "not selected" },
+                when { local.isNotEmpty() -> "${local.size} models at $place at one common hour (Worker local_evidence)."
+                    picks.isNotEmpty() -> "${picks.size} model(s) whose most-supportive pick fell at $place: selectively sampled maxima, not representative local conditions."
+                    c.severe == null -> "The severe feed is not in this snapshot."
+                    else -> "No local severe-assessment profile was selected at $place: each model's most-supportive pick is at another sampled point." }),
+            row("B", "Nearest-grid-point hourly atmospheric series", if (c.severe?.obj("local_series") != null) "present in the feed" else "not in this feed",
+                if (c.severe?.obj("local_series") != null) "Every model at $place for every window hour (Worker local_series); see 'local_series' where this engine version includes it."
+                else "The severe feed has no local hourly series (Worker local_series not deployed)."),
+            row("C", "Regional selected severe-weather evidence", if (regional.isNotEmpty()) "present" else "none",
+                "${regional.size} regional most-supportive pick(s) at other sampled points; they describe those points, never local agreement."),
+            row("D", "Representative station observations", if (obs?.obj("latest") != null) "present" else "not cached",
+                (obs?.let { o -> "${o.str("station_label") ?: "station"}" + (c.stationKm?.let { " (${Fmt.plain(it)} km from the place)" } ?: "") } ?: "No place station reading") +
+                    (if (c.profile != Profile.STANDARD) "; regional station readings in 'observations.regional_stations'." else ".")),
+            row("E", "Regional and local daily model forecasts", listOfNotNull(fc?.let { "today's window" }, ol?.let { "7-day outlook" }).joinToString(" and ").ifEmpty { "not cached" },
+                "The app's daily model guidance for $place (grid-cell values for the place, not storm forecasts); attributed in 'forecasts.app_guidance' in the Deep profile."),
+        )),
+            "privacy" to Json.Str("Coordinates are not exported (export privacy rule). Distances from the place, model identity, run, valid and lead times, selection method, missing fields and per-value provenance are kept."))
     }
 
     private fun workerMethods(c: Ctx): Json {
@@ -224,13 +255,35 @@ object ReportBuilder {
                 noRule.takeIf { it.isNotEmpty() }?.let { "age shown only, no freshness rule: ${it.joinToString(", ")}" }).joinToString("; ").ifEmpty { "nothing to assess" } + ".")
             add("Evidence: " + ev.joinToString("; ") { "${it.first} ${if (it.second) "yes" else "no"}" } + ".")
         }.joinToString(" ")
+        // AR3: data age (separate from retrieval) and scientific parameter completeness (separate from feeds).
+        val ref = c.input.referenceTime
+        val obsAge = Fmt.minutes(Fmt.instant(c.observedUtc), ref)
+        val modelAges = c.severe?.arr("models").orEmpty().map { x -> val run = x.obj("run")?.str("run_init_utc")
+            Json.obj("model" to s(x.str("label") ?: x.str("model")), "run_init_utc" to s(run), "initialisation_age_hours_at_snapshot" to n(Fmt.hours(Fmt.instant(run), ref)),
+                "stale_at_source" to (x.obj("run")?.get("stale") ?: Json.Null)) }
+        val coverage = c.severe?.arr("models").orEmpty().map { x -> val fc = x.obj("field_coverage") as? Json.Obj
+            val missingFields = fc?.members.orEmpty().filter { (_, v) -> (v as? Json.Str)?.value == "unavailable" }.keys.sorted()
+            val partial = fc?.members.orEmpty().filter { (_, v) -> (v as? Json.Str)?.value.let { it != null && it != "complete" && it != "unavailable" } }.keys.sorted()
+            Json.obj("model" to s(x.str("label") ?: x.str("model")), "fields_requested" to Json.num((fc?.members?.size ?: 0).toLong()),
+                "fields_unavailable" to strs(missingFields), "fields_partial" to strs(partial)) }
+        val paramSummary = coverage.filter { it.arr("fields_unavailable").isNotEmpty() }.joinToString("; ") { "${it.str("model")}: no ${it.arr("fields_unavailable").joinToString(", ") { f -> (f as Json.Str).value }}" }
         return Json.obj("complete" to Json.Bool(complete), "required_feeds" to strs(req),
+            "three_concepts" to Json.obj(
+                "feeds_retrieved" to Json.Str(if (available) "every feed this profile needs is cached and readable" else "not every required feed is cached and readable"),
+                "data_freshness_and_coverage" to Json.obj(
+                    "rule" to Json.Str("Retrieval age (when the app fetched a feed), observation age (when the station measured), model initialisation age (when the model run started) and forecast validity are different. A recent retrieval does not make the observation or the model run recent."),
+                    "observation_age_minutes" to n(obsAge),
+                    "model_initialisation" to Json.arr(modelAges)),
+                "scientific_parameter_completeness" to Json.obj(
+                    "summary" to Json.Str(if (paramSummary.isEmpty()) (if (coverage.isEmpty()) "Not assessable: no model field coverage in this snapshot." else "Every requested model field was supplied.") else "Missing model fields — $paramSummary."),
+                    "by_model" to Json.arr(coverage),
+                    "rule" to Json.Str("Missing fields are reported as missing. Feed completeness says nothing about whether every atmospheric parameter is available or whether the meteorological uncertainty is resolved."))),
             "feeds_available" to Json.Bool(available), "missing_feeds" to strs(missing), "unreadable_feeds" to strs(unreadable),
             "fresh_feeds" to strs(fresh), "stale_or_saved_feeds" to strs(stale), "freshness_not_assessed_feeds" to strs(noRule),
             "evidence" to Json.Obj(LinkedHashMap(ev.associate { it.first to (Json.Bool(it.second) as Json) })),
             "summary" to Json.Str(summary),
             "status" to Json.Str(when { complete -> "complete"; !available -> "incomplete"; else -> "stale" }),
-            "complete_means" to Json.Str(if (complete) "Complete: every required feed is cached, readable and not stale under an app rule. This does not mean the scientific evidence is complete; see 'evidence'."
+            "complete_means" to Json.Str(if (complete) "Complete for this profile: every required feed is cached, readable and not stale under an app rule. It does not mean that every atmospheric parameter is available or that the investigation resolves the meteorological uncertainty; see 'three_concepts' and 'evidence'."
                 else "Not complete" + (if (!available) " (required feeds missing or unreadable)" else " (a required feed is stale)") +
                     ". 'Complete' would require every required feed to be cached, readable and not stale under an app rule. Sections that depend on a missing feed say so."))
     }
@@ -259,25 +312,73 @@ object ReportBuilder {
         val expText = (expRaw as? Json.Str)?.value?.takeIf { it.isNotBlank() }
         val exp = expText?.let { e -> runCatching { java.time.OffsetDateTime.parse(e).toInstant() }.getOrNull() ?: Fmt.instant(e) }
         val active = x["active"] as? Json.Bool
-        val finalNotice = Regex("(?i)final|cancel").containsMatchIn(validity)
+        val finalNotice = Regex("(?i)final|cancel").containsMatchIn(validity) || x.bool("ended_by_final_notice") == true
+        val notLive = Regex("(?i)test|exercise").containsMatchIn(validity)
+        // Inactive because a newer issue of the same product replaced it (Worker superseded_by): not a contradiction.
+        val superseded = x["superseded_by"].let { it is Json.Str && it.value.isNotBlank() }
         val pastExpiry = exp != null && exp.isBefore(ref)
         // The source contradicts itself at the time it evaluated the entry: say so, and do not pick a side.
         val pastAtCheck = exp != null && checkedAt != null && exp.isBefore(checkedAt)
         val contradiction = when {
             active?.value == true && (finalNotice || validity == "past_stated_expiry") -> "the source marks it active but also $validity"
             active?.value == true && pastAtCheck -> "the source marked it active although its stated expiry $expText had already passed when the source checked it"
-            active?.value == false && exp != null && checkedAt != null && !pastAtCheck && !finalNotice && validity !in setOf("past_stated_expiry", "superseded") ->
+            active?.value == false && exp != null && checkedAt != null && !pastAtCheck && !finalNotice && !notLive && !superseded && validity !in setOf("past_stated_expiry", "superseded") ->
                 "the source marked it inactive although its stated expiry $expText had not passed when the source checked it"
             else -> null
         }
         return when {
             contradiction != null -> "not verifiable" to "contradictory source status: $contradiction"
             expRaw != null && expRaw != Json.Null && !(expRaw is Json.Str && expRaw.value.isBlank()) && exp == null -> "not verifiable" to "the stated expiry is unreadable (${Fmt.line(expRaw.toString())?.take(40)})"
-            finalNotice -> "not current" to "final or cancellation notice (source validity: $validity)"
+            notLive -> "not current" to "test or exercise message, not live (source validity: $validity)"
+            finalNotice -> "not current" to "final or cancellation notice (source validity: ${validity.ifBlank { "ended by a later final notice" }})"
+            superseded -> "not current" to "replaced by a newer issue of the same product (issued ${(x["superseded_by"] as Json.Str).value})"
             pastExpiry -> "not current" to "past its stated expiry $expText at the snapshot time"
             exp != null -> "current" to "within its stated expiry $expText at the snapshot time"
             else -> "not verifiable" to "no expiry in the feed, so currency cannot be verified" + (if (validity.isNotBlank()) " (source validity: $validity)" else "")
         }
+    }
+
+    /**
+     * Canonical lifecycle of one entry (AR3). It is derived only from the currency and relevance above, which read the same
+     * source fields the app uses (SevereText.activeLocal: final, cancel, test and past_stated_expiry are not active), so it is
+     * a presentation of the existing states, not a competing classification. Expired, final, superseded and test entries are
+     * never grouped with active ones; a final notice keeps its issuer and meaning and is never an all-clear.
+     */
+    enum class Lifecycle(val id: String, val label: String, val short: String) {
+        ACTIVE_RELEVANT("active_relevant", "Active per the source, and matched or possibly relevant to this place", "active and relevant"),
+        STATUS_UNRESOLVED("status_unresolved", "Source status contradictory or unreadable (not resolved either way)", "status unresolved"),
+        COVERAGE_UNVERIFIED("coverage_unverified", "Active per the source; whether it covers this place cannot be established from the feed", "active, local coverage unverified"),
+        ACTIVE_ELSEWHERE("active_elsewhere", "Active per the source, for an area the feed names elsewhere", "active elsewhere"),
+        FINAL_OR_CANCELLED("final_or_cancelled", "Final notice or cancellation (ends the named warning; not an all-clear)", "final or cancellation notice(s)"),
+        EXPIRED("expired", "Expired: past its stated expiry at the snapshot time", "expired"),
+        SUPERSEDED("superseded", "Replaced by a newer issue of the same product", "superseded"),
+        NOT_LIVE("not_live", "Test or exercise message, not live", "test or exercise"),
+    }
+
+    /**
+     * True when the feed gives no area for an entry beyond its title, and the title names Queensland as a whole or no area at
+     * all (e.g. "Heatwave Warning (QLD)", "Tropical Cyclone Advice"). A text search that finds no match then cannot show that
+     * the warning does not cover the place, so its coverage is unverified rather than "elsewhere".
+     */
+    fun coverageNotEstablished(x: Json): Boolean {
+        val geometry = listOf("polygons", "geocodes", "areas").any { k -> (x[k] as? Json.Arr)?.items?.isNotEmpty() == true }
+        if (geometry) return false
+        val title = (x["title"] as? Json.Str)?.value ?: return true
+        val statewide = Regex("(?i)\\(\\s*qld\\s*\\)|\\bqueensland\\b|[–-]\\s*qld\\b|\\bqld\\s*$").containsMatchIn(title)
+        val namesArea = Regex("(?i)\\bfor\\b|\\bLGA\\b|\\bnear\\b|\\bcoast\\b|\\bdistrict\\b").containsMatchIn(title.replace(Regex("(?i)\\bfor\\s+queensland\\b"), ""))
+        return statewide || !namesArea
+    }
+
+    fun lifecycle(x: Json, relevance: String, currency: String, basis: String): Lifecycle = when {
+        basis.startsWith("contradictory source status") || basis.startsWith("the stated expiry is unreadable") -> Lifecycle.STATUS_UNRESOLVED
+        basis.startsWith("test or exercise") -> Lifecycle.NOT_LIVE
+        basis.startsWith("final or cancellation") -> Lifecycle.FINAL_OR_CANCELLED
+        basis.startsWith("replaced by a newer issue") -> Lifecycle.SUPERSEDED
+        currency == "not current" -> Lifecycle.EXPIRED
+        relevance == "matched to this place" || relevance == "possibly relevant (district or regional)" -> Lifecycle.ACTIVE_RELEVANT
+        relevance == "relevance unknown" -> Lifecycle.COVERAGE_UNVERIFIED
+        coverageNotEstablished(x) -> Lifecycle.COVERAGE_UNVERIFIED
+        else -> Lifecycle.ACTIVE_ELSEWHERE
     }
 
     /** Fields of one warning entry that are missing or of the wrong type. */
@@ -357,15 +458,26 @@ object ReportBuilder {
             src == WarningSource.OTHER_ENDPOINT -> ow?.arr("local_warnings").orEmpty() + ow?.arr("possible_regional_warnings").orEmpty()
             else -> emptyList()
         }
-        data class W(val x: Json, val relevance: String, val currency: String, val basis: String, val issuer: String)
+        data class W(val x: Json, val relevance: String, val currency: String, val basis: String, val issuer: String, val life: Lifecycle)
         val all = items.map { x ->
             val rv = (x["relevance"] as? Json.Str)?.value
             val rel = when (rv) { in LOCAL_RELEVANCE -> "matched to this place"; in POSSIBLE_RELEVANCE -> "possibly relevant (district or regional)"
                 in NOT_MATCHED_RELEVANCE -> "not matched"; else -> "relevance unknown" }
             val (cur, basis) = currency(x, ref, Fmt.instant((if (fromFeed) w else ow)?.str("checked_utc")))
-            W(x, rel, cur, basis, issuer(x.str("source"), x.str("url")))
+            W(x, rel, cur, basis, issuer(x.str("source"), x.str("url")), lifecycle(x, rel, cur, basis))
         }
-        fun item(v: W) = Json.obj("title" to s(Fmt.line((v.x["title"] as? Json.Str)?.value)?.takeIf { it.isNotBlank() } ?: "(untitled entry)"), "issuer" to Json.Str(v.issuer),
+        fun title(v: W) = Fmt.line((v.x["title"] as? Json.Str)?.value)?.takeIf { it.isNotBlank() } ?: "(untitled entry)"
+        fun lifeNote(v: W): String? = when (v.life) {
+            Lifecycle.FINAL_OR_CANCELLED -> "A final or cancellation notice from ${v.issuer}. It ends the warning it names" +
+                (if (v.relevance == "matched to this place" || v.relevance == "possibly relevant (district or regional)") " for this place" else "") +
+                "; it is not an all-clear for other hazards, other areas or later warnings."
+            Lifecycle.COVERAGE_UNVERIFIED -> if (v.relevance == "relevance unknown") "The source gives no usable relevance for this place." else
+                "The feed gives only a title naming Queensland as a whole or no area, so a text search cannot show whether it covers this place. Check the official warning text."
+            Lifecycle.EXPIRED -> "Past its stated expiry at the snapshot time; listed for completeness, not as a current warning."
+            else -> null
+        }
+        fun item(v: W) = Json.obj("title" to s(title(v)), "issuer" to Json.Str(v.issuer),
+            "lifecycle" to Json.Str(v.life.id), "lifecycle_label" to Json.Str(v.life.label), "lifecycle_note" to s(lifeNote(v)),
             "malformed_fields" to strs(malformed(v.x)),
             "relevance" to Json.Str(v.relevance), "source_relevance" to s(v.x.str("relevance")), "relevance_basis" to s(Fmt.line(v.x.str("relevance_basis"))),
             "currency" to Json.Str(v.currency), "currency_basis" to Json.Str(v.basis),
@@ -390,6 +502,8 @@ object ReportBuilder {
         val retrievedAt = feed?.retrievedAt?.let { Fmt.aest(it) }
         val ageNote = if (fromFeed) " Warning information as retrieved ${retrievedAt ?: "at an unstated time"} (${age ?: "?"} minutes before the snapshot); warnings issued since then are not included." else ""
         val liveRelevant = relevant.count { it.currency != "not current" }
+        val groups = Lifecycle.entries.associateWith { l -> all.filter { it.life == l } }
+        val lifeCounts = groups.filterValues { it.isNotEmpty() }.entries.joinToString("; ") { (l, ws) -> "${ws.size} ${l.short}" }
         // Currency can be verified independently only for entries from the feed itself that state an expiry.
         val currencyVerifiable = fromFeed && all.isNotEmpty() && all.all { it.currency != "not verifiable" }
         val currencyNote = when {
@@ -408,7 +522,8 @@ object ReportBuilder {
                     if (contradictory > 0) "$contradictory with contradictory source status" else null,
                     if (unknownRel > 0) "$unknownRel with unknown relevance to this place (listed as relevant)" else null)
                 (if (liveRelevant > 0) "$liveRelevant warning(s) matched, possibly relevant or of unknown relevance to $place (current or with unverifiable expiry)."
-                else "No matching warning was found for $place among the entries retrieved (this is not confirmation that no warning exists).") + gap + staleNote + ageNote +
+                else "No matching warning was found for $place among the entries retrieved (this is not confirmation that no warning exists).") +
+                    (if (all.isNotEmpty()) " Entries by lifecycle: $lifeCounts." else "") + gap + staleNote + ageNote +
                     (if (quality.isNotEmpty()) " Source data quality: ${quality.joinToString("; ")}." else "") +
                     (if (src == WarningSource.FEED_PARTIAL || stale) " $NOT_CONFIRMATION" else "")
             }
@@ -440,6 +555,13 @@ object ReportBuilder {
             "evaluated_at" to Json.Str(ref.toString()),
             "summary" to Json.Str(summary),
             "issuers" to Json.Obj(LinkedHashMap(issuers.mapValues { Json.num(it.value.toLong()) as Json })),
+            "lifecycle_groups" to if (!fromFeed && src != WarningSource.OTHER_ENDPOINT) Json.Null else Json.Obj(LinkedHashMap(groups.entries.associate { (l, ws) ->
+                l.id to (Json.obj("label" to Json.Str(l.label), "count" to Json.num(ws.size.toLong()),
+                    "entries" to Json.arr(ws.map { v -> Json.obj("title" to Json.Str(title(v)), "issuer" to Json.Str(v.issuer), "relevance" to Json.Str(v.relevance),
+                        "issued_utc" to s(v.x.str("issued_utc")), "note" to s(lifeNote(v))) })) as Json) })),
+            "lifecycle_rule" to Json.Str("Each entry has one lifecycle state, derived from its source validity, stated expiry, relevance and area information " +
+                "(the same fields the app uses). Active means active per the source; BOM entries state no expiry, so their currency is not independently verifiable. " +
+                "Expired, final, superseded and test entries are never counted as current warnings. Source availability is reported separately in 'source'."),
             "relevant" to Json.arr(relevant.map(::item)),
             "other_current_or_unverifiable_count" to if (fromFeed) Json.num(other.size.toLong()) else Json.Null,
             "other_current_or_unverifiable" to if (full && fromFeed) Json.arr(other.map(::item)) else Json.Null,
@@ -472,7 +594,25 @@ object ReportBuilder {
             "relative_humidity_percent" to copyScalar(latest, "relative_humidity_percent"), "wind_direction" to copyScalar(latest, "wind_direction"),
             "wind_kmh" to copyScalar(latest, "wind_kmh"), "gust_kmh" to copyScalar(latest, "gust_kmh"),
             "rain_since_9am_mm" to copyScalar(latest, "rain_since_9am_mm"), "pressure_msl_hpa" to copyScalar(latest, "pressure_msl_hpa"),
-            "rain_note" to s(Fmt.line(o.str("rain_note"))), "caveat" to s(Fmt.line(o.str("caveat"))))
+            "setting" to s(o.str("station_setting") ?: "not stated by the source"),
+            "rain_note" to s(Fmt.line(o.str("rain_note")) ?: "rain_since_9am_mm is a running total since 9 am local time, not an hourly rate"), "caveat" to s(Fmt.line(o.str("caveat"))))
+        // Other geographically relevant stations the observation feed supplies (Worker nearby_stations), each as measured.
+        val centre = EvidenceReader.centre(c.severe)
+        val nearby = o?.arr("nearby_stations").orEmpty().map { x ->
+            val l = x.obj("latest"); val loc = x.obj("station_location")
+            val km = run { val a = loc?.num("latitude")?.value; val b = loc?.num("longitude")?.value; val p = centre?.num("latitude")?.value; val q = centre?.num("longitude")?.value
+                if (a != null && b != null && p != null && q != null) Fmt.distanceKm(p, q, a, b) else null }
+            val t = l?.str("time_utc") ?: x.str("observed_utc")
+            val nAge = Fmt.minutes(Fmt.instant(t), c.input.referenceTime)
+            val same = observed != null && t != null && Fmt.minutes(Fmt.instant(t), Fmt.instant(observed))?.let { Math.abs(it) <= 30 } == true
+            Json.obj("station" to s(x.str("station_label")), "station_id" to s(x.str("station")), "setting" to s(x.str("station_setting") ?: "not stated by the source"),
+                "status" to s(x.str("status")), "distance_from_place_km" to n(km), "observed_utc" to s(t), "observed_aest" to s(Fmt.aest(Fmt.instant(t))), "age_minutes" to n(nAge),
+                "contemporaneous_with_place_station" to Json.Bool(same),
+                "temperature_c" to copyScalar(l, "temperature_c"), "dew_point_c" to copyScalar(l, "dew_point_c"),
+                "relative_humidity_percent" to copyScalar(l, "relative_humidity_percent"), "wind_direction" to copyScalar(l, "wind_direction"),
+                "wind_kmh" to copyScalar(l, "wind_kmh"), "gust_kmh" to copyScalar(l, "gust_kmh"), "rain_since_9am_mm" to copyScalar(l, "rain_since_9am_mm"),
+                "role" to s(x.str("role")))
+        }
         val runs = c.severe?.arr("models").orEmpty().associate { (it.str("model") ?: "") to it.obj("run")?.str("run_init_utc") }
         val regional = if (c.profile == Profile.STANDARD) Json.Null else Json.arr(c.severe?.obj("observations")?.arr("stations").orEmpty().map { x ->
             val wind = x.str("wind")
@@ -498,6 +638,9 @@ object ReportBuilder {
             "place_station" to station,
             "timing_rule" to Json.Str("Compared with model values only within ${EvidenceReader.OBS_MATCH_HOURS} h of a local model valid time and with a station within ${EvidenceReader.OBS_MAX_KM} km."),
             "timing" to Json.obj("comparable" to Json.Bool(timing.comparable), "text" to Json.Str(timing.text)),
+            "nearby_stations" to Json.arr(nearby),
+            "nearby_note" to Json.Str(if (nearby.isEmpty()) "The observation feed supplies no other nearby station for this place." else
+                "Other stations relevant to this place, each as measured, with its setting (coastal, hinterland or inland) and distance. Readings are never averaged or adjusted toward each other; the place station stays the one the app selected under its station rules."),
             "regional_stations" to regional,
             "regional_note" to if (c.profile == Profile.STANDARD) Json.Null else s("Station readings and the Worker's observation-to-model comparison. The comparison's valid time and station-to-point distance are not supplied by the source and are marked so."))
     }
@@ -508,22 +651,48 @@ object ReportBuilder {
         val sv = c.severe ?: return Json.obj("source" to Json.Str("SEQ Weather app (not cached)"), "available" to Json.Bool(false))
         val simple = sv.obj("simple")
         val missingModels = sv.arr("models").filter { it.str("status") != null && it.str("status") != "ok" }.mapNotNull { it.str("label") ?: it.str("model") }
+        val modelRows = sv.arr("models")
+        val requested = modelRows.mapNotNull { it.str("model") }
+        val responding = modelRows.filter { it.str("status") == null || it.str("status") == "ok" }.mapNotNull { it.str("model") }
+        fun covered(field: String) = modelRows.filter { (it.obj("field_coverage")?.str(field) ?: "unavailable") != "unavailable" }.mapNotNull { it.str("model") }
         val hazards = (sv.obj("assessments") as? Json.Obj)?.members?.map { (id, a) ->
             val byModel = (a.obj("by_model") as? Json.Obj)?.members.orEmpty().mapValues { (_, v) -> (v as? Json.Str)?.value }
             val combined = a.str("label")
+            val level = a.num("level")?.value?.toInt()
             val dist = byModel.entries.filter { it.value != null }.groupBy({ it.value!! }, { it.key }).toSortedMap()
-            val insufficient = byModel.filter { it.value == "Insufficient information" }.keys.sorted()
+            val insufficient = byModel.filter { it.value == null || it.value == "Insufficient information" }.keys.sorted()
             val classified = byModel.filter { it.value != null && it.value != "Insufficient information" }
-            val exact = classified.count { it.value == combined }
+            val exact = classified.filter { it.value == combined }.keys.sorted()
+            val support = a.num("models_agreeing")?.value?.toInt()
+            // Hazard-specific ingredient availability, from each model's own field coverage (never inferred from classes).
+            val ingredient: Pair<String, List<String>>? = when (id) {
+                "rain" -> "precipitable water (total_column_integrated_water_vapour)" to covered("total_column_integrated_water_vapour")
+                else -> null
+            }
+            val supportNote = when {
+                support == null -> "not supplied"
+                level == 0 -> "At the lowest class every model with a classification at the point reaches it, so this count equals the number of models classified there: it is not evidence of agreement on any hazard."
+                else -> "$support model(s) reach at least '${combined ?: "?"}' at a sampled point where the combined class occurs. Higher classes count as support; this is not exact class agreement."
+            }
             Json.obj("id" to Json.Str(id), "name" to s(a.str("name")), "level" to (a["level"] ?: Json.Null), "label" to s(combined),
                 "selected_place" to s(a.str("selected_place")),
+                "models_requested" to Json.num(requested.size.toLong()), "models_responding" to Json.num(responding.size.toLong()),
+                "models_classified" to Json.num(classified.size.toLong()), "models_with_insufficient_information" to strs(insufficient),
+                "exact_class_agreement" to Json.obj("count" to Json.num(exact.size.toLong()), "of_classified" to Json.num(classified.size.toLong()), "models" to strs(exact),
+                    "definition" to Json.Str("models whose by_model class equals the combined class '${combined ?: "?"}'. by_model is each model's highest class over the sampled area and window, so equal labels are not proof of the same point or hour.")),
                 "worker_support_count" to Json.obj("value" to (a["models_agreeing"] ?: Json.Null), "field" to Json.Str("models_agreeing"),
                     "definition" to Json.Str("Models whose own class reaches AT LEAST the combined class at a sampled point where the combined class occurs. " +
                         "Any sampled point (regional), not necessarily the place; not exact class agreement; not proof of the same hour."),
+                    "reading" to Json.Str(supportNote),
                     "worker_basis_text" to s(Fmt.line(a.str("basis")))),
+                "hazard_ingredient" to if (ingredient == null) Json.Null else Json.obj("ingredient" to Json.Str(ingredient.first),
+                    "models_providing" to strs(ingredient.second.sorted()), "models_not_providing" to strs((requested - ingredient.second.toSet()).sorted()),
+                    "note" to Json.Str("From each model's field coverage. A model that does not supply the ingredient is neither agreement nor disagreement.")),
+                "missing_data_rule" to Json.Str("Models with insufficient information are counted in neither agreement nor disagreement."),
                 "regional_class_distribution" to Json.Obj(LinkedHashMap(dist.mapValues { strs(it.value.sorted()) as Json })),
                 "regional_class_scope" to Json.Str("by_model: each model's highest class across the sampled area and window (regional maximum), not a local or time-aligned class"),
-                "exact_label_matches" to Json.Str("$exact of ${classified.size} classified models show exactly the combined class '${combined ?: "?"}'"),
+                "exact_label_matches" to Json.Str("${exact.size} of ${classified.size} classified models show exactly the combined class '${combined ?: "?"}'" +
+                    (if (insufficient.isNotEmpty()) "; ${insufficient.size} with insufficient information (not counted)" else "")),
                 "insufficient_information" to strs(insufficient),
                 "local_common_hour_agreement" to Json.Str("not assessed: the Worker gives no per-model class at the local common hour"),
                 "time_aligned_agreement" to Json.Str("not available from the payload"),
@@ -568,7 +737,13 @@ object ReportBuilder {
             if ((v.status == "calculated" || v.status == "approximate") && v.method == null) add("calculation method")
             if (v.sourceType == null) add("value type")
         }
+        val vec = v.value as? Json.Obj
+        val speed = vec?.num("speed_kmh")?.value; val dir = vec?.num("from_deg")?.value
         return Json.obj("parameter" to Json.Str(v.param.key), "name" to Json.Str(v.param.name), "value" to v.value, "unit" to s(v.unit),
+            "speed_kmh" to n(speed), "from_deg" to n(dir), "from_compass" to s(dir?.let { Fmt.compass(it) }),
+            "display" to if (vec != null) s(Fmt.windText(speed, dir)) else Json.Null,
+            "source_value" to if (v.param.key == "freezing_level_agl" && v.available) Json.Str("derived: the provider's freezing level is above mean sea level; " +
+                "this value = provider height − elevation of the point (90 m DEM). The provider value itself is not in this record.") else Json.Null,
             "status" to Json.Str(v.status), "source_type" to s(v.sourceType),
             "status_note" to if (v.status == "derived") Json.Str("derived from a provider value (the source labels it '${v.sourceType}'; its method describes an adjustment)") else Json.Null, "layer" to Json.Str(v.param.layer),
             "layer_depth_km" to s(depth), "height_reference" to s(v.param.heightReference), "method" to s(Fmt.line(v.method)),
@@ -602,7 +777,7 @@ object ReportBuilder {
             "alignment" to Json.obj("comparable" to Json.Bool(c.align.comparable), "basis" to Json.Str(c.align.basis), "text" to Json.Str(c.align.text),
                 "valid_times_aest" to strs(c.align.validTimes)),
             "retrieved_utc" to s(retrieved), "age_minutes" to n(severeAge),
-            "shown" to if (compact && !atPlace && c.models.isNotEmpty()) s("No model values at the place: the two nearest regional picks are shown, labelled regional.") else Json.Null,
+            "shown" to if (compact && !atPlace && c.models.isNotEmpty()) s("No local severe-assessment profile was selected at the place: the two nearest regional picks are shown, labelled regional. Other local guidance is listed in 'evidence_inventory'.") else Json.Null,
             "records" to Json.arr(list.map { m ->
                 val vals = if (compact) m.values.filter { it.param.key in COMPACT_KEYS } else m.values
                 Json.obj("ref" to Json.Str(m.ref), "model" to Json.Str(m.model), "label" to Json.Str(m.label), "source_kind" to s(m.sourceKind),
@@ -643,13 +818,36 @@ object ReportBuilder {
                 "comparability" to Json.Str(x.comparability)) }))
     }
 
-    private fun timeBlocks(c: Ctx): Json = Json.obj(
-        "most_important_period" to (c.severe?.obj("timing")?.obj("most_important_period")?.let { p -> Json.obj("label" to s(p.str("label")),
-            "block_start_aest" to s(p.str("block_start_aest")), "hours_ahead" to (p["hours_ahead"] ?: Json.Null), "tie_break" to s(p.str("tie_break"))) } ?: Json.Null),
-        "blocks" to Json.arr(c.severe?.obj("timing")?.arr("blocks").orEmpty().map { b ->
-            Json.obj("label" to s(b.str("label")), "start_aest" to s(b.str("block_start_aest")), "end_aest" to s(b.str("block_end_aest")),
-                "horizon" to s(b.str("horizon")), "labels" to ((b.obj("labels") as? Json.Obj) ?: Json.Null)) }),
-        "uncertainty" to s(Fmt.line(c.severe?.obj("timing")?.str("uncertainty"))))
+    /**
+     * Six-hour blocks with their actual coverage (AR3): a block that the assessment window covers only in part shows the hours it
+     * really spans, in AEST and UTC, and is marked partial; its class describes only those hours and is never extended beyond them.
+     */
+    private fun timeBlocks(c: Ctx): Json {
+        val win = c.severe?.obj("window_aest")
+        val from = Fmt.local(win?.str("from")); val to = Fmt.local(win?.str("to"))
+        fun hm(i: java.time.Instant?) = i?.atZone(Fmt.BRISBANE)?.toLocalTime()?.toString()
+        return Json.obj(
+            "most_important_period" to (c.severe?.obj("timing")?.obj("most_important_period")?.let { p -> Json.obj("label" to s(p.str("label")),
+                "block_start_aest" to s(p.str("block_start_aest")), "hours_ahead" to (p["hours_ahead"] ?: Json.Null), "tie_break" to s(p.str("tie_break"))) } ?: Json.Null),
+            "window_aest" to Json.obj("from" to s(win?.str("from")), "to" to s(win?.str("to")), "from_utc" to s(from?.toString()), "to_utc" to s(to?.toString()),
+                "end_rule" to Json.Str("hourly values are valid before 'to' (the Worker's window is end-exclusive)")),
+            "blocks" to Json.arr(c.severe?.obj("timing")?.arr("blocks").orEmpty().map { b ->
+                val bs = Fmt.local(b.str("block_start_aest")); val be = Fmt.local(b.str("block_end_aest"))
+                val cs = if (bs != null && from != null && from.isAfter(bs)) from else bs
+                val ce = if (be != null && to != null && to.isBefore(be)) to else be
+                val partial = cs != bs || ce != be
+                val hours = if (cs != null && ce != null) java.time.Duration.between(cs, ce).toMinutes() / 60.0 else null
+                val coverage = if (cs != null && ce != null) "${hm(cs)}–${hm(ce)} AEST" else null
+                Json.obj("label" to s(b.str("label")), "start_aest" to s(b.str("block_start_aest")), "end_aest" to s(b.str("block_end_aest")),
+                    "covered_from_aest" to s(cs?.let { Fmt.aest(it) }), "covered_to_aest" to s(ce?.let { Fmt.aest(it) }),
+                    "covered_from_utc" to s(cs?.toString()), "covered_to_utc" to s(ce?.toString()),
+                    "covered_hours" to (hours?.let { Json.num(java.math.BigDecimal.valueOf(it).stripTrailingZeros()) } ?: Json.Null),
+                    "partial" to Json.Bool(partial),
+                    "display_label" to s(b.str("label")?.let { l -> if (partial && coverage != null) "$l — partly covered: $coverage only" else l }),
+                    "horizon" to s(b.str("horizon")), "labels" to ((b.obj("labels") as? Json.Obj) ?: Json.Null)) }),
+            "partial_rule" to Json.Str("A partly covered block's class describes only its covered hours; nothing is extrapolated to hours outside the assessment window."),
+            "uncertainty" to s(Fmt.line(c.severe?.obj("timing")?.str("uncertainty"))))
+    }
 
     private fun gusts(c: Ctx): Json {
         val fc = c.json(FeedKind.FORECAST)
@@ -678,22 +876,10 @@ object ReportBuilder {
                     d.arr("models").mapNotNull { (it as? Json.Str)?.value }.joinToString(", ").ifEmpty { "not listed" } + ".", emptyList(), "simple.model_disagreement (Worker)", null)
         }
         out.getValue(Bucket.CONFLICTING) += c.conflicts
-        val bomDays = c.json(FeedKind.BOM_FORECAST)?.arr("days").orEmpty().associateBy { it.str("date_aest") }
-        val scale = c.severe?.arr("level_scale").orEmpty().mapNotNull { (it as? Json.Str)?.value }
-        c.severe?.arr("daily").orEmpty().forEach { d ->
-            val date = d.str("date_aest") ?: return@forEach
-            val lvl = d.obj("levels")?.num("development")?.value?.toInt() ?: return@forEach
-            val bom = bomDays[date] ?: return@forEach
-            val mentioned = bom.bool("storm_mentioned") ?: return@forEach
-            val label = d.obj("labels")?.str("development") ?: scale.getOrNull(lvl) ?: "level $lvl"
-            if (!mentioned && lvl >= 2) out.getValue(Bucket.CONFLICTING) += Finding(Bucket.CONFLICTING, Aspect.INITIATION,
-                "Official BOM forecast for $date does not mention storms, while the app's development class for that day is '$label'. These are different products " +
-                    "(a public forecast text and an ingredient-based environment class), not a like-for-like measurement. The official forecast takes precedence.",
-                emptyList(), "bom_forecast.days[].storm_mentioned vs severe.daily[].levels.development", null)
-            if (mentioned && lvl == 0) out.getValue(Bucket.CONFLICTING) += Finding(Bucket.CONFLICTING, Aspect.INITIATION,
-                "Official BOM forecast for $date mentions storms, while the app's development class for that day is '$label'. These are different products " +
-                    "(a public forecast text and an ingredient-based environment class), not a like-for-like measurement. The official forecast takes precedence.",
-                emptyList(), "bom_forecast.days[].storm_mentioned vs severe.daily[].levels.development", null)
+        // Official forecast wording versus the app's class: only explicit, comparable official wording can conflict (AR3).
+        officialComparison(c).filter { it.conflict }.forEach { x ->
+            out.getValue(Bucket.CONFLICTING) += Finding(Bucket.CONFLICTING, Aspect.INITIATION, x.text, emptyList(),
+                "official forecast wording (town précis and district forecast) vs severe.daily[].levels.development", null)
         }
         // Missing.
         val missing = out.getValue(Bucket.MISSING)
@@ -705,7 +891,8 @@ object ReportBuilder {
             if (m.note != null) missing += Finding(Bucket.MISSING, Aspect.GENERAL, "${m.label} (${m.role.label}): ${m.note}.", listOf(m.ref), null, m.role)
         }
         if (c.models.none { it.role.atPlace } && c.severe != null)
-            missing += Finding(Bucket.MISSING, Aspect.GENERAL, "No model values for ${c.input.place.label} itself in this snapshot (regional picks only).", emptyList(), null, null)
+            missing += Finding(Bucket.MISSING, Aspect.GENERAL, "No local severe-assessment profile was selected at ${c.input.place.label}: the app's most-supportive picks are at other sampled points. " +
+                "This does not mean all local model information is unavailable; see 'evidence_inventory' for the nearest-grid-point series and the daily model forecasts.", emptyList(), null, null)
         if (c.models.none { it.role == Role.LOCAL } && c.severe != null)
             missing += Finding(Bucket.MISSING, Aspect.GENERAL, "Local common-hour model evidence (Worker local_evidence) is not in this feed, so no time-aligned local comparison is available.", emptyList(), null, null)
         c.severe?.arr("models").orEmpty().filter { it.str("status") != null && it.str("status") != "ok" }.forEach { x ->
@@ -767,7 +954,8 @@ object ReportBuilder {
         val uncertainty = all.getValue(Bucket.CONFLICTING) + all.getValue(Bucket.MISSING) + all.getValue(Bucket.LIMITATION).filter { it.aspect == Aspect.GENERAL }
         return Json.obj(
             "initiation" to Json.obj("title" to Json.Str(Aspect.INITIATION.title), "items" to pick(Aspect.INITIATION, Bucket.SUPPORTING, Bucket.LIMITING, Bucket.LIMITATION),
-                "observation_timing" to Json.Str(c.obsTiming.text)),
+                "observation_timing" to Json.Str(c.obsTiming.text),
+                "official_forecast_comparison" to strs(officialComparison(c).filter { it.relation != "no_storm_wording_low_class" }.map { it.text })),
             "organisation_if_initiation" to Json.obj("title" to Json.Str(Aspect.ORGANISATION.title), "items" to pick(Aspect.ORGANISATION, Bucket.SUPPORTING, Bucket.LIMITING, Bucket.LIMITATION),
                 "note" to Json.Str("Organisation applies only if storms form; it says nothing about whether they form.")),
             "hazard_ingredients" to Json.obj(
@@ -781,16 +969,118 @@ object ReportBuilder {
 
     // ------------------------------------------------------------------ forecasts, atmosphere, verification
 
+    // ------------------------------------------------------------------ official forecast products (AR3)
+
+    /** Explicit official wording that rules thunderstorms out. Absence of storm wording is never treated as this. */
+    val STORM_NEGATION = Regex("(?i)\\bno\\s+(?:thunder)?storms?\\b|\\b(?:thunder)?storms?\\s+(?:are\\s+|is\\s+)?(?:not|un)likely\\b|\\b(?:thunder)?storms?\\s+(?:are\\s+|is\\s+)?not\\s+expected\\b")
+    private val STORM_WORD = Regex("(?i)thunder|storm")
+
+    data class OfficialDay(val date: String, val town: String?, val townStatus: String, val townText: String?, val townIssued: String?,
+                           val district: String?, val districtStatus: String, val districtText: String?, val districtSentences: List<String>, val districtIssued: String?)
+
+    /** Official forecast days from the BOM forecast feed, or from the copy the severe response carries when that feed is not cached. */
+    private fun officialDays(c: Ctx): Pair<List<OfficialDay>, String?> {
+        val bom = c.json(FeedKind.BOM_FORECAST)?.takeIf { it.arr("days").isNotEmpty() }
+        val days = bom?.arr("days") ?: c.severe?.obj("bom_forecast")?.arr("days").orEmpty()
+        val from = if (bom != null) "bom_forecast" else if (days.isNotEmpty()) "severe.bom_forecast" else null
+        return days.mapNotNull { d ->
+            val date = d.str("date_aest") ?: return@mapNotNull null
+            val ss = d.obj("storm_sources"); val t = ss?.obj("town"); val di = ss?.obj("district")
+            val precis = d.str("precis")
+            val townStatus = t?.str("status") ?: when { precis.isNullOrBlank() -> "unavailable"; STORM_WORD.containsMatchIn(precis) -> "mentioned"; else -> "not_mentioned" }
+            val dText = di?.str("text") ?: d.str("district_text")
+            val dStatus = di?.str("status") ?: when { dText.isNullOrBlank() -> "unavailable"; STORM_WORD.containsMatchIn(dText) -> "mentioned"; else -> "not_mentioned" }
+            val sentences = di?.arr("storm_sentences")?.mapNotNull { (it as? Json.Str)?.value }
+                ?: dText?.split(Regex("(?<=[.!?])\\s+"))?.filter { STORM_WORD.containsMatchIn(it) }.orEmpty()
+            OfficialDay(date, t?.str("place") ?: bom?.str("town"), townStatus, Fmt.line(precis), t?.str("issued_local") ?: bom?.str("issued_local"),
+                di?.str("place") ?: bom?.str("district"), dStatus, Fmt.line(dText), sentences.mapNotNull { Fmt.line(it) }, di?.str("issued_local") ?: bom?.str("district_issued_local"))
+        } to from
+    }
+
+    /** Whether the BOM town forecast is the place's own (same name) or a representative town for it. */
+    private fun townIsLocal(c: Ctx, town: String?): Boolean = town != null && town.equals(c.input.place.label, ignoreCase = true)
+
+    data class Comparison(val date: String, val relation: String, val conflict: Boolean, val text: String, val appClass: String?)
+
+    /**
+     * The official forecast products compared with the app's development class, one entry per day. A contradiction is reported
+     * only when comparable official wording explicitly supports the opposite reading: official storm wording against the app's
+     * lowest class, or wording that rules storms out against an app class of 'elevated' or above. A précis that does not mention
+     * thunderstorms is not an official prediction that they will not occur, so it never conflicts.
+     */
+    private fun officialComparison(c: Ctx): List<Comparison> {
+        val (days, _) = officialDays(c)
+        if (days.isEmpty()) return emptyList()
+        val scale = c.severe?.arr("level_scale").orEmpty().mapNotNull { (it as? Json.Str)?.value }
+        val daily = c.severe?.arr("daily").orEmpty().associateBy { it.str("date_aest") }
+        return days.mapNotNull { o ->
+            val d = daily[o.date] ?: return@mapNotNull null
+            val lvl = d.obj("levels")?.num("development")?.value?.toInt() ?: return@mapNotNull null
+            val label = d.obj("labels")?.str("development") ?: scale.getOrNull(lvl) ?: "level $lvl"
+            val townName = if (townIsLocal(c, o.town)) "the official town forecast for ${o.town}" else "the representative town précis (${o.town ?: "town not stated"})"
+            val districtName = "the official ${o.district ?: "district"} district forecast"
+            val mention = o.townStatus == "mentioned" || o.districtStatus == "mentioned"
+            val negation = listOfNotNull(o.townText, o.districtText).any { STORM_NEGATION.containsMatchIn(it) }
+            val quote = o.districtSentences.firstOrNull()?.let { " (\"$it\")" } ?: ""
+            val app = "the app's development class for that day is '$label'"
+            val products = "These are different products (public forecast wording and an ingredient-based environment class), not a like-for-like measurement; the official forecast takes precedence."
+            val (relation, conflict, text) = when {
+                negation && lvl >= 2 -> Triple("explicit_contradiction", true,
+                    "${o.date}: official wording explicitly rules out thunderstorms while $app. $products")
+                mention && lvl == 0 -> Triple("official_storm_wording_app_lowest", true,
+                    "${o.date}: " + (if (o.townStatus == "mentioned") "$townName mentions thunderstorms" else "$districtName mentions thunderstorms$quote") +
+                        ", while $app. $products")
+                mention -> Triple("consistent", false,
+                    "${o.date}: " + (if (o.townStatus == "mentioned") "$townName mentions thunderstorms" else
+                        "${townName.replaceFirstChar { it.uppercase() }} does not explicitly mention thunderstorms; $districtName does$quote") + ". The app's development class is '$label'. Not a contradiction.")
+                lvl >= 2 && o.districtStatus == "unavailable" -> Triple("district_or_local_wording_needed", false,
+                    "${o.date}: ${townName.replaceFirstChar { it.uppercase() }} does not explicitly mention thunderstorms. The official district or local forecast must also be considered " +
+                        "(the district forecast is not in this snapshot). The app's development class is '$label'. Absence of storm wording is not an official prediction that storms will not occur.")
+                lvl >= 2 -> Triple("no_explicit_storm_wording", false,
+                    "${o.date}: neither ${townName} nor $districtName explicitly mentions thunderstorms, while $app. Absence of storm wording is not an official prediction that storms will not occur, so this is not treated as a contradiction.")
+                else -> Triple("no_storm_wording_low_class", false, "${o.date}: no official storm wording; the app's development class is '$label'.")
+            }
+            Comparison(o.date, relation, conflict, text, label)
+        }
+    }
+
     private fun forecasts(c: Ctx, full: Boolean): Json {
         val bom = c.json(FeedKind.BOM_FORECAST)
-        val bomDays = bom?.arr("days").orEmpty().let { if (full) it else it.take(2) }
+        val (allDays, _) = officialDays(c)
+        val days = if (full) allDays else allDays.take(2)
+        val bomDays = bom?.arr("days").orEmpty().associateBy { it.str("date_aest") }
+        val town = bom?.str("town")
+        val local = townIsLocal(c, town)
+        val place = c.input.place.label
         val official = Json.obj("source" to Json.Str("Bureau of Meteorology (official forecast)"), "status" to s(bom?.str("status") ?: "not cached"),
-            "town" to s(bom?.str("town")), "district" to s(bom?.str("district")), "issued_local" to s(bom?.str("issued_local")),
+            "town" to s(town), "district" to s(bom?.str("district")), "issued_local" to s(bom?.str("issued_local")),
             "next_issue_local" to s(bom?.str("next_issue_local")),
-            "days" to Json.arr(bomDays.map { d -> Json.obj("date_aest" to s(d.str("date_aest")), "precis" to s(Fmt.line(d.str("precis"))),
+            "products" to Json.obj(
+                "local_forecast" to if (local) Json.obj("status" to Json.Str("retrieved"), "product" to Json.Str("BOM town forecast (IDQ11295) for $town"),
+                        "note" to Json.Str("The BOM town forecast is for the selected place itself."))
+                    else Json.obj("status" to Json.Str("not retrieved"), "product" to Json.Null,
+                        "note" to Json.Str("The app's BOM forecast products (town précis IDQ11295 and district forecast IDQ10606) have no entry for $place itself. " +
+                            "BOM may publish a forecast for $place on its website; check the official page. The representative town and district forecasts below are attributed as such.")),
+                "representative_town_forecast" to if (local || town == null) Json.Null else Json.obj("town" to Json.Str(town), "product" to Json.Str("BOM town forecast (IDQ11295): short précis"),
+                    "issued_local" to s(bom?.str("issued_local")), "why" to s(Fmt.line(bom?.str("town_note")) ?: "the app's representative BOM forecast town for $place")),
+                "district_forecast" to Json.obj("district" to s(bom?.str("district")), "product" to Json.Str("BOM public district forecast (IDQ10606): full official wording"),
+                    "status" to s(bom?.str("district_status") ?: if (bom == null) "not cached" else "not stated"), "issued_local" to s(bom?.str("district_issued_local")),
+                    "reason" to s(Fmt.line(bom?.str("district_reason")))),
+                "warnings" to Json.Str("Official warnings are a separate product, in 'official_warnings'; they take precedence over every forecast."),
+                "app_assessment" to Json.Str("The app's experimental environment classes are in 'app_assessment' and are never merged with official wording.")),
+            "days" to Json.arr(days.map { o -> val d = bomDays[o.date]
+                Json.obj("date_aest" to Json.Str(o.date), "precis" to s(o.townText), "precis_kind" to Json.Str(if (local) "official town forecast précis (short)" else "representative town précis (short)"),
                 "chance_of_rain_percent" to copyScalar(d, "chance_of_rain_percent"), "rain_range" to copyScalar(d, "rain_range"),
-                "min_c" to copyScalar(d, "min_c"), "max_c" to copyScalar(d, "max_c"), "storm_mentioned" to copyScalar(d, "storm_mentioned"),
-                "district_text" to if (full) s(Fmt.line(d.str("district_text"))) else Json.Null) }),
+                "min_c" to copyScalar(d, "min_c"), "max_c" to copyScalar(d, "max_c"),
+                "town_precis_thunderstorm_wording" to Json.Str(o.townStatus), "district_thunderstorm_wording" to Json.Str(o.districtStatus),
+                "district_storm_sentences" to strs(o.districtSentences),
+                "storm_mentioned" to copyScalar(d, "storm_mentioned"),
+                "district_text" to if (full) s(o.districtText) else Json.Null) }),
+            "thunderstorm_wording_rule" to Json.Str("'mentioned' / 'not_mentioned' describe only whether that product's wording mentions thunderstorms. " +
+                "'not_mentioned' is never an official prediction that thunderstorms will not occur; a short précis often omits them when the district wording includes them. " +
+                "storm_mentioned is the town précis only (kept for continuity)."),
+            "comparison_with_app" to Json.arr(officialComparison(c).map { x -> Json.obj("date_aest" to Json.Str(x.date), "relation" to Json.Str(x.relation),
+                "contradiction" to Json.Bool(x.conflict), "app_development_class" to s(x.appClass), "text" to Json.Str(x.text)) }),
             "official_page" to s(bom?.str("official_page")))
         val outlook = c.json(FeedKind.OUTLOOK)
         val fc = c.json(FeedKind.FORECAST)

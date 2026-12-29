@@ -176,7 +176,7 @@ object EvidenceReader {
                 "No local multi-model comparison is possible, and the pick is not representative simultaneous local conditions.", times(picks), picks)
             picks.size > 1 -> Alignment(false, "none", "Most-supportive picks at $place are at different hours (${list(picks)}): differences may reflect " +
                 "the selected hours, so they are not treated as agreement or disagreement.", times(picks), picks)
-            regional > 0 -> Alignment(false, "none", "Regional most-supportive picks only: no model values for $place itself. " +
+            regional > 0 -> Alignment(false, "none", "Regional most-supportive picks only: no local severe-assessment profile was selected at $place. " +
                 "Regional values describe their own places and are not local model agreement.", emptyList(), emptyList())
             else -> Alignment(false, "none", "No model evidence in the cached data.", emptyList(), emptyList())
         }

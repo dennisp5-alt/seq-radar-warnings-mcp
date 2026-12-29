@@ -57,3 +57,16 @@ test('station pressure tendency: same station, nearest to three hours earlier, w
  assert.equal(pressureTendency3h([row('2026-12-29T03:00:00Z',1008.2),row('2026-12-29T01:00:00Z',1009)]).value_hpa,null);
  assert.equal(pressureTendency3h([row('2026-12-29T03:00:00Z',null)]),null);
 });
+
+test('deployment config enables the approved extras and keeps the off switch documented; single-model fallback weight 1.0 -> 1.5',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const cfg=readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8');
+ assert.match(cfg,/"INVESTIGATION_SURFACE_EXTRAS": "1"/);
+ assert.match(cfg,/Disable: set to "0"/);
+ const one=f=>'https://api.open-meteo.com/v1/forecast?latitude=-27.56&longitude=151.95&models=ecmwf_ifs025&forecast_days=3&hourly='+f.join(',');
+ configureGlance({extras:false}); assert.equal(weightOfUrl(one(glanceFields())),1);
+ configureGlance({extras:true}); assert.equal(weightOfUrl(one(glanceFields())),1.5);
+ configureGlance({extras:false});
+ // 22 Dec reconciliation: 56 combined + 12 single-model glance attempts = 236 weighted; with extras +112 +6 = +118.
+ assert.equal(56*4+12*1,236); assert.equal(56*2+12*0.5,118);
+});

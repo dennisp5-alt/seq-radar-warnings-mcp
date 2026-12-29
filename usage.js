@@ -48,7 +48,8 @@ export async function usageReport(db,{days=7}={}){
  const byDay={};for(const r of rows){const d=(byDay[r.day_aest]??={day_aest:r.day_aest,weighted:0,requests:0,cache_hits:0,http_429:0,tags:{}});d.weighted+=r.weighted;d.requests+=r.requests;d.cache_hits+=r.cache_hits;d.http_429+=r.http_429;d.tags[r.tag]={requests:r.requests,cache_hits:r.cache_hits,weighted:Math.round(r.weighted*10)/10,errors:r.errors,http_429:r.http_429};}
  for(const d of Object.values(byDay))d.weighted=Math.round(d.weighted*10)/10;
  return {status:'ok',days:Object.values(byDay),
-  monitored:{regional_points:'tag points_regional (estimate 14.4 weighted a day at two archive runs)',moisture_fields:'tag severe: each uncached request now has 36 variables, +1.2 weighted per model request over 34'},
+  monitored:{regional_points:'tag points_regional (estimate 14.4 weighted a day at two archive runs)',moisture_fields:'tag severe: each uncached request now has 36 variables, +1.2 weighted per model request over 34',
+   surface_extras:'tag glance: with INVESTIGATION_SURFACE_EXTRAS=1 each uncached combined request is 6.0 weighted (4.0 without) and each single-model fallback 1.5 (1.0); 7-day baseline 21-28 Dec implies +16 to +118 weighted a day'},
   free_tier:'Open-Meteo free tier: 10,000 weighted calls a day, 5,000 an hour, 600 a minute, non-commercial. Counts are this Worker\'s own attempts (a Cloudflare cache HIT costs nothing).',
   note:'Started 5 Dec 2026; days before that have no record.'};
 }

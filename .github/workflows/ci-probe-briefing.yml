@@ -1,0 +1,23 @@
+name: CI probe — briefing tomorrow (isolated, never merged)
+on:
+  push:
+    branches: ['ci-probe/briefing-tomorrow']
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: sudo sysctl -w net.ipv6.conf.all.disable_ipv6=1 net.ipv6.conf.default.disable_ipv6=1
+      - name: Start local Worker (no production, no cron)
+        run: |
+          nohup npx wrangler dev --local --port 8787 --ip 0.0.0.0 --persist-to .wrangler-probe > worker.log 2>&1 &
+          for i in $(seq 1 90); do curl -sf http://localhost:8787/health >/dev/null && break; sleep 2; done
+      - name: One briefing call
+        run: node tools/probe/briefing-tomorrow.mjs http://localhost:8787

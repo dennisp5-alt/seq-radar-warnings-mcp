@@ -43,6 +43,16 @@ object Compact {
                 note("forecasts.official_bom.days[].district_text", "the district's storm sentences verbatim and its thunderstorm wording status")
             }
         }
+        // Model evidence: each value's retrieved_utc repeats the section's own retrieved_utc; it is stated once.
+        for (sec in listOf("model_evidence", "principal_ingredients")) {
+            val me = m[sec] as? Json.Obj ?: continue
+            val at = me["retrieved_utc"] ?: continue
+            val x = LinkedHashMap(me.members)
+            x["records"] = Json.arr(me.arr("records").map { rec -> Json.Obj(LinkedHashMap((rec as Json.Obj).members).also { rm ->
+                rm["values"] = Json.arr(rec.arr("values").map { v -> Json.Obj(LinkedHashMap((v as Json.Obj).members).also { vm -> if (vm["retrieved_utc"] == at) vm.remove("retrieved_utc") }) }) }) })
+            m[sec] = Json.Obj(x)
+            note("$sec.records[].values[].retrieved_utc", "the section's retrieved_utc, identical for every value")
+        }
         extra.forEach { it(m, ::note) }
         m["export_detail"] = Json.obj("option" to Json.Str(Detail.COMPACT.id), "title" to Json.Str(Detail.COMPACT.title),
             "note" to Json.Str("A summary of the same evidence as the Full evidence export (same evidence hash and validation). Every finding, warning state, " +

@@ -12,7 +12,8 @@ object InvestigationEngine {
         ReportBuilder.build(input, profile, exportTime?.toString())
 
     fun render(report: Json.Obj, format: Format): String = when (format) {
-        Format.JSON -> JsonWriter.pretty(report)
+        // The Compact investigation JSON is written without indentation (same keys and values, in the same order).
+        Format.JSON -> if (report.obj("export_detail")?.str("option") == Detail.COMPACT.id) JsonWriter.dense(report) + "\n" else JsonWriter.pretty(report)
         Format.MARKDOWN -> Renderers.markdown(DocBuilder.blocks(report))
         Format.TEXT -> Renderers.text(DocBuilder.blocks(report))
     }

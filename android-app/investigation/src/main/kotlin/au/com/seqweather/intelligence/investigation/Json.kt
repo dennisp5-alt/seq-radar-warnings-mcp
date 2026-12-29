@@ -172,6 +172,8 @@ object JsonWriter {
     fun canonical(v: Json): String = StringBuilder().also { write(it, v, sorted = true, indent = null, level = 0) }.toString()
 
     /** Readable export form: 2-space indentation, members in the engine's documented order. */
+    /** No whitespace, keys in their own order (unlike [canonical], which sorts them). */
+    fun dense(v: Json): String = StringBuilder().also { write(it, v, sorted = false, indent = null, level = 0) }.toString()
     fun pretty(v: Json): String = StringBuilder().also { write(it, v, sorted = false, indent = "  ", level = 0); it.append('\n') }.toString()
 
     private fun write(b: StringBuilder, v: Json, sorted: Boolean, indent: String?, level: Int) {

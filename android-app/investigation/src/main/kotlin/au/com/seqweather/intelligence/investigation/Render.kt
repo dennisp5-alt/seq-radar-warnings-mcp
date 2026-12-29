@@ -22,6 +22,39 @@ object DocBuilder {
         is Json.Obj -> j.members.entries.joinToString("; ") { "${it.key}: ${t(it.value)}" }
     }
     private fun has(j: Json?) = j != null && j != Json.Null && !(j is Json.Str && j.value.isBlank())
+    private fun compact(r: Json) = r.obj("export_detail")?.str("option") == "compact"
+    /** Every finding text anywhere inside a section (findings are objects with "text"). */
+    private fun texts(j: Json): Set<String> = when (j) {
+        is Json.Obj -> (if (j["text"] is Json.Str && j["aspect"] != null) setOf(t(j["text"])) else emptySet()) + j.members.values.flatMap { texts(it) }
+        is Json.Arr -> j.items.flatMap { texts(it) }.toSet()
+        else -> emptySet()
+    }
+
+    /**
+     * Compact model evidence: per category, one provenance table (one row per model) and one parameter × model value table;
+     * each parameter's layer and method are stated once (methods that differ between models are all listed). Every value,
+     * status and provenance item of the full records is kept.
+     */
+    private fun compactRecords(b: MutableList<Block>, records: List<Json>) {
+        for ((cat, recs) in records.groupBy { t(it["category"]) }) {
+            b += Block.H(3, "$cat (${recs.size} model record${if (recs.size == 1) "" else "s"})")
+            b += Block.Table(listOf("Model", "Point", "Distance km", "Grid (0.01°)", "Elevation m", "Run (AEST)", "Valid (AEST)", "Lead h", "Selection", "Provenance not supplied"),
+                recs.map { m -> listOf(t(m["label"]), t(m["point"]), t(m["distance_from_place_km"]), m.obj("grid_cell_centre_rounded")?.let { "${t(it["latitude"])}, ${t(it["longitude"])}" } ?: "—",
+                    t(m["elevation_m"]), t(m["run_init_aest"]), Fmt.aest(Fmt.local((m["valid_time_aest"] as? Json.Str)?.value)) ?: "unknown", t(m["lead_hours"]), t(m["selection"]),
+                    t(m["provenance_missing"]).ifBlank { "none" } + (if (has(m["note"])) "; ${t(m["note"])}" else "")) })
+            val params = LinkedHashMap<String, Json>()
+            recs.forEach { m -> m.arr("values").forEach { v -> params.putIfAbsent(t(v["parameter"]), v) } }
+            b += Block.Table(listOf("Parameter") + recs.map { t(it["label"]) }, params.keys.map { k -> listOf(t(params.getValue(k)["name"])) + recs.map { m ->
+                m.arr("values").firstOrNull { t(it["parameter"]) == k }?.let { v -> valueText(v) + (if (has(v["converted"])) " (${t(v.obj("converted")?.get("value"))} kt)" else "") +
+                    (if (t(v["status"]) != "direct") " [${t(v["status"])}]" else "") } ?: "—" } })
+            b += Block.Bullets(params.keys.map { k -> val v = params.getValue(k)
+                val methods = recs.mapNotNull { m -> m.arr("values").firstOrNull { t(it["parameter"]) == k }?.let { x -> t(x["method"]).takeIf { has(x["method"]) }?.let { t(m["label"]) to it } } }
+                val distinct = methods.map { it.second }.distinct()
+                "${t(v["name"])}: ${t(v["layer"])}" + (if (has(v["height_reference"])) "; ${t(v["height_reference"])}" else "") +
+                    (when { distinct.isEmpty() -> ""; distinct.size == 1 -> "; method: ${distinct[0]}"; else -> "; methods: " + methods.joinToString("; ") { "${it.first} ${it.second}" } }) })
+        }
+    }
+
     private fun classes(j: Json?) = (j as? Json.Obj)?.members?.entries?.joinToString("; ") { "${it.key} ${t(it.value)}" } ?: "—"
     /** A model value with its unit; a wind vector is written as speed and direction ("30.8 km/h from 229° (SW)"), never as raw fields. */
     private fun valueText(v: Json): String = when {
@@ -208,6 +241,7 @@ object DocBuilder {
                 "Regional pick: ${t(cat?.get("regional_pick"))}"))
             b += Block.P("Alignment: ${t(me.obj("alignment")?.get("text"))}")
             if (has(me["shown"])) b += Block.P(t(me["shown"]))
+            if (compact(r)) compactRecords(b, me.arr("records")) else
             for (m in me.arr("records")) {
                 b += Block.H(3, "${t(m["label"])} — ${t(m["category"])}${if (has(m["point"])) " (${t(m["point"])})" else ""}")
                 b += Block.P("Distance ${t(m["distance_from_place_km"])} km" + (m.obj("grid_cell_centre_rounded")?.let { "; grid cell centre ${t(it["latitude"])}, ${t(it["longitude"])} (rounded 0.01°)" } ?: "") + "; elevation ${t(m["elevation_m"])} m (90 m DEM, not model terrain); run ${t(m["run_init_aest"])}; " +
@@ -256,9 +290,13 @@ object DocBuilder {
         r.obj("evidence")?.let { e ->
             b += Block.H(2, "Evidence")
             b += Block.P("${t(e["scope"])} ${t(e["rule_note"])}")
+            // Compact: a finding already listed under the severe structure above is not repeated here (same text, same evidence).
+            val shownAbove = if (compact(r)) r.obj("severe_structure")?.let { texts(it) }.orEmpty() else emptySet()
+            if (shownAbove.isNotEmpty()) b += Block.P("Compact investigation: findings already listed in the severe structure above are not repeated; each bucket gives its full count.")
             for (bk in Bucket.entries) {
-                b += Block.H(3, bk.title)
-                b += Block.Bullets(findings(e[bk.id]).ifEmpty { listOf("None.") })
+                val all = findings(e[bk.id]); val rest = all.filter { it !in shownAbove }
+                b += Block.H(3, bk.title + (if (shownAbove.isNotEmpty()) " (${all.size}; ${all.size - rest.size} listed above)" else ""))
+                b += Block.Bullets(rest.ifEmpty { listOf(if (all.isEmpty()) "None." else "All listed above.") })
             }
         }
 

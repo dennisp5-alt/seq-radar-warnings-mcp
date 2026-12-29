@@ -1,0 +1,1602 @@
+{
+ "version": "v1",
+ "target_id": "tgt-p1-2026-12-29-e99756c5",
+ "target_name": "P1 2026-12-29",
+ "builder": {
+  "file": "tools/dwie/target-investigate.mjs",
+  "sha256": "1a4f3b15e563e30b56f7c271c374815817b4a17ed447133baecf51bf01aefc85"
+ },
+ "numeric_methods": {
+  "id": "acc-align-1+ens-stats-1"
+ },
+ "evolution_method": "evo-1",
+ "narrative_method": "narr-1",
+ "target": "2026-12-30",
+ "days": [
+  "2026-12-30",
+  "2026-12-31",
+  "2027-01-01",
+  "2027-01-02"
+ ],
+ "places": {
+  "mooloolah_valley": "Mooloolah Valley",
+  "toowoomba": "Toowoomba"
+ },
+ "hazards": [
+  "general",
+  "heat",
+  "heavy_rain",
+  "thunderstorms",
+  "tropical"
+ ],
+ "created_utc": "2026-12-29T10:11Z",
+ "inputs_cutoff_utc": "2026-12-29T10:11:34.292Z",
+ "period": {
+  "focus_day": "holdout",
+  "note": "A prospective forecast. Any verification of a hold-out target date is reserved for Phase 7."
+ },
+ "lead_band": {
+  "max_h": 72,
+  "band": "1–3 days",
+  "emphasis": "synoptic, regional and ensemble analysis",
+  "space": "regional",
+  "time": "part of day",
+  "numbers": "ranges"
+ },
+ "guidance": {
+  "lead_days": 2.3,
+  "available": [
+   "ecmwf_ifs025_ensemble",
+   "ncep_gefs025",
+   "ncep_gefs05",
+   "dwd_icon_global_eps",
+   "ukmo_global_ensemble_20km",
+   "ecmwf_aifs025_ensemble",
+   "ncep_aigefs025",
+   "cmc_gem_global_ensemble"
+  ],
+  "unavailable": [],
+  "extended_ensemble": true,
+  "note": null
+ },
+ "independence": "No BOM forecast, warning or wording, and no external claim, was retrieved or used. Comparisons happen only after this file is frozen.",
+ "source_manifest": [
+  {
+   "role": "target definition",
+   "file": "docs/dwie/targets/tgt-p1-2026-12-29-e99756c5.json",
+   "sha256": "8eb3d141d45943e42047fdf1565043bc0e023349593a5deef25671b4e3e4a2ee",
+   "bytes": 751
+  },
+  {
+   "role": "deterministic raw",
+   "file": "docs/dwie/live/target-tgt-p1-2026-12-29-e99756c5-raw-202612291006.json.gz",
+   "sha256": "71bea24e4fbdf2da1387cae1254751e59850066bddc95714ce1b2b5b677d3ba7",
+   "bytes": 13993
+  },
+  {
+   "role": "deterministic summary",
+   "file": "docs/dwie/live/target_det-202612291006.json",
+   "sha256": "fb070a12d898ba1cb586b5fad720c621b873e77ed1b7c13966055076fa319c7b",
+   "bytes": 31303
+  }
+ ],
+ "model_cycles": {
+  "ecmwf_ifs025": "2026-12-28T18:00Z",
+  "gfs_seamless": "2026-12-29T00:00Z",
+  "ecmwf_aifs025_single": "2026-12-29T00:00Z",
+  "ncep_aigfs025": "2026-12-29T00:00Z"
+ },
+ "independent_families": {
+  "independent_count": 2,
+  "families": {
+   "ecmwf": [
+    "ecmwf_ifs025",
+    "ecmwf_aifs025_single"
+   ],
+   "noaa": [
+    "gfs_seamless",
+    "ncep_aigfs025"
+   ]
+  },
+  "rule": "models sharing initial conditions (e.g. AIFS with IFS, AIGFS with GFS) count as one family"
+ },
+ "confidence": [
+  {
+   "dimension": "synoptic pattern",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [],
+   "missing": [],
+   "would_change": [],
+   "level": "moderate",
+   "lead_band": "1–3 days",
+   "reason": "from model agreement, spread and missing evidence"
+  },
+  {
+   "dimension": "moisture availability",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [],
+   "missing": [
+    "observations at the target time"
+   ],
+   "would_change": [],
+   "level": "low",
+   "lead_band": "1–3 days",
+   "reason": "from model agreement, spread and missing evidence"
+  },
+  {
+   "dimension": "moisture depth",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [],
+   "missing": [
+    "observations at the target time"
+   ],
+   "would_change": [],
+   "level": "low",
+   "lead_band": "1–3 days",
+   "reason": "from model agreement, spread and missing evidence"
+  },
+  {
+   "dimension": "instability",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [],
+   "missing": [
+    "observations at the target time"
+   ],
+   "would_change": [],
+   "level": "low",
+   "lead_band": "1–3 days",
+   "reason": "from model agreement, spread and missing evidence"
+  },
+  {
+   "dimension": "initiation",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [],
+   "missing": [
+    "observations at the target time"
+   ],
+   "would_change": [],
+   "level": "low",
+   "lead_band": "1–3 days",
+   "reason": "capped by lead time (1–3 days)"
+  },
+  {
+   "dimension": "storm location",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [],
+   "missing": [
+    "observations at the target time"
+   ],
+   "would_change": [],
+   "level": "very low",
+   "lead_band": "1–3 days",
+   "reason": "capped by lead time (1–3 days)"
+  },
+  {
+   "dimension": "storm timing",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [],
+   "missing": [
+    "observations at the target time"
+   ],
+   "would_change": [],
+   "level": "very low",
+   "lead_band": "1–3 days",
+   "reason": "capped by lead time (1–3 days)"
+  },
+  {
+   "dimension": "severity",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [],
+   "missing": [
+    "observations at the target time"
+   ],
+   "would_change": [],
+   "level": "low",
+   "lead_band": "1–3 days",
+   "reason": "from model agreement, spread and missing evidence"
+  },
+  {
+   "dimension": "rainfall distribution",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [],
+   "missing": [
+    "observations",
+    "gridded fields"
+   ],
+   "would_change": [],
+   "level": "low",
+   "lead_band": "1–3 days",
+   "reason": "from model agreement, spread and missing evidence"
+  },
+  {
+   "dimension": "temperature",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [],
+   "missing": [],
+   "would_change": [],
+   "level": "moderate",
+   "lead_band": "1–3 days",
+   "reason": "from model agreement, spread and missing evidence"
+  },
+  {
+   "dimension": "tropical development",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [],
+   "missing": [
+    "ensemble low positions",
+    "gridded fields"
+   ],
+   "would_change": [],
+   "level": "low",
+   "lead_band": "1–3 days",
+   "reason": "from model agreement, spread and missing evidence"
+  },
+  {
+   "dimension": "model agreement",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [],
+   "missing": [
+    "observations at the target time"
+   ],
+   "would_change": [],
+   "level": "low",
+   "lead_band": "1–3 days",
+   "reason": "from model agreement, spread and missing evidence"
+  },
+  {
+   "dimension": "ensemble spread",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [],
+   "missing": [
+    "observations at the target time"
+   ],
+   "would_change": [],
+   "level": "low",
+   "lead_band": "1–3 days",
+   "reason": "from model agreement, spread and missing evidence"
+  },
+  {
+   "dimension": "observation quality",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [],
+   "missing": [
+    "observations at the target time"
+   ],
+   "would_change": [],
+   "level": "insufficient evidence",
+   "lead_band": "1–3 days",
+   "reason": "from model agreement, spread and missing evidence"
+  },
+  {
+   "dimension": "source completeness",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [],
+   "missing": [
+    "observations at the target time"
+   ],
+   "would_change": [],
+   "level": "low",
+   "lead_band": "1–3 days",
+   "reason": "from model agreement, spread and missing evidence"
+  },
+  {
+   "dimension": "established scientific performance",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [],
+   "missing": [
+    "observations at the target time"
+   ],
+   "would_change": [],
+   "level": "insufficient evidence",
+   "reason": "no validated performance until Phase 7"
+  }
+ ],
+ "synthesis": {
+  "mooloolah_valley": {
+   "lead_days": 1.3,
+   "confidence": "model-dependent",
+   "leading": "No ensemble guidance for this place and day.",
+   "families_ge5mm_percent": [],
+   "families_ge25mm_percent": [],
+   "alternatives": [],
+   "supporting": [],
+   "limiting": [],
+   "deterministic_disagreement": [],
+   "thunderstorms": "See deterministic CAPE and moisture; no observational support at this lead.",
+   "lead_statement": "Maximum near 0 °C (range 0–0 °C); no storm timing given."
+  },
+  "toowoomba": {
+   "lead_days": 1.3,
+   "confidence": "model-dependent",
+   "leading": "No ensemble guidance for this place and day.",
+   "families_ge5mm_percent": [],
+   "families_ge25mm_percent": [],
+   "alternatives": [],
+   "supporting": [],
+   "limiting": [],
+   "deterministic_disagreement": [],
+   "thunderstorms": "See deterministic CAPE and moisture; no observational support at this lead.",
+   "lead_statement": "Maximum near 0 °C (range 0–0 °C); no storm timing given."
+  }
+ },
+ "narratives": {
+  "mooloolah_valley": {
+   "version": "narr-1",
+   "parts": {
+    "most likely broad scenario": "Maximum near 0 °C (range 0–0 °C); no storm timing given.",
+    "supporting evidence": [
+     "No ensemble guidance for this place and day."
+    ],
+    "limiting evidence": [
+     "Lead time about 1.3 days: synoptic, regional and ensemble analysis.",
+     "Models come from different cycles (2026-12-28T18:00Z, 2026-12-29T00:00Z); differences partly reflect timing, not only the atmosphere.",
+     "ecmwf_aifs025_single lacks wind_gusts_10m, cape (shown as missing, never filled from another model).",
+     "ncep_aigfs025 lacks relative_humidity_2m, dew_point_2m, wind_gusts_10m, cape (shown as missing, never filled from another model)."
+    ],
+    "competing scenarios": [
+     "none above the listing thresholds"
+    ],
+    "model disagreement": [
+     "1 scenario-level and 4 numerical differences between deterministic models"
+    ],
+    "source limitations": [
+     "Lead time about 1.3 days: synoptic, regional and ensemble analysis.",
+     "Models come from different cycles (2026-12-28T18:00Z, 2026-12-29T00:00Z); differences partly reflect timing, not only the atmosphere.",
+     "Calendar-day rain totals use native 3- or 6-hourly steps; the actual window is shifted to the nearest native boundary and reported per value.",
+     "ecmwf_aifs025_single lacks wind_gusts_10m, cape (shown as missing, never filled from another model).",
+     "ncep_aigfs025 lacks relative_humidity_2m, dew_point_2m, wind_gusts_10m, cape (shown as missing, never filled from another model).",
+     "AI ensembles (AIFS ENS, AIGEFS) and WeatherNext 2 not included in this version.",
+     "Ensemble probabilities are raw member fractions, uncalibrated.",
+     "Offshore pressure is from deterministic models at three points only; no gridded fields."
+    ],
+    "observation limitations": [
+     "none at this lead"
+    ],
+    "confidence by dimension": [
+     "synoptic pattern: moderate",
+     "moisture availability: low",
+     "moisture depth: low",
+     "instability: low",
+     "initiation: low",
+     "storm location: very low",
+     "storm timing: very low",
+     "severity: low",
+     "rainfall distribution: low",
+     "temperature: moderate",
+     "tropical development: low",
+     "model agreement: low",
+     "ensemble spread: low",
+     "observation quality: insufficient evidence",
+     "source completeness: low",
+     "established scientific performance: insufficient evidence"
+    ],
+    "what has changed": [
+     "first version: no earlier comparison"
+    ],
+    "what would change the assessment": [
+     "a later model cycle shifting the family medians or the share of wet members",
+     "observations closer to the date (moisture, onshore flow, pressure trends)",
+     "gridded convergence and moisture-flux fields (pilot not approved)",
+     "an observed sounding (blocked by access)"
+    ]
+   },
+   "labels": {
+    "probabilities": "raw ensemble member fractions (uncalibrated)",
+    "agreement": "model agreement is not demonstrated accuracy"
+   }
+  },
+  "toowoomba": {
+   "version": "narr-1",
+   "parts": {
+    "most likely broad scenario": "Maximum near 0 °C (range 0–0 °C); no storm timing given.",
+    "supporting evidence": [
+     "No ensemble guidance for this place and day."
+    ],
+    "limiting evidence": [
+     "Lead time about 1.3 days: synoptic, regional and ensemble analysis.",
+     "Models come from different cycles (2026-12-28T18:00Z, 2026-12-29T00:00Z); differences partly reflect timing, not only the atmosphere.",
+     "ecmwf_aifs025_single lacks wind_gusts_10m, cape (shown as missing, never filled from another model).",
+     "ncep_aigfs025 lacks relative_humidity_2m, dew_point_2m, wind_gusts_10m, cape (shown as missing, never filled from another model)."
+    ],
+    "competing scenarios": [
+     "none above the listing thresholds"
+    ],
+    "model disagreement": [
+     "1 scenario-level and 4 numerical differences between deterministic models"
+    ],
+    "source limitations": [
+     "Lead time about 1.3 days: synoptic, regional and ensemble analysis.",
+     "Models come from different cycles (2026-12-28T18:00Z, 2026-12-29T00:00Z); differences partly reflect timing, not only the atmosphere.",
+     "Calendar-day rain totals use native 3- or 6-hourly steps; the actual window is shifted to the nearest native boundary and reported per value.",
+     "ecmwf_aifs025_single lacks wind_gusts_10m, cape (shown as missing, never filled from another model).",
+     "ncep_aigfs025 lacks relative_humidity_2m, dew_point_2m, wind_gusts_10m, cape (shown as missing, never filled from another model).",
+     "AI ensembles (AIFS ENS, AIGEFS) and WeatherNext 2 not included in this version.",
+     "Ensemble probabilities are raw member fractions, uncalibrated.",
+     "Offshore pressure is from deterministic models at three points only; no gridded fields."
+    ],
+    "observation limitations": [
+     "none at this lead"
+    ],
+    "confidence by dimension": [
+     "synoptic pattern: moderate",
+     "moisture availability: low",
+     "moisture depth: low",
+     "instability: low",
+     "initiation: low",
+     "storm location: very low",
+     "storm timing: very low",
+     "severity: low",
+     "rainfall distribution: low",
+     "temperature: moderate",
+     "tropical development: low",
+     "model agreement: low",
+     "ensemble spread: low",
+     "observation quality: insufficient evidence",
+     "source completeness: low",
+     "established scientific performance: insufficient evidence"
+    ],
+    "what has changed": [
+     "first version: no earlier comparison"
+    ],
+    "what would change the assessment": [
+     "a later model cycle shifting the family medians or the share of wet members",
+     "observations closer to the date (moisture, onshore flow, pressure trends)",
+     "gridded convergence and moisture-flux fields (pilot not approved)",
+     "an observed sounding (blocked by access)"
+    ]
+   },
+   "labels": {
+    "probabilities": "raw ensemble member fractions (uncalibrated)",
+    "agreement": "model agreement is not demonstrated accuracy"
+   }
+  }
+ },
+ "evolution": null,
+ "scenario_comparison": {
+  "rain": {
+   "mooloolah_valley|2026-12-30": {
+    "kind": "numerical",
+    "values": [
+     {
+      "source": "ecmwf_ifs025",
+      "mm": 0.4,
+      "class": "dry"
+     },
+     {
+      "source": "gfs_seamless",
+      "mm": 4.7,
+      "class": "light"
+     },
+     {
+      "source": "ecmwf_aifs025_single",
+      "mm": 1.7,
+      "class": "light"
+     },
+     {
+      "source": "ncep_aigfs025",
+      "mm": 1.4,
+      "class": "light"
+     }
+    ]
+   },
+   "mooloolah_valley|2026-12-31": {
+    "kind": "numerical",
+    "values": [
+     {
+      "source": "ecmwf_ifs025",
+      "mm": 16,
+      "class": "wet"
+     },
+     {
+      "source": "gfs_seamless",
+      "mm": 1.1,
+      "class": "light"
+     },
+     {
+      "source": "ecmwf_aifs025_single",
+      "mm": 6.8,
+      "class": "wet"
+     },
+     {
+      "source": "ncep_aigfs025",
+      "mm": 2.7,
+      "class": "light"
+     }
+    ]
+   },
+   "mooloolah_valley|2027-01-01": {
+    "kind": "agree",
+    "values": [
+     {
+      "source": "ecmwf_ifs025",
+      "mm": 6.3,
+      "class": "wet"
+     },
+     {
+      "source": "gfs_seamless",
+      "mm": 9.4,
+      "class": "wet"
+     },
+     {
+      "source": "ecmwf_aifs025_single",
+      "mm": 9.8,
+      "class": "wet"
+     },
+     {
+      "source": "ncep_aigfs025",
+      "mm": 16.4,
+      "class": "wet"
+     }
+    ]
+   },
+   "mooloolah_valley|2027-01-02": {
+    "kind": "numerical",
+    "values": [
+     {
+      "source": "ecmwf_ifs025",
+      "mm": 0.4,
+      "class": "dry"
+     },
+     {
+      "source": "gfs_seamless",
+      "mm": 0.7,
+      "class": "dry"
+     },
+     {
+      "source": "ecmwf_aifs025_single",
+      "mm": 1.7,
+      "class": "light"
+     },
+     {
+      "source": "ncep_aigfs025",
+      "mm": 0.8,
+      "class": "dry"
+     }
+    ]
+   },
+   "toowoomba|2026-12-30": {
+    "kind": "agree",
+    "values": [
+     {
+      "source": "ecmwf_ifs025",
+      "mm": 4.2,
+      "class": "light"
+     },
+     {
+      "source": "gfs_seamless",
+      "mm": 1.1,
+      "class": "light"
+     },
+     {
+      "source": "ecmwf_aifs025_single",
+      "mm": 3.4,
+      "class": "light"
+     },
+     {
+      "source": "ncep_aigfs025",
+      "mm": 4,
+      "class": "light"
+     }
+    ]
+   },
+   "toowoomba|2026-12-31": {
+    "kind": "numerical",
+    "values": [
+     {
+      "source": "ecmwf_ifs025",
+      "mm": 38,
+      "class": "heavy"
+     },
+     {
+      "source": "gfs_seamless",
+      "mm": 43.6,
+      "class": "heavy"
+     },
+     {
+      "source": "ecmwf_aifs025_single",
+      "mm": 13.4,
+      "class": "wet"
+     },
+     {
+      "source": "ncep_aigfs025",
+      "mm": 18.5,
+      "class": "wet"
+     }
+    ]
+   },
+   "toowoomba|2027-01-01": {
+    "kind": "scenario",
+    "values": [
+     {
+      "source": "ecmwf_ifs025",
+      "mm": 8.9,
+      "class": "wet"
+     },
+     {
+      "source": "gfs_seamless",
+      "mm": 0.3,
+      "class": "dry"
+     },
+     {
+      "source": "ecmwf_aifs025_single",
+      "mm": 4.5,
+      "class": "light"
+     },
+     {
+      "source": "ncep_aigfs025",
+      "mm": 12.4,
+      "class": "wet"
+     }
+    ]
+   },
+   "toowoomba|2027-01-02": {
+    "kind": "agree",
+    "values": [
+     {
+      "source": "ecmwf_ifs025",
+      "mm": 0.1,
+      "class": "dry"
+     },
+     {
+      "source": "gfs_seamless",
+      "mm": 0,
+      "class": "dry"
+     },
+     {
+      "source": "ecmwf_aifs025_single",
+      "mm": 0.2,
+      "class": "dry"
+     },
+     {
+      "source": "ncep_aigfs025",
+      "mm": 0.7,
+      "class": "dry"
+     }
+    ]
+   }
+  },
+  "displacement": [],
+  "pressure": {
+   "coral_sea_north": {
+    "min_hpa": 1006.7,
+    "max_hpa": 1007.9,
+    "spread_hpa": 1.2,
+    "kind": "agree",
+    "values": [
+     {
+      "source": "ecmwf_ifs025",
+      "hpa": 1006.9
+     },
+     {
+      "source": "gfs_seamless",
+      "hpa": 1006.7
+     },
+     {
+      "source": "ecmwf_aifs025_single",
+      "hpa": 1007.9
+     },
+     {
+      "source": "ncep_aigfs025",
+      "hpa": 1007
+     }
+    ]
+   },
+   "coral_sea_central": {
+    "min_hpa": 1008.2,
+    "max_hpa": 1009.6,
+    "spread_hpa": 1.4,
+    "kind": "agree",
+    "values": [
+     {
+      "source": "ecmwf_ifs025",
+      "hpa": 1008.2
+     },
+     {
+      "source": "gfs_seamless",
+      "hpa": 1008.7
+     },
+     {
+      "source": "ecmwf_aifs025_single",
+      "hpa": 1009.6
+     },
+     {
+      "source": "ncep_aigfs025",
+      "hpa": 1008.8
+     }
+    ]
+   },
+   "tasman_north": {
+    "min_hpa": 1010,
+    "max_hpa": 1010.9,
+    "spread_hpa": 0.9,
+    "kind": "agree",
+    "values": [
+     {
+      "source": "ecmwf_ifs025",
+      "hpa": 1010
+     },
+     {
+      "source": "gfs_seamless",
+      "hpa": 1010.5
+     },
+     {
+      "source": "ecmwf_aifs025_single",
+      "hpa": 1010.9
+     },
+     {
+      "source": "ncep_aigfs025",
+      "hpa": 1010.8
+     }
+    ]
+   }
+  },
+  "alternatives": [
+   {
+    "type": "heavy rain",
+    "place": "toowoomba",
+    "day": "2026-12-31",
+    "source": "ecmwf_ifs025",
+    "mm": 38
+   },
+   {
+    "type": "heavy rain",
+    "place": "toowoomba",
+    "day": "2026-12-31",
+    "source": "gfs_seamless",
+    "mm": 44
+   }
+  ],
+  "kind": {
+   "scenario": 1,
+   "numerical": 4,
+   "agree": 6
+  },
+  "note": "Scenario = models disagree on the weather (dry vs wet, or offshore lows ≥ 6 hPa apart); numerical = same pattern, different amounts. Alternatives are kept, not averaged."
+ },
+ "deterministic": {
+  "ecmwf_ifs025": {
+   "init_utc": "2026-12-28T18:00Z",
+   "init_changed_during_fetch": false,
+   "places": {
+    "mooloolah_valley": {
+     "2026-12-30": {
+      "tmax": 32.9,
+      "tmin": 24,
+      "rain_mm": 0.4,
+      "rain_window": {
+       "start_utc": "2026-12-29T15:00Z",
+       "end_utc": "2026-12-30T15:00Z",
+       "start_aest": "2026-12-30 01:00",
+       "end_aest": "2026-12-31 01:00"
+      },
+      "rain_exact": false,
+      "rh_min": 58,
+      "dew_point_max": 24.7,
+      "gust_max": 36.7,
+      "wind_afternoon": "NE 16 km/h at 16:00",
+      "msl_min": 1007,
+      "cape_max": 2660,
+      "step_h": 3,
+      "missing": []
+     },
+     "2026-12-31": {
+      "tmax": 31.6,
+      "tmin": 23.6,
+      "rain_mm": 16,
+      "rain_window": {
+       "start_utc": "2026-12-30T15:00Z",
+       "end_utc": "2026-12-31T15:00Z",
+       "start_aest": "2026-12-31 01:00",
+       "end_aest": "2027-01-01 01:00"
+      },
+      "rain_exact": false,
+      "rh_min": 61,
+      "dew_point_max": 25.4,
+      "gust_max": 37.1,
+      "wind_afternoon": "NE 14 km/h at 16:00",
+      "msl_min": 1004.5,
+      "cape_max": 3140,
+      "step_h": 3,
+      "missing": []
+     },
+     "2027-01-01": {
+      "tmax": 33.5,
+      "tmin": 23.1,
+      "rain_mm": 6.3,
+      "rain_window": {
+       "start_utc": "2026-12-31T15:00Z",
+       "end_utc": "2027-01-01T15:00Z",
+       "start_aest": "2027-01-01 01:00",
+       "end_aest": "2027-01-02 01:00"
+      },
+      "rain_exact": false,
+      "rh_min": 46,
+      "dew_point_max": 23.3,
+      "gust_max": 33.1,
+      "wind_afternoon": "NE 9 km/h at 16:00",
+      "msl_min": 1007.4,
+      "cape_max": 2350,
+      "step_h": 3,
+      "missing": []
+     },
+     "2027-01-02": {
+      "tmax": 28,
+      "tmin": 21.8,
+      "rain_mm": 0.4,
+      "rain_window": {
+       "start_utc": "2027-01-01T15:00Z",
+       "end_utc": "2027-01-02T15:00Z",
+       "start_aest": "2027-01-02 01:00",
+       "end_aest": "2027-01-03 01:00"
+      },
+      "rain_exact": false,
+      "rh_min": 56,
+      "dew_point_max": 20.4,
+      "gust_max": 49.7,
+      "wind_afternoon": "E 14 km/h at 16:00",
+      "msl_min": 1015.3,
+      "cape_max": 180,
+      "step_h": 3,
+      "missing": []
+     }
+    },
+    "toowoomba": {
+     "2026-12-30": {
+      "tmax": 32.8,
+      "tmin": 21,
+      "rain_mm": 4.2,
+      "rain_window": {
+       "start_utc": "2026-12-29T15:00Z",
+       "end_utc": "2026-12-30T15:00Z",
+       "start_aest": "2026-12-30 01:00",
+       "end_aest": "2026-12-31 01:00"
+      },
+      "rain_exact": false,
+      "rh_min": 43,
+      "dew_point_max": 21.3,
+      "gust_max": 48.6,
+      "wind_afternoon": "W 10 km/h at 16:00",
+      "msl_min": 1006.2,
+      "cape_max": 2100,
+      "step_h": 3,
+      "missing": []
+     },
+     "2026-12-31": {
+      "tmax": 32.3,
+      "tmin": 20.1,
+      "rain_mm": 38,
+      "rain_window": {
+       "start_utc": "2026-12-30T15:00Z",
+       "end_utc": "2026-12-31T15:00Z",
+       "start_aest": "2026-12-31 01:00",
+       "end_aest": "2027-01-01 01:00"
+      },
+      "rain_exact": false,
+      "rh_min": 50,
+      "dew_point_max": 22.9,
+      "gust_max": 32.4,
+      "wind_afternoon": "S 12 km/h at 16:00",
+      "msl_min": 1005.4,
+      "cape_max": 2870,
+      "step_h": 3,
+      "missing": []
+     },
+     "2027-01-01": {
+      "tmax": 30,
+      "tmin": 18.3,
+      "rain_mm": 8.9,
+      "rain_window": {
+       "start_utc": "2026-12-31T15:00Z",
+       "end_utc": "2027-01-01T15:00Z",
+       "start_aest": "2027-01-01 01:00",
+       "end_aest": "2027-01-02 01:00"
+      },
+      "rain_exact": false,
+      "rh_min": 28,
+      "dew_point_max": 19.4,
+      "gust_max": 37.4,
+      "wind_afternoon": "SW 10 km/h at 16:00",
+      "msl_min": 1008.6,
+      "cape_max": 990,
+      "step_h": 3,
+      "missing": []
+     },
+     "2027-01-02": {
+      "tmax": 26.7,
+      "tmin": 15.8,
+      "rain_mm": 0.1,
+      "rain_window": {
+       "start_utc": "2027-01-01T15:00Z",
+       "end_utc": "2027-01-02T15:00Z",
+       "start_aest": "2027-01-02 01:00",
+       "end_aest": "2027-01-03 01:00"
+      },
+      "rain_exact": false,
+      "rh_min": 46,
+      "dew_point_max": 16.9,
+      "gust_max": 56.9,
+      "wind_afternoon": "E 16 km/h at 16:00",
+      "msl_min": 1016.8,
+      "cape_max": 60,
+      "step_h": 3,
+      "missing": []
+     }
+    }
+   },
+   "offshore": {
+    "coral_sea_north": {
+     "msl_min": 1006.9,
+     "wind_max": 22.2
+    },
+    "coral_sea_central": {
+     "msl_min": 1008.2,
+     "wind_max": 27
+    },
+    "tasman_north": {
+     "msl_min": 1010,
+     "wind_max": 31.8
+    }
+   }
+  },
+  "gfs_seamless": {
+   "init_utc": "2026-12-29T00:00Z",
+   "init_changed_during_fetch": false,
+   "places": {
+    "mooloolah_valley": {
+     "2026-12-30": {
+      "tmax": 37.1,
+      "tmin": 21.3,
+      "rain_mm": 4.7,
+      "rain_window": {
+       "start_utc": "2026-12-29T14:00Z",
+       "end_utc": "2026-12-30T14:00Z",
+       "start_aest": "2026-12-30 00:00",
+       "end_aest": "2026-12-31 00:00"
+      },
+      "rain_exact": true,
+      "rh_min": 34,
+      "dew_point_max": 23.3,
+      "gust_max": 27.7,
+      "wind_afternoon": "NE 12 km/h at 16:00",
+      "msl_min": 1005.6,
+      "cape_max": 1340,
+      "step_h": 1,
+      "missing": []
+     },
+     "2026-12-31": {
+      "tmax": 36.4,
+      "tmin": 22.2,
+      "rain_mm": 1.1,
+      "rain_window": {
+       "start_utc": "2026-12-30T14:00Z",
+       "end_utc": "2026-12-31T14:00Z",
+       "start_aest": "2026-12-31 00:00",
+       "end_aest": "2027-01-01 00:00"
+      },
+      "rain_exact": true,
+      "rh_min": 39,
+      "dew_point_max": 23.9,
+      "gust_max": 43.9,
+      "wind_afternoon": "NE 15 km/h at 16:00",
+      "msl_min": 1004.8,
+      "cape_max": 1500,
+      "step_h": 1,
+      "missing": []
+     },
+     "2027-01-01": {
+      "tmax": 34.3,
+      "tmin": 22.3,
+      "rain_mm": 9.4,
+      "rain_window": {
+       "start_utc": "2026-12-31T14:00Z",
+       "end_utc": "2027-01-01T14:00Z",
+       "start_aest": "2027-01-01 00:00",
+       "end_aest": "2027-01-02 00:00"
+      },
+      "rain_exact": true,
+      "rh_min": 44,
+      "dew_point_max": 24.3,
+      "gust_max": 37.1,
+      "wind_afternoon": "S 16 km/h at 16:00",
+      "msl_min": 1005.6,
+      "cape_max": 1700,
+      "step_h": 1,
+      "missing": []
+     },
+     "2027-01-02": {
+      "tmax": 25.9,
+      "tmin": 20.1,
+      "rain_mm": 0.7,
+      "rain_window": {
+       "start_utc": "2027-01-01T14:00Z",
+       "end_utc": "2027-01-02T14:00Z",
+       "start_aest": "2027-01-02 00:00",
+       "end_aest": "2027-01-03 00:00"
+      },
+      "rain_exact": true,
+      "rh_min": 62,
+      "dew_point_max": 22.1,
+      "gust_max": 36.7,
+      "wind_afternoon": "SE 10 km/h at 16:00",
+      "msl_min": 1013.7,
+      "cape_max": 460,
+      "step_h": 1,
+      "missing": []
+     }
+    },
+    "toowoomba": {
+     "2026-12-30": {
+      "tmax": 35.5,
+      "tmin": 18.7,
+      "rain_mm": 1.1,
+      "rain_window": {
+       "start_utc": "2026-12-29T14:00Z",
+       "end_utc": "2026-12-30T14:00Z",
+       "start_aest": "2026-12-30 00:00",
+       "end_aest": "2026-12-31 00:00"
+      },
+      "rain_exact": true,
+      "rh_min": 30,
+      "dew_point_max": 20.4,
+      "gust_max": 28.4,
+      "wind_afternoon": "SW 43 km/h at 16:00",
+      "msl_min": 1002.7,
+      "cape_max": 880,
+      "step_h": 1,
+      "missing": []
+     },
+     "2026-12-31": {
+      "tmax": 35.2,
+      "tmin": 19.2,
+      "rain_mm": 43.6,
+      "rain_window": {
+       "start_utc": "2026-12-30T14:00Z",
+       "end_utc": "2026-12-31T14:00Z",
+       "start_aest": "2026-12-31 00:00",
+       "end_aest": "2027-01-01 00:00"
+      },
+      "rain_exact": true,
+      "rh_min": 33,
+      "dew_point_max": 20.3,
+      "gust_max": 28.8,
+      "wind_afternoon": "NE 30 km/h at 16:00",
+      "msl_min": 1001.7,
+      "cape_max": 1430,
+      "step_h": 1,
+      "missing": []
+     },
+     "2027-01-01": {
+      "tmax": 30.5,
+      "tmin": 17.9,
+      "rain_mm": 0.3,
+      "rain_window": {
+       "start_utc": "2026-12-31T14:00Z",
+       "end_utc": "2027-01-01T14:00Z",
+       "start_aest": "2027-01-01 00:00",
+       "end_aest": "2027-01-02 00:00"
+      },
+      "rain_exact": true,
+      "rh_min": 23,
+      "dew_point_max": 19.4,
+      "gust_max": 43.9,
+      "wind_afternoon": "SW 21 km/h at 16:00",
+      "msl_min": 1005.9,
+      "cape_max": 990,
+      "step_h": 1,
+      "missing": []
+     },
+     "2027-01-02": {
+      "tmax": 27.3,
+      "tmin": 16.1,
+      "rain_mm": 0,
+      "rain_window": {
+       "start_utc": "2027-01-01T14:00Z",
+       "end_utc": "2027-01-02T14:00Z",
+       "start_aest": "2027-01-02 00:00",
+       "end_aest": "2027-01-03 00:00"
+      },
+      "rain_exact": true,
+      "rh_min": 43,
+      "dew_point_max": 15.8,
+      "gust_max": 41.8,
+      "wind_afternoon": "E 17 km/h at 16:00",
+      "msl_min": 1014.1,
+      "cape_max": 50,
+      "step_h": 1,
+      "missing": []
+     }
+    }
+   },
+   "offshore": {
+    "coral_sea_north": {
+     "msl_min": 1006.7,
+     "wind_max": 25.9
+    },
+    "coral_sea_central": {
+     "msl_min": 1008.7,
+     "wind_max": 25
+    },
+    "tasman_north": {
+     "msl_min": 1010.5,
+     "wind_max": 34.1
+    }
+   }
+  },
+  "ecmwf_aifs025_single": {
+   "init_utc": "2026-12-29T00:00Z",
+   "init_changed_during_fetch": false,
+   "places": {
+    "mooloolah_valley": {
+     "2026-12-30": {
+      "tmax": 32,
+      "tmin": 23.9,
+      "rain_mm": 1.7,
+      "rain_window": {
+       "start_utc": "2026-12-29T12:00Z",
+       "end_utc": "2026-12-30T12:00Z",
+       "start_aest": "2026-12-29 22:00",
+       "end_aest": "2026-12-30 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": 64,
+      "dew_point_max": 24.3,
+      "gust_max": null,
+      "wind_afternoon": "NE 13 km/h at 16:00",
+      "msl_min": 1006.9,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "wind_gusts_10m",
+       "cape"
+      ]
+     },
+     "2026-12-31": {
+      "tmax": 31,
+      "tmin": 24.2,
+      "rain_mm": 6.8,
+      "rain_window": {
+       "start_utc": "2026-12-30T12:00Z",
+       "end_utc": "2026-12-31T12:00Z",
+       "start_aest": "2026-12-30 22:00",
+       "end_aest": "2026-12-31 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": 65,
+      "dew_point_max": 23.6,
+      "gust_max": null,
+      "wind_afternoon": "N 14 km/h at 16:00",
+      "msl_min": 1005.7,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "wind_gusts_10m",
+       "cape"
+      ]
+     },
+     "2027-01-01": {
+      "tmax": 31.3,
+      "tmin": 23.6,
+      "rain_mm": 9.8,
+      "rain_window": {
+       "start_utc": "2026-12-31T12:00Z",
+       "end_utc": "2027-01-01T12:00Z",
+       "start_aest": "2026-12-31 22:00",
+       "end_aest": "2027-01-01 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": 47,
+      "dew_point_max": 22.4,
+      "gust_max": null,
+      "wind_afternoon": "E 10 km/h at 16:00",
+      "msl_min": 1008.2,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "wind_gusts_10m",
+       "cape"
+      ]
+     },
+     "2027-01-02": {
+      "tmax": 27.7,
+      "tmin": 22,
+      "rain_mm": 1.7,
+      "rain_window": {
+       "start_utc": "2027-01-01T12:00Z",
+       "end_utc": "2027-01-02T12:00Z",
+       "start_aest": "2027-01-01 22:00",
+       "end_aest": "2027-01-02 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": 55,
+      "dew_point_max": 18.4,
+      "gust_max": null,
+      "wind_afternoon": "SE 14 km/h at 16:00",
+      "msl_min": 1017.2,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "wind_gusts_10m",
+       "cape"
+      ]
+     }
+    },
+    "toowoomba": {
+     "2026-12-30": {
+      "tmax": 31.9,
+      "tmin": 21.1,
+      "rain_mm": 3.4,
+      "rain_window": {
+       "start_utc": "2026-12-29T12:00Z",
+       "end_utc": "2026-12-30T12:00Z",
+       "start_aest": "2026-12-29 22:00",
+       "end_aest": "2026-12-30 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": 48,
+      "dew_point_max": 20.7,
+      "gust_max": null,
+      "wind_afternoon": "NW 5 km/h at 16:00",
+      "msl_min": 1007,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "wind_gusts_10m",
+       "cape"
+      ]
+     },
+     "2026-12-31": {
+      "tmax": 29.4,
+      "tmin": 20.7,
+      "rain_mm": 13.4,
+      "rain_window": {
+       "start_utc": "2026-12-30T12:00Z",
+       "end_utc": "2026-12-31T12:00Z",
+       "start_aest": "2026-12-30 22:00",
+       "end_aest": "2026-12-31 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": 57,
+      "dew_point_max": 20.3,
+      "gust_max": null,
+      "wind_afternoon": "NW 8 km/h at 16:00",
+      "msl_min": 1005.9,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "wind_gusts_10m",
+       "cape"
+      ]
+     },
+     "2027-01-01": {
+      "tmax": 28.5,
+      "tmin": 18.9,
+      "rain_mm": 4.5,
+      "rain_window": {
+       "start_utc": "2026-12-31T12:00Z",
+       "end_utc": "2027-01-01T12:00Z",
+       "start_aest": "2026-12-31 22:00",
+       "end_aest": "2027-01-01 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": 21,
+      "dew_point_max": 17.8,
+      "gust_max": null,
+      "wind_afternoon": "SW 14 km/h at 16:00",
+      "msl_min": 1009.3,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "wind_gusts_10m",
+       "cape"
+      ]
+     },
+     "2027-01-02": {
+      "tmax": 26.9,
+      "tmin": 16.2,
+      "rain_mm": 0.2,
+      "rain_window": {
+       "start_utc": "2027-01-01T12:00Z",
+       "end_utc": "2027-01-02T12:00Z",
+       "start_aest": "2027-01-01 22:00",
+       "end_aest": "2027-01-02 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": 41,
+      "dew_point_max": 14.8,
+      "gust_max": null,
+      "wind_afternoon": "E 13 km/h at 16:00",
+      "msl_min": 1017.5,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "wind_gusts_10m",
+       "cape"
+      ]
+     }
+    }
+   },
+   "offshore": {
+    "coral_sea_north": {
+     "msl_min": 1007.9,
+     "wind_max": 21.1
+    },
+    "coral_sea_central": {
+     "msl_min": 1009.6,
+     "wind_max": 21.9
+    },
+    "tasman_north": {
+     "msl_min": 1010.9,
+     "wind_max": 28
+    }
+   }
+  },
+  "ncep_aigfs025": {
+   "init_utc": "2026-12-29T00:00Z",
+   "init_changed_during_fetch": false,
+   "places": {
+    "mooloolah_valley": {
+     "2026-12-30": {
+      "tmax": 33.6,
+      "tmin": 21.7,
+      "rain_mm": 1.4,
+      "rain_window": {
+       "start_utc": "2026-12-29T12:00Z",
+       "end_utc": "2026-12-30T12:00Z",
+       "start_aest": "2026-12-29 22:00",
+       "end_aest": "2026-12-30 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": null,
+      "dew_point_max": null,
+      "gust_max": null,
+      "wind_afternoon": "NE 9 km/h at 16:00",
+      "msl_min": 1005.8,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "relative_humidity_2m",
+       "dew_point_2m",
+       "wind_gusts_10m",
+       "cape"
+      ]
+     },
+     "2026-12-31": {
+      "tmax": 33.3,
+      "tmin": 22.8,
+      "rain_mm": 2.7,
+      "rain_window": {
+       "start_utc": "2026-12-30T12:00Z",
+       "end_utc": "2026-12-31T12:00Z",
+       "start_aest": "2026-12-30 22:00",
+       "end_aest": "2026-12-31 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": null,
+      "dew_point_max": null,
+      "gust_max": null,
+      "wind_afternoon": "NE 9 km/h at 16:00",
+      "msl_min": 1005.4,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "relative_humidity_2m",
+       "dew_point_2m",
+       "wind_gusts_10m",
+       "cape"
+      ]
+     },
+     "2027-01-01": {
+      "tmax": 29.8,
+      "tmin": 22.3,
+      "rain_mm": 16.4,
+      "rain_window": {
+       "start_utc": "2026-12-31T12:00Z",
+       "end_utc": "2027-01-01T12:00Z",
+       "start_aest": "2026-12-31 22:00",
+       "end_aest": "2027-01-01 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": null,
+      "dew_point_max": null,
+      "gust_max": null,
+      "wind_afternoon": "E 2 km/h at 16:00",
+      "msl_min": 1007,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "relative_humidity_2m",
+       "dew_point_2m",
+       "wind_gusts_10m",
+       "cape"
+      ]
+     },
+     "2027-01-02": {
+      "tmax": 25.8,
+      "tmin": 20.6,
+      "rain_mm": 0.8,
+      "rain_window": {
+       "start_utc": "2027-01-01T12:00Z",
+       "end_utc": "2027-01-02T12:00Z",
+       "start_aest": "2027-01-01 22:00",
+       "end_aest": "2027-01-02 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": null,
+      "dew_point_max": null,
+      "gust_max": null,
+      "wind_afternoon": "SE 6 km/h at 16:00",
+      "msl_min": 1014.8,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "relative_humidity_2m",
+       "dew_point_2m",
+       "wind_gusts_10m",
+       "cape"
+      ]
+     }
+    },
+    "toowoomba": {
+     "2026-12-30": {
+      "tmax": 32.1,
+      "tmin": 19.9,
+      "rain_mm": 4,
+      "rain_window": {
+       "start_utc": "2026-12-29T12:00Z",
+       "end_utc": "2026-12-30T12:00Z",
+       "start_aest": "2026-12-29 22:00",
+       "end_aest": "2026-12-30 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": null,
+      "dew_point_max": null,
+      "gust_max": null,
+      "wind_afternoon": "W 15 km/h at 16:00",
+      "msl_min": 1005.1,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "relative_humidity_2m",
+       "dew_point_2m",
+       "wind_gusts_10m",
+       "cape"
+      ]
+     },
+     "2026-12-31": {
+      "tmax": 30.4,
+      "tmin": 19.5,
+      "rain_mm": 18.5,
+      "rain_window": {
+       "start_utc": "2026-12-30T12:00Z",
+       "end_utc": "2026-12-31T12:00Z",
+       "start_aest": "2026-12-30 22:00",
+       "end_aest": "2026-12-31 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": null,
+      "dew_point_max": null,
+      "gust_max": null,
+      "wind_afternoon": "NE 12 km/h at 16:00",
+      "msl_min": 1004.9,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "relative_humidity_2m",
+       "dew_point_2m",
+       "wind_gusts_10m",
+       "cape"
+      ]
+     },
+     "2027-01-01": {
+      "tmax": 28.6,
+      "tmin": 17.3,
+      "rain_mm": 12.4,
+      "rain_window": {
+       "start_utc": "2026-12-31T12:00Z",
+       "end_utc": "2027-01-01T12:00Z",
+       "start_aest": "2026-12-31 22:00",
+       "end_aest": "2027-01-01 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": null,
+      "dew_point_max": null,
+      "gust_max": null,
+      "wind_afternoon": "SW 21 km/h at 16:00",
+      "msl_min": 1008.4,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "relative_humidity_2m",
+       "dew_point_2m",
+       "wind_gusts_10m",
+       "cape"
+      ]
+     },
+     "2027-01-02": {
+      "tmax": 27,
+      "tmin": 15.3,
+      "rain_mm": 0.7,
+      "rain_window": {
+       "start_utc": "2027-01-01T12:00Z",
+       "end_utc": "2027-01-02T12:00Z",
+       "start_aest": "2027-01-01 22:00",
+       "end_aest": "2027-01-02 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": null,
+      "dew_point_max": null,
+      "gust_max": null,
+      "wind_afternoon": "E 15 km/h at 16:00",
+      "msl_min": 1015.8,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "relative_humidity_2m",
+       "dew_point_2m",
+       "wind_gusts_10m",
+       "cape"
+      ]
+     }
+    }
+   },
+   "offshore": {
+    "coral_sea_north": {
+     "msl_min": 1007,
+     "wind_max": 25.2
+    },
+    "coral_sea_central": {
+     "msl_min": 1008.8,
+     "wind_max": 20.9
+    },
+    "tasman_north": {
+     "msl_min": 1010.8,
+     "wind_max": 31.6
+    }
+   }
+  }
+ },
+ "ensembles": {},
+ "warnings": [
+  "Lead time about 1.3 days: synoptic, regional and ensemble analysis.",
+  "Models come from different cycles (2026-12-28T18:00Z, 2026-12-29T00:00Z); differences partly reflect timing, not only the atmosphere.",
+  "Calendar-day rain totals use native 3- or 6-hourly steps; the actual window is shifted to the nearest native boundary and reported per value.",
+  "ecmwf_aifs025_single lacks wind_gusts_10m, cape (shown as missing, never filled from another model).",
+  "ncep_aigfs025 lacks relative_humidity_2m, dew_point_2m, wind_gusts_10m, cape (shown as missing, never filled from another model).",
+  "AI ensembles (AIFS ENS, AIGEFS) and WeatherNext 2 not included in this version.",
+  "Ensemble probabilities are raw member fractions, uncalibrated.",
+  "Offshore pressure is from deterministic models at three points only; no gridded fields."
+ ],
+ "missing_resources": [
+  "Observed soundings (none retrieved)",
+  "Gridded regional fields (no allowance)",
+  "Radar/satellite (not integrated)",
+  "Official forecast (comparison only after freeze)"
+ ],
+ "fetch_accounting": [
+  {
+   "file": "docs/dwie/live/target_det-202612291006.json",
+   "accounting": {
+    "run_id": "actions:52497439301:target_det:1",
+    "reserved": 26,
+    "actual": 24,
+    "requests": 8
+   }
+  }
+ ]
+}

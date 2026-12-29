@@ -36,7 +36,7 @@ import { captureObservations, captureForecastPoints, computeVerification, migrat
 import { accuracyReport, accuracyDay, accuracyCase } from './accuracy.js';
 import { accuracyHtml } from './accuracy-page.js';
 import { aestDate } from './severe-core.js';
-import { forecastGlance } from './glance.js';
+import { forecastGlance, configureGlance } from './glance.js';
 import { atmosphereFields } from './atmosphere.js';
 import { stormMap, refreshStormMap } from './stormmap.js';
 import { stormMapHtml } from './stormmap-page.js';
@@ -222,6 +222,7 @@ const handler=createMcpHandler(createServer,{route:'/mcp'});
 export default {
  async fetch(request,env,ctx){
   const url=new URL(request.url),path=url.pathname;
+  configureGlance({extras:env?.INVESTIGATION_SURFACE_EXTRAS==='1'});
   if(isGet(request)&&(path==='/'||path==='/health'))return json({
     service:'SEQ Radar and Warnings MCP',status:'online',version:VERSION,mcp_path:'/mcp',
     history_storage:env?.WEATHER_DB?'configured':'not_configured',
@@ -337,6 +338,7 @@ export default {
   return new Response('Not found',{status:404});
  },
  async scheduled(controller,env,ctx){
+  configureGlance({extras:env?.INVESTIGATION_SURFACE_EXTRAS==='1'});
    if(!env.WEATHER_DB)return;
    // Separate 10-minute trigger for the storm-environment map, so its work never shares an invocation
    // with the warning log.

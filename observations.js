@@ -59,6 +59,19 @@ export function parseBomRows(data,label){
     };
   }).filter(Boolean).sort((a,b)=>Date.parse(b.time_utc)-Date.parse(a.time_utc));
 }
+/**
+ * Pure (AR3 decisions): the station's own 3-hour MSL pressure change from rows already in the BOM file (no request):
+ * latest reading minus the same station's reading nearest to three hours earlier, accepted only within 20 minutes of it.
+ */
+export function pressureTendency3h(history){
+  const now=history?.[0];if(!now||now.pressure_msl_hpa===null)return null;
+  const target=Date.parse(now.time_utc)-3*3600e3;
+  let best=null;
+  for(const r of history.slice(1)){if(r.pressure_msl_hpa===null)continue;const d=Math.abs(Date.parse(r.time_utc)-target);if(d<=20*60e3&&(!best||d<best.d))best={r,d};}
+  if(!best)return {value_hpa:null,reason:'no reading from the same station within 20 minutes of three hours earlier'};
+  return {value_hpa:Math.round((now.pressure_msl_hpa-best.r.pressure_msl_hpa)*10)/10,from_utc:best.r.time_utc,to_utc:now.time_utc,
+    method:'latest MSL pressure minus the same station\'s reading nearest to three hours earlier (within 20 minutes)',type:'derived'};
+}
 // Curated station key, or bom:<WMO id> for any Queensland station in places-data.js (Phase 9).
 export function stationFor(key){
   if(Object.hasOwn(STATIONS,key))return STATIONS[key];
@@ -92,7 +105,7 @@ async function stationObservationsFresh(key='toowoomba',maxHistory=12){
         station_page:'https://www.bom.gov.au/products/'+product+'/'+feed+'.shtml',
         station_location:{latitude:station.latitude,longitude:station.longitude},station_setting:STATION_SETTINGS[key]||null,
         feed_location:{latitude:num(data[0]?.lat),longitude:num(data[0]?.lon)},
-        observed_utc:history[0].time_utc,observation_age_minutes:age,latest:history[0],
+        observed_utc:history[0].time_utc,observation_age_minutes:age,latest:history[0],pressure_tendency_3h:pressureTendency3h(history),
         history:history.slice(0,Math.min(500,Math.max(0,maxHistory))),
         source,source_attempts:upstream.attempts,source_latency_ms:upstream.latency_ms,source_fetched_utc:upstream.fetched_utc,rows_available:history.length,
         data_type:'BOM automatic weather station readings (not a numerical model)',

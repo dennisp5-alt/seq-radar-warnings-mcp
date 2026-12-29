@@ -17,6 +17,15 @@ const ENSEMBLE={ecmwf_ifs025:'ecmwf_ifs025_ensemble',ncep_gfs_seamless:'ncep_gef
 const FIELDS=['temperature_2m','precipitation','wind_speed_10m','wind_direction_10m','wind_gusts_10m','cape',
  'relative_humidity_2m','dew_point_2m','cloud_cover','precipitation_probability'];
 const ENS_FIELDS=['temperature_2m','precipitation','wind_speed_10m','wind_gusts_10m','cape','relative_humidity_2m','dew_point_2m','cloud_cover'];
+// Investigation evidence (AR3 decisions, 29 Dec 2026): layered cloud and pressure at the place's grid point, added to the
+// same combined deterministic request. OFF unless the Worker variable INVESTIGATION_SURFACE_EXTRAS is '1', because they
+// raise the request's weight from 4.0 to 6.0 (Open-Meteo: locations × variables ÷ 10, with 4 models): measured before use.
+// Descriptive only: no rule, class or threshold reads them.
+export const SURFACE_EXTRA_FIELDS=Object.freeze(['cloud_cover_low','cloud_cover_mid','cloud_cover_high','pressure_msl','surface_pressure']);
+let surfaceExtras=false;
+/** Set once per request from the Worker environment (index.js). */
+export function configureGlance({extras=false}={}){surfaceExtras=!!extras;}
+export function glanceFields(){return surfaceExtras?[...FIELDS,...SURFACE_EXTRA_FIELDS]:FIELDS;}
 // Rule constants, in one place for review.
 export const RULES=Object.freeze({
  wet_hour_mm:0.2,       // an hour with at least this much modelled rain counts as wet
@@ -454,7 +463,7 @@ function decode(data,model){
  const h=data?.hourly;
  if(!Array.isArray(h?.time))return null;
  const series={time:h.time};
- for(const f of FIELDS){const k=h[f+'_'+model]?f+'_'+model:f;series[f]=h[k]||null;}
+ for(const f of glanceFields()){const k=h[f+'_'+model]?f+'_'+model:f;series[f]=h[k]||null;}
  return series.precipitation&&series.precipitation.some(x=>x!==null)?series:null;
 }
 async function fetchModels(place){
@@ -464,7 +473,7 @@ async function fetchModels(place){
  try{
   // One attempt with a short wait; a timeout marks the host slow so later requests go straight to the
   // ensemble fallback for a few minutes instead of waiting again.
-  const r=await resilientJson(url({models:Object.keys(GLANCE_MODELS).join(','),hourly:FIELDS.join(',')}),{timeoutMs:6000,retries:0,cacheTtl:900,maxBytes:1500000,skipIfSlow:true,markSlowOnTimeout:true,slowKey:'glance-combined'});
+  const r=await resilientJson(url({models:Object.keys(GLANCE_MODELS).join(','),hourly:glanceFields().join(',')}),{timeoutMs:6000,retries:0,cacheTtl:900,maxBytes:1500000,skipIfSlow:true,markSlowOnTimeout:true,slowKey:'glance-combined'});
   for(const m of Object.keys(GLANCE_MODELS)){const s=decode(r.data,m);if(s)out[m]={series:s,source_kind:'deterministic',fetched_utc:r.fetched_utc};}
  }catch(e){errors.push('combined: '+String(e.message||e).slice(0,110));combinedTimedOut=isTimeout(e);combinedSkipped=!!e?.skipped;}
  await Promise.all(Object.keys(GLANCE_MODELS).filter(m=>!out[m]).map(async m=>{
@@ -474,7 +483,7 @@ async function fetchModels(place){
    // The reason is kept for diagnostics: a fresh timeout, or skipped because the combined request timed out
    // within the last SLOW_HOLD_MS (5 min).
    if(combinedTimedOut)throw new Error(combinedSkipped?'deterministic skipped: recently slow (combined request timed out earlier)':'deterministic combined request timed out');
-   const r=await resilientJson(url({models:m,hourly:FIELDS.join(',')}),{timeoutMs:6000,retries:0,cacheTtl:900,maxBytes:600000,skipIfSlow:true,markSlowOnTimeout:true,slowKey:'glance:'+m});
+   const r=await resilientJson(url({models:m,hourly:glanceFields().join(',')}),{timeoutMs:6000,retries:0,cacheTtl:900,maxBytes:600000,skipIfSlow:true,markSlowOnTimeout:true,slowKey:'glance:'+m});
    const s=decode(r.data,m);if(!s)throw new Error('no values');out[m]={series:s,source_kind:'deterministic',fetched_utc:r.fetched_utc};
   }catch(e){
    try{
@@ -518,6 +527,39 @@ export function daySection(title,date,label,partDefs,bomDay,models){
    models:whole.storms||null,models_check:whole.storm_check||null,period_aest:whole.storm_ingredients_aest??null},
   parts,agreement:agreement(whole,models,from,from<dayEnd?dayEnd:to)};
 }
+// ECMWF IFS 0.25 open data is 3-hourly up to 144 h (00, 03 … UTC = 10:00, 13:00 … AEST); Open-Meteo interpolates to hourly.
+const NATIVE_3H=new Set(['ecmwf_ifs025']);
+/**
+ * Pure: per-model hourly cloud and pressure at the place's grid point for the next 48 hours (investigation evidence).
+ * Total cloud cover is always included (already fetched). Layered cloud and pressure appear only when they were
+ * requested. pressure_tendency_3h is derived: the same model's MSL pressure minus its own value three hours earlier.
+ */
+export function investigationSurface(models,nowAest){
+ const times=Array.from({length:48},(_,k)=>addHours(nowAest,k+1));
+ const keys=['cloud_cover',...SURFACE_EXTRA_FIELDS];
+ const out=models.map(m=>{
+  const idx=times.map(t=>m.series.time.indexOf(t));
+  const values={};
+  for(const k of keys){if(!Array.isArray(m.series[k]))continue;values[k]=idx.map(i=>i<0?null:num(m.series[k][i]));}
+  if(Array.isArray(m.series.pressure_msl)){const p=m.series.pressure_msl,T=m.series.time;
+   values.pressure_tendency_3h=idx.map(i=>{if(i<0)return null;const j=T.indexOf(addHours(T[i],-3));const a=num(p[i]),b=j<0?null:num(p[j]);return a===null||b===null?null:round(a-b,1);});}
+  // Run times are not in this request, so lead time is bounded only by the 48-hour window plus a run up to 12 hours old.
+  // UTC hours 00, 03 … are native for every model here; ECMWF's other hours are interpolated; UKMO becomes 3-hourly
+  // beyond 54 h lead, so its other hours more than 42 h ahead are unknown. GFS (1-hourly to 120 h) and ICON (to 78 h) are native.
+  const native=times.map((t,k)=>{if(m.source_kind!=='deterministic')return 'U';const on3=((hourOf(t)-10)%3+3)%3===0;
+   if(on3)return 'N';if(NATIVE_3H.has(m.model))return 'I';if(m.model==='ukmo_global_deterministic_10km'&&k+1>42)return 'U';return 'N';}).join('');
+  return {model:m.model,label:m.label,source_kind:m.source_kind,ensemble_model:m.ensemble_model??null,fetched_utc:m.fetched_utc??null,values,resolution:native,
+   unavailable:keys.filter(k=>!Array.isArray(m.series[k])||!m.series[k].some(x=>x!==null))};
+ });
+ return {schema:'surface-1',source:'At a Glance request (Open-Meteo forecast API, one grid point nearest the place centre)',valid_aest:times,
+  requested_extras:surfaceExtras,models:out,
+  dictionary:{cloud_cover:{unit:'%',type:'direct',definition:'total cloud cover'},cloud_cover_low:{unit:'%',type:'direct',definition:'low cloud cover (Open-Meteo: up to 3 km)'},
+   cloud_cover_mid:{unit:'%',type:'direct',definition:'mid cloud cover (Open-Meteo: 3 to 8 km)'},cloud_cover_high:{unit:'%',type:'direct',definition:'high cloud cover (Open-Meteo: above 8 km)'},
+   pressure_msl:{unit:'hPa',type:'direct',definition:'mean sea-level pressure'},surface_pressure:{unit:'hPa',type:'direct',definition:'pressure at the model surface (depends on the grid point elevation)'},
+   pressure_tendency_3h:{unit:'hPa',type:'derived',definition:'the same model\'s mean sea-level pressure minus its own value three hours earlier (same run, same grid point)'}},
+  resolution_legend:'N native model time step; I interpolated by Open-Meteo (ECMWF is 3-hourly); U unknown (ensemble median fallback)',
+  note:'Descriptive investigation evidence only: no class, rule or threshold reads these values. Ensemble fallbacks carry total cloud only.'};
+}
 // Pure assembly, exported for tests.
 export function buildGlance({place,models,bom,nowMs,errors=[]}){
  const dp=dayParts(nowMs);
@@ -531,6 +573,7 @@ export function buildGlance({place,models,bom,nowMs,errors=[]}){
   area_name:place.name,now_aest:dp.now_aest,today_aest:dp.today,tomorrow_aest:dp.tomorrow,
   next_hours:nextHours(models,dp.now_aest),
   hourly:hourly48,
+  investigation_surface:investigationSurface(models,dp.now_aest),
   rain_periods:periods(hourly48,models,'wet_models'),
   storm_periods:periods(hourly48,models,'storm_models'),
   near_term:dp.parts.map(p=>describePart(p,models)),
@@ -555,7 +598,7 @@ export const DEGRADED_REUSE_MS=2*60000;
 export async function forecastGlance({area='toowoomba',nowMs=Date.now(),useCache=true}={}){
  const place=regionOf(area);
  if(!place)return {status:'invalid_area',valid_areas:Object.keys(REGIONS)};
- const key=area+':'+Math.floor(nowMs/600000);
+ const key=area+':'+(surfaceExtras?'x:':'')+Math.floor(nowMs/600000);
  // A complete (all deterministic) result is reused for its 10-minute window. A degraded one only for
  // DEGRADED_REUSE_MS, so a single upstream timeout does not pin ensemble fallbacks for up to 10 minutes.
  const hit=useCache?memo.get(key):null;

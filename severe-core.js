@@ -137,7 +137,10 @@ export function deriveHour(h,i,elevation){
   lcl_m:lclEstimate(t2,td2),spread_c:t2!==null&&td2!==null?round(t2-td2):null,
   mean_wind:mean,wind_700_kmh:w700?w700.speed_kmh:null,wind_300_kmh:L[300].vec?fromVector(L[300].vec).speed_kmh:null,
   vv700_ms:g('vertical_velocity_700hPa'),vv500_ms:g('vertical_velocity_500hPa'),
-  t500_c:L[500].t,z500_m:L[500].z
+  t500_c:L[500].t,z500_m:L[500].z,
+  // Descriptive only (AR3, local series): winds and moisture already fetched; no class or threshold uses them.
+  wind_10m:sfc?fromVector(sfc):null,dew_point_700_c:g('dew_point_700hPa'),
+  wind_850:L[850].vec?fromVector(L[850].vec):null,wind_700:w700,wind_500:L[500].vec?fromVector(L[500].vec):null
  };
 }
 

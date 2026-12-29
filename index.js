@@ -36,7 +36,7 @@ import { captureObservations, captureForecastPoints, computeVerification, migrat
 import { accuracyReport, accuracyDay, accuracyCase } from './accuracy.js';
 import { accuracyHtml } from './accuracy-page.js';
 import { aestDate } from './severe-core.js';
-import { forecastGlance } from './glance.js';
+import { forecastGlance, configureGlance } from './glance.js';
 import { atmosphereFields } from './atmosphere.js';
 import { stormMap, refreshStormMap } from './stormmap.js';
 import { stormMapHtml } from './stormmap-page.js';
@@ -222,6 +222,7 @@ const handler=createMcpHandler(createServer,{route:'/mcp'});
 export default {
  async fetch(request,env,ctx){
   const url=new URL(request.url),path=url.pathname;
+  configureGlance({extras:env?.INVESTIGATION_SURFACE_EXTRAS==='1'});
   if(isGet(request)&&(path==='/'||path==='/health'))return json({
     service:'SEQ Radar and Warnings MCP',status:'online',version:VERSION,mcp_path:'/mcp',
     history_storage:env?.WEATHER_DB?'configured':'not_configured',
@@ -261,7 +262,7 @@ export default {
     const station=url.searchParams.get('station')||'toowoomba';
     // Current conditions: a stale or empty station falls back to its preferred alternative (observations.js), named in
     // the response. fallback=0 returns the station's own reading unchanged (station pickers, diagnostics).
-    return json(station==='all'?await regionalObservations():url.searchParams.get('fallback')==='0'?await stationObservations(station,0):await currentObservations(station,0));
+    return json(station==='all'?await regionalObservations():url.searchParams.get('fallback')==='0'?await stationObservations(station,0):await currentObservations(station,0,{nearby:url.searchParams.get('nearby')==='1'}));
   }
   // Raw experimental engine forecasts and per-day records: private (engine-access.js). Checked before any work.
   if(isGet(request)&&RESTRICTED_PATHS.includes(path)&&!(await engineAuthorised(request,env)))return restrictedResponse();
@@ -337,6 +338,7 @@ export default {
   return new Response('Not found',{status:404});
  },
  async scheduled(controller,env,ctx){
+  configureGlance({extras:env?.INVESTIGATION_SURFACE_EXTRAS==='1'});
    if(!env.WEATHER_DB)return;
    // Separate 10-minute trigger for the storm-environment map, so its work never shares an invocation
    // with the warning log.

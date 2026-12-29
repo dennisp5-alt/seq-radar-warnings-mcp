@@ -5,6 +5,7 @@ import { samplingFor, coverageOf } from './places.js';
 import { backtestContext } from './backtest-context.js';
 import { resilientJson } from './resilience.js';
 import { radarFrames } from './feeds.js';
+import { localSeries } from './local-series.js';
 import { warningRelevance, LOCAL_RELEVANCE, POSSIBLE_RELEVANCE } from './localwarnings.js';
 import { stationObservations } from './observations.js';
 import { bomForecast } from './bomforecast.js';
@@ -343,6 +344,7 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
  // valid hour where the models have output. Each model's own maximum-support hour and point stay in evidence[]
  // (unchanged), so a local comparison and regional maximum support are never mixed.
  const local_evidence=localEvidence(ok,period,cfg.points[0]);
+ const local_series=localSeries(ok,cfg.points[0]); // every model, every window hour, at the place (no extra request)
 
  const missingCore=[...new Set(deterministic.flatMap(m=>CORE.filter(f=>m.coverage[f]==='unavailable')))];
  const shearTrue=ok.some(m=>m.shear_basis.includes('0-6km'));
@@ -380,6 +382,7 @@ export async function severeAssessment({area='toowoomba',nowMs=Date.now(),useCac
   confidence:conf,
   evidence,
   local_evidence,
+  local_series,
   models:modelResults.map(m=>({model:m.model,label:m.label,status:m.status,source_kind:m.source_kind||null,
    ensemble_model:m.ensemble_model||null,run:m.run,fetched_utc:m.fetched_utc||null,latency_ms:m.latency_ms??null,
    points:m.perPoint?m.perPoint.length:0,shear_basis:m.shear_basis||[],field_coverage:m.coverage||null,

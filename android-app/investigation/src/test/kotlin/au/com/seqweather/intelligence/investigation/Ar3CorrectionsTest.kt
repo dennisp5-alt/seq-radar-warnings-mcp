@@ -383,6 +383,24 @@ class Ar3CorrectionsTest {
         assertTrue(moo.contains("The chance of a thunderstorm in the afternoon and evening."))
     }
 
+    @Test fun compactRendersEachFindingOnceAndEveryModelValueInOneTable() {
+        val input = Fixtures.pr61Full("mooloolah")
+        val full = InvestigationEngine.export(input, Profile.SEVERE, Format.MARKDOWN, t, Detail.FULL).content
+        val md = InvestigationEngine.export(input, Profile.SEVERE, Format.MARKDOWN, t, Detail.COMPACT).content
+        val rep = r(input, Profile.SEVERE)
+        // Every supporting finding appears exactly once in the compact text (severe structure or evidence bucket).
+        for (f in rep.obj("evidence")!!.arr("supporting").map { it.str("text")!! }) assertEquals(f, 1, Regex(Regex.escape(f)).findAll(md).count())
+        assertTrue(md.contains("findings already listed in the severe structure above are not repeated"))
+        // Every model value of the full records is in the compact parameter × model table.
+        for (rec in rep.obj("model_evidence")!!.arr("records")) for (v in rec.arr("values")) if (v["value"] is Json.Num)
+            assertTrue("${rec.str("label")} ${v.str("parameter")}", md.contains(JsonWriter.canonical(v["value"]!!)))
+        assertTrue(md.length < full.length)
+        // Compact JSON has no indentation but the same content as the compact view.
+        val js = InvestigationEngine.export(input, Profile.SEVERE, Format.JSON, t, Detail.COMPACT).content
+        assertFalse(js.trimEnd().contains("\n"))
+        assertEquals(JsonWriter.canonical(Compact.view(ReportBuilder.build(input, Profile.SEVERE, t.toString()))), JsonWriter.canonical(JsonParser.parse(js)))
+    }
+
     @Test fun prettyJsonKeepsPlainArraysOnOneLineWithoutChangingValues() {
         val v = JsonParser.parse("""{"a":[1,2.5,null,"x",true],"b":[{"c":[3,4]}]}""")
         val pretty = JsonWriter.pretty(v)

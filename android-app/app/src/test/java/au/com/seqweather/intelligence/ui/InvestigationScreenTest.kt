@@ -132,8 +132,8 @@ class InvestigationScreenTest {
         compose.waitForIdle()
         val cm = compose.activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         val clip = cm.primaryClip!!.getItemAt(0).text.toString()
-        val ref = Regex("\"snapshot_reference_utc\": \"([^\"]+)\"").find(clip)!!.groupValues[1]
-        val exp = Regex("\"export_utc\": \"([^\"]+)\"").find(clip)!!.groupValues[1]
+        val ref = Regex("\"snapshot_reference_utc\":\\s*\"([^\"]+)\"").find(clip)!!.groupValues[1]
+        val exp = Regex("\"export_utc\":\\s*\"([^\"]+)\"").find(clip)!!.groupValues[1]
         val input = InvestigationSnapshot.from(state(), au.com.seqweather.intelligence.BuildConfig.VERSION_NAME, Instant.parse(ref))
         val compact = InvestigationEngine.export(input, Profile.SEVERE, Format.JSON, Instant.parse(exp), Detail.COMPACT)
         val full = InvestigationEngine.export(input, Profile.SEVERE, Format.JSON, Instant.parse(exp), Detail.FULL)

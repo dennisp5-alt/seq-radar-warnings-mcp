@@ -135,6 +135,13 @@ object DocBuilder {
             r.arr("sources").map { s -> listOf(t(s["label"]), t(s["availability"]), t(s["retrieved_aest"]), t(s["age_minutes"]),
                 t(s["freshness"]) + (if (has(s["freshness_rule"])) " (rule: ${t(s["freshness_rule"])})" else ""), t(s["saved_copy"]), t(s["note"])) })
 
+        r.obj("evidence_layers")?.let { el ->
+            b += Block.P(t(el["rule"]))
+            b += Block.Table(listOf("Layer", "Parts of this report"), el.arr("layers").map { l ->
+                listOf("${t(l["layer"])}. ${t(l["title"])}", l.arr("parts").joinToString(", ") { t(it) }.ifEmpty { if (t(l["id"]) == "external_ai") "none: not part of this export" else "none in this profile" }) })
+            b += Block.P(t(el["external_ai"]))
+        }
+
         // Official warnings first among the weather content.
         val w = r.obj("official_warnings")
         b += Block.H(2, t(w?.get("title")))
@@ -418,8 +425,8 @@ object DocBuilder {
                 ob.arr("days").map { d -> listOf(t(d["date_aest"]), t(d["precis"]), t(d["chance_of_rain_percent"]), t(d["min_c"]), t(d["max_c"]),
                     t(d["town_precis_thunderstorm_wording"]), t(d["district_thunderstorm_wording"]) + d.arr("district_storm_sentences").joinToString("") { " — \"${t(it)}\"" }) })
             if (has(ob?.get("thunderstorm_wording_rule"))) b += Block.P(t(ob?.get("thunderstorm_wording_rule")))
-            ob?.arr("comparison_with_app")?.filter { t(it["relation"]) != "no_storm_wording_low_class" }?.takeIf { it.isNotEmpty() }?.let { cmp ->
-                b += Block.P("Official forecast wording compared with the app's development class:"); b += Block.Bullets(cmp.map { t(it["text"]) }) }
+            f.obj("official_vs_app")?.arr("comparisons")?.filter { t(it["relation"]) != "no_storm_wording_low_class" }?.takeIf { it.isNotEmpty() }?.let { cmp ->
+                b += Block.P("App interpretation (layer 4), not part of the official forecast: official forecast wording compared with the app's development class:"); b += Block.Bullets(cmp.map { t(it["text"]) }) }
             val ag = f.obj("app_guidance")
             b += Block.P("${t(ag?.get("source"))}." + (if (has(ag?.get("what_could_happen"))) " What could happen (app): ${t(ag?.get("what_could_happen"))}" else ""))
             ag?.obj("today_window")?.let { tw -> if (t(tw["status"]) == "not cached") b += Block.P("Today's model forecast: not in this snapshot.") else {
@@ -457,6 +464,34 @@ object DocBuilder {
         }
         (r["method_notes"] as? Json.Arr)?.takeIf { it.items.isNotEmpty() }?.let { mn ->
             b += Block.H(2, "Method notes (app Worker)"); b += Block.Bullets(mn.items.map { t(it) })
+        }
+        r.obj("bom_provenance")?.let { bp ->
+            b += Block.H(2, "Bureau of Meteorology sources (layer 1 provenance)")
+            table(b, listOf("Item", "Kind", "Product", "Published or observed", "Retrieved (UTC)", "Freshness", "Source page"),
+                bp.arr("records").map { x -> listOf(t(x["item"]), t(bp.obj("kinds")?.get(x.str("kind") ?: "") ?: x["kind"]) + (if (t(x["layer"]) != "official_bom") " (app calculation, layer 3)" else ""),
+                    t(x["product_id"]), t(x["published_local"] ?: x["observed_utc"] ?: x["source_checked_utc"] ?: x["calculated_from"]),
+                    t(x["retrieved_utc"]), t(x["freshness"]), t(x["source_page"])) }, "No Bureau-derived item in this snapshot.")
+            b += Block.Bullets(listOf(t(bp["separation"]), t(bp["official_warnings_rule"]), t(bp["no_endorsement"]), t(bp["attribution_image"]), t(bp["open_question"])) +
+                (bp.obj("terms")?.members?.values.orEmpty()).map { "Reuse terms: ${t(it)}" })
+        }
+        r.obj("bom_viewers")?.let { bv ->
+            b += Block.H(2, "Bureau charts and imagery (links only, nothing fetched)")
+            b += Block.P("${t(bv["rule"])} ${t(bv["link_check"])}")
+            b += Block.Bullets(bv.arr("links").map { x -> "${t(x["title"])} (${t(x["kind_label"])}" + (if (x.arr("product_ids").isNotEmpty()) ", ${x.arr("product_ids").joinToString { t(it) }}" else "") +
+                "): ${t(x["page"])}" + (if (has(x["timing"])) ". ${t(x["timing"])}" else "") + (if (has(x["levels"])) " Levels: ${t(x["levels"])}." else "") })
+            if (!compact(r) && bv.arr("not_collected").isNotEmpty()) {
+                b += Block.P("Bureau products the app does not collect:")
+                b += Block.Bullets(bv.arr("not_collected").map { x -> "${t(x["title"])}: ${t(x["reason"])} ${t(x["terms"])}" })
+            }
+        }
+        r.obj("supplied_charts")?.let { sc ->
+            b += Block.H(2, "Your Bureau chart notes (user-supplied, layer 1 source as you recorded it)")
+            b += Block.P(t(sc["rule"]))
+            if (sc.arr("notes").isEmpty()) b += Block.P("No chart notes were added to this investigation.")
+            else b += Block.Bullets(sc.arr("notes").map { x -> "${t(x["number"])}. ${t(x["title"])}: ${t(x["chart"])}" + (if (has(x["level"])) ", ${t(x["level"])}" else "") +
+                (if (has(x["initialisation_utc"])) "; base ${t(x["initialisation_utc"])}" else "") + (if (has(x["valid_utc"])) "; valid ${t(x["valid_utc"])}" else "") +
+                (if (has(x["viewed_utc"])) "; viewed ${t(x["viewed_utc"])}" else "") + ". Note: \"${t(x["note"])}\" (${t(x["status"])}" +
+                (if (x.arr("problems").isNotEmpty()) ": ${x.arr("problems").joinToString("; ") { t(it) }}" else "") + "). Page: ${t(x["page"])}" })
         }
         val rx = r.obj("research")
         b += Block.H(2, "Research extension")

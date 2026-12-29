@@ -9,8 +9,8 @@ import java.security.MessageDigest
  * The Markdown and plain-text renderers read this tree, so all three formats carry the same evidence.
  */
 object ReportBuilder {
-    const val SCHEMA = "inv-7"
-    const val ENGINE_VERSION = "1.5.0-draft"
+    const val SCHEMA = "inv-8"
+    const val ENGINE_VERSION = "1.6.0-draft"
     const val RESEARCH_VERSION = "research-0"
 
     const val NOTICE = "This report is an evidence snapshot assembled from data the SEQ Weather app had already retrieved. " +
@@ -52,8 +52,13 @@ object ReportBuilder {
             "schema" to Json.Str("inv-1-input"), "place" to place(input.place),
             "snapshot_reference_utc" to Json.Str(input.referenceTime.toString()),
             "observation_old_minutes" to (input.observationOldMinutes?.let { Json.num(it) } ?: Json.Null),
-            "feeds" to Json.arr(feeds)))
+            "feeds" to Json.arr(feeds),
+            // User chart notes are part of the evidence when present; absent, the canonical form (and hash) is unchanged.
+            "supplied_charts" to if (input.suppliedCharts.isEmpty()) null else Json.arr(input.suppliedCharts.map { suppliedCanonical(it) })))
     }
+
+    private fun suppliedCanonical(x: SuppliedChart) = Json.obj("resource" to Json.Str(x.resourceId), "chart" to Json.Str(x.chart), "level" to Json.str(x.level),
+        "init_utc" to Json.str(x.initUtc), "valid_utc" to Json.str(x.validUtc), "viewed_utc" to Json.str(x.viewedUtc), "note" to Json.Str(x.note))
 
     fun evidenceHash(input: InvestigationInput): String =
         MessageDigest.getInstance("SHA-256").digest(canonicalInput(input).toByteArray(Charsets.UTF_8)).joinToString("") { String.format(java.util.Locale.ROOT, "%02x", it) }
@@ -177,10 +182,14 @@ object ReportBuilder {
                 m["method_notes"] = methodNotes(c)
             }
         }
+        m["bom_provenance"] = bomProvenance(c, sources)
+        if (profile != Profile.STANDARD) m["bom_viewers"] = bomViewers(c)
+        if (profile != Profile.STANDARD || input.suppliedCharts.isNotEmpty()) m["supplied_charts"] = suppliedCharts(c)
         m["research"] = Json.obj("version" to Json.Str(RESEARCH_VERSION), "status" to Json.Str("reserved"), "included" to Json.Bool(false),
             "note" to Json.Str("Reserved for future research findings after explicit scientific approval. Empty in this production export."),
             "findings" to Json.arr(emptyList()))
         m["attribution"] = s(c.severe?.str("attribution") ?: "Observations, forecasts and warnings © Bureau of Meteorology. Model data © Open-Meteo.com (CC BY 4.0).")
+        m["evidence_layers"] = layers(m)
         m["validation"] = Validation.toJson(Validation.validate(Json.Obj(m)))
         return Json.Obj(m)
     }
@@ -516,7 +525,8 @@ object ReportBuilder {
             "currency" to Json.Str(v.currency), "currency_basis" to Json.Str(v.basis),
             "issued_utc" to s(v.x.str("issued_utc")), "issued_as_published" to s(v.x.str("issued")), "expires" to s(v.x.str("expires")),
             "source_active" to (v.x["active"] as? Json.Bool ?: Json.Null), "source_validity" to s(v.x.str("validity")),
-            "source_status" to s(v.x.str("status")), "url" to s(v.x.str("url")), "feed" to s(v.x.str("source")))
+            "source_status" to s(v.x.str("status")), "url" to s(v.x.str("url")), "feed" to s(v.x.str("source")),
+            "product_id" to s(if (v.issuer == BomSources.PROVIDER) BomSources.productFromUrl(v.x.str("url")) ?: "not stated by the source" else null))
         val curOrder = mapOf("current" to 0, "not verifiable" to 1, "not current" to 2)
         val relOrder = mapOf("matched to this place" to 0, "relevance unknown" to 1, "possibly relevant (district or regional)" to 2)
         val relevant = all.filter { it.relevance != "not matched" }.sortedWith(compareBy<W>({ curOrder[it.currency] }, { relOrder[it.relevance] ?: 3 }, { -(Fmt.instant(it.x.str("issued_utc"))?.epochSecond ?: 0) }))
@@ -1031,7 +1041,7 @@ object ReportBuilder {
         }
         out.getValue(Bucket.CONFLICTING) += c.conflicts
         // Official forecast wording versus the app's class is a product difference, never a conflicting finding (AR3 decisions):
-        // it is reported in forecasts.official_bom.comparison_with_app and severe_structure.initiation instead.
+        // it is reported in forecasts.official_vs_app.comparisons and severe_structure.initiation instead.
         // Missing.
         val missing = out.getValue(Bucket.MISSING)
         for (k in requiredFeeds(c.profile)) if (c.input.feed(k)?.payloadJson == null)
@@ -1239,12 +1249,14 @@ object ReportBuilder {
             "thunderstorm_wording_rule" to Json.Str("'mentioned' / 'not_mentioned' describe only whether that product's wording mentions thunderstorms. " +
                 "'not_mentioned' is never an official prediction that thunderstorms will not occur; a short précis often omits them when the district wording includes them. " +
                 "storm_mentioned is the town précis only (kept for continuity)."),
-            "comparison_with_app" to Json.arr(officialComparison(c).map { x -> Json.obj("date_aest" to Json.Str(x.date), "relation" to Json.Str(x.relation),
+            "official_page" to s(bom?.str("official_page")))
+        // Layer 4 (app interpretation), kept outside the official block so the Bureau's wording stands alone.
+        val officialVsApp = Json.obj("layer" to Json.Str(Layer.APP_INTERPRETATION.id),
+            "comparisons" to Json.arr(officialComparison(c).map { x -> Json.obj("date_aest" to Json.Str(x.date), "relation" to Json.Str(x.relation),
                 "product_difference" to Json.Bool(x.relation.startsWith("difference_")), "contradiction" to Json.Bool(x.conflict),
                 "app_development_class" to s(x.appClass), "text" to Json.Str(x.text)) }),
-            "comparison_rule" to Json.Str("Official forecast wording and the app's environment class are compared for context only. A difference between them is reported " +
-                "as a product difference, never as a scientific contradiction. $INGREDIENTS_NOT_PREDICTION"),
-            "official_page" to s(bom?.str("official_page")))
+            "rule" to Json.Str("Official forecast wording and the app's environment class are compared for context only. A difference between them is reported " +
+                "as a product difference, never as a scientific contradiction. $INGREDIENTS_NOT_PREDICTION"))
         val outlook = c.json(FeedKind.OUTLOOK)
         val fc = c.json(FeedKind.FORECAST)
         val production = Json.obj("source" to Json.Str("SEQ Weather app model guidance (not an official forecast)"),
@@ -1265,7 +1277,7 @@ object ReportBuilder {
                 "guidance" to strs(fc?.arr("guidance").orEmpty().mapNotNull { (it as? Json.Str)?.value?.let { g -> Fmt.line(g) } })),
             "glance" to if (!full) Json.Null else (c.json(FeedKind.GLANCE)?.let { g -> Json.obj("status" to s(g.str("status")), "checked_utc" to s(g.str("checked_utc"))) } ?: Json.Null),
             "what_could_happen" to s(Fmt.line(c.severe?.obj("simple")?.str("what_could_happen"))))
-        return Json.obj("official_bom" to official, "app_guidance" to production,
+        return Json.obj("official_bom" to official, "official_vs_app" to officialVsApp, "app_guidance" to production,
             "note" to Json.Str("The official BOM forecast and the app's model guidance are attributed separately and are not merged. They are different products: " +
                 "a public forecast text, a model grid-cell value and an ingredient-based class are not like-for-like measurements."))
     }
@@ -1305,4 +1317,158 @@ object ReportBuilder {
         Json.obj("field" to s(u.str("field")), "reason" to s(Fmt.line(u.str("reason")))) })
 
     private fun methodNotes(c: Ctx): Json = strs(c.severe?.arr("method_notes").orEmpty().mapNotNull { (it as? Json.Str)?.value?.let { l -> Fmt.line(l) } })
+
+    // ------------------------------------------------------------------ Bureau provenance, viewers, chart notes, layers
+
+    /**
+     * One provenance record for every Bureau-derived item in the report (owner decision, 29 Dec 2026): provider, product id,
+     * source address, model and level where relevant, initialisation and valid time, observation or publication time,
+     * retrieval time and freshness, and reuse terms. Values not supplied by the source are marked so, never guessed.
+     */
+    private fun bomProvenance(c: Ctx, sources: Json): Json {
+        val rows = (sources as Json.Arr).items.associateBy { it.str("feed") }
+        val records = ArrayList<Json>()
+        val seen = HashSet<String>()
+        val NS = "not stated by the source"
+        fun rec(item: String, kind: BomKind, product: String?, page: String?, feed: String?, timeLabel: String, time: String?, valid: String?,
+                fk: FeedKind, shownIn: String, layer: Layer = Layer.OFFICIAL_BOM, terms: String = BomSources.DEFAULT_TERMS, derivedFrom: String? = null) {
+            listOfNotNull(page, feed).forEach { seen += it }
+            val r = rows[fk.id]
+            records += Json.obj("item" to Json.Str(item), "provider" to Json.Str(BomSources.PROVIDER), "kind" to Json.Str(kind.id),
+                "layer" to Json.Str(layer.id), "product_id" to Json.Str(product ?: NS), "source_page" to s(page), "source_feed" to s(feed),
+                "model" to Json.Str("not applicable"), "level" to Json.Str(if (kind == BomKind.OBSERVATION) "surface station" else "not applicable"),
+                "initialisation_utc" to Json.Str("not applicable"), "valid" to s(valid ?: "not applicable"),
+                timeLabel to s(time ?: NS),
+                "retrieved_utc" to (r?.get("retrieved_utc") ?: Json.Null), "retrieval_age_minutes" to (r?.get("age_minutes") ?: Json.Null),
+                "freshness" to (r?.get("freshness") ?: Json.Str("not assessed")), "retrieved_via" to Json.Str("app Worker, published BOM feed (feed '${fk.id}')"),
+                "derived_from" to s(derivedFrom), "reuse_terms" to Json.Str(BomSources.termsId(terms)), "shown_in" to Json.Str(shownIn))
+        }
+        val bom = c.json(FeedKind.BOM_FORECAST)
+        if (bom != null) {
+            val dates = bom.arr("days").mapNotNull { it.str("date_aest") }
+            val valid = if (dates.isEmpty()) null else "${dates.first()} to ${dates.last()} (AEST days)"
+            bom.str("town")?.let { town -> rec("Town forecast précis: $town", BomKind.OFFICIAL_FORECAST, "IDQ11295", bom.str("official_page"),
+                BomSources.byId("town_precis")?.feed, "published_local", bom.str("issued_local"), valid, FeedKind.BOM_FORECAST, "forecasts.official_bom") }
+            bom.str("district")?.let { d -> rec("Public district forecast: $d", BomKind.OFFICIAL_FORECAST, "IDQ10606", BomSources.byId("district_forecast")?.page,
+                BomSources.byId("district_forecast")?.feed, "published_local", bom.str("district_issued_local"), valid, FeedKind.BOM_FORECAST, "forecasts.official_bom") }
+        }
+        val w = c.json(FeedKind.WARNINGS)
+        if (w != null) {
+            val entries = w.arr("warnings").filter { issuer(it.str("source"), it.str("url")) == BomSources.PROVIDER }
+            rec("Queensland warnings feed (${entries.size} Bureau entr${if (entries.size == 1) "y" else "ies"} in this copy; each entry's product id, issue time and address are in 'official_warnings')",
+                BomKind.OFFICIAL_WARNING, "IDZ00056", BomSources.byId("qld_warnings")?.page, BomSources.byId("qld_warnings")?.feed,
+                "source_checked_utc", w.str("checked_utc"), null, FeedKind.WARNINGS, "official_warnings")
+            entries.forEach { e -> listOfNotNull(e.str("url")).forEach { seen += it } }
+        }
+        val o = c.json(FeedKind.OBSERVATIONS)
+        if (o?.obj("latest") != null) {
+            val page = o.str("station_page")
+            rec("Station observation: ${o.str("station_label") ?: "place station"}", BomKind.OBSERVATION, BomSources.productFromUrl(page), page,
+                page?.let { p -> BomSources.productFromUrl(p)?.let { pr -> Regex("/(${pr}\\.[0-9]+)\\.shtml").find(p)?.groupValues?.get(1)?.let { f -> "https://reg.bom.gov.au/fwo/$pr/$f.json" } } },
+                "observed_utc", c.observedUtc, null, FeedKind.OBSERVATIONS, "observations.place_station")
+            o.obj("pressure_tendency_3h")?.let { pt -> rec("3-hour pressure tendency at ${o.str("station_label") ?: "the place station"}", BomKind.OBSERVATION, null, null, null,
+                "calculated_from", listOfNotNull(pt.str("from_utc"), pt.str("to_utc")).joinToString(" to ").ifEmpty { null }, null, FeedKind.OBSERVATIONS,
+                "observations.place_station.pressure_tendency_3h", Layer.APP_DIAGNOSTICS, "Calculated by the app's Worker; inputs under the Bureau's default terms.",
+                "difference between two Bureau readings of the same station (${BomSources.productFromUrl(page) ?: NS})") }
+            o.arr("nearby_stations").forEach { x -> val p = x.str("station_page")
+                rec("Station observation: ${x.str("station_label") ?: x.str("station") ?: "nearby station"}", BomKind.OBSERVATION, BomSources.productFromUrl(p), p, null,
+                    "observed_utc", x.obj("latest")?.str("time_utc") ?: x.str("observed_utc"), null, FeedKind.OBSERVATIONS, "observations.nearby_stations") }
+        }
+        val regional = c.severe?.obj("observations")?.arr("stations").orEmpty()
+        if (regional.isNotEmpty() && c.profile != Profile.STANDARD)
+            rec("Regional station observations in the severe feed (${regional.size} stations; each reading's observation time is in 'observations.regional_stations')",
+                BomKind.OBSERVATION, null, BomSources.byId("qld_observations")?.page, null, "observed_utc", "per station", null, FeedKind.SEVERE, "observations.regional_stations")
+        // Safety net: any other Bureau address in a cached payload is listed rather than left unattributed.
+        for (fk in FeedKind.entries) {
+            val text = c.input.feed(fk)?.payloadJson ?: continue
+            Regex("https?://[a-z.]*bom\\.gov\\.au/[^\"\\s\\\\]+").findAll(text).map { it.value }.distinct().filter { it !in seen }.forEach { u ->
+                seen += u
+                records += Json.obj("item" to Json.Str("Bureau page referenced in the '${fk.id}' feed (a link, not data)"), "provider" to Json.Str(BomSources.PROVIDER),
+                    "layer" to Json.Str(Layer.OFFICIAL_BOM.id), "product_id" to Json.Str(BomSources.productFromUrl(u) ?: NS), "source_page" to Json.Str(u),
+                    "retrieved_utc" to (rows[fk.id]?.get("retrieved_utc") ?: Json.Null), "freshness" to (rows[fk.id]?.get("freshness") ?: Json.Str("not assessed")),
+                    "reuse_terms" to Json.Str("bom_default"), "shown_in" to Json.Str("feed '${fk.id}'"))
+            }
+        }
+        val used = records.mapNotNull { it.str("reuse_terms") }.toSet()
+        return Json.obj("layer" to Json.Str(Layer.OFFICIAL_BOM.id), "provider" to Json.Str(BomSources.PROVIDER),
+            "records" to Json.arr(records),
+            "kinds" to Json.Obj(LinkedHashMap(BomKind.entries.filter { k -> records.any { it.str("kind") == k.id } }.associate { it.id to Json.Str(it.label) })),
+            "terms" to Json.Obj(LinkedHashMap(used.associateWith { id -> Json.Str(BomSources.TERMS[id] ?: id) })),
+            "separation" to Json.Str("Bureau observations, meteorologist-issued forecasts and warnings, analyses and ACCESS model output are named as such. " +
+                "App classes, tendencies and comparisons are the app's own (layers 3 and 4) and are never presented as Bureau products or warnings."),
+            "no_endorsement" to Json.Str(BomSources.NO_ENDORSEMENT),
+            "attribution_image" to Json.Str(BomSources.ATTRIBUTION_IMAGE),
+            "open_question" to Json.Str(BomSources.TEXT_ATTRIBUTION_OPEN),
+            "official_warnings_rule" to Json.Str("Official warnings are reproduced as published and never modified; an app assessment is never shown as, or worded like, a Bureau warning."))
+    }
+
+    private fun resourceJson(x: BomResource) = Json.obj("id" to Json.Str(x.id), "title" to Json.Str(x.title), "provider" to Json.Str(BomSources.PROVIDER),
+        "kind" to Json.Str(x.kind.id), "kind_label" to Json.Str(x.kind.label), "layer" to Json.Str(Layer.OFFICIAL_BOM.id),
+        "access" to Json.Str(x.access.id), "product_ids" to strs(x.productIds), "page" to s(x.page), "model" to s(x.model), "levels" to s(x.levels),
+        "timing" to s(x.timing), "reuse_terms" to Json.Str(BomSources.termsId(x.terms)), "note" to s(x.note))
+
+    /** Bureau pages relevant to this place, opened only when the user taps them (Deep and Severe). Nothing here was fetched. */
+    private fun bomViewers(c: Ctx): Json = Json.obj("layer" to Json.Str(Layer.OFFICIAL_BOM.id),
+        "rule" to Json.Str("Links to the Bureau's own pages for charts and imagery the app does not collect. They open in the browser only when tapped; " +
+            "the app fetches, caches and redistributes none of them. Check each chart's own analysis, base and valid times on the Bureau's page."),
+        "link_check" to Json.Str(BomSources.LINK_CHECK),
+        "links" to Json.arr(BomSources.viewers(c.input.place).map { resourceJson(it) }),
+        "terms" to Json.Obj(LinkedHashMap(BomSources.viewers(c.input.place).map { BomSources.termsId(it.terms) }.toSet().associateWith { id -> Json.Str(BomSources.TERMS[id] ?: id) })),
+        "not_collected" to Json.arr(BomSources.CATALOGUE.filter { it.access == Access.NOT_USED }.map { x ->
+            Json.obj("id" to Json.Str(x.id), "title" to Json.Str(x.title), "product_ids" to strs(x.productIds), "reason" to s(x.note), "terms" to Json.Str(x.terms)) }))
+
+    private val ISO_UTC = Regex("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2})?Z$")
+
+    /** The user's notes about Bureau charts they viewed (user-supplied evidence), each validated and kept with its chart identity and times. */
+    private fun suppliedCharts(c: Ctx): Json {
+        // A note may be written after the snapshot time (the chart is viewed while the snapshot stays fixed), so its viewed time is not compared with it.
+        val items = c.input.suppliedCharts.mapIndexed { i, x ->
+            val res = BomSources.byId(x.resourceId)?.takeIf { it.access == Access.VIEWER_LINK }
+            val problems = buildList {
+                if (res == null) add("unknown Bureau chart '${Fmt.line(x.resourceId)}'")
+                if (x.chart.isBlank()) add("chart description missing")
+                if (x.note.isBlank()) add("note missing")
+                for ((k, v) in listOf("init_utc" to x.initUtc, "valid_utc" to x.validUtc, "viewed_utc" to x.viewedUtc)) {
+                    if (v != null && !ISO_UTC.matches(v)) add("$k must be ISO 8601 UTC (e.g. 2026-12-29T06:00Z)")
+                }
+                if (res?.kind == BomKind.MODEL_GUIDANCE && x.initUtc == null) add("model chart without base (initialisation) time")
+            }
+            Json.obj("number" to Json.num((i + 1).toLong()), "resource" to Json.Str(x.resourceId), "title" to s(res?.title), "provider" to Json.Str(BomSources.PROVIDER),
+                "kind" to s(res?.kind?.id), "kind_label" to s(res?.kind?.label), "layer" to Json.Str(Layer.OFFICIAL_BOM.id),
+                "status" to Json.Str(if (problems.isEmpty()) "user-supplied, not verified by the app" else "user-supplied, incomplete"),
+                "chart" to s(Fmt.line(x.chart)?.take(160)), "model" to s(res?.model), "level" to s(Fmt.line(x.level)?.take(60)),
+                "initialisation_utc" to s(x.initUtc), "valid_utc" to s(x.validUtc), "viewed_utc" to s(x.viewedUtc), "page" to s(res?.page),
+                "note" to s(Fmt.line(x.note)?.take(600)), "reuse_terms" to Json.Str("bom_viewer"), "problems" to strs(problems))
+        }
+        return Json.obj("layer" to Json.Str(Layer.OFFICIAL_BOM.id), "rule" to Json.Str(BomSources.SUPPLIED_RULE),
+            "count" to Json.num(items.size.toLong()), "notes" to Json.arr(items))
+    }
+
+    /** Report keys that describe the report itself rather than weather evidence. */
+    val METADATA_KEYS = setOf("schema", "profile", "title", "notice", "generator", "app_version", "place", "coordinates", "snapshot_reference_utc",
+        "snapshot_reference_aest", "export_utc", "evidence_hash", "worker_methods", "sources", "research", "attribution", "evidence_layers", "validation", "export_detail")
+
+    /** Which parts of the report belong to which layer. A dotted path names a part inside a section that belongs to a different layer. */
+    val LAYER_PARTS: Map<Layer, List<String>> = mapOf(
+        Layer.OFFICIAL_BOM to listOf("official_warnings", "observations", "forecasts.official_bom", "bom_provenance", "bom_viewers", "supplied_charts"),
+        Layer.MODEL_GUIDANCE to listOf("models", "model_evidence", "principal_ingredients", "local_series", "surface_cloud_pressure", "forecast_evolution",
+            "local_spread", "atmosphere", "forecasts.app_guidance"),
+        Layer.APP_DIAGNOSTICS to listOf("app_assessment", "time_blocks", "wind_gusts", "verification", "completeness", "evidence_inventory", "unavailable_parameters",
+            "local_series_available", "observations.place_station.pressure_tendency_3h", "observations.timing", "observations.regional_stations[].model_comparison"),
+        Layer.APP_INTERPRETATION to listOf("evidence", "severe_structure", "forecasts.official_vs_app", "method_notes"),
+        Layer.EXTERNAL_AI to emptyList(),
+    )
+
+    private fun layers(m: Map<String, Json>): Json {
+        val present = m.keys
+        return Json.obj("rule" to Json.Str("The report keeps five layers apart. Each section below belongs to one layer; a dotted path is a part inside a section that belongs to another layer. " +
+                "Layer 1 is the Bureau's published information; layers 3 and 4 are the app's own work, which the Bureau has not endorsed."),
+            "layers" to Json.arr(Layer.entries.map { l ->
+                val parts = LAYER_PARTS.getValue(l).filter { it.substringBefore('.') in present }
+                Json.obj("layer" to Json.num(l.number.toLong()), "id" to Json.Str(l.id), "title" to Json.Str(l.title), "rule" to Json.Str(l.rule),
+                    "parts" to strs(parts), "included" to Json.Bool(l != Layer.EXTERNAL_AI && parts.isNotEmpty()))
+            }),
+            "external_ai" to Json.Str("No external AI interpretation is included. If you give this export to an AI system, label its answer as layer 5 (external AI interpretation) " +
+                "and keep it apart from the Bureau's information and from the app's own findings."))
+    }
 }

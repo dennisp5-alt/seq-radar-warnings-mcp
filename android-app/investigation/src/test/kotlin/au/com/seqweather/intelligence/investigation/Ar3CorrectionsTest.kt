@@ -57,7 +57,7 @@ class Ar3CorrectionsTest {
         assertEquals("not_mentioned", day.str("town_precis_thunderstorm_wording"))
         assertEquals("mentioned", day.str("district_thunderstorm_wording"))
         assertTrue(day.arr("district_storm_sentences").any { (it as Json.Str).value.contains("thunderstorm in the afternoon and evening") })
-        val cmp = rep.obj("forecasts")!!.obj("official_bom")!!.arr("comparison_with_app").first { it.str("date_aest") == "2026-12-28" }
+        val cmp = rep.obj("forecasts")!!.obj("official_vs_app")!!.arr("comparisons").first { it.str("date_aest") == "2026-12-28" }
         assertEquals("consistent", cmp.str("relation")); assertEquals(false, cmp.bool("contradiction"))
         assertTrue(cmp.str("text")!!, cmp.str("text")!!.contains("The representative town précis (Nambour) does not explicitly mention thunderstorms; the official Southeast Coast district forecast does"))
         // Severe profile carries the same comparison in the initiation section.
@@ -68,7 +68,7 @@ class Ar3CorrectionsTest {
 
     @Test fun withoutDistrictWordingTheSuggestedReplacementWordingIsUsed() {
         val bom = bomWith { b -> b.arr("days").forEach { d -> (d as Json.Obj).members.remove("storm_sources"); d.members.remove("district_text") } }
-        val cmp = r(mooloolahWithClass("2026-12-28", 2, "Elevated potential", bom)).obj("forecasts")!!.obj("official_bom")!!.arr("comparison_with_app").first { it.str("date_aest") == "2026-12-28" }
+        val cmp = r(mooloolahWithClass("2026-12-28", 2, "Elevated potential", bom)).obj("forecasts")!!.obj("official_vs_app")!!.arr("comparisons").first { it.str("date_aest") == "2026-12-28" }
         assertEquals("district_or_local_wording_needed", cmp.str("relation"))
         assertTrue(cmp.str("text")!!.contains("The representative town précis (Nambour) does not explicitly mention thunderstorms. The official district or local forecast must also be considered"))
         assertTrue(cmp.str("text")!!.contains("not an official prediction that storms will not occur"))
@@ -80,23 +80,23 @@ class Ar3CorrectionsTest {
             o.members["precis"] = Json.Str("Sunny. No thunderstorms expected."); o.members.remove("storm_sources"); o.members.remove("district_text") } }
         val rep = r(mooloolahWithClass("2026-12-28", 2, "Elevated potential", neg))
         assertTrue(texts(rep, "conflicting").none { it.contains("2026-12-28") })
-        val c1 = rep.obj("forecasts")!!.obj("official_bom")!!.arr("comparison_with_app").first { it.str("date_aest") == "2026-12-28" }
+        val c1 = rep.obj("forecasts")!!.obj("official_vs_app")!!.arr("comparisons").first { it.str("date_aest") == "2026-12-28" }
         assertEquals("difference_official_rules_out_storms_app_ingredients_supportive", c1.str("relation"))
         assertEquals(true, c1.bool("product_difference")); assertEquals(false, c1.bool("contradiction"))
         assertTrue(c1.str("text")!!.contains("not a scientific contradiction") && c1.str("text")!!.contains("not a prediction that storms will occur"))
         // Official storm wording against the app's lowest class: also a product difference.
         val low = r(mooloolahWithClass("2026-12-28", 0, "Limited evidence"))
         assertTrue(texts(low, "conflicting").none { it.contains("2026-12-28") })
-        val c2 = low.obj("forecasts")!!.obj("official_bom")!!.arr("comparison_with_app").first { it.str("date_aest") == "2026-12-28" }
+        val c2 = low.obj("forecasts")!!.obj("official_vs_app")!!.arr("comparisons").first { it.str("date_aest") == "2026-12-28" }
         assertEquals("difference_official_storm_wording_app_lowest", c2.str("relation")); assertEquals(false, c2.bool("contradiction"))
         assertTrue(low.obj("severe_structure")?.obj("initiation")?.arr("official_forecast_comparison")?.isNotEmpty() ?: true)
         // Neither product mentions storms while the app class is elevated: noted, never a contradiction.
         val none = bomWith { b -> b.arr("days").forEach { d -> val o = d as Json.Obj; o.members.remove("storm_sources"); o.members["district_text"] = Json.Str("Partly cloudy. Light winds.") } }
         val rn = r(mooloolahWithClass("2026-12-28", 2, "Elevated potential", none))
-        assertEquals("no_explicit_storm_wording", rn.obj("forecasts")!!.obj("official_bom")!!.arr("comparison_with_app").first { it.str("date_aest") == "2026-12-28" }.str("relation"))
+        assertEquals("no_explicit_storm_wording", rn.obj("forecasts")!!.obj("official_vs_app")!!.arr("comparisons").first { it.str("date_aest") == "2026-12-28" }.str("relation"))
         for (x in listOf(rep, low, rn)) {
             assertTrue(x.obj("validation")!!.bool("passed")!!)
-            assertTrue(x.obj("forecasts")!!.obj("official_bom")!!.arr("comparison_with_app").all { it.bool("contradiction") == false })
+            assertTrue(x.obj("forecasts")!!.obj("official_vs_app")!!.arr("comparisons").all { it.bool("contradiction") == false })
             assertTrue(x.obj("app_assessment")!!.str("interpretation_rule")!!.contains("Supportive ingredients are not a prediction that storms will occur"))
         }
     }
@@ -414,11 +414,11 @@ class Ar3CorrectionsTest {
         val input = mooloolahWithClass("2026-12-28", 2, "Elevated potential")
         val out = all(input, Profile.DEEP)
         val json = JsonParser.parse(out.getValue(Format.JSON))
-        val cmpText = json.obj("forecasts")!!.obj("official_bom")!!.arr("comparison_with_app").first { it.str("date_aest") == "2026-12-28" }.str("text")!!
+        val cmpText = json.obj("forecasts")!!.obj("official_vs_app")!!.arr("comparisons").first { it.str("date_aest") == "2026-12-28" }.str("text")!!
         for (f in listOf(Format.TEXT, Format.MARKDOWN)) assertTrue(f.name, out.getValue(f).contains(cmpText.take(120)))
         for (i in listOf(Fixtures.toowoomba(), Fixtures.mooloolah(), Fixtures.pr61(), Fixtures.pr61Full("toowoomba"), Fixtures.pr61Full("mooloolah")))
             for (p in Profile.entries) { val v = r(i, p).obj("validation")!!; assertTrue("${i.place.id} ${p.id}: ${JsonWriter.canonical(v)}", v.bool("passed")!!) }
-        assertEquals(19, ReportBuilder.build(input, Profile.DEEP, null).obj("validation")!!.num("rules_checked")!!.value.toInt())
+        assertEquals(Validation.RULES, ReportBuilder.build(input, Profile.DEEP, null).obj("validation")!!.num("rules_checked")!!.value.toInt())
     }
 
     @Test fun validationCatchesTheReviewedDefectsIfTheyReappear() {

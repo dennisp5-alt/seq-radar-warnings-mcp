@@ -57,7 +57,9 @@ import au.com.seqweather.intelligence.investigation.Format
 import au.com.seqweather.intelligence.investigation.InvestigationEngine
 import au.com.seqweather.intelligence.investigation.InvestigationExport
 import au.com.seqweather.intelligence.investigation.Json
+import au.com.seqweather.intelligence.investigation.PlaceRef
 import au.com.seqweather.intelligence.investigation.Profile
+import au.com.seqweather.intelligence.investigation.SuppliedChart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -69,9 +71,10 @@ data class InvestigationResult(val export: InvestigationExport, val complete: Bo
 
 object InvestigationRunner {
     /** Builds the report once and renders the selected format from it, so the preview is exactly the exported text. */
-    fun run(state: WeatherUiState, referenceMs: Long, profile: Profile, format: Format, exportTime: Instant, previous: Pair<String, Long>? = null, detail: Detail = Detail.FULL): InvestigationResult {
+    fun run(state: WeatherUiState, referenceMs: Long, profile: Profile, format: Format, exportTime: Instant, previous: Pair<String, Long>? = null,
+            detail: Detail = Detail.FULL, notes: List<SuppliedChart> = emptyList()): InvestigationResult {
         val t0 = System.nanoTime()
-        val input = InvestigationSnapshot.from(state, BuildConfig.VERSION_NAME, Instant.ofEpochMilli(referenceMs), previous)
+        val input = InvestigationSnapshot.from(state, BuildConfig.VERSION_NAME, Instant.ofEpochMilli(referenceMs), previous, notes)
         val report = InvestigationEngine.report(input, profile, exportTime)
         // Compact is a view of this same report (same evidence hash); Standard has no Compact option.
         val export = InvestigationEngine.exportFrom(input, report, profile, format, if (profile == Profile.STANDARD) Detail.FULL else detail)
@@ -121,6 +124,7 @@ fun InvestigationScreen(data: WeatherUiState, beforeExternalApp: () -> Unit) {
     var profileId by rememberSaveable { mutableStateOf(Profile.STANDARD.id) }
     var formatId by rememberSaveable { mutableStateOf(Format.MARKDOWN.id) }
     var detailId by rememberSaveable { mutableStateOf(Detail.FULL.id) }
+    var notes by rememberSaveable(stateSaver = ChartNotesSaver) { mutableStateOf(emptyList<SuppliedChart>()) }
     var message by remember { mutableStateOf<String?>(null) }
     val profile = Profile.entries.first { it.id == profileId }
     val format = Format.entries.first { it.id == formatId }
@@ -128,12 +132,12 @@ fun InvestigationScreen(data: WeatherUiState, beforeExternalApp: () -> Unit) {
     var result by remember { mutableStateOf<InvestigationResult?>(null) }
     var failure by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(referenceMs, profileId, formatId, detailId, data.place.id) {
+    LaunchedEffect(referenceMs, profileId, formatId, detailId, data.place.id, notes) {
         result = null; failure = null
         try {
             // On-device only (a small preferences read), no request.
             val previous = WeatherRepository(context.applicationContext).previousModelEvidence(data.place)
-            val r = withContext(Dispatchers.Default) { InvestigationRunner.run(data, referenceMs, profile, format, Instant.now(), previous, detail) }
+            val r = withContext(Dispatchers.Default) { InvestigationRunner.run(data, referenceMs, profile, format, Instant.now(), previous, detail, notes) }
             Log.i("SEQInvestigation", "generated profile=${profile.id} format=${format.id} detail=${r.export.detail.id} chars=${r.export.content.length} ms=${r.generationMs}")
             result = r
         } catch (e: Exception) {
@@ -218,6 +222,11 @@ fun InvestigationScreen(data: WeatherUiState, beforeExternalApp: () -> Unit) {
                     modifier = Modifier.heightIn(min = 48.dp).testTag("action-resnapshot")) { Text("New snapshot", color = TextMain) }
             }
             message?.let { Text(it, color = Teal, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp).semantics { liveRegion = LiveRegionMode.Polite }.testTag("investigation-message")) }
+        }
+        // Bureau charts: links to the Bureau's own pages and the person's chart notes (inside Investigation; no new screen).
+        item {
+            BomChartsPanel(PlaceRef(data.place.id, data.place.label, data.place.region, data.place.isTown), notes,
+                onAdd = { notes = notes + it }, onRemove = { i -> notes = notes.filterIndexed { j, _ -> j != i } }, beforeExternalApp = beforeExternalApp)
         }
         item {
             val r = result

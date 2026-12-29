@@ -123,13 +123,16 @@ for L in Standard Deep "Severe Weather" Markdown "Plain text" JSON Copy Share "S
 done
 adb logcat -c
 tap "Deep"; sleep 4; find_scroll inv-deep "# Deep Investigation: Toowoomba" && pass "Deep profile preview" || fail "Deep preview"
-tap "JSON"; sleep 4; find_scroll inv-deep-json '"schema": "inv-7"' && pass "JSON format preview (schema inv-7)" || fail "JSON preview"
+tap "JSON"; sleep 4; find_scroll inv-deep-json '"schema": "inv-8"' && pass "JSON format preview (schema inv-8)" || fail "JSON preview"
 MEM_BEFORE=$(adb shell dumpsys meminfo $STG | awk '/TOTAL PSS:/{print $3; exit} /^ *TOTAL /{print $2; exit}')
 tap "Severe Weather"; sleep 4; MEM_AFTER=$(adb shell dumpsys meminfo $STG | awk '/TOTAL PSS:/{print $3; exit} /^ *TOTAL /{print $2; exit}')
 tap "Plain text"; sleep 4
 find_scroll inv-severe-text "SEVERE WEATHER INVESTIGATION: TOOWOOMBA" && pass "Severe profile preview (plain text)" || fail "Severe plain-text preview"
 adb logcat -d -s SEQInvestigation:I | grep generated | tee "$E/generation-times.txt"
 echo "Emulator memory (app PSS, KB): before Severe JSON generation ${MEM_BEFORE:-?}, after ${MEM_AFTER:-?} (approximate; sampled, not a true peak)" | tee "$E/memory.txt"
+top; tap_scroll "Show Bureau charts and chart notes"; sleep 2
+find_scroll bom-panel "Mean sea level pressure (MSLP) analysis" && pass "Bureau charts panel lists the Bureau's own chart pages (links only)" || fail "Bureau charts panel"
+has bom-panel "Radar loop: Brisbane (Marburg)" && pass "Bureau charts panel picks the Marburg radar for Toowoomba" || fail "Marburg radar link missing for Toowoomba"
 C1=$(count); [ "$C1" = "$C0" ] && pass "opening and switching the investigation made no weather request ($C1 total)" || fail "weather requests during investigation: $C0 -> $C1"
 top; tap_scroll "Copy"; sleep 2; dump copied; has copied "Copied the Severe Weather Investigation (text) to the clipboard." && pass "Copy confirms" || { fail "Copy confirmation"; show copied; }
 top; tap_scroll "Share"; sleep 4; adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" > "$E/share-focus.txt"; shot share

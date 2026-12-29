@@ -6,18 +6,18 @@ This report is an evidence snapshot assembled from data the SEQ Weather app had 
 | --- | --- |
 | Place | Mooloolah Valley (Sunshine Coast hinterland; curated area, id mooloolah) |
 | Place centre | -26.77, 152.96 (rounded to 0.01°; orientation only) |
-| Profile | severe (schema inv-7) |
+| Profile | severe (schema inv-8) |
 | Export option | Full evidence: Every hourly table and all provenance. The Compact investigation export is a summary of this same evidence (same evidence hash). |
 | Snapshot reference time | Sun 27 Dec 2026 14:10 AEST (2026-12-27T04:10:00Z) |
 | Export time (UTC) | 2026-12-27T04:11:00Z |
 | App version | 0.9.4-test |
-| Engine | SEQ Weather Investigation Export Engine 1.5.0-draft |
+| Engine | SEQ Weather Investigation Export Engine 1.6.0-draft |
 | Worker method versions | severe 1.0.0-experimental |
-| Evidence hash (SHA-256) | 68e74336742a9bc9f8c970148dea938e607aaf8d95c11dffc2a80a3ccc722096 |
+| Evidence hash (SHA-256) | 8988c964f7fedb874ea487fcd70e4404fe298c962f845bb712d2bb9c673983c0 |
 
 ## Data sources, freshness and completeness
 
-Report validation: passed (19 consistency rules checked before rendering).
+Report validation: passed (24 consistency rules checked before rendering).
 
 Feed availability: every feed this profile needs is cached and readable. Freshness: fresh under the app's rules: Severe weather ingredients (app assessment), Atmospheric parameters (models), 7-day model outlook (app), At-a-glance summary (app), Official BOM forecast; age shown only, no freshness rule: Official warnings (BOM and Queensland Government), Station observations (BOM), Today's model forecast (app). Evidence: official warning feed read yes; station observation for the place yes; model evidence yes; local common-hour model evidence (Worker local_evidence) no; model values at the place itself (local or most-supportive pick) no; nearest-grid-point hourly series (Worker local_series) no.
 
@@ -47,6 +47,18 @@ Coordinates: only for curated areas, rounded to 0.01° (see 'coordinates'); neve
 | 7-day model outlook (app) | cached | Sun 27 Dec 2026 14:02 AEST | 8 | fresh (rule: the app shows a saved copy for at most 720 minutes) | no | — |
 | At-a-glance summary (app) | cached | Sun 27 Dec 2026 14:02 AEST | 8 | fresh (rule: the app shows a saved copy for at most 120 minutes) | no | — |
 | Official BOM forecast | cached | Sun 27 Dec 2026 14:02 AEST | 8 | fresh (rule: the app shows a saved copy for at most 1440 minutes) | no | — |
+
+The report keeps five layers apart. Each section below belongs to one layer; a dotted path is a part inside a section that belongs to another layer. Layer 1 is the Bureau's published information; layers 3 and 4 are the app's own work, which the Bureau has not endorsed.
+
+| Layer | Parts of this report |
+| --- | --- |
+| 1. Official Bureau of Meteorology information | official_warnings, observations, bom_provenance, bom_viewers, supplied_charts |
+| 2. Other numerical weather model guidance | model_evidence, local_series, surface_cloud_pressure, forecast_evolution, local_spread |
+| 3. App calculated diagnostics | app_assessment, time_blocks, wind_gusts, completeness, evidence_inventory, unavailable_parameters, observations.place_station.pressure_tendency_3h, observations.timing, observations.regional_stations[].model_comparison |
+| 4. App scientific interpretation | evidence, severe_structure, method_notes |
+| 5. External AI interpretation | none: not part of this export |
+
+No external AI interpretation is included. If you give this export to an AI system, label its answer as layer 5 (external AI interpretation) and keep it apart from the Bureau's information and from the app's own findings.
 
 ## Official warnings (Bureau of Meteorology and Queensland Government)
 
@@ -482,6 +494,56 @@ Local and regional evidence; each item states its role. Supporting and limiting 
 - Every class is judged hour by hour at one grid point, so peaks at different times are never combined.
 - CIN of 0 is accepted as valid model output (no cap that hour). It never raises a class on its own; only a strong cap lowers one.
 - Classes describe how supportive the environment is, not a probability, and are not calibrated yet.
+
+## Bureau of Meteorology sources (layer 1 provenance)
+
+| Item | Kind | Product | Published or observed | Retrieved (UTC) | Freshness | Source page |
+| --- | --- | --- | --- | --- | --- | --- |
+| Town forecast précis: Nambour | Forecast issued by Bureau meteorologists | IDQ11295 | 2026-12-27T11:18:37+10:00 | 2026-12-27T04:02:00Z | fresh | https://www.bom.gov.au/places/qld/nambour/forecast/ |
+| Public district forecast: Southeast Coast | Forecast issued by Bureau meteorologists | IDQ10606 | 2026-12-27T11:21:32+10:00 | 2026-12-27T04:02:00Z | fresh | https://www.bom.gov.au/qld/forecasts/index.shtml |
+| Queensland warnings feed (6 Bureau entries in this copy; each entry's product id, issue time and address are in 'official_warnings') | Warning or watch issued by the Bureau | IDZ00056 | 2026-12-27T04:02:02.940Z | 2026-12-27T04:02:00Z | age only (the app has no freshness rule for this feed) | https://www.bom.gov.au/qld/warnings.shtml |
+| Station observation: Sunshine Coast Airport | Measured observation (BOM station) | IDQ60901 | 2026-12-27T03:30:00Z | 2026-12-27T04:02:00Z | age only (the app has no freshness rule for this feed) | https://www.bom.gov.au/products/IDQ60901/IDQ60901.94569.shtml |
+| Regional station observations in the severe feed (3 stations; each reading's observation time is in 'observations.regional_stations') | Measured observation (BOM station) | not stated by the source | per station | 2026-12-27T04:02:00Z | fresh | https://www.bom.gov.au/qld/observations/index.shtml |
+| Bureau page referenced in the 'warnings' feed (a link, not data) | — | not stated by the source | — | 2026-12-27T04:02:00Z | age only (the app has no freshness rule for this feed) | https://www.bom.gov.au/weather-and-climate/warnings-and-alerts |
+| Bureau page referenced in the 'severe' feed (a link, not data) | — | not stated by the source | — | 2026-12-27T04:02:00Z | fresh | https://www.bom.gov.au/qld/warnings/ |
+| Bureau page referenced in the 'forecast' feed (a link, not data) | — | not stated by the source | — | 2026-12-27T04:02:00Z | age only (the app has no freshness rule for this feed) | https://www.bom.gov.au/places/qld/toowoomba/forecast/ |
+
+- Bureau observations, meteorologist-issued forecasts and warnings, analyses and ACCESS model output are named as such. App classes, tendencies and comparisons are the app's own (layers 3 and 4) and are never presented as Bureau products or warnings.
+- Official warnings are reproduced as published and never modified; an app assessment is never shown as, or worded like, a Bureau warning.
+- Bureau of Meteorology material is identified for provenance only. The Bureau has not reviewed, approved or endorsed this app, its diagnostics or its interpretation, and no app class, finding or comparison is a Bureau product.
+- The Bureau's attribution image is not included in this build. Its brand and trademark display policy (bom.gov.au/data-access/brand-trademark-display-policy.shtml) must be accepted by the owner before use; until then the app adds no BOM logo or artwork.
+- Open question for the Bureau: its brand policy asks third-party apps to attribute through the attribution image rather than added text. The provenance fields here are factual source records for scientific traceability in a personal export; whether they are acceptable alongside, or instead of, the image is to be confirmed with the Bureau before any public release.
+- Reuse terms: Bureau default copyright terms (bom.gov.au/copyright): personal use or use within your organisation; not to be supplied to any other person or used commercially without the Bureau's permission.
+
+## Bureau charts and imagery (links only, nothing fetched)
+
+Links to the Bureau's own pages for charts and imagery the app does not collect. They open in the browser only when tapped; the app fetches, caches and redistributes none of them. Check each chart's own analysis, base and valid times on the Bureau's page. Each address was seen on the Bureau's site in 2026 (the Bureau is moving to a new website, so a link may redirect). Links open in the user's browser; the app never fetches them.
+
+- Mean sea level pressure (MSLP) analysis, Australian region (Analysis chart prepared by Bureau meteorologists): https://www.bom.gov.au/australia/charts/synoptic_col.shtml. Each chart states its analysis time (UTC).
+- Official weather system forecast maps, next 4 days (Forecast issued by Bureau meteorologists): https://www.bom.gov.au/australia/charts/. Each map states its valid date and time.
+- ACCESS model charts (Interactive Weather and Wave Forecast Maps) (Computer model guidance (ACCESS): no forecaster input and not an official forecast): https://www.bom.gov.au/australia/charts/. ACCESS-G runs at 00, 06, 12 and 18 UTC; the Bureau lists the 00 UTC run as available about 06:45 UTC and the 12 UTC run about 18:45 UTC. Each chart states its base (initialisation) and valid time. Levels: Surface and upper levels (for example 850, 700 and 500 hPa) where the viewer offers the element; the level is chosen in the viewer.
+- Analysis chart archive (MSLP and upper-level analyses) (Analysis chart prepared by Bureau meteorologists): https://www.bom.gov.au/australia/charts/archive/index.shtml
+- MetEye (official 7-day forecast grids and observations) (Forecast issued by Bureau meteorologists): https://www.bom.gov.au/australia/meteye/. Official gridded forecasts, routinely updated twice a day.
+- Radar loop: Brisbane (Mt Stapylton), 128 km (Radar or satellite imagery (remotely sensed observation), IDR663): https://www.bom.gov.au/products/IDR663.loop.shtml. Each image states its time.
+- Radar loop: Gympie (Mt Kanigan), 128 km (Radar or satellite imagery (remotely sensed observation), IDR083): https://www.bom.gov.au/products/IDR083.loop.shtml. Each image states its time.
+- Satellite images (Himawari, interactive viewer) (Radar or satellite imagery (remotely sensed observation)): https://www.bom.gov.au/australia/satellite/. Latest images for the past 24 hours; each image states its time.
+- All Queensland observations and the 9 am daily weather bulletin (Measured observation (BOM station)): https://www.bom.gov.au/qld/observations/index.shtml
+- Queensland rainfall and river conditions (Rain-gauge and river-height observations (some supplied to BOM by other agencies; mostly unchecked automatic data)): https://www.bom.gov.au/qld/flood/
+- Mary, Maroochy and Noosa Rivers rainfall and river conditions (Rain-gauge and river-height observations (some supplied to BOM by other agencies; mostly unchecked automatic data)): https://www.bom.gov.au/qld/flood/mary.shtml
+- Queensland warnings summary, including tropical cyclone warnings and outlooks (Warning or watch issued by the Bureau): https://www.bom.gov.au/qld/warnings.shtml
+
+Bureau products the app does not collect:
+
+- ACCESS-G gridded data files (for example IDY25000 pressure-level series): Not collected. The Bureau documents these files for its data services; ACCESS-G through Open-Meteo has not updated since 26 Jun 2025. Access route and terms not established in this round.
+- Bureau weather API (api.weather.bom.gov.au): Never used by the app. The Bureau states the API must not be used, copied or shared without its express permission.
+- ADFD location forecast bundles (for example IDBZ0026): Not purchased: no paid subscription is authorised. Mooloolah Valley is not a précis location in that bundle. Paid registered-user product.
+- Radar and satellite images on the anonymous FTP service (IDR, IDE series): Not collected: the app's radar frames come from RainViewer, and collecting Bureau images through the public Worker would need a permission review first. Anonymous FTP products follow the Bureau's default copyright terms; the Bureau asks users who intend to publish its data to do so as Registered Users.
+
+## Your Bureau chart notes (user-supplied, layer 1 source as you recorded it)
+
+Chart notes are the user's own record of a Bureau chart they viewed on the Bureau's site. The app has not seen the chart, has not verified the note and stores no chart image. Each note keeps the chart's identity and times as the user entered them. Notes never enter the app's findings or agreement counts, and several charts from one model (for example ACCESS-G at 850, 700 and 500 hPa) are one model source, not independent agreement.
+
+No chart notes were added to this investigation.
 
 ## Research extension
 

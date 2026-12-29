@@ -87,7 +87,16 @@ const wk=await call('get_daily_briefing',{area:'toowoomba',format:'technical',pe
 if(wk.value?.status==='ok'){ok(/LIMITATION: Hourly model values and atmospheric diagnostics cover only the first 48 hours/.test(wk.value.text),'seven-day technical states the 48-hour limit');
  ok(/DAILY OUTLOOK, SEVEN DAYS/.test(wk.value.text),'seven-day technical carries the daily outlook');}
 const fh=await call('get_daily_briefing',{area:'toowoomba',format:'technical',period:'tomorrow',detail:'full'});
-if(fh.value?.status==='ok'){ok(/VALIDITY: tomorrow, full day/.test(fh.value.text)&&/HOURLY BY MODEL, EVERY HOUR/.test(fh.value.text)&&/from \d+/.test(fh.value.text),'full hourly technical copy for tomorrow ('+fh.bytes+' bytes)');
+if(fh.value?.status==='ok'){
+ // Three separate conditions, so a failure says which one; an empty hourly source is an upstream data gap (classified as
+ // infrastructure), not a briefing defect, and the briefing must say so rather than print an empty table.
+ const fx=fh.value.text||'',src=fh.value.technical?.surface_source||{},rows=(fh.value.technical?.per_model_hours||[]).length;
+ const gap=rows===0;
+ ok(/VALIDITY: tomorrow, full day/.test(fx),'full hourly copy: validity is tomorrow, full day');
+ ok(/HOURLY BY MODEL, EVERY HOUR/.test(fx),'full hourly copy: hourly section present');
+ if(gap){ok(/No hourly surface values for this period/.test(fx),'full hourly copy: an empty hourly source is stated as a data gap');
+  console.log('FAIL full hourly technical copy for tomorrow: upstream API unavailable (At a Glance returned no hourly rows; errors: '+JSON.stringify(src.errors||[])+'; models: '+JSON.stringify((src.models||[]).map(m=>m.model+':'+m.source_kind))+')');fails.push('full hourly copy: no hourly rows (upstream)');}
+ else ok(/from \d+/.test(fx),'full hourly technical copy for tomorrow ('+fh.bytes+' bytes, '+rows+' hourly rows)');
  const via=Object.values(fh.value.technical?.ingredient_source?.models||{}).map(m=>m.model+': '+(m.via||m.status)+(m.upstream_cache_status?' [cf '+m.upstream_cache_status+']':''));
  info('ingredient reuse: '+via.join(' | '));}
 const town=await call('get_app_section',{area:'q:roma',section:'now'});

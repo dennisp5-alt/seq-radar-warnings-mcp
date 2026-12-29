@@ -131,3 +131,13 @@ test('audit 3: connector names the latest Android release (kept equal to build.g
  const idx=readFileSync(new URL('../index.js',import.meta.url),'utf8');
  assert.match(idx,/registerTool\('get_daily_briefing'/);
 });
+
+// e2e 29 Dec (run 52418604621): an empty hourly source must be stated as a data gap, never left as an empty table.
+test('technical text states missing hourly surface values instead of printing an empty section',()=>{
+ const t={...techFixture(),per_model_hours:[],surface_source:{...techFixture().surface_source,errors:['ECMWF: timeout after 8000 ms']}};
+ for(const detail of ['full','compact']){
+  const x=technicalText(t,{detail});
+  assert.match(x,/No hourly surface values for this period: the At a Glance request returned none \(ECMWF: timeout after 8000 ms\)\. This is a data gap, not calm or dry weather\./);
+ }
+ assert.doesNotMatch(technicalText(techFixture(),{detail:'full'}),/No hourly surface values/);
+});

@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import au.com.seqweather.intelligence.BuildConfig
 import au.com.seqweather.intelligence.data.InvestigationSnapshot
+import au.com.seqweather.intelligence.data.WeatherRepository
 import au.com.seqweather.intelligence.data.WeatherUiState
 import au.com.seqweather.intelligence.investigation.Detail
 import au.com.seqweather.intelligence.investigation.Format
@@ -68,9 +69,9 @@ data class InvestigationResult(val export: InvestigationExport, val complete: Bo
 
 object InvestigationRunner {
     /** Builds the report once and renders the selected format from it, so the preview is exactly the exported text. */
-    fun run(state: WeatherUiState, referenceMs: Long, profile: Profile, format: Format, exportTime: Instant, detail: Detail = Detail.FULL): InvestigationResult {
+    fun run(state: WeatherUiState, referenceMs: Long, profile: Profile, format: Format, exportTime: Instant, previous: Pair<String, Long>? = null, detail: Detail = Detail.FULL): InvestigationResult {
         val t0 = System.nanoTime()
-        val input = InvestigationSnapshot.from(state, BuildConfig.VERSION_NAME, Instant.ofEpochMilli(referenceMs))
+        val input = InvestigationSnapshot.from(state, BuildConfig.VERSION_NAME, Instant.ofEpochMilli(referenceMs), previous)
         val report = InvestigationEngine.report(input, profile, exportTime)
         // Compact is a view of this same report (same evidence hash); Standard has no Compact option.
         val export = InvestigationEngine.exportFrom(input, report, profile, format, if (profile == Profile.STANDARD) Detail.FULL else detail)
@@ -130,7 +131,9 @@ fun InvestigationScreen(data: WeatherUiState, beforeExternalApp: () -> Unit) {
     LaunchedEffect(referenceMs, profileId, formatId, detailId, data.place.id) {
         result = null; failure = null
         try {
-            val r = withContext(Dispatchers.Default) { InvestigationRunner.run(data, referenceMs, profile, format, Instant.now(), detail) }
+            // On-device only (a small preferences read), no request.
+            val previous = WeatherRepository(context.applicationContext).previousModelEvidence(data.place)
+            val r = withContext(Dispatchers.Default) { InvestigationRunner.run(data, referenceMs, profile, format, Instant.now(), previous, detail) }
             Log.i("SEQInvestigation", "generated profile=${profile.id} format=${format.id} detail=${r.export.detail.id} chars=${r.export.content.length} ms=${r.generationMs}")
             result = r
         } catch (e: Exception) {

@@ -6,12 +6,12 @@ This report is an evidence snapshot assembled from data the SEQ Weather app had 
 | --- | --- |
 | Place | Toowoomba (Darling Downs; curated area, id toowoomba) |
 | Place centre | -27.56, 151.95 (rounded to 0.01°; orientation only) |
-| Profile | deep (schema inv-6) |
+| Profile | deep (schema inv-7) |
 | Export option | Full evidence: Every hourly table and all provenance. The Compact investigation export is a summary of this same evidence (same evidence hash). |
 | Snapshot reference time | Sat 26 Dec 2026 10:30 AEST (2026-12-26T00:30:00Z) |
 | Export time (UTC) | 2026-12-27T04:11:00Z |
 | App version | 0.9.4-test |
-| Engine | SEQ Weather Investigation Export Engine 1.4.0 |
+| Engine | SEQ Weather Investigation Export Engine 1.5.0-draft |
 | Worker method versions | none stated |
 | Evidence hash (SHA-256) | f2246a058ed453004bbe559cc8b7e05a5f3e4bdff5d1305cb466dafddca216aa |
 
@@ -19,7 +19,7 @@ This report is an evidence snapshot assembled from data the SEQ Weather app had 
 
 Report validation: passed (19 consistency rules checked before rendering).
 
-INCOMPLETE CACHE: not cached: Official warnings (BOM and Queensland Government), Station observations (BOM), Atmospheric parameters (models), Today's model forecast (app), 7-day model outlook (app), Official BOM forecast. Freshness: fresh under the app's rules: Severe weather ingredients (app assessment). Evidence: official warning feed read no; station observation for the place no; model evidence yes; local common-hour model evidence (Worker local_evidence) yes; model values at the place itself (local or most-supportive pick) yes.
+INCOMPLETE CACHE: not cached: Official warnings (BOM and Queensland Government), Station observations (BOM), Atmospheric parameters (models), Today's model forecast (app), 7-day model outlook (app), Official BOM forecast. Freshness: fresh under the app's rules: Severe weather ingredients (app assessment). Evidence: official warning feed read no; station observation for the place no; model evidence yes; local common-hour model evidence (Worker local_evidence) yes; model values at the place itself (local or most-supportive pick) yes; nearest-grid-point hourly series (Worker local_series) no.
 
 Not complete (required feeds missing or unreadable). 'Complete' would require every required feed to be cached, readable and not stale under an app rule. Sections that depend on a missing feed say so.
 
@@ -222,6 +222,20 @@ Comparison key: dwd_icon_global | run 2026-12-25T18:00:00.000Z | valid 2026-12-2
 Comparing values between exports or records: (1) same model, initialisation, valid time and point = the same forecast value; (2) same model, point and valid time from a different initialisation = forecast evolution between runs (a legitimate comparison); (3) a different valid time or point = a different selection, not a change in the forecast; (4) different models at the same point and time = an inter-model comparison, subject to each parameter's comparability. Each record's comparison_key gives model, initialisation, valid time and point.
 
 Distances are from the place centre in the Worker's geography to each model grid point (great-circle, one decimal). Elevations are Open-Meteo's 90 m digital elevation model at the requested point (its statistical downscaling target), not the model's own terrain. Lead time = valid time − model initialisation, in hours. Heights are marked above ground level (AGL) or above mean sea level (ASL). Deep-layer shear (0–6 km) and 10 m–850 hPa bulk vector shear are different quantities; 10 m–850 hPa shear is never 0–1 km shear.
+
+## Local hourly series at the place (descriptive model output)
+
+The cached severe response has no local hourly series (Worker local_series is not deployed). No hourly evolution at the place can be shown.
+
+### Cloud cover and pressure (At a Glance request, place grid point)
+
+The At a Glance feed is not cached.
+
+## Snapshot changes between stored and current model evidence (on this device)
+
+No current local hourly series, so no snapshot comparison.
+
+Compared only when model and source, grid identity (provider grid cell and elevation, checked on the device), valid time, parameter definition, unit, temporal accumulation, value type, calculation method and version all match, and the stored snapshot is older. The source does not state which run each value came from (a live series may combine runs), so differences are described as snapshot changes, never as a model-run revision; a run-to-run claim needs per-value run provenance. A changed retrieval time alone is not a revision. Where grid identity is uncertain (a product that combines grids), changes are indicative, not an exact grid-level comparison. Interpolated hours are not independent evidence: each change says how many compared hours were native. Changes are current − previous, descriptive only: not skill, probability or a trend forecast.
 
 ## Model spread (time-aligned evidence at the place only)
 

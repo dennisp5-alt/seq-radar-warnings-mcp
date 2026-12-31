@@ -9,8 +9,8 @@ import java.security.MessageDigest
  * The Markdown and plain-text renderers read this tree, so all three formats carry the same evidence.
  */
 object ReportBuilder {
-    const val SCHEMA = "inv-6"
-    const val ENGINE_VERSION = "1.4.0"
+    const val SCHEMA = "inv-7"
+    const val ENGINE_VERSION = "1.5.0-draft"
     const val RESEARCH_VERSION = "research-0"
 
     const val NOTICE = "This report is an evidence snapshot assembled from data the SEQ Weather app had already retrieved. " +
@@ -144,12 +144,16 @@ object ReportBuilder {
         when (profile) {
             Profile.STANDARD -> {
                 m["principal_ingredients"] = modelEvidence(c, compact = true)
+                m["local_series_available"] = Json.Bool(SeriesReader.read(c.severe) != null)
                 m["forecasts"] = forecasts(c, full = false)
                 m["evidence"] = buckets(c, localOnlyWhenAvailable = true)
             }
             Profile.DEEP -> {
                 m["models"] = modelRuns(c)
                 m["model_evidence"] = modelEvidence(c, compact = false)
+                m["local_series"] = localSeries(c)
+                m["surface_cloud_pressure"] = surfaceCloudPressure(c)
+                m["forecast_evolution"] = evolution(c)
                 m["local_spread"] = spread(c)
                 m["time_blocks"] = timeBlocks(c)
                 m["evidence"] = buckets(c, localOnlyWhenAvailable = false)
@@ -162,6 +166,9 @@ object ReportBuilder {
             Profile.SEVERE -> {
                 m["severe_structure"] = severeStructure(c)
                 m["model_evidence"] = modelEvidence(c, compact = false)
+                m["local_series"] = localSeries(c)
+                m["surface_cloud_pressure"] = surfaceCloudPressure(c)
+                m["forecast_evolution"] = evolution(c)
                 m["local_spread"] = spread(c)
                 m["time_blocks"] = timeBlocks(c)
                 m["wind_gusts"] = gusts(c)
@@ -194,8 +201,9 @@ object ReportBuilder {
                     picks.isNotEmpty() -> "${picks.size} model(s) whose most-supportive pick fell at $place: selectively sampled maxima, not representative local conditions."
                     c.severe == null -> "The severe feed is not in this snapshot."
                     else -> "No local severe-assessment profile was selected at $place: each model's most-supportive pick is at another sampled point." }),
-            row("B", "Nearest-grid-point hourly atmospheric series", if (c.severe?.obj("local_series") != null) "present in the feed" else "not in this feed",
-                if (c.severe?.obj("local_series") != null) "Every model at $place for every window hour (Worker local_series); see 'local_series' where this engine version includes it."
+            row("B", "Nearest-grid-point hourly atmospheric series", SeriesReader.read(c.severe)?.let { "present (${it.models.size} models, ${it.hours} hours)" } ?: "not in this feed",
+                if (SeriesReader.read(c.severe) != null) "Every model at the nearest grid point to $place for every window hour, aligned on common valid times (Worker local_series)" +
+                    (if (c.profile == Profile.STANDARD) "; shown in the Deep and Severe profiles." else "; see 'local_series' and its 'evolution'.")
                 else "The severe feed has no local hourly series (Worker local_series not deployed)."),
             row("C", "Regional selected severe-weather evidence", if (regional.isNotEmpty()) "present" else "none",
                 "${regional.size} regional most-supportive pick(s) at other sampled points; they describe those points, never local agreement."),
@@ -266,6 +274,7 @@ object ReportBuilder {
             "model evidence" to c.models.any { it.values.any { v -> v.available } },
             "local common-hour model evidence (Worker local_evidence)" to c.models.any { it.role == Role.LOCAL && it.values.any { v -> v.available } },
             "model values at the place itself (local or most-supportive pick)" to c.models.any { it.role.atPlace && it.values.any { v -> v.available } },
+            "nearest-grid-point hourly series (Worker local_series)" to (SeriesReader.read(c.severe) != null),
         )
         val complete = available && freshOk
         val staleReq = reqRows.filter { it.str("freshness") == "stale" }.mapNotNull { it.str("label") }
@@ -647,6 +656,7 @@ object ReportBuilder {
             "wind_kmh" to copyScalar(latest, "wind_kmh"), "gust_kmh" to copyScalar(latest, "gust_kmh"),
             "rain_since_9am_mm" to copyScalar(latest, "rain_since_9am_mm"), "pressure_msl_hpa" to copyScalar(latest, "pressure_msl_hpa"),
             "setting" to s(o.str("station_setting") ?: "not stated by the source"),
+            "pressure_tendency_3h" to (o.obj("pressure_tendency_3h") ?: Json.Null),
             "rain_note" to s(Fmt.line(o.str("rain_note")) ?: "rain_since_9am_mm is a running total since 9 am local time, not an hourly rate"),
             "rain_period" to s(rainPeriod(observed)),
             "rain_alternative" to rainAlternative(o),
@@ -828,6 +838,7 @@ object ReportBuilder {
             "heading" to Json.Str(heading),
             "categories" to Json.obj(
                 "local_common_hour" to Json.Str(if (le != null) "present: every model at the place itself at one common valid hour (Worker selection: ${Fmt.line(le.str("selection")) ?: "not stated"})"
+                    else if (SeriesReader.read(c.severe) != null) "not in this feed (Worker local_evidence is not deployed); the nearest-grid-point hourly series ('local_series') gives every model at common valid times instead"
                     else "not in this feed (Worker local_evidence is not deployed); no time-aligned local comparison is available"),
                 "pick_at_place" to Json.Str("a model's own most supportive hour and point, when that point is the place itself: a selectively sampled maximum, not representative simultaneous local conditions"),
                 "regional_pick" to Json.Str("a model's own most supportive hour and point elsewhere in the sampled area; describes that place, never local agreement")),
@@ -852,6 +863,121 @@ object ReportBuilder {
                 "Elevations are Open-Meteo's 90 m digital elevation model at the requested point (its statistical downscaling target), not the model's own terrain. Lead time = valid time − model initialisation, in hours. " +
                 "Heights are marked above ground level (AGL) or above mean sea level (ASL). " +
                 "Deep-layer shear (0–6 km) and 10 m–850 hPa bulk vector shear are different quantities; 10 m–850 hPa shear is never 0–1 km shear."))
+    }
+
+    /** Parameters shown hour by hour in the readable formats; every parameter at every hour is in the JSON export. */
+    val SERIES_SHOWN = listOf("cape", "cin", "bulk_shear_0_6km", "precipitable_water", "dew_point", "freezing_level_agl", "lapse_rate_700_500")
+
+    /**
+     * Cloud cover and pressure at the place's grid point from the At a Glance request (AR3 decisions): investigation evidence
+     * only, never read by a class, rule or threshold. Layered cloud and pressure appear only when the Worker requested them.
+     */
+    private fun surfaceCloudPressure(c: Ctx): Json {
+        val g = c.json(FeedKind.GLANCE)
+        val sv = SurfaceReader.read(g) ?: return Json.obj("available" to Json.Bool(false),
+            "note" to Json.Str(if (g == null) "The At a Glance feed is not cached." else "The cached At a Glance response has no investigation_surface block (Worker change not deployed)."))
+        val ig = g!!.obj("investigation_surface")!!
+        val obsT = c.json(FeedKind.OBSERVATIONS)?.obj("pressure_tendency_3h")
+        return Json.obj("available" to Json.Bool(true), "schema" to s(sv.schema), "source" to s(ig.str("source")),
+            "layered_cloud_and_pressure_requested" to (ig["requested_extras"] ?: Json.Null),
+            "valid_utc" to strs(sv.validUtc), "valid_aest" to strs(ig.arr("valid_aest").mapNotNull { (it as? Json.Str)?.value }),
+            "resolution_legend" to s(ig.str("resolution_legend")),
+            "dictionary" to Json.Obj(LinkedHashMap(sv.dictionary.mapValues { (k, d) -> Json.obj("unit" to s(d.unit), "type" to s(d.type), "definition" to s(d.method)) as Json })),
+            "models" to Json.arr(ig.arr("models").map { m -> Json.obj("model" to s(m.str("model")), "label" to s(m.str("label")), "source_kind" to s(m.str("source_kind")),
+                "ensemble_model" to (m["ensemble_model"] ?: Json.Null), "fetched_utc" to s(m.str("fetched_utc")), "resolution" to s(m.str("resolution")),
+                "unavailable" to (m["unavailable"] ?: Json.arr(emptyList())), "values" to (m["values"] ?: Json.Null)) }),
+            "evolution" to Json.obj("note" to Json.Str(SeriesTrend.NOTE), "items" to Json.arr(SeriesTrend.describe(sv, SurfaceReader.KEYS))),
+            "station_pressure_tendency_3h" to (obsT ?: Json.Null),
+            "comparability" to Json.Str("A different source from the severe feed's local series (the At a Glance request at the place's grid point). Model pressure tendency " +
+                "uses one model's own values three hours apart; the station tendency uses one station's own readings. The two are never combined."),
+            "note" to s(ig.str("note")))
+    }
+
+    private fun localSeries(c: Ctx): Json {
+        val ls = SeriesReader.read(c.severe) ?: return Json.obj("available" to Json.Bool(false),
+            "note" to Json.Str("The cached severe response has no local hourly series (Worker local_series is not deployed). No hourly evolution at the place can be shown."))
+        val problems = SeriesReader.problems(ls)
+        fun aest(u: String) = Fmt.aest(Fmt.instant(u))
+        val summary = ArrayList<Json>()
+        val models = ls.models.map { m ->
+            val counts = listOf('N', 'I', 'U').associate { ch -> ch.toString() to (Json.num(m.resolution.count { it == ch }.toLong()) as Json) }
+            for (k in SERIES_SHOWN) {
+                val v = m.values[k] ?: continue
+                val idx = v.indices.filter { v[it] != null }
+                if (idx.isEmpty()) continue
+                val mn = idx.minByOrNull { v[it]!! }!!; val mx = idx.maxByOrNull { v[it]!! }!!
+                summary += Json.obj("model" to Json.Str(m.label), "parameter" to Json.Str(k), "name" to Json.Str(Catalogue.param(k).name),
+                    "unit" to s(ls.dictionary[k]?.unit), "hours_with_values" to Json.num(idx.size.toLong()),
+                    "native_hours_with_values" to Json.num(idx.count { m.resolution.getOrNull(it) == 'N' }.toLong()),
+                    "min" to Json.num(v[mn]!!), "min_valid_utc" to s(ls.validUtc.getOrNull(mn)), "min_resolution" to s(m.resolution.getOrNull(mn)?.toString()),
+                    "max" to Json.num(v[mx]!!), "max_valid_utc" to s(ls.validUtc.getOrNull(mx)), "max_resolution" to s(m.resolution.getOrNull(mx)?.toString()))
+            }
+            Json.obj("model" to Json.Str(m.model), "label" to Json.Str(m.label), "source_kind" to s(m.sourceKind),
+                "run_init_utc" to s(m.runInitUtc), "run_stale_at_source" to (m.runStale?.let { Json.Bool(it) } ?: Json.Null),
+                "grid_distance_from_place_km" to n(m.gridDistanceKm), "elevation_m" to m.gridElevationM,
+                "elevation_source" to s(m.elevationSource ?: "not stated by the source"),
+                "grid" to s(m.gridDescription), "grid_identity" to GridIdentity.availability(m).let { gi -> Json.obj("status" to Json.Str(gi.status), "basis" to Json.Str(gi.basis)) },
+                "grid_cell_centre_rounded" to if (curated(c.input.place) && m.gridLat != null && m.gridLon != null) ll(m.gridLat to m.gridLon) else Json.Null,
+                "lead_hours" to Json.arr(m.leads.map { l -> l?.let { Json.num(it) } ?: Json.Null }),
+                "resolution" to Json.Str(m.resolution), "resolution_counts" to Json.Obj(LinkedHashMap(counts)),
+                "types" to Json.Obj(LinkedHashMap(m.types.mapValues { Json.Str(it.value) as Json })),
+                "missing" to Json.Obj(LinkedHashMap(m.missing.mapValues { Json.Str(it.value) as Json })),
+                "values" to Json.Obj(LinkedHashMap(m.values.mapValues { (_, arr) -> Json.arr(arr.map { x -> x?.let { Json.num(it) } ?: Json.Null }) as Json })))
+        }
+        return Json.obj("available" to Json.Bool(true), "schema" to s(ls.schema), "point" to s(ls.point), "hours" to Json.num(ls.hours.toLong()),
+            "valid_utc" to strs(ls.validUtc), "valid_aest" to strs(ls.validUtc.map { aest(it) ?: it }),
+            "resolution_legend" to Json.Obj(LinkedHashMap(ls.legend.mapValues { Json.Str(it.value) as Json })),
+            "dictionary" to Json.Obj(LinkedHashMap(ls.dictionary.mapValues { (k, d) -> Json.obj("name" to Json.Str(Catalogue.param(k).name), "unit" to s(d.unit),
+                "type" to s(d.type), "method" to s(d.method), "layer" to s(d.layer), "height_reference" to s(d.heightReference),
+                "levels" to s(d.levels), "derivation" to s(d.derivation), "temporal" to s(d.temporal)) as Json })),
+            "run_provenance" to s(ls.runProvenance ?: "not stated by the source"),
+            "models" to Json.arr(models), "summary" to Json.arr(summary),
+            "evolution" to Json.obj("note" to Json.Str(SeriesTrend.NOTE), "items" to Json.arr(SeriesTrend.describe(ls))),
+            "common_valid_times" to Json.Str("Every model's values line up on the same valid_utc list, so each column index is one common forecast valid time for all models. " +
+                "No value is a maximum taken from another hour."),
+            "structure_problems" to strs(problems),
+            "note" to Json.Str("Every model at ${ls.point ?: c.input.place.label} itself, for every valid hour of the window, exactly as the Worker supplied it (from data it had already fetched). " +
+                "Values line up with valid_utc; null = not available. Resolution codes per hour: N a documented native sampling time (the value may still be derived or vertically " +
+                "interpolated: see each parameter's derivation), I interpolated in time by Open-Meteo, U unknown. Interpolated hours are not independent evidence. " +
+                "The reported run is the latest one at fetch time, not the verified origin of every value. Grid coordinates are not exported; grid identity is checked on the device, " +
+                "and distance and elevation are descriptive only (the elevation is Open-Meteo's 90 m terrain model, not the model's own terrain). " +
+                "Descriptive model output only: no class, threshold, probability or confidence is derived from it."))
+    }
+
+    private fun evolution(c: Ctx): Json {
+        val cur = SeriesReader.read(c.severe)
+        val prevFeed = c.input.feed(FeedKind.PREVIOUS_MODEL_EVIDENCE)
+        val prevJson = c.json(FeedKind.PREVIOUS_MODEL_EVIDENCE)
+        val prev = SeriesReader.read(prevJson)
+        val why = when {
+            cur == null -> "No current local hourly series, so no snapshot comparison."
+            prevFeed?.payloadJson == null -> "No earlier model evidence is stored on this device for this place yet (one is kept when the reported model runs change)."
+            prev == null -> "The stored earlier evidence has no local hourly series."
+            else -> null
+        }
+        if (why != null) return Json.obj("available" to Json.Bool(false), "note" to Json.Str(why), "run_to_run_claims" to Json.Str("disabled: no comparison"),
+            "rules" to Json.Str(Evolution.RULES))
+        fun fetched(j: Json?) = j?.arr("models").orEmpty().associate { (it.str("model") ?: "") to it.str("fetched_utc") }
+        val res = Evolution.compare(prev!!, cur!!, fetched(prevJson), fetched(c.severe), prevJson?.str("checked_utc"), c.severe?.str("checked_utc"))
+        val perValue = cur.runProvenance?.startsWith("per value") == true && prev.runProvenance?.startsWith("per value") == true
+        return Json.obj("available" to Json.Bool(true),
+            "previous_retrieved_utc" to s(prevFeed?.retrievedAt?.toString()), "previous_checked_utc" to s(prevJson?.str("checked_utc")),
+            "current_checked_utc" to s(c.severe?.str("checked_utc")),
+            "run_provenance" to s(cur.runProvenance),
+            "run_to_run_claims" to Json.Str(if (perValue) "enabled: both snapshots state per-value run provenance" else "disabled: the source does not state the originating run of each value"),
+            "models" to Json.arr(res.map { e -> Json.obj("model" to Json.Str(e.model), "label" to Json.Str(e.label),
+                "category" to Json.Str(e.category.id), "category_label" to Json.Str(e.category.label),
+                "previous_reported_run_utc" to s(e.previousRun), "current_reported_run_utc" to s(e.currentRun), "common_valid_hours" to Json.num(e.commonHours.toLong()),
+                "values_changed" to Json.Bool(e.valuesChanged), "reason" to s(e.reason),
+                "grid_identity" to (e.gridIdentity?.let { Json.obj("status" to Json.Str(it.status), "basis" to Json.Str(it.basis)) } ?: Json.Null),
+                "changes" to Json.arr(e.changes.map { x -> Json.obj("parameter" to Json.Str(x.key), "name" to Json.Str(Catalogue.param(x.key).name),
+                    "unit" to s(cur.dictionary[x.key]?.unit), "compared_hours" to Json.num(x.compared.toLong()), "native_hours_compared" to Json.num(x.nativeCompared.toLong()),
+                    "largest_change" to n(x.maxAbs), "largest_change_valid_utc" to s(x.maxAtUtc), "largest_change_resolution" to s(x.maxAtResolution),
+                    "previous_value_there" to n(x.previousAtMax), "current_value_there" to n(x.currentAtMax),
+                    "mean_change_current_minus_previous" to n(x.meanSigned),
+                    "grid_identity" to Json.Str(x.gridIdentity), "exactness" to Json.Str(if (x.gridIdentity == "verified") "same verified grid cell" else "indicative: grid identity ${x.gridIdentity}")) }),
+                "not_comparable" to Json.Obj(LinkedHashMap(e.notComparable.mapValues { Json.Str(it.value) as Json }))) }),
+            "rules" to Json.Str(Evolution.RULES))
     }
 
     /** How values in two exports (or two records) may be compared. */
@@ -950,7 +1076,9 @@ object ReportBuilder {
             missing += Finding(Bucket.MISSING, Aspect.GENERAL, "No local severe-assessment profile was selected at ${c.input.place.label}: the app's most-supportive picks are at other sampled points. " +
                 "This does not mean all local model information is unavailable; see 'evidence_inventory' for the nearest-grid-point series and the daily model forecasts.", emptyList(), null, null)
         if (c.models.none { it.role == Role.LOCAL } && c.severe != null)
-            missing += Finding(Bucket.MISSING, Aspect.GENERAL, "Local common-hour model evidence (Worker local_evidence) is not in this feed, so no time-aligned local comparison is available.", emptyList(), null, null)
+            missing += Finding(Bucket.MISSING, Aspect.GENERAL, if (SeriesReader.read(c.severe) != null)
+                "Local common-hour model evidence (Worker local_evidence) is not in this feed; time-aligned values at the place are in the nearest-grid-point hourly series instead."
+                else "Local common-hour model evidence (Worker local_evidence) is not in this feed, so no time-aligned local comparison is available.", emptyList(), null, null)
         c.severe?.arr("models").orEmpty().filter { it.str("status") != null && it.str("status") != "ok" }.forEach { x ->
             missing += Finding(Bucket.MISSING, Aspect.GENERAL, "${x.str("label") ?: x.str("model")}: status ${x.str("status")}${Fmt.line(x.str("reason"))?.let { " ($it)" } ?: ""}.", emptyList(), null, null)
         }

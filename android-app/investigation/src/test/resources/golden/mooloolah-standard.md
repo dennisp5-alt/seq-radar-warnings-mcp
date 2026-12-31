@@ -6,12 +6,12 @@ This report is an evidence snapshot assembled from data the SEQ Weather app had 
 | --- | --- |
 | Place | Mooloolah Valley (Sunshine Coast hinterland; curated area, id mooloolah) |
 | Place centre | -26.77, 152.96 (rounded to 0.01°; orientation only) |
-| Profile | standard (schema inv-6) |
+| Profile | standard (schema inv-7) |
 | Export option | Full evidence: Every hourly table and all provenance. The Compact investigation export is a summary of this same evidence (same evidence hash). |
 | Snapshot reference time | Sun 27 Dec 2026 14:10 AEST (2026-12-27T04:10:00Z) |
 | Export time (UTC) | 2026-12-27T04:11:00Z |
 | App version | 0.9.4-test |
-| Engine | SEQ Weather Investigation Export Engine 1.4.0 |
+| Engine | SEQ Weather Investigation Export Engine 1.5.0-draft |
 | Worker method versions | severe 1.0.0-experimental |
 | Evidence hash (SHA-256) | 68e74336742a9bc9f8c970148dea938e607aaf8d95c11dffc2a80a3ccc722096 |
 
@@ -19,7 +19,7 @@ This report is an evidence snapshot assembled from data the SEQ Weather app had 
 
 Report validation: passed (19 consistency rules checked before rendering).
 
-Feed availability: every feed this profile needs is cached and readable. Freshness: fresh under the app's rules: Severe weather ingredients (app assessment), Atmospheric parameters (models), 7-day model outlook (app), At-a-glance summary (app), Official BOM forecast; age shown only, no freshness rule: Official warnings (BOM and Queensland Government), Station observations (BOM), Today's model forecast (app). Evidence: official warning feed read yes; station observation for the place yes; model evidence yes; local common-hour model evidence (Worker local_evidence) no; model values at the place itself (local or most-supportive pick) no.
+Feed availability: every feed this profile needs is cached and readable. Freshness: fresh under the app's rules: Severe weather ingredients (app assessment), Atmospheric parameters (models), 7-day model outlook (app), At-a-glance summary (app), Official BOM forecast; age shown only, no freshness rule: Official warnings (BOM and Queensland Government), Station observations (BOM), Today's model forecast (app). Evidence: official warning feed read yes; station observation for the place yes; model evidence yes; local common-hour model evidence (Worker local_evidence) no; model values at the place itself (local or most-supportive pick) no; nearest-grid-point hourly series (Worker local_series) no.
 
 Complete for this profile: every required feed is cached, readable and not stale under an app rule. It does not mean that every atmospheric parameter is available or that the investigation resolves the meteorological uncertainty; see 'three_concepts' and 'evidence'.
 

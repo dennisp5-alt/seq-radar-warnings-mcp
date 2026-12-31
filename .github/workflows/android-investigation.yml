@@ -8,7 +8,7 @@ name: Android Investigation export — verification (feature branch; no signing 
 # No signing secret is used. A staging APK is uploaded only when the head commit message contains [staging-apk].
 on:
   push:
-    branches: ['feature/investigation-export']
+    branches: ['feature/investigation-export', 'investigation/local-series']
 permissions:
   contents: read
 concurrency:
@@ -76,7 +76,7 @@ jobs:
           tools/investigation/ai-absence-check.sh feat/app-release-unsigned.apk base/app-release-unsigned.apk evidence/absence-release release | tee evidence/ai-absence-release.txt
           ! grep -q '^FAIL' evidence/ai-absence-debug.txt evidence/ai-absence-release.txt
       - name: Start the fixture server (frozen captures; never forwards to production)
-        run: nohup node tools/investigation/mock-fixtures.mjs 8790 > evidence/fixture-server.log 2>&1 & sleep 2; curl -sf http://localhost:8790/__count
+        run: nohup node tools/investigation/mock-fixtures.mjs 8790 "$( [ "$GITHUB_REF_NAME" = investigation/local-series ] && echo android-app/investigation/src/test/resources/captures/2026-12-27-series-toowoomba || echo android-app/investigation/src/test/resources/captures/2026-12-27-toowoomba )" > evidence/fixture-server.log 2>&1 & sleep 2; curl -sf http://localhost:8790/__count
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

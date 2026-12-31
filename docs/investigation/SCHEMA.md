@@ -200,3 +200,7 @@ The schema identifier stays `inv-6` (unreleased draft); these fields are added o
 - `local_series.models[].grid_cell_centre_rounded`: curated places only, 0.01°. Grid identity uses the unrounded values.
 - **Compact view**: `local_series.models[].values`, `lead_hours` and `surface_cloud_pressure.models[].values` are summarised by each parameter's peaks, the evolution and the model metadata. The readable formats then show no hourly tables.
 - **Compact rendering**: Compact JSON is written without indentation (`JsonWriter.dense`, same keys in the same order). In Compact Markdown and text, a finding already listed under the severe structure is not repeated in the evidence buckets (each bucket gives its full count), and model evidence is one provenance table plus one parameter × model value table per category, with each parameter's layer and methods stated once. A value's `retrieved_utc` is dropped only where it equals the section's own.
+
+### Consolidation additions (31 Dec 2026, same schema)
+- `observations.place_station.rain_period`: the Bureau 9 am period the rain total belongs to at the reading time (a reading at or before 09:00 AEST still belongs to the period from 9 am the previous day).
+- `observations.place_station.rain_alternative`: the Worker's attributed field fallback (`field_fallbacks.rain_since_9am_mm`) when the place station reports no rain: the other station's name, BOM number, value, period, reading time, age, reason and rule. It is never written into the place station's own `rain_since_9am_mm`, which stays missing.

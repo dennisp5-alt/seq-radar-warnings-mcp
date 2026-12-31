@@ -182,8 +182,15 @@ object DocBuilder {
                 listOf("Temperature", "${t(st["temperature_c"])} °C"), listOf("Dew point", "${t(st["dew_point_c"])} °C"),
                 listOf("Relative humidity", "${t(st["relative_humidity_percent"])} %"),
                 listOf("Wind", "${t(st["wind_direction"])} ${t(st["wind_kmh"])} km/h, gust ${t(st["gust_kmh"])} km/h"),
-                listOf("Rain since 9 am", "${t(st["rain_since_9am_mm"])} mm (running total since 9 am local time, not an hourly rate)"), listOf("MSL pressure", "${t(st["pressure_msl_hpa"])} hPa")))
+                listOf("Rain since 9 am", "${t(st["rain_since_9am_mm"])} mm" + (if (has(st["rain_period"])) " (${t(st["rain_period"])})" else " (running total since 9 am local time, not an hourly rate)")),
+                listOf("MSL pressure", "${t(st["pressure_msl_hpa"])} hPa")))
             if (has(st["rain_note"])) b += Block.P("Note: ${t(st["rain_note"])}")
+            st.obj("rain_alternative")?.let { ra ->
+                b += Block.P(if (t(ra["status"]) == "alternative_station")
+                    "Rain at another station (the place station reported none): ${t(ra["period_label"])} ${t(ra["value_mm"])} mm, measured at ${t(ra["station"])} (${t(ra["wmo"])}), " +
+                        "observed ${t(ra["observed_utc"])}, ${t(ra["age_minutes"])} min old. ${t(ra["rule"])}"
+                    else "No alternative rain reading: ${t(ra["reason"])}.")
+            }
         } else b += Block.P("No cached station observation.")
         if (st is Json.Obj && has(st["setting"])) b += Block.P("Station setting: ${t(st["setting"])}.")
         (st as? Json.Obj)?.obj("pressure_tendency_3h")?.let { pt -> b += Block.P(if (has(pt["value_hpa"]))

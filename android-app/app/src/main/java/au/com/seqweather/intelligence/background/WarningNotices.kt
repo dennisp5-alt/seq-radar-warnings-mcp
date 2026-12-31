@@ -35,7 +35,8 @@ data class WarningEntry(
 
 /**
  * Whether an entry may raise a notification: matched to the area, and not known to be over. An entry the Worker marks
- * inactive, past its stated expiry, or final/cancelled never notifies. An entry with no expiry (BOM RSS gives none;
+ * inactive, past its stated expiry, final/cancelled, or a test or exercise message never notifies (checked on validity too,
+ * so a payload without the active flag is still safe). An entry with no expiry (BOM RSS gives none;
  * validity "current_status_not_verified") still notifies: missing expiry is never a reason to suppress a warning.
  */
 fun notifiable(w: WarningEntry, nowMs: Long): Boolean {
@@ -43,7 +44,7 @@ fun notifiable(w: WarningEntry, nowMs: Long): Boolean {
     if (w.title.isBlank()) return false
     if (w.active == false) return false
     val v = w.validity ?: ""
-    if (v == "past_stated_expiry" || Regex("(?i)final|cancel").containsMatchIn(v)) return false
+    if (v == "past_stated_expiry" || Regex("(?i)final|cancel|test|exercise|not_live").containsMatchIn(v)) return false
     val exp = w.expires?.let { e -> runCatching { OffsetDateTime.parse(e).toInstant() }.getOrNull() ?: runCatching { Instant.parse(e) }.getOrNull() }
     if (exp != null && exp.toEpochMilli() < nowMs) return false
     return true
@@ -143,5 +144,36 @@ object NoticeChecks {
         val plan = planNotices(placeId, entries, nowMs, store.load())
         store.save(plan.state)
         plan
+    }
+}
+
+/**
+ * How the Warning centre labels an entry's lifecycle, from the Worker's own fields (active, validity, superseded_by,
+ * ended_by_final_notice). Every entry stays listed; only live entries are labelled current. A missing state is said
+ * to be missing, never treated as current or as over.
+ */
+enum class WarningLifecycle(val label: String, val live: Boolean) {
+    TEST("Test or exercise message: not a live warning", false),
+    FINAL("Final or cancellation notice", false),
+    EXPIRED("Past its stated expiry", false),
+    SUPERSEDED("Replaced by a newer issue", false),
+    ENDED("Ended by a final notice", false),
+    CURRENT("Current: status not independently verified", true),
+    UNSTATED("Status not stated by the feed", true);
+
+    companion object {
+        fun of(active: Boolean?, validity: String?, supersededBy: String?, endedByFinal: Boolean): WarningLifecycle {
+            val v = validity ?: ""
+            return when {
+                Regex("(?i)test|exercise|not_live").containsMatchIn(v) -> TEST
+                Regex("(?i)final|cancel").containsMatchIn(v) -> FINAL
+                v == "past_stated_expiry" -> EXPIRED
+                !supersededBy.isNullOrBlank() -> SUPERSEDED
+                endedByFinal -> ENDED
+                active == false -> EXPIRED
+                active == true -> CURRENT
+                else -> UNSTATED
+            }
+        }
     }
 }

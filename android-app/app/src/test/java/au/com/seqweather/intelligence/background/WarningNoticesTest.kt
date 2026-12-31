@@ -44,6 +44,17 @@ class WarningNoticesTest {
         assertFalse(notifiable(bom("Cancellation").copy(validity = "final_or_cancellation_notice"), now))
     }
 
+    /** Defence in depth: a test or exercise message never notifies, even from a payload without the active flag. */
+    @Test fun testOrExerciseMessagesNeverNotifyEvenWithoutTheActiveFlag() {
+        val now = Instant.parse("2026-12-27T04:00:00Z").toEpochMilli()
+        val w = bom("Severe Thunderstorm Warning (exercise)").copy(active = null, validity = "test_or_exercise_not_live")
+        assertFalse(notifiable(w, now))
+        assertEquals(WarningLifecycle.TEST, WarningLifecycle.of(null, "test_or_exercise_not_live", null, false))
+        assertEquals(WarningLifecycle.UNSTATED, WarningLifecycle.of(null, null, null, false))
+        assertEquals(WarningLifecycle.CURRENT, WarningLifecycle.of(true, "current_status_not_verified", null, false))
+        assertEquals(WarningLifecycle.SUPERSEDED, WarningLifecycle.of(false, "current_status_not_verified", "2026-12-27T05:00:00Z", false))
+    }
+
     @Test fun missingExpiryNeverSuppressesAWarning() {
         assertTrue(notifiable(bom("Severe Thunderstorm Warning"), now))
         assertTrue(notifiable(bom("Severe Thunderstorm Warning").copy(active = null, validity = null), now))

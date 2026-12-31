@@ -27,6 +27,26 @@ class AlertsVisibilityTest {
          "source":"https://reg.bom.gov.au/fwo/IDZ00056.warnings_qld.xml","url":"https://reg.bom.gov.au/qld/warnings/sevthunder.shtml",
          "regional_screen":"possible_regional_match","relevance":"district_includes_place","active":true,"validity":"current_status_not_verified"}]}""")
 
+    /** Every lifecycle state stays listed and is labelled; only the live entry is labelled current; nothing is hidden. */
+    @Test fun endedAndTestEntriesStayListedButAreNeverLabelledCurrent() {
+        fun e(title: String, extra: String) = """{"title":"$title","issued_utc":"2026-12-27T04:00:00Z","source":"bom-cap","regional_screen":"possible_regional_match",$extra}"""
+        val feed = JSONObject("""{"status":"feed_retrieved","feed_ok":true,"errors":[],"warnings":[
+            ${e("Live warning A", "\"active\":true,\"validity\":\"before_stated_expiry_not_independently_verified\"")},
+            ${e("Exercise warning B", "\"active\":false,\"validity\":\"test_or_exercise_not_live\"")},
+            ${e("Cancelled warning C", "\"active\":false,\"validity\":\"final_or_cancellation_notice\"")},
+            ${e("Expired warning D", "\"active\":false,\"validity\":\"past_stated_expiry\"")},
+            ${e("Older warning E", "\"active\":false,\"validity\":\"current_status_not_verified\",\"superseded_by\":\"2026-12-27T05:00:00Z\"")},
+            ${e("Unstated warning F", "\"validity\":\"\"")}]}""")
+        compose.setContent { WeatherTheme { AlertsScreen(WeatherUiState(warnings = FeedData(feed, System.currentTimeMillis())), openExternal = {}) } }
+        val expected = listOf("Current: status not independently verified", "Test or exercise message: not a live warning", "Final or cancellation notice",
+            "Past its stated expiry", "Replaced by a newer issue", "Status not stated by the feed")
+        expected.forEachIndexed { i, label ->
+            compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag("warning-lifecycle-$i"))
+            compose.onNodeWithTag("warning-lifecycle-$i").assertTextEquals(label)
+        }
+        compose.onAllNodesWithText("Current: status not independently verified").assertCountEquals(1)
+    }
+
     @Test fun currentWarningStaysVisibleAfterHistoryIsInitialised() {
         val data = FeedData(feed, System.currentTimeMillis())
         // First check for the place: records the warning, notifies nothing.

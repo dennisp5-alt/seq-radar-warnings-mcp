@@ -40,11 +40,12 @@ jobs:
         run: gradle :app:assembleDebug :app:assembleStaging -PstagingApi=http://10.0.2.2:8788 --no-daemon
       - name: Signing and version of the candidate
         run: |
+          set -o pipefail
           mkdir -p rc candidate old
           cp android-app/app/build/outputs/apk/debug/app-debug.apk candidate/
           cp android-app/app/build/outputs/apk/staging/app-staging.apk candidate/
           AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort | tail -1); APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort | tail -1)
-          "$AAPT" dump badging candidate/app-debug.apk | head -1 | tee rc/badging.txt
+          "$AAPT" dump badging candidate/app-debug.apk | sed -n 1p | tee rc/badging.txt  # sed reads all input: no SIGPIPE under pipefail
           "$APKSIGNER" verify --print-certs candidate/app-debug.apk | grep -E "SHA-256 digest|DN" | tee rc/signer.txt
           sha256sum candidate/app-debug.apk | tee rc/apk-sha256.txt
           stat -c "APK size %s bytes" candidate/app-debug.apk | tee rc/apk-size.txt

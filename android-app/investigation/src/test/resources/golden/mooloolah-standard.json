@@ -1,0 +1,1489 @@
+{
+  "schema": "inv-6",
+  "profile": "standard",
+  "title": "Standard Investigation: Mooloolah Valley",
+  "notice": "This report is an evidence snapshot assembled from data the SEQ Weather app had already retrieved. It is not a forecast, a warning or a probability, and it does not replace official warnings from the Bureau of Meteorology or Queensland Government, which always take precedence. App classes are the app's own experimental categories, not universal meteorological boundaries. Missing information is not evidence for or against any weather event.",
+  "generator": {
+    "engine": "SEQ Weather Investigation Export Engine",
+    "engine_version": "1.4.0"
+  },
+  "app_version": "0.9.4-test",
+  "place": {
+    "id": "mooloolah",
+    "label": "Mooloolah Valley",
+    "region": "Sunshine Coast hinterland",
+    "kind": "curated area"
+  },
+  "coordinates": {
+    "exported": true,
+    "place_centre": {
+      "latitude": -26.77,
+      "longitude": 152.96
+    },
+    "place_centre_source": "the app's predefined place centre (Worker severe geography, sector centre)",
+    "precision_degrees": 0.01,
+    "rule": "Place-centre and model-grid coordinates are exported only for the app's predefined curated areas, rounded to 0.01° (about 1 km). They are for orientation only: whether two grid cells are the same is decided from the unrounded values on the device, never from these. Town places (chosen from the device's approximate location), GPS positions, addresses and custom locations are never exported."
+  },
+  "snapshot_reference_utc": "2026-12-27T04:10:00Z",
+  "snapshot_reference_aest": "Sun 27 Dec 2026 14:10 AEST",
+  "export_utc": "2026-12-27T04:11:00Z",
+  "evidence_hash": {
+    "algorithm": "SHA-256",
+    "canonical_form": "inv-1-input",
+    "value": "68e74336742a9bc9f8c970148dea938e607aaf8d95c11dffc2a80a3ccc722096"
+  },
+  "worker_methods": {
+    "severe": "1.0.0-experimental"
+  },
+  "sources": [
+    {
+      "feed": "warnings",
+      "label": "Official warnings (BOM and Queensland Government)",
+      "availability": "cached",
+      "status": "feed_retrieved",
+      "retrieved_utc": "2026-12-27T04:02:00Z",
+      "retrieved_aest": "Sun 27 Dec 2026 14:02 AEST",
+      "source_checked_utc": "2026-12-27T04:02:02.940Z",
+      "age_minutes": 8,
+      "freshness": "age only (the app has no freshness rule for this feed)",
+      "freshness_rule": null,
+      "saved_copy": false,
+      "note": null
+    },
+    {
+      "feed": "observations",
+      "label": "Station observations (BOM)",
+      "availability": "cached",
+      "status": "ok",
+      "retrieved_utc": "2026-12-27T04:02:00Z",
+      "retrieved_aest": "Sun 27 Dec 2026 14:02 AEST",
+      "source_checked_utc": "2026-12-27T04:02:00.739Z",
+      "age_minutes": 8,
+      "freshness": "age only (the app has no freshness rule for this feed)",
+      "freshness_rule": null,
+      "saved_copy": false,
+      "note": null
+    },
+    {
+      "feed": "severe",
+      "label": "Severe weather ingredients (app assessment)",
+      "availability": "cached",
+      "status": "ok",
+      "retrieved_utc": "2026-12-27T04:02:00Z",
+      "retrieved_aest": "Sun 27 Dec 2026 14:02 AEST",
+      "source_checked_utc": "2026-12-27T04:01:24.991Z",
+      "age_minutes": 8,
+      "freshness": "fresh",
+      "freshness_rule": "the app shows a saved copy for at most 180 minutes",
+      "saved_copy": false,
+      "note": null
+    },
+    {
+      "feed": "atmosphere",
+      "label": "Atmospheric parameters (models)",
+      "availability": "cached",
+      "status": "ok",
+      "retrieved_utc": "2026-12-27T04:02:00Z",
+      "retrieved_aest": "Sun 27 Dec 2026 14:02 AEST",
+      "source_checked_utc": "2026-12-27T04:01:29.887Z",
+      "age_minutes": 8,
+      "freshness": "fresh",
+      "freshness_rule": "the app shows a saved copy for at most 180 minutes",
+      "saved_copy": false,
+      "note": null
+    },
+    {
+      "feed": "forecast",
+      "label": "Today's model forecast (app)",
+      "availability": "cached",
+      "status": "ok",
+      "retrieved_utc": "2026-12-27T04:02:00Z",
+      "retrieved_aest": "Sun 27 Dec 2026 14:02 AEST",
+      "source_checked_utc": "2026-12-27T04:01:40.068Z",
+      "age_minutes": 8,
+      "freshness": "age only (the app has no freshness rule for this feed)",
+      "freshness_rule": null,
+      "saved_copy": false,
+      "note": null
+    },
+    {
+      "feed": "outlook",
+      "label": "7-day model outlook (app)",
+      "availability": "cached",
+      "status": "ok",
+      "retrieved_utc": "2026-12-27T04:02:00Z",
+      "retrieved_aest": "Sun 27 Dec 2026 14:02 AEST",
+      "source_checked_utc": "2026-12-27T04:01:34.800Z",
+      "age_minutes": 8,
+      "freshness": "fresh",
+      "freshness_rule": "the app shows a saved copy for at most 720 minutes",
+      "saved_copy": false,
+      "note": null
+    },
+    {
+      "feed": "glance",
+      "label": "At-a-glance summary (app)",
+      "availability": "cached",
+      "status": "ok",
+      "retrieved_utc": "2026-12-27T04:02:00Z",
+      "retrieved_aest": "Sun 27 Dec 2026 14:02 AEST",
+      "source_checked_utc": "2026-12-27T04:01:37.753Z",
+      "age_minutes": 8,
+      "freshness": "fresh",
+      "freshness_rule": "the app shows a saved copy for at most 120 minutes",
+      "saved_copy": false,
+      "note": null
+    },
+    {
+      "feed": "bom_forecast",
+      "label": "Official BOM forecast",
+      "availability": "cached",
+      "status": "ok",
+      "retrieved_utc": "2026-12-27T04:02:00Z",
+      "retrieved_aest": "Sun 27 Dec 2026 14:02 AEST",
+      "source_checked_utc": "2026-12-27T04:01:32.393Z",
+      "age_minutes": 8,
+      "freshness": "fresh",
+      "freshness_rule": "the app shows a saved copy for at most 1440 minutes",
+      "saved_copy": false,
+      "note": null
+    }
+  ],
+  "completeness": {
+    "complete": true,
+    "required_feeds": ["warnings", "observations", "severe", "bom_forecast"],
+    "three_concepts": {
+      "feeds_retrieved": "every feed this profile needs is cached and readable",
+      "data_freshness_and_coverage": {
+        "rule": "Retrieval age (when the app fetched a feed), observation age (when the station measured), model initialisation age (when the model run started) and forecast validity are different. A recent retrieval does not make the observation or the model run recent.",
+        "observation_age_minutes": 40,
+        "model_initialisation": [
+          {
+            "model": "ECMWF IFS 0.25°",
+            "run_init_utc": "2026-12-26T18:00:00.000Z",
+            "initialisation_age_hours_at_snapshot": 10.2,
+            "stale_at_source": false
+          },
+          {
+            "model": "NOAA GFS",
+            "run_init_utc": "2026-12-26T18:00:00.000Z",
+            "initialisation_age_hours_at_snapshot": 10.2,
+            "stale_at_source": false
+          },
+          {
+            "model": "DWD ICON Global",
+            "run_init_utc": "2026-12-26T18:00:00.000Z",
+            "initialisation_age_hours_at_snapshot": 10.2,
+            "stale_at_source": false
+          },
+          {
+            "model": "UK Met Office Global 10 km",
+            "run_init_utc": "2026-12-26T18:00:00.000Z",
+            "initialisation_age_hours_at_snapshot": 10.2,
+            "stale_at_source": false
+          }
+        ]
+      },
+      "scientific_parameter_completeness": {
+        "summary": "Missing model fields — ECMWF IFS 0.25°: no convective_inhibition, freezing_level_height, lifted_index; DWD ICON Global: no convective_inhibition, lifted_index, total_column_integrated_water_vapour, vertical_velocity_500hPa, vertical_velocity_700hPa; UK Met Office Global 10 km: no freezing_level_height, lifted_index, total_column_integrated_water_vapour.",
+        "by_model": [
+          {
+            "model": "ECMWF IFS 0.25°",
+            "fields_requested": 36,
+            "fields_unavailable": ["convective_inhibition", "freezing_level_height", "lifted_index"],
+            "fields_partial": []
+          },
+          {
+            "model": "NOAA GFS",
+            "fields_requested": 36,
+            "fields_unavailable": [],
+            "fields_partial": []
+          },
+          {
+            "model": "DWD ICON Global",
+            "fields_requested": 36,
+            "fields_unavailable": ["convective_inhibition", "lifted_index", "total_column_integrated_water_vapour", "vertical_velocity_500hPa", "vertical_velocity_700hPa"],
+            "fields_partial": []
+          },
+          {
+            "model": "UK Met Office Global 10 km",
+            "fields_requested": 36,
+            "fields_unavailable": ["freezing_level_height", "lifted_index", "total_column_integrated_water_vapour"],
+            "fields_partial": []
+          }
+        ],
+        "rule": "Missing fields are reported as missing. Feed completeness says nothing about whether every atmospheric parameter is available or whether the meteorological uncertainty is resolved."
+      }
+    },
+    "feeds_available": true,
+    "missing_feeds": [],
+    "unreadable_feeds": [],
+    "fresh_feeds": ["Severe weather ingredients (app assessment)", "Atmospheric parameters (models)", "7-day model outlook (app)", "At-a-glance summary (app)", "Official BOM forecast"],
+    "stale_or_saved_feeds": [],
+    "freshness_not_assessed_feeds": ["Official warnings (BOM and Queensland Government)", "Station observations (BOM)", "Today's model forecast (app)"],
+    "evidence": {
+      "official warning feed read": true,
+      "station observation for the place": true,
+      "model evidence": true,
+      "local common-hour model evidence (Worker local_evidence)": false,
+      "model values at the place itself (local or most-supportive pick)": false
+    },
+    "summary": "Feed availability: every feed this profile needs is cached and readable. Freshness: fresh under the app's rules: Severe weather ingredients (app assessment), Atmospheric parameters (models), 7-day model outlook (app), At-a-glance summary (app), Official BOM forecast; age shown only, no freshness rule: Official warnings (BOM and Queensland Government), Station observations (BOM), Today's model forecast (app). Evidence: official warning feed read yes; station observation for the place yes; model evidence yes; local common-hour model evidence (Worker local_evidence) no; model values at the place itself (local or most-supportive pick) no.",
+    "status": "complete",
+    "complete_means": "Complete for this profile: every required feed is cached, readable and not stale under an app rule. It does not mean that every atmospheric parameter is available or that the investigation resolves the meteorological uncertainty; see 'three_concepts' and 'evidence'."
+  },
+  "evidence_inventory": {
+    "items": [
+      {
+        "id": "A",
+        "name": "Local severe-assessment profile",
+        "status": "not selected",
+        "text": "No local severe-assessment profile was selected at Mooloolah Valley: each model's most-supportive pick is at another sampled point."
+      },
+      {
+        "id": "B",
+        "name": "Nearest-grid-point hourly atmospheric series",
+        "status": "not in this feed",
+        "text": "The severe feed has no local hourly series (Worker local_series not deployed)."
+      },
+      {
+        "id": "C",
+        "name": "Regional selected severe-weather evidence",
+        "status": "present",
+        "text": "4 regional most-supportive pick(s) at other sampled points; they describe those points, never local agreement."
+      },
+      {
+        "id": "D",
+        "name": "Representative station observations",
+        "status": "present",
+        "text": "Sunshine Coast Airport (22.6 km from the place)."
+      },
+      {
+        "id": "E",
+        "name": "Regional and local daily model forecasts",
+        "status": "today's window and 7-day outlook",
+        "text": "The app's daily model guidance for Mooloolah Valley (grid-cell values for the place, not storm forecasts); attributed in 'forecasts.app_guidance' in the Deep profile."
+      }
+    ],
+    "privacy": "Coordinates: only for curated areas, rounded to 0.01° (see 'coordinates'); never for towns or custom locations. Distances from the place, model identity, run, valid and lead times, selection method, missing fields and per-value provenance are kept."
+  },
+  "official_warnings": {
+    "title": "Official warnings (Bureau of Meteorology and Queensland Government)",
+    "source": {
+      "state": "feed_read",
+      "label": "Official warning feed available and read",
+      "warning_feed_read": true,
+      "summary_from_other_endpoint": false,
+      "other_endpoint": null,
+      "failed_source_count": 0,
+      "stale_or_saved_copy": false,
+      "retrieved_minutes_before_snapshot": 8,
+      "currency_independently_verifiable": false,
+      "currency_note": "Warning currency is not independently verifiable for entries without a stated expiry (BOM RSS entries have none); they are listed, not hidden.",
+      "issuer_retrieval": [
+        {
+          "issuer": "Bureau of Meteorology",
+          "state": "retrieved",
+          "entries": 6,
+          "error": null
+        },
+        {
+          "issuer": "Queensland Government disaster-warning feed",
+          "state": "retrieved",
+          "entries": 2,
+          "error": null
+        }
+      ],
+      "no_match_in_retrieved_entries": true,
+      "confirms_no_warnings_exist": false,
+      "malformed_entry_count": 0,
+      "contradictory_status_count": 0,
+      "unknown_relevance_count": 0
+    },
+    "status": "feed_retrieved",
+    "feed_ok": true,
+    "checked_utc": "2026-12-27T04:02:02.940Z",
+    "evaluated_at": "2026-12-27T04:10:00Z",
+    "summary": "No matching warning was found for Mooloolah Valley among the entries retrieved (this is not confirmation that no warning exists). Entries by lifecycle: 4 active, local coverage unverified; 1 active elsewhere; 1 final or cancellation notice(s); 2 expired. Warning information as retrieved Sun 27 Dec 2026 14:02 AEST (8 minutes before the snapshot); warnings issued since then are not included.",
+    "issuers": {
+      "Bureau of Meteorology": 6,
+      "Queensland Government disaster-warning feed": 2
+    },
+    "lifecycle_groups": {
+      "active_relevant": {
+        "label": "Active per the source, and matched or possibly relevant to this place",
+        "count": 0,
+        "entries": []
+      },
+      "status_unresolved": {
+        "label": "Source status contradictory or unreadable (not resolved either way)",
+        "count": 0,
+        "entries": []
+      },
+      "coverage_unverified": {
+        "label": "Active per the source; whether it covers this place cannot be established from the feed",
+        "count": 4,
+        "entries": [
+          {
+            "title": "27/13:58 EST Tropical Cyclone Forecast Track Map – Qld",
+            "issuer": "Bureau of Meteorology",
+            "relevance": "not matched",
+            "issued_utc": "2026-12-27T03:58:31.000Z",
+            "note": "The feed gives only a title naming Queensland as a whole or no area, so a text search cannot show whether it covers this place. Check the official warning text."
+          },
+          {
+            "title": "27/13:55 EST Tropical Cyclone Advice",
+            "issuer": "Bureau of Meteorology",
+            "relevance": "not matched",
+            "issued_utc": "2026-12-27T03:55:13.000Z",
+            "note": "The feed gives only a title naming Queensland as a whole or no area, so a text search cannot show whether it covers this place. Check the official warning text."
+          },
+          {
+            "title": "27/11:18 EST Marine Wind Warning Summary for Queensland",
+            "issuer": "Bureau of Meteorology",
+            "relevance": "not matched",
+            "issued_utc": "2026-12-27T01:18:39.000Z",
+            "note": "The feed gives only a title naming Queensland as a whole or no area, so a text search cannot show whether it covers this place. Check the official warning text."
+          },
+          {
+            "title": "26/13:10 EST Heatwave Warning (QLD)",
+            "issuer": "Bureau of Meteorology",
+            "relevance": "not matched",
+            "issued_utc": "2026-12-26T03:10:33.000Z",
+            "note": "The feed gives only a title naming Queensland as a whole or no area, so a text search cannot show whether it covers this place. Check the official warning text."
+          }
+        ]
+      },
+      "active_elsewhere": {
+        "label": "Active per the source, for an area the feed names elsewhere",
+        "count": 1,
+        "entries": [
+          {
+            "title": "27/12:06 EST Flood Watch for parts of the Eastern Cape York Peninsula and North Tropical Coast",
+            "issuer": "Bureau of Meteorology",
+            "relevance": "not matched",
+            "issued_utc": "2026-12-27T02:06:54.000Z",
+            "note": null
+          }
+        ]
+      },
+      "final_or_cancelled": {
+        "label": "Final notice or cancellation (ends the named warning; not an all-clear)",
+        "count": 1,
+        "entries": [
+          {
+            "title": "26/10:24 EST Final Flood Warning for the Mary River",
+            "issuer": "Bureau of Meteorology",
+            "relevance": "not matched",
+            "issued_utc": "2026-12-26T00:24:39.000Z",
+            "note": "A final or cancellation notice from Bureau of Meteorology. It ends the warning it names; it is not an all-clear for other hazards, other areas or later warnings."
+          }
+        ]
+      },
+      "expired": {
+        "label": "Expired: past its stated expiry at the snapshot time",
+        "count": 2,
+        "entries": [
+          {
+            "title": "WATCH AND ACT - MONITOR CONDITIONS - Burdekin LGA - Flood - Issued at 5:00pm, Saturday 21 February 2026",
+            "issuer": "Queensland Government disaster-warning feed",
+            "relevance": "not matched",
+            "issued_utc": "2026-02-21T07:00:00.000Z",
+            "note": "Past its stated expiry at the snapshot time; listed for completeness, not as a current warning."
+          },
+          {
+            "title": "ADVICE - DO NOT ENTER FLOOD WATER - Croydon (LGA) - Flood - Issued at 9:45am, Thursday 19 February 2026",
+            "issuer": "Queensland Government disaster-warning feed",
+            "relevance": "not matched",
+            "issued_utc": "2026-02-18T23:45:00.000Z",
+            "note": "Past its stated expiry at the snapshot time; listed for completeness, not as a current warning."
+          }
+        ]
+      },
+      "superseded": {
+        "label": "Replaced by a newer issue of the same product",
+        "count": 0,
+        "entries": []
+      },
+      "not_live": {
+        "label": "Test or exercise message, not live",
+        "count": 0,
+        "entries": []
+      }
+    },
+    "lifecycle_rule": "Each entry has one lifecycle state, derived from its source validity, stated expiry, relevance and area information (the same fields the app uses). Active means active per the source; BOM entries state no expiry, so their currency is not independently verifiable. Expired, final, superseded and test entries are never counted as current warnings. Source availability is reported separately in 'source'.",
+    "relevant": [],
+    "other_current_or_unverifiable_count": 5,
+    "other_current_or_unverifiable": null,
+    "not_current_count": 3,
+    "not_current": null,
+    "official_pages": ["https://www.bom.gov.au/qld/warnings/", "https://www.disaster.qld.gov.au/current-warnings"],
+    "note": "Warnings are reproduced as issued, each with its own issuer, relevance and currency. Relevance and currency are separate: a relevant warning whose expiry cannot be verified stays listed with the relevant ones. Currency is judged at the snapshot reference time. Official warnings are separate from the app's own classes. 'no_match_in_retrieved_entries' (true, false, or null when the feed was not read) describes only the entries retrieved; 'confirms_no_warnings_exist' is always false: an export can never confirm that no warning exists. Entries of unknown relevance are listed with the relevant ones."
+  },
+  "observations": {
+    "role": "Current conditions. Not conditions at a forecast valid time unless the timing rule below allows a comparison.",
+    "place_station": {
+      "station": "Sunshine Coast Airport",
+      "station_id": "sunshine",
+      "type": "measured (BOM automatic weather station)",
+      "observed_utc": "2026-12-27T03:30:00Z",
+      "observed_aest": "Sun 27 Dec 2026 13:30 AEST",
+      "age_minutes": 40,
+      "old": false,
+      "old_rule": "the app marks a reading older than 90 minutes as old",
+      "distance_from_place_km": 22.6,
+      "temperature_c": 28.9,
+      "dew_point_c": 23.3,
+      "relative_humidity_percent": 72,
+      "wind_direction": "E",
+      "wind_kmh": 17,
+      "gust_kmh": 24,
+      "rain_since_9am_mm": 0,
+      "pressure_msl_hpa": 1014.5,
+      "setting": "not stated by the source",
+      "rain_note": "rain_since_9am_mm is a running 9 am local total, NOT a per-hour rain rate; resets daily at 9 am",
+      "rain_period": "since 9 am AEST on 2026-12-27 (9 am today at the reading time); a running total, not an hourly rate",
+      "rain_alternative": null,
+      "caveat": "BOM automatic observations can contain errors and may be missing or delayed. Station reading is not representative of every neighbourhood."
+    },
+    "timing_rule": "Compared with model values only within 3 h of a local model valid time and with a station within 25 km.",
+    "timing": {
+      "comparable": false,
+      "text": "The observation describes current conditions; there is no model valid time at the place to compare it with."
+    },
+    "nearby_stations": [],
+    "nearby_note": "The observation feed supplies no other nearby station for this place.",
+    "regional_stations": null,
+    "regional_note": null
+  },
+  "app_assessment": {
+    "source": "SEQ Weather app (experimental, internally generated; not an official warning)",
+    "available": true,
+    "assessments_present": true,
+    "absent_note": null,
+    "status": "ok",
+    "method_version": "1.0.0-experimental",
+    "checked_utc": "2026-12-27T04:01:24.991Z",
+    "window_aest": {
+      "from": "2026-12-27T14:00",
+      "to": "2026-12-29T14:00"
+    },
+    "phase": "12–48 h",
+    "what_could_happen": "A few storm ingredients are present, but storms may not form.",
+    "main_hazards": "No hazard stands out above \"some supportive ingredients\". Model disagreement (guidance beyond the levels above): Possible storms. Model support: ECMWF IFS 0.25° and NOAA GFS rate storm potential as elevated. Timing: they disagree on the hour or place, so this is not in the storm level above. Uncertainty: storms may not form. Possible heavy rain. Model support: ECMWF IFS 0.25° and NOAA GFS show potential for it. Timing: they disagree on the hour or place, so it is not in the levels above. Uncertainty: it may not happen. Official warnings: this model guidance is not a BOM warning. Follow BOM wa…",
+    "period_that_matters": "Mon afternoon (midday–6 pm)",
+    "where": "Similar across the sampled area",
+    "hazards": [
+      {
+        "id": "development",
+        "name": "Thunderstorm development",
+        "level": 1,
+        "label": "Some supportive ingredients",
+        "selected_place": "Some supportive ingredients",
+        "models_requested": 4,
+        "models_responding": 4,
+        "models_classified": 4,
+        "models_with_insufficient_information": [],
+        "exact_class_agreement": {
+          "count": 2,
+          "of_classified": 4,
+          "models": ["dwd_icon_global", "ukmo_global_deterministic_10km"],
+          "definition": "models whose by_model class equals the combined class 'Some supportive ingredients'. by_model is each model's highest class over the sampled area and window, so equal labels are not proof of the same point or hour."
+        },
+        "worker_support_count": {
+          "value": 4,
+          "field": "models_agreeing",
+          "definition": "Models whose own class reaches AT LEAST the combined class at a sampled point where the combined class occurs. Any sampled point (regional), not necessarily the place; not exact class agreement; not proof of the same hour.",
+          "reading": "4 model(s) reach at least 'Some supportive ingredients' at a sampled point where the combined class occurs. Higher classes count as support; this is not exact class agreement.",
+          "worker_basis_text": "Agreement at the same sampled town and hour; by_model shows each model on its own."
+        },
+        "hazard_ingredient": null,
+        "missing_data_rule": "Models with insufficient information are counted in neither agreement nor disagreement.",
+        "regional_class_distribution": {
+          "Elevated potential": ["ecmwf_ifs025", "ncep_gfs_seamless"],
+          "Some supportive ingredients": ["dwd_icon_global", "ukmo_global_deterministic_10km"]
+        },
+        "regional_class_scope": "by_model: each model's highest class across the sampled area and window (regional maximum), not a local or time-aligned class",
+        "exact_label_matches": "2 of 4 classified models show exactly the combined class 'Some supportive ingredients'",
+        "insufficient_information": [],
+        "local_common_hour_agreement": "not assessed: the Worker gives no per-model class at the local common hour",
+        "time_aligned_agreement": "not available from the payload",
+        "by_model": {
+          "ecmwf_ifs025": "Elevated potential",
+          "ncep_gfs_seamless": "Elevated potential",
+          "dwd_icon_global": "Some supportive ingredients",
+          "ukmo_global_deterministic_10km": "Some supportive ingredients"
+        }
+      },
+      {
+        "id": "organised",
+        "name": "Organised severe thunderstorms",
+        "level": 1,
+        "label": "Some supportive ingredients",
+        "selected_place": "Some supportive ingredients",
+        "models_requested": 4,
+        "models_responding": 4,
+        "models_classified": 4,
+        "models_with_insufficient_information": [],
+        "exact_class_agreement": {
+          "count": 4,
+          "of_classified": 4,
+          "models": ["dwd_icon_global", "ecmwf_ifs025", "ncep_gfs_seamless", "ukmo_global_deterministic_10km"],
+          "definition": "models whose by_model class equals the combined class 'Some supportive ingredients'. by_model is each model's highest class over the sampled area and window, so equal labels are not proof of the same point or hour."
+        },
+        "worker_support_count": {
+          "value": 4,
+          "field": "models_agreeing",
+          "definition": "Models whose own class reaches AT LEAST the combined class at a sampled point where the combined class occurs. Any sampled point (regional), not necessarily the place; not exact class agreement; not proof of the same hour.",
+          "reading": "4 model(s) reach at least 'Some supportive ingredients' at a sampled point where the combined class occurs. Higher classes count as support; this is not exact class agreement.",
+          "worker_basis_text": "Agreement at the same sampled town and hour; by_model shows each model on its own."
+        },
+        "hazard_ingredient": null,
+        "missing_data_rule": "Models with insufficient information are counted in neither agreement nor disagreement.",
+        "regional_class_distribution": {
+          "Some supportive ingredients": ["dwd_icon_global", "ecmwf_ifs025", "ncep_gfs_seamless", "ukmo_global_deterministic_10km"]
+        },
+        "regional_class_scope": "by_model: each model's highest class across the sampled area and window (regional maximum), not a local or time-aligned class",
+        "exact_label_matches": "4 of 4 classified models show exactly the combined class 'Some supportive ingredients'",
+        "insufficient_information": [],
+        "local_common_hour_agreement": "not assessed: the Worker gives no per-model class at the local common hour",
+        "time_aligned_agreement": "not available from the payload",
+        "by_model": {
+          "ecmwf_ifs025": "Some supportive ingredients",
+          "ncep_gfs_seamless": "Some supportive ingredients",
+          "dwd_icon_global": "Some supportive ingredients",
+          "ukmo_global_deterministic_10km": "Some supportive ingredients"
+        }
+      },
+      {
+        "id": "hail",
+        "name": "Large hail environment",
+        "level": 0,
+        "label": "Limited evidence",
+        "selected_place": "Limited evidence",
+        "models_requested": 4,
+        "models_responding": 4,
+        "models_classified": 4,
+        "models_with_insufficient_information": [],
+        "exact_class_agreement": {
+          "count": 4,
+          "of_classified": 4,
+          "models": ["dwd_icon_global", "ecmwf_ifs025", "ncep_gfs_seamless", "ukmo_global_deterministic_10km"],
+          "definition": "models whose by_model class equals the combined class 'Limited evidence'. by_model is each model's highest class over the sampled area and window, so equal labels are not proof of the same point or hour."
+        },
+        "worker_support_count": {
+          "value": 4,
+          "field": "models_agreeing",
+          "definition": "Models whose own class reaches AT LEAST the combined class at a sampled point where the combined class occurs. Any sampled point (regional), not necessarily the place; not exact class agreement; not proof of the same hour.",
+          "reading": "At the lowest class every model with a classification at the point reaches it, so this count equals the number of models classified there: it is not evidence of agreement on any hazard.",
+          "worker_basis_text": "Agreement at the same sampled town and hour; by_model shows each model on its own."
+        },
+        "hazard_ingredient": null,
+        "missing_data_rule": "Models with insufficient information are counted in neither agreement nor disagreement.",
+        "regional_class_distribution": {
+          "Limited evidence": ["dwd_icon_global", "ecmwf_ifs025", "ncep_gfs_seamless", "ukmo_global_deterministic_10km"]
+        },
+        "regional_class_scope": "by_model: each model's highest class across the sampled area and window (regional maximum), not a local or time-aligned class",
+        "exact_label_matches": "4 of 4 classified models show exactly the combined class 'Limited evidence'",
+        "insufficient_information": [],
+        "local_common_hour_agreement": "not assessed: the Worker gives no per-model class at the local common hour",
+        "time_aligned_agreement": "not available from the payload",
+        "by_model": {
+          "ecmwf_ifs025": "Limited evidence",
+          "ncep_gfs_seamless": "Limited evidence",
+          "dwd_icon_global": "Limited evidence",
+          "ukmo_global_deterministic_10km": "Limited evidence"
+        }
+      },
+      {
+        "id": "wind",
+        "name": "Damaging wind environment",
+        "level": 1,
+        "label": "Some supportive ingredients",
+        "selected_place": "Some supportive ingredients",
+        "models_requested": 4,
+        "models_responding": 4,
+        "models_classified": 4,
+        "models_with_insufficient_information": [],
+        "exact_class_agreement": {
+          "count": 4,
+          "of_classified": 4,
+          "models": ["dwd_icon_global", "ecmwf_ifs025", "ncep_gfs_seamless", "ukmo_global_deterministic_10km"],
+          "definition": "models whose by_model class equals the combined class 'Some supportive ingredients'. by_model is each model's highest class over the sampled area and window, so equal labels are not proof of the same point or hour."
+        },
+        "worker_support_count": {
+          "value": 4,
+          "field": "models_agreeing",
+          "definition": "Models whose own class reaches AT LEAST the combined class at a sampled point where the combined class occurs. Any sampled point (regional), not necessarily the place; not exact class agreement; not proof of the same hour.",
+          "reading": "4 model(s) reach at least 'Some supportive ingredients' at a sampled point where the combined class occurs. Higher classes count as support; this is not exact class agreement.",
+          "worker_basis_text": "Agreement at the same sampled town and hour; by_model shows each model on its own."
+        },
+        "hazard_ingredient": null,
+        "missing_data_rule": "Models with insufficient information are counted in neither agreement nor disagreement.",
+        "regional_class_distribution": {
+          "Some supportive ingredients": ["dwd_icon_global", "ecmwf_ifs025", "ncep_gfs_seamless", "ukmo_global_deterministic_10km"]
+        },
+        "regional_class_scope": "by_model: each model's highest class across the sampled area and window (regional maximum), not a local or time-aligned class",
+        "exact_label_matches": "4 of 4 classified models show exactly the combined class 'Some supportive ingredients'",
+        "insufficient_information": [],
+        "local_common_hour_agreement": "not assessed: the Worker gives no per-model class at the local common hour",
+        "time_aligned_agreement": "not available from the payload",
+        "by_model": {
+          "ecmwf_ifs025": "Some supportive ingredients",
+          "ncep_gfs_seamless": "Some supportive ingredients",
+          "dwd_icon_global": "Some supportive ingredients",
+          "ukmo_global_deterministic_10km": "Some supportive ingredients"
+        }
+      },
+      {
+        "id": "rain",
+        "name": "Heavy rain / flash flooding",
+        "level": 1,
+        "label": "Some supportive ingredients",
+        "selected_place": "Some supportive ingredients",
+        "models_requested": 4,
+        "models_responding": 4,
+        "models_classified": 2,
+        "models_with_insufficient_information": ["dwd_icon_global", "ukmo_global_deterministic_10km"],
+        "exact_class_agreement": {
+          "count": 0,
+          "of_classified": 2,
+          "models": [],
+          "definition": "models whose by_model class equals the combined class 'Some supportive ingredients'. by_model is each model's highest class over the sampled area and window, so equal labels are not proof of the same point or hour."
+        },
+        "worker_support_count": {
+          "value": 2,
+          "field": "models_agreeing",
+          "definition": "Models whose own class reaches AT LEAST the combined class at a sampled point where the combined class occurs. Any sampled point (regional), not necessarily the place; not exact class agreement; not proof of the same hour.",
+          "reading": "2 model(s) reach at least 'Some supportive ingredients' at a sampled point where the combined class occurs. Higher classes count as support; this is not exact class agreement.",
+          "worker_basis_text": "Agreement at the same sampled town and hour; by_model shows each model on its own."
+        },
+        "hazard_ingredient": {
+          "ingredient": "precipitable water (total_column_integrated_water_vapour)",
+          "models_providing": ["ecmwf_ifs025", "ncep_gfs_seamless"],
+          "models_not_providing": ["dwd_icon_global", "ukmo_global_deterministic_10km"],
+          "note": "From each model's field coverage. A model that does not supply the ingredient is neither agreement nor disagreement."
+        },
+        "missing_data_rule": "Models with insufficient information are counted in neither agreement nor disagreement.",
+        "regional_class_distribution": {
+          "Elevated potential": ["ecmwf_ifs025", "ncep_gfs_seamless"],
+          "Insufficient information": ["dwd_icon_global", "ukmo_global_deterministic_10km"]
+        },
+        "regional_class_scope": "by_model: each model's highest class across the sampled area and window (regional maximum), not a local or time-aligned class",
+        "exact_label_matches": "0 of 2 classified models show exactly the combined class 'Some supportive ingredients'; 2 with insufficient information (not counted)",
+        "insufficient_information": ["dwd_icon_global", "ukmo_global_deterministic_10km"],
+        "local_common_hour_agreement": "not assessed: the Worker gives no per-model class at the local common hour",
+        "time_aligned_agreement": "not available from the payload",
+        "by_model": {
+          "ecmwf_ifs025": "Elevated potential",
+          "ncep_gfs_seamless": "Elevated potential",
+          "dwd_icon_global": "Insufficient information",
+          "ukmo_global_deterministic_10km": "Insufficient information"
+        }
+      }
+    ],
+    "interpretation_rule": "The app's classes describe storm ingredients in model output. Supportive ingredients are not a prediction that storms will occur, and weak ingredients are not a prediction that they will not; neither is a probability or a warning.",
+    "missing_models": [],
+    "app_confidence": {
+      "label": "Moderate",
+      "reasons": ["4 models available", "models broadly agree"],
+      "note": "Confidence describes how consistent and complete the evidence is, not the chance of storms."
+    },
+    "level_scale": ["Limited evidence", "Some supportive ingredients", "Elevated potential", "Strongly supportive environment", "Insufficient information"],
+    "disclaimer": "Experimental assessment of the forecast environment. It is not a warning or a probability, and it does not say storms will occur. BOM warnings always take precedence.",
+    "note": "Classes, support counts and the confidence label are supplied by the app's Worker exactly as shown in the app; their scope is stated beside them. Matching regional maximum classes are not exact spatial and temporal model agreement. They are not probabilities and are not calibrated."
+  },
+  "principal_ingredients": {
+    "source": "Numerical weather prediction models via the app's severe feed",
+    "heading": "Nearest regional most-supportive picks",
+    "categories": {
+      "local_common_hour": "not in this feed (Worker local_evidence is not deployed); no time-aligned local comparison is available",
+      "pick_at_place": "a model's own most supportive hour and point, when that point is the place itself: a selectively sampled maximum, not representative simultaneous local conditions",
+      "regional_pick": "a model's own most supportive hour and point elsewhere in the sampled area; describes that place, never local agreement"
+    },
+    "regional_only": true,
+    "alignment": {
+      "comparable": false,
+      "basis": "none",
+      "text": "Regional most-supportive picks only: no local severe-assessment profile was selected at Mooloolah Valley. Regional values describe their own places and are not local model agreement.",
+      "valid_times_aest": []
+    },
+    "retrieved_utc": "2026-12-27T04:02:00Z",
+    "age_minutes": 8,
+    "shown": "No local severe-assessment profile was selected at the place: the two nearest regional picks are shown, labelled regional. Other local guidance is listed in 'evidence_inventory'.",
+    "records": [
+      {
+        "ref": "regional-pick-4-ukmo_global_deterministic_10km",
+        "model": "ukmo_global_deterministic_10km",
+        "label": "UK Met Office Global 10 km",
+        "source_kind": "deterministic",
+        "role": "regional_pick",
+        "category": "regional most-supportive pick",
+        "point": "Nambour",
+        "distance_from_place_km": 16.2,
+        "grid_cell_centre_rounded": {
+          "latitude": -26.63,
+          "longitude": 153
+        },
+        "elevation_m": 21,
+        "elevation_source": "Open-Meteo 90 m digital elevation model at the requested point (statistical downscaling target), not the model's own terrain",
+        "run_init_utc": "2026-12-26T18:00:00.000Z",
+        "run_init_aest": "Sun 27 Dec 2026 04:00 AEST",
+        "valid_time_aest": "2026-12-28T15:00",
+        "lead_hours": 35,
+        "selection": "evidence",
+        "comparison_key": "ukmo_global_deterministic_10km | run 2026-12-26T18:00:00.000Z | valid 2026-12-28T15:00 | Nambour",
+        "note": null,
+        "provenance_missing": [],
+        "values": [
+          {
+            "parameter": "cape",
+            "name": "CAPE",
+            "value": 3190,
+            "unit": "J/kg",
+            "status": "direct",
+            "source_type": "direct",
+            "status_note": null,
+            "layer": "provider CAPE; parcel type not stated by the provider (surface-based or most-unstable)",
+            "layer_depth_km": null,
+            "height_reference": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "cin",
+            "name": "CIN",
+            "value": -1,
+            "unit": "J/kg",
+            "status": "direct",
+            "source_type": "direct",
+            "status_note": null,
+            "layer": "provider CIN; sign as supplied by the provider",
+            "layer_depth_km": null,
+            "height_reference": null,
+            "method": "signed as supplied by the provider; cap strength uses the magnitude",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "temperature",
+            "name": "2 m temperature",
+            "value": 29.2,
+            "unit": "°C",
+            "status": "direct",
+            "source_type": "direct",
+            "status_note": null,
+            "layer": "model, 2 m above ground",
+            "layer_depth_km": null,
+            "height_reference": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "dew_point",
+            "name": "2 m dew point",
+            "value": 24.3,
+            "unit": "°C",
+            "status": "direct",
+            "source_type": "direct",
+            "status_note": null,
+            "layer": "model, 2 m above ground",
+            "layer_depth_km": null,
+            "height_reference": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "precipitable_water",
+            "name": "Precipitable water",
+            "value": null,
+            "unit": "mm",
+            "status": "unavailable",
+            "source_type": "unavailable",
+            "status_note": null,
+            "layer": "whole atmospheric column; column moisture, not rainfall",
+            "layer_depth_km": null,
+            "height_reference": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "lapse_rate_700_500",
+            "name": "700–500 hPa lapse rate",
+            "value": 5.61,
+            "unit": "°C/km",
+            "status": "calculated",
+            "source_type": "calculated",
+            "status_note": null,
+            "layer": "between the 700 and 500 hPa levels",
+            "layer_depth_km": null,
+            "height_reference": null,
+            "method": "(T700 − T500) ÷ (Z500 − Z700)",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "bulk_shear_0_6km",
+            "name": "Deep-layer shear (0–6 km)",
+            "value": 37.8,
+            "unit": "km/h",
+            "status": "calculated",
+            "source_type": "calculated",
+            "status_note": null,
+            "layer": "10 m wind vs wind at 6 km above ground",
+            "layer_depth_km": null,
+            "height_reference": null,
+            "method": "10 m wind vs wind interpolated to 6 km above ground between bracketing pressure levels (geopotential height); coarse vertical resolution",
+            "converted": {
+              "value": 20.4,
+              "unit": "kt",
+              "rule": "km/h ÷ 1.852, one decimal"
+            },
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "low_level_shear",
+            "name": "10 m–850 hPa bulk vector shear",
+            "value": 28.4,
+            "unit": "km/h",
+            "status": "approximate",
+            "source_type": "approximation",
+            "status_note": null,
+            "layer": "10 m to the 850 hPa level, variable height above ground; NOT 0–1 km shear",
+            "layer_depth_km": "1.5",
+            "height_reference": null,
+            "method": "10 m to 850 hPa vector difference over 1.5 km above ground",
+            "converted": {
+              "value": 15.3,
+              "unit": "kt",
+              "rule": "km/h ÷ 1.852, one decimal"
+            },
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "freezing_level_agl",
+            "name": "Freezing level (above ground)",
+            "value": 4816,
+            "unit": "m",
+            "source_value": "derived: the provider's freezing level is above mean sea level; this value = provider height − elevation of the point (90 m DEM). The provider value itself is not in this record.",
+            "status": "calculated",
+            "source_type": "calculated",
+            "status_note": null,
+            "layer": "height of 0 °C above ground level (AGL)",
+            "layer_depth_km": null,
+            "height_reference": "above ground level (AGL)",
+            "method": "0 °C height interpolated between 850–500 hPa, minus ground height",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          }
+        ]
+      },
+      {
+        "ref": "regional-pick-1-ecmwf_ifs025",
+        "model": "ecmwf_ifs025",
+        "label": "ECMWF IFS 0.25°",
+        "source_kind": "deterministic",
+        "role": "regional_pick",
+        "category": "regional most-supportive pick",
+        "point": "Caboolture",
+        "distance_from_place_km": 26.4,
+        "grid_cell_centre_rounded": {
+          "latitude": -27,
+          "longitude": 153
+        },
+        "elevation_m": 21,
+        "elevation_source": "Open-Meteo 90 m digital elevation model at the requested point (statistical downscaling target), not the model's own terrain",
+        "run_init_utc": "2026-12-26T18:00:00.000Z",
+        "run_init_aest": "Sun 27 Dec 2026 04:00 AEST",
+        "valid_time_aest": "2026-12-28T16:00",
+        "lead_hours": 36,
+        "selection": "evidence",
+        "comparison_key": "ecmwf_ifs025 | run 2026-12-26T18:00:00.000Z | valid 2026-12-28T16:00 | Caboolture",
+        "note": null,
+        "provenance_missing": [],
+        "values": [
+          {
+            "parameter": "cape",
+            "name": "CAPE",
+            "value": 1700,
+            "unit": "J/kg",
+            "status": "direct",
+            "source_type": "direct",
+            "status_note": null,
+            "layer": "provider CAPE; parcel type not stated by the provider (surface-based or most-unstable)",
+            "layer_depth_km": null,
+            "height_reference": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "cin",
+            "name": "CIN",
+            "value": null,
+            "unit": "J/kg",
+            "status": "unavailable",
+            "source_type": "unavailable",
+            "status_note": null,
+            "layer": "provider CIN; sign as supplied by the provider",
+            "layer_depth_km": null,
+            "height_reference": null,
+            "method": "signed as supplied by the provider; cap strength uses the magnitude",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "temperature",
+            "name": "2 m temperature",
+            "value": 29.5,
+            "unit": "°C",
+            "status": "direct",
+            "source_type": "direct",
+            "status_note": null,
+            "layer": "model, 2 m above ground",
+            "layer_depth_km": null,
+            "height_reference": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "dew_point",
+            "name": "2 m dew point",
+            "value": 23.2,
+            "unit": "°C",
+            "status": "direct",
+            "source_type": "direct",
+            "status_note": null,
+            "layer": "model, 2 m above ground",
+            "layer_depth_km": null,
+            "height_reference": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "precipitable_water",
+            "name": "Precipitable water",
+            "value": 40.8,
+            "unit": "mm",
+            "status": "direct",
+            "source_type": "direct",
+            "status_note": null,
+            "layer": "whole atmospheric column; column moisture, not rainfall",
+            "layer_depth_km": null,
+            "height_reference": null,
+            "method": null,
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "lapse_rate_700_500",
+            "name": "700–500 hPa lapse rate",
+            "value": 6.05,
+            "unit": "°C/km",
+            "status": "calculated",
+            "source_type": "calculated",
+            "status_note": null,
+            "layer": "between the 700 and 500 hPa levels",
+            "layer_depth_km": null,
+            "height_reference": null,
+            "method": "(T700 − T500) ÷ (Z500 − Z700)",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "bulk_shear_0_6km",
+            "name": "Deep-layer shear (0–6 km)",
+            "value": 41,
+            "unit": "km/h",
+            "status": "calculated",
+            "source_type": "calculated",
+            "status_note": null,
+            "layer": "10 m wind vs wind at 6 km above ground",
+            "layer_depth_km": null,
+            "height_reference": null,
+            "method": "10 m wind vs wind interpolated to 6 km above ground between bracketing pressure levels (geopotential height); coarse vertical resolution",
+            "converted": {
+              "value": 22.1,
+              "unit": "kt",
+              "rule": "km/h ÷ 1.852, one decimal"
+            },
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "low_level_shear",
+            "name": "10 m–850 hPa bulk vector shear",
+            "value": 22.5,
+            "unit": "km/h",
+            "status": "approximate",
+            "source_type": "approximation",
+            "status_note": null,
+            "layer": "10 m to the 850 hPa level, variable height above ground; NOT 0–1 km shear",
+            "layer_depth_km": "1.5",
+            "height_reference": null,
+            "method": "10 m to 850 hPa vector difference over 1.5 km above ground",
+            "converted": {
+              "value": 12.1,
+              "unit": "kt",
+              "rule": "km/h ÷ 1.852, one decimal"
+            },
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          },
+          {
+            "parameter": "freezing_level_agl",
+            "name": "Freezing level (above ground)",
+            "value": 4785,
+            "unit": "m",
+            "source_value": "derived: the provider's freezing level is above mean sea level; this value = provider height − elevation of the point (90 m DEM). The provider value itself is not in this record.",
+            "status": "calculated",
+            "source_type": "calculated",
+            "status_note": null,
+            "layer": "height of 0 °C above ground level (AGL)",
+            "layer_depth_km": null,
+            "height_reference": "above ground level (AGL)",
+            "method": "0 °C height interpolated between 850–500 hPa, minus ground height",
+            "converted": null,
+            "retrieved_utc": "2026-12-27T04:02:00Z",
+            "provenance_missing": []
+          }
+        ]
+      }
+    ],
+    "continuity": "Comparing values between exports or records: (1) same model, initialisation, valid time and point = the same forecast value; (2) same model, point and valid time from a different initialisation = forecast evolution between runs (a legitimate comparison); (3) a different valid time or point = a different selection, not a change in the forecast; (4) different models at the same point and time = an inter-model comparison, subject to each parameter's comparability. Each record's comparison_key gives model, initialisation, valid time and point.",
+    "definitions": "Distances are from the place centre in the Worker's geography to each model grid point (great-circle, one decimal). Elevations are Open-Meteo's 90 m digital elevation model at the requested point (its statistical downscaling target), not the model's own terrain. Lead time = valid time − model initialisation, in hours. Heights are marked above ground level (AGL) or above mean sea level (ASL). Deep-layer shear (0–6 km) and 10 m–850 hPa bulk vector shear are different quantities; 10 m–850 hPa shear is never 0–1 km shear."
+  },
+  "forecasts": {
+    "official_bom": {
+      "source": "Bureau of Meteorology (official forecast)",
+      "status": "ok",
+      "town": "Nambour",
+      "district": "Southeast Coast",
+      "issued_local": "2026-12-27T11:18:37+10:00",
+      "next_issue_local": "2026-12-27T15:10:00+10:00",
+      "products": {
+        "local_forecast": {
+          "status": "not retrieved",
+          "product": null,
+          "note": "The app's BOM forecast products (town précis IDQ11295 and district forecast IDQ10606) have no entry for Mooloolah Valley itself. BOM may publish a forecast for Mooloolah Valley on its website; check the official page. The representative town and district forecasts below are attributed as such."
+        },
+        "representative_town_forecast": {
+          "town": "Nambour",
+          "product": "BOM town forecast (IDQ11295): short précis",
+          "issued_local": "2026-12-27T11:18:37+10:00",
+          "why": "No BOM forecast for Mooloolah Valley; Nambour is the nearest listed town."
+        },
+        "district_forecast": {
+          "district": "Southeast Coast",
+          "product": "BOM public district forecast (IDQ10606): full official wording",
+          "status": "ok",
+          "issued_local": "2026-12-27T11:21:32+10:00",
+          "reason": null
+        },
+        "warnings": "Official warnings are a separate product, in 'official_warnings'; they take precedence over every forecast.",
+        "app_assessment": "The app's experimental environment classes are in 'app_assessment' and are never merged with official wording."
+      },
+      "days": [
+        {
+          "date_aest": "2026-12-27",
+          "precis": "Mostly sunny.",
+          "precis_kind": "representative town précis (short)",
+          "chance_of_rain_percent": 20,
+          "rain_range": null,
+          "min_c": null,
+          "max_c": 31,
+          "town_precis_thunderstorm_wording": "not_mentioned",
+          "district_thunderstorm_wording": "not_mentioned",
+          "district_storm_sentences": [],
+          "storm_mentioned": false,
+          "district_text": null
+        },
+        {
+          "date_aest": "2026-12-28",
+          "precis": "Shower or two.",
+          "precis_kind": "representative town précis (short)",
+          "chance_of_rain_percent": 50,
+          "rain_range": "0 to 5 mm",
+          "min_c": 23,
+          "max_c": 30,
+          "town_precis_thunderstorm_wording": "not_mentioned",
+          "district_thunderstorm_wording": "mentioned",
+          "district_storm_sentences": ["The chance of a thunderstorm in the afternoon and evening."],
+          "storm_mentioned": false,
+          "district_text": null
+        }
+      ],
+      "thunderstorm_wording_rule": "'mentioned' / 'not_mentioned' describe only whether that product's wording mentions thunderstorms. 'not_mentioned' is never an official prediction that thunderstorms will not occur; a short précis often omits them when the district wording includes them. storm_mentioned is the town précis only (kept for continuity).",
+      "comparison_with_app": [
+        {
+          "date_aest": "2026-12-27",
+          "relation": "no_storm_wording_low_class",
+          "product_difference": false,
+          "contradiction": false,
+          "app_development_class": "Some supportive ingredients",
+          "text": "2026-12-27: no official storm wording; the app's development class is 'Some supportive ingredients'."
+        },
+        {
+          "date_aest": "2026-12-28",
+          "relation": "consistent",
+          "product_difference": false,
+          "contradiction": false,
+          "app_development_class": "Some supportive ingredients",
+          "text": "2026-12-28: The representative town précis (Nambour) does not explicitly mention thunderstorms; the official Southeast Coast district forecast does (\"The chance of a thunderstorm in the afternoon and evening.\"). The app's development class is 'Some supportive ingredients'. Not a contradiction."
+        },
+        {
+          "date_aest": "2026-12-29",
+          "relation": "consistent",
+          "product_difference": false,
+          "contradiction": false,
+          "app_development_class": "Some supportive ingredients",
+          "text": "2026-12-29: The representative town précis (Nambour) does not explicitly mention thunderstorms; the official Southeast Coast district forecast does (\"The chance of a thunderstorm in the afternoon and evening.\"). The app's development class is 'Some supportive ingredients'. Not a contradiction."
+        }
+      ],
+      "comparison_rule": "Official forecast wording and the app's environment class are compared for context only. A difference between them is reported as a product difference, never as a scientific contradiction. The app's classes describe storm ingredients in model output. Supportive ingredients are not a prediction that storms will occur, and weak ingredients are not a prediction that they will not; neither is a probability or a warning.",
+      "official_page": "https://www.bom.gov.au/places/qld/nambour/forecast/"
+    },
+    "app_guidance": {
+      "source": "SEQ Weather app model guidance (not an official forecast)",
+      "outlook": null,
+      "today_window": null,
+      "glance": null,
+      "what_could_happen": "A few storm ingredients are present, but storms may not form."
+    },
+    "note": "The official BOM forecast and the app's model guidance are attributed separately and are not merged. They are different products: a public forecast text, a model grid-cell value and an ingredient-based class are not like-for-like measurements."
+  },
+  "evidence": {
+    "supporting": [
+      {
+        "aspect": "initiation",
+        "role": "regional_pick",
+        "text": "CAPE 3190 J/kg — UK Met Office Global 10 km (regional pick: Nambour, 16.2 km away, valid Mon 28 Dec 2026 15:00 AEST): at or above the app's 'strong' class (2000) for instability.",
+        "refs": ["regional-pick-4-ukmo_global_deterministic_10km"],
+        "rule": "thresholds.cape_jkg: some 250, elevated 1000, strong 2000 — Model CAPE (provider definition varies: surface-based or most-unstable)."
+      },
+      {
+        "aspect": "organisation",
+        "role": "regional_pick",
+        "text": "Deep-layer shear (0–6 km) 37.8 km/h — UK Met Office Global 10 km (regional pick: Nambour, 16.2 km away, valid Mon 28 Dec 2026 15:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
+        "refs": ["regional-pick-4-ukmo_global_deterministic_10km"],
+        "rule": "thresholds.bulk_shear_0_6km_kmh: some 37, elevated 56, strong 74 — ≈20, 30, 40 knots: multicell, organised multicell/supercell-supportive, strongly supercell-supportive."
+      },
+      {
+        "aspect": "initiation",
+        "role": "regional_pick",
+        "text": "CAPE 1700 J/kg — ECMWF IFS 0.25° (regional pick: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's 'elevated' class (1000) for instability.",
+        "refs": ["regional-pick-1-ecmwf_ifs025"],
+        "rule": "thresholds.cape_jkg: some 250, elevated 1000, strong 2000 — Model CAPE (provider definition varies: surface-based or most-unstable)."
+      },
+      {
+        "aspect": "organisation",
+        "role": "regional_pick",
+        "text": "Deep-layer shear (0–6 km) 41 km/h — ECMWF IFS 0.25° (regional pick: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
+        "refs": ["regional-pick-1-ecmwf_ifs025"],
+        "rule": "thresholds.bulk_shear_0_6km_kmh: some 37, elevated 56, strong 74 — ≈20, 30, 40 knots: multicell, organised multicell/supercell-supportive, strongly supercell-supportive."
+      },
+      {
+        "aspect": "rain",
+        "role": "regional_pick",
+        "text": "Precipitable water 40.8 mm — ECMWF IFS 0.25° (regional pick: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's 'elevated' class (40) for heavy rain.",
+        "refs": ["regional-pick-1-ecmwf_ifs025"],
+        "rule": "thresholds.precipitable_water_mm: some 30, elevated 40, strong 50 — Column moisture for heavy rain."
+      },
+      {
+        "aspect": "initiation",
+        "role": "regional_pick",
+        "text": "CAPE 1160 J/kg — DWD ICON Global (regional pick: Caboolture, 37.2 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's 'elevated' class (1000) for instability.",
+        "refs": ["regional-pick-3-dwd_icon_global"],
+        "rule": "thresholds.cape_jkg: some 250, elevated 1000, strong 2000 — Model CAPE (provider definition varies: surface-based or most-unstable)."
+      },
+      {
+        "aspect": "organisation",
+        "role": "regional_pick",
+        "text": "Deep-layer shear (0–6 km) 39 km/h — DWD ICON Global (regional pick: Caboolture, 37.2 km away, valid Mon 28 Dec 2026 16:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
+        "refs": ["regional-pick-3-dwd_icon_global"],
+        "rule": "thresholds.bulk_shear_0_6km_kmh: some 37, elevated 56, strong 74 — ≈20, 30, 40 knots: multicell, organised multicell/supercell-supportive, strongly supercell-supportive."
+      },
+      {
+        "aspect": "initiation",
+        "role": "regional_pick",
+        "text": "CAPE 1380 J/kg — NOAA GFS (regional pick: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): at or above the app's 'elevated' class (1000) for instability.",
+        "refs": ["regional-pick-2-ncep_gfs_seamless"],
+        "rule": "thresholds.cape_jkg: some 250, elevated 1000, strong 2000 — Model CAPE (provider definition varies: surface-based or most-unstable)."
+      },
+      {
+        "aspect": "organisation",
+        "role": "regional_pick",
+        "text": "Deep-layer shear (0–6 km) 45.9 km/h — NOAA GFS (regional pick: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): at or above the app's 'some' class (37) for organisation if storms form.",
+        "refs": ["regional-pick-2-ncep_gfs_seamless"],
+        "rule": "thresholds.bulk_shear_0_6km_kmh: some 37, elevated 56, strong 74 — ≈20, 30, 40 knots: multicell, organised multicell/supercell-supportive, strongly supercell-supportive."
+      },
+      {
+        "aspect": "rain",
+        "role": "regional_pick",
+        "text": "Precipitable water 47.5 mm — NOAA GFS (regional pick: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): at or above the app's 'elevated' class (40) for heavy rain.",
+        "refs": ["regional-pick-2-ncep_gfs_seamless"],
+        "rule": "thresholds.precipitable_water_mm: some 30, elevated 40, strong 50 — Column moisture for heavy rain."
+      }
+    ],
+    "limiting": [
+      {
+        "aspect": "hail",
+        "role": "regional_pick",
+        "text": "700–500 hPa lapse rate 5.61 °C/km — UK Met Office Global 10 km (regional pick: Nambour, 16.2 km away, valid Mon 28 Dec 2026 15:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+        "refs": ["regional-pick-4-ukmo_global_deterministic_10km"],
+        "rule": "thresholds.lapse_rate_700_500_c_per_km: some 6.5, elevated 7, strong 7.5 — Steep mid-level lapse rates support hail growth."
+      },
+      {
+        "aspect": "wind",
+        "role": "regional_pick",
+        "text": "700 hPa wind 14.9 km/h — UK Met Office Global 10 km (regional pick: Nambour, 16.2 km away, valid Mon 28 Dec 2026 15:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.",
+        "refs": ["regional-pick-4-ukmo_global_deterministic_10km"],
+        "rule": "thresholds.wind_700hpa_kmh: some 40, elevated 55, strong 75 — Mid-level wind available to be mixed down in downdrafts."
+      },
+      {
+        "aspect": "hail",
+        "role": "regional_pick",
+        "text": "Freezing level 4816 m above ground — UK Met Office Global 10 km (regional pick: Nambour, 16.2 km away, valid Mon 28 Dec 2026 15:00 AEST): above the app's favourable limit (4300 m AGL), so more depth for hail to melt before reaching the ground. Freezing level alone does not determine hail size or whether severe hail occurs.",
+        "refs": ["regional-pick-4-ukmo_global_deterministic_10km"],
+        "rule": "thresholds.freezing_level_agl_m: favourable at or below 4300 m AGL (Worker: fzl_agl_m <= favourable_below) — Lower freezing level above ground helps hail reach the ground unmelted."
+      },
+      {
+        "aspect": "hail",
+        "role": "regional_pick",
+        "text": "700–500 hPa lapse rate 6.05 °C/km — ECMWF IFS 0.25° (regional pick: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+        "refs": ["regional-pick-1-ecmwf_ifs025"],
+        "rule": "thresholds.lapse_rate_700_500_c_per_km: some 6.5, elevated 7, strong 7.5 — Steep mid-level lapse rates support hail growth."
+      },
+      {
+        "aspect": "wind",
+        "role": "regional_pick",
+        "text": "700 hPa wind 5.7 km/h — ECMWF IFS 0.25° (regional pick: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.",
+        "refs": ["regional-pick-1-ecmwf_ifs025"],
+        "rule": "thresholds.wind_700hpa_kmh: some 40, elevated 55, strong 75 — Mid-level wind available to be mixed down in downdrafts."
+      },
+      {
+        "aspect": "hail",
+        "role": "regional_pick",
+        "text": "Freezing level 4785 m above ground — ECMWF IFS 0.25° (regional pick: Caboolture, 26.4 km away, valid Mon 28 Dec 2026 16:00 AEST): above the app's favourable limit (4300 m AGL), so more depth for hail to melt before reaching the ground. Freezing level alone does not determine hail size or whether severe hail occurs.",
+        "refs": ["regional-pick-1-ecmwf_ifs025"],
+        "rule": "thresholds.freezing_level_agl_m: favourable at or below 4300 m AGL (Worker: fzl_agl_m <= favourable_below) — Lower freezing level above ground helps hail reach the ground unmelted."
+      },
+      {
+        "aspect": "hail",
+        "role": "regional_pick",
+        "text": "700–500 hPa lapse rate 5.65 °C/km — DWD ICON Global (regional pick: Caboolture, 37.2 km away, valid Mon 28 Dec 2026 16:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+        "refs": ["regional-pick-3-dwd_icon_global"],
+        "rule": "thresholds.lapse_rate_700_500_c_per_km: some 6.5, elevated 7, strong 7.5 — Steep mid-level lapse rates support hail growth."
+      },
+      {
+        "aspect": "wind",
+        "role": "regional_pick",
+        "text": "700 hPa wind 18.9 km/h — DWD ICON Global (regional pick: Caboolture, 37.2 km away, valid Mon 28 Dec 2026 16:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.",
+        "refs": ["regional-pick-3-dwd_icon_global"],
+        "rule": "thresholds.wind_700hpa_kmh: some 40, elevated 55, strong 75 — Mid-level wind available to be mixed down in downdrafts."
+      },
+      {
+        "aspect": "hail",
+        "role": "regional_pick",
+        "text": "Freezing level 4739 m above ground — DWD ICON Global (regional pick: Caboolture, 37.2 km away, valid Mon 28 Dec 2026 16:00 AEST): above the app's favourable limit (4300 m AGL), so more depth for hail to melt before reaching the ground. Freezing level alone does not determine hail size or whether severe hail occurs.",
+        "refs": ["regional-pick-3-dwd_icon_global"],
+        "rule": "thresholds.freezing_level_agl_m: favourable at or below 4300 m AGL (Worker: fzl_agl_m <= favourable_below) — Lower freezing level above ground helps hail reach the ground unmelted."
+      },
+      {
+        "aspect": "hail",
+        "role": "regional_pick",
+        "text": "700–500 hPa lapse rate 6.03 °C/km — NOAA GFS (regional pick: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): below the app's lowest class ('some', 6.5) for hail growth; the app counts no support from it.",
+        "refs": ["regional-pick-2-ncep_gfs_seamless"],
+        "rule": "thresholds.lapse_rate_700_500_c_per_km: some 6.5, elevated 7, strong 7.5 — Steep mid-level lapse rates support hail growth."
+      },
+      {
+        "aspect": "wind",
+        "role": "regional_pick",
+        "text": "700 hPa wind 24.8 km/h — NOAA GFS (regional pick: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): below the app's lowest class ('some', 40) for damaging wind; the app counts no support from it.",
+        "refs": ["regional-pick-2-ncep_gfs_seamless"],
+        "rule": "thresholds.wind_700hpa_kmh: some 40, elevated 55, strong 75 — Mid-level wind available to be mixed down in downdrafts."
+      },
+      {
+        "aspect": "hail",
+        "role": "regional_pick",
+        "text": "Freezing level 4467 m above ground — NOAA GFS (regional pick: Esk, 72 km away, valid Mon 28 Dec 2026 17:00 AEST): above the app's favourable limit (4300 m AGL), so more depth for hail to melt before reaching the ground. Freezing level alone does not determine hail size or whether severe hail occurs.",
+        "refs": ["regional-pick-2-ncep_gfs_seamless"],
+        "rule": "thresholds.freezing_level_agl_m: favourable at or below 4300 m AGL (Worker: fzl_agl_m <= favourable_below) — Lower freezing level above ground helps hail reach the ground unmelted."
+      }
+    ],
+    "conflicting": [
+      {
+        "aspect": "general",
+        "role": null,
+        "text": "The app reports model disagreement for development: timing_or_place, models ecmwf_ifs025, ncep_gfs_seamless.",
+        "refs": [],
+        "rule": "simple.model_disagreement (Worker)"
+      },
+      {
+        "aspect": "general",
+        "role": null,
+        "text": "The app reports model disagreement for rain: timing_or_place, models ecmwf_ifs025, ncep_gfs_seamless.",
+        "refs": [],
+        "rule": "simple.model_disagreement (Worker)"
+      }
+    ],
+    "missing": [
+      {
+        "aspect": "general",
+        "role": null,
+        "text": "No local severe-assessment profile was selected at Mooloolah Valley: the app's most-supportive picks are at other sampled points. This does not mean all local model information is unavailable; see 'evidence_inventory' for the nearest-grid-point series and the daily model forecasts.",
+        "refs": [],
+        "rule": null
+      },
+      {
+        "aspect": "general",
+        "role": null,
+        "text": "Local common-hour model evidence (Worker local_evidence) is not in this feed, so no time-aligned local comparison is available.",
+        "refs": [],
+        "rule": null
+      },
+      {
+        "aspect": "general",
+        "role": null,
+        "text": "Storm-relative helicity: Needs a defensible storm motion and a finely resolved 0–3 km wind profile; pressure levels here are too coarse (only 850 and 700 hPa below 3 km).",
+        "refs": [],
+        "rule": "severe.unavailable (Worker)"
+      },
+      {
+        "aspect": "general",
+        "role": null,
+        "text": "Downdraft CAPE: Not supplied by the providers used.",
+        "refs": [],
+        "rule": "severe.unavailable (Worker)"
+      },
+      {
+        "aspect": "general",
+        "role": null,
+        "text": "Radar-derived storm motion: Radar images are not analysed.",
+        "refs": [],
+        "rule": "severe.unavailable (Worker)"
+      },
+      {
+        "aspect": "general",
+        "role": null,
+        "text": "Surface boundaries and fronts: Not supplied as a field. Only hinted at by regional differences in dew point and wind.",
+        "refs": [],
+        "rule": "severe.unavailable (Worker)"
+      },
+      {
+        "aspect": "general",
+        "role": null,
+        "text": "Lightning: No free lightning feed is used.",
+        "refs": [],
+        "rule": "severe.unavailable (Worker)"
+      },
+      {
+        "aspect": "general",
+        "role": null,
+        "text": "Missing information is not evidence for or against any weather event.",
+        "refs": [],
+        "rule": null
+      }
+    ],
+    "limitation": [
+      {
+        "aspect": "general",
+        "role": null,
+        "text": "Regional most-supportive picks only: no local severe-assessment profile was selected at Mooloolah Valley. Regional values describe their own places and are not local model agreement.",
+        "refs": [],
+        "rule": null
+      },
+      {
+        "aspect": "general",
+        "role": null,
+        "text": "Most-supportive picks are each model's own most supportive hour and point in the sampled area. They are selectively sampled maxima: not one common hour, not representative conditions at the place, and they can change between exports without any change in the forecast.",
+        "refs": [],
+        "rule": null
+      },
+      {
+        "aspect": "hail",
+        "role": null,
+        "text": "Freezing level methods differ between models: 0 °C height interpolated between 850–500 hPa, minus ground height | provider freezing level minus ground height.",
+        "refs": [],
+        "rule": null
+      },
+      {
+        "aspect": "general",
+        "role": null,
+        "text": "Approximate values (as labelled by the source): 10 m–500 hPa wind difference, 10 m–850 hPa bulk vector shear, Cloud base estimate (above ground), Mean wind 850–300 hPa.",
+        "refs": [],
+        "rule": null
+      },
+      {
+        "aspect": "organisation",
+        "role": null,
+        "text": "10 m–850 hPa bulk vector shear spans a variable height above ground and is not 0–1 km shear.",
+        "refs": [],
+        "rule": null
+      },
+      {
+        "aspect": "organisation",
+        "role": null,
+        "text": "The 10 m–500 hPa wind difference is not 0–6 km shear.",
+        "refs": [],
+        "rule": null
+      },
+      {
+        "aspect": "initiation",
+        "role": null,
+        "text": "CAPE parcel type is not stated by the provider (surface-based or most-unstable) and may differ between models.",
+        "refs": [],
+        "rule": null
+      },
+      {
+        "aspect": "initiation",
+        "role": null,
+        "text": "CIN is shown with the provider's own sign; sign conventions differ between models, so inhibition strength is compared as |CIN|. The parcel definition is not stated.",
+        "refs": [],
+        "rule": null
+      }
+    ],
+    "scope": "Local and regional evidence; each item states its role.",
+    "rule_note": "Supporting and limiting items compare values with the class definitions the app's Worker publishes (thresholds); they restate the app's own classes and are not new thresholds, probabilities or hazard predictions."
+  },
+  "research": {
+    "version": "research-0",
+    "status": "reserved",
+    "included": false,
+    "note": "Reserved for future research findings after explicit scientific approval. Empty in this production export.",
+    "findings": []
+  },
+  "attribution": "Model data © Open-Meteo.com (CC BY 4.0) from ECMWF, NOAA and DWD. Observations, forecasts and warnings © Bureau of Meteorology. Radar frames: RainViewer.",
+  "validation": {
+    "checked_before_rendering": true,
+    "rules_checked": 19,
+    "passed": true,
+    "problems": []
+  },
+  "export_detail": {
+    "option": "full",
+    "title": "Full evidence",
+    "note": "Every hourly table and all provenance. The Compact investigation export is a summary of this same evidence (same evidence hash)."
+  }
+}

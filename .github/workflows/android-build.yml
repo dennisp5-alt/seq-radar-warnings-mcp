@@ -18,6 +18,7 @@ on:
       - 'tools/android/**'
       - 'android-app/signing/**'
       - 'android-app/app/**'
+      - 'android-app/investigation/**'
       - 'android-app/*.gradle.kts'
       - 'android-app/gradle.properties'
       - 'android-app/gradle/wrapper/**'

@@ -13,6 +13,9 @@ import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.CloudQueue
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -46,6 +49,7 @@ import java.util.TimeZone
 fun HeaderBar(section: String, isRefreshing: Boolean, place: WeatherPlace,
               onRefresh: () -> Unit, onPlaceChange: (WeatherPlace) -> Unit,
               onBriefing: () -> Unit = {},
+              onInvestigate: () -> Unit = {},
               onUseLocation: () -> Unit = {}, locating: Boolean = false, locationMessage: String? = null) {
     var expanded by remember { mutableStateOf(false) }
     // Approximate location only, asked for when the person taps "Use my location".
@@ -140,7 +144,14 @@ fun HeaderBar(section: String, isRefreshing: Boolean, place: WeatherPlace,
                     locating -> "Finding your area…"
                     place.fromLocation -> "From your location · approx."
                     else -> "Chosen place"
-                }, fontSize = 10.sp, color = TextMuted)
+                }, fontSize = 10.sp, color = TextMuted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                // The single Investigation entry point, on every screen: export the evidence the app already holds.
+                OutlinedButton(onClick = onInvestigate, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("investigation-entry")) {
+                    Icon(Icons.Filled.Search, contentDescription = null, tint = Cyan, modifier = Modifier.size(17.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Investigate", color = TextMain, fontSize = 13.sp, maxLines = 1)
+                }
             }
             if (locationMessage != null) {
                 Text(locationMessage, fontSize = 11.sp, color = Amber,

@@ -11,7 +11,8 @@ import kotlin.math.roundToInt
 enum class RefreshInterval(val minutes: Long, val label: String) {
     OFF(0, "Off"), HALF_HOUR(30, "30 min"), HOUR(60, "1 hour");
     companion object {
-        fun fromName(name: String?) = entries.firstOrNull { it.name == name } ?: HALF_HOUR
+        /** [fallback] applies when nothing was chosen yet: every 30 minutes, or Off in the DWIE Preview test app. */
+        fun fromName(name: String?, fallback: RefreshInterval = HALF_HOUR) = entries.firstOrNull { it.name == name } ?: fallback
     }
 }
 

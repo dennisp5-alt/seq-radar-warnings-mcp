@@ -17,6 +17,8 @@ android {
         (project.findProperty("versionCodeOverride") as String?)?.toInt()?.let { versionCode = it }
         // The service the app reads. Production unless a staging build overrides it.
         buildConfigField("String", "API_BASE", "\"https://seq-radar-warnings-mcp.dennisp5.workers.dev\"")
+        // True only in the DWIE Preview test variant (separate app, never published; see buildTypes.preview).
+        buildConfigField("boolean", "PREVIEW", "false")
     }
     // Release signing comes only from the protected release job (GitHub environment "android-release"), which reads
     // the owner's keystore from environment secrets. The keystore and its passwords are never in this repository.
@@ -42,6 +44,20 @@ android {
         }
         debug {
             isDebuggable = true
+        }
+        // DWIE Preview: the release build of the development candidate as a separate app (own id, name, icon, data),
+        // installable beside SEQ Weather without touching it. Reads the same production Worker. Never published:
+        // tools/android/release-gate.sh refuses any package but au.com.seqweather.intelligence and any certificate
+        // but the pinned production one.
+        create("preview") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".preview"
+            versionNameSuffix = "-preview"
+            matchingFallbacks += listOf("release")
+            // Always unsigned here. .github/workflows/android-preview.yml signs it with a temporary key generated on the
+            // runner for that one build (never the release key, never the compromised test key, never stored).
+            signingConfig = null
+            buildConfigField("boolean", "PREVIEW", "true")
         }
         // Test-only build pointed at a temporary local staging Worker (CI emulator). Separate app id.
         create("staging") {

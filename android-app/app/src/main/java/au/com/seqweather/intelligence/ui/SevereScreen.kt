@@ -466,7 +466,8 @@ fun warningStatus(data: WeatherUiState): String? {
     if (data.warnings.payload == null && data.warnings.error == null) return null   // not loaded yet
     val (items, ok) = warningItems(data)
     val checked = if (data.warnings.receivedMs > 0) au.com.seqweather.intelligence.data.WeatherRepository.timeAest(data.warnings.receivedMs).replace("AM", "am").replace("PM", "pm") else null
-    return SevereText.warningStatusLine(items, ok && data.warnings.payload != null, data.place.label, checked, data.warnings.isCached)
+    val ageMin = if (data.warnings.receivedMs > 0) (System.currentTimeMillis() - data.warnings.receivedMs) / 60_000L else null
+    return SevereText.warningStatusLine(items, ok && data.warnings.payload != null, data.place.label, checked, data.warnings.isCached, ageMin)
 }
 
 /** A compact banner for an active warning relevant to this place, at any hour. Full details stay on Alerts. */

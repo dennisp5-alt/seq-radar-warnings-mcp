@@ -7,7 +7,7 @@ on:
     branches: ['fix/**', 'feature/**']
     paths: ['*.js', 'cases/**', 'android-app/app/**', 'tools/e2e/**', '.github/workflows/staging-e2e.yml', 'wrangler.jsonc', 'package.json']
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: staging-e2e-${{ github.ref }}
   cancel-in-progress: true
@@ -129,17 +129,24 @@ jobs:
       - name: Request log from the staging Worker
         if: always()
         run: grep -E "GET /api/" worker.log | sed 's/\x1b\[[0-9;]*m//g' | tail -60 | tee e2e/worker-requests.txt
-      - name: Publish results (pre-release; not an app release)
+      # Results stay with the run (7 days), not on a public GitHub release: the captures include Bureau of Meteorology
+      # forecasts, warnings and observations, which the Bureau's default terms do not allow to be supplied to others.
+      # Raw Bureau API captures are left out entirely; the check reports and screenshots remain for review.
+      - name: Keep results with the run (no public release)
         if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' android-app/app/build.gradle.kts)
-          TAG="seq-weather-e2e-v$VERSION"
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --target "$GITHUB_SHA" \
-            --title "End-to-end staging check v$VERSION (test results, not an app release)" \
-            --notes "Emulator screenshots and reports from the local staging Worker run on ${GITHUB_REF_NAME}."
-          for f in e2e/*.png e2e/*.txt e2e/*.json; do [ -s "$f" ] && gh release upload "$TAG" "$f" --clobber; done
+          mkdir -p e2e-results
+          for f in e2e/*.png e2e/*.txt e2e/*.json; do
+            case "$(basename "$f")" in api_api_bom-forecast*|api_api_warnings*|api_api_observations*) continue;; esac
+            [ -s "$f" ] && cp "$f" e2e-results/
+          done
+          ls e2e-results | wc -l
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: staging-e2e-results
+          path: e2e-results/
+          retention-days: 7
       - name: Classify failures (infrastructure vs application; report only, the job result is unchanged)
         if: always()
         run: node tools/e2e/classify-failures.mjs e2e api=${{ steps.api.outcome }} engine=${{ steps.engine.outcome }} stage3=${{ steps.stage3.outcome }} stormmap=${{ steps.stormmap.outcome }} verify=${{ steps.verify.outcome }} mcp=${{ steps.mcp.outcome }} || true

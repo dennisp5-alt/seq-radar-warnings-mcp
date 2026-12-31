@@ -161,3 +161,7 @@ The schema identifier stays `inv-6` (unreleased draft); these fields are added o
 - **Repetition**: pretty JSON writes arrays of plain values on one line; vector parts (`speed_kmh`, `from_deg`, `from_compass`, `display`) and `source_value` appear only on the values they apply to.
 - **Validation**: 19 rules (adds forecast/app-class differences reported as contradictions, and coordinates for towns or more precise than 0.01°).
 - **Compact rendering**: Compact JSON is written without indentation (`JsonWriter.dense`, same keys in the same order). In Compact Markdown and text, a finding already listed under the severe structure is not repeated in the evidence buckets (each bucket gives its full count), and model evidence is one provenance table plus one parameter × model value table per category, with each parameter's layer and methods stated once. A value's `retrieved_utc` is dropped only where it equals the section's own.
+
+### Consolidation additions (31 Dec 2026, same schema)
+- `observations.place_station.rain_period`: the Bureau 9 am period the rain total belongs to at the reading time (a reading at or before 09:00 AEST still belongs to the period from 9 am the previous day).
+- `observations.place_station.rain_alternative`: the Worker's attributed field fallback (`field_fallbacks.rain_since_9am_mm`) when the place station reports no rain: the other station's name, BOM number, value, period, reading time, age, reason and rule. It is never written into the place station's own `rain_since_9am_mm`, which stays missing.

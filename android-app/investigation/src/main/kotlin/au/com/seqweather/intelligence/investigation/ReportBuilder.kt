@@ -600,6 +600,34 @@ object ReportBuilder {
 
     // ------------------------------------------------------------------ observations
 
+    /**
+     * The 9 am-to-9 am period a rain-since-9-am reading belongs to (AEST). A reading at or before 9:00 still belongs to the
+     * period that began at 9 am the previous day: BOM's total resets after the 9 am reading.
+     */
+    fun rainPeriod(observedUtc: String?): String? {
+        val t = Fmt.instant(observedUtc) ?: return null
+        val local = t.atOffset(java.time.ZoneOffset.ofHours(10))
+        val mins = local.hour * 60 + local.minute + (if (local.second > 0) 1 else 0)
+        val start = if (mins <= 540) local.toLocalDate().minusDays(1) else local.toLocalDate()
+        return "since 9 am AEST on $start (" + (if (mins <= 540) "9 am yesterday" else "9 am today") + " at the reading time); a running total, not an hourly rate"
+    }
+
+    /**
+     * The Worker's field-level rain fallback (field_fallbacks.rain_since_9am_mm): another station's measured rain when the
+     * place station reports none. Kept beside the place station's own (missing) value, with that station's identity,
+     * time, age and reason; never written into the place station's reading and never presented as measured at the place.
+     */
+    private fun rainAlternative(o: Json?): Json {
+        val f = o?.obj("field_fallbacks")?.obj("rain_since_9am_mm") ?: return Json.Null
+        return Json.obj("status" to s(f.str("status")), "value_mm" to copyScalar(f, "value_mm"), "period_label" to s(f.str("period_label")),
+            "period_start_aest" to s(f.str("period_start_aest")), "station" to s(f.str("station_label")), "station_id" to s(f.str("station")),
+            "wmo" to s(f.str("wmo")), "observed_utc" to s(f.str("observed_utc")), "age_minutes" to copyScalar(f, "observation_age_minutes"),
+            "source" to s(f.str("source")), "reason" to s(f.str("reason")), "note" to s(Fmt.line(f.str("note"))),
+            "alternatives_checked" to Json.num(f.arr("tried").size.toLong()),
+            "rule" to Json.Str("Measured at another station because the place station reported no rain since 9 am. It is not a measurement at the place " +
+                "or at the place station, is never combined with another station's total and is not a forecast."))
+    }
+
     private fun observations(c: Ctx): Json {
         val o = c.json(FeedKind.OBSERVATIONS)
         val latest = o?.obj("latest")
@@ -619,7 +647,10 @@ object ReportBuilder {
             "wind_kmh" to copyScalar(latest, "wind_kmh"), "gust_kmh" to copyScalar(latest, "gust_kmh"),
             "rain_since_9am_mm" to copyScalar(latest, "rain_since_9am_mm"), "pressure_msl_hpa" to copyScalar(latest, "pressure_msl_hpa"),
             "setting" to s(o.str("station_setting") ?: "not stated by the source"),
-            "rain_note" to s(Fmt.line(o.str("rain_note")) ?: "rain_since_9am_mm is a running total since 9 am local time, not an hourly rate"), "caveat" to s(Fmt.line(o.str("caveat"))))
+            "rain_note" to s(Fmt.line(o.str("rain_note")) ?: "rain_since_9am_mm is a running total since 9 am local time, not an hourly rate"),
+            "rain_period" to s(rainPeriod(observed)),
+            "rain_alternative" to rainAlternative(o),
+            "caveat" to s(Fmt.line(o.str("caveat"))))
         // Other geographically relevant stations the observation feed supplies (Worker nearby_stations), each as measured.
         val centre = EvidenceReader.centre(c.severe)
         val nearby = o?.arr("nearby_stations").orEmpty().map { x ->

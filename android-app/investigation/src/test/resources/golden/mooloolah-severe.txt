@@ -92,7 +92,7 @@ Station reading
   Dew point: 23.3 °C
   Relative humidity: 72 %
   Wind: E 17 km/h, gust 24 km/h
-  Rain since 9 am: 0 mm (running total since 9 am local time, not an hourly rate)
+  Rain since 9 am: 0 mm (since 9 am AEST on 2026-12-27 (9 am today at the reading time); a running total, not an hourly rate)
   MSL pressure: 1014.5 hPa
 
 Note: rain_since_9am_mm is a running 9 am local total, NOT a per-hour rain rate; resets daily at 9 am

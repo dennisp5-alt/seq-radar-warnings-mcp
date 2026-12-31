@@ -113,16 +113,17 @@ function fakeDb(){
   async run(){
    if(sql.startsWith('INSERT OR REPLACE INTO storm_map_chunks')){const [model,run_init_utc,chunk,fetched_utc,grid_json,data_json]=this._a;
     t.chunks=t.chunks.filter(r=>!(r.model===model&&r.run_init_utc===run_init_utc&&r.chunk===chunk));t.chunks.push({model,run_init_utc,chunk,fetched_utc,grid_json,data_json});}
-   if(sql.startsWith('DELETE FROM storm_map_chunks')){const [model,keep]=this._a;t.chunks=t.chunks.filter(r=>!(r.model===model&&r.run_init_utc<keep));}
+   if(sql.startsWith('DELETE FROM storm_map_chunks')){const [model,run]=this._a;const eq=sql.includes('run_init_utc=?');
+    t.chunks=t.chunks.filter(r=>!(r.model===model&&(eq?r.run_init_utc===run:r.run_init_utc<run)));}
    if(sql.startsWith('INSERT OR REPLACE INTO storm_map_built')){const [from_aest,runs_key,built_utc,map_json]=this._a;t.built={from_aest,runs_key,built_utc,map_json};}
    return {};},
   async all(){return {results:t.chunks};},
   async first(){return t.built;}};}};
 }
-function installFetch(calls){
+function installFetch(calls,metaRun=RUN){
  globalThis.fetch=async input=>{
   const url=new URL(String(input));
-  if(url.pathname.endsWith('/static/meta.json'))return new Response(JSON.stringify({last_run_initialisation_time:Date.parse(RUN)/1000}),{status:200});
+  if(url.pathname.endsWith('/static/meta.json'))return new Response(JSON.stringify({last_run_initialisation_time:Date.parse(metaRun)/1000}),{status:200});
   if(url.pathname==='/v1/forecast'){
    const m=url.searchParams.get('models');calls.push(m);
    assert.equal(url.searchParams.get('cell_selection'),'nearest','map requests exact grid cells');
@@ -185,4 +186,34 @@ test('page embeds the tested interpolation and keeps the precedence wording',()=
  const wrapped=script.replace('const at=','const at=__name(').replace(';const v=levels[r*g.nlon+c];return v===null||v===undefined?null:v;};',';const v=levels[r*g.nlon+c];return v===null||v===undefined?null:v;},"at");');
  assert.notEqual(wrapped,script,'simulated bundler wrapping applied');
  assert.equal(new Function(wrapped+';return valueAt([0,2,0,2],{lat0:0,lon0:0,step:1,nlat:2,nlon:2},0.5,0.5);')(),1);
+});
+
+// Consolidation (31 Dec 2026): a half-fetched run the provider has moved past is abandoned, so a map run never mixes bands
+// from two model runs. Unknown run time still never triggers a blind fetch.
+test('a superseded half-fetched run is abandoned rather than finished with newer data under its label',()=>{
+ const OLD='2026-11-16T00:00:00.000Z',NEW='2026-11-16T06:00:00.000Z';
+ const pending=assembleStored([...chunkRows('ecmwf_ifs025'),...chunkRows('ecmwf_ifs025',{run:OLD,chunks:[0,2]})]);
+ assert.deepEqual(pickRefresh(pending,[{run_init_utc:NEW},{run_init_utc:OLD},{run_init_utc:RUN}],NOW),
+  {model:'ecmwf_ifs025',run:NEW,chunk:0,priority:0,restart:OLD});
+ // Same run still current: finish it as before.
+ assert.deepEqual(pickRefresh(pending,[{run_init_utc:OLD},{run_init_utc:OLD},{run_init_utc:RUN}],NOW),{model:'ecmwf_ifs025',run:OLD,chunk:1,priority:0});
+ // Run time unknown: keep finishing the pending run (never restart blind).
+ assert.equal(pickRefresh(pending,[null,null,null],NOW).run,OLD);
+});
+
+test('the scheduled job drops a superseded half-fetched run and starts the newer one',async()=>{
+ const OLD='2026-11-16T00:00:00.000Z',NEW='2026-11-16T06:00:00.000Z';
+ const db=fakeDb(),env={WEATHER_DB:db},calls=[];installFetch(calls,NEW);
+ db.t.chunks=[...allRows(),...chunkRows('ecmwf_ifs025',{run:OLD,chunks:[0,2]})];
+ const hourNow=Date.parse(NEW)+7*3600000;
+ const assembledBefore=assembleStored(db.t.chunks);
+ assert.equal(assembledBefore.ecmwf_ifs025.pending_run,OLD);
+ // A map already built for this hour and these runs, so this step fetches rather than rebuilds.
+ db.t.built={from_aest:new Date(hourNow+10*3600000).toISOString().slice(0,13)+':00',runs_key:JSON.stringify(Object.keys(assembledBefore).map(m=>assembledBefore[m]?.run_init_utc||null))};
+ const r=await refreshStormMap(env,{nowMs:hourNow});
+ if(r.status==='fetched'){
+  assert.equal(r.model,'ecmwf_ifs025'); assert.equal(r.run_init_utc,NEW); assert.equal(r.abandoned_run,OLD);
+  assert.ok(!db.t.chunks.some(c=>c.model==='ecmwf_ifs025'&&c.run_init_utc===OLD),'the older half-fetched run is removed');
+  assert.ok(db.t.chunks.some(c=>c.model==='ecmwf_ifs025'&&c.run_init_utc===RUN),'the complete run stays in use');
+ } else assert.fail('expected a fetch step, got '+JSON.stringify(r));
 });

@@ -10,7 +10,9 @@ const log=[];
 // Each scheduled run finishes in the background (waitUntil), so wait for its result to show in the API
 // before starting the next one, as the real 10-minute trigger would.
 const progress=m=>JSON.stringify([m.status,m.served,(m.models||[]).map(x=>[x.run_init_utc,x.refresh_bands_done,x.used])]);
-for(let i=0;i<18;i++){
+// 12 band fetches plus up to one rebuild per completed model and per AEST hour change need up to 16 steps; 24 leaves room
+// for a few provider errors (each a separate, labelled step) without changing what passes. The loop stops at success.
+for(let i=0;i<24;i++){
  const before=progress(await (await fetch(base+'/api/storm-map')).json());
  const t=Date.now();const r=await fetch(base+'/__scheduled?cron='+cron);
  let now=before,m;

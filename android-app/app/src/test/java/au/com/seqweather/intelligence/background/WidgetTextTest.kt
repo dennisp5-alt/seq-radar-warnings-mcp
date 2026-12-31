@@ -62,4 +62,12 @@ class WidgetTextTest {
         assertFalse(warningsCurrent(null, true, now - 60_000, now))
         assertEquals("Warnings unknown · check BOM", widgetContent(inputs(warningsKnown = warningsCurrent("unavailable_not_all_clear", false, now - 60_000, now))).warnings)
     }
+
+    /** The DWIE Preview test app starts with background refresh Off; SEQ Weather keeps every 30 minutes. A choice wins. */
+    @Test fun refreshDefaultsDifferOnlyWhenNothingWasChosen() {
+        assertEquals(RefreshInterval.HALF_HOUR, RefreshInterval.fromName(null))
+        assertEquals(RefreshInterval.OFF, RefreshInterval.fromName(null, RefreshInterval.OFF))
+        assertEquals(RefreshInterval.HOUR, RefreshInterval.fromName("HOUR", RefreshInterval.OFF))
+        assertEquals(RefreshInterval.OFF, RefreshInterval.fromName("unknown", RefreshInterval.OFF))
+    }
 }

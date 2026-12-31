@@ -1,5 +1,6 @@
 package au.com.seqweather.intelligence.background
 
+import au.com.seqweather.intelligence.BuildConfig
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -40,7 +41,10 @@ object BackgroundSettings {
     private const val NOW = "seq_refresh_now"
     private fun prefs(c: Context) = c.getSharedPreferences("seq_background", Context.MODE_PRIVATE)
 
-    fun interval(c: Context) = RefreshInterval.fromName(prefs(c).getString("interval", null))
+    // DWIE Preview: background refresh starts Off (no extra Worker requests beside the installed SEQ Weather app) and
+    // warning alerts start off, as in SEQ Weather, so the two apps never both notify unless alerts are switched on here.
+    fun interval(c: Context) = RefreshInterval.fromName(prefs(c).getString("interval", null),
+        if (BuildConfig.PREVIEW) RefreshInterval.OFF else RefreshInterval.HALF_HOUR)
     fun wifiOnly(c: Context) = prefs(c).getBoolean("wifi_only", false)
     fun warningAlerts(c: Context) = prefs(c).getBoolean("warning_alerts", false)
 
@@ -215,14 +219,14 @@ object WarningAlerts {
         val plan = NoticeChecks.run(PrefsStore(prefs(c), place.id), place.id, entries(feed), System.currentTimeMillis())
         if (!notify || (plan.notify.isEmpty() && plan.consolidated == null) || !BackgroundSettings.warningAlerts(c) || !allowed(c)) return
         val manager = c.getSystemService(NotificationManager::class.java) ?: return
-        manager.createNotificationChannel(NotificationChannel(CHANNEL, "Area warnings",
+        manager.createNotificationChannel(NotificationChannel(CHANNEL, if (BuildConfig.PREVIEW) "Area warnings (DWIE Preview test app)" else "Area warnings",
             NotificationManager.IMPORTANCE_HIGH).apply { description = "Official warnings (BOM and Queensland Government) matched to your chosen area" })
         val open = PendingIntent.getActivity(c, 1, Intent(c, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         fun post(id: Int, title: String, text: String, body: String) = manager.notify(id, android.app.Notification.Builder(c, CHANNEL)
             .setSmallIcon(R.drawable.ic_launcher_monochrome).setColor(Color.parseColor("#FFB547"))
-            .setContentTitle(title).setContentText(text).setStyle(android.app.Notification.BigTextStyle().bigText(body))
+            .setContentTitle(if (BuildConfig.PREVIEW) "DWIE Preview: $title" else title).setContentText(text).setStyle(android.app.Notification.BigTextStyle().bigText(body))
             .setContentIntent(open).setAutoCancel(true).build())
         plan.consolidated?.let { cn -> post(("consolidated|" + place.id).hashCode(), cn.title(place.label), "${cn.entries.size} current official warning(s)", cn.body()) }
         plan.notify.forEach { n -> post(noticeKey(place.id, n.entry).hashCode(), n.title(place.label), n.entry.title, n.body()) }

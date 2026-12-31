@@ -78,3 +78,18 @@ fun widgetContent(i: WidgetInputs): WidgetContent {
  */
 fun newWarnings(current: List<String>, seen: Set<String>, initialised: Boolean): List<String> =
     if (!initialised) emptyList() else current.filter { it !in seen }
+
+/**
+ * Warning data older than this is shown as unknown on the widget, never as "No matched warnings" (safeguard from the
+ * 18 Dec 2026 warning-display safety proposal, carried into the maintenance line on 31 Dec 2026).
+ */
+const val WARNINGS_CURRENT_MS = 90 * 60_000L
+
+/**
+ * Whether the widget may state a warning count: the feed was checked successfully (no status starting "unavailable",
+ * not "error" or empty, feed_ok not false) and recently. Anything else is "Warnings unknown". The Worker reports a
+ * total feed failure as "unavailable_not_all_clear" with an empty list, which must never read as no warnings.
+ */
+fun warningsCurrent(status: String?, feedOk: Boolean?, receivedMs: Long, nowMs: Long): Boolean =
+    status != null && status !in setOf("", "error") && !status.startsWith("unavailable") && feedOk != false &&
+        receivedMs > 0 && nowMs - receivedMs in 0 until WARNINGS_CURRENT_MS

@@ -213,3 +213,6 @@ Owner decision of 29 Dec 2026. Full rationale, the source catalogue and its limi
 - **`evidence_layers`** (every profile): the five layers (official Bureau information; other model guidance; app calculated diagnostics; app scientific interpretation; external AI interpretation, never included) and the report parts in each. Dotted paths name parts inside a section that belong to another layer (for example `observations.place_station.pressure_tendency_3h` is layer 3).
 - **Compact view**: `bom_viewers.links[].note` and `bom_viewers.not_collected` are summarised; provenance is kept whole.
 - **Validation** (24 rules): `bom-provenance-incomplete`, `viewer-link-off-bureau`, `supplied-note-unflagged`, `external-ai-included`, `layer-unassigned`.
+### Consolidation additions (31 Dec 2026, same schema)
+- `observations.place_station.rain_period`: the Bureau 9 am period the rain total belongs to at the reading time (a reading at or before 09:00 AEST still belongs to the period from 9 am the previous day).
+- `observations.place_station.rain_alternative`: the Worker's attributed field fallback (`field_fallbacks.rain_since_9am_mm`) when the place station reports no rain: the other station's name, BOM number, value, period, reading time, age, reason and rule. It is never written into the place station's own `rain_since_9am_mm`, which stays missing.

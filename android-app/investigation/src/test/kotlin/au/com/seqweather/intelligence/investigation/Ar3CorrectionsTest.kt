@@ -326,7 +326,7 @@ class Ar3CorrectionsTest {
         assertEquals("29.7", JsonWriter.canonical(nb["temperature_c"]!!)); assertEquals("24.1", JsonWriter.canonical(nb["dew_point_c"]!!))
         for ((f, txt) in all(input, Profile.DEEP)) if (f != Format.JSON) {
             assertTrue(f.name, txt.contains("Nambour") && txt.contains("hinterland") && txt.contains("never averaged"))
-            assertTrue(f.name, txt.contains("running total since 9 am local time, not an hourly rate"))
+            assertTrue(f.name, txt.contains("a running total, not an hourly rate"))
         }
     }
 

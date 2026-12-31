@@ -106,7 +106,7 @@ Current conditions. Not conditions at a forecast valid time unless the timing ru
 | Dew point | 17.4 °C |
 | Relative humidity | 49 % |
 | Wind | ESE 4 km/h, gust 9 km/h |
-| Rain since 9 am | 0 mm (running total since 9 am local time, not an hourly rate) |
+| Rain since 9 am | 0 mm (since 9 am AEST on 2026-12-27 (9 am today at the reading time); a running total, not an hourly rate) |
 | MSL pressure | 1015.1 hPa |
 
 Note: rain_since_9am_mm is a running 9 am local total, NOT a per-hour rain rate; resets daily at 9 am

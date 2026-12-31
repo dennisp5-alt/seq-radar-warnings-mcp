@@ -622,6 +622,8 @@
       "setting": "not stated by the source",
       "pressure_tendency_3h": null,
       "rain_note": "rain_since_9am_mm is a running 9 am local total, NOT a per-hour rain rate; resets daily at 9 am",
+      "rain_period": "since 9 am AEST on 2026-12-27 (9 am today at the reading time); a running total, not an hourly rate",
+      "rain_alternative": null,
       "caveat": "BOM automatic observations can contain errors and may be missing or delayed. Station reading is not representative of every neighbourhood."
     },
     "timing_rule": "Compared with model values only within 3 h of a local model valid time and with a station within 25 km.",

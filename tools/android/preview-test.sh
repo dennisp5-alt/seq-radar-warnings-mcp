@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # DWIE Preview side-by-side emulator test (run inside android-emulator-runner).
-# Inputs in $W: old.apk (published SEQ Weather v0.9.2, as installed on the owner's phone) and preview.apk (the DWIE Preview
-# build of the development candidate, signed with a temporary runner key). Proves: both install together; installing,
+# Inputs in $W: old.apk (published SEQ Weather v0.9.2, as installed on the owner's phone), preview.apk and preview2.apk
+# (the DWIE Preview build and a higher build, same preview key) and preview-otherkey.apk (the higher build, different key). Proves: both install together; installing,
 # running and removing the preview leaves SEQ Weather's install and data in place; separate data directories, widget
 # providers and share authorities; the preview names itself, reads the production Worker, starts with background
 # refresh and warning alerts off, and never crashes.
@@ -58,7 +58,18 @@ adb shell dumpsys appwidget | grep -q "$Q/au.com.seqweather.intelligence.backgro
 adb shell dumpsys appwidget | grep -q "$P/au.com.seqweather.intelligence.background.SmallWeatherWidget" && pass "SEQ Weather widget providers still registered" || fail "SEQ Weather widget providers missing"
 adb shell dumpsys package providers | grep -q "$Q.share" && pass "preview share provider uses its own authority" || echo "INFO preview share authority not listed"
 
-echo "== 6. SEQ Weather still runs after the preview, and survives the preview's removal"
+echo "== 6. Preview updates: same key updates in place and keeps its data; a different key is refused"
+FQ=$(field "$Q" firstInstallTime); VQ=$(field "$Q" versionCode | awk '{print $1}')
+OUT=$(adb install -r "$W/preview2.apk" 2>&1)
+echo "$OUT" | grep -q "^Success" && pass "higher preview build with the same key installs as an update" || fail "same-key update: $(echo "$OUT" | tail -1)"
+V2=$(field "$Q" versionCode | awk '{print $1}'); echo "    preview version code $VQ -> $V2"
+[ "$(field "$Q" firstInstallTime)" = "$FQ" ] && [ "$(field "$Q" dataDir)" = "$DATA_Q" ] && pass "preview update kept its install and data" || fail "preview update lost its install or data"
+OUT=$(adb install -r "$W/preview-otherkey.apk" 2>&1)
+echo "$OUT" | grep -q "INSTALL_FAILED_UPDATE_INCOMPATIBLE" && pass "a preview signed with a different key is refused (the same key must be kept)" || fail "different-key preview not refused: $(echo "$OUT" | tail -1)"
+[ "$(field "$Q" versionCode | awk '{print $1}')" = "$V2" ] && pass "refused update left the installed preview unchanged" || fail "installed preview changed"
+[ "$(field "$P" firstInstallTime)" = "$FIRST" ] && pass "SEQ Weather untouched by preview updates" || fail "SEQ Weather changed during preview updates"
+
+echo "== 7. SEQ Weather still runs after the preview, and survives the preview's removal"
 launch "$P" "SEQ Weather after preview"
 X=$(ui); echo "$X" | grep -q 'text="SEQ WEATHER"' && pass "SEQ Weather shows its own header" || fail "SEQ Weather header missing"
 adb uninstall "$Q" >/dev/null && pass "DWIE Preview uninstalled"

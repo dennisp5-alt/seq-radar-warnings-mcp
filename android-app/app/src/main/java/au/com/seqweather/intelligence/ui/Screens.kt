@@ -27,6 +27,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import au.com.seqweather.intelligence.background.WarningLifecycle
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -411,8 +413,12 @@ fun AlertsScreen(data: WeatherUiState, openExternal: (String) -> Unit) {
         if (list != null) items(list.length()) { index ->
             val w = list.optJSONObject(index)
             if (w != null) WeatherCard {
+                val life = WarningLifecycle.of(if (w.has("active")) w.optBoolean("active") else null, w.optString("validity").ifBlank { null },
+                    w.optString("superseded_by").ifBlank { null }, w.optBoolean("ended_by_final_notice", false))
                 StatusPill(w.text("regional_screen", "Area not verified").replace('_', ' '), Amber)
-                Text(w.text("title", "Weather warning"), color = TextMain, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                Text(life.label, color = if (life.live) Amber else TextMuted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.testTag("warning-lifecycle-$index"))
+                Text(w.text("title", "Weather warning"), color = if (life.live) TextMain else TextMuted, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                 Text("Issued ${formatUtc(w.optString("issued_utc", w.optString("issued")))}", color = TextMuted, fontSize = 11.sp)
                 Text("Coverage must be confirmed using the official notice.", color = TextMuted, fontSize = 12.sp)
                 val url = w.optString("url", WeatherRepository.BOM_WARNINGS)

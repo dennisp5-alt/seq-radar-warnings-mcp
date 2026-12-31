@@ -114,6 +114,9 @@ export function pickRefresh(assembled,runs,nowMs){
  Object.keys(MAP_MODELS).forEach((m,i)=>{
   const a=assembled[m]||{},latest=runs[i]?.run_init_utc||null;
   if(a.pending_run){
+   // The provider has moved past the run being fetched: a band fetched now would hold the newer run's data under the
+   // older run's label, mixing two runs in one map. Start the newer run instead; the unfinished older one is dropped.
+   if(latest&&latest>a.pending_run){cands.push({model:m,run:latest,chunk:0,priority:0,restart:a.pending_run});return;}
    const missing=[...Array(MAP_CHUNKS).keys()].find(c=>!a.pending_chunks.includes(c));
    cands.push({model:m,run:a.pending_run,chunk:missing,priority:0});return;
   }
@@ -153,14 +156,15 @@ export async function refreshStormMap(env,{nowMs=Date.now(),towns=[]}={}){
   const f=await fetchModelGrid(pick.model,pts);
   const a=analyseModelGrid(f.list,pts,hour);
   a.point_index=pts.map(p=>p.k);
+  if(pick.restart)await db.prepare('DELETE FROM storm_map_chunks WHERE model=? AND run_init_utc=?').bind(pick.model,pick.restart).run();
   await db.prepare('INSERT OR REPLACE INTO storm_map_chunks(model,run_init_utc,chunk,fetched_utc,grid_json,data_json) VALUES(?,?,?,?,?,?)')
    .bind(pick.model,pick.run,pick.chunk,f.fetched_utc,JSON.stringify(GRID),JSON.stringify(a)).run();
   // Prune: keep only the newest complete run and anything newer.
-  const after=assembleStored([...rows.filter(r=>!(r.model===pick.model&&r.run_init_utc===pick.run&&r.chunk===pick.chunk)),
+  const after=assembleStored([...rows.filter(r=>!(r.model===pick.model&&r.run_init_utc===pick.run&&r.chunk===pick.chunk)&&!(pick.restart&&r.model===pick.model&&r.run_init_utc===pick.restart)),
    {model:pick.model,run_init_utc:pick.run,chunk:pick.chunk,fetched_utc:f.fetched_utc,grid_json:JSON.stringify(GRID),data_json:a}]);
   const keep=after[pick.model]?.run_init_utc;
   if(keep)await db.prepare('DELETE FROM storm_map_chunks WHERE model=? AND run_init_utc<?').bind(pick.model,keep).run();
-  return {status:'fetched',model:pick.model,run_init_utc:pick.run,chunk:pick.chunk,max_grid_offset_km:a.max_grid_offset_km};
+  return {status:'fetched',model:pick.model,run_init_utc:pick.run,chunk:pick.chunk,max_grid_offset_km:a.max_grid_offset_km,...(pick.restart?{abandoned_run:pick.restart}:{})};
  }catch(e){return {status:'error',model:pick.model,chunk:pick.chunk,error:msg(e)};}
 }
 

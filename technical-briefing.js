@@ -219,13 +219,17 @@ export function technicalText(t,{mode='independent',bomDays=[],comparison=false,
  const pick=rows=>detail==='full'?rows:rows.filter((_,i)=>i%3===0);
  const hh=r=>r.time_aest.slice(8,10)+'/'+r.time_aest.slice(11,13)+'h';
  L.push('');
+ // No surface rows (the At a Glance request failed or returned nothing for this period): say so, never an empty table.
+ const noHourly=!models.length?'• No hourly surface values for this period: the At a Glance request returned none'+(t.surface_source.errors.length?' ('+t.surface_source.errors.join('; ')+')':'')+'. This is a data gap, not calm or dry weather.':null;
  if(detail==='full'){
   L.push('HOURLY BY MODEL, EVERY HOUR (T °C / rain mm / ensemble rain chance % / RH % / Td °C / cloud % / wind km/h from ° / gust km/h / CAPE J/kg)');
+  if(noHourly)L.push(noHourly);
   for(const m of models){L.push('• '+m+':');for(const r of t.per_model_hours.filter(x=>x.model===m))L.push('  '+hh(r)+' '+fmt(r.temperature_c)+' / '+fmt(r.rain_mm)+' / '+fmt(r.pop_percent)+' / '+fmt(r.humidity_percent)+' / '+fmt(r.dew_point_c)+' / '+fmt(r.cloud_percent)+' / '+fmt(r.wind_kmh)+' from '+fmt(r.wind_dir_deg)+' / '+fmt(r.gust_kmh)+' / '+fmt(r.cape_jkg));}
   L.push('');L.push('INGREDIENTS BY MODEL, CENTRE POINT, EVERY HOUR (CAPE / CIN J/kg / LI / FZL m / PW mm / shear 10m–500 hPa / shear 850–300 hPa km/h / lapse 700–500 °C/km / ω700 / ω500 Pa/s)');
   for(const [m,rows] of Object.entries(t.ingredients)){L.push('• '+m+':');for(const r of rows)L.push('  '+hh(r)+' '+fmt(r.cape_jkg)+' / '+fmt(r.cin_jkg)+' / '+fmt(r.lifted_index)+' / '+fmt(r.freezing_level_m)+' / '+fmt(r.pw_mm)+' / '+fmt(r.shear_10m_500_kmh)+' / '+fmt(r.shear_850_300_kmh)+' / '+fmt(r.lapse_700_500_c_per_km)+' / '+fmt(r.omega_700_pa_s)+' / '+fmt(r.omega_500_pa_s));}
  }else{
   L.push('HOURLY BY MODEL (every 3 h; T °C / rain mm / RH % / Td °C / wind km/h / gust km/h; full hourly copy: detail=full)');
+  if(noHourly)L.push(noHourly);
   for(const m of models){L.push('• '+m+':');L.push('  '+pick(t.per_model_hours.filter(r=>r.model===m)).slice(0,24).map(r=>hh(r)+' '+fmt(r.temperature_c)+'/'+fmt(r.rain_mm)+'/'+fmt(r.humidity_percent)+'/'+fmt(r.dew_point_c)+'/'+fmt(r.wind_kmh)+'/'+fmt(r.gust_kmh)).join('  '));}
   L.push('');L.push('INGREDIENTS BY MODEL, CENTRE POINT (every 3 h; CAPE / CIN J/kg, LI, FZL m, PW mm, shear 10m–500 hPa km/h, lapse 700–500 °C/km)');
   for(const [m,rows] of Object.entries(t.ingredients)){L.push('• '+m+':');

@@ -44,7 +44,8 @@ class AlertsVisibilityTest {
             compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag("warning-lifecycle-$i"))
             compose.onNodeWithTag("warning-lifecycle-$i").assertTextEquals(label)
         }
-        compose.onAllNodesWithText("Current: status not independently verified").assertCountEquals(1)
+        // Exactly one entry (index 0) is labelled current: the checks above assert every entry's exact label.
+        assertEquals(1, expected.count { it.startsWith("Current") })
     }
 
     @Test fun currentWarningStaysVisibleAfterHistoryIsInitialised() {

@@ -23,6 +23,13 @@ export const STATIONS=Object.freeze({
   beaudesert: {label:'Beaudesert',product:'IDQ60801',station:'95575',latitude:-28,longitude:153},
   applethorpe: {label:'Applethorpe',product:'IDQ60801',station:'94553',latitude:-28.6,longitude:152}
 });
+// Station setting (AR3): descriptive, so a coastal, hinterland or inland reading is never mistaken for another kind of site.
+export const STATION_SETTINGS=Object.freeze({
+  toowoomba:'elevated inland (Great Dividing Range)',wellcamp:'inland (Darling Downs, airport)',oakey:'inland (Darling Downs, airfield)',
+  warwick:'inland (Southern Downs)',brisbane:'coastal (bayside airport)',brisbanecity:'urban (near the Brisbane River)',sunshine:'coastal (airport)',
+  nambour:'hinterland',kingaroy:'inland (South Burnett)',dalby:'inland (Darling Downs, airport)',gatton:'inland valley (Lockyer)',
+  archerfield:'urban (airport)',amberley:'inland valley (airbase)'
+});
 const num=(value)=>value===null||value===undefined||value===''||value==='-'?null:(Number.isFinite(Number(value))?Number(value):null);
 function bomDate(raw){
   const value=String(raw||'');
@@ -51,6 +58,19 @@ export function parseBomRows(data,label){
       station_name:d.name||label
     };
   }).filter(Boolean).sort((a,b)=>Date.parse(b.time_utc)-Date.parse(a.time_utc));
+}
+/**
+ * Pure (AR3 decisions): the station's own 3-hour MSL pressure change from rows already in the BOM file (no request):
+ * latest reading minus the same station's reading nearest to three hours earlier, accepted only within 20 minutes of it.
+ */
+export function pressureTendency3h(history){
+  const now=history?.[0];if(!now||now.pressure_msl_hpa===null)return null;
+  const target=Date.parse(now.time_utc)-3*3600e3;
+  let best=null;
+  for(const r of history.slice(1)){if(r.pressure_msl_hpa===null)continue;const d=Math.abs(Date.parse(r.time_utc)-target);if(d<=20*60e3&&(!best||d<best.d))best={r,d};}
+  if(!best)return {value_hpa:null,reason:'no reading from the same station within 20 minutes of three hours earlier'};
+  return {value_hpa:Math.round((now.pressure_msl_hpa-best.r.pressure_msl_hpa)*10)/10,from_utc:best.r.time_utc,to_utc:now.time_utc,
+    method:'latest MSL pressure minus the same station\'s reading nearest to three hours earlier (within 20 minutes)',type:'derived'};
 }
 // Curated station key, or bom:<WMO id> for any Queensland station in places-data.js (Phase 9).
 export function stationFor(key){
@@ -83,9 +103,9 @@ async function stationObservationsFresh(key='toowoomba',maxHistory=12){
       return {
         status:isFresh?'ok':'stale_observations',checked_utc,station:key,station_label:station.label,
         station_page:'https://www.bom.gov.au/products/'+product+'/'+feed+'.shtml',
-        station_location:{latitude:station.latitude,longitude:station.longitude},
+        station_location:{latitude:station.latitude,longitude:station.longitude},station_setting:STATION_SETTINGS[key]||null,
         feed_location:{latitude:num(data[0]?.lat),longitude:num(data[0]?.lon)},
-        observed_utc:history[0].time_utc,observation_age_minutes:age,latest:history[0],
+        observed_utc:history[0].time_utc,observation_age_minutes:age,latest:history[0],pressure_tendency_3h:pressureTendency3h(history),
         history:history.slice(0,Math.min(500,Math.max(0,maxHistory))),
         source,source_attempts:upstream.attempts,source_latency_ms:upstream.latency_ms,source_fetched_utc:upstream.fetched_utc,rows_available:history.length,
         data_type:'BOM automatic weather station readings (not a numerical model)',
@@ -212,12 +232,30 @@ async function rainFieldFallback(key,primary,maxHistory,fetchStation,maxAlternat
     display:'Rain since 9 am: unavailable',tried};
 }
 /** Current conditions for a station, falling back to its preferred alternative when its own reading is unusable. */
-export async function currentObservations(key='toowoomba',maxHistory=0,{fetchStation=stationObservations,maxAlternatives=Infinity,nowMs=Date.now()}={}){
+/**
+ * The configured alternative stations' own current readings, alongside the place station's (AR3): each as measured, with its
+ * setting, never averaged or adjusted. Only for /api/observations with nearby=1 (one cached BOM request per alternative).
+ */
+export async function nearbyStations(key,fetchStation=stationObservations){
+  const plan=STATION_FALLBACKS[key];
+  if(!plan)return [];
+  return Promise.all(plan.use.slice(0,2).map(async alt=>{
+    const r=await fetchStation(alt,0).catch(e=>({status:'unavailable_not_zero',errors:[String(e?.message||e).slice(0,120)]}));
+    const st=STATIONS[alt];
+    return {station:alt,station_label:st?.label||alt,station_setting:STATION_SETTINGS[alt]||null,role:plan.reason,status:r?.status??null,
+      station_location:st?{latitude:st.latitude,longitude:st.longitude}:null,observed_utc:r?.observed_utc??null,
+      observation_age_minutes:r?.observation_age_minutes??null,latest:r?.latest||null,quality:observationQuality(r)};
+  }));
+}
+export async function currentObservations(key='toowoomba',maxHistory=0,{fetchStation=stationObservations,maxAlternatives=Infinity,nowMs=Date.now(),nearby=false}={}){
   const primary=await fetchStation(key,maxHistory);
   if(primary?.status==='invalid_station')return primary;
   const q=observationQuality(primary);
+  const near=nearby?await nearbyStations(key,fetchStation):null;
+  const withNearby=o=>near?{...o,nearby_stations:near.filter(x=>x.station!==o.station),
+    nearby_note:'Other stations configured for this place, each as measured, with its setting. Readings are never averaged or adjusted toward each other.'}:o;
   if(q.usable){
-    const out={...primary,reporting_station:reporting(key,primary)};
+    const out=withNearby({...primary,reporting_station:reporting(key,primary)});
     const rain=primary.latest?.rain_since_9am_mm;
     // Only a missing value is filled from elsewhere; a reported 0.0 is a real measurement and stays.
     if(rain===null||rain===undefined)out.field_fallbacks={rain_since_9am_mm:await rainFieldFallback(key,primary,maxHistory,fetchStation,maxAlternatives,nowMs)};
@@ -231,7 +269,7 @@ export async function currentObservations(key='toowoomba',maxHistory=0,{fetchSta
     tried.push({station:alt,status:r?.status??null,problems:aq.problems});
     if(!aq.usable)continue;
     const want=reporting(key,primary),got=reporting(alt,r);
-    return {...r,
+    return withNearby({...r,
       station:alt,station_label:got.label,requested_station:key,requested_station_label:want.label,
       reporting_station:got,
       latest:{...r.latest,station_name:got.label+' (standing in for '+want.label+')'},
@@ -240,10 +278,10 @@ export async function currentObservations(key='toowoomba',maxHistory=0,{fetchSta
         requested_problems:q.problems,requested_status:primary?.status??null,
         requested_observed_utc:primary?.observed_utc??null,requested_observation_age_minutes:primary?.observation_age_minutes??null,
         note:'These readings are from '+got.label+' (BOM '+got.wmo+'), because '+want.label+' (BOM '+want.wmo+') is '+q.problems.join('; ')+
-          '. Each station keeps its own history; nothing is recorded under the other station.'}};
+          '. Each station keeps its own history; nothing is recorded under the other station.'}});
   }
   // No usable alternative: the station's own response, marked so a reading with no values is never shown as current.
   const missing=primary?.status==='ok'&&!q.usable;
-  return {...primary,...(missing?{status:'missing_observations'}:{}),reporting_station:reporting(key,primary),
-    quality:q,...(plan?{fallback:{active:false,requested_station:key,tried}}:{})};
+  return withNearby({...primary,...(missing?{status:'missing_observations'}:{}),reporting_station:reporting(key,primary),
+    quality:q,...(plan?{fallback:{active:false,requested_station:key,tried}}:{})});
 }

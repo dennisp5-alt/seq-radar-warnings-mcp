@@ -117,7 +117,7 @@ test('archive, verification and history read stations directly, never through th
   for(const f of ['archive.js','verification.js','verification-summary.js','history.js','severe.js','severe-history.js','engine.js'])
     assert.doesNotMatch(readFileSync(new URL('../'+f,import.meta.url),'utf8'),/currentObservations|STATION_FALLBACKS/,f);
   const idx=readFileSync(new URL('../index.js',import.meta.url),'utf8');
-  assert.match(idx,/fallback'\)==='0'\?await stationObservations\(station,0\):await currentObservations\(station,0\)/);
+  assert.match(idx,/fallback'\)==='0'\?await stationObservations\(station,0\):await currentObservations\(station,0,\{nearby:url\.searchParams\.get\('nearby'\)==='1'\}\)/);
 });
 
 test('maxAlternatives caps the stations tried in one request (the app snapshot uses 1)',async()=>{
@@ -142,4 +142,26 @@ test('compatibility: the installed app reads a fallback response as a measured r
   assert.equal(line,'Measured at Nambour (standing in for Sunshine Coast Airport) · 2026-12-20T01:30:00Z · 34 min ago');
   assert.ok(Number.isInteger(r.observation_age_minutes));
   assert.ok(JSON.stringify(r).length<20000,'well under the app response limit');
+});
+
+// AR3: nearby stations alongside the place station (Mooloolah Valley: Sunshine Coast Airport and Nambour, 29 Dec 10 am).
+test('nearby=1: the configured alternative is shown as measured beside a usable place station, with settings; off by default',async()=>{
+  const sun=ok('sunshine','Sunshine Coast Airport',{temperature_c:28.4,dew_point_c:24.2});
+  const nam=ok('nambour','Nambour',{temperature_c:29.7,dew_point_c:24.1});
+  let f=fetcher({sunshine:sun,nambour:nam});
+  const plain=await currentObservations('sunshine',0,{fetchStation:f});
+  assert.equal(plain.nearby_stations,undefined,'no extra request unless asked');
+  assert.deepEqual(f.calls,['sunshine']);
+  f=fetcher({sunshine:sun,nambour:nam});
+  const r=await currentObservations('sunshine',0,{fetchStation:f,nearby:true});
+  assert.equal(r.station,'sunshine'); assert.equal(r.latest.temperature_c,28.4,'the place station is unchanged');
+  assert.equal(r.nearby_stations.length,1);
+  const n=r.nearby_stations[0];
+  assert.equal(n.station,'nambour'); assert.equal(n.station_setting,'hinterland'); assert.equal(n.latest.temperature_c,29.7); assert.equal(n.latest.dew_point_c,24.1);
+  assert.deepEqual(n.station_location,{latitude:-26.64,longitude:152.94});
+  assert.match(r.nearby_note,/never averaged/);
+  // When Nambour is standing in for the airport, it is not listed again as a nearby station.
+  f=fetcher({sunshine:SUNSHINE_STALE,nambour:nam});
+  const fb=await currentObservations('sunshine',0,{fetchStation:f,nearby:true});
+  assert.equal(fb.station,'nambour'); assert.deepEqual(fb.nearby_stations,[]);
 });

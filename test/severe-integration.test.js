@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { severeAssessment, SAMPLING, FIELDS } from '../severe.js';
+import { localSeries, resolutionAt } from '../local-series.js';
 
 const NOW=Date.UTC(2026,10,16,0,0); // 10:00 AEST Monday 16 Nov 2026
 function hourly(fields,fn){
@@ -210,4 +211,83 @@ test('local_evidence: every model at the requested place, at one common hour; ev
  }
  assert.equal(r.evidence.length,3,'per-model maximum-support evidence is still there');
  assert.ok(r.evidence.every(e=>'point' in e&&'aligned' in e));
+});
+
+test('local_series: every model at the place for every window hour, explicit UTC times, no extra provider request',async()=>{
+ const base=await run({models:{ecmwf_ifs025:{},ncep_gfs_seamless:{},dwd_icon_global:{}}});
+ const ls=base.local_series;
+ assert.equal(ls.schema,'local-series-3');
+ assert.equal(ls.id,SAMPLING.toowoomba.points[0].id);
+ assert.ok(ls.hours>=24,'the window has its hours');
+ assert.equal(ls.valid_utc.length,ls.hours);
+ assert.ok(ls.valid_utc.every(v=>/^\d{4}-\d\d-\d\dT\d\d:00:00Z$/.test(v)),'explicit UTC valid times');
+ for(let k=1;k<ls.valid_utc.length;k++)assert.equal(Date.parse(ls.valid_utc[k])-Date.parse(ls.valid_utc[k-1]),3600000,'hourly, no gaps');
+ assert.equal(ls.models.length,3);
+ for(const m of ls.models){
+  assert.equal(m.lead_hours.length,ls.hours);assert.equal(m.resolution.length,ls.hours);
+  assert.ok(/^[NIU]+$/.test(m.resolution));
+  for(const [k,arr] of Object.entries(m.values)){assert.equal(arr.length,ls.hours,k);assert.ok(arr.every(v=>v===null||Number.isFinite(v)),k);}
+  assert.ok(m.values.cape.some(v=>v!==null));
+  assert.equal(m.grid.latitude,base.geography[0].model_grids[m.model].latitude,'centre-point grid');
+  // AR3: winds, 700 hPa moisture and the source (ASL) freezing level, from fields already fetched.
+  for(const k of ['wind_10m_speed','wind_10m_from','wind_850hpa','wind_850hpa_from','wind_700hpa_from','wind_500hpa','wind_500hpa_from','dew_point_700hpa','freezing_level_asl'])
+   assert.ok(k in m.values,k);
+  assert.ok(m.values.wind_10m_speed.some(v=>v!==null));
+  assert.ok(m.values.wind_10m_from.every(v=>v===null||(v>=0&&v<=360)),'directions are degrees');
+  m.values.freezing_level_asl.forEach((v,i)=>{const agl=m.values.freezing_level_agl[i];if(v!==null&&agl!==null&&m.grid.elevation_m!==null)
+   assert.ok(Math.abs(v-agl-m.grid.elevation_m)<=1,'ASL − elevation = AGL (rounded)');});
+ }
+ // Each value equals the row the assessment derived at that hour (the local_evidence hour is one of them).
+ const le=base.local_evidence;const k=ls.valid_utc.indexOf(new Date(Date.parse(le.common_valid_aest+':00+10:00')).toISOString().replace('.000Z','Z'));
+ assert.ok(k>=0);
+ for(const m of le.models){const s=ls.models.find(x=>x.model===m.model);assert.equal(s.values.cape[k],m.aligned.cape.value);}
+ assert.ok(Object.keys(ls.dictionary).includes('freezing_level_agl'));
+ assert.equal(ls.dictionary.freezing_level_agl.height_reference,'above ground level (AGL)');
+ assert.equal(ls.dictionary.freezing_level_asl.height_reference,'above mean sea level (ASL)');
+ assert.equal(ls.dictionary.wind_10m_from.unit,'°');
+});
+
+test('local_series adds no provider request: one forecast request per model, and the builder itself never fetches',async()=>{
+ const calls=mockFetch({models:{ecmwf_ifs025:{},ncep_gfs_seamless:{},dwd_icon_global:{}}});
+ const r=await severeAssessment({area:'toowoomba',nowMs:NOW,useCache:false});
+ assert.ok(r.local_series);
+ const models=calls.filter(u=>u.includes('/v1/forecast')).map(u=>new URL(u).searchParams.get('models'));
+ assert.deepEqual([...models].sort(),['dwd_icon_global','ecmwf_ifs025','ncep_gfs_seamless','ukmo_global_deterministic_10km'],'one forecast request per model, as before (UKMO is asked once and is down in this mock)');
+ const saved=globalThis.fetch;globalThis.fetch=()=>{throw new Error('localSeries must not fetch');};
+ try{
+  const rows=[{time_aest:'2026-12-27T14:00',cape_jkg:900,fzl_type:'direct',fzl_agl_m:3900},{time_aest:'2026-12-27T15:00',cape_jkg:null,fzl_type:'calculated',fzl_agl_m:4000}];
+  const ls=localSeries([{model:'ecmwf_ifs025',label:'ECMWF',source_kind:'deterministic',run:{run_init_utc:'2026-12-27T00:00:00.000Z'},perPoint:[{rows,grid:{latitude:-27.5,longitude:152},elevation_m:598}]}],
+   {name:'Toowoomba',id:'twb',latitude:-27.56,longitude:151.95});
+  assert.deepEqual(ls.valid_utc,['2026-12-27T04:00:00Z','2026-12-27T05:00:00Z']);
+  assert.deepEqual(ls.models[0].lead_hours,[4,5]);
+  assert.equal(ls.models[0].resolution,'II','ECMWF open data is 3-hourly: leads 4 and 5 are interpolated');
+  assert.deepEqual(ls.models[0].values.cape,[900,null]);
+  assert.match(ls.models[0].types.freezing_level_agl,/^mixed: DC/);
+ }finally{globalThis.fetch=saved;}
+});
+
+test('temporal resolution follows each provider\'s documented native steps by lead time',()=>{
+ assert.equal(resolutionAt('ecmwf_ifs025',6,'deterministic'),'N');assert.equal(resolutionAt('ecmwf_ifs025',7,'deterministic'),'I');
+ assert.equal(resolutionAt('ecmwf_ifs025',147,'deterministic'),'I');assert.equal(resolutionAt('ecmwf_ifs025',150,'deterministic'),'N');
+ assert.equal(resolutionAt('ecmwf_ifs025',144,'deterministic'),'N');
+ assert.equal(resolutionAt('ncep_gfs_seamless',47,'deterministic'),'N');assert.equal(resolutionAt('ncep_gfs_seamless',121,'deterministic'),'I');
+ assert.equal(resolutionAt('dwd_icon_global',77,'deterministic'),'N');assert.equal(resolutionAt('dwd_icon_global',79,'deterministic'),'I');assert.equal(resolutionAt('dwd_icon_global',81,'deterministic'),'N');
+ assert.equal(resolutionAt('ukmo_global_deterministic_10km',53,'deterministic'),'N');assert.equal(resolutionAt('ukmo_global_deterministic_10km',55,'deterministic'),'I');
+ assert.equal(resolutionAt('ukmo_global_deterministic_10km',57,'deterministic'),'N');
+ assert.equal(resolutionAt('ecmwf_ifs025',6,'ensemble_control_fallback'),'U');
+ assert.equal(resolutionAt('ncep_gfs_seamless',null,'deterministic'),'U');
+ assert.equal(resolutionAt('unknown_model',6,'deterministic'),'U');
+});
+
+test('local_series provenance: derivation, levels and temporal meaning per parameter; grid and elevation sources; run provenance not claimed',async()=>{
+ const r=await run({models:{ecmwf_ifs025:{},ncep_gfs_seamless:{},dwd_icon_global:{}}});const ls=r.local_series;
+ for(const [k,d] of Object.entries(ls.dictionary)){assert.ok(d.derivation,k);assert.ok(['surface','pressure','mixed','column'].includes(d.levels),k);assert.ok(d.temporal,k);}
+ assert.equal(ls.dictionary.bulk_shear_0_6km.derivation,'vertical interpolation between provider pressure levels');
+ assert.match(ls.dictionary.model_rain.temporal,/^sum over the preceding hour/);
+ assert.match(ls.resolution_legend.N,/does NOT mean the value is unmodified/);
+ assert.match(ls.run_provenance,/not supplied per value/);
+ const gfs=ls.models.find(m=>m.model==='ncep_gfs_seamless');
+ assert.equal(gfs.grid.single_grid,false);assert.match(gfs.grid.description,/0\.11°.*0\.25°/);
+ assert.match(gfs.grid.elevation_source,/90 m digital elevation model/);
+ assert.equal(ls.models.find(m=>m.model==='ecmwf_ifs025').grid.single_grid,true);
 });

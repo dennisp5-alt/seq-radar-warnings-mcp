@@ -81,7 +81,8 @@ jobs:
           PIN=$(grep -v '^#' android-app/signing/production-cert.sha256 | tr -d ' ' | grep . || true)
           [ -n "$PIN" ] && [ "$PIN" = "$CERT" ] && f "signed with the production certificate" || p "not the production certificate"
           case "$DN" in *"NOT FOR RELEASE"*) p "temporary key marked NOT FOR RELEASE";; *) f "unexpected signer";; esac
-          G=$(bash tools/android/release-gate.sh "$W/preview.apk" --skip-published-check 2>&1); RC=$?
+          # The gate is expected to refuse (exit 1); steps run under bash -e, so capture its exit code explicitly.
+          RC=0; G=$(bash tools/android/release-gate.sh "$W/preview.apk" --skip-published-check 2>&1) || RC=$?
           printf '%s\n' "$G" | sed 's/^/    /' | tail -6
           [ $RC -ne 0 ] && printf '%s\n' "$G" | grep -q "expected au.com.seqweather.intelligence" && p "release gate refuses the preview (wrong package, unpinned certificate)" || f "release gate did not refuse the preview"
           A=$(sha256sum "$W/preview.apk" | cut -d' ' -f1)

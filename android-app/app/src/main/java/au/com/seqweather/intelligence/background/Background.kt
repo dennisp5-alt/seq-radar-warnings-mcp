@@ -122,9 +122,10 @@ object Widgets {
             java.time.Instant.parse(state.observations.payload?.optString("observed_utc")).toEpochMilli()
         }.getOrNull()
         val warnings = state.warnings.payload
-        val warningsKnown = warnings != null && warnings.optString("status") !in setOf("unavailable", "error", "") &&
-            System.currentTimeMillis() - state.warnings.receivedMs < 3 * 3_600_000L
-        val matches = WarningAlerts.matched(state.warnings).size
+        val warningsKnown = warnings != null && warningsCurrent(warnings.optString("status"),
+            if (warnings.has("feed_ok") && !warnings.isNull("feed_ok")) warnings.optBoolean("feed_ok") else null,
+            state.warnings.receivedMs, System.currentTimeMillis())
+        val matches = WarningAlerts.matched(state.warnings, place.id).size
         val now = ZonedDateTime.now(ForecastRules.ZONE)
         val day = ForecastRules.forecastDay(now)
         val bom = parseBom(state.bom).firstOrNull { it.date == day }
@@ -165,44 +166,66 @@ object WarningAlerts {
     private const val CHANNEL = "area_warnings"
     private fun prefs(c: Context) = c.getSharedPreferences("seq_warning_alerts", Context.MODE_PRIVATE)
 
-    /** (id, title) for each feed entry the service matched to the area. */
-    fun matched(feed: FeedData): List<Pair<String, String>> {
+    /** Feed entries, with the fields notifications and the widget need. */
+    fun entries(feed: FeedData): List<WarningEntry> {
         val list = feed.payload?.optJSONArray("warnings") ?: return emptyList()
         return (0 until list.length()).mapNotNull { i ->
             val w = list.optJSONObject(i) ?: return@mapNotNull null
-            if (w.optString("regional_screen") != "possible_regional_match") return@mapNotNull null
-            val title = w.optString("title").ifBlank { return@mapNotNull null }
-            (title + "|" + w.optString("issued")) to title
+            fun str(k: String) = w.optString(k).takeIf { it.isNotBlank() && it != "null" }
+            WarningEntry(w.optString("title"), str("issued"), str("source"), str("url"), str("regional_screen"),
+                if (w.has("active") && !w.isNull("active")) w.optBoolean("active") else null, str("validity"), str("expires"))
         }
     }
 
-    /** Records what has been seen, and with [notify] posts anything new. The app's own refreshes only record. */
+    /** (key, title) for each entry matched to the area that is not known to be over (expired, cancelled or final). */
+    fun matched(feed: FeedData, placeId: String, nowMs: Long = System.currentTimeMillis()): List<Pair<String, String>> =
+        entries(feed).filter { notifiable(it, nowMs) }.map { noticeKey(placeId, it) to it.title }
+
+    /** Records what has been seen for this place, and with [notify] posts anything new. The app's own refreshes only record. */
+    /** History in SharedPreferences (format 2), migrating the released app's history once. Writes are synchronous. */
+    private class PrefsStore(private val p: android.content.SharedPreferences, private val currentPlaceId: String) : NoticeStore {
+        override fun load(): NoticeState {
+            if (!p.getBoolean("migrated_v2", false)) {
+                val oldInit = runCatching { if (p.contains("initialised")) p.getBoolean("initialised", false) else null }
+                val oldSeen = runCatching { p.getStringSet("seen", null)?.toSet() }
+                val readable = oldInit.isSuccess && oldSeen.isSuccess && !(p.contains("seen") && oldInit.getOrNull() == null)
+                val migrated = migrateLegacy(oldSeen.getOrNull(), oldInit.getOrNull(), readable, currentPlaceId)
+                save(migrated)
+                p.edit().putBoolean("migrated_v2", true).remove("seen").remove("initialised").commit()
+                return migrated
+            }
+            return NoticeState(
+                seen = p.getString("seen_v2", null)?.split('\n')?.filter { it.isNotEmpty() } ?: emptyList(),
+                initialisedPlaces = p.getStringSet("initialised_places", emptySet())?.toSet() ?: emptySet(),
+                legacySeen = p.getStringSet("legacy_seen", emptySet())?.toSet() ?: emptySet(),
+                consolidatePlaces = p.getStringSet("consolidate_places", emptySet())?.toSet() ?: emptySet())
+        }
+        override fun save(s: NoticeState) {
+            p.edit().putString("seen_v2", s.seen.joinToString("\n")).putStringSet("initialised_places", s.initialisedPlaces)
+                .putStringSet("legacy_seen", s.legacySeen).putStringSet("consolidate_places", s.consolidatePlaces).commit()
+        }
+    }
+
+    /** Records what has been seen for this place, and with [notify] posts anything new. The app's own refreshes only record. */
     fun check(c: Context, feed: FeedData, place: WeatherPlace, notify: Boolean) {
-        if (feed.payload == null || feed.isCached || feed.status in setOf("unavailable", "error")) return
-        val current = matched(feed)
-        val p = prefs(c)
-        val seen = p.getStringSet("seen", emptySet()) ?: emptySet()
-        val fresh = newWarnings(current.map { it.first }, seen, p.getBoolean("initialised", false))
-        p.edit().putStringSet("seen", (seen + current.map { it.first }).toList().takeLast(200).toSet())
-            .putBoolean("initialised", true).apply()
-        if (!notify || fresh.isEmpty() || !BackgroundSettings.warningAlerts(c) || !allowed(c)) return
+        val payload = feed.payload ?: return
+        // A saved copy, a failed or an unread retrieval never changes the history and never notifies.
+        if (!usableForNotices(feed.isCached, feed.status, if (payload.has("feed_ok")) payload.optBoolean("feed_ok") else null,
+                payload.optJSONArray("warnings") != null)) return
+        val plan = NoticeChecks.run(PrefsStore(prefs(c), place.id), place.id, entries(feed), System.currentTimeMillis())
+        if (!notify || (plan.notify.isEmpty() && plan.consolidated == null) || !BackgroundSettings.warningAlerts(c) || !allowed(c)) return
         val manager = c.getSystemService(NotificationManager::class.java) ?: return
         manager.createNotificationChannel(NotificationChannel(CHANNEL, "Area warnings",
-            NotificationManager.IMPORTANCE_HIGH).apply { description = "New BOM warnings matched to your chosen area" })
+            NotificationManager.IMPORTANCE_HIGH).apply { description = "Official warnings (BOM and Queensland Government) matched to your chosen area" })
         val open = PendingIntent.getActivity(c, 1, Intent(c, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        current.filter { it.first in fresh }.forEach { (id, title) ->
-            val note = android.app.Notification.Builder(c, CHANNEL)
-                .setSmallIcon(R.drawable.ic_launcher_monochrome)
-                .setColor(Color.parseColor("#FFB547"))
-                .setContentTitle("BOM warning · ${place.label}")
-                .setContentText(title)
-                .setStyle(android.app.Notification.BigTextStyle().bigText(
-                    "$title\n\nMatched to your area by keywords. Check the official BOM warning for details and exact areas."))
-                .setContentIntent(open).setAutoCancel(true).build()
-            manager.notify(id.hashCode(), note)
-        }
+        fun post(id: Int, title: String, text: String, body: String) = manager.notify(id, android.app.Notification.Builder(c, CHANNEL)
+            .setSmallIcon(R.drawable.ic_launcher_monochrome).setColor(Color.parseColor("#FFB547"))
+            .setContentTitle(title).setContentText(text).setStyle(android.app.Notification.BigTextStyle().bigText(body))
+            .setContentIntent(open).setAutoCancel(true).build())
+        plan.consolidated?.let { cn -> post(("consolidated|" + place.id).hashCode(), cn.title(place.label), "${cn.entries.size} current official warning(s)", cn.body()) }
+        plan.notify.forEach { n -> post(noticeKey(place.id, n.entry).hashCode(), n.title(place.label), n.entry.title, n.body()) }
     }
 
     fun allowed(c: Context) = Build.VERSION.SDK_INT < 33 ||

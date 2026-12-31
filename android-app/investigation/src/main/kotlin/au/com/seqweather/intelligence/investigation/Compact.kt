@@ -63,6 +63,14 @@ object Compact {
             m[sec] = Json.Obj(x)
             note("$sec.records[].values[].retrieved_utc", "the section's retrieved_utc, identical for every value")
         }
+        // Bureau links: every link keeps its title, page, kind, product ids, levels, timing and terms; the not-collected list and per-link notes are in the full export.
+        (m["bom_viewers"] as? Json.Obj)?.let { bv ->
+            val x = LinkedHashMap(bv.members)
+            x["links"] = Json.arr(bv.arr("links").map { l -> Json.Obj(LinkedHashMap((l as Json.Obj).members).also { it.remove("note") }) })
+            x["not_collected"] = Json.Null
+            m["bom_viewers"] = Json.Obj(x)
+            note("bom_viewers", "every link's title, page, kind, product ids, model, levels, timing and reuse terms; per-link notes and the list of Bureau products the app does not collect are in the full export")
+        }
         extra.forEach { it(m, ::note) }
         m["export_detail"] = Json.obj("option" to Json.Str(Detail.COMPACT.id), "title" to Json.Str(Detail.COMPACT.title),
             "note" to Json.Str("A summary of the same evidence as the Full evidence export (same evidence hash and validation). Every finding, warning state, " +

@@ -49,6 +49,10 @@ class ConsolidationObservationTest {
         }
         val md = InvestigationEngine.export(withFallback(), Profile.STANDARD, Format.MARKDOWN, Fixtures.T_REF).content
         assertTrue(md.contains("Rain at another station (the place station reported none): Rain since 9 am 4.2 mm, measured at Maroochydore Airport (94569)"))
+        // The alternative station is attributed like every other Bureau item (provenance record, layer 1).
+        val rec = ReportBuilder.build(withFallback(), Profile.DEEP, null).obj("bom_provenance")!!.arr("records").first { it.str("shown_in") == "observations.place_station.rain_alternative" }
+        assertEquals("2026-12-27T03:30:00Z", rec.str("observed_utc")); assertTrue(rec.str("item")!!.contains("Maroochydore Airport (94569)"))
+        assertTrue(ReportBuilder.build(withFallback(), Profile.DEEP, null).obj("validation")!!.bool("passed")!!)
         // Without a fallback in the payload, nothing is invented.
         assertEquals(Json.Null, ReportBuilder.build(Fixtures.mooloolah(), Profile.DEEP, null).obj("observations")!!.obj("place_station")!!["rain_alternative"])
     }

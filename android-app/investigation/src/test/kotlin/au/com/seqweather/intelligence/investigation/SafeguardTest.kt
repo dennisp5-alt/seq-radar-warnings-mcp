@@ -227,7 +227,7 @@ class SafeguardTest {
         val r = report(Fixtures.toowoomba(override = mapOf(FeedKind.SEVERE to severeHigh, FeedKind.BOM_FORECAST to bom)))
         // AR3: a précis without storm wording is not an official prediction of no storms, so it is never a contradiction.
         assertTrue(texts(r, "conflicting").none { it.startsWith(date) })
-        val cmp = r.obj("forecasts")!!.obj("official_bom")!!.arr("comparison_with_app").first { it.str("date_aest") == date }
+        val cmp = r.obj("forecasts")!!.obj("official_vs_app")!!.arr("comparisons").first { it.str("date_aest") == date }
         assertEquals(false, cmp.bool("contradiction"))
         assertTrue(cmp.str("relation") ?: "", cmp.str("relation") in setOf("no_explicit_storm_wording", "consistent"))
     }

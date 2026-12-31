@@ -8,7 +8,7 @@ name: Android Investigation export — verification (feature branch; no signing 
 # No signing secret is used. A staging APK is uploaded only when the head commit message contains [staging-apk].
 on:
   push:
-    branches: ['feature/investigation-export', 'investigation/local-series']
+    branches: ['feature/investigation-export', 'investigation/local-series', 'investigation/bom-provenance']
 permissions:
   contents: read
 concurrency:

@@ -40,8 +40,9 @@ data class WeatherPlace(
         val TOOWOOMBA = WeatherPlace("toowoomba", "Toowoomba", "Darling Downs",
             "toowoomba", "Toowoomba BOM station", "toowoomba", "toowoomba", "toowoomba",
             "https://www.bom.gov.au/places/qld/toowoomba/forecast/")
+        // Brisbane city station (BOM 94576) from 22 Dec 2026 (owner-approved); Brisbane Airport is its fallback on the server.
         val BRISBANE = WeatherPlace("brisbane", "Brisbane", "Greater Brisbane",
-            "brisbane", "Brisbane Airport BOM station", "brisbane", "brisbane", "brisbane",
+            "brisbanecity", "Brisbane BOM station (city)", "brisbane", "brisbane", "brisbane",
             "https://www.bom.gov.au/places/qld/brisbane/forecast/")
         val MOOLOOLAH = WeatherPlace("mooloolah", "Mooloolah Valley", "Sunshine Coast hinterland",
             "sunshine", "Sunshine Coast Airport BOM station (regional)",

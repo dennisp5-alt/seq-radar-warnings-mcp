@@ -1,0 +1,49 @@
+package au.com.seqweather.intelligence.data
+
+import au.com.seqweather.intelligence.investigation.FeedKind
+import au.com.seqweather.intelligence.investigation.FeedSnapshot
+import au.com.seqweather.intelligence.investigation.InvestigationInput
+import au.com.seqweather.intelligence.investigation.PlaceRef
+import java.time.Instant
+
+/**
+ * Turns the app's cached feeds into the engine's immutable snapshot. It reads only what the app already holds in
+ * memory, makes no request, and passes the reference time explicitly (the engine never reads a clock).
+ * The place goes by name and id only; the app never passes coordinates to the engine.
+ */
+object InvestigationSnapshot {
+    /** The app's own saved-copy rules (ForecastRules), in minutes, per feed. Feeds without a rule get none. */
+    val STALE_AFTER_MINUTES: Map<FeedKind, Long> = mapOf(
+        FeedKind.SEVERE to ForecastRules.SEVERE_SAVED_MAX_MS / 60_000,
+        FeedKind.ATMOSPHERE to ForecastRules.ATMOS_SAVED_MAX_MS / 60_000,
+        FeedKind.OUTLOOK to ForecastRules.OUTLOOK_SAVED_MAX_MS / 60_000,
+        FeedKind.BOM_FORECAST to ForecastRules.BOM_SAVED_MAX_MS / 60_000,
+        FeedKind.GLANCE to ForecastRules.GLANCE_SAVED_MAX_MS / 60_000,
+    )
+
+    private fun feedFor(kind: FeedKind, s: WeatherUiState): FeedData = when (kind) {
+        FeedKind.WARNINGS -> s.warnings
+        FeedKind.OBSERVATIONS -> s.observations
+        FeedKind.SEVERE -> s.severe
+        FeedKind.ATMOSPHERE -> s.atmosphere
+        FeedKind.FORECAST -> s.forecast
+        FeedKind.OUTLOOK -> s.outlook
+        FeedKind.GLANCE -> s.glance
+        FeedKind.BOM_FORECAST -> s.bom
+        FeedKind.SEVERE_VERIFICATION -> s.severeVerification
+        FeedKind.SKILL -> s.skill
+        FeedKind.RADAR -> s.radar
+    }
+
+    fun from(state: WeatherUiState, appVersion: String, referenceTime: Instant): InvestigationInput {
+        val feeds = FeedKind.entries.map { k ->
+            val f = feedFor(k, state)
+            val stale = STALE_AFTER_MINUTES[k]
+            FeedSnapshot(k, f.payload?.toString(), f.receivedMs.takeIf { it > 0 }?.let { Instant.ofEpochMilli(it) }, f.isCached,
+                f.error, stale, stale?.let { "the app shows a saved copy for at most $it minutes" })
+        }
+        val p = state.place
+        return InvestigationInput(PlaceRef(p.id, p.label, p.region, p.isTown), appVersion, referenceTime, feeds,
+            observationOldMinutes = ForecastRules.OBSERVATION_OLD_MINUTES.toLong())
+    }
+}

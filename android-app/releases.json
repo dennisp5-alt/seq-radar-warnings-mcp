@@ -1,0 +1,7 @@
+{
+  "note": "Android versions actually published (GitHub release with the APK). The development build in app/build.gradle.kts may be newer and unpublished. appview.js ANDROID_LATEST_RELEASE must equal latest_published (test/audit-020). Update both only when a version is really published.",
+  "latest_published": "0.9.2",
+  "published": [
+    { "version": "0.9.2", "version_code": 28, "tag": "seq-weather-android-v0.9.2", "published_utc": "2026-12-05T02:59:46Z" }
+  ]
+}

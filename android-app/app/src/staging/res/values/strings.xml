@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Staging (test-only) launcher label, so the private test build is never mistaken for the released app. -->
+<resources>
+    <string name="app_name">SEQ Weather TEST inv1</string>
+</resources>

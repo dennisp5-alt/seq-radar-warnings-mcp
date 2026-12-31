@@ -122,9 +122,21 @@ test('audit 2: technical text has every section, labels missing data, and exclud
  assert.doesNotMatch(src,/engine-access|engineReport|matchedRecords|shadow_diagnostics|modelDiagnostics/,'no private engine or shadow sources');
 });
 
-test('audit 3: connector names the latest Android release (kept equal to build.gradle) and not the installed one',()=>{
+test('audit 3: connector names the latest published Android release (from the release record) and not the installed one',()=>{
+ // The development build (build.gradle) and the latest published release are separate: the build is either that
+ // release or a newer, unpublished one with a higher version code. The connector names only what was published.
  const gradle=readFileSync(new URL('../android-app/app/build.gradle.kts',import.meta.url),'utf8');
- assert.equal(ANDROID_LATEST_RELEASE,/versionName = "([^"]+)"/.exec(gradle)[1]);
+ const rec=JSON.parse(readFileSync(new URL('../android-app/releases.json',import.meta.url),'utf8'));
+ const pub=rec.published.find(r=>r.version===rec.latest_published);
+ assert.ok(pub,'latest_published is in the published list');
+ assert.equal(ANDROID_LATEST_RELEASE,rec.latest_published);
+ assert.equal(androidInfo().latest_release_url,'https://github.com/dennisp5-alt/seq-radar-warnings-mcp/releases/tag/'+pub.tag);
+ const build=/versionName = "([^"]+)"/.exec(gradle)[1],code=Number(/versionCode = (\d+)/.exec(gradle)[1]);
+ const cmp=(x,y)=>{const a=x.split('.').map(Number),b=y.split('.').map(Number);for(let i=0;i<3;i++)if((a[i]||0)!==(b[i]||0))return (a[i]||0)-(b[i]||0);return 0;};
+ if(build===pub.version)assert.equal(code,pub.version_code,'same version, same version code');
+ else{assert.ok(cmp(build,pub.version)>0,'build '+build+' is newer than published '+pub.version);assert.ok(code>pub.version_code,'version code '+code+' > '+pub.version_code);
+  assert.ok(!rec.published.some(r=>r.version===build),'an unpublished build is not listed as published');}
+ for(const r of rec.published)assert.match(r.tag,/^seq-weather-android-v\d+\.\d+\.\d+$/);
  const a=androidInfo();assert.equal(a.installed_version,null);assert.match(a.installed_note,/not reported to the server/);
  const av=readFileSync(new URL('../appview.js',import.meta.url),'utf8');
  assert.match(av,/severe_v2:a\.severe_v2/);assert.match(av,/models_v2:a\.models_v2/);assert.match(av,/scope:a\.scope/);

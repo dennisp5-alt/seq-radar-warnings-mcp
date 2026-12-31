@@ -11,29 +11,37 @@ android {
         applicationId = "au.com.seqweather.intelligence"
         minSdk = 26
         targetSdk = 36
-        versionCode = 28
-        versionName = "0.9.2"
+        versionCode = 30
+        versionName = "0.9.4"
+        // versionCodeOverride exists only for the CI install test, which builds a second, higher version.
+        (project.findProperty("versionCodeOverride") as String?)?.toInt()?.let { versionCode = it }
         // The service the app reads. Production unless a staging build overrides it.
         buildConfigField("String", "API_BASE", "\"https://seq-radar-warnings-mcp.dennisp5.workers.dev\"")
     }
-    // One fixed key for test builds, so each new APK installs over the last. See signing/README.md.
+    // Release signing comes only from the protected release job (GitHub environment "android-release"), which reads
+    // the owner's keystore from environment secrets. The keystore and its passwords are never in this repository.
+    // Without them a release build is unsigned and tools/android/release-gate.sh refuses it. Debug and staging builds
+    // use each machine's own debug key and are never published. The old test key is compromised: see signing/README.md.
+    val releaseKeystore: String? = System.getenv("SEQ_RELEASE_KEYSTORE")
     signingConfigs {
-        create("test") {
-            storeFile = rootProject.file("signing/seq-weather-test.jks")
-            storePassword = "seqweather-test"
-            keyAlias = "seqweather"
-            keyPassword = "seqweather-test"
+        if (!releaseKeystore.isNullOrBlank()) create("release") {
+            storeFile = file(releaseKeystore)
+            storeType = "pkcs12"
+            storePassword = System.getenv("SEQ_RELEASE_STORE_PASSWORD")
+            keyAlias = System.getenv("SEQ_RELEASE_KEY_ALIAS")
+            keyPassword = System.getenv("SEQ_RELEASE_KEY_PASSWORD")
         }
     }
     buildTypes {
         release {
+            isDebuggable = false
+            if (!releaseKeystore.isNullOrBlank()) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
         debug {
             isDebuggable = true
-            signingConfig = signingConfigs.getByName("test")
         }
         // Test-only build pointed at a temporary local staging Worker (CI emulator). Separate app id.
         create("staging") {
@@ -71,6 +79,8 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("androidx.work:work-runtime-ktx:2.10.1")
+    // Investigation Export Engine (this repository's own pure Kotlin/JVM module; no third-party runtime dependency).
+    implementation(project(":investigation"))
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
     // Rendered-screen tests only (Robolectric draws the Compose UI to PNG); nothing ships in the app.

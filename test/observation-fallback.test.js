@@ -14,10 +14,11 @@ const SUNSHINE_STALE={status:'stale_observations',station:'sunshine',station_lab
   relative_humidity_percent:null,wind_kmh:null,gust_kmh:null,rain_since_9am_mm:null,pressure_msl_hpa:null},history:[]};
 const fetcher=map=>{const calls=[];const f=async(k)=>{calls.push(k);return structuredClone(map[k]??{status:'unavailable_not_zero',station:k});};f.calls=calls;return f;};
 
-test('configured alternatives: Nambour for Sunshine Coast Airport; Brisbane city then Archerfield for Brisbane Airport; no others',()=>{
+test('configured alternatives: Nambour for Sunshine Coast Airport; Brisbane city then Archerfield for Brisbane Airport; Brisbane Airport then Archerfield for Brisbane city; no others',()=>{
   assert.deepEqual([...STATION_FALLBACKS.sunshine.use],['nambour']);
   assert.deepEqual([...STATION_FALLBACKS.brisbane.use],['brisbanecity','archerfield']);
-  assert.deepEqual(Object.keys(STATION_FALLBACKS).sort(),['brisbane','sunshine']);
+  assert.deepEqual([...STATION_FALLBACKS.brisbanecity.use],['brisbane','archerfield']);   // owner-approved 22 Dec 2026
+  assert.deepEqual(Object.keys(STATION_FALLBACKS).sort(),['brisbane','brisbanecity','sunshine']);
   for(const k of ['toowoomba','warwick','kingaroy']) assert.equal(STATION_FALLBACKS[k],undefined,k+' has no alternative that reads like it');
 });
 
@@ -31,6 +32,21 @@ test('Brisbane: tries Brisbane city first, then Archerfield; the reporting stati
   r=await currentObservations('brisbane',0,{fetchStation:f});
   assert.deepEqual(f.calls,['brisbane','brisbanecity','archerfield']); assert.equal(r.station,'archerfield');
   assert.equal(r.reporting_station.wmo,'94575'); assert.equal(r.fallback.requested_wmo,'94578');
+});
+
+test('Brisbane city (the Brisbane place\'s station from 22 Dec): Brisbane Airport first, then Archerfield; the reporting station is named',async()=>{
+  const stale={...ok('brisbanecity','Brisbane'),status:'stale_observations',observation_age_minutes:300};
+  let f=fetcher({brisbanecity:stale,brisbane:ok('brisbane','Brisbane Airport'),archerfield:ok('archerfield','Archerfield')});
+  let r=await currentObservations('brisbanecity',0,{fetchStation:f});
+  assert.deepEqual(f.calls,['brisbanecity','brisbane']); assert.equal(r.station,'brisbane');
+  assert.equal(r.latest.station_name,'Brisbane Airport (standing in for Brisbane)'); assert.equal(r.reporting_station.wmo,'94578');
+  assert.equal(r.fallback.requested_wmo,'94576');
+  f=fetcher({brisbanecity:stale,brisbane:{status:'unavailable_not_zero',station:'brisbane'},archerfield:ok('archerfield','Archerfield')});
+  r=await currentObservations('brisbanecity',0,{fetchStation:f});
+  assert.deepEqual(f.calls,['brisbanecity','brisbane','archerfield']); assert.equal(r.station,'archerfield');
+  // A working city station is used as it is: no other station is asked.
+  f=fetcher({brisbanecity:ok('brisbanecity','Brisbane')}); r=await currentObservations('brisbanecity',0,{fetchStation:f});
+  assert.deepEqual(f.calls,['brisbanecity']); assert.equal(r.fallback,undefined);
 });
 
 test('a fallback always carries the reporting station\'s own measured reading and time, never a model value',async()=>{

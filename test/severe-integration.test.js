@@ -196,3 +196,18 @@ test('warning types: severe weather warnings are shown, not only thunderstorm wa
  assert.equal(warningType({title:'Thunderstorm Warning'}),'thunderstorm');
  assert.equal(warningType({title:'Marine Wind Warning'}),'other');
 });
+
+test('local_evidence: every model at the requested place, at one common hour; evidence[] unchanged',async()=>{
+ const r=await run({models:{ecmwf_ifs025:{},ncep_gfs_seamless:{},dwd_icon_global:{}}});
+ const le=r.local_evidence;
+ assert.equal(le.id,SAMPLING.toowoomba.points[0].id);
+ assert.ok(le.common_valid_aest,'a common hour exists');
+ assert.equal(le.models.length,3);
+ for(const m of le.models){
+  assert.equal(m.valid_time_aest,le.common_valid_aest);
+  assert.equal(m.grid.latitude,r.geography[0].model_grids[m.model].latitude,'grid of the centre point');
+  assert.ok(m.aligned.cape&&m.aligned.bulk_shear_0_6km&&m.aligned.low_level_shear);
+ }
+ assert.equal(r.evidence.length,3,'per-model maximum-support evidence is still there');
+ assert.ok(r.evidence.every(e=>'point' in e&&'aligned' in e));
+});

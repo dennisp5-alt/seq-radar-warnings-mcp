@@ -1,0 +1,44 @@
+{
+ "id": "tgt-p1-2027-01-01-c59a3454",
+ "name": "P1 2027-01-01",
+ "places": [
+  {
+   "id": "mooloolah_valley",
+   "name": "Mooloolah Valley",
+   "lat": -26.765,
+   "lon": 152.96,
+   "coords_from": "registry"
+  },
+  {
+   "id": "toowoomba",
+   "name": "Toowoomba",
+   "lat": -27.5425,
+   "lon": 151.9134,
+   "coords_from": "registry"
+  }
+ ],
+ "region": null,
+ "days_aest": [
+  "2027-01-02",
+  "2027-01-03",
+  "2027-01-04",
+  "2027-01-05"
+ ],
+ "focus_day": "2027-01-02",
+ "window": null,
+ "hazards": [
+  "general",
+  "heat",
+  "heavy_rain",
+  "thunderstorms",
+  "tropical"
+ ],
+ "offshore": true,
+ "created_utc": "2026-12-31T10:07:19Z",
+ "fetch": {
+  "start_date": "2027-01-01",
+  "end_date": "2027-01-05"
+ },
+ "status": "saved",
+ "api_calls_on_save": 0
+}

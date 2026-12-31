@@ -1,5 +1,6 @@
 package au.com.seqweather.intelligence.ui
 
+import au.com.seqweather.intelligence.BuildConfig
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -71,10 +72,11 @@ fun HeaderBar(section: String, isRefreshing: Boolean, place: WeatherPlace,
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("SEQ WEATHER", fontSize = 16.sp, fontWeight = FontWeight.Bold,
-                        color = TextMain, letterSpacing = 1.3.sp)
-                    Text("INTELLIGENCE  /  $section", fontSize = 10.sp,
-                        color = Cyan, letterSpacing = 1.2.sp)
+                    // DWIE Preview test app: named on every screen, so it is never mistaken for SEQ Weather.
+                    Text(if (BuildConfig.PREVIEW) "DWIE PREVIEW" else "SEQ WEATHER", fontSize = 16.sp, fontWeight = FontWeight.Bold,
+                        color = if (BuildConfig.PREVIEW) Amber else TextMain, letterSpacing = 1.3.sp)
+                    Text((if (BuildConfig.PREVIEW) "TEST BUILD" else "INTELLIGENCE") + "  /  $section", fontSize = 10.sp,
+                        color = if (BuildConfig.PREVIEW) Amber else Cyan, letterSpacing = 1.2.sp)
                 }
                 IconButton(onClick = onBriefing) {
                     Icon(Icons.Filled.Campaign, contentDescription = "Forecast briefing and sharing", tint = TextMain)

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DWIE Preview test variant: a separate app beside SEQ Weather, so its name and widgets are never confused with it. -->
+<resources>
+    <string name="app_name">DWIE Preview</string>
+    <string name="widget_small_label">DWIE Preview · small</string>
+    <string name="widget_medium_label">DWIE Preview · forecast</string>
+</resources>

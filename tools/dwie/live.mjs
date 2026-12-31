@@ -7,6 +7,7 @@ import { BudgetGuard, dayAest } from '../../dwie/budget.js';
 import { weightOfUrl, PLACES } from '../../dwie/adapters.js';
 import { source } from '../../dwie/registry.js';
 import { profileDiagnostics, nativeFlags } from '../../dwie/diagnostics.js';
+import { atmosDiagnostics } from '../../dwie/atmos.js';
 import { readStation, STATIONS, ObservationCache } from '../../dwie/observations.js';
 import { ENSEMBLES, RESEARCH_ENSEMBLES, parseMembers, stepStats, rainDays, temperatureRanges, clusterMembers, timingSpread, familyAgreement, cycleChange, accumulate, calendarDayAest, bomDayEnding, extremes } from '../../dwie/ensembles.js';
 import { createHash } from 'node:crypto';
@@ -38,7 +39,7 @@ async function productionUsage() {
 
 // Phase 3 accounting: reserve this run's maximum Open-Meteo spend in the durable ledger BEFORE any request (fail
 // closed); the guard then enforces production priority, the 429 policy and the hourly limit within that reservation.
-const ESTIMATE = { gridded_smoke: 110, grid_audit: 12, profiles: 90, ensembles: 170, ensembles2: 155, christmas: 40, christmas_ens1: 210, christmas_ens2: 295, 'profiles+ensembles': 260 };
+const ESTIMATE = { gridded_smoke: 110, grid_audit: 12, profiles: 90, ensembles: 170, ensembles2: 155, christmas: 40, christmas_ens1: 210, christmas_ens2: 295, 'profiles+ensembles': 260, profiles4: 70 };   // profiles4: 4 × weightOfUrl (2 places × 84 vars / 10) = 67.2
 if (TARGET_TASK) ESTIMATE[task] = targetCost(TGT, TARGET_TASK).reserve;   // computed from the exact URLs before any request
 const RUN_ID = `${ENV}:${task}:${process.env.GITHUB_RUN_ATTEMPT || '1'}`;
 const needsApi = (ESTIMATE[task] || 0) > 0;
@@ -128,6 +129,51 @@ async function profiles() {
       native_step_hours: stepH, weighted: weightOfUrl(url), places: per };
   }
   writeFileSync(`${OUT}/profiles-raw-${tag}.json.gz`, gzipSync(JSON.stringify(raw)));
+}
+
+// ------------------------------------------------------------------ 1 Jan 2027 expansion: production-model profiles
+// The four production models, each in its OWN request (one model, one run, one product per profile), at 1000–200 hPa
+// including vertical velocity, plus boundary-layer height. Records, per model, which variables at which levels came back
+// (stage B: no assumed parity), its run identity and native step, then stage D–F diagnostics per valid time.
+const P4_MODELS = [['ecmwf_ifs025', 'ecmwf_ifs025', 'ecmwf_ifs025'], ['ncep_gfs_seamless', 'gfs_seamless', 'ncep_gfs025'],
+  ['dwd_icon_global', 'icon_global', 'dwd_icon'], ['ukmo_global_deterministic_10km', 'ukmo_global_deterministic_10km', 'ukmo_global_deterministic_10km']];
+const P4_SURF = [...SURF, 'boundary_layer_height', 'convective_inhibition', 'lifted_index', 'freezing_level_height', 'total_column_integrated_water_vapour'];
+const P4_VARS = ['temperature', 'dew_point', 'relative_humidity', 'geopotential_height', 'wind_speed', 'wind_direction', 'vertical_velocity'];
+const P4_LV = LEVELS.flatMap(p => P4_VARS.map(v => `${v}_${p}hPa`));
+const P4_PLACES = ['toowoomba', 'mooloolah_valley'];
+async function profiles4() {
+  const raw = {};
+  for (const [id, model, metaName] of P4_MODELS) {
+    const s = { api: 'forecast', meta: metaName };
+    const q = new URLSearchParams({ latitude: P4_PLACES.map(p => PLACES[p][0]).join(','), longitude: P4_PLACES.map(p => PLACES[p][1]).join(','), hourly: [...P4_SURF, ...P4_LV].join(','),
+      models: model, forecast_days: '3', timezone: 'GMT', temporal_resolution: 'native' });
+    const url = `https://api.open-meteo.com/v1/forecast?${q}`;
+    const m0 = await meta(s), res = await om(url, weightOfUrl(url)), m1 = await meta(s);
+    if (res.status !== 200) { result.items[id] = { status: res.status, reason: res.reason, weighted: weightOfUrl(url) }; continue; }
+    const blocks = Array.isArray(res.json) ? res.json : [res.json];
+    const stepH = m0?.temporal_resolution_seconds ? m0.temporal_resolution_seconds / 3600 : null;
+    const init = iso(m0?.last_run_initialisation_time), init1 = iso(m1?.last_run_initialisation_time);
+    const per = {};
+    blocks.forEach((b, k) => {
+      const place = P4_PLACES[k], h = b.hourly, times = h.time.map(t => t + 'Z');
+      const flags = nativeFlags(times, stepH || 1);
+      const has = (v) => (h[v] || []).some(x => x !== null);
+      const matrix = Object.fromEntries(P4_VARS.map(v => [v, LEVELS.filter(p => has(`${v}_${p}hPa`))]));
+      const steps = times.map((t, i) => ({ t, i })).filter(x => (Date.parse(x.t) - Date.now()) < 54 * 3600e3 && flags[x.i]);
+      per[place] = { elevation_m: b.elevation, grid_latitude: b.latitude, grid_longitude: b.longitude,
+        step_hours_returned: times.length > 1 ? (Date.parse(times[1]) - Date.parse(times[0])) / 3600e3 : null,
+        surface_supplied: P4_SURF.filter(has), surface_missing: P4_SURF.filter(v => !has(v)), levels_supplied: matrix,
+        steps: steps.map(({ t, i }) => ({ valid_utc: t, native: flags[i],
+          base: profileDiagnostics(h, i, { elevation: b.elevation, levels: LEVELS, category: 'model', source: id, valid_utc: t, native: flags[i] }),
+          atmos: atmosDiagnostics(h, i, { elevation: b.elevation, levels: LEVELS, times: h.time, native: flags }),
+          boundary_layer_height_m: h.boundary_layer_height?.[i] ?? null })) };
+      raw[`${id}|${place}`] = { times, hourly: h, elevation: b.elevation, init_utc: init === init1 ? init : null };
+    });
+    result.items[id] = { status: 'ok', model, product: `${model} via Open-Meteo forecast API`, init_utc: init === init1 ? init : null, run_changed_during_fetch: init !== init1,
+      available_utc: iso(m0?.last_run_availability_time), native_step_hours: stepH, weighted: weightOfUrl(url), places: per,
+      note: 'diagnostics only at native steps; interpolated hours are not analysed' };
+  }
+  writeFileSync(`${OUT}/profiles4-raw-${tag}.json.gz`, gzipSync(JSON.stringify(raw)));
 }
 
 // ------------------------------------------------------------------ ensembles
@@ -334,6 +380,7 @@ else if (started.ok) {
   else if (task === 'christmas_ens1') await targetEnsembles(['ecmwf_ifs025_ensemble', 'ncep_gefs05', 'cmc_gem_global_ensemble']);
   else if (task === 'christmas_ens2') await targetEnsembles(['ecmwf_aifs025_ensemble', 'ncep_aigefs025', 'google_weathernext2_ensemble']);
   else if (task === 'profiles') await profiles();
+  else if (task === 'profiles4') await profiles4();
   else if (task === 'ensembles') await ensembles(ENSEMBLES.slice(0, 4).concat(['cmc_gem_global_ensemble']));
   else if (task === 'ensembles2') await ensembles(['ecmwf_aifs025_ensemble', 'ncep_aigefs025', ...RESEARCH_ENSEMBLES]);
   else if (task === 'observations') await observations();

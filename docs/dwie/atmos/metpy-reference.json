@@ -1,0 +1,37 @@
+{
+ "metpy": "1.7.1",
+ "cases": [
+  {
+   "id": "ecmwf_ifs025|toowoomba@2026-12-14T06:00Z",
+   "dcape": 824,
+   "lcl_hpa": 734.3,
+   "surface_wet_bulb_c": 19.07,
+   "srh_1000": 0,
+   "srh_3000": 1
+  },
+  {
+   "id": "gfs_seamless|mooloolah_valley@2026-12-14T04:00Z",
+   "dcape": 1110,
+   "lcl_hpa": 841.0,
+   "surface_wet_bulb_c": 22.51,
+   "srh_1000": -19,
+   "srh_3000": -68
+  },
+  {
+   "id": "gfs_seamless|toowoomba@2026-12-14T18:00Z",
+   "dcape": 417,
+   "lcl_hpa": 939.6,
+   "surface_wet_bulb_c": 17.59,
+   "srh_1000": 18,
+   "srh_3000": -16
+  },
+  {
+   "id": "ecmwf_ifs025|mooloolah_valley@2026-12-14T06:00Z",
+   "dcape": 1038,
+   "lcl_hpa": 906.3,
+   "surface_wet_bulb_c": 22.66,
+   "srh_1000": -16,
+   "srh_3000": -57
+  }
+ ]
+}

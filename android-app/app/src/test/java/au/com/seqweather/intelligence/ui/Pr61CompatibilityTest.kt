@@ -70,7 +70,8 @@ class Pr61CompatibilityTest {
 
     @Test fun appSourceNeverReadsTheNewFields() {
         val src = listOf(File("src/main/java"), File("app/src/main/java")).first { it.isDirectory }
-        val hits = src.walkTopDown().filter { it.isFile && it.extension == "kt" }.filter { f -> f.readText().let { "local_evidence" in it || "local_series" in it } }.toList()
+        val hits = src.walkTopDown().filter { it.isFile && it.extension == "kt" }.filter { f -> f.name != "EvolutionStore.kt" && f.readText().let { "local_evidence" in it || "local_series" in it } }.toList()
+        // EvolutionStore (AR2 stage E) only copies these fields into its on-device store; it never interprets or displays them.
         assertEquals(emptyList<File>(), hits)
     }
 }

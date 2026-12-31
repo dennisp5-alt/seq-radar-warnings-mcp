@@ -44,7 +44,22 @@ object Catalogue {
         Param("model_rain", "Model rain", "grid-cell rain at this hour; not a storm rain rate", Dim.RAIN_RATE),
     )
     private val byKey = PARAMS.associateBy { it.key }
-    fun param(key: String): Param = byKey[key] ?: Param(key, key, "layer not described by the source", Dim.OTHER)
+    /** Names for parameters that appear only in the local hourly series (their layers come from the series dictionary). */
+    private val SERIES_ONLY = listOf(
+        Param("freezing_level_asl", "Freezing level (above sea level, source height)", "height of 0 °C above mean sea level (ASL)", Dim.HEIGHT, ASL),
+        Param("low_level_shear_depth", "Depth of the 10 m–850 hPa layer", "height of 850 hPa above ground", Dim.HEIGHT, AGL),
+        Param("mean_wind_850_300_speed", "Mean wind 850–300 hPa (speed)", "mean of the 850, 700, 500 and 300 hPa winds", Dim.SPEED),
+        Param("mean_wind_850_300_from", "Mean wind 850–300 hPa (direction from)", "mean of the 850, 700, 500 and 300 hPa winds", Dim.OTHER),
+        Param("wind_10m_speed", "10 m wind speed", "10 m above ground", Dim.SPEED),
+        Param("wind_10m_from", "10 m wind direction (from)", "10 m above ground", Dim.OTHER),
+        Param("dew_point_700hpa", "700 hPa dew point", "700 hPa pressure level", Dim.TEMP),
+        Param("wind_850hpa", "850 hPa wind speed", "850 hPa pressure level", Dim.SPEED),
+        Param("wind_850hpa_from", "850 hPa wind direction (from)", "850 hPa pressure level", Dim.OTHER),
+        Param("wind_700hpa_from", "700 hPa wind direction (from)", "700 hPa pressure level", Dim.OTHER),
+        Param("wind_500hpa", "500 hPa wind speed", "500 hPa pressure level", Dim.SPEED),
+        Param("wind_500hpa_from", "500 hPa wind direction (from)", "500 hPa pressure level", Dim.OTHER),
+    ).associateBy { it.key }
+    fun param(key: String): Param = byKey[key] ?: SERIES_ONLY[key] ?: Param(key, key, "layer not described by the source", Dim.OTHER)
     fun known(key: String) = key in byKey
 
     /** Exact conversion factor: 1 knot = 1.852 km/h. */

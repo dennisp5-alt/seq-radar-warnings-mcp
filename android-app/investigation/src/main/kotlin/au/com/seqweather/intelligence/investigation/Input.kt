@@ -15,6 +15,8 @@ enum class FeedKind(val id: String, val label: String) {
     SEVERE_VERIFICATION("severe_verification", "Severe assessment verification (app)"),
     SKILL("skill", "Forecast skill history (app)"),
     RADAR("radar", "Radar frame index (RainViewer)"),
+    /** A bounded copy of an earlier severe response's model evidence, stored on this device when a newer model run arrived. */
+    PREVIOUS_MODEL_EVIDENCE("previous_model_evidence", "Previous model evidence (stored on this device)"),
 }
 
 enum class Profile(val id: String, val title: String) {

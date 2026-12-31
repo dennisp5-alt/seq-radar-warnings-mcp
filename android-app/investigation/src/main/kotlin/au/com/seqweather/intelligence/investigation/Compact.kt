@@ -43,6 +43,16 @@ object Compact {
                 note("forecasts.official_bom.days[].district_text", "the district's storm sentences verbatim and its thunderstorm wording status")
             }
         }
+        // Local hourly series and cloud/pressure: the hourly value arrays become their summary (peaks with valid times and
+        // resolution), the descriptive evolution and the model metadata (run, grid, resolution counts, types, missing).
+        for (sec in listOf("local_series", "surface_cloud_pressure")) {
+            val ls = m[sec] as? Json.Obj ?: continue
+            if (ls.bool("available") != true) continue
+            val x = LinkedHashMap(ls.members)
+            x["models"] = Json.arr(ls.arr("models").map { mm -> Json.Obj(LinkedHashMap((mm as Json.Obj).members).also { it.remove("values"); it.remove("lead_hours") }) })
+            m[sec] = Json.Obj(x)
+            note("$sec.models[].values", "each parameter's peaks with valid times and resolution (summary), the descriptive evolution within each day, and every model's run, grid, resolution counts, types and missing fields")
+        }
         // Model evidence: each value's retrieved_utc repeats the section's own retrieved_utc; it is stated once.
         for (sec in listOf("model_evidence", "principal_ingredients")) {
             val me = m[sec] as? Json.Obj ?: continue

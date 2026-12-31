@@ -1,4 +1,4 @@
-# Investigation export schema `inv-6` (previously `inv-4`, `inv-3`, `inv-2`, `inv-1`; `inv-5` is the local-series draft on PR #65)
+# Investigation export schema `inv-7` (previously `inv-6`, `inv-5`, `inv-4`, `inv-3`, `inv-2`, `inv-1`)
 
 One structured report per export, built from one immutable snapshot of the app's cached evidence. The JSON export is this report, pretty-printed. Markdown and plain text are rendered **from** it, so they never contain evidence the JSON lacks.
 
@@ -137,6 +137,29 @@ Engine 1.2.1. The evidence hash form is unchanged.
 | **Elevation** | In model evidence records, `model_terrain_elevation_m` is renamed `elevation_m` and gains `elevation_source`. Open-Meteo documents the returned elevation as its 90 m digital elevation model at the requested point, not the model's own terrain |
 | **Validation** | New `validation` member: `checked_before_rendering`, `rules_checked`, `passed`, `problems[]`. These come from `Validation.validate` on the structured report before any format is rendered. Every format shows the result at the top |
 
+## Changes in `inv-5` (draft; Acceptance Review 2, stages D and E, with the AR2 corrections)
+
+Engine 1.3.0-draft, on branch `investigation/local-series`. It depends on the Worker draft PR that adds `local_series`.
+
+| Change | Members |
+|---|---|
+| **Local hourly series** (Deep and Severe) | `local_series`: `available`, `schema`, `point`, `hours`, `valid_utc[]`, `valid_aest[]`, `resolution_legend`, `dictionary` (name, unit, type, method, layer and height reference per parameter), and `models[]`. Each model carries `run_init_utc`, `run_stale_at_source`, `grid_distance_from_place_km`, `model_terrain_elevation_m`, `lead_hours[]`, `resolution` (one N/I/U code per hour), `resolution_counts`, `types`, `missing`, and `values` (one array per parameter, `null` when unavailable). The section also has `summary[]` (min and max with valid time and resolution) and `structure_problems[]`. Grid coordinates are never exported |
+| **Standard profile** | `local_series_available` (boolean) |
+| **Forecast evolution** (Deep and Severe) | `forecast_evolution`: `available`, `previous_retrieved_utc`, `previous_checked_utc`, `current_checked_utc`, `rules`, and `models[]`. Each model carries `relation` (one of "new forecast run", "same run", "same run, fetched again …" or "not comparable"), both run initialisations, `common_valid_hours`, `reason`, `changes[]` and `not_comparable{}` |
+| **New input feed** | `previous_model_evidence`: a bounded on-device copy of an earlier severe response's model evidence. It is part of the evidence hash input |
+
+
+### `inv-5` additions from the AR2 corrections (stages D and E)
+
+| Change | Members |
+|---|---|
+| **Local series dictionary** | Each parameter adds `levels` (surface, pressure, mixed or column), `derivation` and `temporal` (instantaneous, or the accumulation interval) |
+| **Local series metadata** | `run_provenance` states that the reported run is the latest one at fetch time, not the verified origin of every value |
+| **Local series models** | `model_terrain_elevation_m` is replaced by `elevation_m` and `elevation_source` (Open-Meteo 90 m DEM). New `grid` description and `grid_identity` (`verifiable`, `uncertain` or `unavailable`, with basis). Grid coordinates are never exported |
+| **Forecast evolution: summary** | Adds `run_to_run_claims` (disabled unless both snapshots state per-value run provenance) |
+| **Forecast evolution: per model** | `category` is one of `verified_new_run`, `same_verified_run_unchanged`, `refetched_identical`, `changed_uncertain_cause`, `uncertain_run_provenance` or `not_comparable`, with `category_label`. Also new: `values_changed`, `grid_identity` (status: `verified`, `uncertain`, `different` or `unavailable`). The run fields are renamed `previous_reported_run_utc` and `current_reported_run_utc` |
+| **Forecast evolution: per change** | Adds `native_hours_compared`, `largest_change_resolution`, `grid_identity` and `exactness` |
+| **Comparison rules** | A comparison also requires matching temporal meaning, derivation, levels and calculation method version, and the stored snapshot must be older than the current one |
 ## Changes in `inv-6` (Acceptance Review 3, engine 1.3.0)
 
 - **`evidence_inventory`** (all profiles): five kinds of evidence named separately: A local severe-assessment profile, B nearest-grid-point hourly series, C regional selected severe evidence, D representative station observations, E daily model forecasts. "No local profile was selected" is never written as "no local model values". Coordinates stay out of the export (privacy rule).
@@ -160,6 +183,22 @@ The schema identifier stays `inv-6` (unreleased draft); these fields are added o
 - **`export_detail`**: `option` `full` or `compact`. The Compact investigation export is `Compact.view` of the same report: same evidence hash and validation, with `summarised` naming each shortened part (other and not-current warning entries, which stay listed in `lifecycle_groups`; full district text, whose storm sentences stay verbatim).
 - **Repetition**: pretty JSON writes arrays of plain values on one line; vector parts (`speed_kmh`, `from_deg`, `from_compass`, `display`) and `source_value` appear only on the values they apply to.
 - **Validation**: 19 rules (adds forecast/app-class differences reported as contradictions, and coordinates for towns or more precise than 0.01°).
+
+## Changes in `inv-7` (Acceptance Review 3 on the local-series draft, engine 1.4.0-draft)
+
+- Everything in `inv-6`, plus the local hourly series (`inv-5`).
+- **`local_series.evolution`**: per model, parameter and local day, the first value, maximum, minimum and last value in time order, with "rising" or "falling" between them (CIN as |CIN|; interpolated hours marked). Descriptive only: no threshold, class or probability, and never described as storm development. 10 m wind is described by its first and last speed and direction of the day.
+- **`local_series.common_valid_times`**: states that every model's values share one valid-time list, so no value is a maximum taken from another hour.
+- **local-series-3 fields** (Worker PR #64): 10 m, 850, 700 and 500 hPa wind speed and direction, 700 hPa dew point and `freezing_level_asl` (the source height before ground elevation is subtracted), named in the catalogue; the readable formats add an hourly 10 m wind table.
+- **Series-aware terminology**: when the series is present, the export never says that no time-aligned local comparison is available; `evidence_inventory` item B and `completeness.evidence` say it is present.
+- The app requests `/api/observations?…&nearby=1`, so the export can show the configured nearby station(s) as measured.
+
+## `inv-7` additions for the AR3 decisions (engine 1.5.0-draft)
+
+- **`surface_cloud_pressure`** (Deep, Severe): per-model hourly cloud cover at the place's grid point from the At a Glance request (Worker `investigation_surface`, schema `surface-1`). It has total cloud cover always; low, mid and high cloud, MSL and surface pressure, and the derived 3-hour MSL tendency (same model, same run) only when the Worker requested them (`layered_cloud_and_pressure_requested`). It also gives per-hour N/I/U resolution, a dictionary with source, units and derivation, descriptive evolution, and the station's own 3-hour pressure change (`station_pressure_tendency_3h`). It is a separate source from the local series and is never combined with it. No class, rule or threshold reads it.
+- `observations.place_station.pressure_tendency_3h`: the station's 3-hour MSL pressure change from its own readings (derived).
+- `local_series.models[].grid_cell_centre_rounded`: curated places only, 0.01°. Grid identity uses the unrounded values.
+- **Compact view**: `local_series.models[].values`, `lead_hours` and `surface_cloud_pressure.models[].values` are summarised by each parameter's peaks, the evolution and the model metadata. The readable formats then show no hourly tables.
 - **Compact rendering**: Compact JSON is written without indentation (`JsonWriter.dense`, same keys in the same order). In Compact Markdown and text, a finding already listed under the severe structure is not repeated in the evidence buckets (each bucket gives its full count), and model evidence is one provenance table plus one parameter × model value table per category, with each parameter's layer and methods stated once. A value's `retrieved_utc` is dropped only where it equals the section's own.
 
 ### Consolidation additions (31 Dec 2026, same schema)

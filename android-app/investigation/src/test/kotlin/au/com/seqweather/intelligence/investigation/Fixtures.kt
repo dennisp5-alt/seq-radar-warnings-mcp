@@ -42,6 +42,15 @@ object Fixtures {
         else -> snapshot("2026-12-27-pr61-full-mooloolah", "mooloolah", "Mooloolah Valley", "Sunshine Coast hinterland", T_PR61_RETRIEVED, T_PR61_REF, override = override)
     }
 
+    /** Stage D Worker (local_series) capture, 27 Dec 2026 09:23Z, all eight feeds. [previous] is a stored earlier model evidence payload. */
+    val T_SERIES_REF: Instant = Instant.parse("2026-12-27T09:30:00Z")
+    fun series(area: String = "toowoomba", previous: String? = null, previousAt: Instant = Instant.parse("2026-12-27T03:00:00Z")): InvestigationInput {
+        val base = if (area == "toowoomba") snapshot("2026-12-27-series-toowoomba", "toowoomba", "Toowoomba", "Darling Downs", Instant.parse("2026-12-27T09:24:00Z"), T_SERIES_REF)
+            else snapshot("2026-12-27-series-mooloolah", "mooloolah", "Mooloolah Valley", "Sunshine Coast hinterland", Instant.parse("2026-12-27T09:24:00Z"), T_SERIES_REF)
+        return if (previous == null) base else base.copy(feeds = base.feeds + FeedSnapshot(FeedKind.PREVIOUS_MODEL_EVIDENCE, previous, previousAt, false, null, null,
+            "stored on this device when a newer model run arrived"))
+    }
+
     /** PR #61 capture: severe only (with local_evidence). */
     fun pr61(): InvestigationInput = snapshot("2026-12-26-pr61-toowoomba", "toowoomba", "Toowoomba", "Darling Downs",
         Instant.parse("2026-12-26T00:26:00Z"), Instant.parse("2026-12-26T00:30:00Z"))

@@ -1,0 +1,4688 @@
+{
+ "version": "v1",
+ "target_id": "tgt-p1-2026-12-31-fa3fe048",
+ "target_name": "P1 2026-12-31",
+ "builder": {
+  "file": "tools/dwie/target-investigate.mjs",
+  "sha256": "1a4f3b15e563e30b56f7c271c374815817b4a17ed447133baecf51bf01aefc85"
+ },
+ "numeric_methods": {
+  "id": "acc-align-1+ens-stats-1"
+ },
+ "evolution_method": "evo-1",
+ "narrative_method": "narr-1",
+ "target": "2027-01-01",
+ "days": [
+  "2027-01-01",
+  "2027-01-02",
+  "2027-01-03",
+  "2027-01-04"
+ ],
+ "places": {
+  "mooloolah_valley": "Mooloolah Valley",
+  "toowoomba": "Toowoomba"
+ },
+ "hazards": [
+  "general",
+  "heat",
+  "heavy_rain",
+  "thunderstorms",
+  "tropical"
+ ],
+ "created_utc": "2026-12-31T10:07Z",
+ "inputs_cutoff_utc": "2026-12-31T10:06:13.704Z",
+ "period": {
+  "focus_day": "holdout",
+  "note": "A prospective forecast. Any verification of a hold-out target date is reserved for Phase 7."
+ },
+ "lead_band": {
+  "max_h": 24,
+  "band": "6–24 hours",
+  "emphasis": "detailed atmospheric and regional investigation",
+  "space": "regional",
+  "time": "part of day",
+  "numbers": "values with ranges"
+ },
+ "guidance": {
+  "lead_days": 2,
+  "available": [
+   "ecmwf_ifs025_ensemble",
+   "ncep_gefs025",
+   "ncep_gefs05",
+   "dwd_icon_global_eps",
+   "ukmo_global_ensemble_20km",
+   "ecmwf_aifs025_ensemble",
+   "ncep_aigefs025",
+   "cmc_gem_global_ensemble"
+  ],
+  "unavailable": [],
+  "extended_ensemble": true,
+  "note": null
+ },
+ "independence": "No BOM forecast, warning or wording, and no external claim, was retrieved or used. Comparisons happen only after this file is frozen.",
+ "source_manifest": [
+  {
+   "role": "target definition",
+   "file": "docs/dwie/targets/tgt-p1-2026-12-31-fa3fe048.json",
+   "sha256": "ac40161f51ac87b14d695ea55a909080aca208d61b37d1fcbf0c7aabb5eb3a77",
+   "bytes": 751
+  },
+  {
+   "role": "deterministic raw",
+   "file": "docs/dwie/live/target-tgt-p1-2026-12-31-fa3fe048-raw-202612311006.json.gz",
+   "sha256": "602fae8e73cb2e4142096d1874ddf4b8322ca1618405b13c4197ab54188a8946",
+   "bytes": 13389
+  },
+  {
+   "role": "deterministic summary",
+   "file": "docs/dwie/live/target_det-202612311006.json",
+   "sha256": "ac0b142cb5fcfbe2b9f700a52913036b7b01e9d22ea366186e1a058a3537f953",
+   "bytes": 31290
+  },
+  {
+   "role": "ensemble raw",
+   "file": "docs/dwie/live/target-tgt-p1-2026-12-31-fa3fe048-ens-raw-202612311006.json.gz",
+   "sha256": "34091716cbcc69c70e241d8e45c49bc828bc3b716fd5c52478150d8dfc889f32",
+   "bytes": 61730
+  },
+  {
+   "role": "ensemble summary",
+   "file": "docs/dwie/live/target_ens1-202612311006.json",
+   "sha256": "585fbca83c413e6703908e41287bb9b888b4f50f3a90e44b936a4431dd09c6b0",
+   "bytes": 84944
+  }
+ ],
+ "model_cycles": {
+  "ecmwf_ifs025": "2026-12-31T00:00Z",
+  "gfs_seamless": "2026-12-31T00:00Z",
+  "ecmwf_aifs025_single": "2026-12-31T00:00Z",
+  "ncep_aigfs025": "2026-12-31T00:00Z",
+  "ecmwf_ifs025_ensemble": "2026-12-30T18:00Z",
+  "ncep_gefs05": "2026-12-31T00:00Z",
+  "cmc_gem_global_ensemble": "2026-12-31T00:00Z"
+ },
+ "independent_families": {
+  "independent_count": 3,
+  "families": {
+   "ecmwf": [
+    "ecmwf_ifs025",
+    "ecmwf_aifs025_single",
+    "ecmwf_ifs025_ensemble"
+   ],
+   "noaa": [
+    "gfs_seamless",
+    "ncep_aigfs025",
+    "ncep_gefs05"
+   ],
+   "cmc": [
+    "cmc_gem_global_ensemble"
+   ]
+  },
+  "rule": "models sharing initial conditions (e.g. AIFS with IFS, AIGFS with GFS) count as one family"
+ },
+ "confidence": [
+  {
+   "dimension": "synoptic pattern",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [],
+   "missing": [],
+   "would_change": [],
+   "level": "moderate",
+   "lead_band": "6–24 hours",
+   "reason": "from model agreement, spread and missing evidence"
+  },
+  {
+   "dimension": "moisture availability",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [],
+   "missing": [
+    "observations at the target time"
+   ],
+   "would_change": [],
+   "level": "low",
+   "lead_band": "6–24 hours",
+   "reason": "from model agreement, spread and missing evidence"
+  },
+  {
+   "dimension": "moisture depth",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [],
+   "missing": [
+    "observations at the target time"
+   ],
+   "would_change": [],
+   "level": "low",
+   "lead_band": "6–24 hours",
+   "reason": "from model agreement, spread and missing evidence"
+  },
+  {
+   "dimension": "instability",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [],
+   "missing": [
+    "observations at the target time"
+   ],
+   "would_change": [],
+   "level": "low",
+   "lead_band": "6–24 hours",
+   "reason": "from model agreement, spread and missing evidence"
+  },
+  {
+   "dimension": "initiation",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [],
+   "missing": [
+    "observations at the target time"
+   ],
+   "would_change": [],
+   "level": "low",
+   "lead_band": "6–24 hours",
+   "reason": "from model agreement, spread and missing evidence"
+  },
+  {
+   "dimension": "storm location",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [],
+   "missing": [
+    "observations at the target time"
+   ],
+   "would_change": [],
+   "level": "low",
+   "lead_band": "6–24 hours",
+   "reason": "capped by lead time (6–24 hours)"
+  },
+  {
+   "dimension": "storm timing",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [],
+   "missing": [
+    "observations at the target time"
+   ],
+   "would_change": [],
+   "level": "low",
+   "lead_band": "6–24 hours",
+   "reason": "from model agreement, spread and missing evidence"
+  },
+  {
+   "dimension": "severity",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [],
+   "missing": [
+    "observations at the target time"
+   ],
+   "would_change": [],
+   "level": "low",
+   "lead_band": "6–24 hours",
+   "reason": "from model agreement, spread and missing evidence"
+  },
+  {
+   "dimension": "rainfall distribution",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [],
+   "missing": [
+    "observations",
+    "gridded fields"
+   ],
+   "would_change": [],
+   "level": "low",
+   "lead_band": "6–24 hours",
+   "reason": "from model agreement, spread and missing evidence"
+  },
+  {
+   "dimension": "temperature",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [
+    "gfs_seamless deterministic hotter than the ensemble range",
+    "ecmwf_aifs025_single deterministic cooler than the ensemble range"
+   ],
+   "missing": [],
+   "would_change": [],
+   "level": "moderate",
+   "lead_band": "6–24 hours",
+   "reason": "from model agreement, spread and missing evidence"
+  },
+  {
+   "dimension": "tropical development",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [],
+   "missing": [
+    "ensemble low positions",
+    "gridded fields"
+   ],
+   "would_change": [],
+   "level": "low",
+   "lead_band": "6–24 hours",
+   "reason": "from model agreement, spread and missing evidence"
+  },
+  {
+   "dimension": "model agreement",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [],
+   "missing": [
+    "observations at the target time"
+   ],
+   "would_change": [],
+   "level": "low",
+   "lead_band": "6–24 hours",
+   "reason": "from model agreement, spread and missing evidence"
+  },
+  {
+   "dimension": "ensemble spread",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [],
+   "missing": [
+    "observations at the target time"
+   ],
+   "would_change": [],
+   "level": "low",
+   "lead_band": "6–24 hours",
+   "reason": "from model agreement, spread and missing evidence"
+  },
+  {
+   "dimension": "observation quality",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [],
+   "missing": [
+    "observations at the target time"
+   ],
+   "would_change": [],
+   "level": "insufficient evidence",
+   "lead_band": "6–24 hours",
+   "reason": "from model agreement, spread and missing evidence"
+  },
+  {
+   "dimension": "source completeness",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [],
+   "missing": [
+    "observations at the target time"
+   ],
+   "would_change": [],
+   "level": "low",
+   "lead_band": "6–24 hours",
+   "reason": "from model agreement, spread and missing evidence"
+  },
+  {
+   "dimension": "established scientific performance",
+   "supporting": [],
+   "limiting": [],
+   "disagreement": [],
+   "missing": [
+    "observations at the target time"
+   ],
+   "would_change": [],
+   "level": "insufficient evidence",
+   "reason": "no validated performance until Phase 7"
+  }
+ ],
+ "synthesis": {
+  "mooloolah_valley": {
+   "lead_days": 1,
+   "confidence": "model-dependent",
+   "leading": "Max 32.4 °C (family medians; typical member range 30.2–33.5 °C), min near 22.6 °C; rain uncertain: showers possible (10–57 % of members by family give ≥ 5 mm) (median of family medians 1.7 mm).",
+   "families_ge5mm_percent": [
+    {
+     "id": "ecmwf_ifs025_ensemble",
+     "v": 56.9
+    },
+    {
+     "id": "ncep_gefs05",
+     "v": 9.7
+    },
+    {
+     "id": "cmc_gem_global_ensemble",
+     "v": 23.8
+    }
+   ],
+   "families_ge25mm_percent": [
+    {
+     "id": "ecmwf_ifs025_ensemble",
+     "v": 3.9
+    },
+    {
+     "id": "ncep_gefs05",
+     "v": 0
+    },
+    {
+     "id": "cmc_gem_global_ensemble",
+     "v": 0
+    }
+   ],
+   "alternatives": [
+    "hotter, drier scenario: gfs_seamless 35.0 °C, 2.1 mm",
+    "cooler scenario: ecmwf_aifs025_single 28.9 °C"
+   ],
+   "supporting": [
+    "3 independent families agree on maximum temperature within 2 °C (ecmwf 32.7 °C, noaa 30.8 °C, cmc 32.4 °C)"
+   ],
+   "limiting": [
+    "families disagree on the chance of ≥ 5 mm (ecmwf 56.9 %, noaa 9.7 %, cmc 23.8 %)"
+   ],
+   "deterministic_disagreement": [
+    "gfs_seamless deterministic hotter than the ensemble range",
+    "ecmwf_aifs025_single deterministic cooler than the ensemble range"
+   ],
+   "thunderstorms": "See deterministic CAPE and moisture; no observational support at this lead.",
+   "lead_statement": "Maximum 32.4 °C expected."
+  },
+  "toowoomba": {
+   "lead_days": 1,
+   "confidence": "model-dependent",
+   "leading": "Max 28.7 °C (family medians; typical member range 27.4–29.5 °C), min near 17.8 °C; rain mostly dry (median of family medians 0.2 mm).",
+   "families_ge5mm_percent": [
+    {
+     "id": "ecmwf_ifs025_ensemble",
+     "v": 0
+    },
+    {
+     "id": "ncep_gefs05",
+     "v": 0
+    },
+    {
+     "id": "cmc_gem_global_ensemble",
+     "v": 0
+    }
+   ],
+   "families_ge25mm_percent": [
+    {
+     "id": "ecmwf_ifs025_ensemble",
+     "v": 0
+    },
+    {
+     "id": "ncep_gefs05",
+     "v": 0
+    },
+    {
+     "id": "cmc_gem_global_ensemble",
+     "v": 0
+    }
+   ],
+   "alternatives": [
+    "cooler family: cmc_gem_global_ensemble median max 25.4 °C vs 28.7 °C"
+   ],
+   "supporting": [
+    "families give similar raw chances of ≥ 5 mm (ecmwf 0 %, noaa 0 %, cmc 0 %)"
+   ],
+   "limiting": [
+    "families differ on maximum temperature: ecmwf 28.7 °C, noaa 29.7 °C, cmc 25.4 °C"
+   ],
+   "deterministic_disagreement": [],
+   "thunderstorms": "See deterministic CAPE and moisture; no observational support at this lead.",
+   "lead_statement": "Maximum 28.7 °C expected."
+  }
+ },
+ "narratives": {
+  "mooloolah_valley": {
+   "version": "narr-1",
+   "parts": {
+    "most likely broad scenario": "Maximum 32.4 °C expected.",
+    "supporting evidence": [
+     "3 independent families agree on maximum temperature within 2 °C (ecmwf 32.7 °C, noaa 30.8 °C, cmc 32.4 °C)"
+    ],
+    "limiting evidence": [
+     "families disagree on the chance of ≥ 5 mm (ecmwf 56.9 %, noaa 9.7 %, cmc 23.8 %)"
+    ],
+    "competing scenarios": [
+     "hotter, drier scenario: gfs_seamless 35.0 °C, 2.1 mm",
+     "cooler scenario: ecmwf_aifs025_single 28.9 °C"
+    ],
+    "model disagreement": [
+     "1 scenario-level and 4 numerical differences between deterministic models"
+    ],
+    "source limitations": [
+     "Lead time about 1 days: detailed atmospheric and regional investigation.",
+     "Models come from different cycles (2026-12-31T00:00Z, 2026-12-30T18:00Z); differences partly reflect timing, not only the atmosphere.",
+     "Calendar-day rain totals use native 3- or 6-hourly steps; the actual window is shifted to the nearest native boundary and reported per value.",
+     "ecmwf_aifs025_single lacks wind_gusts_10m, cape (shown as missing, never filled from another model).",
+     "ncep_aigfs025 lacks relative_humidity_2m, dew_point_2m, wind_gusts_10m, cape (shown as missing, never filled from another model).",
+     "AI ensembles (AIFS ENS, AIGEFS) and WeatherNext 2 not included in this version.",
+     "Ensemble probabilities are raw member fractions, uncalibrated.",
+     "Offshore pressure is from deterministic models at three points only; no gridded fields."
+    ],
+    "observation limitations": [
+     "none at this lead"
+    ],
+    "confidence by dimension": [
+     "synoptic pattern: moderate",
+     "moisture availability: low",
+     "moisture depth: low",
+     "instability: low",
+     "initiation: low",
+     "storm location: low",
+     "storm timing: low",
+     "severity: low",
+     "rainfall distribution: low",
+     "temperature: moderate",
+     "tropical development: low",
+     "model agreement: low",
+     "ensemble spread: low",
+     "observation quality: insufficient evidence",
+     "source completeness: low",
+     "established scientific performance: insufficient evidence"
+    ],
+    "what has changed": [
+     "first version: no earlier comparison"
+    ],
+    "what would change the assessment": [
+     "a later model cycle shifting the family medians or the share of wet members",
+     "observations closer to the date (moisture, onshore flow, pressure trends)",
+     "gridded convergence and moisture-flux fields (pilot not approved)",
+     "an observed sounding (blocked by access)"
+    ]
+   },
+   "labels": {
+    "probabilities": "raw ensemble member fractions (uncalibrated)",
+    "agreement": "model agreement is not demonstrated accuracy"
+   }
+  },
+  "toowoomba": {
+   "version": "narr-1",
+   "parts": {
+    "most likely broad scenario": "Maximum 28.7 °C expected.",
+    "supporting evidence": [
+     "families give similar raw chances of ≥ 5 mm (ecmwf 0 %, noaa 0 %, cmc 0 %)"
+    ],
+    "limiting evidence": [
+     "families differ on maximum temperature: ecmwf 28.7 °C, noaa 29.7 °C, cmc 25.4 °C"
+    ],
+    "competing scenarios": [
+     "cooler family: cmc_gem_global_ensemble median max 25.4 °C vs 28.7 °C"
+    ],
+    "model disagreement": [
+     "1 scenario-level and 4 numerical differences between deterministic models"
+    ],
+    "source limitations": [
+     "Lead time about 1 days: detailed atmospheric and regional investigation.",
+     "Models come from different cycles (2026-12-31T00:00Z, 2026-12-30T18:00Z); differences partly reflect timing, not only the atmosphere.",
+     "Calendar-day rain totals use native 3- or 6-hourly steps; the actual window is shifted to the nearest native boundary and reported per value.",
+     "ecmwf_aifs025_single lacks wind_gusts_10m, cape (shown as missing, never filled from another model).",
+     "ncep_aigfs025 lacks relative_humidity_2m, dew_point_2m, wind_gusts_10m, cape (shown as missing, never filled from another model).",
+     "AI ensembles (AIFS ENS, AIGEFS) and WeatherNext 2 not included in this version.",
+     "Ensemble probabilities are raw member fractions, uncalibrated.",
+     "Offshore pressure is from deterministic models at three points only; no gridded fields."
+    ],
+    "observation limitations": [
+     "none at this lead"
+    ],
+    "confidence by dimension": [
+     "synoptic pattern: moderate",
+     "moisture availability: low",
+     "moisture depth: low",
+     "instability: low",
+     "initiation: low",
+     "storm location: low",
+     "storm timing: low",
+     "severity: low",
+     "rainfall distribution: low",
+     "temperature: moderate",
+     "tropical development: low",
+     "model agreement: low",
+     "ensemble spread: low",
+     "observation quality: insufficient evidence",
+     "source completeness: low",
+     "established scientific performance: insufficient evidence"
+    ],
+    "what has changed": [
+     "first version: no earlier comparison"
+    ],
+    "what would change the assessment": [
+     "a later model cycle shifting the family medians or the share of wet members",
+     "observations closer to the date (moisture, onshore flow, pressure trends)",
+     "gridded convergence and moisture-flux fields (pilot not approved)",
+     "an observed sounding (blocked by access)"
+    ]
+   },
+   "labels": {
+    "probabilities": "raw ensemble member fractions (uncalibrated)",
+    "agreement": "model agreement is not demonstrated accuracy"
+   }
+  }
+ },
+ "evolution": null,
+ "scenario_comparison": {
+  "rain": {
+   "mooloolah_valley|2027-01-01": {
+    "kind": "numerical",
+    "values": [
+     {
+      "source": "ecmwf_ifs025",
+      "mm": 4.1,
+      "class": "light"
+     },
+     {
+      "source": "gfs_seamless",
+      "mm": 2.1,
+      "class": "light"
+     },
+     {
+      "source": "ecmwf_aifs025_single",
+      "mm": 12.4,
+      "class": "wet"
+     },
+     {
+      "source": "ncep_aigfs025",
+      "mm": 13.3,
+      "class": "wet"
+     }
+    ]
+   },
+   "mooloolah_valley|2027-01-02": {
+    "kind": "numerical",
+    "values": [
+     {
+      "source": "ecmwf_ifs025",
+      "mm": 3.4,
+      "class": "light"
+     },
+     {
+      "source": "gfs_seamless",
+      "mm": 0.7,
+      "class": "dry"
+     },
+     {
+      "source": "ecmwf_aifs025_single",
+      "mm": 1.4,
+      "class": "light"
+     },
+     {
+      "source": "ncep_aigfs025",
+      "mm": 1.8,
+      "class": "light"
+     }
+    ]
+   },
+   "mooloolah_valley|2027-01-03": {
+    "kind": "numerical",
+    "values": [
+     {
+      "source": "ecmwf_ifs025",
+      "mm": 1,
+      "class": "light"
+     },
+     {
+      "source": "gfs_seamless",
+      "mm": 0,
+      "class": "dry"
+     },
+     {
+      "source": "ecmwf_aifs025_single",
+      "mm": 0.8,
+      "class": "dry"
+     },
+     {
+      "source": "ncep_aigfs025",
+      "mm": 0.6,
+      "class": "dry"
+     }
+    ]
+   },
+   "mooloolah_valley|2027-01-04": {
+    "kind": "agree",
+    "values": [
+     {
+      "source": "ecmwf_ifs025",
+      "mm": 0.2,
+      "class": "dry"
+     },
+     {
+      "source": "gfs_seamless",
+      "mm": 0,
+      "class": "dry"
+     },
+     {
+      "source": "ecmwf_aifs025_single",
+      "mm": 0.5,
+      "class": "dry"
+     },
+     {
+      "source": "ncep_aigfs025",
+      "mm": 0.1,
+      "class": "dry"
+     }
+    ]
+   },
+   "toowoomba|2027-01-01": {
+    "kind": "numerical",
+    "values": [
+     {
+      "source": "ecmwf_ifs025",
+      "mm": 0.1,
+      "class": "dry"
+     },
+     {
+      "source": "gfs_seamless",
+      "mm": 0,
+      "class": "dry"
+     },
+     {
+      "source": "ecmwf_aifs025_single",
+      "mm": 2.9,
+      "class": "light"
+     },
+     {
+      "source": "ncep_aigfs025",
+      "mm": 0.1,
+      "class": "dry"
+     }
+    ]
+   },
+   "toowoomba|2027-01-02": {
+    "kind": "agree",
+    "values": [
+     {
+      "source": "ecmwf_ifs025",
+      "mm": 0,
+      "class": "dry"
+     },
+     {
+      "source": "gfs_seamless",
+      "mm": 0,
+      "class": "dry"
+     },
+     {
+      "source": "ecmwf_aifs025_single",
+      "mm": 0.1,
+      "class": "dry"
+     },
+     {
+      "source": "ncep_aigfs025",
+      "mm": 0.1,
+      "class": "dry"
+     }
+    ]
+   },
+   "toowoomba|2027-01-03": {
+    "kind": "agree",
+    "values": [
+     {
+      "source": "ecmwf_ifs025",
+      "mm": 0,
+      "class": "dry"
+     },
+     {
+      "source": "gfs_seamless",
+      "mm": 0,
+      "class": "dry"
+     },
+     {
+      "source": "ecmwf_aifs025_single",
+      "mm": 0.2,
+      "class": "dry"
+     },
+     {
+      "source": "ncep_aigfs025",
+      "mm": 0,
+      "class": "dry"
+     }
+    ]
+   },
+   "toowoomba|2027-01-04": {
+    "kind": "agree",
+    "values": [
+     {
+      "source": "ecmwf_ifs025",
+      "mm": 0,
+      "class": "dry"
+     },
+     {
+      "source": "gfs_seamless",
+      "mm": 0,
+      "class": "dry"
+     },
+     {
+      "source": "ecmwf_aifs025_single",
+      "mm": 0.2,
+      "class": "dry"
+     },
+     {
+      "source": "ncep_aigfs025",
+      "mm": 0,
+      "class": "dry"
+     }
+    ]
+   }
+  },
+  "displacement": [],
+  "pressure": {
+   "coral_sea_north": {
+    "min_hpa": 999.1,
+    "max_hpa": 1007.2,
+    "spread_hpa": 8.1,
+    "kind": "scenario",
+    "values": [
+     {
+      "source": "ecmwf_ifs025",
+      "hpa": 999.1
+     },
+     {
+      "source": "gfs_seamless",
+      "hpa": 1006.6
+     },
+     {
+      "source": "ecmwf_aifs025_single",
+      "hpa": 1007.2
+     },
+     {
+      "source": "ncep_aigfs025",
+      "hpa": 1006.8
+     }
+    ]
+   },
+   "coral_sea_central": {
+    "min_hpa": 1008.9,
+    "max_hpa": 1009,
+    "spread_hpa": 0.1,
+    "kind": "agree",
+    "values": [
+     {
+      "source": "ecmwf_ifs025",
+      "hpa": 1009
+     },
+     {
+      "source": "gfs_seamless",
+      "hpa": 1008.9
+     },
+     {
+      "source": "ecmwf_aifs025_single",
+      "hpa": 1009
+     },
+     {
+      "source": "ncep_aigfs025",
+      "hpa": 1008.9
+     }
+    ]
+   },
+   "tasman_north": {
+    "min_hpa": 1009.8,
+    "max_hpa": 1009.9,
+    "spread_hpa": 0.1,
+    "kind": "agree",
+    "values": [
+     {
+      "source": "ecmwf_ifs025",
+      "hpa": 1009.8
+     },
+     {
+      "source": "gfs_seamless",
+      "hpa": 1009.8
+     },
+     {
+      "source": "ecmwf_aifs025_single",
+      "hpa": 1009.9
+     },
+     {
+      "source": "ncep_aigfs025",
+      "hpa": 1009.8
+     }
+    ]
+   }
+  },
+  "alternatives": [
+   {
+    "type": "low below 1000 hPa (possible tropical development)",
+    "point": "coral_sea_north",
+    "source": "ecmwf_ifs025",
+    "hpa": 999.1
+   }
+  ],
+  "kind": {
+   "scenario": 1,
+   "numerical": 4,
+   "agree": 6
+  },
+  "note": "Scenario = models disagree on the weather (dry vs wet, or offshore lows ≥ 6 hPa apart); numerical = same pattern, different amounts. Alternatives are kept, not averaged."
+ },
+ "deterministic": {
+  "ecmwf_ifs025": {
+   "init_utc": "2026-12-31T00:00Z",
+   "init_changed_during_fetch": false,
+   "places": {
+    "mooloolah_valley": {
+     "2027-01-01": {
+      "tmax": 31,
+      "tmin": 23.3,
+      "rain_mm": 4.1,
+      "rain_window": {
+       "start_utc": "2026-12-31T15:00Z",
+       "end_utc": "2027-01-01T15:00Z",
+       "start_aest": "2027-01-01 01:00",
+       "end_aest": "2027-01-02 01:00"
+      },
+      "rain_exact": false,
+      "rh_min": 56,
+      "dew_point_max": 24.9,
+      "gust_max": 43.6,
+      "wind_afternoon": "SE 17 km/h at 16:00",
+      "msl_min": 1008.3,
+      "cape_max": 1490,
+      "step_h": 3,
+      "missing": []
+     },
+     "2027-01-02": {
+      "tmax": 26.4,
+      "tmin": 20.2,
+      "rain_mm": 3.4,
+      "rain_window": {
+       "start_utc": "2027-01-01T15:00Z",
+       "end_utc": "2027-01-02T15:00Z",
+       "start_aest": "2027-01-02 01:00",
+       "end_aest": "2027-01-03 01:00"
+      },
+      "rain_exact": false,
+      "rh_min": 62,
+      "dew_point_max": 18.8,
+      "gust_max": 38.9,
+      "wind_afternoon": "SE 14 km/h at 16:00",
+      "msl_min": 1017.2,
+      "cape_max": 40,
+      "step_h": 3,
+      "missing": []
+     },
+     "2027-01-03": {
+      "tmax": 27.4,
+      "tmin": 19.7,
+      "rain_mm": 1,
+      "rain_window": {
+       "start_utc": "2027-01-02T15:00Z",
+       "end_utc": "2027-01-03T15:00Z",
+       "start_aest": "2027-01-03 01:00",
+       "end_aest": "2027-01-04 01:00"
+      },
+      "rain_exact": false,
+      "rh_min": 55,
+      "dew_point_max": 19.5,
+      "gust_max": 33.8,
+      "wind_afternoon": "E 10 km/h at 16:00",
+      "msl_min": 1017.4,
+      "cape_max": 60,
+      "step_h": 3,
+      "missing": []
+     },
+     "2027-01-04": {
+      "tmax": 27.3,
+      "tmin": 19.1,
+      "rain_mm": 0.2,
+      "rain_window": {
+       "start_utc": "2027-01-03T15:00Z",
+       "end_utc": "2027-01-04T15:00Z",
+       "start_aest": "2027-01-04 01:00",
+       "end_aest": "2027-01-05 01:00"
+      },
+      "rain_exact": false,
+      "rh_min": 52,
+      "dew_point_max": 19.2,
+      "gust_max": 31.7,
+      "wind_afternoon": "SE 12 km/h at 16:00",
+      "msl_min": 1017.5,
+      "cape_max": 20,
+      "step_h": 3,
+      "missing": []
+     }
+    },
+    "toowoomba": {
+     "2027-01-01": {
+      "tmax": 28.7,
+      "tmin": 17.9,
+      "rain_mm": 0.1,
+      "rain_window": {
+       "start_utc": "2026-12-31T15:00Z",
+       "end_utc": "2027-01-01T15:00Z",
+       "start_aest": "2027-01-01 01:00",
+       "end_aest": "2027-01-02 01:00"
+      },
+      "rain_exact": false,
+      "rh_min": 25,
+      "dew_point_max": 19.5,
+      "gust_max": 38.2,
+      "wind_afternoon": "SW 10 km/h at 16:00",
+      "msl_min": 1009.3,
+      "cape_max": 460,
+      "step_h": 3,
+      "missing": []
+     },
+     "2027-01-02": {
+      "tmax": 24.8,
+      "tmin": 14.9,
+      "rain_mm": 0,
+      "rain_window": {
+       "start_utc": "2027-01-01T15:00Z",
+       "end_utc": "2027-01-02T15:00Z",
+       "start_aest": "2027-01-02 01:00",
+       "end_aest": "2027-01-03 01:00"
+      },
+      "rain_exact": false,
+      "rh_min": 46,
+      "dew_point_max": 15.3,
+      "gust_max": 46.1,
+      "wind_afternoon": "SE 14 km/h at 16:00",
+      "msl_min": 1018.3,
+      "cape_max": 30,
+      "step_h": 3,
+      "missing": []
+     },
+     "2027-01-03": {
+      "tmax": 25.4,
+      "tmin": 15.4,
+      "rain_mm": 0,
+      "rain_window": {
+       "start_utc": "2027-01-02T15:00Z",
+       "end_utc": "2027-01-03T15:00Z",
+       "start_aest": "2027-01-03 01:00",
+       "end_aest": "2027-01-04 01:00"
+      },
+      "rain_exact": false,
+      "rh_min": 49,
+      "dew_point_max": 15.9,
+      "gust_max": 33.5,
+      "wind_afternoon": "E 12 km/h at 16:00",
+      "msl_min": 1017.2,
+      "cape_max": 40,
+      "step_h": 3,
+      "missing": []
+     },
+     "2027-01-04": {
+      "tmax": 25.2,
+      "tmin": 15.3,
+      "rain_mm": 0,
+      "rain_window": {
+       "start_utc": "2027-01-03T15:00Z",
+       "end_utc": "2027-01-04T15:00Z",
+       "start_aest": "2027-01-04 01:00",
+       "end_aest": "2027-01-05 01:00"
+      },
+      "rain_exact": false,
+      "rh_min": 48,
+      "dew_point_max": 16.1,
+      "gust_max": 31.3,
+      "wind_afternoon": "E 13 km/h at 16:00",
+      "msl_min": 1016.9,
+      "cape_max": 20,
+      "step_h": 3,
+      "missing": []
+     }
+    }
+   },
+   "offshore": {
+    "coral_sea_north": {
+     "msl_min": 999.1,
+     "wind_max": 76.5
+    },
+    "coral_sea_central": {
+     "msl_min": 1009,
+     "wind_max": 26.7
+    },
+    "tasman_north": {
+     "msl_min": 1009.8,
+     "wind_max": 34.3
+    }
+   }
+  },
+  "gfs_seamless": {
+   "init_utc": "2026-12-31T00:00Z",
+   "init_changed_during_fetch": false,
+   "places": {
+    "mooloolah_valley": {
+     "2027-01-01": {
+      "tmax": 35,
+      "tmin": 21.8,
+      "rain_mm": 2.1,
+      "rain_window": {
+       "start_utc": "2026-12-31T14:00Z",
+       "end_utc": "2027-01-01T14:00Z",
+       "start_aest": "2027-01-01 00:00",
+       "end_aest": "2027-01-02 00:00"
+      },
+      "rain_exact": true,
+      "rh_min": 30,
+      "dew_point_max": 23.2,
+      "gust_max": 32.8,
+      "wind_afternoon": "SE 12 km/h at 16:00",
+      "msl_min": 1008,
+      "cape_max": 660,
+      "step_h": 1,
+      "missing": []
+     },
+     "2027-01-02": {
+      "tmax": 25.4,
+      "tmin": 18.9,
+      "rain_mm": 0.7,
+      "rain_window": {
+       "start_utc": "2027-01-01T14:00Z",
+       "end_utc": "2027-01-02T14:00Z",
+       "start_aest": "2027-01-02 00:00",
+       "end_aest": "2027-01-03 00:00"
+      },
+      "rain_exact": true,
+      "rh_min": 60,
+      "dew_point_max": 19.2,
+      "gust_max": 35.6,
+      "wind_afternoon": "SE 9 km/h at 16:00",
+      "msl_min": 1017.3,
+      "cape_max": 40,
+      "step_h": 1,
+      "missing": []
+     },
+     "2027-01-03": {
+      "tmax": 28.9,
+      "tmin": 18,
+      "rain_mm": 0,
+      "rain_window": {
+       "start_utc": "2027-01-02T14:00Z",
+       "end_utc": "2027-01-03T14:00Z",
+       "start_aest": "2027-01-03 00:00",
+       "end_aest": "2027-01-04 00:00"
+      },
+      "rain_exact": true,
+      "rh_min": 43,
+      "dew_point_max": 19.2,
+      "gust_max": 22,
+      "wind_afternoon": "E 12 km/h at 16:00",
+      "msl_min": 1017.2,
+      "cape_max": 20,
+      "step_h": 1,
+      "missing": []
+     },
+     "2027-01-04": {
+      "tmax": 28.2,
+      "tmin": 18.1,
+      "rain_mm": 0,
+      "rain_window": {
+       "start_utc": "2027-01-03T14:00Z",
+       "end_utc": "2027-01-04T14:00Z",
+       "start_aest": "2027-01-04 00:00",
+       "end_aest": "2027-01-05 00:00"
+      },
+      "rain_exact": true,
+      "rh_min": 46,
+      "dew_point_max": 18.1,
+      "gust_max": 18,
+      "wind_afternoon": "E 12 km/h at 16:00",
+      "msl_min": 1016.9,
+      "cape_max": 20,
+      "step_h": 1,
+      "missing": []
+     }
+    },
+    "toowoomba": {
+     "2027-01-01": {
+      "tmax": 29.1,
+      "tmin": 16.5,
+      "rain_mm": 0,
+      "rain_window": {
+       "start_utc": "2026-12-31T14:00Z",
+       "end_utc": "2027-01-01T14:00Z",
+       "start_aest": "2027-01-01 00:00",
+       "end_aest": "2027-01-02 00:00"
+      },
+      "rain_exact": true,
+      "rh_min": 20,
+      "dew_point_max": 19.3,
+      "gust_max": 42.5,
+      "wind_afternoon": "SW 13 km/h at 16:00",
+      "msl_min": 1007.6,
+      "cape_max": 220,
+      "step_h": 1,
+      "missing": []
+     },
+     "2027-01-02": {
+      "tmax": 26.1,
+      "tmin": 15,
+      "rain_mm": 0,
+      "rain_window": {
+       "start_utc": "2027-01-01T14:00Z",
+       "end_utc": "2027-01-02T14:00Z",
+       "start_aest": "2027-01-02 00:00",
+       "end_aest": "2027-01-03 00:00"
+      },
+      "rain_exact": true,
+      "rh_min": 42,
+      "dew_point_max": 14.5,
+      "gust_max": 41,
+      "wind_afternoon": "E 17 km/h at 16:00",
+      "msl_min": 1016.7,
+      "cape_max": 30,
+      "step_h": 1,
+      "missing": []
+     },
+     "2027-01-03": {
+      "tmax": 28.1,
+      "tmin": 14.5,
+      "rain_mm": 0,
+      "rain_window": {
+       "start_utc": "2027-01-02T14:00Z",
+       "end_utc": "2027-01-03T14:00Z",
+       "start_aest": "2027-01-03 00:00",
+       "end_aest": "2027-01-04 00:00"
+      },
+      "rain_exact": true,
+      "rh_min": 40,
+      "dew_point_max": 15.3,
+      "gust_max": 41,
+      "wind_afternoon": "E 23 km/h at 16:00",
+      "msl_min": 1014.6,
+      "cape_max": 50,
+      "step_h": 1,
+      "missing": []
+     },
+     "2027-01-04": {
+      "tmax": 28.1,
+      "tmin": 15.3,
+      "rain_mm": 0,
+      "rain_window": {
+       "start_utc": "2027-01-03T14:00Z",
+       "end_utc": "2027-01-04T14:00Z",
+       "start_aest": "2027-01-04 00:00",
+       "end_aest": "2027-01-05 00:00"
+      },
+      "rain_exact": true,
+      "rh_min": 38,
+      "dew_point_max": 15.6,
+      "gust_max": 34.6,
+      "wind_afternoon": "E 28 km/h at 16:00",
+      "msl_min": 1014.5,
+      "cape_max": 0,
+      "step_h": 1,
+      "missing": []
+     }
+    }
+   },
+   "offshore": {
+    "coral_sea_north": {
+     "msl_min": 1006.6,
+     "wind_max": 30.4
+    },
+    "coral_sea_central": {
+     "msl_min": 1008.9,
+     "wind_max": 29
+    },
+    "tasman_north": {
+     "msl_min": 1009.8,
+     "wind_max": 40
+    }
+   }
+  },
+  "ecmwf_aifs025_single": {
+   "init_utc": "2026-12-31T00:00Z",
+   "init_changed_during_fetch": false,
+   "places": {
+    "mooloolah_valley": {
+     "2027-01-01": {
+      "tmax": 28.9,
+      "tmin": 23.3,
+      "rain_mm": 12.4,
+      "rain_window": {
+       "start_utc": "2026-12-31T12:00Z",
+       "end_utc": "2027-01-01T12:00Z",
+       "start_aest": "2026-12-31 22:00",
+       "end_aest": "2027-01-01 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": 56,
+      "dew_point_max": 22.3,
+      "gust_max": null,
+      "wind_afternoon": "SE 21 km/h at 16:00",
+      "msl_min": 1008.1,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "wind_gusts_10m",
+       "cape"
+      ]
+     },
+     "2027-01-02": {
+      "tmax": 27.6,
+      "tmin": 22,
+      "rain_mm": 1.4,
+      "rain_window": {
+       "start_utc": "2027-01-01T12:00Z",
+       "end_utc": "2027-01-02T12:00Z",
+       "start_aest": "2027-01-01 22:00",
+       "end_aest": "2027-01-02 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": 54,
+      "dew_point_max": 18.2,
+      "gust_max": null,
+      "wind_afternoon": "SE 15 km/h at 16:00",
+      "msl_min": 1018.4,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "wind_gusts_10m",
+       "cape"
+      ]
+     },
+     "2027-01-03": {
+      "tmax": 28,
+      "tmin": 20.4,
+      "rain_mm": 0.8,
+      "rain_window": {
+       "start_utc": "2027-01-02T12:00Z",
+       "end_utc": "2027-01-03T12:00Z",
+       "start_aest": "2027-01-02 22:00",
+       "end_aest": "2027-01-03 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": 53,
+      "dew_point_max": 18.6,
+      "gust_max": null,
+      "wind_afternoon": "E 11 km/h at 16:00",
+      "msl_min": 1017.9,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "wind_gusts_10m",
+       "cape"
+      ]
+     },
+     "2027-01-04": {
+      "tmax": 27.3,
+      "tmin": 20.5,
+      "rain_mm": 0.5,
+      "rain_window": {
+       "start_utc": "2027-01-03T12:00Z",
+       "end_utc": "2027-01-04T12:00Z",
+       "start_aest": "2027-01-03 22:00",
+       "end_aest": "2027-01-04 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": 56,
+      "dew_point_max": 18.4,
+      "gust_max": null,
+      "wind_afternoon": "SE 12 km/h at 16:00",
+      "msl_min": 1017.4,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "wind_gusts_10m",
+       "cape"
+      ]
+     }
+    },
+    "toowoomba": {
+     "2027-01-01": {
+      "tmax": 29.1,
+      "tmin": 18.2,
+      "rain_mm": 2.9,
+      "rain_window": {
+       "start_utc": "2026-12-31T12:00Z",
+       "end_utc": "2027-01-01T12:00Z",
+       "start_aest": "2026-12-31 22:00",
+       "end_aest": "2027-01-01 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": 22,
+      "dew_point_max": 16,
+      "gust_max": null,
+      "wind_afternoon": "SW 11 km/h at 16:00",
+      "msl_min": 1009.4,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "wind_gusts_10m",
+       "cape"
+      ]
+     },
+     "2027-01-02": {
+      "tmax": 27.1,
+      "tmin": 16.2,
+      "rain_mm": 0.1,
+      "rain_window": {
+       "start_utc": "2027-01-01T12:00Z",
+       "end_utc": "2027-01-02T12:00Z",
+       "start_aest": "2027-01-01 22:00",
+       "end_aest": "2027-01-02 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": 38,
+      "dew_point_max": 15,
+      "gust_max": null,
+      "wind_afternoon": "E 13 km/h at 16:00",
+      "msl_min": 1018.1,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "wind_gusts_10m",
+       "cape"
+      ]
+     },
+     "2027-01-03": {
+      "tmax": 27.9,
+      "tmin": 16.4,
+      "rain_mm": 0.2,
+      "rain_window": {
+       "start_utc": "2027-01-02T12:00Z",
+       "end_utc": "2027-01-03T12:00Z",
+       "start_aest": "2027-01-02 22:00",
+       "end_aest": "2027-01-03 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": 39,
+      "dew_point_max": 14.8,
+      "gust_max": null,
+      "wind_afternoon": "E 11 km/h at 16:00",
+      "msl_min": 1017,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "wind_gusts_10m",
+       "cape"
+      ]
+     },
+     "2027-01-04": {
+      "tmax": 27,
+      "tmin": 16.7,
+      "rain_mm": 0.2,
+      "rain_window": {
+       "start_utc": "2027-01-03T12:00Z",
+       "end_utc": "2027-01-04T12:00Z",
+       "start_aest": "2027-01-03 22:00",
+       "end_aest": "2027-01-04 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": 44,
+      "dew_point_max": 15,
+      "gust_max": null,
+      "wind_afternoon": "E 13 km/h at 16:00",
+      "msl_min": 1016.8,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "wind_gusts_10m",
+       "cape"
+      ]
+     }
+    }
+   },
+   "offshore": {
+    "coral_sea_north": {
+     "msl_min": 1007.2,
+     "wind_max": 29.7
+    },
+    "coral_sea_central": {
+     "msl_min": 1009,
+     "wind_max": 25.2
+    },
+    "tasman_north": {
+     "msl_min": 1009.9,
+     "wind_max": 31.4
+    }
+   }
+  },
+  "ncep_aigfs025": {
+   "init_utc": "2026-12-31T00:00Z",
+   "init_changed_during_fetch": false,
+   "places": {
+    "mooloolah_valley": {
+     "2027-01-01": {
+      "tmax": 30.9,
+      "tmin": 22.3,
+      "rain_mm": 13.3,
+      "rain_window": {
+       "start_utc": "2026-12-31T12:00Z",
+       "end_utc": "2027-01-01T12:00Z",
+       "start_aest": "2026-12-31 22:00",
+       "end_aest": "2027-01-01 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": null,
+      "dew_point_max": null,
+      "gust_max": null,
+      "wind_afternoon": "SE 13 km/h at 16:00",
+      "msl_min": 1008,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "relative_humidity_2m",
+       "dew_point_2m",
+       "wind_gusts_10m",
+       "cape"
+      ]
+     },
+     "2027-01-02": {
+      "tmax": 26.4,
+      "tmin": 20.6,
+      "rain_mm": 1.8,
+      "rain_window": {
+       "start_utc": "2027-01-01T12:00Z",
+       "end_utc": "2027-01-02T12:00Z",
+       "start_aest": "2027-01-01 22:00",
+       "end_aest": "2027-01-02 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": null,
+      "dew_point_max": null,
+      "gust_max": null,
+      "wind_afternoon": "SE 8 km/h at 16:00",
+      "msl_min": 1018.6,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "relative_humidity_2m",
+       "dew_point_2m",
+       "wind_gusts_10m",
+       "cape"
+      ]
+     },
+     "2027-01-03": {
+      "tmax": 27.7,
+      "tmin": 19.4,
+      "rain_mm": 0.6,
+      "rain_window": {
+       "start_utc": "2027-01-02T12:00Z",
+       "end_utc": "2027-01-03T12:00Z",
+       "start_aest": "2027-01-02 22:00",
+       "end_aest": "2027-01-03 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": null,
+      "dew_point_max": null,
+      "gust_max": null,
+      "wind_afternoon": "E 10 km/h at 16:00",
+      "msl_min": 1017.7,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "relative_humidity_2m",
+       "dew_point_2m",
+       "wind_gusts_10m",
+       "cape"
+      ]
+     },
+     "2027-01-04": {
+      "tmax": 27.1,
+      "tmin": 19,
+      "rain_mm": 0.1,
+      "rain_window": {
+       "start_utc": "2027-01-03T12:00Z",
+       "end_utc": "2027-01-04T12:00Z",
+       "start_aest": "2027-01-03 22:00",
+       "end_aest": "2027-01-04 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": null,
+      "dew_point_max": null,
+      "gust_max": null,
+      "wind_afternoon": "SE 11 km/h at 16:00",
+      "msl_min": 1017.4,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "relative_humidity_2m",
+       "dew_point_2m",
+       "wind_gusts_10m",
+       "cape"
+      ]
+     }
+    },
+    "toowoomba": {
+     "2027-01-01": {
+      "tmax": 28.7,
+      "tmin": 17.4,
+      "rain_mm": 0.1,
+      "rain_window": {
+       "start_utc": "2026-12-31T12:00Z",
+       "end_utc": "2027-01-01T12:00Z",
+       "start_aest": "2026-12-31 22:00",
+       "end_aest": "2027-01-01 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": null,
+      "dew_point_max": null,
+      "gust_max": null,
+      "wind_afternoon": "SW 13 km/h at 16:00",
+      "msl_min": 1008.8,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "relative_humidity_2m",
+       "dew_point_2m",
+       "wind_gusts_10m",
+       "cape"
+      ]
+     },
+     "2027-01-02": {
+      "tmax": 27.6,
+      "tmin": 15,
+      "rain_mm": 0.1,
+      "rain_window": {
+       "start_utc": "2027-01-01T12:00Z",
+       "end_utc": "2027-01-02T12:00Z",
+       "start_aest": "2027-01-01 22:00",
+       "end_aest": "2027-01-02 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": null,
+      "dew_point_max": null,
+      "gust_max": null,
+      "wind_afternoon": "E 13 km/h at 16:00",
+      "msl_min": 1017.4,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "relative_humidity_2m",
+       "dew_point_2m",
+       "wind_gusts_10m",
+       "cape"
+      ]
+     },
+     "2027-01-03": {
+      "tmax": 27.9,
+      "tmin": 15,
+      "rain_mm": 0,
+      "rain_window": {
+       "start_utc": "2027-01-02T12:00Z",
+       "end_utc": "2027-01-03T12:00Z",
+       "start_aest": "2027-01-02 22:00",
+       "end_aest": "2027-01-03 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": null,
+      "dew_point_max": null,
+      "gust_max": null,
+      "wind_afternoon": "E 15 km/h at 16:00",
+      "msl_min": 1015.6,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "relative_humidity_2m",
+       "dew_point_2m",
+       "wind_gusts_10m",
+       "cape"
+      ]
+     },
+     "2027-01-04": {
+      "tmax": 26.9,
+      "tmin": 14.8,
+      "rain_mm": 0,
+      "rain_window": {
+       "start_utc": "2027-01-03T12:00Z",
+       "end_utc": "2027-01-04T12:00Z",
+       "start_aest": "2027-01-03 22:00",
+       "end_aest": "2027-01-04 22:00"
+      },
+      "rain_exact": false,
+      "rh_min": null,
+      "dew_point_max": null,
+      "gust_max": null,
+      "wind_afternoon": "E 15 km/h at 16:00",
+      "msl_min": 1015.5,
+      "cape_max": null,
+      "step_h": 6,
+      "missing": [
+       "relative_humidity_2m",
+       "dew_point_2m",
+       "wind_gusts_10m",
+       "cape"
+      ]
+     }
+    }
+   },
+   "offshore": {
+    "coral_sea_north": {
+     "msl_min": 1006.8,
+     "wind_max": 30.8
+    },
+    "coral_sea_central": {
+     "msl_min": 1008.9,
+     "wind_max": 30.7
+    },
+    "tasman_north": {
+     "msl_min": 1009.8,
+     "wind_max": 34.8
+    }
+   }
+  }
+ },
+ "ensembles": {
+  "ecmwf_ifs025_ensemble": {
+   "init_utc": "2026-12-30T18:00Z",
+   "family": "ecmwf",
+   "research_only": false,
+   "members": 51,
+   "places": {
+    "mooloolah_valley": {
+     "members_returned": 51,
+     "days": {
+      "2027-01-01": {
+       "tmax": [
+        30.8,
+        32.7,
+        34.2
+       ],
+       "tmin": [
+        22.1,
+        22.9,
+        23.3
+       ],
+       "rain_calendar": {
+        "available": true,
+        "kind": "calendar_day",
+        "label": "2027-01-01 midnight to midnight AEST",
+        "requested": {
+         "start_utc": "2026-12-31T15:00Z",
+         "end_utc": "2027-01-01T15:00Z"
+        },
+        "actual": {
+         "start_utc": "2026-12-31T15:00Z",
+         "end_utc": "2027-01-01T15:00Z",
+         "start_aest": "2027-01-01 01:00",
+         "end_aest": "2027-01-02 01:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-01 01:00 to 2027-01-02 01:00 AEST (24 h), not exactly the requested window",
+        "members": 51,
+        "median_mm": 5.6,
+        "p10_mm": 1.9,
+        "p90_mm": 17,
+        "max_mm": 28.6,
+        "raw_exceedance_percent": {
+         "ge_1mm": 96.1,
+         "ge_5mm": 56.9,
+         "ge_10mm": 29.4,
+         "ge_25mm": 3.9,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rain_bom_day": {
+        "available": true,
+        "kind": "bom_day",
+        "label": "24 h to 9 am AEST 2027-01-01",
+        "requested": {
+         "start_utc": "2026-12-31T00:00Z",
+         "end_utc": "2027-01-01T00:00Z"
+        },
+        "actual": {
+         "start_utc": "2026-12-31T00:00Z",
+         "end_utc": "2027-01-01T00:00Z",
+         "start_aest": "2026-12-31 10:00",
+         "end_aest": "2027-01-01 10:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2026-12-31 10:00 to 2027-01-01 10:00 AEST (24 h), not exactly the requested window",
+        "members": 51,
+        "median_mm": 11.9,
+        "p10_mm": 4.6,
+        "p90_mm": 27.3,
+        "max_mm": 39.9,
+        "raw_exceedance_percent": {
+         "ge_1mm": 100,
+         "ge_5mm": 82.4,
+         "ge_10mm": 64.7,
+         "ge_25mm": 21.6,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rh_afternoon_median": 67,
+       "wind_afternoon_median_kmh": 17,
+       "wind_dirs": [
+        "SE 51"
+       ],
+       "msl_min": [
+        1007.6,
+        1008.1
+       ],
+       "members_msl_below_1000": 0,
+       "clusters": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 43,
+          "centre": [
+           5.6,
+           32.5
+          ]
+         },
+         {
+          "size": 8,
+          "centre": [
+           20.7,
+           33.1
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 28.6,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 51,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "step_h": 3
+      },
+      "2027-01-02": {
+       "tmax": [
+        26.4,
+        27.5,
+        28.1
+       ],
+       "tmin": [
+        19.4,
+        20.3,
+        20.8
+       ],
+       "rain_calendar": {
+        "available": true,
+        "kind": "calendar_day",
+        "label": "2027-01-02 midnight to midnight AEST",
+        "requested": {
+         "start_utc": "2027-01-01T15:00Z",
+         "end_utc": "2027-01-02T15:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-01T15:00Z",
+         "end_utc": "2027-01-02T15:00Z",
+         "start_aest": "2027-01-02 01:00",
+         "end_aest": "2027-01-03 01:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-02 01:00 to 2027-01-03 01:00 AEST (24 h), not exactly the requested window",
+        "members": 51,
+        "median_mm": 1.6,
+        "p10_mm": 0.6,
+        "p90_mm": 3.6,
+        "max_mm": 5.3,
+        "raw_exceedance_percent": {
+         "ge_1mm": 76.5,
+         "ge_5mm": 2,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rain_bom_day": {
+        "available": true,
+        "kind": "bom_day",
+        "label": "24 h to 9 am AEST 2027-01-02",
+        "requested": {
+         "start_utc": "2027-01-01T00:00Z",
+         "end_utc": "2027-01-02T00:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-01T00:00Z",
+         "end_utc": "2027-01-02T00:00Z",
+         "start_aest": "2027-01-01 10:00",
+         "end_aest": "2027-01-02 10:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-01 10:00 to 2027-01-02 10:00 AEST (24 h), not exactly the requested window",
+        "members": 51,
+        "median_mm": 2.1,
+        "p10_mm": 0.5,
+        "p90_mm": 4,
+        "max_mm": 8.3,
+        "raw_exceedance_percent": {
+         "ge_1mm": 76.5,
+         "ge_5mm": 3.9,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rh_afternoon_median": 59,
+       "wind_afternoon_median_kmh": 14.8,
+       "wind_dirs": [
+        "SE 47",
+        "E 4"
+       ],
+       "msl_min": [
+        1016.8,
+        1017.2
+       ],
+       "members_msl_below_1000": 0,
+       "clusters": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 40,
+          "centre": [
+           1.6,
+           27.2
+          ]
+         },
+         {
+          "size": 11,
+          "centre": [
+           3,
+           28.2
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 5.3,
+        "driest": 0.3,
+        "members_ge_high": 0,
+        "members": 51,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "step_h": 3
+      },
+      "2027-01-03": {
+       "tmax": [
+        26.7,
+        27.7,
+        28
+       ],
+       "tmin": [
+        19.1,
+        19.4,
+        20
+       ],
+       "rain_calendar": {
+        "available": true,
+        "kind": "calendar_day",
+        "label": "2027-01-03 midnight to midnight AEST",
+        "requested": {
+         "start_utc": "2027-01-02T15:00Z",
+         "end_utc": "2027-01-03T15:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-02T15:00Z",
+         "end_utc": "2027-01-03T15:00Z",
+         "start_aest": "2027-01-03 01:00",
+         "end_aest": "2027-01-04 01:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-03 01:00 to 2027-01-04 01:00 AEST (24 h), not exactly the requested window",
+        "members": 51,
+        "median_mm": 0.7,
+        "p10_mm": 0.2,
+        "p90_mm": 2.1,
+        "max_mm": 4.4,
+        "raw_exceedance_percent": {
+         "ge_1mm": 45.1,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rain_bom_day": {
+        "available": true,
+        "kind": "bom_day",
+        "label": "24 h to 9 am AEST 2027-01-03",
+        "requested": {
+         "start_utc": "2027-01-02T00:00Z",
+         "end_utc": "2027-01-03T00:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-02T00:00Z",
+         "end_utc": "2027-01-03T00:00Z",
+         "start_aest": "2027-01-02 10:00",
+         "end_aest": "2027-01-03 10:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-02 10:00 to 2027-01-03 10:00 AEST (24 h), not exactly the requested window",
+        "members": 51,
+        "median_mm": 2.2,
+        "p10_mm": 0.7,
+        "p90_mm": 3.9,
+        "max_mm": 5.8,
+        "raw_exceedance_percent": {
+         "ge_1mm": 80.4,
+         "ge_5mm": 2,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rh_afternoon_median": 58,
+       "wind_afternoon_median_kmh": 11.6,
+       "wind_dirs": [
+        "E 45",
+        "SE 5",
+        "NE 1"
+       ],
+       "msl_min": [
+        1016.8,
+        1017.3
+       ],
+       "members_msl_below_1000": 0,
+       "clusters": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 33,
+          "centre": [
+           0.7,
+           27.8
+          ]
+         },
+         {
+          "size": 18,
+          "centre": [
+           1.7,
+           26.9
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 4.4,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 51,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "step_h": 3
+      },
+      "2027-01-04": {
+       "tmax": [
+        26.6,
+        27.3,
+        28.1
+       ],
+       "tmin": [
+        17.8,
+        18.6,
+        20.1
+       ],
+       "rain_calendar": {
+        "available": true,
+        "kind": "calendar_day",
+        "label": "2027-01-04 midnight to midnight AEST",
+        "requested": {
+         "start_utc": "2027-01-03T15:00Z",
+         "end_utc": "2027-01-04T15:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-03T15:00Z",
+         "end_utc": "2027-01-04T15:00Z",
+         "start_aest": "2027-01-04 01:00",
+         "end_aest": "2027-01-05 01:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-04 01:00 to 2027-01-05 01:00 AEST (24 h), not exactly the requested window",
+        "members": 51,
+        "median_mm": 0,
+        "p10_mm": 0,
+        "p90_mm": 0.5,
+        "max_mm": 1.1,
+        "raw_exceedance_percent": {
+         "ge_1mm": 2,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rain_bom_day": {
+        "available": true,
+        "kind": "bom_day",
+        "label": "24 h to 9 am AEST 2027-01-04",
+        "requested": {
+         "start_utc": "2027-01-03T00:00Z",
+         "end_utc": "2027-01-04T00:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-03T00:00Z",
+         "end_utc": "2027-01-04T00:00Z",
+         "start_aest": "2027-01-03 10:00",
+         "end_aest": "2027-01-04 10:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-03 10:00 to 2027-01-04 10:00 AEST (24 h), not exactly the requested window",
+        "members": 51,
+        "median_mm": 0.2,
+        "p10_mm": 0,
+        "p90_mm": 1.1,
+        "max_mm": 1.9,
+        "raw_exceedance_percent": {
+         "ge_1mm": 13.7,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rh_afternoon_median": 55,
+       "wind_afternoon_median_kmh": 13.1,
+       "wind_dirs": [
+        "E 31",
+        "SE 20"
+       ],
+       "msl_min": [
+        1016,
+        1017.1
+       ],
+       "members_msl_below_1000": 0,
+       "clusters": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 43,
+          "centre": [
+           0,
+           27.3
+          ]
+         },
+         {
+          "size": 8,
+          "centre": [
+           0.7,
+           27
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 1.1,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 51,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "step_h": 3
+      }
+     },
+     "multi_day": {
+      "available": true,
+      "kind": "custom",
+      "label": "2027-01-01 to 2027-01-04 AEST (4 days)",
+      "requested": {
+       "start_utc": "2026-12-31T15:00Z",
+       "end_utc": "2027-01-04T15:00Z"
+      },
+      "actual": {
+       "start_utc": "2026-12-31T15:00Z",
+       "end_utc": "2027-01-04T15:00Z",
+       "start_aest": "2027-01-01 01:00",
+       "end_aest": "2027-01-05 01:00"
+      },
+      "exact": false,
+      "limitation": "native 3-hourly steps: the totals cover 2027-01-01 01:00 to 2027-01-05 01:00 AEST (96 h), not exactly the requested window",
+      "members": 51,
+      "median_mm": 8.5,
+      "p10_mm": 4.9,
+      "p90_mm": 19.6,
+      "max_mm": 29.5,
+      "raw_exceedance_percent": {
+       "ge_1mm": 100,
+       "ge_5mm": 88.2,
+       "ge_10mm": 45.1,
+       "ge_25mm": 5.9,
+       "ge_50mm": 0,
+       "ge_100mm": 0
+      },
+      "probability_type": "raw member fraction (uncalibrated)"
+     }
+    },
+    "toowoomba": {
+     "members_returned": 51,
+     "days": {
+      "2027-01-01": {
+       "tmax": [
+        28.2,
+        28.7,
+        29.5
+       ],
+       "tmin": [
+        17.5,
+        17.8,
+        18.2
+       ],
+       "rain_calendar": {
+        "available": true,
+        "kind": "calendar_day",
+        "label": "2027-01-01 midnight to midnight AEST",
+        "requested": {
+         "start_utc": "2026-12-31T15:00Z",
+         "end_utc": "2027-01-01T15:00Z"
+        },
+        "actual": {
+         "start_utc": "2026-12-31T15:00Z",
+         "end_utc": "2027-01-01T15:00Z",
+         "start_aest": "2027-01-01 01:00",
+         "end_aest": "2027-01-02 01:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-01 01:00 to 2027-01-02 01:00 AEST (24 h), not exactly the requested window",
+        "members": 51,
+        "median_mm": 0.2,
+        "p10_mm": 0,
+        "p90_mm": 1.2,
+        "max_mm": 2.6,
+        "raw_exceedance_percent": {
+         "ge_1mm": 19.6,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rain_bom_day": {
+        "available": true,
+        "kind": "bom_day",
+        "label": "24 h to 9 am AEST 2027-01-01",
+        "requested": {
+         "start_utc": "2026-12-31T00:00Z",
+         "end_utc": "2027-01-01T00:00Z"
+        },
+        "actual": {
+         "start_utc": "2026-12-31T00:00Z",
+         "end_utc": "2027-01-01T00:00Z",
+         "start_aest": "2026-12-31 10:00",
+         "end_aest": "2027-01-01 10:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2026-12-31 10:00 to 2027-01-01 10:00 AEST (24 h), not exactly the requested window",
+        "members": 51,
+        "median_mm": 17.4,
+        "p10_mm": 7.5,
+        "p90_mm": 27.9,
+        "max_mm": 37.5,
+        "raw_exceedance_percent": {
+         "ge_1mm": 100,
+         "ge_5mm": 94.1,
+         "ge_10mm": 80.4,
+         "ge_25mm": 19.6,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rh_afternoon_median": 25,
+       "wind_afternoon_median_kmh": 9.9,
+       "wind_dirs": [
+        "SW 49",
+        "S 1",
+        "W 1"
+       ],
+       "msl_min": [
+        1008.8,
+        1009.1
+       ],
+       "members_msl_below_1000": 0,
+       "clusters": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 41,
+          "centre": [
+           0.2,
+           28.9
+          ]
+         },
+         {
+          "size": 10,
+          "centre": [
+           1.5,
+           28.4
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 2.6,
+        "driest": -0.1,
+        "members_ge_high": 0,
+        "members": 51,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "step_h": 3
+      },
+      "2027-01-02": {
+       "tmax": [
+        24.6,
+        25.5,
+        26.1
+       ],
+       "tmin": [
+        14.6,
+        15,
+        15.5
+       ],
+       "rain_calendar": {
+        "available": true,
+        "kind": "calendar_day",
+        "label": "2027-01-02 midnight to midnight AEST",
+        "requested": {
+         "start_utc": "2027-01-01T15:00Z",
+         "end_utc": "2027-01-02T15:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-01T15:00Z",
+         "end_utc": "2027-01-02T15:00Z",
+         "start_aest": "2027-01-02 01:00",
+         "end_aest": "2027-01-03 01:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-02 01:00 to 2027-01-03 01:00 AEST (24 h), not exactly the requested window",
+        "members": 51,
+        "median_mm": 0.1,
+        "p10_mm": 0,
+        "p90_mm": 0.7,
+        "max_mm": 1.2,
+        "raw_exceedance_percent": {
+         "ge_1mm": 5.9,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rain_bom_day": {
+        "available": true,
+        "kind": "bom_day",
+        "label": "24 h to 9 am AEST 2027-01-02",
+        "requested": {
+         "start_utc": "2027-01-01T00:00Z",
+         "end_utc": "2027-01-02T00:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-01T00:00Z",
+         "end_utc": "2027-01-02T00:00Z",
+         "start_aest": "2027-01-01 10:00",
+         "end_aest": "2027-01-02 10:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-01 10:00 to 2027-01-02 10:00 AEST (24 h), not exactly the requested window",
+        "members": 51,
+        "median_mm": 0,
+        "p10_mm": 0,
+        "p90_mm": 0.2,
+        "max_mm": 0.5,
+        "raw_exceedance_percent": {
+         "ge_1mm": 0,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rh_afternoon_median": 43,
+       "wind_afternoon_median_kmh": 13.7,
+       "wind_dirs": [
+        "E 45",
+        "SE 6"
+       ],
+       "msl_min": [
+        1017.5,
+        1018
+       ],
+       "members_msl_below_1000": 0,
+       "clusters": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 45,
+          "centre": [
+           0.1,
+           25.3
+          ]
+         },
+         {
+          "size": 6,
+          "centre": [
+           0.9,
+           26
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 1.2,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 51,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "step_h": 3
+      },
+      "2027-01-03": {
+       "tmax": [
+        24.8,
+        25.6,
+        26.1
+       ],
+       "tmin": [
+        14.7,
+        15.5,
+        16.3
+       ],
+       "rain_calendar": {
+        "available": true,
+        "kind": "calendar_day",
+        "label": "2027-01-03 midnight to midnight AEST",
+        "requested": {
+         "start_utc": "2027-01-02T15:00Z",
+         "end_utc": "2027-01-03T15:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-02T15:00Z",
+         "end_utc": "2027-01-03T15:00Z",
+         "start_aest": "2027-01-03 01:00",
+         "end_aest": "2027-01-04 01:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-03 01:00 to 2027-01-04 01:00 AEST (24 h), not exactly the requested window",
+        "members": 51,
+        "median_mm": 0.2,
+        "p10_mm": 0,
+        "p90_mm": 0.8,
+        "max_mm": 4,
+        "raw_exceedance_percent": {
+         "ge_1mm": 9.8,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rain_bom_day": {
+        "available": true,
+        "kind": "bom_day",
+        "label": "24 h to 9 am AEST 2027-01-03",
+        "requested": {
+         "start_utc": "2027-01-02T00:00Z",
+         "end_utc": "2027-01-03T00:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-02T00:00Z",
+         "end_utc": "2027-01-03T00:00Z",
+         "start_aest": "2027-01-02 10:00",
+         "end_aest": "2027-01-03 10:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-02 10:00 to 2027-01-03 10:00 AEST (24 h), not exactly the requested window",
+        "members": 51,
+        "median_mm": 0.2,
+        "p10_mm": 0,
+        "p90_mm": 0.9,
+        "max_mm": 1.6,
+        "raw_exceedance_percent": {
+         "ge_1mm": 5.9,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rh_afternoon_median": 51,
+       "wind_afternoon_median_kmh": 12.6,
+       "wind_dirs": [
+        "E 46",
+        "SE 5"
+       ],
+       "msl_min": [
+        1016.4,
+        1017
+       ],
+       "members_msl_below_1000": 0,
+       "clusters": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 49,
+          "centre": [
+           0.3,
+           25.5
+          ]
+         },
+         {
+          "size": 2,
+          "centre": [
+           3.4,
+           25.5
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 4,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 51,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "step_h": 3
+      },
+      "2027-01-04": {
+       "tmax": [
+        23.9,
+        25.5,
+        26.1
+       ],
+       "tmin": [
+        14.2,
+        15,
+        15.8
+       ],
+       "rain_calendar": {
+        "available": true,
+        "kind": "calendar_day",
+        "label": "2027-01-04 midnight to midnight AEST",
+        "requested": {
+         "start_utc": "2027-01-03T15:00Z",
+         "end_utc": "2027-01-04T15:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-03T15:00Z",
+         "end_utc": "2027-01-04T15:00Z",
+         "start_aest": "2027-01-04 01:00",
+         "end_aest": "2027-01-05 01:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-04 01:00 to 2027-01-05 01:00 AEST (24 h), not exactly the requested window",
+        "members": 51,
+        "median_mm": 0,
+        "p10_mm": 0,
+        "p90_mm": 0.3,
+        "max_mm": 1.2,
+        "raw_exceedance_percent": {
+         "ge_1mm": 5.9,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rain_bom_day": {
+        "available": true,
+        "kind": "bom_day",
+        "label": "24 h to 9 am AEST 2027-01-04",
+        "requested": {
+         "start_utc": "2027-01-03T00:00Z",
+         "end_utc": "2027-01-04T00:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-03T00:00Z",
+         "end_utc": "2027-01-04T00:00Z",
+         "start_aest": "2027-01-03 10:00",
+         "end_aest": "2027-01-04 10:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-03 10:00 to 2027-01-04 10:00 AEST (24 h), not exactly the requested window",
+        "members": 51,
+        "median_mm": 0.2,
+        "p10_mm": 0,
+        "p90_mm": 0.7,
+        "max_mm": 4.1,
+        "raw_exceedance_percent": {
+         "ge_1mm": 5.9,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rh_afternoon_median": 49,
+       "wind_afternoon_median_kmh": 14,
+       "wind_dirs": [
+        "E 50",
+        "SE 1"
+       ],
+       "msl_min": [
+        1015.7,
+        1016.6
+       ],
+       "members_msl_below_1000": 0,
+       "clusters": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 47,
+          "centre": [
+           0,
+           25.3
+          ]
+         },
+         {
+          "size": 4,
+          "centre": [
+           1,
+           25
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 1.2,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 51,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "step_h": 3
+      }
+     },
+     "multi_day": {
+      "available": true,
+      "kind": "custom",
+      "label": "2027-01-01 to 2027-01-04 AEST (4 days)",
+      "requested": {
+       "start_utc": "2026-12-31T15:00Z",
+       "end_utc": "2027-01-04T15:00Z"
+      },
+      "actual": {
+       "start_utc": "2026-12-31T15:00Z",
+       "end_utc": "2027-01-04T15:00Z",
+       "start_aest": "2027-01-01 01:00",
+       "end_aest": "2027-01-05 01:00"
+      },
+      "exact": false,
+      "limitation": "native 3-hourly steps: the totals cover 2027-01-01 01:00 to 2027-01-05 01:00 AEST (96 h), not exactly the requested window",
+      "members": 51,
+      "median_mm": 0.9,
+      "p10_mm": 0.4,
+      "p90_mm": 2.3,
+      "max_mm": 4.2,
+      "raw_exceedance_percent": {
+       "ge_1mm": 47.1,
+       "ge_5mm": 0,
+       "ge_10mm": 0,
+       "ge_25mm": 0,
+       "ge_50mm": 0,
+       "ge_100mm": 0
+      },
+      "probability_type": "raw member fraction (uncalibrated)"
+     }
+    }
+   }
+  },
+  "ncep_gefs05": {
+   "init_utc": "2026-12-31T00:00Z",
+   "family": "noaa",
+   "research_only": false,
+   "members": 31,
+   "places": {
+    "mooloolah_valley": {
+     "members_returned": 31,
+     "days": {
+      "2027-01-01": {
+       "tmax": [
+        29.4,
+        30.8,
+        32.2
+       ],
+       "tmin": [
+        20.7,
+        21.9,
+        22.6
+       ],
+       "rain_calendar": {
+        "available": true,
+        "kind": "calendar_day",
+        "label": "2027-01-01 midnight to midnight AEST",
+        "requested": {
+         "start_utc": "2026-12-31T15:00Z",
+         "end_utc": "2027-01-01T15:00Z"
+        },
+        "actual": {
+         "start_utc": "2026-12-31T15:00Z",
+         "end_utc": "2027-01-01T15:00Z",
+         "start_aest": "2027-01-01 01:00",
+         "end_aest": "2027-01-02 01:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-01 01:00 to 2027-01-02 01:00 AEST (24 h), not exactly the requested window",
+        "members": 31,
+        "median_mm": 1,
+        "p10_mm": 0.2,
+        "p90_mm": 3.9,
+        "max_mm": 8.7,
+        "raw_exceedance_percent": {
+         "ge_1mm": 48.4,
+         "ge_5mm": 9.7,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rain_bom_day": {
+        "available": true,
+        "kind": "bom_day",
+        "label": "24 h to 9 am AEST 2027-01-01",
+        "requested": {
+         "start_utc": "2026-12-31T00:00Z",
+         "end_utc": "2027-01-01T00:00Z"
+        },
+        "actual": {
+         "start_utc": "2026-12-31T00:00Z",
+         "end_utc": "2027-01-01T00:00Z",
+         "start_aest": "2026-12-31 10:00",
+         "end_aest": "2027-01-01 10:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2026-12-31 10:00 to 2027-01-01 10:00 AEST (24 h), not exactly the requested window",
+        "members": 31,
+        "median_mm": 9.8,
+        "p10_mm": 4.4,
+        "p90_mm": 30.9,
+        "max_mm": 43.7,
+        "raw_exceedance_percent": {
+         "ge_1mm": 100,
+         "ge_5mm": 87.1,
+         "ge_10mm": 48.4,
+         "ge_25mm": 12.9,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rh_afternoon_median": 74,
+       "wind_afternoon_median_kmh": 23.4,
+       "wind_dirs": [
+        "SE 30",
+        "E 1"
+       ],
+       "msl_min": [
+        1006.5,
+        1007.4
+       ],
+       "members_msl_below_1000": 0,
+       "clusters": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 28,
+          "centre": [
+           1.2,
+           30.9
+          ]
+         },
+         {
+          "size": 3,
+          "centre": [
+           6.5,
+           30.6
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 8.7,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 31,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "step_h": 3
+      },
+      "2027-01-02": {
+       "tmax": [
+        24.8,
+        25.8,
+        26.7
+       ],
+       "tmin": [
+        19.6,
+        20.7,
+        21.5
+       ],
+       "rain_calendar": {
+        "available": true,
+        "kind": "calendar_day",
+        "label": "2027-01-02 midnight to midnight AEST",
+        "requested": {
+         "start_utc": "2027-01-01T15:00Z",
+         "end_utc": "2027-01-02T15:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-01T15:00Z",
+         "end_utc": "2027-01-02T15:00Z",
+         "start_aest": "2027-01-02 01:00",
+         "end_aest": "2027-01-03 01:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-02 01:00 to 2027-01-03 01:00 AEST (24 h), not exactly the requested window",
+        "members": 31,
+        "median_mm": 0.6,
+        "p10_mm": 0.1,
+        "p90_mm": 1.7,
+        "max_mm": 2.1,
+        "raw_exceedance_percent": {
+         "ge_1mm": 32.3,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rain_bom_day": {
+        "available": true,
+        "kind": "bom_day",
+        "label": "24 h to 9 am AEST 2027-01-02",
+        "requested": {
+         "start_utc": "2027-01-01T00:00Z",
+         "end_utc": "2027-01-02T00:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-01T00:00Z",
+         "end_utc": "2027-01-02T00:00Z",
+         "start_aest": "2027-01-01 10:00",
+         "end_aest": "2027-01-02 10:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-01 10:00 to 2027-01-02 10:00 AEST (24 h), not exactly the requested window",
+        "members": 31,
+        "median_mm": 0.7,
+        "p10_mm": 0,
+        "p90_mm": 1.5,
+        "max_mm": 3.8,
+        "raw_exceedance_percent": {
+         "ge_1mm": 29,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rh_afternoon_median": 68,
+       "wind_afternoon_median_kmh": 18.4,
+       "wind_dirs": [
+        "SE 29",
+        "E 2"
+       ],
+       "msl_min": [
+        1016.8,
+        1017.6
+       ],
+       "members_msl_below_1000": 0,
+       "clusters": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 24,
+          "centre": [
+           0.5,
+           25.6
+          ]
+         },
+         {
+          "size": 7,
+          "centre": [
+           1.7,
+           26.4
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 2.1,
+        "driest": 0.1,
+        "members_ge_high": 0,
+        "members": 31,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "step_h": 3
+      },
+      "2027-01-03": {
+       "tmax": [
+        25,
+        26.6,
+        27.5
+       ],
+       "tmin": [
+        18.9,
+        19.8,
+        20.5
+       ],
+       "rain_calendar": {
+        "available": true,
+        "kind": "calendar_day",
+        "label": "2027-01-03 midnight to midnight AEST",
+        "requested": {
+         "start_utc": "2027-01-02T15:00Z",
+         "end_utc": "2027-01-03T15:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-02T15:00Z",
+         "end_utc": "2027-01-03T15:00Z",
+         "start_aest": "2027-01-03 01:00",
+         "end_aest": "2027-01-04 01:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-03 01:00 to 2027-01-04 01:00 AEST (24 h), not exactly the requested window",
+        "members": 31,
+        "median_mm": 0.4,
+        "p10_mm": 0,
+        "p90_mm": 1.5,
+        "max_mm": 6.8,
+        "raw_exceedance_percent": {
+         "ge_1mm": 19.4,
+         "ge_5mm": 3.2,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rain_bom_day": {
+        "available": true,
+        "kind": "bom_day",
+        "label": "24 h to 9 am AEST 2027-01-03",
+        "requested": {
+         "start_utc": "2027-01-02T00:00Z",
+         "end_utc": "2027-01-03T00:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-02T00:00Z",
+         "end_utc": "2027-01-03T00:00Z",
+         "start_aest": "2027-01-02 10:00",
+         "end_aest": "2027-01-03 10:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-02 10:00 to 2027-01-03 10:00 AEST (24 h), not exactly the requested window",
+        "members": 31,
+        "median_mm": 0.8,
+        "p10_mm": 0.1,
+        "p90_mm": 2.2,
+        "max_mm": 5.6,
+        "raw_exceedance_percent": {
+         "ge_1mm": 38.7,
+         "ge_5mm": 3.2,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rh_afternoon_median": 63,
+       "wind_afternoon_median_kmh": 14.1,
+       "wind_dirs": [
+        "E 29",
+        "SE 2"
+       ],
+       "msl_min": [
+        1015.8,
+        1017.5
+       ],
+       "members_msl_below_1000": 0,
+       "clusters": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 28,
+          "centre": [
+           0.4,
+           26.4
+          ]
+         },
+         {
+          "size": 3,
+          "centre": [
+           4.7,
+           25.1
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 6.8,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 31,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "step_h": 3
+      },
+      "2027-01-04": {
+       "tmax": [
+        24.8,
+        26.3,
+        27.2
+       ],
+       "tmin": [
+        17.4,
+        19.1,
+        20.5
+       ],
+       "rain_calendar": {
+        "available": true,
+        "kind": "calendar_day",
+        "label": "2027-01-04 midnight to midnight AEST",
+        "requested": {
+         "start_utc": "2027-01-03T15:00Z",
+         "end_utc": "2027-01-04T15:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-03T15:00Z",
+         "end_utc": "2027-01-04T15:00Z",
+         "start_aest": "2027-01-04 01:00",
+         "end_aest": "2027-01-05 01:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-04 01:00 to 2027-01-05 01:00 AEST (24 h), not exactly the requested window",
+        "members": 31,
+        "median_mm": 0,
+        "p10_mm": 0,
+        "p90_mm": 0.4,
+        "max_mm": 0.9,
+        "raw_exceedance_percent": {
+         "ge_1mm": 0,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rain_bom_day": {
+        "available": true,
+        "kind": "bom_day",
+        "label": "24 h to 9 am AEST 2027-01-04",
+        "requested": {
+         "start_utc": "2027-01-03T00:00Z",
+         "end_utc": "2027-01-04T00:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-03T00:00Z",
+         "end_utc": "2027-01-04T00:00Z",
+         "start_aest": "2027-01-03 10:00",
+         "end_aest": "2027-01-04 10:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-03 10:00 to 2027-01-04 10:00 AEST (24 h), not exactly the requested window",
+        "members": 31,
+        "median_mm": 0,
+        "p10_mm": 0,
+        "p90_mm": 0.5,
+        "max_mm": 2.6,
+        "raw_exceedance_percent": {
+         "ge_1mm": 3.2,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rh_afternoon_median": 62,
+       "wind_afternoon_median_kmh": 14.7,
+       "wind_dirs": [
+        "E 22",
+        "SE 9"
+       ],
+       "msl_min": [
+        1015,
+        1016.6
+       ],
+       "members_msl_below_1000": 0,
+       "clusters": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 27,
+          "centre": [
+           0,
+           26.2
+          ]
+         },
+         {
+          "size": 4,
+          "centre": [
+           0.6,
+           26.8
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 0.9,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 31,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "step_h": 3
+      }
+     },
+     "multi_day": {
+      "available": true,
+      "kind": "custom",
+      "label": "2027-01-01 to 2027-01-04 AEST (4 days)",
+      "requested": {
+       "start_utc": "2026-12-31T15:00Z",
+       "end_utc": "2027-01-04T15:00Z"
+      },
+      "actual": {
+       "start_utc": "2026-12-31T15:00Z",
+       "end_utc": "2027-01-04T15:00Z",
+       "start_aest": "2027-01-01 01:00",
+       "end_aest": "2027-01-05 01:00"
+      },
+      "exact": false,
+      "limitation": "native 3-hourly steps: the totals cover 2027-01-01 01:00 to 2027-01-05 01:00 AEST (96 h), not exactly the requested window",
+      "members": 31,
+      "median_mm": 2.6,
+      "p10_mm": 1.3,
+      "p90_mm": 6.4,
+      "max_mm": 9.5,
+      "raw_exceedance_percent": {
+       "ge_1mm": 93.5,
+       "ge_5mm": 22.6,
+       "ge_10mm": 0,
+       "ge_25mm": 0,
+       "ge_50mm": 0,
+       "ge_100mm": 0
+      },
+      "probability_type": "raw member fraction (uncalibrated)"
+     }
+    },
+    "toowoomba": {
+     "members_returned": 31,
+     "days": {
+      "2027-01-01": {
+       "tmax": [
+        27.4,
+        29.7,
+        31.6
+       ],
+       "tmin": [
+        15.6,
+        17.3,
+        18.4
+       ],
+       "rain_calendar": {
+        "available": true,
+        "kind": "calendar_day",
+        "label": "2027-01-01 midnight to midnight AEST",
+        "requested": {
+         "start_utc": "2026-12-31T15:00Z",
+         "end_utc": "2027-01-01T15:00Z"
+        },
+        "actual": {
+         "start_utc": "2026-12-31T15:00Z",
+         "end_utc": "2027-01-01T15:00Z",
+         "start_aest": "2027-01-01 01:00",
+         "end_aest": "2027-01-02 01:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-01 01:00 to 2027-01-02 01:00 AEST (24 h), not exactly the requested window",
+        "members": 31,
+        "median_mm": 0,
+        "p10_mm": 0,
+        "p90_mm": 0.4,
+        "max_mm": 1.4,
+        "raw_exceedance_percent": {
+         "ge_1mm": 6.5,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rain_bom_day": {
+        "available": true,
+        "kind": "bom_day",
+        "label": "24 h to 9 am AEST 2027-01-01",
+        "requested": {
+         "start_utc": "2026-12-31T00:00Z",
+         "end_utc": "2027-01-01T00:00Z"
+        },
+        "actual": {
+         "start_utc": "2026-12-31T00:00Z",
+         "end_utc": "2027-01-01T00:00Z",
+         "start_aest": "2026-12-31 10:00",
+         "end_aest": "2027-01-01 10:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2026-12-31 10:00 to 2027-01-01 10:00 AEST (24 h), not exactly the requested window",
+        "members": 31,
+        "median_mm": 16.2,
+        "p10_mm": 7.1,
+        "p90_mm": 37.3,
+        "max_mm": 56.8,
+        "raw_exceedance_percent": {
+         "ge_1mm": 100,
+         "ge_5mm": 100,
+         "ge_10mm": 74.2,
+         "ge_25mm": 29,
+         "ge_50mm": 6.5,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rh_afternoon_median": 18,
+       "wind_afternoon_median_kmh": 11.9,
+       "wind_dirs": [
+        "SW 20",
+        "W 5",
+        "S 5"
+       ],
+       "msl_min": [
+        1007,
+        1007.6
+       ],
+       "members_msl_below_1000": 0,
+       "clusters": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 29,
+          "centre": [
+           0.1,
+           29.4
+          ]
+         },
+         {
+          "size": 2,
+          "centre": [
+           1.3,
+           31.1
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 1.4,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 31,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "step_h": 3
+      },
+      "2027-01-02": {
+       "tmax": [
+        24.5,
+        26.1,
+        27.7
+       ],
+       "tmin": [
+        12.7,
+        14.5,
+        15.4
+       ],
+       "rain_calendar": {
+        "available": true,
+        "kind": "calendar_day",
+        "label": "2027-01-02 midnight to midnight AEST",
+        "requested": {
+         "start_utc": "2027-01-01T15:00Z",
+         "end_utc": "2027-01-02T15:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-01T15:00Z",
+         "end_utc": "2027-01-02T15:00Z",
+         "start_aest": "2027-01-02 01:00",
+         "end_aest": "2027-01-03 01:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-02 01:00 to 2027-01-03 01:00 AEST (24 h), not exactly the requested window",
+        "members": 31,
+        "median_mm": 0.1,
+        "p10_mm": 0,
+        "p90_mm": 0.4,
+        "max_mm": 0.8,
+        "raw_exceedance_percent": {
+         "ge_1mm": 0,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rain_bom_day": {
+        "available": true,
+        "kind": "bom_day",
+        "label": "24 h to 9 am AEST 2027-01-02",
+        "requested": {
+         "start_utc": "2027-01-01T00:00Z",
+         "end_utc": "2027-01-02T00:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-01T00:00Z",
+         "end_utc": "2027-01-02T00:00Z",
+         "start_aest": "2027-01-01 10:00",
+         "end_aest": "2027-01-02 10:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-01 10:00 to 2027-01-02 10:00 AEST (24 h), not exactly the requested window",
+        "members": 31,
+        "median_mm": 0,
+        "p10_mm": 0,
+        "p90_mm": 0.1,
+        "max_mm": 0.6,
+        "raw_exceedance_percent": {
+         "ge_1mm": 0,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rh_afternoon_median": 46,
+       "wind_afternoon_median_kmh": 19.1,
+       "wind_dirs": [
+        "E 31"
+       ],
+       "msl_min": [
+        1015.7,
+        1017
+       ],
+       "members_msl_below_1000": 0,
+       "clusters": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 25,
+          "centre": [
+           0.1,
+           25.8
+          ]
+         },
+         {
+          "size": 6,
+          "centre": [
+           0.5,
+           27.2
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 0.8,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 31,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "step_h": 3
+      },
+      "2027-01-03": {
+       "tmax": [
+        24.9,
+        27.9,
+        29
+       ],
+       "tmin": [
+        13.6,
+        14.7,
+        15.6
+       ],
+       "rain_calendar": {
+        "available": true,
+        "kind": "calendar_day",
+        "label": "2027-01-03 midnight to midnight AEST",
+        "requested": {
+         "start_utc": "2027-01-02T15:00Z",
+         "end_utc": "2027-01-03T15:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-02T15:00Z",
+         "end_utc": "2027-01-03T15:00Z",
+         "start_aest": "2027-01-03 01:00",
+         "end_aest": "2027-01-04 01:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-03 01:00 to 2027-01-04 01:00 AEST (24 h), not exactly the requested window",
+        "members": 31,
+        "median_mm": 0,
+        "p10_mm": 0,
+        "p90_mm": 0.3,
+        "max_mm": 1.5,
+        "raw_exceedance_percent": {
+         "ge_1mm": 3.2,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rain_bom_day": {
+        "available": true,
+        "kind": "bom_day",
+        "label": "24 h to 9 am AEST 2027-01-03",
+        "requested": {
+         "start_utc": "2027-01-02T00:00Z",
+         "end_utc": "2027-01-03T00:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-02T00:00Z",
+         "end_utc": "2027-01-03T00:00Z",
+         "start_aest": "2027-01-02 10:00",
+         "end_aest": "2027-01-03 10:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-02 10:00 to 2027-01-03 10:00 AEST (24 h), not exactly the requested window",
+        "members": 31,
+        "median_mm": 0.1,
+        "p10_mm": 0,
+        "p90_mm": 0.4,
+        "max_mm": 0.8,
+        "raw_exceedance_percent": {
+         "ge_1mm": 0,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rh_afternoon_median": 43,
+       "wind_afternoon_median_kmh": 17.6,
+       "wind_dirs": [
+        "E 25",
+        "NE 6"
+       ],
+       "msl_min": [
+        1013.5,
+        1015.2
+       ],
+       "members_msl_below_1000": 0,
+       "clusters": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 30,
+          "centre": [
+           0.1,
+           27.3
+          ]
+         },
+         {
+          "size": 1,
+          "centre": [
+           1.5,
+           27
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 1.5,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 31,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "step_h": 3
+      },
+      "2027-01-04": {
+       "tmax": [
+        25.2,
+        28.3,
+        29.4
+       ],
+       "tmin": [
+        13.1,
+        14.4,
+        16.4
+       ],
+       "rain_calendar": {
+        "available": true,
+        "kind": "calendar_day",
+        "label": "2027-01-04 midnight to midnight AEST",
+        "requested": {
+         "start_utc": "2027-01-03T15:00Z",
+         "end_utc": "2027-01-04T15:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-03T15:00Z",
+         "end_utc": "2027-01-04T15:00Z",
+         "start_aest": "2027-01-04 01:00",
+         "end_aest": "2027-01-05 01:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-04 01:00 to 2027-01-05 01:00 AEST (24 h), not exactly the requested window",
+        "members": 31,
+        "median_mm": 0,
+        "p10_mm": 0,
+        "p90_mm": 0,
+        "max_mm": 0.1,
+        "raw_exceedance_percent": {
+         "ge_1mm": 0,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rain_bom_day": {
+        "available": true,
+        "kind": "bom_day",
+        "label": "24 h to 9 am AEST 2027-01-04",
+        "requested": {
+         "start_utc": "2027-01-03T00:00Z",
+         "end_utc": "2027-01-04T00:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-03T00:00Z",
+         "end_utc": "2027-01-04T00:00Z",
+         "start_aest": "2027-01-03 10:00",
+         "end_aest": "2027-01-04 10:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-03 10:00 to 2027-01-04 10:00 AEST (24 h), not exactly the requested window",
+        "members": 31,
+        "median_mm": 0,
+        "p10_mm": 0,
+        "p90_mm": 0.3,
+        "max_mm": 1.5,
+        "raw_exceedance_percent": {
+         "ge_1mm": 3.2,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rh_afternoon_median": 37,
+       "wind_afternoon_median_kmh": 21.4,
+       "wind_dirs": [
+        "E 31"
+       ],
+       "msl_min": [
+        1012.7,
+        1014.3
+       ],
+       "members_msl_below_1000": 0,
+       "clusters": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 30,
+          "centre": [
+           0,
+           27.8
+          ]
+         },
+         {
+          "size": 1,
+          "centre": [
+           0.1,
+           30.1
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 0.1,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 31,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "step_h": 3
+      }
+     },
+     "multi_day": {
+      "available": true,
+      "kind": "custom",
+      "label": "2027-01-01 to 2027-01-04 AEST (4 days)",
+      "requested": {
+       "start_utc": "2026-12-31T15:00Z",
+       "end_utc": "2027-01-04T15:00Z"
+      },
+      "actual": {
+       "start_utc": "2026-12-31T15:00Z",
+       "end_utc": "2027-01-04T15:00Z",
+       "start_aest": "2027-01-01 01:00",
+       "end_aest": "2027-01-05 01:00"
+      },
+      "exact": false,
+      "limitation": "native 3-hourly steps: the totals cover 2027-01-01 01:00 to 2027-01-05 01:00 AEST (96 h), not exactly the requested window",
+      "members": 31,
+      "median_mm": 0.2,
+      "p10_mm": 0,
+      "p90_mm": 1,
+      "max_mm": 1.9,
+      "raw_exceedance_percent": {
+       "ge_1mm": 12.9,
+       "ge_5mm": 0,
+       "ge_10mm": 0,
+       "ge_25mm": 0,
+       "ge_50mm": 0,
+       "ge_100mm": 0
+      },
+      "probability_type": "raw member fraction (uncalibrated)"
+     }
+    }
+   }
+  },
+  "cmc_gem_global_ensemble": {
+   "init_utc": "2026-12-31T00:00Z",
+   "family": "cmc",
+   "research_only": false,
+   "members": 21,
+   "places": {
+    "mooloolah_valley": {
+     "members_returned": 21,
+     "days": {
+      "2027-01-01": {
+       "tmax": [
+        30.2,
+        32.4,
+        33.5
+       ],
+       "tmin": [
+        22,
+        22.6,
+        23.4
+       ],
+       "rain_calendar": {
+        "available": true,
+        "kind": "calendar_day",
+        "label": "2027-01-01 midnight to midnight AEST",
+        "requested": {
+         "start_utc": "2026-12-31T15:00Z",
+         "end_utc": "2027-01-01T15:00Z"
+        },
+        "actual": {
+         "start_utc": "2026-12-31T15:00Z",
+         "end_utc": "2027-01-01T15:00Z",
+         "start_aest": "2027-01-01 01:00",
+         "end_aest": "2027-01-02 01:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-01 01:00 to 2027-01-02 01:00 AEST (24 h), not exactly the requested window",
+        "members": 21,
+        "median_mm": 1.7,
+        "p10_mm": 0,
+        "p90_mm": 6,
+        "max_mm": 7.8,
+        "raw_exceedance_percent": {
+         "ge_1mm": 57.1,
+         "ge_5mm": 23.8,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rain_bom_day": {
+        "available": true,
+        "kind": "bom_day",
+        "label": "24 h to 9 am AEST 2027-01-01",
+        "requested": {
+         "start_utc": "2026-12-31T00:00Z",
+         "end_utc": "2027-01-01T00:00Z"
+        },
+        "actual": {
+         "start_utc": "2026-12-31T00:00Z",
+         "end_utc": "2027-01-01T00:00Z",
+         "start_aest": "2026-12-31 10:00",
+         "end_aest": "2027-01-01 10:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2026-12-31 10:00 to 2027-01-01 10:00 AEST (24 h), not exactly the requested window",
+        "members": 21,
+        "median_mm": 17.5,
+        "p10_mm": 6.6,
+        "p90_mm": 42.5,
+        "max_mm": 44.9,
+        "raw_exceedance_percent": {
+         "ge_1mm": 100,
+         "ge_5mm": 95.2,
+         "ge_10mm": 81,
+         "ge_25mm": 23.8,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rh_afternoon_median": 73,
+       "wind_afternoon_median_kmh": 16.6,
+       "wind_dirs": [
+        "SE 16",
+        "E 5"
+       ],
+       "msl_min": [
+        1007.4,
+        1007.9
+       ],
+       "members_msl_below_1000": 0,
+       "clusters": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 13,
+          "centre": [
+           3.3,
+           32.9
+          ]
+         },
+         {
+          "size": 8,
+          "centre": [
+           0.8,
+           31
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 7.8,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 21,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "step_h": 3
+      },
+      "2027-01-02": {
+       "tmax": [
+        26.9,
+        27.6,
+        28.3
+       ],
+       "tmin": [
+        21.8,
+        22.5,
+        22.9
+       ],
+       "rain_calendar": {
+        "available": true,
+        "kind": "calendar_day",
+        "label": "2027-01-02 midnight to midnight AEST",
+        "requested": {
+         "start_utc": "2027-01-01T15:00Z",
+         "end_utc": "2027-01-02T15:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-01T15:00Z",
+         "end_utc": "2027-01-02T15:00Z",
+         "start_aest": "2027-01-02 01:00",
+         "end_aest": "2027-01-03 01:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-02 01:00 to 2027-01-03 01:00 AEST (24 h), not exactly the requested window",
+        "members": 21,
+        "median_mm": 0,
+        "p10_mm": 0,
+        "p90_mm": 0.4,
+        "max_mm": 2.1,
+        "raw_exceedance_percent": {
+         "ge_1mm": 9.5,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rain_bom_day": {
+        "available": true,
+        "kind": "bom_day",
+        "label": "24 h to 9 am AEST 2027-01-02",
+        "requested": {
+         "start_utc": "2027-01-01T00:00Z",
+         "end_utc": "2027-01-02T00:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-01T00:00Z",
+         "end_utc": "2027-01-02T00:00Z",
+         "start_aest": "2027-01-01 10:00",
+         "end_aest": "2027-01-02 10:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-01 10:00 to 2027-01-02 10:00 AEST (24 h), not exactly the requested window",
+        "members": 21,
+        "median_mm": 0.5,
+        "p10_mm": 0,
+        "p90_mm": 5.6,
+        "max_mm": 6.6,
+        "raw_exceedance_percent": {
+         "ge_1mm": 38.1,
+         "ge_5mm": 19,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rh_afternoon_median": 58,
+       "wind_afternoon_median_kmh": 14.8,
+       "wind_dirs": [
+        "E 13",
+        "SE 8"
+       ],
+       "msl_min": [
+        1016.4,
+        1017.4
+       ],
+       "members_msl_below_1000": 0,
+       "clusters": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 19,
+          "centre": [
+           0,
+           27.5
+          ]
+         },
+         {
+          "size": 2,
+          "centre": [
+           2,
+           28
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 2.1,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 21,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "step_h": 3
+      },
+      "2027-01-03": {
+       "tmax": [
+        27.4,
+        28.3,
+        29.2
+       ],
+       "tmin": [
+        21.4,
+        22.2,
+        22.9
+       ],
+       "rain_calendar": {
+        "available": true,
+        "kind": "calendar_day",
+        "label": "2027-01-03 midnight to midnight AEST",
+        "requested": {
+         "start_utc": "2027-01-02T15:00Z",
+         "end_utc": "2027-01-03T15:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-02T15:00Z",
+         "end_utc": "2027-01-03T15:00Z",
+         "start_aest": "2027-01-03 01:00",
+         "end_aest": "2027-01-04 01:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-03 01:00 to 2027-01-04 01:00 AEST (24 h), not exactly the requested window",
+        "members": 21,
+        "median_mm": 0,
+        "p10_mm": 0,
+        "p90_mm": 1.5,
+        "max_mm": 1.8,
+        "raw_exceedance_percent": {
+         "ge_1mm": 14.3,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rain_bom_day": {
+        "available": true,
+        "kind": "bom_day",
+        "label": "24 h to 9 am AEST 2027-01-03",
+        "requested": {
+         "start_utc": "2027-01-02T00:00Z",
+         "end_utc": "2027-01-03T00:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-02T00:00Z",
+         "end_utc": "2027-01-03T00:00Z",
+         "start_aest": "2027-01-02 10:00",
+         "end_aest": "2027-01-03 10:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-02 10:00 to 2027-01-03 10:00 AEST (24 h), not exactly the requested window",
+        "members": 21,
+        "median_mm": 0,
+        "p10_mm": 0,
+        "p90_mm": 0.6,
+        "max_mm": 2.4,
+        "raw_exceedance_percent": {
+         "ge_1mm": 9.5,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rh_afternoon_median": 60,
+       "wind_afternoon_median_kmh": 14,
+       "wind_dirs": [
+        "E 20",
+        "SE 1"
+       ],
+       "msl_min": [
+        1016.5,
+        1017.5
+       ],
+       "members_msl_below_1000": 0,
+       "clusters": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 18,
+          "centre": [
+           0.1,
+           28.1
+          ]
+         },
+         {
+          "size": 3,
+          "centre": [
+           1.6,
+           28.7
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 1.8,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 21,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "step_h": 3
+      },
+      "2027-01-04": {
+       "tmax": [
+        25.9,
+        27.9,
+        29.2
+       ],
+       "tmin": [
+        20.4,
+        21.5,
+        22.9
+       ],
+       "rain_calendar": {
+        "available": true,
+        "kind": "calendar_day",
+        "label": "2027-01-04 midnight to midnight AEST",
+        "requested": {
+         "start_utc": "2027-01-03T15:00Z",
+         "end_utc": "2027-01-04T15:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-03T15:00Z",
+         "end_utc": "2027-01-04T15:00Z",
+         "start_aest": "2027-01-04 01:00",
+         "end_aest": "2027-01-05 01:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-04 01:00 to 2027-01-05 01:00 AEST (24 h), not exactly the requested window",
+        "members": 21,
+        "median_mm": 0,
+        "p10_mm": 0,
+        "p90_mm": 0.3,
+        "max_mm": 4.7,
+        "raw_exceedance_percent": {
+         "ge_1mm": 9.5,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rain_bom_day": {
+        "available": true,
+        "kind": "bom_day",
+        "label": "24 h to 9 am AEST 2027-01-04",
+        "requested": {
+         "start_utc": "2027-01-03T00:00Z",
+         "end_utc": "2027-01-04T00:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-03T00:00Z",
+         "end_utc": "2027-01-04T00:00Z",
+         "start_aest": "2027-01-03 10:00",
+         "end_aest": "2027-01-04 10:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-03 10:00 to 2027-01-04 10:00 AEST (24 h), not exactly the requested window",
+        "members": 21,
+        "median_mm": 0,
+        "p10_mm": 0,
+        "p90_mm": 0.3,
+        "max_mm": 1.6,
+        "raw_exceedance_percent": {
+         "ge_1mm": 9.5,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rh_afternoon_median": 59,
+       "wind_afternoon_median_kmh": 13.3,
+       "wind_dirs": [
+        "E 18",
+        "SE 3"
+       ],
+       "msl_min": [
+        1015.7,
+        1016.6
+       ],
+       "members_msl_below_1000": 0,
+       "clusters": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 20,
+          "centre": [
+           0.1,
+           27.7
+          ]
+         },
+         {
+          "size": 1,
+          "centre": [
+           4.7,
+           29.1
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 4.7,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 21,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "step_h": 3
+      }
+     },
+     "multi_day": {
+      "available": true,
+      "kind": "custom",
+      "label": "2027-01-01 to 2027-01-04 AEST (4 days)",
+      "requested": {
+       "start_utc": "2026-12-31T15:00Z",
+       "end_utc": "2027-01-04T15:00Z"
+      },
+      "actual": {
+       "start_utc": "2026-12-31T15:00Z",
+       "end_utc": "2027-01-04T15:00Z",
+       "start_aest": "2027-01-01 01:00",
+       "end_aest": "2027-01-05 01:00"
+      },
+      "exact": false,
+      "limitation": "native 3-hourly steps: the totals cover 2027-01-01 01:00 to 2027-01-05 01:00 AEST (96 h), not exactly the requested window",
+      "members": 21,
+      "median_mm": 2.2,
+      "p10_mm": 0,
+      "p90_mm": 7.8,
+      "max_mm": 11.3,
+      "raw_exceedance_percent": {
+       "ge_1mm": 66.7,
+       "ge_5mm": 28.6,
+       "ge_10mm": 4.8,
+       "ge_25mm": 0,
+       "ge_50mm": 0,
+       "ge_100mm": 0
+      },
+      "probability_type": "raw member fraction (uncalibrated)"
+     }
+    },
+    "toowoomba": {
+     "members_returned": 21,
+     "days": {
+      "2027-01-01": {
+       "tmax": [
+        23.8,
+        25.4,
+        26.2
+       ],
+       "tmin": [
+        16.1,
+        17.9,
+        18.5
+       ],
+       "rain_calendar": {
+        "available": true,
+        "kind": "calendar_day",
+        "label": "2027-01-01 midnight to midnight AEST",
+        "requested": {
+         "start_utc": "2026-12-31T15:00Z",
+         "end_utc": "2027-01-01T15:00Z"
+        },
+        "actual": {
+         "start_utc": "2026-12-31T15:00Z",
+         "end_utc": "2027-01-01T15:00Z",
+         "start_aest": "2027-01-01 01:00",
+         "end_aest": "2027-01-02 01:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-01 01:00 to 2027-01-02 01:00 AEST (24 h), not exactly the requested window",
+        "members": 21,
+        "median_mm": 0.5,
+        "p10_mm": 0,
+        "p90_mm": 1.9,
+        "max_mm": 3,
+        "raw_exceedance_percent": {
+         "ge_1mm": 28.6,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rain_bom_day": {
+        "available": true,
+        "kind": "bom_day",
+        "label": "24 h to 9 am AEST 2027-01-01",
+        "requested": {
+         "start_utc": "2026-12-31T00:00Z",
+         "end_utc": "2027-01-01T00:00Z"
+        },
+        "actual": {
+         "start_utc": "2026-12-31T00:00Z",
+         "end_utc": "2027-01-01T00:00Z",
+         "start_aest": "2026-12-31 10:00",
+         "end_aest": "2027-01-01 10:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2026-12-31 10:00 to 2027-01-01 10:00 AEST (24 h), not exactly the requested window",
+        "members": 21,
+        "median_mm": 24.3,
+        "p10_mm": 13.5,
+        "p90_mm": 39.5,
+        "max_mm": 46.6,
+        "raw_exceedance_percent": {
+         "ge_1mm": 100,
+         "ge_5mm": 100,
+         "ge_10mm": 90.5,
+         "ge_25mm": 47.6,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rh_afternoon_median": 52,
+       "wind_afternoon_median_kmh": 8.6,
+       "wind_dirs": [
+        "SW 20",
+        "W 1"
+       ],
+       "msl_min": [
+        1007.8,
+        1008.2
+       ],
+       "members_msl_below_1000": 0,
+       "clusters": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 11,
+          "centre": [
+           0.2,
+           24.5
+          ]
+         },
+         {
+          "size": 10,
+          "centre": [
+           1.3,
+           25.8
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 3,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 21,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "step_h": 3
+      },
+      "2027-01-02": {
+       "tmax": [
+        24,
+        24.9,
+        25.5
+       ],
+       "tmin": [
+        14.9,
+        15.6,
+        16.3
+       ],
+       "rain_calendar": {
+        "available": true,
+        "kind": "calendar_day",
+        "label": "2027-01-02 midnight to midnight AEST",
+        "requested": {
+         "start_utc": "2027-01-01T15:00Z",
+         "end_utc": "2027-01-02T15:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-01T15:00Z",
+         "end_utc": "2027-01-02T15:00Z",
+         "start_aest": "2027-01-02 01:00",
+         "end_aest": "2027-01-03 01:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-02 01:00 to 2027-01-03 01:00 AEST (24 h), not exactly the requested window",
+        "members": 21,
+        "median_mm": 0,
+        "p10_mm": 0,
+        "p90_mm": 1.3,
+        "max_mm": 2.7,
+        "raw_exceedance_percent": {
+         "ge_1mm": 19,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rain_bom_day": {
+        "available": true,
+        "kind": "bom_day",
+        "label": "24 h to 9 am AEST 2027-01-02",
+        "requested": {
+         "start_utc": "2027-01-01T00:00Z",
+         "end_utc": "2027-01-02T00:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-01T00:00Z",
+         "end_utc": "2027-01-02T00:00Z",
+         "start_aest": "2027-01-01 10:00",
+         "end_aest": "2027-01-02 10:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-01 10:00 to 2027-01-02 10:00 AEST (24 h), not exactly the requested window",
+        "members": 21,
+        "median_mm": 0.4,
+        "p10_mm": 0,
+        "p90_mm": 2.1,
+        "max_mm": 3,
+        "raw_exceedance_percent": {
+         "ge_1mm": 23.8,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rh_afternoon_median": 55,
+       "wind_afternoon_median_kmh": 11.9,
+       "wind_dirs": [
+        "E 21"
+       ],
+       "msl_min": [
+        1016.4,
+        1017.4
+       ],
+       "members_msl_below_1000": 0,
+       "clusters": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 16,
+          "centre": [
+           0,
+           24.7
+          ]
+         },
+         {
+          "size": 5,
+          "centre": [
+           1.6,
+           25
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 2.7,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 21,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "step_h": 3
+      },
+      "2027-01-03": {
+       "tmax": [
+        24.6,
+        25.6,
+        26.9
+       ],
+       "tmin": [
+        13.9,
+        15.4,
+        17
+       ],
+       "rain_calendar": {
+        "available": true,
+        "kind": "calendar_day",
+        "label": "2027-01-03 midnight to midnight AEST",
+        "requested": {
+         "start_utc": "2027-01-02T15:00Z",
+         "end_utc": "2027-01-03T15:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-02T15:00Z",
+         "end_utc": "2027-01-03T15:00Z",
+         "start_aest": "2027-01-03 01:00",
+         "end_aest": "2027-01-04 01:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-03 01:00 to 2027-01-04 01:00 AEST (24 h), not exactly the requested window",
+        "members": 21,
+        "median_mm": 0,
+        "p10_mm": 0,
+        "p90_mm": 0.6,
+        "max_mm": 1.9,
+        "raw_exceedance_percent": {
+         "ge_1mm": 9.5,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rain_bom_day": {
+        "available": true,
+        "kind": "bom_day",
+        "label": "24 h to 9 am AEST 2027-01-03",
+        "requested": {
+         "start_utc": "2027-01-02T00:00Z",
+         "end_utc": "2027-01-03T00:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-02T00:00Z",
+         "end_utc": "2027-01-03T00:00Z",
+         "start_aest": "2027-01-02 10:00",
+         "end_aest": "2027-01-03 10:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-02 10:00 to 2027-01-03 10:00 AEST (24 h), not exactly the requested window",
+        "members": 21,
+        "median_mm": 0,
+        "p10_mm": 0,
+        "p90_mm": 1.2,
+        "max_mm": 3.7,
+        "raw_exceedance_percent": {
+         "ge_1mm": 19,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rh_afternoon_median": 50,
+       "wind_afternoon_median_kmh": 11.9,
+       "wind_dirs": [
+        "E 21"
+       ],
+       "msl_min": [
+        1015.4,
+        1016.5
+       ],
+       "members_msl_below_1000": 0,
+       "clusters": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 20,
+          "centre": [
+           0.1,
+           25.8
+          ]
+         },
+         {
+          "size": 1,
+          "centre": [
+           1.9,
+           23
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 1.9,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 21,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "step_h": 3
+      },
+      "2027-01-04": {
+       "tmax": [
+        22.7,
+        26,
+        27.3
+       ],
+       "tmin": [
+        13.8,
+        15.1,
+        17.1
+       ],
+       "rain_calendar": {
+        "available": true,
+        "kind": "calendar_day",
+        "label": "2027-01-04 midnight to midnight AEST",
+        "requested": {
+         "start_utc": "2027-01-03T15:00Z",
+         "end_utc": "2027-01-04T15:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-03T15:00Z",
+         "end_utc": "2027-01-04T15:00Z",
+         "start_aest": "2027-01-04 01:00",
+         "end_aest": "2027-01-05 01:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-04 01:00 to 2027-01-05 01:00 AEST (24 h), not exactly the requested window",
+        "members": 21,
+        "median_mm": 0,
+        "p10_mm": 0,
+        "p90_mm": 0.1,
+        "max_mm": 0.3,
+        "raw_exceedance_percent": {
+         "ge_1mm": 0,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rain_bom_day": {
+        "available": true,
+        "kind": "bom_day",
+        "label": "24 h to 9 am AEST 2027-01-04",
+        "requested": {
+         "start_utc": "2027-01-03T00:00Z",
+         "end_utc": "2027-01-04T00:00Z"
+        },
+        "actual": {
+         "start_utc": "2027-01-03T00:00Z",
+         "end_utc": "2027-01-04T00:00Z",
+         "start_aest": "2027-01-03 10:00",
+         "end_aest": "2027-01-04 10:00"
+        },
+        "exact": false,
+        "limitation": "native 3-hourly steps: the totals cover 2027-01-03 10:00 to 2027-01-04 10:00 AEST (24 h), not exactly the requested window",
+        "members": 21,
+        "median_mm": 0,
+        "p10_mm": 0,
+        "p90_mm": 0.1,
+        "max_mm": 0.5,
+        "raw_exceedance_percent": {
+         "ge_1mm": 0,
+         "ge_5mm": 0,
+         "ge_10mm": 0,
+         "ge_25mm": 0,
+         "ge_50mm": 0,
+         "ge_100mm": 0
+        },
+        "probability_type": "raw member fraction (uncalibrated)"
+       },
+       "rh_afternoon_median": 54,
+       "wind_afternoon_median_kmh": 13,
+       "wind_dirs": [
+        "E 20",
+        "NE 1"
+       ],
+       "msl_min": [
+        1014.6,
+        1015.3
+       ],
+       "members_msl_below_1000": 0,
+       "clusters": {
+        "available": true,
+        "k": 2,
+        "clusters": [
+         {
+          "size": 19,
+          "centre": [
+           0,
+           25.3
+          ]
+         },
+         {
+          "size": 2,
+          "centre": [
+           0.3,
+           25.2
+          ]
+         }
+        ]
+       },
+       "extremes": {
+        "available": true,
+        "wettest": 0.3,
+        "driest": 0,
+        "members_ge_high": 0,
+        "members": 21,
+        "high_threshold_mm": 50,
+        "note": "Extreme members are shown, not averaged away; their count is a raw fraction, not a probability."
+       },
+       "step_h": 3
+      }
+     },
+     "multi_day": {
+      "available": true,
+      "kind": "custom",
+      "label": "2027-01-01 to 2027-01-04 AEST (4 days)",
+      "requested": {
+       "start_utc": "2026-12-31T15:00Z",
+       "end_utc": "2027-01-04T15:00Z"
+      },
+      "actual": {
+       "start_utc": "2026-12-31T15:00Z",
+       "end_utc": "2027-01-04T15:00Z",
+       "start_aest": "2027-01-01 01:00",
+       "end_aest": "2027-01-05 01:00"
+      },
+      "exact": false,
+      "limitation": "native 3-hourly steps: the totals cover 2027-01-01 01:00 to 2027-01-05 01:00 AEST (96 h), not exactly the requested window",
+      "members": 21,
+      "median_mm": 0.8,
+      "p10_mm": 0.1,
+      "p90_mm": 3.3,
+      "max_mm": 5.8,
+      "raw_exceedance_percent": {
+       "ge_1mm": 42.9,
+       "ge_5mm": 4.8,
+       "ge_10mm": 0,
+       "ge_25mm": 0,
+       "ge_50mm": 0,
+       "ge_100mm": 0
+      },
+      "probability_type": "raw member fraction (uncalibrated)"
+     }
+    }
+   }
+  }
+ },
+ "warnings": [
+  "Lead time about 1 days: detailed atmospheric and regional investigation.",
+  "Models come from different cycles (2026-12-31T00:00Z, 2026-12-30T18:00Z); differences partly reflect timing, not only the atmosphere.",
+  "Calendar-day rain totals use native 3- or 6-hourly steps; the actual window is shifted to the nearest native boundary and reported per value.",
+  "ecmwf_aifs025_single lacks wind_gusts_10m, cape (shown as missing, never filled from another model).",
+  "ncep_aigfs025 lacks relative_humidity_2m, dew_point_2m, wind_gusts_10m, cape (shown as missing, never filled from another model).",
+  "AI ensembles (AIFS ENS, AIGEFS) and WeatherNext 2 not included in this version.",
+  "Ensemble probabilities are raw member fractions, uncalibrated.",
+  "Offshore pressure is from deterministic models at three points only; no gridded fields."
+ ],
+ "missing_resources": [
+  "Observed soundings (none retrieved)",
+  "Gridded regional fields (no allowance)",
+  "Radar/satellite (not integrated)",
+  "Official forecast (comparison only after freeze)"
+ ],
+ "fetch_accounting": [
+  {
+   "file": "docs/dwie/live/target_det-202612311006.json",
+   "accounting": {
+    "run_id": "actions:52944959106:target_det:1",
+    "reserved": 26,
+    "actual": 24,
+    "requests": 8
+   }
+  },
+  {
+   "file": "docs/dwie/live/target_ens1-202612311006.json",
+   "accounting": {
+    "run_id": "actions:52944982059:target_ens1:1",
+    "reserved": 210,
+    "actual": 206,
+    "requests": 3
+   }
+  }
+ ]
+}

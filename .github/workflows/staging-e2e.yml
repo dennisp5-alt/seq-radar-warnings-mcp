@@ -138,7 +138,8 @@ jobs:
           mkdir -p e2e-results
           for f in e2e/*.png e2e/*.txt e2e/*.json; do
             case "$(basename "$f")" in api_api_bom-forecast*|api_api_warnings*|api_api_observations*) continue;; esac
-            [ -s "$f" ] && cp "$f" e2e-results/
+            # Artifact names may not contain ':' (e.g. q:roma); keep the name readable.
+            [ -s "$f" ] && cp "$f" "e2e-results/$(basename "$f" | tr ':"<>|*?' '_______')"
           done
           ls e2e-results | wc -l
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

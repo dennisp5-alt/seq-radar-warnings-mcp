@@ -8,7 +8,7 @@ package au.com.seqweather.intelligence.investigation
 object Validation {
     data class Problem(val rule: String, val detail: String)
 
-    const val RULES = 19
+    const val RULES = 24
 
     fun validate(r: Json): List<Problem> {
         val out = ArrayList<Problem>()
@@ -56,7 +56,7 @@ object Validation {
         val conflicting = r.obj("evidence")?.arr("conflicting").orEmpty() + r.obj("severe_structure")?.arr("unresolved_uncertainty").orEmpty().filter { it.str("aspect") == "initiation" }
         if (conflicting.any { Regex("(?i)does not (explicitly )?mention (thunder)?storms").containsMatchIn(it.str("text") ?: "") && Regex("(?i)official").containsMatchIn(it.str("text") ?: "") })
             add("absence-as-contradiction", "a conflicting item rests on official wording that does not mention storms")
-        r.obj("forecasts")?.obj("official_bom")?.arr("comparison_with_app").orEmpty().filter { it.bool("contradiction") == true }
+        r.obj("forecasts")?.obj("official_vs_app")?.arr("comparisons").orEmpty().filter { it.bool("contradiction") == true }
             .forEach { add("product-difference-as-contradiction", "comparison ${it.str("date_aest")} calls a forecast/app-class difference a contradiction") }
         if (conflicting.any { val t = it.str("text") ?: ""; Regex("(?i)official").containsMatchIn(t) && Regex("(?i)app's (development|environment) class").containsMatchIn(t) })
             add("product-difference-as-contradiction", "a conflicting item compares official forecast wording with the app's class")
@@ -76,6 +76,22 @@ object Validation {
         (r.obj("model_evidence") ?: r.obj("principal_ingredients"))?.arr("records").orEmpty().flatMap { it.arr("values") }
             .filter { it["value"] is Json.Obj && (it["display"] == null || it["display"] == Json.Null) }
             .forEach { add("vector-value-unformatted", "${it.str("parameter")} is a vector without speed and direction text") }
+        // BOM integration rules (owner decision, 29 Dec 2026): provenance, Bureau-only links, layer separation.
+        r.obj("bom_provenance")?.arr("records").orEmpty().forEach { x ->
+            val missing = listOf("provider", "product_id", "layer", "reuse_terms", "shown_in").filter { x.str(it) == null } + listOf("retrieved_utc").filter { x[it] == null }
+            if (missing.isNotEmpty()) add("bom-provenance-incomplete", "'${x.str("item")}' lacks ${missing.joinToString()}")
+        }
+        r.obj("bom_viewers")?.arr("links").orEmpty().filter { !(it.str("page") ?: "").startsWith("https://www.bom.gov.au/") }
+            .forEach { add("viewer-link-off-bureau", "'${it.str("title")}' does not link to www.bom.gov.au") }
+        r.obj("supplied_charts")?.arr("notes").orEmpty().filter { !(it.str("status") ?: "").startsWith("user-supplied") }
+            .forEach { add("supplied-note-unflagged", "chart note ${it["number"]} is not marked as user-supplied") }
+        val layers = r.obj("evidence_layers")
+        if (layers != null) {
+            if (layers.arr("layers").any { it.str("id") == Layer.EXTERNAL_AI.id && it.bool("included") == true }) add("external-ai-included", "the export claims to include external AI interpretation")
+            val assigned = ReportBuilder.LAYER_PARTS.values.flatten().map { it.substringBefore('.') }.toSet()
+            (r as? Json.Obj)?.members?.keys.orEmpty().filter { it !in ReportBuilder.METADATA_KEYS && it !in assigned }
+                .forEach { add("layer-unassigned", "section '$it' is not assigned to an evidence layer") }
+        }
         return out
     }
 

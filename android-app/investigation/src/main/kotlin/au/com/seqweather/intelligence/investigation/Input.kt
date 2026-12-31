@@ -73,6 +73,8 @@ data class InvestigationInput(
     val feeds: List<FeedSnapshot>,
     /** The app's rule for when a station reading counts as old (minutes since the observation). */
     val observationOldMinutes: Long? = null,
+    /** The user's notes about Bureau charts they viewed on the Bureau's site (user-supplied evidence; never fetched by the app). */
+    val suppliedCharts: List<SuppliedChart> = emptyList(),
 ) {
     fun feed(kind: FeedKind): FeedSnapshot? = feeds.firstOrNull { it.kind == kind }
 }

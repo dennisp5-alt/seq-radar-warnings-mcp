@@ -6,18 +6,18 @@ This report is an evidence snapshot assembled from data the SEQ Weather app had 
 | --- | --- |
 | Place | Toowoomba (Darling Downs; curated area, id toowoomba) |
 | Place centre | -27.56, 151.95 (rounded to 0.01°; orientation only) |
-| Profile | standard (schema inv-7) |
+| Profile | standard (schema inv-8) |
 | Export option | Full evidence: Every hourly table and all provenance. The Compact investigation export is a summary of this same evidence (same evidence hash). |
 | Snapshot reference time | Sat 26 Dec 2026 10:30 AEST (2026-12-26T00:30:00Z) |
 | Export time (UTC) | 2026-12-27T04:11:00Z |
 | App version | 0.9.4-test |
-| Engine | SEQ Weather Investigation Export Engine 1.5.0-draft |
+| Engine | SEQ Weather Investigation Export Engine 1.6.0-draft |
 | Worker method versions | none stated |
-| Evidence hash (SHA-256) | f2246a058ed453004bbe559cc8b7e05a5f3e4bdff5d1305cb466dafddca216aa |
+| Evidence hash (SHA-256) | 42104a9f782cece269ade82ef49cf693216e188a250990476f7340d448a000ca |
 
 ## Data sources, freshness and completeness
 
-Report validation: passed (19 consistency rules checked before rendering).
+Report validation: passed (24 consistency rules checked before rendering).
 
 INCOMPLETE CACHE: not cached: Official warnings (BOM and Queensland Government), Station observations (BOM), Official BOM forecast. Freshness: fresh under the app's rules: Severe weather ingredients (app assessment). Evidence: official warning feed read no; station observation for the place no; model evidence yes; local common-hour model evidence (Worker local_evidence) yes; model values at the place itself (local or most-supportive pick) yes; nearest-grid-point hourly series (Worker local_series) no.
 
@@ -43,6 +43,18 @@ Coordinates: only for curated areas, rounded to 0.01° (see 'coordinates'); neve
 | Station observations (BOM) | not cached | — | — | not assessed | no | — |
 | Severe weather ingredients (app assessment) | cached | Sat 26 Dec 2026 10:26 AEST | 4 | fresh (rule: the app shows a saved copy for at most 180 minutes) | no | — |
 | Official BOM forecast | not cached | — | — | not assessed | no | — |
+
+The report keeps five layers apart. Each section below belongs to one layer; a dotted path is a part inside a section that belongs to another layer. Layer 1 is the Bureau's published information; layers 3 and 4 are the app's own work, which the Bureau has not endorsed.
+
+| Layer | Parts of this report |
+| --- | --- |
+| 1. Official Bureau of Meteorology information | official_warnings, observations, forecasts.official_bom, bom_provenance |
+| 2. Other numerical weather model guidance | principal_ingredients, forecasts.app_guidance |
+| 3. App calculated diagnostics | app_assessment, completeness, evidence_inventory, local_series_available, observations.place_station.pressure_tendency_3h, observations.timing, observations.regional_stations[].model_comparison |
+| 4. App scientific interpretation | evidence, forecasts.official_vs_app |
+| 5. External AI interpretation | none: not part of this export |
+
+No external AI interpretation is included. If you give this export to an AI system, label its answer as layer 5 (external AI interpretation) and keep it apart from the Bureau's information and from the app's own findings.
 
 ## Official warnings (Bureau of Meteorology and Queensland Government)
 
@@ -208,6 +220,16 @@ Bureau of Meteorology (official forecast): not in this snapshot.
 SEQ Weather app model guidance (not an official forecast).
 
 The official BOM forecast and the app's model guidance are attributed separately and are not merged. They are different products: a public forecast text, a model grid-cell value and an ingredient-based class are not like-for-like measurements.
+
+## Bureau of Meteorology sources (layer 1 provenance)
+
+No Bureau-derived item in this snapshot.
+
+- Bureau observations, meteorologist-issued forecasts and warnings, analyses and ACCESS model output are named as such. App classes, tendencies and comparisons are the app's own (layers 3 and 4) and are never presented as Bureau products or warnings.
+- Official warnings are reproduced as published and never modified; an app assessment is never shown as, or worded like, a Bureau warning.
+- Bureau of Meteorology material is identified for provenance only. The Bureau has not reviewed, approved or endorsed this app, its diagnostics or its interpretation, and no app class, finding or comparison is a Bureau product.
+- The Bureau's attribution image is not included in this build. Its brand and trademark display policy (bom.gov.au/data-access/brand-trademark-display-policy.shtml) must be accepted by the owner before use; until then the app adds no BOM logo or artwork.
+- Open question for the Bureau: its brand policy asks third-party apps to attribute through the attribution image rather than added text. The provenance fields here are factual source records for scientific traceability in a personal export; whether they are acceptable alongside, or instead of, the image is to be confirmed with the Bureau before any public release.
 
 ## Research extension
 

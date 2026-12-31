@@ -4,6 +4,7 @@ import au.com.seqweather.intelligence.investigation.FeedKind
 import au.com.seqweather.intelligence.investigation.FeedSnapshot
 import au.com.seqweather.intelligence.investigation.InvestigationInput
 import au.com.seqweather.intelligence.investigation.PlaceRef
+import au.com.seqweather.intelligence.investigation.SuppliedChart
 import java.time.Instant
 
 /**
@@ -37,7 +38,9 @@ object InvestigationSnapshot {
     }
 
     /** [previous]: earlier model evidence stored on this device (text and the time it was retrieved), when there is one. */
-    fun from(state: WeatherUiState, appVersion: String, referenceTime: Instant, previous: Pair<String, Long>? = null): InvestigationInput {
+    /** [notes]: the person's own notes about Bureau charts they viewed (user-supplied evidence, never fetched). */
+    fun from(state: WeatherUiState, appVersion: String, referenceTime: Instant, previous: Pair<String, Long>? = null,
+             notes: List<SuppliedChart> = emptyList()): InvestigationInput {
         val stored = previous?.let { (text, at) -> FeedSnapshot(FeedKind.PREVIOUS_MODEL_EVIDENCE, text, Instant.ofEpochMilli(at), false, null, null,
             "stored on this device when a newer model run arrived") }
         val feeds = FeedKind.entries.filter { it != FeedKind.PREVIOUS_MODEL_EVIDENCE }.map { k ->
@@ -48,6 +51,6 @@ object InvestigationSnapshot {
         }
         val p = state.place
         return InvestigationInput(PlaceRef(p.id, p.label, p.region, p.isTown), appVersion, referenceTime, feeds + listOfNotNull(stored),
-            observationOldMinutes = ForecastRules.OBSERVATION_OLD_MINUTES.toLong())
+            observationOldMinutes = ForecastRules.OBSERVATION_OLD_MINUTES.toLong(), suppliedCharts = notes)
     }
 }

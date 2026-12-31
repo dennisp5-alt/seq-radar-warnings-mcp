@@ -97,7 +97,7 @@ class InvestigationScreenTest {
         waitForPreviewContaining("# Deep Investigation")
         compose.onNodeWithTag("investigation-screen").performScrollToIndex(0)
         compose.onNodeWithTag("format-json").performClick()
-        waitForPreviewContaining("\"schema\": \"inv-7\"")
+        waitForPreviewContaining("\"schema\": \"inv-8\"")
         compose.onNodeWithTag("investigation-screen").performScrollToNode(hasTestTag("action-copy"))
         compose.onNodeWithTag("action-copy").assertIsEnabled().assertHeightIsAtLeast(48.dp).performClick()
         compose.waitForIdle()
@@ -237,6 +237,48 @@ class InvestigationScreenTest {
         assertEquals("1 of 3 feeds not cached or unreadable. Fresh under the app's rules: 1; stale or saved: 0; age only (no app rule): 1. " +
             "The report states what this does and does not cover.", text)
         assertTrue(text.length < 200)
+    }
+
+    private fun copied(): String {
+        compose.onNodeWithTag("investigation-screen").performScrollToNode(hasTestTag("action-copy"))
+        compose.onNodeWithTag("action-copy").performClick(); compose.waitForIdle()
+        val cm = compose.activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        return cm.primaryClip?.getItemAt(0)?.text?.toString() ?: ""
+    }
+
+    @Test fun bureauChartLinksAndNotesStayInsideInvestigationAndReachTheExport() {
+        compose.setContent { WeatherTheme { InvestigationScreen(state(), beforeExternalApp = {}) } }
+        waitForResult()
+        val list = compose.onNodeWithTag("investigation-screen")
+        list.performScrollToNode(hasTestTag("bom-panel-toggle"))
+        compose.onNodeWithTag("bom-panel-toggle").assertHeightIsAtLeast(48.dp).performClick()
+        // Links are chosen for the place (Toowoomba: Marburg radar, not Gympie) and are only Bureau pages.
+        list.performScrollToNode(hasTestTag("bom-link-radar_marburg"))
+        compose.onNodeWithTag("bom-link-radar_marburg").assertHeightIsAtLeast(48.dp)
+        compose.onAllNodesWithTag("bom-link-radar_gympie").assertCountEquals(0)
+        list.performScrollToNode(hasTestTag("bom-note-chart-mslp_analysis")); compose.onNodeWithTag("bom-note-chart-mslp_analysis").performClick()
+        list.performScrollToNode(hasTestTag("bom-note-what")); compose.onNodeWithTag("bom-note-what").performTextInput("MSLP analysis")
+        list.performScrollToNode(hasTestTag("bom-note-valid")); compose.onNodeWithTag("bom-note-valid").performTextInput("2026-12-27 00:00")
+        list.performScrollToNode(hasTestTag("bom-note-text")); compose.onNodeWithTag("bom-note-text").performTextInput("High in the Tasman Sea, trough inland")
+        list.performScrollToNode(hasTestTag("bom-note-add")); compose.onNodeWithTag("bom-note-add").performClick()
+        list.performScrollToNode(hasTestTag("bom-note-0"))
+        compose.waitUntil(30_000) { runCatching { copied().contains("High in the Tasman Sea, trough inland") }.getOrDefault(false) }
+        val clip = copied()
+        assertTrue(clip.contains("user-supplied, not verified by the app"))
+        assertTrue(clip.contains("valid 2026-12-27T00:00Z"))
+        assertTrue(clip.contains("has not reviewed, approved or endorsed"))
+        // Removing the note removes it from the export.
+        list.performScrollToNode(hasTestTag("bom-note-remove-0")); compose.onNodeWithTag("bom-note-remove-0").performClick()
+        compose.waitUntil(30_000) { runCatching { val c = copied(); c.isNotEmpty() && !c.contains("High in the Tasman Sea") }.getOrDefault(false) }
+    }
+
+    @Test fun chartNoteTimesAreNormalisedOrKeptForTheReportToFlag() {
+        assertEquals("2026-12-29T06:00Z", ChartNoteInput.utc("2026-12-29 06:00"))
+        assertEquals("2026-12-29T06:00Z", ChartNoteInput.utc("2026-12-29 0600 UTC"))
+        assertEquals("2026-12-29T06:00Z", ChartNoteInput.utc("2026-12-29T06:00:00Z"))
+        assertNull(ChartNoteInput.utc("  "))
+        assertEquals("tomorrow", ChartNoteInput.utc("tomorrow"))
+        assertEquals("2026-12-29T06:05Z", ChartNoteInput.now(Instant.parse("2026-12-29T06:05:42Z")))
     }
 
     companion object { const val RECEIVED = 1_798_344_120_000L } // 2026-12-27T04:02:00Z

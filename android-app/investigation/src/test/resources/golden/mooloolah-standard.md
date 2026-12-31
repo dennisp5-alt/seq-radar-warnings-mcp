@@ -6,18 +6,18 @@ This report is an evidence snapshot assembled from data the SEQ Weather app had 
 | --- | --- |
 | Place | Mooloolah Valley (Sunshine Coast hinterland; curated area, id mooloolah) |
 | Place centre | -26.77, 152.96 (rounded to 0.01°; orientation only) |
-| Profile | standard (schema inv-7) |
+| Profile | standard (schema inv-8) |
 | Export option | Full evidence: Every hourly table and all provenance. The Compact investigation export is a summary of this same evidence (same evidence hash). |
 | Snapshot reference time | Sun 27 Dec 2026 14:10 AEST (2026-12-27T04:10:00Z) |
 | Export time (UTC) | 2026-12-27T04:11:00Z |
 | App version | 0.9.4-test |
-| Engine | SEQ Weather Investigation Export Engine 1.5.0-draft |
+| Engine | SEQ Weather Investigation Export Engine 1.6.0-draft |
 | Worker method versions | severe 1.0.0-experimental |
-| Evidence hash (SHA-256) | 68e74336742a9bc9f8c970148dea938e607aaf8d95c11dffc2a80a3ccc722096 |
+| Evidence hash (SHA-256) | 8988c964f7fedb874ea487fcd70e4404fe298c962f845bb712d2bb9c673983c0 |
 
 ## Data sources, freshness and completeness
 
-Report validation: passed (19 consistency rules checked before rendering).
+Report validation: passed (24 consistency rules checked before rendering).
 
 Feed availability: every feed this profile needs is cached and readable. Freshness: fresh under the app's rules: Severe weather ingredients (app assessment), Atmospheric parameters (models), 7-day model outlook (app), At-a-glance summary (app), Official BOM forecast; age shown only, no freshness rule: Official warnings (BOM and Queensland Government), Station observations (BOM), Today's model forecast (app). Evidence: official warning feed read yes; station observation for the place yes; model evidence yes; local common-hour model evidence (Worker local_evidence) no; model values at the place itself (local or most-supportive pick) no; nearest-grid-point hourly series (Worker local_series) no.
 
@@ -47,6 +47,18 @@ Coordinates: only for curated areas, rounded to 0.01° (see 'coordinates'); neve
 | 7-day model outlook (app) | cached | Sun 27 Dec 2026 14:02 AEST | 8 | fresh (rule: the app shows a saved copy for at most 720 minutes) | no | — |
 | At-a-glance summary (app) | cached | Sun 27 Dec 2026 14:02 AEST | 8 | fresh (rule: the app shows a saved copy for at most 120 minutes) | no | — |
 | Official BOM forecast | cached | Sun 27 Dec 2026 14:02 AEST | 8 | fresh (rule: the app shows a saved copy for at most 1440 minutes) | no | — |
+
+The report keeps five layers apart. Each section below belongs to one layer; a dotted path is a part inside a section that belongs to another layer. Layer 1 is the Bureau's published information; layers 3 and 4 are the app's own work, which the Bureau has not endorsed.
+
+| Layer | Parts of this report |
+| --- | --- |
+| 1. Official Bureau of Meteorology information | official_warnings, observations, forecasts.official_bom, bom_provenance |
+| 2. Other numerical weather model guidance | principal_ingredients, forecasts.app_guidance |
+| 3. App calculated diagnostics | app_assessment, completeness, evidence_inventory, local_series_available, observations.place_station.pressure_tendency_3h, observations.timing, observations.regional_stations[].model_comparison |
+| 4. App scientific interpretation | evidence, forecasts.official_vs_app |
+| 5. External AI interpretation | none: not part of this export |
+
+No external AI interpretation is included. If you give this export to an AI system, label its answer as layer 5 (external AI interpretation) and keep it apart from the Bureau's information and from the app's own findings.
 
 ## Official warnings (Bureau of Meteorology and Queensland Government)
 
@@ -253,7 +265,7 @@ Local and regional evidence; each item states its role. Supporting and limiting 
 
 'mentioned' / 'not_mentioned' describe only whether that product's wording mentions thunderstorms. 'not_mentioned' is never an official prediction that thunderstorms will not occur; a short précis often omits them when the district wording includes them. storm_mentioned is the town précis only (kept for continuity).
 
-Official forecast wording compared with the app's development class:
+App interpretation (layer 4), not part of the official forecast: official forecast wording compared with the app's development class:
 
 - 2026-12-28: The representative town précis (Nambour) does not explicitly mention thunderstorms; the official Southeast Coast district forecast does ("The chance of a thunderstorm in the afternoon and evening."). The app's development class is 'Some supportive ingredients'. Not a contradiction.
 - 2026-12-29: The representative town précis (Nambour) does not explicitly mention thunderstorms; the official Southeast Coast district forecast does ("The chance of a thunderstorm in the afternoon and evening."). The app's development class is 'Some supportive ingredients'. Not a contradiction.
@@ -261,6 +273,25 @@ Official forecast wording compared with the app's development class:
 SEQ Weather app model guidance (not an official forecast). What could happen (app): A few storm ingredients are present, but storms may not form.
 
 The official BOM forecast and the app's model guidance are attributed separately and are not merged. They are different products: a public forecast text, a model grid-cell value and an ingredient-based class are not like-for-like measurements.
+
+## Bureau of Meteorology sources (layer 1 provenance)
+
+| Item | Kind | Product | Published or observed | Retrieved (UTC) | Freshness | Source page |
+| --- | --- | --- | --- | --- | --- | --- |
+| Town forecast précis: Nambour | Forecast issued by Bureau meteorologists | IDQ11295 | 2026-12-27T11:18:37+10:00 | 2026-12-27T04:02:00Z | fresh | https://www.bom.gov.au/places/qld/nambour/forecast/ |
+| Public district forecast: Southeast Coast | Forecast issued by Bureau meteorologists | IDQ10606 | 2026-12-27T11:21:32+10:00 | 2026-12-27T04:02:00Z | fresh | https://www.bom.gov.au/qld/forecasts/index.shtml |
+| Queensland warnings feed (6 Bureau entries in this copy; each entry's product id, issue time and address are in 'official_warnings') | Warning or watch issued by the Bureau | IDZ00056 | 2026-12-27T04:02:02.940Z | 2026-12-27T04:02:00Z | age only (the app has no freshness rule for this feed) | https://www.bom.gov.au/qld/warnings.shtml |
+| Station observation: Sunshine Coast Airport | Measured observation (BOM station) | IDQ60901 | 2026-12-27T03:30:00Z | 2026-12-27T04:02:00Z | age only (the app has no freshness rule for this feed) | https://www.bom.gov.au/products/IDQ60901/IDQ60901.94569.shtml |
+| Bureau page referenced in the 'warnings' feed (a link, not data) | — | not stated by the source | — | 2026-12-27T04:02:00Z | age only (the app has no freshness rule for this feed) | https://www.bom.gov.au/weather-and-climate/warnings-and-alerts |
+| Bureau page referenced in the 'severe' feed (a link, not data) | — | not stated by the source | — | 2026-12-27T04:02:00Z | fresh | https://www.bom.gov.au/qld/warnings/ |
+| Bureau page referenced in the 'forecast' feed (a link, not data) | — | not stated by the source | — | 2026-12-27T04:02:00Z | age only (the app has no freshness rule for this feed) | https://www.bom.gov.au/places/qld/toowoomba/forecast/ |
+
+- Bureau observations, meteorologist-issued forecasts and warnings, analyses and ACCESS model output are named as such. App classes, tendencies and comparisons are the app's own (layers 3 and 4) and are never presented as Bureau products or warnings.
+- Official warnings are reproduced as published and never modified; an app assessment is never shown as, or worded like, a Bureau warning.
+- Bureau of Meteorology material is identified for provenance only. The Bureau has not reviewed, approved or endorsed this app, its diagnostics or its interpretation, and no app class, finding or comparison is a Bureau product.
+- The Bureau's attribution image is not included in this build. Its brand and trademark display policy (bom.gov.au/data-access/brand-trademark-display-policy.shtml) must be accepted by the owner before use; until then the app adds no BOM logo or artwork.
+- Open question for the Bureau: its brand policy asks third-party apps to attribute through the attribution image rather than added text. The provenance fields here are factual source records for scientific traceability in a personal export; whether they are acceptable alongside, or instead of, the image is to be confirmed with the Bureau before any public release.
+- Reuse terms: Bureau default copyright terms (bom.gov.au/copyright): personal use or use within your organisation; not to be supplied to any other person or used commercially without the Bureau's permission.
 
 ## Research extension
 

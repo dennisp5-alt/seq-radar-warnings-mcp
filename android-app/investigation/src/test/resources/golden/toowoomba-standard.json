@@ -1,11 +1,11 @@
 {
-  "schema": "inv-7",
+  "schema": "inv-8",
   "profile": "standard",
   "title": "Standard Investigation: Toowoomba",
   "notice": "This report is an evidence snapshot assembled from data the SEQ Weather app had already retrieved. It is not a forecast, a warning or a probability, and it does not replace official warnings from the Bureau of Meteorology or Queensland Government, which always take precedence. App classes are the app's own experimental categories, not universal meteorological boundaries. Missing information is not evidence for or against any weather event.",
   "generator": {
     "engine": "SEQ Weather Investigation Export Engine",
-    "engine_version": "1.5.0-draft"
+    "engine_version": "1.6.0-draft"
   },
   "app_version": "0.9.4-test",
   "place": {
@@ -30,7 +30,7 @@
   "evidence_hash": {
     "algorithm": "SHA-256",
     "canonical_form": "inv-1-input",
-    "value": "a09bae43423ace239482c71ccc146b2928d1f7aba38ee6ef46453158e1c69a9f"
+    "value": "f3cc19cf2a4910d88c9743428d22f5d2b3218c4def9961ef94943ced757afee1"
   },
   "worker_methods": {
     "severe": "1.0.0-experimental"
@@ -1133,7 +1133,11 @@
         }
       ],
       "thunderstorm_wording_rule": "'mentioned' / 'not_mentioned' describe only whether that product's wording mentions thunderstorms. 'not_mentioned' is never an official prediction that thunderstorms will not occur; a short précis often omits them when the district wording includes them. storm_mentioned is the town précis only (kept for continuity).",
-      "comparison_with_app": [
+      "official_page": "https://www.bom.gov.au/places/qld/toowoomba/forecast/"
+    },
+    "official_vs_app": {
+      "layer": "app_interpretation",
+      "comparisons": [
         {
           "date_aest": "2026-12-27",
           "relation": "no_storm_wording_low_class",
@@ -1159,8 +1163,7 @@
           "text": "2026-12-29: The official town forecast for Toowoomba does not explicitly mention thunderstorms; the official Darling Downs and Granite Belt district forecast does (\"The chance of a thunderstorm in the afternoon and evening.\"). The app's development class is 'Some supportive ingredients'. Not a contradiction."
         }
       ],
-      "comparison_rule": "Official forecast wording and the app's environment class are compared for context only. A difference between them is reported as a product difference, never as a scientific contradiction. The app's classes describe storm ingredients in model output. Supportive ingredients are not a prediction that storms will occur, and weak ingredients are not a prediction that they will not; neither is a probability or a warning.",
-      "official_page": "https://www.bom.gov.au/places/qld/toowoomba/forecast/"
+      "rule": "Official forecast wording and the app's environment class are compared for context only. A difference between them is reported as a product difference, never as a scientific contradiction. The app's classes describe storm ingredients in model output. Supportive ingredients are not a prediction that storms will occur, and weak ingredients are not a prediction that they will not; neither is a probability or a warning."
     },
     "app_guidance": {
       "source": "SEQ Weather app model guidance (not an official forecast)",
@@ -1395,6 +1398,131 @@
     "scope": "Model values at the place only (local common hour or most-supportive picks at the place); regional picks are in the Deep and Severe profiles.",
     "rule_note": "Supporting and limiting items compare values with the class definitions the app's Worker publishes (thresholds); they restate the app's own classes and are not new thresholds, probabilities or hazard predictions."
   },
+  "bom_provenance": {
+    "layer": "official_bom",
+    "provider": "Bureau of Meteorology",
+    "records": [
+      {
+        "item": "Town forecast précis: Toowoomba",
+        "provider": "Bureau of Meteorology",
+        "kind": "official_forecast",
+        "layer": "official_bom",
+        "product_id": "IDQ11295",
+        "source_page": "https://www.bom.gov.au/places/qld/toowoomba/forecast/",
+        "source_feed": "https://reg.bom.gov.au/fwo/IDQ11295.xml",
+        "model": "not applicable",
+        "level": "not applicable",
+        "initialisation_utc": "not applicable",
+        "valid": "2026-12-27 to 2027-01-02 (AEST days)",
+        "published_local": "2026-12-27T11:18:37+10:00",
+        "retrieved_utc": "2026-12-27T04:02:00Z",
+        "retrieval_age_minutes": 8,
+        "freshness": "fresh",
+        "retrieved_via": "app Worker, published BOM feed (feed 'bom_forecast')",
+        "derived_from": null,
+        "reuse_terms": "bom_default",
+        "shown_in": "forecasts.official_bom"
+      },
+      {
+        "item": "Public district forecast: Darling Downs and Granite Belt",
+        "provider": "Bureau of Meteorology",
+        "kind": "official_forecast",
+        "layer": "official_bom",
+        "product_id": "IDQ10606",
+        "source_page": "https://www.bom.gov.au/qld/forecasts/index.shtml",
+        "source_feed": "https://reg.bom.gov.au/fwo/IDQ10606.xml",
+        "model": "not applicable",
+        "level": "not applicable",
+        "initialisation_utc": "not applicable",
+        "valid": "2026-12-27 to 2027-01-02 (AEST days)",
+        "published_local": "2026-12-27T11:21:32+10:00",
+        "retrieved_utc": "2026-12-27T04:02:00Z",
+        "retrieval_age_minutes": 8,
+        "freshness": "fresh",
+        "retrieved_via": "app Worker, published BOM feed (feed 'bom_forecast')",
+        "derived_from": null,
+        "reuse_terms": "bom_default",
+        "shown_in": "forecasts.official_bom"
+      },
+      {
+        "item": "Queensland warnings feed (6 Bureau entries in this copy; each entry's product id, issue time and address are in 'official_warnings')",
+        "provider": "Bureau of Meteorology",
+        "kind": "official_warning",
+        "layer": "official_bom",
+        "product_id": "IDZ00056",
+        "source_page": "https://www.bom.gov.au/qld/warnings.shtml",
+        "source_feed": "https://reg.bom.gov.au/fwo/IDZ00056.warnings_qld.xml",
+        "model": "not applicable",
+        "level": "not applicable",
+        "initialisation_utc": "not applicable",
+        "valid": "not applicable",
+        "source_checked_utc": "2026-12-27T04:01:51.148Z",
+        "retrieved_utc": "2026-12-27T04:02:00Z",
+        "retrieval_age_minutes": 8,
+        "freshness": "age only (the app has no freshness rule for this feed)",
+        "retrieved_via": "app Worker, published BOM feed (feed 'warnings')",
+        "derived_from": null,
+        "reuse_terms": "bom_default",
+        "shown_in": "official_warnings"
+      },
+      {
+        "item": "Station observation: Toowoomba",
+        "provider": "Bureau of Meteorology",
+        "kind": "observation",
+        "layer": "official_bom",
+        "product_id": "IDQ60901",
+        "source_page": "https://www.bom.gov.au/products/IDQ60901/IDQ60901.95551.shtml",
+        "source_feed": "https://reg.bom.gov.au/fwo/IDQ60901/IDQ60901.95551.json",
+        "model": "not applicable",
+        "level": "surface station",
+        "initialisation_utc": "not applicable",
+        "valid": "not applicable",
+        "observed_utc": "2026-12-27T03:30:00Z",
+        "retrieved_utc": "2026-12-27T04:02:00Z",
+        "retrieval_age_minutes": 8,
+        "freshness": "age only (the app has no freshness rule for this feed)",
+        "retrieved_via": "app Worker, published BOM feed (feed 'observations')",
+        "derived_from": null,
+        "reuse_terms": "bom_default",
+        "shown_in": "observations.place_station"
+      },
+      {
+        "item": "Bureau page referenced in the 'warnings' feed (a link, not data)",
+        "provider": "Bureau of Meteorology",
+        "layer": "official_bom",
+        "product_id": "not stated by the source",
+        "source_page": "https://www.bom.gov.au/weather-and-climate/warnings-and-alerts",
+        "retrieved_utc": "2026-12-27T04:02:00Z",
+        "freshness": "age only (the app has no freshness rule for this feed)",
+        "reuse_terms": "bom_default",
+        "shown_in": "feed 'warnings'"
+      },
+      {
+        "item": "Bureau page referenced in the 'severe' feed (a link, not data)",
+        "provider": "Bureau of Meteorology",
+        "layer": "official_bom",
+        "product_id": "not stated by the source",
+        "source_page": "https://www.bom.gov.au/qld/warnings/",
+        "retrieved_utc": "2026-12-27T04:02:00Z",
+        "freshness": "fresh",
+        "reuse_terms": "bom_default",
+        "shown_in": "feed 'severe'"
+      }
+    ],
+    "kinds": {
+      "observation": "Measured observation (BOM station)",
+      "official_forecast": "Forecast issued by Bureau meteorologists",
+      "official_warning": "Warning or watch issued by the Bureau"
+    },
+    "terms": {
+      "bom_default": "Bureau default copyright terms (bom.gov.au/copyright): personal use or use within your organisation; not to be supplied to any other person or used commercially without the Bureau's permission."
+    },
+    "separation": "Bureau observations, meteorologist-issued forecasts and warnings, analyses and ACCESS model output are named as such. App classes, tendencies and comparisons are the app's own (layers 3 and 4) and are never presented as Bureau products or warnings.",
+    "no_endorsement": "Bureau of Meteorology material is identified for provenance only. The Bureau has not reviewed, approved or endorsed this app, its diagnostics or its interpretation, and no app class, finding or comparison is a Bureau product.",
+    "attribution_image": "The Bureau's attribution image is not included in this build. Its brand and trademark display policy (bom.gov.au/data-access/brand-trademark-display-policy.shtml) must be accepted by the owner before use; until then the app adds no BOM logo or artwork.",
+    "open_question": "Open question for the Bureau: its brand policy asks third-party apps to attribute through the attribution image rather than added text. The provenance fields here are factual source records for scientific traceability in a personal export; whether they are acceptable alongside, or instead of, the image is to be confirmed with the Bureau before any public release.",
+    "official_warnings_rule": "Official warnings are reproduced as published and never modified; an app assessment is never shown as, or worded like, a Bureau warning."
+  },
   "research": {
     "version": "research-0",
     "status": "reserved",
@@ -1403,9 +1531,55 @@
     "findings": []
   },
   "attribution": "Model data © Open-Meteo.com (CC BY 4.0) from ECMWF, NOAA and DWD. Observations, forecasts and warnings © Bureau of Meteorology. Radar frames: RainViewer.",
+  "evidence_layers": {
+    "rule": "The report keeps five layers apart. Each section below belongs to one layer; a dotted path is a part inside a section that belongs to another layer. Layer 1 is the Bureau's published information; layers 3 and 4 are the app's own work, which the Bureau has not endorsed.",
+    "layers": [
+      {
+        "layer": 1,
+        "id": "official_bom",
+        "title": "Official Bureau of Meteorology information",
+        "rule": "Observations, forecasts, warnings, analyses and ACCESS model charts as the Bureau published them. Reproduced with provenance; never modified, reworded into a warning or merged with app output.",
+        "parts": ["official_warnings", "observations", "forecasts.official_bom", "bom_provenance"],
+        "included": true
+      },
+      {
+        "layer": 2,
+        "id": "model_guidance",
+        "title": "Other numerical weather model guidance",
+        "rule": "ECMWF, GFS, ICON, UKMO and other models' values retrieved through Open-Meteo (CC BY 4.0), attributed per model, run and valid time.",
+        "parts": ["principal_ingredients", "forecasts.app_guidance"],
+        "included": true
+      },
+      {
+        "layer": 3,
+        "id": "app_diagnostics",
+        "title": "App calculated diagnostics",
+        "rule": "Values the app calculated from layers 1 and 2 (classes, tendencies, alignments, coverage). Labelled as the app's calculation, never as a BOM product.",
+        "parts": ["app_assessment", "completeness", "evidence_inventory", "local_series_available", "observations.place_station.pressure_tendency_3h", "observations.timing", "observations.regional_stations[].model_comparison"],
+        "included": true
+      },
+      {
+        "layer": 4,
+        "id": "app_interpretation",
+        "title": "App scientific interpretation",
+        "rule": "The app's reading of the evidence: supporting, limiting and conflicting findings and official-versus-app comparisons. Independent of the Bureau, which has not endorsed it.",
+        "parts": ["evidence", "forecasts.official_vs_app"],
+        "included": true
+      },
+      {
+        "layer": 5,
+        "id": "external_ai",
+        "title": "External AI interpretation",
+        "rule": "Not part of this export. Anything an external AI system writes from this export is layer 5: it must be labelled as such, kept apart from layers 1–4, and never presented as Bureau information or as the app's own finding.",
+        "parts": [],
+        "included": false
+      }
+    ],
+    "external_ai": "No external AI interpretation is included. If you give this export to an AI system, label its answer as layer 5 (external AI interpretation) and keep it apart from the Bureau's information and from the app's own findings."
+  },
   "validation": {
     "checked_before_rendering": true,
-    "rules_checked": 19,
+    "rules_checked": 24,
     "passed": true,
     "problems": []
   },

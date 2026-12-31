@@ -1,11 +1,11 @@
 {
-  "schema": "inv-7",
+  "schema": "inv-8",
   "profile": "severe",
   "title": "Severe Weather Investigation: Toowoomba",
   "notice": "This report is an evidence snapshot assembled from data the SEQ Weather app had already retrieved. It is not a forecast, a warning or a probability, and it does not replace official warnings from the Bureau of Meteorology or Queensland Government, which always take precedence. App classes are the app's own experimental categories, not universal meteorological boundaries. Missing information is not evidence for or against any weather event.",
   "generator": {
     "engine": "SEQ Weather Investigation Export Engine",
-    "engine_version": "1.5.0-draft"
+    "engine_version": "1.6.0-draft"
   },
   "app_version": "0.9.4-test",
   "place": {
@@ -30,7 +30,7 @@
   "evidence_hash": {
     "algorithm": "SHA-256",
     "canonical_form": "inv-1-input",
-    "value": "a09bae43423ace239482c71ccc146b2928d1f7aba38ee6ef46453158e1c69a9f"
+    "value": "f3cc19cf2a4910d88c9743428d22f5d2b3218c4def9961ef94943ced757afee1"
   },
   "worker_methods": {
     "severe": "1.0.0-experimental"
@@ -435,7 +435,8 @@
         "source_validity": "current_status_not_verified",
         "source_status": null,
         "url": "https://reg.bom.gov.au/products/IDQ65002.shtml",
-        "feed": "https://reg.bom.gov.au/fwo/IDZ00056.warnings_qld.xml"
+        "feed": "https://reg.bom.gov.au/fwo/IDZ00056.warnings_qld.xml",
+        "product_id": "IDQ65002"
       },
       {
         "title": "27/13:55 EST Tropical Cyclone Advice",
@@ -456,7 +457,8 @@
         "source_validity": "current_status_not_verified",
         "source_status": null,
         "url": "https://reg.bom.gov.au/cgi-bin/wrap_fwo.pl?IDQ20023.html",
-        "feed": "https://reg.bom.gov.au/fwo/IDZ00056.warnings_qld.xml"
+        "feed": "https://reg.bom.gov.au/fwo/IDZ00056.warnings_qld.xml",
+        "product_id": "IDQ20023"
       },
       {
         "title": "27/12:06 EST Flood Watch for parts of the Eastern Cape York Peninsula and North Tropical Coast",
@@ -477,7 +479,8 @@
         "source_validity": "current_status_not_verified",
         "source_status": null,
         "url": "https://reg.bom.gov.au/cgi-bin/wrap_fwo.pl?IDQ20900.html",
-        "feed": "https://reg.bom.gov.au/fwo/IDZ00056.warnings_qld.xml"
+        "feed": "https://reg.bom.gov.au/fwo/IDZ00056.warnings_qld.xml",
+        "product_id": "IDQ20900"
       },
       {
         "title": "27/11:18 EST Marine Wind Warning Summary for Queensland",
@@ -498,7 +501,8 @@
         "source_validity": "current_status_not_verified",
         "source_status": null,
         "url": "https://reg.bom.gov.au/qld/warnings/marinewind.shtml",
-        "feed": "https://reg.bom.gov.au/fwo/IDZ00056.warnings_qld.xml"
+        "feed": "https://reg.bom.gov.au/fwo/IDZ00056.warnings_qld.xml",
+        "product_id": "not stated by the source"
       },
       {
         "title": "26/13:10 EST Heatwave Warning (QLD)",
@@ -519,7 +523,8 @@
         "source_validity": "current_status_not_verified",
         "source_status": null,
         "url": "https://reg.bom.gov.au/qld/warnings/heatwave.shtml",
-        "feed": "https://reg.bom.gov.au/fwo/IDZ00056.warnings_qld.xml"
+        "feed": "https://reg.bom.gov.au/fwo/IDZ00056.warnings_qld.xml",
+        "product_id": "not stated by the source"
       }
     ],
     "not_current_count": 3,
@@ -543,7 +548,8 @@
         "source_validity": "final_or_cancellation_notice",
         "source_status": null,
         "url": "https://reg.bom.gov.au/qld/warnings/flood/mary-river.shtml",
-        "feed": "https://reg.bom.gov.au/fwo/IDZ00056.warnings_qld.xml"
+        "feed": "https://reg.bom.gov.au/fwo/IDZ00056.warnings_qld.xml",
+        "product_id": "not stated by the source"
       },
       {
         "title": "WATCH AND ACT - MONITOR CONDITIONS - Burdekin LGA - Flood - Issued at 5:00pm, Saturday 21 February 2026",
@@ -564,7 +570,8 @@
         "source_validity": "past_stated_expiry",
         "source_status": "Actual",
         "url": "https://www.disaster.qld.gov.au/",
-        "feed": "https://publiccontent-gis-psba-qld-gov-au.s3.ap-southeast-2.amazonaws.com/content/Feeds/StormFloodCycloneWarnings/StormWarnings_capau.xml"
+        "feed": "https://publiccontent-gis-psba-qld-gov-au.s3.ap-southeast-2.amazonaws.com/content/Feeds/StormFloodCycloneWarnings/StormWarnings_capau.xml",
+        "product_id": null
       },
       {
         "title": "ADVICE - DO NOT ENTER FLOOD WATER - Croydon (LGA) - Flood - Issued at 9:45am, Thursday 19 February 2026",
@@ -585,7 +592,8 @@
         "source_validity": "past_stated_expiry",
         "source_status": "Actual",
         "url": "https://www.disaster.qld.gov.au/",
-        "feed": "https://publiccontent-gis-psba-qld-gov-au.s3.ap-southeast-2.amazonaws.com/content/Feeds/StormFloodCycloneWarnings/StormWarnings_capau.xml"
+        "feed": "https://publiccontent-gis-psba-qld-gov-au.s3.ap-southeast-2.amazonaws.com/content/Feeds/StormFloodCycloneWarnings/StormWarnings_capau.xml",
+        "product_id": null
       }
     ],
     "official_pages": ["https://www.bom.gov.au/qld/warnings/", "https://www.disaster.qld.gov.au/current-warnings"],
@@ -3693,6 +3701,375 @@
     }
   ],
   "method_notes": ["Each model is analysed on its own profile. Fields are never mixed between models; a field one model lacks stays unavailable for that model.", "Every class is judged hour by hour at one grid point, so peaks at different times are never combined.", "CIN of 0 is accepted as valid model output (no cap that hour). It never raises a class on its own; only a strong cap lowers one.", "Classes describe how supportive the environment is, not a probability, and are not calibrated yet."],
+  "bom_provenance": {
+    "layer": "official_bom",
+    "provider": "Bureau of Meteorology",
+    "records": [
+      {
+        "item": "Town forecast précis: Toowoomba",
+        "provider": "Bureau of Meteorology",
+        "kind": "official_forecast",
+        "layer": "official_bom",
+        "product_id": "IDQ11295",
+        "source_page": "https://www.bom.gov.au/places/qld/toowoomba/forecast/",
+        "source_feed": "https://reg.bom.gov.au/fwo/IDQ11295.xml",
+        "model": "not applicable",
+        "level": "not applicable",
+        "initialisation_utc": "not applicable",
+        "valid": "2026-12-27 to 2027-01-02 (AEST days)",
+        "published_local": "2026-12-27T11:18:37+10:00",
+        "retrieved_utc": "2026-12-27T04:02:00Z",
+        "retrieval_age_minutes": 8,
+        "freshness": "fresh",
+        "retrieved_via": "app Worker, published BOM feed (feed 'bom_forecast')",
+        "derived_from": null,
+        "reuse_terms": "bom_default",
+        "shown_in": "forecasts.official_bom"
+      },
+      {
+        "item": "Public district forecast: Darling Downs and Granite Belt",
+        "provider": "Bureau of Meteorology",
+        "kind": "official_forecast",
+        "layer": "official_bom",
+        "product_id": "IDQ10606",
+        "source_page": "https://www.bom.gov.au/qld/forecasts/index.shtml",
+        "source_feed": "https://reg.bom.gov.au/fwo/IDQ10606.xml",
+        "model": "not applicable",
+        "level": "not applicable",
+        "initialisation_utc": "not applicable",
+        "valid": "2026-12-27 to 2027-01-02 (AEST days)",
+        "published_local": "2026-12-27T11:21:32+10:00",
+        "retrieved_utc": "2026-12-27T04:02:00Z",
+        "retrieval_age_minutes": 8,
+        "freshness": "fresh",
+        "retrieved_via": "app Worker, published BOM feed (feed 'bom_forecast')",
+        "derived_from": null,
+        "reuse_terms": "bom_default",
+        "shown_in": "forecasts.official_bom"
+      },
+      {
+        "item": "Queensland warnings feed (6 Bureau entries in this copy; each entry's product id, issue time and address are in 'official_warnings')",
+        "provider": "Bureau of Meteorology",
+        "kind": "official_warning",
+        "layer": "official_bom",
+        "product_id": "IDZ00056",
+        "source_page": "https://www.bom.gov.au/qld/warnings.shtml",
+        "source_feed": "https://reg.bom.gov.au/fwo/IDZ00056.warnings_qld.xml",
+        "model": "not applicable",
+        "level": "not applicable",
+        "initialisation_utc": "not applicable",
+        "valid": "not applicable",
+        "source_checked_utc": "2026-12-27T04:01:51.148Z",
+        "retrieved_utc": "2026-12-27T04:02:00Z",
+        "retrieval_age_minutes": 8,
+        "freshness": "age only (the app has no freshness rule for this feed)",
+        "retrieved_via": "app Worker, published BOM feed (feed 'warnings')",
+        "derived_from": null,
+        "reuse_terms": "bom_default",
+        "shown_in": "official_warnings"
+      },
+      {
+        "item": "Station observation: Toowoomba",
+        "provider": "Bureau of Meteorology",
+        "kind": "observation",
+        "layer": "official_bom",
+        "product_id": "IDQ60901",
+        "source_page": "https://www.bom.gov.au/products/IDQ60901/IDQ60901.95551.shtml",
+        "source_feed": "https://reg.bom.gov.au/fwo/IDQ60901/IDQ60901.95551.json",
+        "model": "not applicable",
+        "level": "surface station",
+        "initialisation_utc": "not applicable",
+        "valid": "not applicable",
+        "observed_utc": "2026-12-27T03:30:00Z",
+        "retrieved_utc": "2026-12-27T04:02:00Z",
+        "retrieval_age_minutes": 8,
+        "freshness": "age only (the app has no freshness rule for this feed)",
+        "retrieved_via": "app Worker, published BOM feed (feed 'observations')",
+        "derived_from": null,
+        "reuse_terms": "bom_default",
+        "shown_in": "observations.place_station"
+      },
+      {
+        "item": "Regional station observations in the severe feed (5 stations; each reading's observation time is in 'observations.regional_stations')",
+        "provider": "Bureau of Meteorology",
+        "kind": "observation",
+        "layer": "official_bom",
+        "product_id": "not stated by the source",
+        "source_page": "https://www.bom.gov.au/qld/observations/index.shtml",
+        "source_feed": null,
+        "model": "not applicable",
+        "level": "surface station",
+        "initialisation_utc": "not applicable",
+        "valid": "not applicable",
+        "observed_utc": "per station",
+        "retrieved_utc": "2026-12-27T04:02:00Z",
+        "retrieval_age_minutes": 8,
+        "freshness": "fresh",
+        "retrieved_via": "app Worker, published BOM feed (feed 'severe')",
+        "derived_from": null,
+        "reuse_terms": "bom_default",
+        "shown_in": "observations.regional_stations"
+      },
+      {
+        "item": "Bureau page referenced in the 'warnings' feed (a link, not data)",
+        "provider": "Bureau of Meteorology",
+        "layer": "official_bom",
+        "product_id": "not stated by the source",
+        "source_page": "https://www.bom.gov.au/weather-and-climate/warnings-and-alerts",
+        "retrieved_utc": "2026-12-27T04:02:00Z",
+        "freshness": "age only (the app has no freshness rule for this feed)",
+        "reuse_terms": "bom_default",
+        "shown_in": "feed 'warnings'"
+      },
+      {
+        "item": "Bureau page referenced in the 'severe' feed (a link, not data)",
+        "provider": "Bureau of Meteorology",
+        "layer": "official_bom",
+        "product_id": "not stated by the source",
+        "source_page": "https://www.bom.gov.au/qld/warnings/",
+        "retrieved_utc": "2026-12-27T04:02:00Z",
+        "freshness": "fresh",
+        "reuse_terms": "bom_default",
+        "shown_in": "feed 'severe'"
+      }
+    ],
+    "kinds": {
+      "observation": "Measured observation (BOM station)",
+      "official_forecast": "Forecast issued by Bureau meteorologists",
+      "official_warning": "Warning or watch issued by the Bureau"
+    },
+    "terms": {
+      "bom_default": "Bureau default copyright terms (bom.gov.au/copyright): personal use or use within your organisation; not to be supplied to any other person or used commercially without the Bureau's permission."
+    },
+    "separation": "Bureau observations, meteorologist-issued forecasts and warnings, analyses and ACCESS model output are named as such. App classes, tendencies and comparisons are the app's own (layers 3 and 4) and are never presented as Bureau products or warnings.",
+    "no_endorsement": "Bureau of Meteorology material is identified for provenance only. The Bureau has not reviewed, approved or endorsed this app, its diagnostics or its interpretation, and no app class, finding or comparison is a Bureau product.",
+    "attribution_image": "The Bureau's attribution image is not included in this build. Its brand and trademark display policy (bom.gov.au/data-access/brand-trademark-display-policy.shtml) must be accepted by the owner before use; until then the app adds no BOM logo or artwork.",
+    "open_question": "Open question for the Bureau: its brand policy asks third-party apps to attribute through the attribution image rather than added text. The provenance fields here are factual source records for scientific traceability in a personal export; whether they are acceptable alongside, or instead of, the image is to be confirmed with the Bureau before any public release.",
+    "official_warnings_rule": "Official warnings are reproduced as published and never modified; an app assessment is never shown as, or worded like, a Bureau warning."
+  },
+  "bom_viewers": {
+    "layer": "official_bom",
+    "rule": "Links to the Bureau's own pages for charts and imagery the app does not collect. They open in the browser only when tapped; the app fetches, caches and redistributes none of them. Check each chart's own analysis, base and valid times on the Bureau's page.",
+    "link_check": "Each address was seen on the Bureau's site in 2026 (the Bureau is moving to a new website, so a link may redirect). Links open in the user's browser; the app never fetches them.",
+    "links": [
+      {
+        "id": "mslp_analysis",
+        "title": "Mean sea level pressure (MSLP) analysis, Australian region",
+        "provider": "Bureau of Meteorology",
+        "kind": "analysis",
+        "kind_label": "Analysis chart prepared by Bureau meteorologists",
+        "layer": "official_bom",
+        "access": "viewer_link",
+        "product_ids": [],
+        "page": "https://www.bom.gov.au/australia/charts/synoptic_col.shtml",
+        "model": null,
+        "levels": null,
+        "timing": "Each chart states its analysis time (UTC).",
+        "reuse_terms": "bom_viewer",
+        "note": "Fronts, troughs and highs drawn by Bureau meteorologists."
+      },
+      {
+        "id": "forecast_maps_4day",
+        "title": "Official weather system forecast maps, next 4 days",
+        "provider": "Bureau of Meteorology",
+        "kind": "official_forecast",
+        "kind_label": "Forecast issued by Bureau meteorologists",
+        "layer": "official_bom",
+        "access": "viewer_link",
+        "product_ids": [],
+        "page": "https://www.bom.gov.au/australia/charts/",
+        "model": null,
+        "levels": null,
+        "timing": "Each map states its valid date and time.",
+        "reuse_terms": "bom_viewer",
+        "note": "Forecast maps prepared by Bureau meteorologists, linked from the Bureau's Weather Maps page."
+      },
+      {
+        "id": "access_charts",
+        "title": "ACCESS model charts (Interactive Weather and Wave Forecast Maps)",
+        "provider": "Bureau of Meteorology",
+        "kind": "model_guidance",
+        "kind_label": "Computer model guidance (ACCESS): no forecaster input and not an official forecast",
+        "layer": "official_bom",
+        "access": "viewer_link",
+        "product_ids": [],
+        "page": "https://www.bom.gov.au/australia/charts/",
+        "model": "ACCESS (ACCESS-G global, APS4; the viewer chooses the model by element, area and period)",
+        "levels": "ACCESS-G, per the Bureau's ACCESS page: wind at 10 m, 850, 700, 500 and 200 hPa; geopotential height, temperature and relative humidity at 850, 700, 500 and 200 hPa; MSLP and rainfall",
+        "timing": "ACCESS-G runs at 00, 06, 12 and 18 UTC; the Bureau lists the 00 UTC run as available about 06:45 UTC and the 12 UTC run about 18:45 UTC. Each chart states its base (initialisation) and valid time.",
+        "reuse_terms": "bom_viewer",
+        "note": "Computer-generated, with no forecaster input; the Bureau's forecasters use them to prepare official forecasts. Rainfall charts show the amount forecast over the preceding 3 or 6 hours, stated in the chart heading as '3 hrly' or '6 hrly': not a rate. ACCESS is based on the UK Met Office Unified Model, so ACCESS and UKMO guidance are not independent. Charts at several levels from one run are one model source. About the viewer: https://www.bom.gov.au/australia/charts/about/about_mapviewer.shtml; about ACCESS: https://www.bom.gov.au/australia/charts/about/about_access.shtml"
+      },
+      {
+        "id": "chart_archive",
+        "title": "Analysis chart archive (MSLP and upper-level analyses)",
+        "provider": "Bureau of Meteorology",
+        "kind": "analysis",
+        "kind_label": "Analysis chart prepared by Bureau meteorologists",
+        "layer": "official_bom",
+        "access": "viewer_link",
+        "product_ids": [],
+        "page": "https://www.bom.gov.au/australia/charts/archive/index.shtml",
+        "model": null,
+        "levels": null,
+        "timing": null,
+        "reuse_terms": "bom_viewer",
+        "note": "Past MSLP analyses for case studies."
+      },
+      {
+        "id": "meteye",
+        "title": "MetEye (official 7-day forecast grids and observations)",
+        "provider": "Bureau of Meteorology",
+        "kind": "official_forecast",
+        "kind_label": "Forecast issued by Bureau meteorologists",
+        "layer": "official_bom",
+        "access": "viewer_link",
+        "product_ids": [],
+        "page": "https://www.bom.gov.au/australia/meteye/",
+        "model": null,
+        "levels": null,
+        "timing": "Official gridded forecasts, routinely updated twice a day.",
+        "reuse_terms": "bom_viewer",
+        "note": "Forecast grids prepared by meteorologists from blended model data."
+      },
+      {
+        "id": "radar_marburg",
+        "title": "Radar loop: Brisbane (Marburg), 128 km",
+        "provider": "Bureau of Meteorology",
+        "kind": "remote_sensing",
+        "kind_label": "Radar or satellite imagery (remotely sensed observation)",
+        "layer": "official_bom",
+        "access": "viewer_link",
+        "product_ids": ["IDR503"],
+        "page": "https://www.bom.gov.au/products/IDR503.loop.shtml",
+        "model": null,
+        "levels": null,
+        "timing": "Each image states its time.",
+        "reuse_terms": "bom_viewer",
+        "note": null
+      },
+      {
+        "id": "satellite",
+        "title": "Satellite images (Himawari, interactive viewer)",
+        "provider": "Bureau of Meteorology",
+        "kind": "remote_sensing",
+        "kind_label": "Radar or satellite imagery (remotely sensed observation)",
+        "layer": "official_bom",
+        "access": "viewer_link",
+        "product_ids": [],
+        "page": "https://www.bom.gov.au/australia/satellite/",
+        "model": null,
+        "levels": null,
+        "timing": "Latest images for the past 24 hours; each image states its time.",
+        "reuse_terms": "bom_viewer",
+        "note": null
+      },
+      {
+        "id": "qld_observations",
+        "title": "All Queensland observations and the 9 am daily weather bulletin",
+        "provider": "Bureau of Meteorology",
+        "kind": "observation",
+        "kind_label": "Measured observation (BOM station)",
+        "layer": "official_bom",
+        "access": "viewer_link",
+        "product_ids": [],
+        "page": "https://www.bom.gov.au/qld/observations/index.shtml",
+        "model": null,
+        "levels": null,
+        "timing": null,
+        "reuse_terms": "bom_viewer",
+        "note": "9 am bulletin: https://www.bom.gov.au/qld/observations/9am_bulletin.shtml."
+      },
+      {
+        "id": "rain_river_qld",
+        "title": "Queensland rainfall and river conditions",
+        "provider": "Bureau of Meteorology",
+        "kind": "rain_river",
+        "kind_label": "Rain-gauge and river-height observations (some supplied to BOM by other agencies; mostly unchecked automatic data)",
+        "layer": "official_bom",
+        "access": "viewer_link",
+        "product_ids": [],
+        "page": "https://www.bom.gov.au/qld/flood/",
+        "model": null,
+        "levels": null,
+        "timing": null,
+        "reuse_terms": "bom_cc_by_rain_river",
+        "note": "River heights, 1-hour, 3-hour and 24-hour rainfall maps and tables, flood warnings and catchment maps. Map data are unchecked automatic readings."
+      },
+      {
+        "id": "rain_river_brisbane",
+        "title": "Brisbane River rainfall and river conditions (includes the Lockyer and Bremer)",
+        "provider": "Bureau of Meteorology",
+        "kind": "rain_river",
+        "kind_label": "Rain-gauge and river-height observations (some supplied to BOM by other agencies; mostly unchecked automatic data)",
+        "layer": "official_bom",
+        "access": "viewer_link",
+        "product_ids": [],
+        "page": "https://www.bom.gov.au/qld/flood/brisbane.shtml",
+        "model": null,
+        "levels": null,
+        "timing": null,
+        "reuse_terms": "bom_cc_by_rain_river",
+        "note": null
+      },
+      {
+        "id": "warnings_tc",
+        "title": "Queensland warnings summary, including tropical cyclone warnings and outlooks",
+        "provider": "Bureau of Meteorology",
+        "kind": "official_warning",
+        "kind_label": "Warning or watch issued by the Bureau",
+        "layer": "official_bom",
+        "access": "viewer_link",
+        "product_ids": [],
+        "page": "https://www.bom.gov.au/qld/warnings.shtml",
+        "model": null,
+        "levels": null,
+        "timing": null,
+        "reuse_terms": "bom_viewer",
+        "note": "Tropical cyclone outlooks and the 7-day tropical cyclone forecast are linked from the Bureau's Queensland pages."
+      }
+    ],
+    "terms": {
+      "bom_viewer": "Viewed on the Bureau's site under its terms. The app does not copy, cache, store or redistribute the chart or page.",
+      "bom_cc_by_rain_river": "The Bureau's Queensland rainfall and river pages state their material is licensed under Creative Commons Attribution (Australia); some rainfall and most river-height data are supplied to the Bureau by other agencies."
+    },
+    "not_collected": [
+      {
+        "id": "access_grids",
+        "title": "ACCESS-G gridded data files (for example IDY25000 pressure-level series)",
+        "product_ids": ["IDY25000", "IDY25001", "IDY25006"],
+        "reason": "Not collected. The Bureau documents these files for its data services; ACCESS-G through Open-Meteo has not updated since 26 Jun 2025.",
+        "terms": "Access route and terms not established in this round."
+      },
+      {
+        "id": "bom_api",
+        "title": "Bureau weather API (api.weather.bom.gov.au)",
+        "product_ids": [],
+        "reason": "Never used by the app.",
+        "terms": "The Bureau states the API must not be used, copied or shared without its express permission."
+      },
+      {
+        "id": "adfd_bundles",
+        "title": "ADFD location forecast bundles (for example IDBZ0026)",
+        "product_ids": ["IDBZ0026"],
+        "reason": "Not purchased: no paid subscription is authorised. Mooloolah Valley is not a précis location in that bundle.",
+        "terms": "Paid registered-user product."
+      },
+      {
+        "id": "ftp_imagery",
+        "title": "Radar and satellite images on the anonymous FTP service (IDR, IDE series)",
+        "product_ids": ["IDR", "IDE"],
+        "reason": "Not collected: the app's radar frames come from RainViewer, and collecting Bureau images through the public Worker would need a permission review first.",
+        "terms": "Anonymous FTP products follow the Bureau's default copyright terms; the Bureau asks users who intend to publish its data to do so as Registered Users."
+      }
+    ]
+  },
+  "supplied_charts": {
+    "layer": "official_bom",
+    "rule": "Chart notes are the user's own record of a Bureau chart they viewed on the Bureau's site. The app has not seen the chart, has not verified the note and stores no chart image. Each note keeps the chart's identity and times as the user entered them, which should be read from the chart's own heading (model, level, run, valid time and, for rainfall, the 3- or 6-hour period), not from the viewer's menu or time-zone selector. Notes never enter the app's findings or agreement counts, and several charts from one model (for example ACCESS-G at 850, 700 and 500 hPa) are one model source, not independent agreement.",
+    "count": 0,
+    "notes": []
+  },
   "research": {
     "version": "research-0",
     "status": "reserved",
@@ -3701,9 +4078,55 @@
     "findings": []
   },
   "attribution": "Model data © Open-Meteo.com (CC BY 4.0) from ECMWF, NOAA and DWD. Observations, forecasts and warnings © Bureau of Meteorology. Radar frames: RainViewer.",
+  "evidence_layers": {
+    "rule": "The report keeps five layers apart. Each section below belongs to one layer; a dotted path is a part inside a section that belongs to another layer. Layer 1 is the Bureau's published information; layers 3 and 4 are the app's own work, which the Bureau has not endorsed.",
+    "layers": [
+      {
+        "layer": 1,
+        "id": "official_bom",
+        "title": "Official Bureau of Meteorology information",
+        "rule": "Observations, forecasts, warnings, analyses and ACCESS model charts as the Bureau published them. Reproduced with provenance; never modified, reworded into a warning or merged with app output.",
+        "parts": ["official_warnings", "observations", "bom_provenance", "bom_viewers", "supplied_charts"],
+        "included": true
+      },
+      {
+        "layer": 2,
+        "id": "model_guidance",
+        "title": "Other numerical weather model guidance",
+        "rule": "ECMWF, GFS, ICON, UKMO and other models' values retrieved through Open-Meteo (CC BY 4.0), attributed per model, run and valid time.",
+        "parts": ["model_evidence", "local_series", "surface_cloud_pressure", "forecast_evolution", "local_spread"],
+        "included": true
+      },
+      {
+        "layer": 3,
+        "id": "app_diagnostics",
+        "title": "App calculated diagnostics",
+        "rule": "Values the app calculated from layers 1 and 2 (classes, tendencies, alignments, coverage). Labelled as the app's calculation, never as a BOM product.",
+        "parts": ["app_assessment", "time_blocks", "wind_gusts", "completeness", "evidence_inventory", "unavailable_parameters", "observations.place_station.pressure_tendency_3h", "observations.timing", "observations.regional_stations[].model_comparison"],
+        "included": true
+      },
+      {
+        "layer": 4,
+        "id": "app_interpretation",
+        "title": "App scientific interpretation",
+        "rule": "The app's reading of the evidence: supporting, limiting and conflicting findings and official-versus-app comparisons. Independent of the Bureau, which has not endorsed it.",
+        "parts": ["evidence", "severe_structure", "method_notes"],
+        "included": true
+      },
+      {
+        "layer": 5,
+        "id": "external_ai",
+        "title": "External AI interpretation",
+        "rule": "Not part of this export. Anything an external AI system writes from this export is layer 5: it must be labelled as such, kept apart from layers 1–4, and never presented as Bureau information or as the app's own finding.",
+        "parts": [],
+        "included": false
+      }
+    ],
+    "external_ai": "No external AI interpretation is included. If you give this export to an AI system, label its answer as layer 5 (external AI interpretation) and keep it apart from the Bureau's information and from the app's own findings."
+  },
   "validation": {
     "checked_before_rendering": true,
-    "rules_checked": 19,
+    "rules_checked": 24,
     "passed": true,
     "problems": []
   },

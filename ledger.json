@@ -2646,6 +2646,16 @@
      "status": 200
     }
    ]
+  },
+  "igra2:53083641722:1": {
+   "run_id": "igra2:53083641722:1",
+   "kind": "archive",
+   "amount": 60000000,
+   "env": "actions:53083641722",
+   "purpose": "IGRA2 y2d listing + 94578 + 94510",
+   "day_aest": "2027-01-01",
+   "created_utc": "2027-01-01T03:41:25.524Z",
+   "status": "open"
   }
  }
 }

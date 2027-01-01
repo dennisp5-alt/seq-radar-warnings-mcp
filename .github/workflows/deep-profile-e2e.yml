@@ -6,7 +6,8 @@ name: Deep acquisition end-to-end (local staging Worker + Android emulator; no r
 on:
   push:
     branches: ['android/deep-acquisition']
-    paths: ['android-app/**', 'tools/investigation/deep-e2e*', '.github/workflows/deep-profile-e2e.yml']
+    # App and script changes only; unit-test-only changes are covered by the Android workflow and do not rerun the emulator.
+    paths: ['android-app/**', '!android-app/app/src/test/**', '!android-app/investigation/src/test/**', 'tools/investigation/deep-e2e*']
 permissions:
   contents: read
 concurrency:

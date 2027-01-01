@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.hasTestTag
 import au.com.seqweather.intelligence.data.DeepOutcome
 import au.com.seqweather.intelligence.data.DeepProfileRules
@@ -79,14 +80,14 @@ class DeepAcquisitionTest {
         compose.setContent { InvestigationScreen(state(), beforeExternalApp = {}, deepFetcher = { calls++; DeepProfileRules.interpret(200, deepBody, at) }) }
         waitForPreview()
         assertEquals("Standard has no deep option", 0, compose.onAllNodesWithTag("deep-section").fetchSemanticsNodes().size)
-        compose.onNodeWithTag("profile-deep").performClick()
+        toTop(); compose.onNodeWithTag("profile-deep").performClick()
         compose.onNodeWithTag("investigation-screen").performScrollToNode(hasTestTag("deep-request"))
         compose.onNodeWithTag("deep-request").assertIsDisplayed()
         compose.waitForIdle()
         assertEquals("nothing is requested until the person taps", 0, calls)
-        compose.onNodeWithTag("profile-severe").performClick(); compose.onNodeWithTag("profile-deep").performClick(); compose.waitForIdle()
+        toTop(); compose.onNodeWithTag("profile-severe").performClick(); compose.onNodeWithTag("profile-deep").performClick(); compose.waitForIdle()
         assertEquals("switching profiles never requests", 0, calls)
-        compose.onNodeWithTag("format-json").performClick()
+        toTop(); compose.onNodeWithTag("format-json").performClick()
         compose.onNodeWithTag("investigation-screen").performScrollToNode(hasTestTag("deep-request"))
         compose.onNodeWithTag("deep-request").performClick()
         compose.waitUntil(20_000) { compose.onAllNodesWithTag("deep-remove").fetchSemanticsNodes().isNotEmpty() }
@@ -101,7 +102,7 @@ class DeepAcquisitionTest {
     @Test fun aRefusalIsShownAndTheReportStaysInv8() {
         compose.setContent { InvestigationScreen(state(), beforeExternalApp = {}, deepFetcher = { DeepOutcome.Refused("Deep profiles are switched off on the SEQ Weather service. Nothing was added; the rest of the report is unchanged.") }) }
         waitForPreview()
-        compose.onNodeWithTag("profile-deep").performClick(); compose.onNodeWithTag("format-json").performClick()
+        toTop(); compose.onNodeWithTag("profile-deep").performClick(); compose.onNodeWithTag("format-json").performClick()
         compose.onNodeWithTag("investigation-screen").performScrollToNode(hasTestTag("deep-request"))
         compose.onNodeWithTag("deep-request").performClick()
         compose.waitUntil(20_000) { compose.onAllNodesWithTag("deep-message").fetchSemanticsNodes().isNotEmpty() }
@@ -117,6 +118,8 @@ class DeepAcquisitionTest {
         for (f in files.filter { it.name != "DeepProfile.kt" && it.name != "InvestigationScreen.kt" && it.name != "InvestigationSnapshot.kt" })
             assertFalse("${f.name} must not touch deep acquisition", Regex("Deep(Profile|Outcome|Acquisition)").containsMatchIn(f.readText()))
     }
+
+    private fun toTop() { compose.onNodeWithTag("investigation-screen").performScrollToIndex(0); compose.waitForIdle() }
 
     /** The preview sits below the fold of the LazyColumn: scroll to it (as InvestigationScreenTest does) rather than waiting for composition. */
     private fun waitForPreview() = compose.waitUntil(30_000) {

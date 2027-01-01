@@ -3,7 +3,7 @@
 // performs the operation must call requireApproval() first, so a disabled switch stops it before any request.
 export const APPROVALS = Object.freeze({
   gridded_pilot:          { enabled: false, status: 'awaiting approval', note: '900 weighted/day for 30 days, manual dispatch only' },
-  igra2_fetch:            { enabled: true, status: 'approved by the owner 1 Jan 2027 (deep-profile acceptance, item 7): ONE bounded download of the IGRA2 station list', note: 'earlier use: y2d files, run 53083641722; disable again after this run' },
+  igra2_fetch:            { enabled: false, status: 'used: y2d files (run 53083641722) and the station list (run 53109548972), 1 Jan 2027; a new approval is needed for any further fetch', note: 'docs/dwie/soundings holds the files with their source metadata' },
   final_archive_batch:    { enabled: false, status: 'awaiting approval', note: 'docs/dwie/archive/FINAL-BATCH.md' },
   pr33_merge:             { enabled: false, status: 'awaiting approval' },
   nci_radar_download:     { enabled: false, status: 'licence and resource approval required' },

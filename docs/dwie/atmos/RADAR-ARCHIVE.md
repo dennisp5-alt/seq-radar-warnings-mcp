@@ -26,3 +26,18 @@ Nothing was downloaded. The cell-tracking prototype (`dwie/cells.js`) is still e
 ## Decision needed
 
 Approve confirming the AURA licence and a bounded, size-capped download of named radar-days (the number of days and the byte cap to be set by the owner). Until then, stage H stays synthetic.
+
+## Update (1 Jan 2027, evening): licence evidence, still no downloads
+
+Several independent peer-reviewed data statements say the AURA collections are **CC BY-NC 4.0** (attribution, non-commercial):
+- the operational level 1b data (DOI 10.25914/5f4c85732ee80), as cited by a Zenodo dataset by Brown et al.;
+- the level 2 dataset (DOI 10.25914/JJWZ-0F13; Soderholm, Louf, Brook, Protat and Warren 2022), as cited in QJRMS 2025 and JGR 2025.
+
+The NCI catalogue record itself could not be opened from this workspace, so the wording is not yet confirmed from the primary record.
+
+**What this means for DWIE (assuming the primary record says the same):**
+- **Research validation in CI:** fits the licence, with attribution to the Bureau, NCI and the dataset authors. The app is free and not sold, but "non-commercial" should still be confirmed against the owner's plans.
+- **Redistribution:** radar-derived content must not be redistributed in the app or in public artifacts without checking non-commercial compatibility. The workflow would keep only summary statistics, and would upload nothing public.
+- **Technical fit:** level 2 (rain rate and convective classification, 1 km grid, 150 km radius, per radar per day) is small enough for a bounded pilot. Level 1b volumes are larger.
+
+**Still needed before any download:** the owner's separate authorisation, and confirmation of the licence from the NCI record.

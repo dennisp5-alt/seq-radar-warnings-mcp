@@ -1,3 +1,4 @@
+import { deepProfile } from './deep-profile.js';
 import { CANDIDATE_SLOTS, candidateMode, runCandidate } from './candidate/job.js';
 import { AFTERNOON_SLOTS, AVAILABILITY_SLOTS, afternoonMode, afternoonRefresh, logAvailability } from './afternoon.js';
 import { runEngine, engineReport, engineMode, ENGINE_SLOTS, issueSlot } from './engine.js';
@@ -319,6 +320,10 @@ export default {
     return json(await stormMap(env,{towns:MAP_TOWNS}));
   if(isGet(request)&&path==='/api/atmosphere')
     return json(await atmosphereFields({area:url.searchParams.get('area')||'toowoomba',refresh:url.searchParams.get('refresh')==='1'}));
+  // Optional, user-initiated deep profile (contract deep-profile-1). OFF unless DEEP_PROFILE is "on"; never called by the
+  // app's normal refreshes or any scheduled job. See deep-profile.js for its cache and daily budget.
+  if(isGet(request)&&path==='/api/deep-profile')
+    return json(await deepProfile(env,{area:url.searchParams.get('area')||'toowoomba',models:url.searchParams.get('models')}));
   if(isGet(request)&&path==='/api/severe')
     return json(await severeAssessment({area:url.searchParams.get('area')||'toowoomba'}));
   if(isGet(request)&&path==='/api/severe-verification')

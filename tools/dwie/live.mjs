@@ -39,7 +39,7 @@ async function productionUsage() {
 
 // Phase 3 accounting: reserve this run's maximum Open-Meteo spend in the durable ledger BEFORE any request (fail
 // closed); the guard then enforces production priority, the 429 policy and the hourly limit within that reservation.
-const ESTIMATE = { gridded_smoke: 110, grid_audit: 12, profiles: 90, ensembles: 170, ensembles2: 155, christmas: 40, christmas_ens1: 210, christmas_ens2: 295, 'profiles+ensembles': 260, profiles4: 70 };   // profiles4: 4 × weightOfUrl (2 places × 84 vars / 10) = 67.2
+const ESTIMATE = { gridded_smoke: 110, grid_audit: 12, profiles: 90, ensembles: 170, ensembles2: 155, christmas: 40, christmas_ens1: 210, christmas_ens2: 295, 'profiles+ensembles': 260, profiles4: 70, sounding_pilot: 130 };   // sounding_pilot: 16 probes x 1 + up to 16 profiles x 6.5 = 120   // profiles4: 4 × weightOfUrl (2 places × 84 vars / 10) = 67.2
 if (TARGET_TASK) ESTIMATE[task] = targetCost(TGT, TARGET_TASK).reserve;   // computed from the exact URLs before any request
 const RUN_ID = `${ENV}:${task}:${process.env.GITHUB_RUN_ATTEMPT || '1'}`;
 const needsApi = (ESTIMATE[task] || 0) > 0;
@@ -174,6 +174,41 @@ async function profiles4() {
       note: 'diagnostics only at native steps; interpolated hours are not analysed' };
   }
   writeFileSync(`${OUT}/profiles4-raw-${tag}.json.gz`, gzipSync(JSON.stringify(raw)));
+}
+
+// ------------------------------------------------------------------ 1 Jan 2027: model-versus-sounding pilot
+// Pre-registered (tools/dwie/sounding-pilot-select.mjs, docs/dwie/soundings/PILOT.md): two 00Z soundings per station, each
+// compared with the 12Z run of the previous day (12 h lead, so the run cannot contain that sounding). Single Runs API
+// gives the exact run. Availability is probed first (1 variable, 1 weighted); full profiles only for runs that exist.
+const PILOT = [
+  { station: 'ASM00094510', name: 'Charleville', lat: -26.4139, lon: 146.2558, valid: ['2026-12-10T00:00', '2026-11-26T00:00'] },
+  { station: 'ASM00094578', name: 'Brisbane Aero', lat: -27.3917, lon: 153.1292, valid: ['2026-07-30T00:00', '2026-07-16T00:00'] },
+];
+const PILOT_MODELS = [['ecmwf_ifs025', 'ecmwf_ifs025'], ['ncep_gfs_seamless', 'gfs_global'], ['dwd_icon_global', 'icon_global'], ['ukmo_global_deterministic_10km', 'ukmo_global_deterministic_10km']];
+const PILOT_SURF = ['temperature_2m', 'dew_point_2m', 'surface_pressure', 'wind_speed_10m', 'wind_direction_10m'];
+const PILOT_LV = LEVELS.flatMap(p => ['temperature', 'dew_point', 'relative_humidity', 'geopotential_height', 'wind_speed', 'wind_direction'].map(v => `${v}_${p}hPa`));
+async function soundingPilot() {
+  const raw = {}; result.items.plan = { rule: 'latest two complete 00Z soundings 2026-04-03..2026-12-10, >= 14 days apart; previous-day 12Z run, 12 h lead', stations: PILOT };
+  const single = (model, st, run, hourly) => `https://single-runs-api.open-meteo.com/v1/forecast?${new URLSearchParams({ latitude: String(st.lat), longitude: String(st.lon),
+    hourly: hourly.join(','), models: model, run, forecast_hours: '13', forecast_days: '1', timezone: 'GMT', wind_speed_unit: 'kmh' })}`;
+  for (const st of PILOT) for (const valid of st.valid) {
+    const run = new Date(Date.parse(valid + 'Z') - 12 * 3600e3).toISOString().slice(0, 16);
+    for (const [id, model] of PILOT_MODELS) {
+      const key = `${st.station}|${valid}|${id}`, probeUrl = single(model, st, run, ['temperature_850hPa']);
+      const pr = await om(probeUrl, weightOfUrl(probeUrl));
+      const idx = pr.json?.hourly?.time?.indexOf(valid) ?? -1, v = idx >= 0 ? pr.json.hourly.temperature_850hPa[idx] : null;
+      const item = result.items[key] = { station: st.station, valid_utc: valid + 'Z', model: id, request_model: model, run_init_utc: run + 'Z', lead_hours: 12,
+        probe: { status: pr.status, reason: pr.reason ?? null, value_present: v !== null && v !== undefined, weighted: weightOfUrl(probeUrl) } };
+      if (pr.status !== 200 || v === null || v === undefined) { item.status = 'run_unavailable'; continue; }
+      const url = single(model, st, run, [...PILOT_SURF, ...PILOT_LV]);
+      const r = await om(url, weightOfUrl(url));
+      item.profile = { status: r.status, reason: r.reason ?? null, weighted: weightOfUrl(url) };
+      if (r.status !== 200) { item.status = 'profile_failed'; continue; }
+      item.status = 'ok'; item.grid = { latitude: r.json.latitude, longitude: r.json.longitude, elevation_m: r.json.elevation };
+      raw[key] = { run_init_utc: run + 'Z', elevation: r.json.elevation, latitude: r.json.latitude, longitude: r.json.longitude, hourly: r.json.hourly };
+    }
+  }
+  writeFileSync(`${OUT}/sounding_pilot-raw-${tag}.json.gz`, gzipSync(JSON.stringify(raw)));
 }
 
 // ------------------------------------------------------------------ ensembles
@@ -381,6 +416,7 @@ else if (started.ok) {
   else if (task === 'christmas_ens2') await targetEnsembles(['ecmwf_aifs025_ensemble', 'ncep_aigefs025', 'google_weathernext2_ensemble']);
   else if (task === 'profiles') await profiles();
   else if (task === 'profiles4') await profiles4();
+  else if (task === 'sounding_pilot') await soundingPilot();
   else if (task === 'ensembles') await ensembles(ENSEMBLES.slice(0, 4).concat(['cmc_gem_global_ensemble']));
   else if (task === 'ensembles2') await ensembles(['ecmwf_aifs025_ensemble', 'ncep_aigefs025', ...RESEARCH_ENSEMBLES]);
   else if (task === 'observations') await observations();

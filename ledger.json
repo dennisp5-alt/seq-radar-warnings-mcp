@@ -1433,10 +1433,11 @@
     "cooldown_until": null
    },
    "2027-01-01": {
-    "used_weighted": 187.2,
+    "used_weighted": 211.2,
     "runs": [
      "actions:53058423807:profiles4:1",
-     "actions:53109807066:sounding_pilot:1"
+     "actions:53109807066:sounding_pilot:1",
+     "actions:53123935929:target_det:1"
     ],
     "observations": [
      {
@@ -1747,6 +1748,78 @@
       "utc": "2027-01-01T07:58:41.827Z",
       "env": "actions:53109807066",
       "weighted": 3022.2,
+      "http_429": 14,
+      "errors": 15,
+      "note": "check"
+     },
+     {
+      "utc": "2027-01-01T10:12:08.259Z",
+      "env": "actions:53123935929",
+      "weighted": 3382.2,
+      "http_429": 14,
+      "errors": 15,
+      "note": "start"
+     },
+     {
+      "utc": "2027-01-01T10:12:09.029Z",
+      "env": "actions:53123935929",
+      "weighted": 3382.2,
+      "http_429": 14,
+      "errors": 15,
+      "note": "check"
+     },
+     {
+      "utc": "2027-01-01T10:12:09.710Z",
+      "env": "actions:53123935929",
+      "weighted": 3382.2,
+      "http_429": 14,
+      "errors": 15,
+      "note": "check"
+     },
+     {
+      "utc": "2027-01-01T10:12:10.472Z",
+      "env": "actions:53123935929",
+      "weighted": 3382.2,
+      "http_429": 14,
+      "errors": 15,
+      "note": "check"
+     },
+     {
+      "utc": "2027-01-01T10:12:11.409Z",
+      "env": "actions:53123935929",
+      "weighted": 3382.2,
+      "http_429": 14,
+      "errors": 15,
+      "note": "check"
+     },
+     {
+      "utc": "2027-01-01T10:12:12.161Z",
+      "env": "actions:53123935929",
+      "weighted": 3382.2,
+      "http_429": 14,
+      "errors": 15,
+      "note": "check"
+     },
+     {
+      "utc": "2027-01-01T10:12:13.222Z",
+      "env": "actions:53123935929",
+      "weighted": 3382.2,
+      "http_429": 14,
+      "errors": 15,
+      "note": "check"
+     },
+     {
+      "utc": "2027-01-01T10:12:13.986Z",
+      "env": "actions:53123935929",
+      "weighted": 3382.2,
+      "http_429": 14,
+      "errors": 15,
+      "note": "check"
+     },
+     {
+      "utc": "2027-01-01T10:12:20.504Z",
+      "env": "actions:53123935929",
+      "weighted": 3382.2,
       "http_429": 14,
       "errors": 15,
       "note": "check"
@@ -3178,7 +3251,59 @@
    "pool": "standard",
    "day_aest": "2027-01-01",
    "created_utc": "2027-01-01T10:12:04.849Z",
-   "status": "open"
+   "status": "settled",
+   "actual": 24,
+   "settled_utc": "2027-01-01T10:12:21.891Z",
+   "requests": [
+    {
+     "id": "actions:53123935929:target_det:1:1",
+     "url_sha256": "a8eff7b5bb9eb048",
+     "weighted": 3,
+     "status": 200
+    },
+    {
+     "id": "actions:53123935929:target_det:1:2",
+     "url_sha256": "cc790655ee772954",
+     "weighted": 3,
+     "status": 200
+    },
+    {
+     "id": "actions:53123935929:target_det:1:3",
+     "url_sha256": "f5e6ee817540cb58",
+     "weighted": 3,
+     "status": 200
+    },
+    {
+     "id": "actions:53123935929:target_det:1:4",
+     "url_sha256": "ac7eb4e3dfae2efb",
+     "weighted": 3,
+     "status": 200
+    },
+    {
+     "id": "actions:53123935929:target_det:1:5",
+     "url_sha256": "1d51ee1a3a71b319",
+     "weighted": 3,
+     "status": 200
+    },
+    {
+     "id": "actions:53123935929:target_det:1:6",
+     "url_sha256": "54cb15b1b5110a2b",
+     "weighted": 3,
+     "status": 200
+    },
+    {
+     "id": "actions:53123935929:target_det:1:7",
+     "url_sha256": "269aafeb8f4370b4",
+     "weighted": 3,
+     "status": 200
+    },
+    {
+     "id": "actions:53123935929:target_det:1:8",
+     "url_sha256": "bc918c3c601f502a",
+     "weighted": 3,
+     "status": 200
+    }
+   ]
   }
  }
 }

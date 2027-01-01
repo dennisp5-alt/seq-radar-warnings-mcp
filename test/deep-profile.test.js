@@ -168,3 +168,16 @@ test('isolation: only the route uses the deep profile; no production module impo
   assert.doesNotMatch(sched, /deepProfile/);
   assert.doesNotMatch(readFileSync(join(ROOT, 'wrangler.jsonc'), 'utf8'), /DEEP_PROFILE/, 'not switched on in the deployed configuration');
 });
+
+test('malformed upstream answers (error body, no hourly data) are unavailable and refunded; nothing is cached', async () => {
+  _resetMemory();
+  for (const bad of [{ error: true, reason: 'Cannot initialize run' }, {}, { hourly: null }]) {
+    _resetMemory();
+    const r = await deepProfile(ON(), { area: 'toowoomba', models: 'ecmwf_ifs025', nowMs: NOW, fetchJson: async () => ({ data: bad }), run: fakeRun({}) });
+    assert.equal(r.models[0].status, 'unavailable'); assert.match(r.models[0].reason, /Open-Meteo/);
+    assert.equal(r.budget.used_weighted, 0, 'refunded');
+    const calls = [];
+    const again = await deepProfile(ON(), { area: 'toowoomba', models: 'ecmwf_ifs025', nowMs: NOW, fetchJson: fakeFetch(calls), run: fakeRun({}) });
+    assert.equal(calls.length, 1, 'the malformed answer was not cached'); assert.equal(again.models[0].status, 'ok');
+  }
+});

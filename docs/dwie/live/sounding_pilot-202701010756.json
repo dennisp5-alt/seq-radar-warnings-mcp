@@ -1,0 +1,456 @@
+{
+ "task": "sounding_pilot",
+ "env": "actions:53109807066",
+ "target": null,
+ "note": "Owner approval 1 Jan 2027 deep-profile acceptance item 8: pre-registered pilot (docs/dwie/soundings/PILOT.md); probes first; <=120 weighted",
+ "started_utc": "2027-01-01T07:56:50.424Z",
+ "guard_start": {
+  "ok": true
+ },
+ "items": {
+  "plan": {
+   "rule": "latest two complete 00Z soundings 2026-04-03..2026-12-10, >= 14 days apart; previous-day 12Z run, 12 h lead",
+   "stations": [
+    {
+     "station": "ASM00094510",
+     "name": "Charleville",
+     "lat": -26.4139,
+     "lon": 146.2558,
+     "valid": [
+      "2026-12-10T00:00",
+      "2026-11-26T00:00"
+     ]
+    },
+    {
+     "station": "ASM00094578",
+     "name": "Brisbane Aero",
+     "lat": -27.3917,
+     "lon": 153.1292,
+     "valid": [
+      "2026-07-30T00:00",
+      "2026-07-16T00:00"
+     ]
+    }
+   ]
+  },
+  "ASM00094510|2026-12-10T00:00|ecmwf_ifs025": {
+   "station": "ASM00094510",
+   "valid_utc": "2026-12-10T00:00Z",
+   "model": "ecmwf_ifs025",
+   "request_model": "ecmwf_ifs025",
+   "run_init_utc": "2026-12-09T12:00Z",
+   "lead_hours": 12,
+   "probe": {
+    "status": 200,
+    "reason": null,
+    "value_present": true,
+    "weighted": 1
+   },
+   "profile": {
+    "status": 200,
+    "reason": null,
+    "weighted": 6.5
+   },
+   "status": "ok",
+   "grid": {
+    "latitude": -26.5,
+    "longitude": 146.25,
+    "elevation_m": 302
+   }
+  },
+  "ASM00094510|2026-12-10T00:00|ncep_gfs_seamless": {
+   "station": "ASM00094510",
+   "valid_utc": "2026-12-10T00:00Z",
+   "model": "ncep_gfs_seamless",
+   "request_model": "gfs_global",
+   "run_init_utc": "2026-12-09T12:00Z",
+   "lead_hours": 12,
+   "probe": {
+    "status": 200,
+    "reason": null,
+    "value_present": true,
+    "weighted": 1
+   },
+   "profile": {
+    "status": 200,
+    "reason": null,
+    "weighted": 6.5
+   },
+   "status": "ok",
+   "grid": {
+    "latitude": -26.417175,
+    "longitude": 146.25,
+    "elevation_m": 302
+   }
+  },
+  "ASM00094510|2026-12-10T00:00|dwd_icon_global": {
+   "station": "ASM00094510",
+   "valid_utc": "2026-12-10T00:00Z",
+   "model": "dwd_icon_global",
+   "request_model": "icon_global",
+   "run_init_utc": "2026-12-09T12:00Z",
+   "lead_hours": 12,
+   "probe": {
+    "status": 200,
+    "reason": null,
+    "value_present": true,
+    "weighted": 1
+   },
+   "profile": {
+    "status": 200,
+    "reason": null,
+    "weighted": 6.5
+   },
+   "status": "ok",
+   "grid": {
+    "latitude": -26.368397,
+    "longitude": 146.24344,
+    "elevation_m": 302
+   }
+  },
+  "ASM00094510|2026-12-10T00:00|ukmo_global_deterministic_10km": {
+   "station": "ASM00094510",
+   "valid_utc": "2026-12-10T00:00Z",
+   "model": "ukmo_global_deterministic_10km",
+   "request_model": "ukmo_global_deterministic_10km",
+   "run_init_utc": "2026-12-09T12:00Z",
+   "lead_hours": 12,
+   "probe": {
+    "status": 200,
+    "reason": null,
+    "value_present": true,
+    "weighted": 1
+   },
+   "profile": {
+    "status": 200,
+    "reason": null,
+    "weighted": 6.5
+   },
+   "status": "ok",
+   "grid": {
+    "latitude": -26.4375,
+    "longitude": 146.25,
+    "elevation_m": 302
+   }
+  },
+  "ASM00094510|2026-11-26T00:00|ecmwf_ifs025": {
+   "station": "ASM00094510",
+   "valid_utc": "2026-11-26T00:00Z",
+   "model": "ecmwf_ifs025",
+   "request_model": "ecmwf_ifs025",
+   "run_init_utc": "2026-11-25T12:00Z",
+   "lead_hours": 12,
+   "probe": {
+    "status": 200,
+    "reason": null,
+    "value_present": true,
+    "weighted": 1
+   },
+   "profile": {
+    "status": 200,
+    "reason": null,
+    "weighted": 6.5
+   },
+   "status": "ok",
+   "grid": {
+    "latitude": -26.5,
+    "longitude": 146.25,
+    "elevation_m": 302
+   }
+  },
+  "ASM00094510|2026-11-26T00:00|ncep_gfs_seamless": {
+   "station": "ASM00094510",
+   "valid_utc": "2026-11-26T00:00Z",
+   "model": "ncep_gfs_seamless",
+   "request_model": "gfs_global",
+   "run_init_utc": "2026-11-25T12:00Z",
+   "lead_hours": 12,
+   "probe": {
+    "status": 200,
+    "reason": null,
+    "value_present": true,
+    "weighted": 1
+   },
+   "profile": {
+    "status": 200,
+    "reason": null,
+    "weighted": 6.5
+   },
+   "status": "ok",
+   "grid": {
+    "latitude": -26.417175,
+    "longitude": 146.25,
+    "elevation_m": 302
+   }
+  },
+  "ASM00094510|2026-11-26T00:00|dwd_icon_global": {
+   "station": "ASM00094510",
+   "valid_utc": "2026-11-26T00:00Z",
+   "model": "dwd_icon_global",
+   "request_model": "icon_global",
+   "run_init_utc": "2026-11-25T12:00Z",
+   "lead_hours": 12,
+   "probe": {
+    "status": 200,
+    "reason": null,
+    "value_present": true,
+    "weighted": 1
+   },
+   "profile": {
+    "status": 200,
+    "reason": null,
+    "weighted": 6.5
+   },
+   "status": "ok",
+   "grid": {
+    "latitude": -26.368397,
+    "longitude": 146.24344,
+    "elevation_m": 302
+   }
+  },
+  "ASM00094510|2026-11-26T00:00|ukmo_global_deterministic_10km": {
+   "station": "ASM00094510",
+   "valid_utc": "2026-11-26T00:00Z",
+   "model": "ukmo_global_deterministic_10km",
+   "request_model": "ukmo_global_deterministic_10km",
+   "run_init_utc": "2026-11-25T12:00Z",
+   "lead_hours": 12,
+   "probe": {
+    "status": 200,
+    "reason": null,
+    "value_present": true,
+    "weighted": 1
+   },
+   "profile": {
+    "status": 200,
+    "reason": null,
+    "weighted": 6.5
+   },
+   "status": "ok",
+   "grid": {
+    "latitude": -26.4375,
+    "longitude": 146.25,
+    "elevation_m": 302
+   }
+  },
+  "ASM00094578|2026-07-30T00:00|ecmwf_ifs025": {
+   "station": "ASM00094578",
+   "valid_utc": "2026-07-30T00:00Z",
+   "model": "ecmwf_ifs025",
+   "request_model": "ecmwf_ifs025",
+   "run_init_utc": "2026-07-29T12:00Z",
+   "lead_hours": 12,
+   "probe": {
+    "status": 200,
+    "reason": null,
+    "value_present": true,
+    "weighted": 1
+   },
+   "profile": {
+    "status": 200,
+    "reason": null,
+    "weighted": 6.5
+   },
+   "status": "ok",
+   "grid": {
+    "latitude": -27.5,
+    "longitude": 153,
+    "elevation_m": 3
+   }
+  },
+  "ASM00094578|2026-07-30T00:00|ncep_gfs_seamless": {
+   "station": "ASM00094578",
+   "valid_utc": "2026-07-30T00:00Z",
+   "model": "ncep_gfs_seamless",
+   "request_model": "gfs_global",
+   "run_init_utc": "2026-07-29T12:00Z",
+   "lead_hours": 12,
+   "probe": {
+    "status": 200,
+    "reason": null,
+    "value_present": true,
+    "weighted": 1
+   },
+   "profile": {
+    "status": 200,
+    "reason": null,
+    "weighted": 6.5
+   },
+   "status": "ok",
+   "grid": {
+    "latitude": -27.47152,
+    "longitude": 153.16406,
+    "elevation_m": 3
+   }
+  },
+  "ASM00094578|2026-07-30T00:00|dwd_icon_global": {
+   "station": "ASM00094578",
+   "valid_utc": "2026-07-30T00:00Z",
+   "model": "dwd_icon_global",
+   "request_model": "icon_global",
+   "run_init_utc": "2026-07-29T12:00Z",
+   "lead_hours": 12,
+   "probe": {
+    "status": 200,
+    "reason": null,
+    "value_present": true,
+    "weighted": 1
+   },
+   "profile": {
+    "status": 200,
+    "reason": null,
+    "weighted": 6.5
+   },
+   "status": "ok",
+   "grid": {
+    "latitude": -27.375,
+    "longitude": 153.125,
+    "elevation_m": 3
+   }
+  },
+  "ASM00094578|2026-07-30T00:00|ukmo_global_deterministic_10km": {
+   "station": "ASM00094578",
+   "valid_utc": "2026-07-30T00:00Z",
+   "model": "ukmo_global_deterministic_10km",
+   "request_model": "ukmo_global_deterministic_10km",
+   "run_init_utc": "2026-07-29T12:00Z",
+   "lead_hours": 12,
+   "probe": {
+    "status": 200,
+    "reason": null,
+    "value_present": true,
+    "weighted": 1
+   },
+   "profile": {
+    "status": 200,
+    "reason": null,
+    "weighted": 6.5
+   },
+   "status": "ok",
+   "grid": {
+    "latitude": -27.375,
+    "longitude": 153,
+    "elevation_m": 3
+   }
+  },
+  "ASM00094578|2026-07-16T00:00|ecmwf_ifs025": {
+   "station": "ASM00094578",
+   "valid_utc": "2026-07-16T00:00Z",
+   "model": "ecmwf_ifs025",
+   "request_model": "ecmwf_ifs025",
+   "run_init_utc": "2026-07-15T12:00Z",
+   "lead_hours": 12,
+   "probe": {
+    "status": 200,
+    "reason": null,
+    "value_present": true,
+    "weighted": 1
+   },
+   "profile": {
+    "status": 200,
+    "reason": null,
+    "weighted": 6.5
+   },
+   "status": "ok",
+   "grid": {
+    "latitude": -27.5,
+    "longitude": 153,
+    "elevation_m": 3
+   }
+  },
+  "ASM00094578|2026-07-16T00:00|ncep_gfs_seamless": {
+   "station": "ASM00094578",
+   "valid_utc": "2026-07-16T00:00Z",
+   "model": "ncep_gfs_seamless",
+   "request_model": "gfs_global",
+   "run_init_utc": "2026-07-15T12:00Z",
+   "lead_hours": 12,
+   "probe": {
+    "status": 200,
+    "reason": null,
+    "value_present": true,
+    "weighted": 1
+   },
+   "profile": {
+    "status": 200,
+    "reason": null,
+    "weighted": 6.5
+   },
+   "status": "ok",
+   "grid": {
+    "latitude": -27.47152,
+    "longitude": 153.16406,
+    "elevation_m": 3
+   }
+  },
+  "ASM00094578|2026-07-16T00:00|dwd_icon_global": {
+   "station": "ASM00094578",
+   "valid_utc": "2026-07-16T00:00Z",
+   "model": "dwd_icon_global",
+   "request_model": "icon_global",
+   "run_init_utc": "2026-07-15T12:00Z",
+   "lead_hours": 12,
+   "probe": {
+    "status": 200,
+    "reason": null,
+    "value_present": true,
+    "weighted": 1
+   },
+   "profile": {
+    "status": 200,
+    "reason": null,
+    "weighted": 6.5
+   },
+   "status": "ok",
+   "grid": {
+    "latitude": -27.375,
+    "longitude": 153.125,
+    "elevation_m": 3
+   }
+  },
+  "ASM00094578|2026-07-16T00:00|ukmo_global_deterministic_10km": {
+   "station": "ASM00094578",
+   "valid_utc": "2026-07-16T00:00Z",
+   "model": "ukmo_global_deterministic_10km",
+   "request_model": "ukmo_global_deterministic_10km",
+   "run_init_utc": "2026-07-15T12:00Z",
+   "lead_hours": 12,
+   "probe": {
+    "status": 200,
+    "reason": null,
+    "value_present": true,
+    "weighted": 1
+   },
+   "profile": {
+    "status": 200,
+    "reason": null,
+    "weighted": 6.5
+   },
+   "status": "ok",
+   "grid": {
+    "latitude": -27.375,
+    "longitude": 153,
+    "elevation_m": 3
+   }
+  }
+ },
+ "ended_utc": "2027-01-01T07:58:46.721Z",
+ "guard": {
+  "suspended": null,
+  "run": {
+   "env": "actions:53109807066",
+   "started_utc": "2027-01-01T07:56:49.581Z",
+   "weighted": 120,
+   "requests": 32,
+   "http_429": 0,
+   "suspended": null,
+   "ended_utc": "2027-01-01T07:58:46.721Z"
+  }
+ },
+ "accounting": {
+  "run_id": "actions:53109807066:sounding_pilot:1",
+  "reserved": 130,
+  "actual": 120,
+  "requests": 32
+ }
+}

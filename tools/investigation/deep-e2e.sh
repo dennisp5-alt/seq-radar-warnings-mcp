@@ -37,6 +37,8 @@ top(){ read W H < <(dims); for i in $(seq 1 80); do python3 tools/e2e/ui.py dump
 tap_scroll(){ for i in 0 1 2 3 4 5 6; do python3 tools/e2e/ui.py tap "$1" "$E/tap.xml" 2>/dev/null | grep -q "not found" || return 0; swipe_up; done; return 1; }
 find_scroll(){ local ok=1; for i in $(seq 0 "${3:-8}"); do dump "$1"; if has "$1" "$2"; then ok=0; break; fi; swipe_up; done; top; return $ok; }
 wait_scroll(){ for i in $(seq 1 ${3:-20}); do find_scroll "$1" "$2" 4 && return 0; sleep 3; done; return 1; }
+# The Full JSON is pretty-printed ("schema": "inv-9"); the Compact JSON is dense ("schema":"inv-9").
+find_schema(){ find_scroll "$1" "\"schema\":\"$2\"" 4 || find_scroll "$1" "\"schema\": \"$2\"" 4; }
 hash16(){ find_scroll "$1" "Snapshot hash" >/dev/null; grep -oE "Snapshot hash [0-9a-f]{16}" "$E/$1.txt" | head -1 | awk '{print $3}'; }
 
 sleep 20; calm
@@ -56,9 +58,14 @@ find_scroll deep-section "Request deep profile" && pass "Deep profile shows the 
 tap_scroll "Request deep profile"; T0=$(date +%s)
 if wait_scroll added "Deep profile added" 30; then pass "deep profile added after $(( $(date +%s) - T0 )) s: $(grep -F "Deep profile added" "$E/added.txt" | head -1 | cut -c1-300)"; else fail "deep profile not added"; grep -F "" "$E/added.txt" | head -20; fi
 [ "$(count deep)" = 1 ] && pass "exactly one deep request for one tap" || fail "deep request count $(count deep)"
-find_scroll inv9 '"schema": "inv-9"' && pass "JSON preview is inv-9" || fail "inv-9 schema not shown"
+find_scroll inv9 '"schema":"inv-9"' && pass "after acquisition the Compact export is selected (dense inv-9 JSON)" || fail "Compact inv-9 not shown after acquisition"
+HC=$(hash16 inv9-compact-hash)
+top; tap "Full evidence"; sleep 5
+find_scroll inv9-full '"schema": "inv-9"' && pass "Full evidence remains available (pretty inv-9 JSON)" || fail "Full inv-9 not shown"
+HF=$(hash16 inv9-full-hash); [ -n "$HC" ] && [ "$HC" = "$HF" ] && pass "Compact and Full show the same snapshot hash ($HC)" || fail "Compact/Full hash differ: $HC vs $HF"
+top; tap "Compact investigation"; sleep 5
 # Copy, share, save.
-top; tap_scroll "Copy"; sleep 2; dump copied; has copied "Copied the Deep Investigation (json) to the clipboard." && pass "copy confirms (inv-9 JSON)" || fail "copy confirmation"
+top; tap_scroll "Copy"; sleep 2; dump copied; has copied "Copied the Deep Investigation (json) to the clipboard." && pass "copy confirms (Compact inv-9 JSON)" || fail "copy confirmation"
 top; tap_scroll "Share"; sleep 4; adb shell dumpsys window | grep -E "mCurrentFocus" > "$E/share-focus.txt"
 grep -qiE "chooser|resolver|intentresolver" "$E/share-focus.txt" && pass "share opens the system share sheet" || fail "share sheet not shown"
 adb shell input keyevent KEYCODE_BACK; sleep 3; calm
@@ -71,6 +78,7 @@ if grep -qi documentsui "$E/save-focus.txt"; then (tap "SAVE" || tap "Save"); sl
 import json, sys
 r = json.load(open(sys.argv[1])); ap = r['atmospheric_profile']
 assert r['schema'] == 'inv-9' and ap['status'] == 'included' and ap['contract'] == 'deep-profile-1'
+assert r['export_detail']['option'] == 'compact', r['export_detail']
 ok = [m for m in ap['models'] if m['status'] == 'ok']
 print('   saved: %d bytes, models %s' % (len(open(sys.argv[1]).read()), [(m['model'], m.get('run_init_utc'), len(m['steps'])) for m in ap['models']]))
 assert ok and all(m.get('run_init_utc') for m in ok)
@@ -82,7 +90,7 @@ else fail "file picker not shown"; fi
 calm
 # 2. Removal restores the identical inv-8 snapshot.
 top; tap_scroll "Remove deep profile"; sleep 4
-find_scroll inv8-after '"schema": "inv-8"' && pass "removing the deep profile returns to inv-8" || fail "inv-8 not restored"
+find_schema inv8-after inv-8 && pass "removing the deep profile returns to inv-8" || fail "inv-8 not restored"
 H8B=$(hash16 inv8-after); [ -n "$H8" ] && [ "$H8" = "$H8B" ] && pass "inv-8 snapshot hash identical before and after ($H8)" || fail "inv-8 hash changed: $H8 -> $H8B"
 # 3. Second request: served from the Worker's per-run cache (no upstream weight).
 top; tap_scroll "Request deep profile"; wait_scroll added2 "Deep profile added" 30 && pass "second request added" || fail "second request"
@@ -93,7 +101,7 @@ for M in exhausted malformed fail; do
   mode $M; top; tap_scroll "Request deep profile"; sleep 8
   case $M in exhausted) X="budget_exhausted";; malformed) X="malformed";; fail) X="HTTP 502";; esac
   wait_scroll "refused-$M" "$X" 10 && pass "$M: refusal shown ('$X'), nothing added" || fail "$M: no refusal message"
-  find_scroll "refused-$M-json" '"schema": "inv-8"' && pass "$M: report stays inv-8" || fail "$M: report not inv-8"
+  find_schema "refused-$M-json" inv-8 && pass "$M: report stays inv-8" || fail "$M: report not inv-8"
 done
 mode live
 # 5. Ordinary refreshes never call it: relaunch the app (full ordinary load) and return.

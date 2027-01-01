@@ -48,13 +48,17 @@ object ReportBuilder {
                 "saved_copy" to Json.Bool(f.savedCopy), "error" to Json.str(f.error),
                 "stale_after_minutes" to (f.staleAfterMinutes?.let { Json.num(it) } ?: Json.Null), "payload" to payload)
         }
-        return JsonWriter.canonical(Json.obj(
+        val canon = Json.obj(
             "schema" to Json.Str("inv-1-input"), "place" to place(input.place),
             "snapshot_reference_utc" to Json.Str(input.referenceTime.toString()),
             "observation_old_minutes" to (input.observationOldMinutes?.let { Json.num(it) } ?: Json.Null),
             "feeds" to Json.arr(feeds),
             // User chart notes are part of the evidence when present; absent, the canonical form (and hash) is unchanged.
-            "supplied_charts" to if (input.suppliedCharts.isEmpty()) null else Json.arr(input.suppliedCharts.map { suppliedCanonical(it) })))
+            "supplied_charts" to if (input.suppliedCharts.isEmpty()) null else Json.arr(input.suppliedCharts.map { suppliedCanonical(it) }))
+        // inv-9: a user-requested deep profile is evidence when present. Absent, the key is not written at all, so the canonical
+        // form and the evidence hash are byte-identical to inv-8.
+        AtmosProfile.canonical(input.deepProfile)?.let { canon.members["deep_profile"] = it }
+        return JsonWriter.canonical(canon)
     }
 
     private fun suppliedCanonical(x: SuppliedChart) = Json.obj("resource" to Json.Str(x.resourceId), "chart" to Json.Str(x.chart), "level" to Json.str(x.level),
@@ -126,7 +130,7 @@ object ReportBuilder {
     fun build(input: InvestigationInput, profile: Profile, exportUtc: String?): Json.Obj {
         val c = Ctx(input, profile)
         val m = LinkedHashMap<String, Json>()
-        m["schema"] = Json.Str(SCHEMA)
+        m["schema"] = Json.Str(if (input.deepProfile != null) AtmosProfile.SCHEMA else SCHEMA)
         m["profile"] = Json.Str(profile.id)
         m["title"] = Json.Str("${profile.title}: ${input.place.label}")
         m["notice"] = Json.Str(NOTICE)
@@ -182,6 +186,7 @@ object ReportBuilder {
                 m["method_notes"] = methodNotes(c)
             }
         }
+        input.deepProfile?.let { m["atmospheric_profile"] = AtmosProfile.section(it, input.referenceTime, curated(input.place)) }
         m["bom_provenance"] = bomProvenance(c, sources)
         if (profile != Profile.STANDARD) m["bom_viewers"] = bomViewers(c)
         if (profile != Profile.STANDARD || input.suppliedCharts.isNotEmpty()) m["supplied_charts"] = suppliedCharts(c)
@@ -190,7 +195,7 @@ object ReportBuilder {
             "findings" to Json.arr(emptyList()))
         m["attribution"] = s(c.severe?.str("attribution") ?: "Observations, forecasts and warnings © Bureau of Meteorology. Model data © Open-Meteo.com (CC BY 4.0).")
         m["evidence_layers"] = layers(m)
-        m["validation"] = Validation.toJson(Validation.validate(Json.Obj(m)))
+        m["validation"] = Validation.toJson(Validation.validate(Json.Obj(m)), Validation.rulesFor(Json.Obj(m)))
         return Json.Obj(m)
     }
 
@@ -1497,9 +1502,10 @@ object ReportBuilder {
     val LAYER_PARTS: Map<Layer, List<String>> = mapOf(
         Layer.OFFICIAL_BOM to listOf("official_warnings", "observations", "forecasts.official_bom", "bom_provenance", "bom_viewers", "supplied_charts"),
         Layer.MODEL_GUIDANCE to listOf("models", "model_evidence", "principal_ingredients", "local_series", "surface_cloud_pressure", "forecast_evolution",
-            "local_spread", "atmosphere", "forecasts.app_guidance"),
+            "local_spread", "atmosphere", "forecasts.app_guidance", "atmospheric_profile"),
         Layer.APP_DIAGNOSTICS to listOf("app_assessment", "time_blocks", "wind_gusts", "verification", "completeness", "evidence_inventory", "unavailable_parameters",
-            "local_series_available", "observations.place_station.pressure_tendency_3h", "observations.timing", "observations.regional_stations[].model_comparison"),
+            "local_series_available", "observations.place_station.pressure_tendency_3h", "observations.timing", "observations.regional_stations[].model_comparison",
+            "atmospheric_profile.models[].steps[].values"),
         Layer.APP_INTERPRETATION to listOf("evidence", "severe_structure", "forecasts.official_vs_app", "method_notes"),
         Layer.EXTERNAL_AI to emptyList(),
     )

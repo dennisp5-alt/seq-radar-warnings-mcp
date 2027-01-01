@@ -91,6 +91,50 @@ object DocBuilder {
     }
     private fun findings(arr: Json?) = (arr as? Json.Arr)?.items.orEmpty().map { f -> t(f["text"]) }
 
+    /** inv-9: the user-requested deep profile, one table per model run, with every unavailable value's reason listed. */
+    private fun atmosProfile(b: MutableList<Block>, ap: Json) {
+        b += Block.H(2, "Deep atmospheric profile (user-requested, environmental evidence)")
+        b += Block.P(t(ap["rule"]))
+        b += Block.P("Retrieved ${t(ap["retrieved_aest"])} (${t(ap["age_minutes"])} min before the snapshot reference) from ${t(ap["provider"])}; contract ${t(ap["contract"])}; response status ${t(ap["response_status"])}.")
+        if (t(ap["status"]) != "included") { b += Block.P("Not usable: ${t(ap["reason"])}"); return }
+        if (has(ap["independence"])) b += Block.P(t(ap["independence"]))
+        val defs = ap.obj("definitions")
+        fun cell(v: Json?, suffix: String = ""): String = when (v?.str("status")) {
+            null -> "—"; "unavailable" -> "n/a"
+            else -> (if (v["kmh"] != null) "${t(v["kmh"])} from ${t(v["from_deg"])}°" else t(v["value"])) + suffix
+        }
+        val motions = listOf("bunkers_left" to "L", "bunkers_right" to "R", "mean_wind_0_6km" to "mean")
+        for (m in ap.arr("models")) {
+            b += Block.H(3, "${t(m["label"])}: run ${t(m["run_init_utc"])} (${t(m["status"])}, ${t(m["source"])})")
+            if (has(m["reason"])) b += Block.P(t(m["reason"]))
+            m.obj("fields")?.let { f ->
+                val vv = f.obj("levels_supplied")?.arr("vertical_velocity").orEmpty()
+                b += Block.P("Surface fields not supplied by this model: ${f.arr("surface_missing").joinToString(", ") { t(it) }.ifEmpty { "none" }}. " +
+                    "Vertical velocity supplied at: ${if (vv.isEmpty()) "no level" else vv.joinToString(", ") { t(it) } + " hPa"}. Grid elevation ${t(m.obj("grid")?.get("elevation_m"))} m.")
+            }
+            val steps = m.arr("steps")
+            val rows = steps.map { st -> val v = st.obj("values")
+                listOf(t(st["valid_aest"]), cell(v?.obj("dcape")), motions.joinToString(" / ") { (k, _) -> cell(v?.obj("srh_0_3km")?.obj(k)) },
+                    motions.joinToString(" / ") { (k, _) -> cell(v?.obj("srh_0_1km")?.obj(k)) },
+                    listOf("bulk_shear_0_1km", "bulk_shear_0_3km", "bulk_shear_0_6km").joinToString(" / ") { cell(v?.obj(it)) },
+                    cell(v?.obj("lcl_height")), "${cell(v?.obj("freezing_level"))} / ${cell(v?.obj("wet_bulb_zero"))}", cell(v?.obj("lapse_700_500")),
+                    cell(v?.obj("boundary_layer_height")), "${cell(v?.obj("vertical_velocity_700"))} / ${cell(v?.obj("vertical_velocity_500"))}",
+                    cell(v?.obj("height_change_500_12h")), cell(v?.obj("cape_model")), (st.arr("levels_below_ground").joinToString(", ") { t(it) }).ifEmpty { "none" }) }
+            table(b, listOf("Valid (AEST)", "DCAPE J/kg", "SRH 0–3 km m²/s² (assumed L / R / mean-wind motion)", "SRH 0–1 km (L / R / mean)", "Bulk shear 0–1 / 0–3 / 0–6 km, km/h",
+                "LCL m AGL", "Freezing level / wet-bulb zero, m AGL", "Lapse 700–500 °C/km", "Boundary layer m", "Vertical velocity 700 / 500 Pa/s", "500 hPa height change 12 h, m",
+                "Model CAPE J/kg", "Levels below ground (hPa, masked)"), rows, "No native steps in this model's profile.")
+            val reasons = LinkedHashMap<String, MutableSet<String>>()
+            for (st in steps) for ((k, x) in st.obj("values")?.members.orEmpty()) {
+                if (x.str("status") == "unavailable") reasons.getOrPut(k) { LinkedHashSet() } += t(x["reason"])
+                else if (x is Json.Obj && !x.members.containsKey("status")) for ((mk, y) in x.members) if (y.str("status") == "unavailable") reasons.getOrPut("$k ($mk)") { LinkedHashSet() } += t(y["reason"])
+            }
+            if (reasons.isNotEmpty()) b += Block.Bullets(reasons.map { (k, rs) -> "$k unavailable: ${rs.joinToString("; ")}" })
+        }
+        val notes = listOfNotNull(defs?.obj("storm_motion")?.str("note"), defs?.obj("srh_0_3km")?.str("note")?.let { "Helicity: $it" }, defs?.obj("dcape")?.str("note")?.let { "DCAPE: $it" })
+        val excluded = ap.obj("notes")?.arr("not_included").orEmpty().map { t(it) }
+        b += Block.Bullets(notes + listOfNotNull(excluded.takeIf { it.isNotEmpty() }?.let { "Not included: ${it.joinToString(", ")}." }))
+    }
+
     fun blocks(r: Json.Obj): List<Block> {
         val b = ArrayList<Block>()
         b += Block.H(1, t(r["title"]))
@@ -458,6 +502,7 @@ object DocBuilder {
             if (at.arr("notes").isNotEmpty()) b += Block.Bullets(at.arr("notes").map { t(it) })
             if (has(at["height_note"]) && t(at["status"]) != "not cached") b += Block.P(t(at["height_note"]))
         }
+        r.obj("atmospheric_profile")?.let { ap -> atmosProfile(b, ap) }
         r.obj("verification")?.let { v ->
             b += Block.H(2, "Verification (app records)")
             fun vs(j: Json?) = if (t(j?.get("status")) == "not cached" && (j as? Json.Obj)?.members?.size == 1) "not in this snapshot" else t(j)

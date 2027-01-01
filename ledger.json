@@ -1493,7 +1493,7 @@
  },
  "archive": {
   "budget_bytes": 20000000000,
-  "used_bytes": 9520108393,
+  "used_bytes": 9521370637,
   "batches": [
    {
     "run_id": "dwie-1",
@@ -1510,6 +1510,10 @@
    {
     "run_id": "dwie-3",
     "bytes": 176615621
+   },
+   {
+    "run_id": "igra2:53083641722:1",
+    "bytes": 1262244
    }
   ]
  },
@@ -2655,7 +2659,18 @@
    "purpose": "IGRA2 y2d listing + 94578 + 94510",
    "day_aest": "2027-01-01",
    "created_utc": "2027-01-01T03:41:25.524Z",
-   "status": "open"
+   "status": "settled",
+   "actual": 1262244,
+   "settled_utc": "2027-01-01T03:41:33.103Z",
+   "requests": [
+    {
+     "id": "igra2:53083641722:1:summary",
+     "bytes": 1262244,
+     "requests": 3,
+     "failed": 0,
+     "refused": 0
+    }
+   ]
   }
  }
 }

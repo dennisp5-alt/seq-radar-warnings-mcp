@@ -134,3 +134,23 @@ test('0-1 km helicity stays unavailable at pressure-level resolution for every m
     for (const k of ['bunkers_left', 'bunkers_right', 'mean_wind_0_6km']) if (m[k].available) assert.equal(srh(c.wpts, c.elevation, 1000, m[k]).available, false, `${c.id} ${k}`);
   }
 });
+
+// ---- IGRA2 parser fixes found by the 1 Jan 2027 acquisition (NOAA open data excerpt, nominal 1 Jan 2026 00Z).
+import { parseIgra2, releaseUtc } from '../dwie/igra2.js';
+test('IGRA2 release times are placed on the correct day and header metadata is preserved', () => {
+  assert.equal(releaseUtc('2026', '01', '01', '00', '2318').utc, '2025-12-31T23:18Z');   // late release for the 00Z flight
+  assert.equal(releaseUtc('2026', '07', '30', '12', '1115').utc, '2026-07-30T11:15Z');
+  assert.equal(releaseUtc('2026', '07', '30', '23', '0010').utc, '2026-07-31T00:10Z');   // release just after midnight
+  assert.equal(releaseUtc('2026', '07', '30', '00', '9999').utc, null);
+  assert.equal(releaseUtc('2026', '07', '30', '00', '2399').minutes_known, false);
+  const txt = ['#ASM00094578 2026 01 01 00 2318    3 ncdc-gts ncdc-gts -273917  1531292',
+    '21 -9999 101100B-9999   268B-9999    90   150    26 ',
+    '10 -9999 100000   100B  246B-9999    90    65    46 ',
+    '10 -9999  92500   780B  210B-9999    95    70    51 '].join('\n');
+  const [s] = parseIgra2(txt, { retrievedUtc: '2027-01-01T03:41:32Z', checksum: 'sha256:x' });
+  assert.equal(s.nominal_utc, '2026-01-01T00:00Z'); assert.equal(s.release_utc, '2025-12-31T23:18Z');
+  assert.equal(s.numlev, 3); assert.equal(s.levels.length, 3); assert.equal(s.p_src, 'ncdc-gts');
+  assert.match(s.header_raw, /^#ASM00094578 2026 01 01 00 2318/); assert.match(s.height_reference, /above mean sea level/);
+  assert.equal(s.levels[0].surface, true); assert.equal(s.levels[0].p_hpa, 1011); assert.equal(s.levels[0].z_m, null); assert.equal(s.levels[0].t_c, 26.8);
+  assert.equal(s.levels[1].major, 'standard pressure level'); assert.equal(s.levels[1].z_m, 100); assert.equal(s.levels[1].td_c, 15.6);
+});

@@ -2,6 +2,8 @@ package au.com.seqweather.intelligence.ui
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -92,6 +94,9 @@ class DeepAcquisitionTest {
         compose.onNodeWithTag("deep-request").performClick()
         compose.waitUntil(20_000) { compose.onAllNodesWithTag("deep-remove").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(1, calls)
+        toTop()
+        compose.onNodeWithTag("detail-compact").assertIsSelected()   // Compact becomes the selected export after a deep acquisition
+        compose.onNodeWithTag("detail-full").assertIsDisplayed().assertIsNotSelected()
         compose.waitUntil(20_000) { previewText().contains("\"inv-9\"") }
         compose.onNodeWithTag("investigation-screen").performScrollToNode(hasTestTag("deep-remove"))
         compose.onNodeWithTag("deep-remove").performClick()
@@ -108,6 +113,23 @@ class DeepAcquisitionTest {
         compose.waitUntil(20_000) { compose.onAllNodesWithTag("deep-message").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(0, compose.onAllNodesWithTag("deep-remove").fetchSemanticsNodes().size)
         compose.waitUntil(20_000) { previewText().contains("\"inv-8\"") }
+    }
+
+    @Test fun compactAndFullShareTheSameEvidenceHashAndValidation() {
+        val t = Instant.ofEpochMilli(received + 600_000)
+        val input = InvestigationSnapshot.from(state(), "test", t, deep = (DeepProfileRules.interpret(200, deepBody, at) as DeepOutcome.Added).snapshot)
+        for (p in listOf(Profile.DEEP, Profile.SEVERE)) {
+            val report = InvestigationEngine.report(input, p, t)
+            val full = InvestigationEngine.exportFrom(input, report, p, Format.JSON, au.com.seqweather.intelligence.investigation.Detail.FULL)
+            val compact = InvestigationEngine.exportFrom(input, report, p, Format.JSON, au.com.seqweather.intelligence.investigation.Detail.COMPACT)
+            assertEquals(full.evidenceHash, compact.evidenceHash)
+            val vf = au.com.seqweather.intelligence.investigation.JsonParser.parse(full.content).obj("validation")!!
+            val vc = au.com.seqweather.intelligence.investigation.JsonParser.parse(compact.content).obj("validation")!!
+            assertEquals(au.com.seqweather.intelligence.investigation.JsonWriter.canonical(vf), au.com.seqweather.intelligence.investigation.JsonWriter.canonical(vc))
+            assertEquals(true, vf.bool("passed")); assertEquals(28L, vf.num("rules_checked")!!.value.toLong())
+            assertTrue("Compact is smaller", compact.content.length < full.content.length)
+            println("DEEP-EXPORT-SIZE ${p.id} full=${full.content.length} compact=${compact.content.length}")
+        }
     }
 
     @Test fun onlyTheInvestigationScreenCanStartADeepAcquisition() {

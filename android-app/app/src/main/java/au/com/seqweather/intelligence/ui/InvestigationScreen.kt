@@ -249,7 +249,9 @@ fun InvestigationScreen(data: WeatherUiState, beforeExternalApp: () -> Unit,
                         deepBusy = true; deepMessage = null
                         scope.launch {
                             when (val o = deepFetcher(data.place)) {
-                                is DeepOutcome.Added -> { deep = o.snapshot; deepMessage = o.summary }
+                                // A deep profile makes the Full export large (about 0.6 MB of JSON), so Compact becomes the
+                                // selected choice; Full stays one tap away. Both are views of the same report (same hash).
+                                is DeepOutcome.Added -> { deep = o.snapshot; deepMessage = o.summary + " Compact export selected; Full remains available."; detailId = Detail.COMPACT.id }
                                 is DeepOutcome.Refused -> deepMessage = o.message
                             }
                             deepBusy = false

@@ -1493,7 +1493,7 @@
  },
  "archive": {
   "budget_bytes": 20000000000,
-  "used_bytes": 9521370637,
+  "used_bytes": 9521631587,
   "batches": [
    {
     "run_id": "dwie-1",
@@ -1514,6 +1514,10 @@
    {
     "run_id": "igra2:53083641722:1",
     "bytes": 1262244
+   },
+   {
+    "run_id": "igra2-stations:53109548972:1",
+    "bytes": 260950
    }
   ]
  },
@@ -2680,7 +2684,18 @@
    "purpose": "IGRA2 station list",
    "day_aest": "2027-01-01",
    "created_utc": "2027-01-01T07:53:59.634Z",
-   "status": "open"
+   "status": "settled",
+   "actual": 260950,
+   "settled_utc": "2027-01-01T07:54:03.520Z",
+   "requests": [
+    {
+     "id": "igra2-stations:53109548972:1:summary",
+     "bytes": 260950,
+     "requests": 1,
+     "failed": 0,
+     "refused": 0
+    }
+   ]
   }
  }
 }

@@ -77,7 +77,7 @@ class DeepAcquisitionTest {
     @Test fun deepProfileIsRequestedOnlyOnTapAndCanBeRemoved() {
         var calls = 0
         compose.setContent { InvestigationScreen(state(), beforeExternalApp = {}, deepFetcher = { calls++; DeepProfileRules.interpret(200, deepBody, at) }) }
-        compose.waitUntil(20_000) { compose.onAllNodesWithTag("preview-0").fetchSemanticsNodes().isNotEmpty() }
+        waitForPreview()
         assertEquals("Standard has no deep option", 0, compose.onAllNodesWithTag("deep-section").fetchSemanticsNodes().size)
         compose.onNodeWithTag("profile-deep").performClick()
         compose.onNodeWithTag("investigation-screen").performScrollToNode(hasTestTag("deep-request"))
@@ -100,7 +100,7 @@ class DeepAcquisitionTest {
 
     @Test fun aRefusalIsShownAndTheReportStaysInv8() {
         compose.setContent { InvestigationScreen(state(), beforeExternalApp = {}, deepFetcher = { DeepOutcome.Refused("Deep profiles are switched off on the SEQ Weather service. Nothing was added; the rest of the report is unchanged.") }) }
-        compose.waitUntil(20_000) { compose.onAllNodesWithTag("preview-0").fetchSemanticsNodes().isNotEmpty() }
+        waitForPreview()
         compose.onNodeWithTag("profile-deep").performClick(); compose.onNodeWithTag("format-json").performClick()
         compose.onNodeWithTag("investigation-screen").performScrollToNode(hasTestTag("deep-request"))
         compose.onNodeWithTag("deep-request").performClick()
@@ -116,6 +116,11 @@ class DeepAcquisitionTest {
         assertEquals(listOf("DeepProfile.kt", "InvestigationScreen.kt"), files.filter { it.readText().contains("DeepProfileClient") }.map { it.name }.sorted())
         for (f in files.filter { it.name != "DeepProfile.kt" && it.name != "InvestigationScreen.kt" && it.name != "InvestigationSnapshot.kt" })
             assertFalse("${f.name} must not touch deep acquisition", Regex("Deep(Profile|Outcome|Acquisition)").containsMatchIn(f.readText()))
+    }
+
+    /** The preview sits below the fold of the LazyColumn: scroll to it (as InvestigationScreenTest does) rather than waiting for composition. */
+    private fun waitForPreview() = compose.waitUntil(30_000) {
+        runCatching { compose.onNodeWithTag("investigation-screen").performScrollToNode(hasTestTag("preview-0")); true }.getOrDefault(false)
     }
 
     /** The first few preview chunks (the JSON schema and hash are near the top). */

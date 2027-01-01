@@ -30,7 +30,10 @@ except Exception: print(1080, 2400)
 PY2
 }
 swipe_up(){ read W H < <(dims); adb shell input swipe $((W/2)) $((H*72/100)) $((W/2)) $((H*36/100)) 300; sleep 1; }
-top(){ read W H < <(dims); for i in 1 2 3 4 5; do adb shell input swipe $((W/2)) $((H*30/100)) $((W/2)) $((H*85/100)) 200; done; sleep 1; }
+# Back to the top of the Investigation screen: fling down until the actions row ('New snapshot') is visible (a long
+# inv-9 JSON preview can be dozens of screens, so a fixed number of swipes is not enough).
+top(){ read W H < <(dims); for i in $(seq 1 80); do python3 tools/e2e/ui.py dump "$E/top.xml" >/dev/null 2>&1; grep -q 'text="New snapshot"' "$E/top.xml" && break
+  adb shell input swipe $((W/2)) $((H*25/100)) $((W/2)) $((H*90/100)) 60; done; sleep 1; }
 tap_scroll(){ for i in 0 1 2 3 4 5 6; do python3 tools/e2e/ui.py tap "$1" "$E/tap.xml" 2>/dev/null | grep -q "not found" || return 0; swipe_up; done; return 1; }
 find_scroll(){ local ok=1; for i in $(seq 0 "${3:-8}"); do dump "$1"; if has "$1" "$2"; then ok=0; break; fi; swipe_up; done; top; return $ok; }
 wait_scroll(){ for i in $(seq 1 ${3:-20}); do find_scroll "$1" "$2" 4 && return 0; sleep 3; done; return 1; }
@@ -54,7 +57,6 @@ tap_scroll "Request deep profile"; T0=$(date +%s)
 if wait_scroll added "Deep profile added" 30; then pass "deep profile added after $(( $(date +%s) - T0 )) s: $(grep -F "Deep profile added" "$E/added.txt" | head -1 | cut -c1-300)"; else fail "deep profile not added"; grep -F "" "$E/added.txt" | head -20; fi
 [ "$(count deep)" = 1 ] && pass "exactly one deep request for one tap" || fail "deep request count $(count deep)"
 find_scroll inv9 '"schema": "inv-9"' && pass "JSON preview is inv-9" || fail "inv-9 schema not shown"
-find_scroll inv9-sec '"atmospheric_profile"' 40 && pass "atmospheric_profile section present in the preview" || note "atmospheric_profile not reached by scrolling (checked in the saved file below)"
 # Copy, share, save.
 top; tap_scroll "Copy"; sleep 2; dump copied; has copied "Copied the Deep Investigation (json) to the clipboard." && pass "copy confirms (inv-9 JSON)" || fail "copy confirmation"
 top; tap_scroll "Share"; sleep 4; adb shell dumpsys window | grep -E "mCurrentFocus" > "$E/share-focus.txt"

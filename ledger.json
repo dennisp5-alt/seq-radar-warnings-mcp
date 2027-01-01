@@ -2671,6 +2671,16 @@
      "refused": 0
     }
    ]
+  },
+  "igra2-stations:53109548972:1": {
+   "run_id": "igra2-stations:53109548972:1",
+   "kind": "archive",
+   "amount": 10000000,
+   "env": "actions:53109548972",
+   "purpose": "IGRA2 station list",
+   "day_aest": "2027-01-01",
+   "created_utc": "2027-01-01T07:53:59.634Z",
+   "status": "open"
   }
  }
 }

@@ -11,7 +11,7 @@
 // Every item is a value with its method, or {available:false, reason}. Coarse vertical sampling is reported, not hidden.
 import { inventory, bunkers } from './diagnostics.js';
 
-export const ATMOS_VERSION = 'dwie-atmos-1';
+export const ATMOS_VERSION = 'dwie-atmos-2';
 const Rd = 287.04749097718457, Cpd = 1004.6662184237, Lv = 2.50084e6, EPS = 0.6219569100577033, KAPPA = Rd / Cpd, T0 = 273.15;
 const U = (reason) => ({ available: false, reason });
 const r1 = (x) => (x === null || x === undefined || !Number.isFinite(x) ? null : Math.round(x * 10) / 10);
@@ -53,7 +53,7 @@ export function profilePoints(h, i, { elevation, levels }) {
   const inv = inventory(h, i, { elevation, levels });
   const pts = [];
   if (inv.t2 !== null && inv.td2 !== null && inv.ps !== null) pts.push({ p: inv.ps, z: elevation + 2, t: inv.t2, td: inv.td2, src: '2 m' });
-  for (const l of inv.above) if (l.z !== null) pts.push({ p: l.p, z: l.z, t: l.t, td: l.td, src: `${l.p} hPa`, ws: l.ws, wd: l.wd });
+  for (const l of inv.above) if (l.z !== null) pts.push({ p: l.p, z: l.z, t: l.t, td: l.td, src: `${l.p} hPa`, ws: l.ws, wd: l.wd, ...(l.td_src ? { td_src: l.td_src } : {}) });
   pts.sort((a, b) => b.p - a.p);
   const wpts = [];
   if (inv.ws10 !== null && inv.wd10 !== null) wpts.push({ z: elevation + 10, ...vec(inv.ws10, inv.wd10), src: '10 m' });
@@ -62,7 +62,14 @@ export function profilePoints(h, i, { elevation, levels }) {
   return { inv, pts, wpts };
 }
 
-// ---- Stage E: downdraft CAPE (J/kg), MetPy method on the profile's own levels.
+// ---- Provenance: every calculated value names its direct inputs, provider-derived inputs and interpolations.
+function provenance(points, { interpolated = [], fields = 'T, Td' } = {}) {
+  return { direct: points.map(x => `${x.src} ${fields}`), provider_derived: [...new Set(points.filter(x => x.td !== undefined && x.src !== '2 m' && !x.td_src).map(() => 'level dew point derived by Open-Meteo from relative humidity'))],
+    dwie_derived: [...new Set(points.filter(x => x.td_src).map(x => `${x.src} dew point from temperature and relative humidity`))], interpolated, calculated_by: ATMOS_VERSION };
+}
+
+// ---- Stage E: downdraft CAPE (J/kg), MetPy method on the profile's own levels. Environmental evidence only.
+export const DCAPE_NOTE = 'Environmental downdraft potential of this model profile. Not a forecast of damaging wind or of any wind speed; it says nothing about whether storms form.';
 export function dcape(pts) {
   const withTd = pts.filter(x => x.td !== null && x.td !== undefined);
   if (withTd.length < 3) return U('needs temperature and humidity at the surface and at least two levels above it');
@@ -72,7 +79,7 @@ export function dcape(pts) {
   let start = layer[0], te = Infinity;
   for (const x of layer) { const v = thetaE(x.p, x.t, x.td); if (v < te) { te = v; start = x; } }
   const down = withTd.filter(x => x.p >= start.p);            // start level down to the surface, sounding levels only
-  if (down.length < 2 || start === withTd[0]) return { available: true, j_per_kg: 0, start_hpa: r0(start.p), note: 'minimum θe at the surface: no descent', method: 'MetPy downdraft_cape' };
+  if (down.length < 2 || start === withTd[0]) return { available: true, j_per_kg: 0, start_hpa: r0(start.p), note: 'minimum θe at the surface: no descent', method: 'MetPy downdraft_cape', interpretation: DCAPE_NOTE, provenance: provenance(down) };
   const tw = wetBulbNormand(start.p, start.t, start.td);
   const rows = down.map(x => { const tp = moistLapse(start.p, tw, x.p); return { p: x.p, tvEnv: virtK(x.t, mixr(es(x.td), x.p)), tvPar: virtK(tp, mixr(es(tp), x.p)) }; });
   rows.sort((a, b) => b.p - a.p);                              // surface first, pressure decreasing (as MetPy integrates)
@@ -82,26 +89,46 @@ export function dcape(pts) {
     s += ((a.tvEnv - a.tvPar) + (b.tvEnv - b.tvPar)) / 2 * (Math.log(b.p) - Math.log(a.p));
   }
   return { available: true, j_per_kg: r0(-Rd * s), start_hpa: r0(start.p), start_wet_bulb_c: r1(tw), levels_used: rows.length,
-    method: 'MetPy downdraft_cape: min θe in lowest 400 hPa, Normand wet bulb, moist descent on the profile levels', coarse: rows.length < 4 };
+    method: 'MetPy downdraft_cape: min θe in lowest 400 hPa, Normand wet bulb, moist descent on the profile levels', coarse: rows.length < 4,
+    interpretation: DCAPE_NOTE, provenance: provenance(down) };
 }
 
-// ---- Stage D: hodograph, storm motion, storm-relative helicity (Southern Hemisphere convention stated).
+// ---- Stage D: hodograph, storm-motion assumptions, storm-relative helicity (Southern Hemisphere convention stated).
 const ms = (kmh) => kmh / 3.6;
 function windAtZ(wpts, z) {
-  for (let k = 0; k < wpts.length - 1; k++) { const a = wpts[k], b = wpts[k + 1]; if (z >= a.z && z <= b.z) { const f = (z - a.z) / (b.z - a.z || 1); return { u: a.u + f * (b.u - a.u), v: a.v + f * (b.v - a.v) }; } }
+  for (let k = 0; k < wpts.length - 1; k++) { const a = wpts[k], b = wpts[k + 1]; if (z >= a.z && z <= b.z) { const f = (z - a.z) / (b.z - a.z || 1); return { u: a.u + f * (b.u - a.u), v: a.v + f * (b.v - a.v), between: [a.src, b.src] }; } }
   return null;
 }
 export function hodograph(wpts, elevation, maxAgl = 10000) {
   if (wpts.length < 2) return U('fewer than two wind levels above ground');
-  return { available: true, units: 'm/s, height above ground (m)', points: wpts.filter(w => w.z - elevation <= maxAgl).map(w => ({ z_agl_m: r0(w.z - elevation), u: r1(ms(w.u)), v: r1(ms(w.v)), src: w.src })) };
+  return { available: true, units: 'm/s, height above ground (m)', points: wpts.filter(w => w.z - elevation <= maxAgl).map(w => ({ z_agl_m: r0(w.z - elevation), u: r1(ms(w.u)), v: r1(ms(w.v)), src: w.src })),
+    provenance: { direct: wpts.map(w => `${w.src} wind`), interpolated: [], calculated_by: ATMOS_VERSION } };
 }
-export function stormMotionLeft(wpts, elevation) {
-  const b = bunkers(wpts, elevation);
-  if (!b.available) return b;
-  const s = b.left_mover.kmh, d = b.left_mover.from_deg * Math.PI / 180;
-  return { available: true, u: -s * Math.sin(d), v: -s * Math.cos(d), kmh: s, from_deg: b.left_mover.from_deg, method: b.method };
+/** Storm-motion options. Each is either ASSUMED (a method applied to the model winds) or OBSERVED (supplied from outside,
+ *  e.g. a radar track, with its source). None of them is a forecast storm motion. */
+export const MOTION_KINDS = {
+  bunkers_left: { kind: 'assumed', label: 'Assumed left-moving supercell (Bunkers)', note: 'Left movers rotate cyclonically in the Southern Hemisphere; this is the conventional assumption here, not a prediction that supercells will occur.' },
+  bunkers_right: { kind: 'assumed', label: 'Assumed right-moving supercell (Bunkers)', note: 'Right movers rotate anticyclonically in the Southern Hemisphere.' },
+  mean_wind_0_6km: { kind: 'assumed', label: 'Assumed motion with the 0–6 km mean wind (non-supercell)', note: 'Ordinary cells roughly follow the mean wind; an assumption, not an observation.' },
+  observed: { kind: 'observed', label: 'Observed storm motion', note: 'Only when an observed motion is supplied with its source and time.' },
+  other: { kind: 'assumed', label: 'Other stated motion', note: 'A motion supplied with its own stated basis.' },
+};
+const vecFrom = (kmh, fromDeg) => { const d = fromDeg * Math.PI / 180; return { u: -kmh * Math.sin(d), v: -kmh * Math.cos(d) }; };
+export function stormMotions(wpts, elevation, { observed = null, other = null } = {}) {
+  const b = bunkers(wpts, elevation), out = {};
+  const mk = (key, sd, extra = {}) => ({ available: true, assumption: key, ...MOTION_KINDS[key], kmh: r1(sd.kmh), from_deg: r0(sd.from_deg), ...vecFrom(sd.kmh, sd.from_deg), ...extra });
+  if (b.available) {
+    out.bunkers_left = mk('bunkers_left', b.left_mover, { method: b.method });
+    out.bunkers_right = mk('bunkers_right', b.right_mover, { method: b.method });
+    out.mean_wind_0_6km = mk('mean_wind_0_6km', b.mean_wind_0_6km, { method: '0–6 km mean wind (linear in height)' });
+  } else for (const k of ['bunkers_left', 'bunkers_right', 'mean_wind_0_6km']) out[k] = { ...U(b.reason), assumption: k, ...MOTION_KINDS[k] };
+  out.observed = observed && Number.isFinite(observed.kmh) && Number.isFinite(observed.from_deg) && observed.source && observed.observed_utc
+    ? mk('observed', observed, { source: observed.source, observed_utc: observed.observed_utc }) : { ...U('no observed storm motion supplied (needs source and time)'), assumption: 'observed', ...MOTION_KINDS.observed };
+  if (other && Number.isFinite(other.kmh) && Number.isFinite(other.from_deg) && other.basis) out.other = mk('other', other, { basis: other.basis });
+  return out;
 }
-/** SRH over 0..depth m AGL (m²/s²), MetPy formula; negative = cyclonic in the Southern Hemisphere. */
+export const SRH_NOTE = 'Environmental storm-relative helicity for the stated storm motion. It is not a forecast that storms will form or rotate, and it changes with the assumed motion.';
+/** SRH over 10 m..depth m AGL (m²/s²), MetPy formula; negative = cyclonic in the Southern Hemisphere. Needs >= minInside winds inside the layer. */
 export function srh(wpts, elevation, depth, motion, { minInside = 3 } = {}) {
   if (!motion?.available) return U(`storm motion unavailable (${motion?.reason || 'no motion'})`);
   const bot = elevation + 10, topZ = elevation + depth;
@@ -109,12 +136,21 @@ export function srh(wpts, elevation, depth, motion, { minInside = 3 } = {}) {
   const inside = wpts.filter(w => w.z > bot && w.z < topZ);
   if (inside.length < 1) return U(`no wind level between 10 m and ${depth} m above ground`);
   if (inside.length < minInside) return U(`only ${inside.length} wind level(s) between 10 m and ${depth} m above ground: too coarse for helicity (needs ${minInside})`);
-  const lay = [{ z: bot, ...windAtZ(wpts, bot) }, ...inside, { z: topZ, ...windAtZ(wpts, topZ) }].map(w => ({ u: ms(w.u - motion.u), v: ms(w.v - motion.v) }));
+  const wb = windAtZ(wpts, bot), wt = windAtZ(wpts, topZ);
+  const lay = [{ z: bot, ...wb }, ...inside, { z: topZ, ...wt }].map(w => ({ u: ms(w.u - motion.u), v: ms(w.v - motion.v) }));
   let pos = 0, neg = 0;
   for (let k = 0; k < lay.length - 1; k++) { const x = lay[k + 1].u * lay[k].v - lay[k].u * lay[k + 1].v; if (x > 0) pos += x; else neg += x; }
+  const interp = [];
+  if (!(wpts[0].src === '10 m' && wpts[0].z === bot)) interp.push({ at_agl_m: 10, between: wb.between, method: 'linear in height' });
+  interp.push({ at_agl_m: depth, between: wt.between, method: 'linear in height' });
   return { available: true, m2_s2: r0(pos + neg), positive: r0(pos), negative: r0(neg), depth_m: depth, levels_inside: inside.length,
-    storm_motion: { from_deg: motion.from_deg, kmh: r1(motion.kmh), method: 'Bunkers left mover (Southern Hemisphere)', assumption: 'assumes a left-moving supercell; not an observed or forecast storm motion' },
-    method: 'MetPy storm_relative_helicity (linear in height); negative values are cyclonic in the Southern Hemisphere' };
+    storm_motion: { assumption: motion.assumption, kind: motion.kind, label: motion.label, from_deg: motion.from_deg, kmh: motion.kmh, ...(motion.source ? { source: motion.source } : {}) },
+    method: 'MetPy storm_relative_helicity (linear in height); negative values are cyclonic in the Southern Hemisphere', interpretation: SRH_NOTE,
+    provenance: { direct: ['10 m wind', ...inside.map(w => `${w.src} wind`)], interpolated: interp, calculated_by: ATMOS_VERSION } };
+}
+function srhByMotion(wpts, elevation, depth, motions) {
+  const by = {}; for (const [k, m] of Object.entries(motions)) by[k] = srh(wpts, elevation, depth, m);
+  return { depth_m: depth, by_motion: by, interpretation: SRH_NOTE };
 }
 
 // ---- Stage E: subcloud dryness (below the LCL), descriptive only.
@@ -123,12 +159,14 @@ export function subcloudDryness(pts) {
   if (!s || s.src !== '2 m' || s.td === null) return U('no surface temperature, dew point and pressure');
   const l = lcl(s.p, s.t, s.td);
   const below = pts.filter(x => x.p >= l.p && x.td !== null && x.td !== undefined);
-  const zl = (() => { for (let k = 0; k < pts.length - 1; k++) { const a = pts[k], b = pts[k + 1]; if (l.p <= a.p && l.p >= b.p) { const f = Math.log(a.p / l.p) / Math.log(a.p / b.p); return a.z + f * (b.z - a.z); } } return null; })();
+  let between = null;
+  const zl = (() => { for (let k = 0; k < pts.length - 1; k++) { const a = pts[k], b = pts[k + 1]; if (l.p <= a.p && l.p >= b.p) { between = [a.src, b.src]; const f = Math.log(a.p / l.p) / Math.log(a.p / b.p); return a.z + f * (b.z - a.z); } } return null; })();
   const dd = below.map(x => x.t - x.td);
   return { available: true, lcl_hpa: r0(l.p), lcl_agl_m: zl === null ? null : r0(zl - (s.z - 2)), surface_depression_c: r1(s.t - s.td),
     mean_depression_below_lcl_c: r1(dd.reduce((a, b) => a + b, 0) / dd.length), levels_below_lcl: below.length,
     surface_wet_bulb_depression_c: r1(s.t - wetBulbNormand(s.p, s.t, s.td)),
-    method: 'LCL by MetPy iteration; dew-point depression at the surface and levels below the LCL; no threshold applied' };
+    method: 'LCL by MetPy iteration; dew-point depression at the surface and levels below the LCL; no threshold applied',
+    provenance: provenance(below, { interpolated: between ? [{ quantity: 'LCL height', between, method: 'linear in ln p' }] : [] }) };
 }
 
 // ---- Stage F: height tendency within one model run, and upper-level wind maxima.
@@ -136,7 +174,8 @@ export function heightTendency(h, times, i, { level = 500, hours = [12, 24], nat
   const key = `geopotential_height_${level}hPa`, z = h[key];
   if (!z || z[i] === null || z[i] === undefined) return U(`${level} hPa height not supplied`);
   const t0 = Date.parse(times[i].length === 16 ? times[i] + 'Z' : times[i]);
-  const out = { available: true, level_hpa: level, z_m: r0(z[i]), method: 'difference within the same run at native steps only', changes: {} };
+  const out = { available: true, level_hpa: level, z_m: r0(z[i]), method: 'difference within the same run at native steps only', changes: {},
+    provenance: { direct: [`${level} hPa geopotential height`], interpolated: [], calculated_by: ATMOS_VERSION } };
   for (const hr of hours) {
     const j = times.findIndex(t => Date.parse(t.length === 16 ? t + 'Z' : t) === t0 - hr * 3600e3);
     if (j < 0 || z[j] === null) { out.changes[`${hr}h`] = U(`no value ${hr} h earlier in this run`); continue; }
@@ -150,18 +189,20 @@ export function upperWinds(inv) {
   if (!up.length) return U('no 400–200 hPa winds supplied');
   const max = up.reduce((a, b) => (b.ws > a.ws ? b : a));
   return { available: true, max: { level_hpa: max.p, kmh: r0(max.ws), from_deg: r0(max.wd) }, levels: up.map(l => ({ level_hpa: l.p, kmh: r0(l.ws), from_deg: r0(l.wd) })),
-    note: 'upper-level wind maxima only; divergence needs gridded fields (dwie/spatial.js) and is not derived at a point' };
+    note: 'upper-level wind maxima only; divergence needs gridded fields (dwie/spatial.js) and is not derived at a point',
+    provenance: { direct: up.map(l => `${l.p} hPa wind`), interpolated: [], calculated_by: ATMOS_VERSION } };
 }
 
 /** All stage D–F additions for one time step; existing diagnostics (shear, lapse rates, freezing level, wet-bulb zero,
- *  hail growth zone, parcels) stay in dwie/diagnostics.js and are not recomputed here. */
-export function atmosDiagnostics(h, i, { elevation, levels, times = null, native = null }) {
+ *  hail growth zone, parcels) stay in dwie/diagnostics.js and are not recomputed here. No hail sizes, wind speeds,
+ *  tracks or arrival times are produced. */
+export function atmosDiagnostics(h, i, { elevation, levels, times = null, native = null, observedMotion = null }) {
   const { inv, pts, wpts } = profilePoints(h, i, { elevation, levels });
-  const motion = stormMotionLeft(wpts, elevation);
+  const motions = stormMotions(wpts, elevation, { observed: observedMotion });
   return { version: ATMOS_VERSION, experimental: true, elevation_m: elevation,
     levels_above_ground: inv.above.map(l => l.p), levels_below_ground: inv.below_ground,
-    dcape: dcape(pts), subcloud: subcloudDryness(pts), hodograph: hodograph(wpts, elevation), storm_motion_left: motion,
-    srh_0_1km: srh(wpts, elevation, 1000, motion), srh_0_3km: srh(wpts, elevation, 3000, motion),
+    dcape: dcape(pts), subcloud: subcloudDryness(pts), hodograph: hodograph(wpts, elevation), storm_motion: motions,
+    srh_0_1km: srhByMotion(wpts, elevation, 1000, motions), srh_0_3km: srhByMotion(wpts, elevation, 3000, motions),
     height_tendency_500: times ? heightTendency(h, times, i, { native }) : U('times not supplied'), upper_winds: upperWinds(inv) };
 }
 

@@ -349,7 +349,14 @@ test('production isolation: no new schedules; production files identical to main
   assert.deepEqual(scheduled, ['backtest-runs.yml'], 'only the pre-existing scheduled workflow');
   const hasMain = spawnSync('git', ['rev-parse', '--verify', '--quiet', 'main'], { cwd: ROOT }).status === 0;
   if (!hasMain) return;
-  const changed = spawnSync('git', ['diff', '--name-only', 'main', '--'], { cwd: ROOT, encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
+  // Compare with the point where this branch left main (plus uncommitted changes), not with main's tip: production
+  // merges made on main after the branch point are main's own changes, not changes made by DWIE. (Comparing with the tip
+  // failed from the moment main moved on, although this branch changed no production file.)
+  const base = spawnSync('git', ['merge-base', 'main', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).stdout.trim();
+  assert.match(base, /^[0-9a-f]{40}$/, 'merge base with main');
+  const changed = spawnSync('git', ['diff', '--name-only', base, '--'], { cwd: ROOT, encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
+  const untracked = spawnSync('git', ['ls-files', '--others', '--exclude-standard'], { cwd: ROOT, encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
+  changed.push(...untracked);
   const outside = changed.filter(f => !/^(dwie\/|dwie-worker\/|docs\/dwie\/|tools\/dwie\/|tools\/synoptic\/|test\/dwie|\.github\/workflows\/dwie-)/.test(f));
   assert.deepEqual(outside, [], `changes outside DWIE paths: ${outside.join(', ')}`);
 });

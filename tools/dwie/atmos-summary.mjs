@@ -10,7 +10,7 @@ const raw = JSON.parse(gunzipSync(readFileSync(`docs/dwie/live/profiles4-raw-${t
 const L = [1000, 925, 850, 700, 600, 500, 400, 300, 250, 200];
 const pick = (o, ...k) => k.reduce((a, x) => (a == null ? a : a[x]), o);
 const val = (x, k) => (x && x.available !== false ? x[k] ?? null : { unavailable: x?.reason ?? 'not computed' });
-const out = { source: `docs/dwie/live/profiles4-${tag}.json`, note: 'Model data only (Open-Meteo). One request per model; each profile is one model, one run. Diagnostics at native steps only. Research evidence, not a forecast.', models: {} };
+const out = { srh_note: 'Helicity is environmental evidence for a stated storm motion, not a forecast of rotating storms. DCAPE is environmental evidence, not a wind forecast.', source: `docs/dwie/live/profiles4-${tag}.json`, note: 'Model data only (Open-Meteo). One request per model; each profile is one model, one run. Diagnostics at native steps only. Research evidence, not a forecast.', models: {} };
 for (const [id, item] of Object.entries(res.items)) {
   if (item.status !== 'ok') { out.models[id] = { status: item.status, reason: item.reason }; continue; }
   const m = out.models[id] = { init_utc: item.init_utc, native_step_hours: item.native_step_hours, weighted: item.weighted, places: {} };
@@ -21,7 +21,7 @@ for (const [id, item] of Object.entries(res.items)) {
       if (!flags[i] || !pp.steps.some(s => s.valid_utc === t)) return;
       const b = profileDiagnostics(h, i, { elevation: r.elevation, levels: L, category: 'model', source: id, valid_utc: t, native: true }).d;
       const a = atmosDiagnostics(h, i, { elevation: r.elevation, levels: L, times: h.time, native: flags });
-      rows.push({ valid_utc: t, dcape: val(a.dcape, 'j_per_kg'), srh_0_1km: val(a.srh_0_1km, 'm2_s2'), srh_0_3km: val(a.srh_0_3km, 'm2_s2'),
+      rows.push({ valid_utc: t, dcape: val(a.dcape, 'j_per_kg'), srh_0_1km_assumed_left: val(a.srh_0_1km.by_motion.bunkers_left, 'm2_s2'), srh_0_3km_assumed_left: val(a.srh_0_3km.by_motion.bunkers_left, 'm2_s2'), srh_0_3km_assumed_right: val(a.srh_0_3km.by_motion.bunkers_right, 'm2_s2'), srh_0_3km_mean_wind: val(a.srh_0_3km.by_motion.mean_wind_0_6km, 'm2_s2'),
         lcl_agl_m: val(a.subcloud, 'lcl_agl_m'), surface_dewpoint_depression_c: val(a.subcloud, 'surface_depression_c'),
         shear_0_6km_kmh: pick(b, 'shear_0_6km', 'kmh') ?? null, lapse_700_500: pick(b, 'lapse_700_500', 'c_per_km') ?? pick(b, 'lapse_700_500', 'value') ?? null,
         dz500_12h_m: a.height_tendency_500.changes?.['12h']?.m ?? null, upper_max: val(a.upper_winds, 'max'),

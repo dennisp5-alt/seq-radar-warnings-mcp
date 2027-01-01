@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { dcape, srh, lcl, wetBulbNormand, thetaE, moistLapse, atmosDiagnostics, heightTendency, coastHinterland, profilePoints } from '../dwie/atmos.js';
+import { dcape, srh, lcl, wetBulbNormand, thetaE, moistLapse, atmosDiagnostics, heightTendency, coastHinterland, profilePoints, stormMotions, SRH_NOTE, DCAPE_NOTE } from '../dwie/atmos.js';
 import { detect, track, evaluate, synthGrid } from '../dwie/cells.js';
 
 const cases = JSON.parse(readFileSync(new URL('../docs/dwie/atmos/cases.json', import.meta.url))).cases;
@@ -48,7 +48,8 @@ test('a full diagnostic step labels storm motion, coarse sampling and below-grou
   const d = atmosDiagnostics(h, 1, { elevation: 450, levels: L, times: raw.time });
   assert.deepEqual(d.levels_below_ground, [1000]);
   assert.equal(d.dcape.available, true);
-  if (d.srh_0_3km.available) assert.match(d.srh_0_3km.storm_motion.method, /left mover/);
+  for (const [k, v] of Object.entries(d.srh_0_3km.by_motion)) if (v.available) assert.equal(v.storm_motion.assumption, k);
+  assert.equal(d.srh_0_3km.interpretation, SRH_NOTE);
   assert.equal(d.height_tendency_500.changes['12h'].m, -50);
   assert.equal(d.height_tendency_500.changes['24h'].available, false);
   assert.equal(d.experimental, true);
@@ -96,4 +97,40 @@ test('detection is scored with POD, FAR, CSI and centroid error, including clutt
   const loose = evaluate([0, 1, 2, 3].map(k => scan(k, { speckle: 0.05, seed: 3 + k })), truth, { minPixels: 1 });
   assert.ok(loose.false_alarms > 0 && loose.far > 0, 'single-pixel clutter must count as false alarms when the size filter is off');
   assert.equal(detect(synthGrid({ cells: [] })).length, 0);
+});
+
+test('storm motions are labelled assumed or observed, left and right are distinct, observed needs a source', () => {
+  const c = cases[0];
+  const m = stormMotions(c.wpts, c.elevation);
+  assert.equal(m.bunkers_left.kind, 'assumed'); assert.equal(m.bunkers_right.kind, 'assumed'); assert.equal(m.mean_wind_0_6km.kind, 'assumed');
+  assert.match(m.bunkers_left.label, /left-moving/); assert.match(m.bunkers_right.label, /right-moving/);
+  assert.notEqual(m.bunkers_left.from_deg, m.bunkers_right.from_deg);
+  assert.equal(m.observed.available, false);
+  assert.equal(stormMotions(c.wpts, c.elevation, { observed: { kmh: 30, from_deg: 250 } }).observed.available, false, 'an observed motion without source and time is refused');
+  const o = stormMotions(c.wpts, c.elevation, { observed: { kmh: 30, from_deg: 250, source: 'radar track (fixture)', observed_utc: '2026-12-14T05:00Z' } }).observed;
+  assert.equal(o.kind, 'observed'); assert.equal(o.source, 'radar track (fixture)');
+  const s3 = srh(c.wpts, c.elevation, 3000, m.bunkers_right);
+  if (s3.available) { assert.equal(s3.storm_motion.kind, 'assumed'); assert.match(s3.storm_motion.label, /right-moving/); }
+});
+
+test('helicity and DCAPE carry their interpretation and provenance, and never forecast rotation or wind', () => {
+  const c = cases[0], m = stormMotions(c.wpts, c.elevation);
+  const s3 = srh(c.wpts, c.elevation, 3000, m.bunkers_left);
+  assert.equal(s3.available, true);
+  assert.match(s3.interpretation, /not a forecast that storms will form or rotate/);
+  assert.ok(s3.provenance.interpolated.some(x => x.at_agl_m === 3000 && x.between.length === 2));
+  const d = dcape(c.pts);
+  assert.equal(d.interpretation, DCAPE_NOTE);
+  assert.match(d.interpretation, /Not a forecast of damaging wind/);
+  assert.ok(d.provenance.direct.length >= 2);
+  const everything = JSON.stringify(cases.map(k => { const { wpts, pts } = k; const mm = stormMotions(wpts, k.elevation); return [dcape(pts), srh(wpts, k.elevation, 3000, mm.bunkers_left), mm]; }));
+  assert.doesNotMatch(everything, /hail_size|hailsize|arrival|eta_min|gust_kmh|wind_gust_forecast/i);
+  for (const k of ['rotat', 'tornado']) assert.doesNotMatch(JSON.stringify(s3.storm_motion), new RegExp(k));
+});
+
+test('0-1 km helicity stays unavailable at pressure-level resolution for every motion', () => {
+  for (const c of cases) {
+    const m = stormMotions(c.wpts, c.elevation);
+    for (const k of ['bunkers_left', 'bunkers_right', 'mean_wind_0_6km']) if (m[k].available) assert.equal(srh(c.wpts, c.elevation, 1000, m[k]).available, false, `${c.id} ${k}`);
+  }
 });

@@ -45,6 +45,13 @@ test('stable schemas: contract versions and required fields; a validator catches
   const { summary, ...rest } = e.data; assert.match(validate({ ...e, data: rest }).errors.join(), /summary/); void summary;
 });
 
+// The Christmas set is v1–v5: v5 was frozen by the approved 24 Dec checkpoint (commit 63ebd04, 2026-12-24T11:12:12Z).
+// The list is explicit (not read back from the code under test) and must also match FROZEN.json.
+const FROZEN_VERSIONS = ['v1', 'v2', 'v3', 'v4', 'v5'];
+test('frozen version list matches FROZEN.json exactly', () => {
+  assert.deepEqual(JSON.parse(readFileSync(join(ROOT, 'docs/dwie/christmas/FROZEN.json'), 'utf8')).versions.map(v => v.version), FROZEN_VERSIONS);
+});
+
 test('target selection: locations resolve from registries only; regions; far-future targets save with zero calls and refuse to fetch', () => {
   assert.equal(resolvePlace('Stanthorpe').place.coords_from.startsWith('BOM'), true);
   assert.equal(resolvePlace('mooloolah_valley').place.coords_from.startsWith('DWIE'), true);
@@ -61,12 +68,12 @@ test('target selection: locations resolve from registries only; regions; far-fut
   assert.ok(targetCost(easter.target, 'det').total > 0, 'cost is computable without fetching');
   const xmas = JSON.parse(readFileSync(join(ROOT, `docs/dwie/targets/${T}.json`), 'utf8')); assert.equal(targetTiming(xmas, NOW).fetchable.ens2, true);
   assert.match(readFileSync(join(ROOT, 'tools/dwie/live.mjs'), 'utf8'), /assertFetchable\(TGT, TARGET_TASK\)/);
-  const list = mkApi().list_investigations({ limit: 500 }).data; assert.equal(list.page.limit, MAX_LIMIT); assert.deepEqual(list.items.find(i => i.id === T).versions, ['v1', 'v2', 'v3', 'v4']);
+  const list = mkApi().list_investigations({ limit: 500 }).data; assert.equal(list.page.limit, MAX_LIMIT); assert.deepEqual(list.items.find(i => i.id === T).versions, FROZEN_VERSIONS);
 });
 
 test('frozen version selection: any version is selectable; a tampered file is refused', () => {
   const api = mkApi(); assert.equal(api.get_overview({ target: T, version: 'v2' }).data.version.selected, 'v2');
-  assert.deepEqual(api.get_overview({ target: T }).data.version.available, ['v1', 'v2', 'v3', 'v4']);
+  assert.deepEqual(api.get_overview({ target: T }).data.version.available, FROZEN_VERSIONS);
   const tmp = mkdtempSync(join(tmpdir(), 'p6-')); mkdirSync(join(tmp, 'docs/dwie'), { recursive: true });
   cpSync(join(ROOT, 'docs/dwie/christmas'), join(tmp, 'docs/dwie/christmas'), { recursive: true }); cpSync(join(ROOT, 'docs/dwie/targets'), join(tmp, 'docs/dwie/targets'), { recursive: true });
   const f = join(tmp, 'docs/dwie/christmas/investigation-v3.json'); writeFileSync(f, readFileSync(f, 'utf8').replace('"v3"', '"v3 "'));
@@ -75,7 +82,7 @@ test('frozen version selection: any version is selectable; a tampered file is re
 
 test('evolution: newly available models are not forecast changes; dropped scenarios explained; all versions listed', () => {
   const ev = mkApi().get_evolution({ target: T, place: 'toowoomba' }).data;
-  assert.deepEqual(ev.versions.map(v => v.version), ['v1', 'v2', 'v3', 'v4']);
+  assert.deepEqual(ev.versions.map(v => v.version), FROZEN_VERSIONS);
   const v12 = ev.changes.find(c => c.from === 'v1');
   assert.ok(v12.newly_available.includes('ecmwf_aifs025_ensemble'));
   assert.ok(v12.rows.filter(r => r.source === 'ecmwf_aifs025_ensemble').every(r => /not a forecast change/.test(r.classification)));

@@ -1,0 +1,28 @@
+# Radar archive: permissions and feasibility (research only, 1 Jan 2027)
+
+Nothing was downloaded. The cell-tracking prototype (`dwie/cells.js`) is still evaluated on synthetic scans only. There is no operational radar tracking.
+
+| Source | Access | Licence and permission | Fit for DWIE stage H validation |
+|---|---|---|---|
+| **Australian Unified Radar Archive (AURA), Operational Radar Dataset.** Built by the Bureau, the ARC Centre of Excellence for Climate Extremes (CLEX) and NCI, about 20 years, about 50 radars | Open portal at NCI (THREDDS project `rq0`), updated daily. Level 1 (volumetric) and level 1b (quality-controlled) files, one zip per radar per day | Released for **research and education** use. The licence for the collection is **not confirmed from the primary record**. A derived subset (Rainfields 3 radar QPE under `rq0`) is reported by a third party as CC BY-NC 4.0 | Technically suitable: single radar-days can be fetched, with no need for the whole archive. Level 1b is quality-controlled, which reduces clutter false alarms |
+| **Australian Research Radar Archive** (NCI) | NCI | CC BY-NC-SA | Research radars and voyages, not the SEQ operational network. Not needed |
+| **Bureau real-time radar data** | Registered User service (paid) | Bureau data licence agreement | Not used. The app keeps linking to the Bureau's public radar pages |
+| **Bureau storm archives** (Severe Storms Archive, Storm Confirmation) | Public pages | Bureau copyright | For choosing events by hand after the hold-out is opened under the protocol. Not acquired |
+
+## What a validation would need (if approved)
+
+1. **Confirm the licence** from the NCI catalogue record for the operational dataset, and record it in a `SOURCE.json`.
+   - A non-commercial licence fits research-only validation in CI.
+   - It does not allow redistributing radar data inside the app.
+2. **Scope:** a few radar-days for the SEQ radars (Mt Stapylton, Marburg), chosen from dates on or before 10 Dec 2026 (evidence rule).
+   - Each radar-day is one size-capped file.
+   - Processing runs in CI only: low-level reflectivity is extracted to a small grid, and only that summary is kept.
+   - **Never on the phone.**
+3. **Verification truth:** an independent reference is needed, for example the Bureau's storm reports or a published cell-tracking data set.
+   - Tracks from the same tracker cannot verify themselves.
+   - Report POD, FAR, CSI, centroid error and motion error, with the sample size.
+4. **Not produced at any stage:** hail-size estimates (MESH or similar), forecast tracks, arrival times, operational alerts.
+
+## Decision needed
+
+Approve confirming the AURA licence and a bounded, size-capped download of named radar-days (the number of days and the byte cap to be set by the owner). Until then, stage H stays synthetic.

@@ -16,8 +16,8 @@ test('DCAPE, LCL, wet bulb and SRH agree with MetPy 1.7.1 on the same four model
     assert.ok(Math.abs(dcape(c.pts).j_per_kg - r.dcape) <= Math.max(5, 0.01 * r.dcape), `${c.id} DCAPE ${dcape(c.pts).j_per_kg} vs ${r.dcape}`);
     assert.ok(Math.abs(lcl(s.p, s.t, s.td).p - r.lcl_hpa) <= 1.0, `${c.id} LCL`);
     assert.ok(Math.abs(wetBulbNormand(s.p, s.t, s.td) - r.surface_wet_bulb_c) <= 0.05, `${c.id} wet bulb`);
-    assert.ok(Math.abs(srh(c.wpts, c.elevation, 1000, m).m2_s2 - r.srh_1000) <= 2, `${c.id} SRH 0-1 km`);
-    assert.ok(Math.abs(srh(c.wpts, c.elevation, 3000, m).m2_s2 - r.srh_3000) <= 2, `${c.id} SRH 0-3 km`);
+    assert.ok(Math.abs(srh(c.wpts, c.elevation, 1000, m, { minInside: 1 }).m2_s2 - r.srh_1000) <= 2, `${c.id} SRH 0-1 km`);
+    assert.ok(Math.abs(srh(c.wpts, c.elevation, 3000, m, { minInside: 1 }).m2_s2 - r.srh_3000) <= 2, `${c.id} SRH 0-3 km`);
   }
 });
 
@@ -36,6 +36,8 @@ test('missing data is unavailable with a reason, never zero', () => {
   // only the 10 m wind and 3 km: no level inside 0-1 km
   const sparse = [c.wpts[0], c.wpts.find(w => w.z - c.elevation > 1000)];
   assert.match(srh(sparse, c.elevation, 1000, { available: true, u: 0, v: 0 }).reason, /no wind level/);
+  // pressure levels give only one or two winds inside 0-1 km: helicity there is refused, not estimated
+  assert.match(srh(c.wpts, c.elevation, 1000, { available: true, u: 0, v: 0 }).reason, /too coarse/);
 });
 
 test('a full diagnostic step labels storm motion, coarse sampling and below-ground levels', () => {

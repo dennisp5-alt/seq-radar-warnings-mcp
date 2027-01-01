@@ -146,7 +146,7 @@ async function profiles4() {
   for (const [id, model, metaName] of P4_MODELS) {
     const s = { api: 'forecast', meta: metaName };
     const q = new URLSearchParams({ latitude: P4_PLACES.map(p => PLACES[p][0]).join(','), longitude: P4_PLACES.map(p => PLACES[p][1]).join(','), hourly: [...P4_SURF, ...P4_LV].join(','),
-      models: model, forecast_days: '3', timezone: 'GMT', temporal_resolution: 'native' });
+      models: model, forecast_days: '3', timezone: 'GMT', temporal_resolution: 'native' });   // no past_days: Open-Meteo fills past days from earlier runs, which would mix runs
     const url = `https://api.open-meteo.com/v1/forecast?${q}`;
     const m0 = await meta(s), res = await om(url, weightOfUrl(url)), m1 = await meta(s);
     if (res.status !== 200) { result.items[id] = { status: res.status, reason: res.reason, weighted: weightOfUrl(url) }; continue; }

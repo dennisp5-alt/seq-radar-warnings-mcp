@@ -102,17 +102,18 @@ export function stormMotionLeft(wpts, elevation) {
   return { available: true, u: -s * Math.sin(d), v: -s * Math.cos(d), kmh: s, from_deg: b.left_mover.from_deg, method: b.method };
 }
 /** SRH over 0..depth m AGL (m²/s²), MetPy formula; negative = cyclonic in the Southern Hemisphere. */
-export function srh(wpts, elevation, depth, motion) {
+export function srh(wpts, elevation, depth, motion, { minInside = 3 } = {}) {
   if (!motion?.available) return U(`storm motion unavailable (${motion?.reason || 'no motion'})`);
   const bot = elevation + 10, topZ = elevation + depth;
   if (!wpts.length || wpts[wpts.length - 1].z < topZ) return U(`winds do not reach ${depth} m above ground`);
   const inside = wpts.filter(w => w.z > bot && w.z < topZ);
   if (inside.length < 1) return U(`no wind level between 10 m and ${depth} m above ground`);
+  if (inside.length < minInside) return U(`only ${inside.length} wind level(s) between 10 m and ${depth} m above ground: too coarse for helicity (needs ${minInside})`);
   const lay = [{ z: bot, ...windAtZ(wpts, bot) }, ...inside, { z: topZ, ...windAtZ(wpts, topZ) }].map(w => ({ u: ms(w.u - motion.u), v: ms(w.v - motion.v) }));
   let pos = 0, neg = 0;
   for (let k = 0; k < lay.length - 1; k++) { const x = lay[k + 1].u * lay[k].v - lay[k].u * lay[k + 1].v; if (x > 0) pos += x; else neg += x; }
-  return { available: true, m2_s2: r0(pos + neg), positive: r0(pos), negative: r0(neg), depth_m: depth, levels_inside: inside.length, coarse: inside.length < 3,
-    storm_motion: { from_deg: motion.from_deg, kmh: r1(motion.kmh), method: 'Bunkers left mover (Southern Hemisphere)' },
+  return { available: true, m2_s2: r0(pos + neg), positive: r0(pos), negative: r0(neg), depth_m: depth, levels_inside: inside.length,
+    storm_motion: { from_deg: motion.from_deg, kmh: r1(motion.kmh), method: 'Bunkers left mover (Southern Hemisphere)', assumption: 'assumes a left-moving supercell; not an observed or forecast storm motion' },
     method: 'MetPy storm_relative_helicity (linear in height); negative values are cyclonic in the Southern Hemisphere' };
 }
 

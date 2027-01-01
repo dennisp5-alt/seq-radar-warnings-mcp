@@ -41,3 +41,11 @@ The NCI catalogue record itself could not be opened from this workspace, so the 
 - **Technical fit:** level 2 (rain rate and convective classification, 1 km grid, 150 km radius, per radar per day) is small enough for a bounded pilot. Level 1b volumes are larger.
 
 **Still needed before any download:** the owner's separate authorisation, and confirmation of the licence from the NCI record.
+
+## Correction (1 Jan 2027, 20:xx AEST): the licence is NOT confirmed
+
+- **A citation was wrong.** One of the data statements used above (Zenodo, Brown et al.) cites DOI 10.25914/5f4c85732ee80 for AURA level 1b. That DOI's own metadata record (DataCite, harvested by Open Polar) is the **Australian Research Radar Archive** (CPOL, CP2 and OceanPOL research radars), under **CC BY-NC-SA 4.0**. It is not the operational archive. That statement is therefore not evidence for the operational dataset's licence.
+- **Remaining secondary evidence:** journal data statements (QJRMS 2025, JGR 2025) give **CC BY-NC 4.0** for the AURA level 2 dataset (DOI 10.25914/JJWZ-0F13).
+- **No primary record yet:** the operational level 1 dataset (DOI 10.25914/5cb686a8d9450) has no licence found in any primary record. The NCI catalogue pages could not be opened from this workspace.
+
+**Status:** unconfirmed. **No radar data may be requested** until the NCI catalogue record for the specific collection (level 1b or level 2) is read and recorded.

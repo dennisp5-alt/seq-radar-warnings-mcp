@@ -34,6 +34,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -49,7 +50,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import au.com.seqweather.intelligence.BuildConfig
+import au.com.seqweather.intelligence.data.DeepOutcome
+import au.com.seqweather.intelligence.data.DeepProfileClient
 import au.com.seqweather.intelligence.data.InvestigationSnapshot
+import au.com.seqweather.intelligence.data.WeatherPlace
+import au.com.seqweather.intelligence.investigation.DeepProfileSnapshot
 import au.com.seqweather.intelligence.data.WeatherRepository
 import au.com.seqweather.intelligence.data.WeatherUiState
 import au.com.seqweather.intelligence.investigation.Detail
@@ -61,6 +66,7 @@ import au.com.seqweather.intelligence.investigation.PlaceRef
 import au.com.seqweather.intelligence.investigation.Profile
 import au.com.seqweather.intelligence.investigation.SuppliedChart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.Instant
@@ -72,9 +78,9 @@ data class InvestigationResult(val export: InvestigationExport, val complete: Bo
 object InvestigationRunner {
     /** Builds the report once and renders the selected format from it, so the preview is exactly the exported text. */
     fun run(state: WeatherUiState, referenceMs: Long, profile: Profile, format: Format, exportTime: Instant, previous: Pair<String, Long>? = null,
-            detail: Detail = Detail.FULL, notes: List<SuppliedChart> = emptyList()): InvestigationResult {
+            detail: Detail = Detail.FULL, notes: List<SuppliedChart> = emptyList(), deep: DeepProfileSnapshot? = null): InvestigationResult {
         val t0 = System.nanoTime()
-        val input = InvestigationSnapshot.from(state, BuildConfig.VERSION_NAME, Instant.ofEpochMilli(referenceMs), previous, notes)
+        val input = InvestigationSnapshot.from(state, BuildConfig.VERSION_NAME, Instant.ofEpochMilli(referenceMs), previous, notes, deep)
         val report = InvestigationEngine.report(input, profile, exportTime)
         // Compact is a view of this same report (same evidence hash); Standard has no Compact option.
         val export = InvestigationEngine.exportFrom(input, report, profile, format, if (profile == Profile.STANDARD) Detail.FULL else detail)
@@ -117,7 +123,8 @@ object InvestigationRunner {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun InvestigationScreen(data: WeatherUiState, beforeExternalApp: () -> Unit) {
+fun InvestigationScreen(data: WeatherUiState, beforeExternalApp: () -> Unit,
+                        deepFetcher: suspend (WeatherPlace) -> DeepOutcome = { DeepProfileClient().fetch(it) }) {
     val context = LocalContext.current
     // The snapshot reference time is fixed when the screen opens (kept across rotation and process recreation).
     var referenceMs by rememberSaveable { mutableStateOf(System.currentTimeMillis()) }
@@ -131,13 +138,20 @@ fun InvestigationScreen(data: WeatherUiState, beforeExternalApp: () -> Unit) {
     val detail = Detail.entries.first { it.id == detailId }
     var result by remember { mutableStateOf<InvestigationResult?>(null) }
     var failure by remember { mutableStateOf<String?>(null) }
+    // Deep acquisition: held only in this screen (never stored on the device), cleared when the place changes, and only
+    // fetched when the person taps "Request deep profile". Standard reports never include it.
+    var deep by remember(data.place.id) { mutableStateOf<DeepProfileSnapshot?>(null) }
+    var deepBusy by remember(data.place.id) { mutableStateOf(false) }
+    var deepMessage by remember(data.place.id) { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    val deepInReport = deep.takeIf { profile != Profile.STANDARD }
 
-    LaunchedEffect(referenceMs, profileId, formatId, detailId, data.place.id, notes) {
+    LaunchedEffect(referenceMs, profileId, formatId, detailId, data.place.id, notes, deepInReport) {
         result = null; failure = null
         try {
             // On-device only (a small preferences read), no request.
             val previous = WeatherRepository(context.applicationContext).previousModelEvidence(data.place)
-            val r = withContext(Dispatchers.Default) { InvestigationRunner.run(data, referenceMs, profile, format, Instant.now(), previous, detail, notes) }
+            val r = withContext(Dispatchers.Default) { InvestigationRunner.run(data, referenceMs, profile, format, Instant.now(), previous, detail, notes, deepInReport) }
             Log.i("SEQInvestigation", "generated profile=${profile.id} format=${format.id} detail=${r.export.detail.id} chars=${r.export.content.length} ms=${r.generationMs}")
             result = r
         } catch (e: Exception) {
@@ -222,6 +236,34 @@ fun InvestigationScreen(data: WeatherUiState, beforeExternalApp: () -> Unit) {
                     modifier = Modifier.heightIn(min = 48.dp).testTag("action-resnapshot")) { Text("New snapshot", color = TextMain) }
             }
             message?.let { Text(it, color = Teal, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp).semantics { liveRegion = LiveRegionMode.Polite }.testTag("investigation-message")) }
+        }
+        // Deep acquisition (Deep and Severe only): one explicit request per tap; nothing happens until the person asks.
+        if (profile != Profile.STANDARD) item {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("deep-section")) {
+                Text("Deep acquisition (optional)", color = TextMain, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
+                Text("Requests a deep atmospheric profile for ${data.place.label} from four models, one request each, from the SEQ Weather service " +
+                    "(shared daily limit). It adds a separate section to this export only. Environmental evidence, not a forecast; the app's " +
+                    "assessment and warnings do not change.", color = TextMuted, fontSize = 13.sp)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (deep == null) OutlinedButton(enabled = !deepBusy, onClick = {
+                        deepBusy = true; deepMessage = null
+                        scope.launch {
+                            when (val o = deepFetcher(data.place)) {
+                                // A deep profile makes the Full export large (about 0.6 MB of JSON), so Compact becomes the
+                                // selected choice; Full stays one tap away. Both are views of the same report (same hash).
+                                is DeepOutcome.Added -> { deep = o.snapshot; deepMessage = o.summary + " Compact export selected; Full remains available."; detailId = Detail.COMPACT.id }
+                                is DeepOutcome.Refused -> deepMessage = o.message
+                            }
+                            deepBusy = false
+                        }
+                    }, modifier = Modifier.heightIn(min = 48.dp).testTag("deep-request")) { Text(if (deepBusy) "Requesting deep profile…" else "Request deep profile", color = TextMain) }
+                    else OutlinedButton(onClick = { deep = null; deepMessage = "Deep profile removed from this export." },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("deep-remove")) { Text("Remove deep profile", color = TextMain) }
+                }
+                if (deepBusy) CircularProgressIndicator()
+                deepMessage?.let { Text(it, color = if (deep != null) Teal else Amber, fontSize = 13.sp,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("deep-message")) }
+            }
         }
         // Bureau charts: links to the Bureau's own pages and the person's chart notes (inside Investigation; no new screen).
         item {

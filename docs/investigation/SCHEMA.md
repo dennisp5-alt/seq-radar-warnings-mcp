@@ -216,3 +216,39 @@ Owner decision of 29 Dec 2026. Full rationale, the source catalogue and its limi
 ### Consolidation additions (31 Dec 2026, same schema)
 - `observations.place_station.rain_period`: the Bureau 9 am period the rain total belongs to at the reading time (a reading at or before 09:00 AEST still belongs to the period from 9 am the previous day).
 - `observations.place_station.rain_alternative`: the Worker's attributed field fallback (`field_fallbacks.rain_since_9am_mm`) when the place station reports no rain: the other station's name, BOM number, value, period, reading time, age, reason and rule. It is never written into the place station's own `rain_since_9am_mm`, which stays missing.
+
+## inv-9: optional user-requested deep atmospheric profile (1 Jan 2027, development branch)
+
+inv-9 is inv-8 plus one optional section. **When the user has not requested a deep profile, the report is inv-8, byte for byte.** That covers:
+- the same `schema` value (`inv-8`);
+- the same sections;
+- the same evidence hash (the `deep_profile` key is not written to the canonical form at all);
+- `validation.rules_checked` = 24.
+
+All 140 existing engine tests and goldens pass unchanged.
+
+**Input:** `InvestigationInput.deepProfile: DeepProfileSnapshot?`, holding the Worker `/api/deep-profile` response text (contract `deep-profile-1`) and its retrieval time. Only an explicit user action supplies it; normal refreshes never fetch it.
+
+**When present:**
+- `schema` becomes `inv-9`.
+- The canonical input gains `deep_profile: {retrieved_utc, payload}`, so the evidence hash changes.
+- `atmospheric_profile` is added in every profile:
+  - `status`, `requested`, `provider`, `retrieved_utc`, `age_minutes`, `rule`, `contract`, `response_status`;
+  - `place` (id and name; latitude and longitude only for curated areas, rounded to 0.01°);
+  - `independence`, `notes`, `definitions` (units, methods, storm-motion labels, interpretation notes);
+  - `models[]`: model, label, product, status, reason, **run_init_utc**, run_available_utc, native_step_hours, source, grid (elevation; rounded coordinates only for curated areas), `fields` (what the model supplied or did not supply), and `steps[]`.
+  - Each step has `valid_utc`, `valid_aest`, `levels_above_ground`, `levels_below_ground` (masked) and `values`.
+  - Each value is copied unchanged: `status` (`direct`, `calculated`, `assumed`, `observed`, `unavailable`), `value`, `reason`, interpolation and other provenance.
+- The section is not used by `app_assessment`, `severe_structure`, `evidence`, the time blocks or the warnings. A test asserts they are byte-identical with and without it.
+- **Layers:** `atmospheric_profile` belongs to layer 2 (model guidance); its calculated and assumed values are a layer 3 part.
+- **Validation:** `rules_checked` becomes 28, with four added rules:
+
+| Rule | Fails when |
+|---|---|
+| `profile-mixes-runs` | A model appears twice, or has steps without a single run identity |
+| `helicity-without-motion` | Helicity is given for an unlabelled storm motion or without a stated motion, or a motion is not labelled assumed or observed |
+| `shear-layer-mislabelled` | A value has no definition, a 0–N km bulk shear is not defined as 10 m to N,000 m above ground, or a 10 m to 500 hPa difference is described |
+| `missing-as-zero` | An unavailable value carries a value or no reason, a direct or calculated value is not numeric, or a status is not recognised |
+
+- **Compact:** keeps every second step (6-hourly) with all values, statuses and reasons, and drops the interpolation lists. This is named in `export_detail.summarised`; the evidence hash is the same as the Full export.
+- **Unreadable or foreign payload:** `status: "unreadable"` with the reason. Nothing is guessed.

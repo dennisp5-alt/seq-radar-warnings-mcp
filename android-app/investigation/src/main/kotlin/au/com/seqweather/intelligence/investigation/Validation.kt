@@ -9,6 +9,8 @@ object Validation {
     data class Problem(val rule: String, val detail: String)
 
     const val RULES = 24
+    /** Rules checked for this report: the inv-9 rules count only when the atmospheric_profile section is present. */
+    fun rulesFor(r: Json): Int = RULES + if (r.obj("atmospheric_profile") != null) AtmosProfile.RULES else 0
 
     fun validate(r: Json): List<Problem> {
         val out = ArrayList<Problem>()
@@ -92,10 +94,11 @@ object Validation {
             (r as? Json.Obj)?.members?.keys.orEmpty().filter { it !in ReportBuilder.METADATA_KEYS && it !in assigned }
                 .forEach { add("layer-unassigned", "section '$it' is not assigned to an evidence layer") }
         }
+        AtmosProfile.validate(r, ::add)
         return out
     }
 
-    fun toJson(problems: List<Problem>): Json = Json.obj(
-        "checked_before_rendering" to Json.Bool(true), "rules_checked" to Json.num(RULES.toLong()), "passed" to Json.Bool(problems.isEmpty()),
+    fun toJson(problems: List<Problem>, rules: Int = RULES): Json = Json.obj(
+        "checked_before_rendering" to Json.Bool(true), "rules_checked" to Json.num(rules.toLong()), "passed" to Json.Bool(problems.isEmpty()),
         "problems" to Json.arr(problems.map { Json.obj("rule" to Json.Str(it.rule), "detail" to Json.Str(it.detail)) }))
 }

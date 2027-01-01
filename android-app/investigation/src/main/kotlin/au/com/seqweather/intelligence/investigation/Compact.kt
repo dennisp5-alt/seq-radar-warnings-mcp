@@ -71,6 +71,7 @@ object Compact {
             m["bom_viewers"] = Json.Obj(x)
             note("bom_viewers", "every link's title, page, kind, product ids, model, levels, timing and reuse terms; per-link notes and the list of Bureau products the app does not collect are in the full export")
         }
+        AtmosProfile.compact(m, ::note)   // inv-9 only: no effect when the section is absent
         extra.forEach { it(m, ::note) }
         m["export_detail"] = Json.obj("option" to Json.Str(Detail.COMPACT.id), "title" to Json.Str(Detail.COMPACT.title),
             "note" to Json.Str("A summary of the same evidence as the Full evidence export (same evidence hash and validation). Every finding, warning state, " +

@@ -75,6 +75,8 @@ data class InvestigationInput(
     val observationOldMinutes: Long? = null,
     /** The user's notes about Bureau charts they viewed on the Bureau's site (user-supplied evidence; never fetched by the app). */
     val suppliedCharts: List<SuppliedChart> = emptyList(),
+    /** A deep atmospheric profile the user explicitly requested (inv-9). Null for every normal export, which stays inv-8. */
+    val deepProfile: DeepProfileSnapshot? = null,
 ) {
     fun feed(kind: FeedKind): FeedSnapshot? = feeds.firstOrNull { it.kind == kind }
 }

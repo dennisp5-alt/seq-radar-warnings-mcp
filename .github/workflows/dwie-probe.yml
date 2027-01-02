@@ -7,7 +7,7 @@ name: DWIE live checks (manual dispatch only)
 on:
   workflow_dispatch:
     inputs:
-      task: { description: 'gridded_smoke (one use) | grid_audit | profiles | ensembles | ensembles2 | observations | christmas | christmas_ens1 | christmas_ens2', required: true }
+      task: { description: 'gridded_smoke (one use) | grid_audit | profiles | profiles4 | igra2 (approval-gated) | igra2_stations (approval-gated) | sounding_pilot | ensembles | ensembles2 | observations | christmas | christmas_ens1 | christmas_ens2', required: true }
       note: { description: 'Why this run', required: true }
       target: { description: 'Saved target file for target_* tasks (docs/dwie/targets/tgt-*.json)', required: false, default: '' }
 permissions:
@@ -24,12 +24,22 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - run: node tools/dwie/live.mjs "${{ inputs.task }}"
+        if: inputs.task != 'igra2' && inputs.task != 'igra2_stations'
         env: { DWIE_ENV: 'actions:${{ github.run_id }}', DWIE_NOTE: '${{ inputs.note }}', GH_TOKEN: '${{ github.token }}', DWIE_TARGET: '${{ inputs.target }}' }
+      - name: IGRA2 bounded acquisition (approval gate, ledger reservation, size caps; tools/dwie/igra2-fetch.sh)
+        if: inputs.task == 'igra2'
+        run: bash tools/dwie/igra2-fetch.sh
+        env: { DWIE_ENV: 'actions:${{ github.run_id }}', GH_TOKEN: '${{ github.token }}' }
+      - name: IGRA2 station list, one bounded download (tools/dwie/igra2-stations.sh)
+        if: inputs.task == 'igra2_stations'
+        run: bash tools/dwie/igra2-stations.sh
+        env: { DWIE_ENV: 'actions:${{ github.run_id }}', GH_TOKEN: '${{ github.token }}' }
       - name: Commit ledger and results (model data and summaries only)
         if: always()
         run: |
           git config user.name "backtest-bot"; git config user.email "backtest-bot@users.noreply.github.com"
           git add docs/dwie/live
+          if [ -d docs/dwie/soundings ]; then git add docs/dwie/soundings; fi
           git commit -qm "DWIE live check ${{ inputs.task }} [skip ci]" || exit 0
           for k in 1 2 3; do git pull -q --rebase origin "$GITHUB_REF_NAME" && git push && exit 0; git rebase --abort 2>/dev/null; sleep 5; done
           echo "::error::results could not be committed (accounting is already settled in the dwie-ledger branch)"; exit 1

@@ -30,7 +30,15 @@ test('frozen v1–v4 records, checksums and source manifests are unchanged', () 
   for (const m of inv('v4').source_manifest) assert.equal(sha(m.file), m.sha256, m.file);
   // No existing frozen file may be modified, deleted, renamed or retyped. New run records (e.g. later checkpoints or the
   // 17 Dec smoke test) may be added to docs/dwie/live; nothing may be added to the frozen Christmas, target or candidate sets.
-  assert.equal(execSync(`git diff --diff-filter=MDRT --name-only ${BASE} -- docs/dwie/christmas docs/dwie/live docs/dwie/targets docs/dwie/phase7/candidates tools/dwie/target-investigate.mjs`, { cwd: ROOT }).toString().trim(), '');
+  // FROZEN.json is the index of frozen versions: later approved checkpoints (v5, 24 Dec, commit 63ebd04) append to it.
+  // So it may change only by appending: every entry present at BASE must be unchanged, in the same order.
+  const changed = execSync(`git diff --diff-filter=MDRT --name-only ${BASE} -- docs/dwie/christmas docs/dwie/live docs/dwie/targets docs/dwie/phase7/candidates tools/dwie/target-investigate.mjs`, { cwd: ROOT }).toString().trim().split('\n').filter(Boolean);
+  assert.deepEqual(changed.filter(f => f !== 'docs/dwie/christmas/FROZEN.json'), [], 'no frozen file modified, deleted, renamed or retyped');
+  const before = JSON.parse(execSync(`git show ${BASE}:docs/dwie/christmas/FROZEN.json`, { cwd: ROOT }).toString());
+  assert.deepEqual(fz.versions.slice(0, before.versions.length), before.versions, 'FROZEN.json entries present at BASE are unchanged');
+  assert.ok(fz.versions.length >= before.versions.length);
+  assert.deepEqual(Object.keys(fz).filter(k => k !== 'versions').map(k => [k, fz[k]]), Object.keys(before).filter(k => k !== 'versions').map(k => [k, before[k]]), 'FROZEN.json header unchanged');
+  for (const v of fz.versions.slice(before.versions.length)) assert.ok(v.frozen_utc > before.versions.at(-1).frozen_utc && v.previous_version === fz.versions[fz.versions.indexOf(v) - 1].version, `${v.version} is a later, chained checkpoint`);
   assert.equal(execSync(`git diff --diff-filter=A --name-only ${BASE} -- docs/dwie/christmas/investigation-v1.json docs/dwie/christmas/investigation-v2.json docs/dwie/christmas/investigation-v3.json docs/dwie/christmas/investigation-v4.json docs/dwie/phase7/candidates`, { cwd: ROOT }).toString().trim(), '');
 });
 

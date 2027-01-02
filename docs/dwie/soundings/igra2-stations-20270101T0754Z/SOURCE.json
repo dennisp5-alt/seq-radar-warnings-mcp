@@ -1,0 +1,18 @@
+{
+ "archive": "IGRA2 station list (NOAA NCEI)",
+ "url": "https://www.ncei.noaa.gov/data/integrated-global-radiosonde-archive/doc/igra2-station-list.txt",
+ "citation": "Durre, I., X. Yin, R. S. Vose, S. Applequist, J. Arnfield (2016): Integrated Global Radiosonde Archive (IGRA), Version 2. NOAA NCEI.",
+ "licence": "NOAA open data",
+ "approval": "owner, 1 Jan 2027 deep-profile acceptance, item 7",
+ "run": "igra2-stations:53109548972:1",
+ "retrieved_utc": "2027-01-01T07:54:03.034Z",
+ "bytes": 260950,
+ "http": {
+  "date": "Fri, 01 Jan 2027 07:54:02 GMT",
+  "last-modified": "Mon, 28 Dec 2026 22:30:04 GMT",
+  "etag": "\"3fb56-663b9370d9300\"",
+  "content-length": "260950",
+  "content-type": "text/plain"
+ },
+ "sha256": "d996992a5d84d66fa4b8e9ab92ab6b73d6f9efb413c892ac3776d5fdc08f87c1  igra2-station-list.txt"
+}

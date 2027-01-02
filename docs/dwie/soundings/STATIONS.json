@@ -1,0 +1,109 @@
+{
+ "source": "docs/dwie/soundings/igra2-stations-20270101T0754Z/SOURCE.json",
+ "lines_parsed": 2931,
+ "lines_skipped": [
+  {
+   "line": 955,
+   "text": "1946 2025  70410"
+  }
+ ],
+ "stations": {
+  "ASM00094578": {
+   "station_list": {
+    "id": "ASM00094578",
+    "lat": -27.3917,
+    "lon": 153.1292,
+    "elev_m": 4.0,
+    "state": "",
+    "name": "BRISBANE AERO",
+    "first_year": 1943,
+    "last_year": 2026,
+    "n_obs": 94617
+   },
+   "data_header_coordinates": [
+    "-27.3917,153.1292"
+   ],
+   "coordinates_match": true,
+   "hypsometric_elevation_estimate_m": {
+    "median": 5,
+    "p05": 1,
+    "p95": 9,
+    "n": 421,
+    "method": "hypsometric: nearest level above the surface with GPH and temperature, layer-mean temperature"
+   },
+   "estimate_minus_listed_m": 1.0,
+   "last_sounding_examined": "2026-07-30T00:00Z"
+  },
+  "ASM00094510": {
+   "station_list": {
+    "id": "ASM00094510",
+    "lat": -26.4139,
+    "lon": 146.2558,
+    "elev_m": 305.7,
+    "state": "",
+    "name": "CHARLEVILLE AERO",
+    "first_year": 1942,
+    "last_year": 2026,
+    "n_obs": 85081
+   },
+   "data_header_coordinates": [
+    "-26.4139,146.2558"
+   ],
+   "coordinates_match": true,
+   "hypsometric_elevation_estimate_m": {
+    "median": 304.6,
+    "p05": 300,
+    "p95": 309,
+    "n": 342,
+    "method": "hypsometric: nearest level above the surface with GPH and temperature, layer-mean temperature"
+   },
+   "estimate_minus_listed_m": -1.1,
+   "last_sounding_examined": "2026-12-10T00:00Z"
+  }
+ },
+ "stations_within_400_km_of_brisbane": [
+  {
+   "id": "ASM00094578",
+   "name": "BRISBANE AERO",
+   "km": 0,
+   "first": 1943,
+   "last": 2026
+  },
+  {
+   "id": "ASM00094568",
+   "name": "AMBERLEY",
+   "km": 50,
+   "first": 1949,
+   "last": 1955
+  },
+  {
+   "id": "ASM00094791",
+   "name": "COFFS HARBOUR MO",
+   "km": 325,
+   "first": 1951,
+   "last": 2013
+  },
+  {
+   "id": "ATM00094772",
+   "name": "GUYRA HOSPITAL",
+   "km": 344,
+   "first": 1944,
+   "last": 1954
+  },
+  {
+   "id": "ASM00094773",
+   "name": "ARMIDALE",
+   "km": 376,
+   "first": 1947,
+   "last": 1949
+  },
+  {
+   "id": "ASM00095527",
+   "name": "MOREE AERO",
+   "km": 397,
+   "first": 1964,
+   "last": 2026
+  }
+ ],
+ "brisbane_gap": "The station list (last modified 28 Dec 2026) still gives BRISBANE AERO ASM00094578 a last year of 2026, and no other station within 400 km offers a replacement identifier, so the gap after 30 Jul 2026 is not an identifier change inside IGRA2. Whether soundings stopped, were not transmitted, or are not yet ingested by NCEI cannot be determined from IGRA2; the Bureau's own upper-air records would be needed."
+}

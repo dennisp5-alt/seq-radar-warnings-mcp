@@ -1,0 +1,284 @@
+{
+ "verifier": "igra2-verify-1",
+ "source": "docs/dwie/soundings/igra2-20270101T0341Z/SOURCE.json",
+ "evidence_rule": "only nominal dates <= 2026-12-10 examined; later soundings counted from header lines only",
+ "stations": {
+  "ASM00094510": {
+   "name": "Charleville",
+   "file": "ASM00094510-data-beg2026.txt.zip",
+   "url": "https://www.ncei.noaa.gov/data/integrated-global-radiosonde-archive/access/data-y2d/ASM00094510-data-beg2026.txt.zip",
+   "last_modified": "Mon, 28 Dec 2026 22:26:42 GMT",
+   "etag": "\"80d1d-663b92b034c80\"",
+   "sha256": "c78fe45dff8e4817392061c86cc73bf2a1ce593751c3d2da13cd4a7caa3475a1",
+   "sha256_matches_SOURCE": true,
+   "header_sample": "#ASM00094510 2026 01 01 00 2314  152 ncdc-gts ncdc-gts -264139  1462558",
+   "data_sources": [
+    "ncdc-gts/ncdc-gts",
+    "ncdc-gts/",
+    "/ncdc-gts"
+   ],
+   "coordinates": [
+    "-26.4139,146.2558"
+   ],
+   "soundings_examined": 344,
+   "first_nominal": "2026-01-01T00:00Z",
+   "last_nominal": "2026-12-10T00:00Z",
+   "sealed_period_headers_not_read": 17,
+   "parser": {
+    "numlev_mismatches": 0,
+    "unknown_nominal_hour": 0,
+    "level_flags": {
+     "p:B": 389,
+     "t:B": 16907,
+     "z:B": 5083,
+     "t:A": 80,
+     "p:A": 44,
+     "z:A": 7
+    }
+   },
+   "times": {
+    "nominal_hours_utc": {
+     "00": 341,
+     "06": 2,
+     "02": 1
+    },
+    "release_time_known_pct": 98.8,
+    "release_minutes_unknown": 0,
+    "release_minus_nominal_min": {
+     "p05": -46,
+     "median": -46,
+     "p95": -45,
+     "min": -46,
+     "max": 27
+    },
+    "releases_on_previous_day": 337,
+    "note": "IGRA2 stores the nominal date; a release late on the previous day is placed on that day (parser fix 1 Jan 2027)."
+   },
+   "heights": {
+    "reference": "IGRA2 GPH = geopotential height above mean sea level",
+    "surface_level_present_pct": 100,
+    "surface_gph_reported_pct": 0.9,
+    "station_elevation_estimate_m": {
+     "median": 304.6,
+     "p05": 300,
+     "p95": 309,
+     "n": 342,
+     "method": "hypsometric: nearest level above the surface with GPH and temperature, layer-mean temperature"
+    },
+    "soundings_with_below_ground_levels_with_temperature": 0,
+    "below_ground_levels": 0,
+    "below_ground_levels_with_temperature": 0
+   },
+   "completeness": {
+    "reaches_500_hpa_pct": 99.4,
+    "reaches_200_hpa_pct": 99.4,
+    "reaches_100_hpa_pct": 98.8,
+    "standard_levels_pct": {
+     "100": {
+      "temperature": 98.8,
+      "humidity": 98.8,
+      "wind": 98.8
+     },
+     "150": {
+      "temperature": 99.1,
+      "humidity": 99.1,
+      "wind": 99.1
+     },
+     "200": {
+      "temperature": 99.1,
+      "humidity": 99.1,
+      "wind": 99.4
+     },
+     "250": {
+      "temperature": 99.4,
+      "humidity": 99.4,
+      "wind": 99.4
+     },
+     "300": {
+      "temperature": 99.4,
+      "humidity": 99.4,
+      "wind": 99.4
+     },
+     "400": {
+      "temperature": 99.4,
+      "humidity": 99.4,
+      "wind": 99.4
+     },
+     "500": {
+      "temperature": 99.4,
+      "humidity": 99.4,
+      "wind": 99.4
+     },
+     "700": {
+      "temperature": 99.4,
+      "humidity": 99.4,
+      "wind": 99.4
+     },
+     "850": {
+      "temperature": 99.4,
+      "humidity": 99.4,
+      "wind": 99.4
+     },
+     "925": {
+      "temperature": 99.4,
+      "humidity": 99.4,
+      "wind": 99.4
+     },
+     "1000": {
+      "temperature": 0,
+      "humidity": 0,
+      "wind": 0
+     }
+    },
+    "mapped_to_model_levels_missing": {
+     "200": 0.6,
+     "250": 0.6,
+     "300": 0.6,
+     "400": 0.6,
+     "500": 0.6,
+     "700": 0.6,
+     "850": 0.6,
+     "925": 0.6
+    }
+   }
+  },
+  "ASM00094578": {
+   "name": "Brisbane Airport",
+   "file": "ASM00094578-data-beg2026.txt.zip",
+   "url": "https://www.ncei.noaa.gov/data/integrated-global-radiosonde-archive/access/data-y2d/ASM00094578-data-beg2026.txt.zip",
+   "last_modified": "Mon, 28 Dec 2026 22:26:42 GMT",
+   "etag": "\"8eea7-663b92b034c80\"",
+   "sha256": "3516a2b300835fdd25e3773fae95d904c812d1583bd0728508e9282959801c73",
+   "sha256_matches_SOURCE": true,
+   "header_sample": "#ASM00094578 2026 01 01 00 2318  109 ncdc-gts ncdc-gts -273917  1531292",
+   "data_sources": [
+    "ncdc-gts/ncdc-gts",
+    "/ncdc-gts",
+    "ncdc-gts/"
+   ],
+   "coordinates": [
+    "-27.3917,153.1292"
+   ],
+   "soundings_examined": 422,
+   "first_nominal": "2026-01-01T00:00Z",
+   "last_nominal": "2026-07-30T00:00Z",
+   "sealed_period_headers_not_read": 0,
+   "parser": {
+    "numlev_mismatches": 0,
+    "unknown_nominal_hour": 0,
+    "level_flags": {
+     "p:B": 474,
+     "t:B": 20347,
+     "z:B": 5919,
+     "t:A": 93,
+     "p:A": 21
+    }
+   },
+   "times": {
+    "nominal_hours_utc": {
+     "12": 210,
+     "00": 211,
+     "06": 1
+    },
+    "release_time_known_pct": 99.3,
+    "release_minutes_unknown": 0,
+    "release_minus_nominal_min": {
+     "p05": -45,
+     "median": -45,
+     "p95": -40,
+     "min": -45,
+     "max": 27
+    },
+    "releases_on_previous_day": 210,
+    "note": "IGRA2 stores the nominal date; a release late on the previous day is placed on that day (parser fix 1 Jan 2027)."
+   },
+   "heights": {
+    "reference": "IGRA2 GPH = geopotential height above mean sea level",
+    "surface_level_present_pct": 100,
+    "surface_gph_reported_pct": 0,
+    "station_elevation_estimate_m": {
+     "median": 5,
+     "p05": 1,
+     "p95": 9,
+     "n": 421,
+     "method": "hypsometric: nearest level above the surface with GPH and temperature, layer-mean temperature"
+    },
+    "soundings_with_below_ground_levels_with_temperature": 0,
+    "below_ground_levels": 0,
+    "below_ground_levels_with_temperature": 0
+   },
+   "completeness": {
+    "reaches_500_hpa_pct": 99.5,
+    "reaches_200_hpa_pct": 99.5,
+    "reaches_100_hpa_pct": 99.3,
+    "standard_levels_pct": {
+     "100": {
+      "temperature": 99.3,
+      "humidity": 99.3,
+      "wind": 99.3
+     },
+     "150": {
+      "temperature": 99.1,
+      "humidity": 99.1,
+      "wind": 99.1
+     },
+     "200": {
+      "temperature": 99.3,
+      "humidity": 99.3,
+      "wind": 99.3
+     },
+     "250": {
+      "temperature": 99.3,
+      "humidity": 99.3,
+      "wind": 99.3
+     },
+     "300": {
+      "temperature": 99.3,
+      "humidity": 99.3,
+      "wind": 99.3
+     },
+     "400": {
+      "temperature": 99.3,
+      "humidity": 99.3,
+      "wind": 99.3
+     },
+     "500": {
+      "temperature": 99.3,
+      "humidity": 99.3,
+      "wind": 99.3
+     },
+     "700": {
+      "temperature": 99.5,
+      "humidity": 99.5,
+      "wind": 99.5
+     },
+     "850": {
+      "temperature": 99.5,
+      "humidity": 99.5,
+      "wind": 99.5
+     },
+     "925": {
+      "temperature": 99.8,
+      "humidity": 99.8,
+      "wind": 99.5
+     },
+     "1000": {
+      "temperature": 99.8,
+      "humidity": 99.8,
+      "wind": 99.5
+     }
+    },
+    "mapped_to_model_levels_missing": {
+     "200": 0.5,
+     "250": 0.5,
+     "300": 0.5,
+     "400": 0.5,
+     "500": 0.5,
+     "700": 0.2,
+     "850": 0.2,
+     "925": 0.2
+    }
+   }
+  }
+ }
+}

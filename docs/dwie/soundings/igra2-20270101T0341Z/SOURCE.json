@@ -1,0 +1,43 @@
+{
+ "archive": "IGRA2 (NOAA NCEI Integrated Global Radiosonde Archive, version 2)",
+ "citation": "Durre, I., X. Yin, R. S. Vose, S. Applequist, J. Arnfield (2016): Integrated Global Radiosonde Archive (IGRA), Version 2. NOAA NCEI.",
+ "licence": "NOAA open data",
+ "approval": "owner, 1 Jan 2027 acceptance review item 3",
+ "run": "igra2:53083641722:1",
+ "retrieved_utc": "2027-01-01T03:41:32.337Z",
+ "listing_headers": {
+  "date": "Fri, 01 Jan 2027 03:41:28 GMT",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "files": [
+  {
+   "file": "ASM00094510-data-beg2026.txt.zip",
+   "url": "https://www.ncei.noaa.gov/data/integrated-global-radiosonde-archive/access/data-y2d/ASM00094510-data-beg2026.txt.zip",
+   "bytes": 527645,
+   "http": {
+    "date": "Fri, 01 Jan 2027 03:41:31 GMT",
+    "last-modified": "Mon, 28 Dec 2026 22:26:42 GMT",
+    "etag": "\"80d1d-663b92b034c80\"",
+    "content-length": "527645",
+    "content-type": "application/zip"
+   }
+  },
+  {
+   "file": "ASM00094578-data-beg2026.txt.zip",
+   "url": "https://www.ncei.noaa.gov/data/integrated-global-radiosonde-archive/access/data-y2d/ASM00094578-data-beg2026.txt.zip",
+   "bytes": 585383,
+   "http": {
+    "date": "Fri, 01 Jan 2027 03:41:30 GMT",
+    "last-modified": "Mon, 28 Dec 2026 22:26:42 GMT",
+    "etag": "\"8eea7-663b92b034c80\"",
+    "content-length": "585383",
+    "content-type": "application/zip"
+   }
+  }
+ ],
+ "sha256": [
+  "c78fe45dff8e4817392061c86cc73bf2a1ce593751c3d2da13cd4a7caa3475a1  ./ASM00094510-data-beg2026.txt.zip",
+  "3516a2b300835fdd25e3773fae95d904c812d1583bd0728508e9282959801c73  ./ASM00094578-data-beg2026.txt.zip",
+  "baf1cf32629e47f62996028edb3d996b50c6186de2306a93280d2dd20e6d635e  listing.html"
+ ]
+}
